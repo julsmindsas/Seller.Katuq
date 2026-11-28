@@ -2659,7 +2659,10 @@ export class PaymentService extends BaseService {
       const montoCoincide = montoLink === null || montoLink === montoActual;
 
       if (montoCoincide) {
-        if (pedido.pagoInformation.linkId) {
+        // Bold (pasarela-bold, tarea 2): su link no se arma con el id, viene completo.
+        if (pedido.pagoInformation.provider === 'bold' && pedido.pagoInformation.linkPago) {
+          linkPagoUrl = pedido.pagoInformation.linkPago;
+        } else if (pedido.pagoInformation.linkId) {
           linkPagoUrl = `https://checkout.wompi.co/l/${pedido.pagoInformation.linkId}`;
         } else if (pedido.pagoInformation.linkPago) {
           linkPagoUrl = pedido.pagoInformation.linkPago;

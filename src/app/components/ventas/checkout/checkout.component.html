@@ -765,8 +765,10 @@
 
             <!-- Botón de procesar pago -->
             <div class="order-place">
-              <button class="btn btn-primary" [disabled]="isProcessingPayment || !pedidoValido"
-                [ngClass]="{'processing': isProcessingPayment}" (click)="gotToPaymentOrder()">
+              <!-- Con datos incompletos el botón se ve apagado pero responde: explica qué falta y lleva allí -->
+              <button class="btn btn-primary" [disabled]="isProcessingPayment"
+                [ngClass]="{'processing': isProcessingPayment, 'incompleto': !pedidoValido}"
+                [attr.aria-disabled]="!pedidoValido" (click)="gotToPaymentOrder()">
                 <span *ngIf="!isProcessingPayment">
                   <i class="fa fa-lock me-2"></i>Comprar y pagar
                 </span>

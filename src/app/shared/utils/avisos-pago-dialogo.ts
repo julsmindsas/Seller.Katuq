@@ -45,7 +45,7 @@ export async function abrirAvisosPago(servicio: DevolucionPagoService, pedido: {
     width: 1000,
     html: !datos.avisos.length ? tabla : `
       <p style="text-align:left;margin-bottom:12px">${r.total} aviso(s): <strong style="color:#15803D">${r.aplicados} aplicado(s)</strong>,
-        <strong style="color:#B45309">${r.ignorados} ignorado(s)</strong>, <strong style="color:#B91C1C">${r.rechazados} rechazado(s) por firma</strong>
+        <strong style="color:#B45309">${r.ignorados} ignorado(s)</strong>, <strong style="color:#B91C1C">${r.rechazados} no aplicado(s) por revisar</strong>
         y <strong style="color:#B91C1C">${r.fallidos} fallido(s)</strong>. Del más reciente al más viejo.</p>
       ${tabla}`,
     confirmButtonText: 'Cerrar',

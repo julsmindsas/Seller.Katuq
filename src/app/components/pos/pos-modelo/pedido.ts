@@ -183,4 +183,8 @@ export interface PagoInformation {
     integridad?: string;
     linkPago?: string;
     detalleIntegracion?: any;
+    /** Pasarela que generó el link: 'wompi' | 'epayco' | 'bold'. */
+    provider?: string;
+    /** Bold: cuándo vence el link (ISO). */
+    venceEn?: string;
 }

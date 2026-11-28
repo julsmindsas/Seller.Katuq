@@ -763,6 +763,25 @@
               <small class="form-text text-muted">{{ 'integrations.integrations.boldVigenciaAyuda' | translate }}</small>
             </div>
           </div>
+
+          <!-- Aviso de pago de Bold (D-738): la dirección que se pega en el panel de Bold -->
+          <div class="wc-webhook-box">
+            <div class="wc-webhook-box__header">
+              <i class="fa fa-link"></i>
+              <span>{{ 'integrations.integrations.boldAvisoTitulo' | translate }}</span>
+            </div>
+            <p class="wc-webhook-box__intro">{{ 'integrations.integrations.boldAvisoIntro' | translate }}</p>
+            <div class="wc-webhook-box__url-row">
+              <input type="text" class="wc-webhook-box__url" [value]="webhookUrlBold" readonly onfocus="this.select()"
+                aria-label="Dirección del aviso de pago de Bold">
+              <button type="button" class="btn btn-outline-primary wc-webhook-box__copy"
+                (click)="copiarWebhookBold()" [class.wc-webhook-box__copy--ok]="boldWebhookCopyOk">
+                <i [class]="boldWebhookCopyOk ? 'fa fa-check' : 'fa fa-clipboard'"></i>
+                {{ boldWebhookCopyOk ? ('integrations.integrations.copiada' | translate) : ('integrations.integrations.copiar' | translate) }}
+              </button>
+            </div>
+            <small class="form-text text-muted">{{ 'integrations.integrations.boldAvisoAyuda' | translate }}</small>
+          </div>
         </ng-container>
 
         <!-- ePayco Fields -->

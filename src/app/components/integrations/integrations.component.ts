@@ -219,6 +219,7 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
   wooBodegasLoading = false;
   wooBodegasError: string | null = null;
   wooWebhookCopyOk = false;
+  boldWebhookCopyOk = false;
 
   constructor(
     private fb: FormBuilder,
@@ -3579,6 +3580,30 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
       (navigator as any).clipboard.writeText(url).then(onDone).catch(() => this._fallbackCopy(url, onDone));
     } else {
       this._fallbackCopy(url, onDone);
+    }
+  }
+
+  /** Dirección del aviso de pago de Bold de esta empresa (D-738), para pegarla en el panel de Bold. */
+  get webhookUrlBold(): string {
+    const base = (environment as any).urlApi || 'https://back.katuq.com';
+    let companyId = '';
+    try {
+      const u = JSON.parse(localStorage.getItem('user') || 'null');
+      companyId = (u && u.company) || '';
+    } catch (_) { /* localStorage dañado: se muestra el molde */ }
+    return `${base}/v1/integration/bold/webhook/${companyId ? encodeURIComponent(companyId) : '{EMPRESA}'}`;
+  }
+
+  copiarWebhookBold(): void {
+    const url = this.webhookUrlBold;
+    const listo = () => {
+      this.boldWebhookCopyOk = true;
+      setTimeout(() => { this.boldWebhookCopyOk = false; }, 2000);
+    };
+    if (navigator && (navigator as any).clipboard && (navigator as any).clipboard.writeText) {
+      (navigator as any).clipboard.writeText(url).then(listo).catch(() => this._fallbackCopy(url, listo));
+    } else {
+      this._fallbackCopy(url, listo);
     }
   }
 

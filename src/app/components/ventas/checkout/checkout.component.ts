@@ -8,6 +8,7 @@ import { MaestroService } from 'src/app/shared/services/maestros/maestro.service
 import { PedidosUtilService } from '../service/pedidos.util.service';
 import { UserLogged } from 'src/app/shared/models/User/UserLogged';
 import { UserLite } from 'src/app/shared/models/User/UserLite';
+import Swal from "sweetalert2";
 declare var WidgetCheckout: any;
 
 @Component({
@@ -800,9 +801,15 @@ export class CheckOutComponent implements OnInit, OnChanges {
     if (!this.pedido) {
       console.error("Pedido no inicializado en gotToPaymentOrder");
       this.mostrarError("No se pudo procesar el pedido. Por favor, intente de nuevo.");
-      return; 
+      return;
     }
-    
+
+    // Antes el botón quedaba gris sin decir por qué: ahora explica qué falta y lleva allí.
+    if (!this.pedidoValido) {
+      this.avisarDatosFaltantes();
+      return;
+    }
+
     // Verificar forma de pago seleccionada
     if (!this.form.valid) {
       this.mostrarError("Por favor, seleccione una forma de pago.");
@@ -1050,6 +1057,54 @@ export class CheckOutComponent implements OnInit, OnChanges {
   /**
    * Verifica si el pedido tiene datos válidos para procesar
    */
+  /** Lo que le falta al pedido para «Comprar y pagar», en el orden en que se llena. */
+  private datosFaltantes(): { paso: 'cliente' | 'envio' | 'facturacion' | 'carrito'; texto: string }[] {
+    const faltan: { paso: 'cliente' | 'envio' | 'facturacion' | 'carrito'; texto: string }[] = [];
+    if (!this.pedido?.carrito?.length) faltan.push({ paso: 'carrito', texto: 'Agrega al menos un producto al carrito.' });
+    if (!this.pedido?.cliente) faltan.push({ paso: 'cliente', texto: 'Elige el cliente del pedido.' });
+    if (!this.pedido?.envio) faltan.push({ paso: 'envio', texto: 'Completa los datos de envío (la dirección de entrega).' });
+    if (!this.pedido?.facturacion) faltan.push({ paso: 'facturacion', texto: 'Completa los datos de facturación.' });
+    return faltan;
+  }
+
+  /**
+   * Explica por qué no se puede continuar y, al aceptar, abre lo primero que
+   * falta: en la venta asistida son las pestañas «Envío» / «Facturación»; en
+   * esta misma pantalla, el paso del acordeón.
+   */
+  private avisarDatosFaltantes(): void {
+    const faltan = this.datosFaltantes();
+    if (!faltan.length) return;
+    const primero = faltan[0];
+    const lista = faltan.map((f) => `<li style="margin:4px 0">${f.texto}</li>`).join('');
+    const puedeIr = primero.paso === 'envio' || primero.paso === 'facturacion' || primero.paso === 'cliente';
+    Swal.fire({
+      title: 'Falta información para continuar',
+      icon: 'warning',
+      html: `<p>Antes de «Comprar y pagar», falta:</p><ul style="text-align:left;display:inline-block">${lista}</ul>`,
+      confirmButtonText: puedeIr ? (primero.paso === 'cliente' ? 'Ir al cliente' : primero.paso === 'envio' ? 'Ir a Envío' : 'Ir a Facturación') : 'Entendido',
+      confirmButtonColor: '#5F3FE0',
+    }).then((r) => {
+      if (r.isConfirmed && puedeIr) this.irAPaso(primero.paso);
+    });
+  }
+
+  private irAPaso(paso: string): void {
+    // Venta asistida: pestañas de Bootstrap fuera de este componente.
+    const pestana = document.getElementById(paso === 'envio' ? 'tab-envio' : paso === 'facturacion' ? 'tab-facturacion' : '');
+    if (pestana) {
+      pestana.click();
+      pestana.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      (pestana as HTMLElement).focus?.();
+      return;
+    }
+    // Esta pantalla sola: abrir el paso del acordeón.
+    this.activeStep = paso;
+    this.ref.detectChanges();
+    const cabecera = document.getElementById(paso === 'cliente' ? 'headingCliente' : paso === 'envio' ? 'headingEnvio' : 'headingFacturacion');
+    cabecera?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
   get pedidoValido(): boolean {
     return !!(
       this.pedido && 
