@@ -3730,7 +3730,7 @@ export class CrearVentasComponent
       html:
         `<p>Mándale este link de pago de Bold al cliente del pedido <b>${escapar(nroPedido)}</b>:</p>` +
         `<input id="link-bold" class="swal2-input" readonly value="${escapar(link)}" style="font-size:14px">` +
-        (vence ? `<p style="font-size:13px;color:#6b6880">Vence el ${escapar(vence)}.</p>` : ""),
+        (vence ? `<p style="font-size:13px;color:#6b6880">Vence el ${escapar(vence)}</p>` : ""),
       showCancelButton: true,
       confirmButtonText: "Copiar link",
       cancelButtonText: "Cerrar",

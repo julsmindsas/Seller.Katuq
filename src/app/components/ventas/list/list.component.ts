@@ -627,6 +627,15 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       });
     }
 
+    // D-739: copiar el link de Bold del pedido, o uno nuevo si el anterior venció.
+    if (this.puedeNuevoLinkBold(pedido)) {
+      items.push({
+        label: 'Link de Bold',
+        icon: 'pi pi-link',
+        command: () => this.linkBold(this.selectedMenuPedido)
+      });
+    }
+
     // D-723: el pago de pasarela de un pedido cancelado ya se devolvió desde el panel de la pasarela.
     if (this.puedeMarcarDevuelto(pedido)) {
       items.push({
@@ -2521,6 +2530,57 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
   verAvisosPago(pedido: any): void {
     if (!pedido?._id || !this.puedeVerAvisosPago()) return;
     abrirAvisosPago(this.devolucionPago, pedido);
+  }
+
+  /** D-739: pedido cobrado con Bold y todavía sin pagar (ni cancelado). */
+  puedeNuevoLinkBold(pedido: any): boolean {
+    if (this.isFromProduction || !pedido?._id || !this.companyFeatures.isEnabled("paymentGatewayBold")) return false;
+    if (pedido.pagoInformation?.provider !== "bold") return false;
+    return !["Aprobado", "Pagado", "Cancelado", "Precancelado"].includes(pedido.estadoPago);
+  }
+
+  /**
+   * D-739: link de Bold para reenviar. El servidor solo crea uno nuevo si el anterior ya no sirve
+   * (Bold no deja anular un link: dos vivos = riesgo de doble pago). Si el actual sigue vigente,
+   * se ofrece copiarlo para reenviarlo tal cual.
+   */
+  async linkBold(pedido: any): Promise<void> {
+    if (!this.puedeNuevoLinkBold(pedido)) return;
+    Swal.fire({ title: "Link de Bold", text: "Revisando con Bold…", didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+    try {
+      const r = await firstValueFrom(this.devolucionPago.nuevoLinkBold(pedido._id));
+      pedido.pagoInformation = { ...(pedido.pagoInformation || {}), linkPago: r.linkPago, linkId: r.linkId, venceEn: r.venceEn, monto: r.monto };
+      this.mostrarLinkParaCopiar("Link nuevo de Bold", `El link anterior ya no se podía pagar (venció o su pago se anuló). Este es por ${new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(r.monto)}:`, r.linkPago, r.venceEn);
+    } catch (e: any) {
+      const codigo = e?.error?.code;
+      const mensaje = e?.error?.message || "No pudimos crear el link nuevo.";
+      const actual = pedido.pagoInformation?.linkPago;
+      if (codigo === "LINK_VIGENTE" && actual) {
+        this.mostrarLinkParaCopiar("El link actual sigue sirviendo", mensaje, actual, pedido.pagoInformation?.venceEn);
+      } else {
+        Swal.fire({ icon: "warning", title: "Link de Bold", text: mensaje, confirmButtonColor: "#5F3FE0" });
+      }
+    }
+  }
+
+  private mostrarLinkParaCopiar(titulo: string, texto: string, link: string, venceEn?: string): void {
+    const esc = (t: string) => String(t || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
+    const vence = venceEn ? new Date(venceEn).toLocaleString("es-CO", { timeZone: "America/Bogota", dateStyle: "medium", timeStyle: "short" }) : "";
+    Swal.fire({
+      title: titulo,
+      icon: "info",
+      html: `<p>${esc(texto)}</p><input class="swal2-input" readonly value="${esc(link)}" style="font-size:14px">` +
+        (vence ? `<p style="font-size:13px;color:#6b6880">Vence el ${esc(vence)}</p>` : ""),
+      showCancelButton: true,
+      confirmButtonText: "Copiar link",
+      cancelButtonText: "Cerrar",
+      confirmButtonColor: "#5F3FE0",
+      preConfirm: () => navigator.clipboard?.writeText(link).then(() => true, () => false) ?? false,
+    }).then((r) => {
+      if (!r.isConfirmed) return;
+      if (r.value) this.toastrService.success("Link de Bold copiado. Ya lo puedes pegar en WhatsApp o en un correo.");
+      else this.toastrService.info("No se pudo copiar solo: selecciona el link y cópialo a mano.");
+    });
   }
 
   /** D-723: registra que el pago de pasarela ya se devolvió, con la referencia de la pasarela. */

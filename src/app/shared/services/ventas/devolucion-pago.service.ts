@@ -120,4 +120,9 @@ export class DevolucionPagoService extends BaseService {
       map((r) => r.data as DevolucionPagoVista),
     );
   }
+
+  /** D-739: link nuevo de Bold cuando el anterior ya no sirve (el servidor lo comprueba con Bold). */
+  nuevoLinkBold(orderId: string): Observable<{ linkPago: string; linkId: string; venceEn: string; monto: number; nroPedido: string }> {
+    return this.postSinLoader<any>(`/v1/orders/${encodeURIComponent(orderId)}/bold/nuevo-link`, {}).pipe(map((r) => r.data));
+  }
 }

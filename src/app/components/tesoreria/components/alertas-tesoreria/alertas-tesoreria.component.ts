@@ -124,12 +124,14 @@ export class AlertasTesoreriaComponent implements OnChanges, OnDestroy {
 
   /** Ticket 1452: si la página trae un pago de más, el encabezado habla de «avisos» y no de referencias ni de anti-fraude. */
   get hayPagoDeMas(): boolean {
-    return (this.grupos || []).some(g => g?.alertType === 'sobrepago');
+    return (this.grupos || []).some(g => g?.alertType === 'sobrepago' || g?.alertType === 'pago_pasarela');
   }
 
   tipoLabel(grupo: AlertGroup): string {
     // Ticket 1452: pago de más que el ajuste al peso no tocó.
     if (grupo?.alertType === 'sobrepago') return this.translate.instant('tesoreria.alertasTesoreria.tipoSobrepago');
+    // D-739: pago doble, pago a un pedido cancelado o anulación avisados por la pasarela.
+    if (grupo?.alertType === 'pago_pasarela') return this.translate.instant('tesoreria.alertasTesoreria.tipoPagoPasarela');
     return grupo?.alertType === 'duplicate_file'
       ? this.translate.instant('tesoreria.alertasTesoreria.tipoArchivoRepetido')
       : this.translate.instant('tesoreria.alertasTesoreria.tipoComprobanteRepetido');
@@ -138,6 +140,7 @@ export class AlertasTesoreriaComponent implements OnChanges, OnDestroy {
   /** Explicación en palabras sencillas de por qué salió el aviso. */
   explicacion(grupo: AlertGroup): string {
     if (grupo?.alertType === 'sobrepago') return grupo.mensaje || this.translate.instant('tesoreria.alertasTesoreria.textoSobrepago');
+    if (grupo?.alertType === 'pago_pasarela') return grupo.mensaje || '';
     const clave = grupo?.alertType === 'duplicate_file'
       ? 'tesoreria.alertasTesoreria.textoArchivoRepetido'
       : grupo?.generica

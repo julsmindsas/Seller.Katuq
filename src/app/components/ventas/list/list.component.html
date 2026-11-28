@@ -724,6 +724,10 @@
                                                         <button type="button" class="pedido-detail__btn pedido-detail__btn--ghost" *ngIf="puedeVerAvisosPago()" (click)="verAvisosPago(pedidoDetalle)">
                                                             <i class="pi pi-bell"></i> Avisos de pago
                                                         </button>
+                                                        <!-- D-739: copiar el link de Bold, o uno nuevo si el anterior venció -->
+                                                        <button type="button" class="pedido-detail__btn pedido-detail__btn--ghost" *ngIf="puedeNuevoLinkBold(pedidoDetalle)" (click)="linkBold(pedidoDetalle)">
+                                                            <i class="pi pi-link"></i> Link de Bold
+                                                        </button>
                                                         <button type="button" class="pedido-detail__btn pedido-detail__btn--primary" (click)="openOptionsModal(pedidoDetalle)">
                                                             <i class="pi pi-ellipsis-h"></i> {{ 'Más opciones' | translate }}
                                                         </button>

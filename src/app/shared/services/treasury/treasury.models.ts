@@ -9,7 +9,7 @@ export type AiFlag = 'clear' | 'duplicate';
 export type ReviewAction = 'approve' | 'reject';
 export type PaymentOrigin = 'vendedor' | 'tesorero' | 'pos' | 'webhook';
 export type AlertSeverity = 'high' | 'medium';
-export type AlertType = 'duplicate_file' | 'duplicate_ref' | 'sobrepago';
+export type AlertType = 'duplicate_file' | 'duplicate_ref' | 'sobrepago' | 'pago_pasarela';
 
 /** GET /config */
 export interface TreasuryConfig {
