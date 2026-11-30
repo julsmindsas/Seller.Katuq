@@ -14643,3 +14643,16 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Pruebas:** servidor, mensajería 61/61 y bot y envíos 34/34 (locales, D-566). Seller: compilación sin errores. Recorrido en navegador contra la copia de desarrollo a 1440 y 390 px, con datos de la forma real de ALMARA. Un verificador independiente revisó punto por punto los 14 de 1670 y 1676: 12 funcionan en el código; el video largo y «Usar» en el chat de otro asesor quedan por probar con datos reales.
 - **Publicado (30-nov, 15:52 hora de Colombia):** servidor a1463f80 y Seller 2026.11.30.7. Salió junto con lo de otra sesión que Daniel aprobó (D-742 a D-745 y los tickets 1654, 1656, 1659 y 1682). Faltan la prueba con mensajes reales y corregir la hora de las 949 filas viejas, que necesita el sí de Daniel.
 - **Datos (30-nov, con el sí de Daniel):** las 949 respuestas del historial del celular de ALMARA quedaron con su hora real: 134 en octubre y 815 en noviembre. Solo se cambió la hora, en una sola operación con conteo exacto. Antes se hizo una prueba sin cambios, y el respaldo de la hora anterior quedó en la copia local de la sesión.
+
+### 2026-11-30 — D-718 (seguimiento): DistriSex pasa a producción en OH MY STORE
+
+- **Aprobación:** Daniel, 30-nov («poner esta integración en producción», «sí, cancela los 9 pedidos»). DistriSex habilitó su ambiente de producción el mismo día, después de las pruebas.
+- **Etiqueta:** el estado `completed` de DistriSex se muestra como «Completado», igual que allá (front `e4d23515`, versión 2026.11.30.1). El aviso de completado del 76015 llegó firmado y Katuq lo registró en ORE-002305.
+- **Pedidos de prueba cerrados antes del cambio:** los 13 quedaron cerrados en el ambiente de pruebas (11 cancelados, 76002 y 76015 completados), para que la consulta de estados no los busque en producción. ORE-002303 quedó «En despacho» con aviso: la tienda lo había anulado a mano y la cancelación de Shopify no lo pasó a Cancelado; falta revisar por qué.
+- **Cambio a producción:** la configuración de la integración apunta al ambiente de producción de DistriSex con sus llaves propias. Comprobado desde el servidor de producción: `ping` (ambiente `live`), datos de facturación, ubicaciones, catálogo (1.217 productos) y existencias. Se reinició el servicio porque guarda en memoria 24 horas los datos de facturación y ubicaciones.
+- **Existencias reales:** el flow de existencias tomó las de producción en su corrida siguiente y el de Shopify las publicó. El body de la muestra (LT-PBM-21141) no existe en el catálogo de producción y quedó en cero, sin venta; el accesorio DS-JO-068-SNAKE-FUC quedó con su existencia real.
+- **Sin cambios:** catálogo diario con la muestra, existencias y consulta de pedidos activos; el envío automático de pedidos (`distrisex-orders-push-oms`) sigue apagado y los pedidos se despachan a mano desde Despachos.
+- **Pendiente:**
+  - Primer pedido real: DistriSex pidió que se le avise al enviarlo, para revisarlo antes de aprobarlo.
+  - Confirmar el secreto de avisos de producción y ver llegar el primer aviso.
+  - Ampliar la muestra del catálogo y decidir el envío automático, con el sí de Daniel.
