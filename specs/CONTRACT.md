@@ -14629,3 +14629,15 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
   - No aplica a ítems libres, productos no inventariables ni la fila de un combo cerrado. Estilos propios del popover (`cot-stock-popover`): los de la venta asistida solo cargan con esa pantalla.
 - **Pruebas:** tsc y build; contra katuq_dev (solo lectura) la A-23H sale en la búsqueda con 34 unid. y la consulta por bodegas da ZF-01 15, BOG-01 10, MED-VIT 8 y CAL-VIT 1.
 - **Estado:** sin publicar.
+
+### 2026-11-30 — D-738: Comunicaciones para atender, historial completo del chat y chat más visible (CONV; tickets 1660, 1665, 1670, 1671, 1676)
+- **Origen:** Daniel no veía las mejoras en ALMARA. Las notas de voz no le sonaban, el historial del cliente no salía y no encontraba cómo adjuntar. Además, la entrada a Comunicaciones parecía hecha para mandar publicidad.
+- **Causas (comprobadas en producción, solo lectura):** el chat traía solo los 50 mensajes más recientes, sin forma de pedir los anteriores. Las respuestas del historial del celular (coexistencia) quedaban guardadas con la hora de la sincronización y llenaban la primera página. En Comunicaciones › WhatsApp el clip y el micrófono dependían de un dato que esa pantalla no pasa. La pestaña de Daniel estaba abierta desde antes de la publicación. Las notas de voz sí se reproducen (registro del servidor 18:10 UTC).
+- **Cambios:**
+  - «Ver mensajes anteriores», con un cursor de hora e id en el servidor (`beforeId` opcional; sin él, todo igual).
+  - Las respuestas del historial del celular se guardan con su hora real de ahora en adelante (`sentAtMs` opcional en `registerSuccess`; ningún otro llamador cambia). Las 949 filas viejas de ALMARA se corrigen solo con ensayo sin escribir y el sí de Daniel.
+  - El clip y el micrófono salen en las dos pantallas.
+  - Sin «Nueva campaña» ni la pestaña de envíos masivos en Comunicaciones (1665), con el botón «Nuevo chat» y los nombres «chats» y «Opttia» (1660, parcial).
+  - Chat abierto más grande y paneles al lado, uno a la vez (1671, punto 3).
+- **Bot de Opttia:** no cambia qué responde, cuándo se calla ni el traspaso. El historial del celular no va al bot.
+- **Pruebas:** servidor, mensajería 61/61 y bot y envíos 34/34 (locales, D-566). Seller: compilación sin errores. Recorrido en navegador contra la copia de desarrollo a 1440 y 390 px, con datos de la forma real de ALMARA. Un verificador independiente revisó punto por punto los 14 de 1670 y 1676: 12 funcionan en el código; el video largo y «Usar» en el chat de otro asesor quedan por probar con datos reales.
