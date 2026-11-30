@@ -3,6 +3,7 @@
 // y pedido dentro del chat, respuestas rápidas como chips. El botón Enviar es
 // el morado de Katuq (#5F3FE0), como el resto de acciones principales.
 @import '../../../../../shared/styles/katuq-marketing';
+@import '../../../inbox-core/formato/texto-chat';
 
 // Tinta de los avisos: --ds-warn / --ds-err sobre su fondo suave no llegan a 4.5:1 (AA) en letra pequeña.
 // Mientras se decide si se oscurecen los tokens, el texto usa estas tintas y el fondo sigue siendo --ds-*-soft.
@@ -282,6 +283,9 @@ $wa-tinta-error: #b42f2f;
     color: var(--km-ink);
     white-space: pre-wrap;
     word-break: break-word;
+
+    // Negrita, cursiva, tachado, monoespaciado y enlaces (llegan por [innerHTML]).
+    ::ng-deep { @include texto-chat-marcado; }
   }
 
   &__media {
@@ -289,6 +293,13 @@ $wa-tinta-error: #b42f2f;
     font-size: 13px;
     color: var(--km-muted);
     font-weight: 600;
+  }
+
+  // Tipo que Katuq no sabe mostrar (encuesta…): el aviso en tinta normal, con ícono, para que no parezca vacío.
+  &__media--aviso {
+    color: var(--km-ink);
+    font-style: italic;
+    letter-spacing: normal;
   }
 
   &__meta {

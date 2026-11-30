@@ -25,7 +25,7 @@
     <div class="madj__tarjeta madj__tarjeta--apagada" *ngIf="!disponible; else disponibleTpl">
       <span class="madj__icono" aria-hidden="true"><i class="fa" [ngClass]="esImagen ? 'fa-picture-o' : iconoDocumento"></i></span>
       <span class="madj__info">
-        <span class="madj__nombre">{{ nombreArchivo }}</span>
+        <span class="madj__nombre" [attr.title]="nombreArchivo">{{ nombreArchivo }}</span>
         <span class="madj__detalle">{{ claveMotivo | translate }}</span>
       </span>
     </div>
@@ -36,7 +36,7 @@
     <div class="madj__tarjeta madj__tarjeta--apagada" *ngIf="estado?.estado === 'error'; else normal" role="status">
       <span class="madj__icono" aria-hidden="true"><i class="fa fa-exclamation-circle"></i></span>
       <span class="madj__info">
-        <span class="madj__nombre">{{ nombreArchivo }}</span>
+        <span class="madj__nombre" [attr.title]="nombreArchivo">{{ nombreArchivo }}</span>
         <span class="madj__detalle">{{ claveFallo | translate }}</span>
       </span>
       <button *ngIf="puedeReintentarBajar" type="button" class="madj__boton madj__boton--sec" (click)="reintentarBajar()">
@@ -111,7 +111,7 @@
         <div class="madj__tarjeta" *ngIf="!reproducir || estado?.estado !== 'listo'">
           <span class="madj__icono" aria-hidden="true"><i class="fa fa-film"></i></span>
           <span class="madj__info">
-            <span class="madj__nombre">{{ nombreArchivo }}</span>
+            <span class="madj__nombre" [attr.title]="nombreArchivo">{{ nombreArchivo }}</span>
             <span class="madj__detalle" *ngIf="!reproducir && tamano">{{ tamano }}</span>
             <span class="madj__detalle" *ngIf="reproducir" role="status">{{ 'notificaciones.redes3.adjuntos.cargando' | translate }}</span>
           </span>

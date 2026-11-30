@@ -5,7 +5,7 @@
  * Los topes y los tipos son solo para avisar antes de subir: quien decide es el servidor (firma del archivo,
  * reducción de fotos grandes y topes de WhatsApp).
  */
-import { MediaKind } from "../models/whatsapp-thread.model";
+import { MediaKind, TipoNoAdmitido } from "../models/whatsapp-thread.model";
 
 const MB = 1024 * 1024;
 
@@ -31,6 +31,34 @@ export const ACCEPT_WHATSAPP = [
   ".m4a",
   ".mp3",
 ].join(",");
+
+/** Extensiones que WhatsApp acepta (las mismas del servidor: services/messaging/media/adjunto.js). */
+const EXTENSIONES_WHATSAPP: ReadonlySet<string> = new Set([
+  "jpg", "jpeg", "png", "pdf", "docx", "xlsx", "pptx", "txt", "mp4", "3gp", "mp3", "m4a", "aac", "amr", "ogg", "opus",
+]);
+
+/** Formatos que WhatsApp acepta, para cuando el archivo no tiene extensión. */
+const MIMES_WHATSAPP: ReadonlySet<string> = new Set([
+  "image/jpeg", "image/png", "application/pdf", "text/plain",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "video/mp4", "video/3gpp", "audio/mpeg", "audio/mp3", "audio/mp4", "audio/x-m4a", "audio/aac", "audio/amr", "audio/ogg",
+]);
+
+/**
+ * ¿WhatsApp acepta este archivo? Se mira la extensión (o, sin extensión, el formato que dice el navegador) para
+ * avisar AL ELEGIRLO, antes de subir: un ZIP, un RAR, un .md o un .doc viejo no salen. Quien decide al final es
+ * el servidor, por la firma de los bytes.
+ */
+export function tipoAdmitidoWhatsapp(archivo: { type?: string; name?: string }): boolean {
+  const nombre = String(archivo.name || "").toLowerCase();
+  const punto = nombre.lastIndexOf(".");
+  const extension = punto > 0 ? nombre.slice(punto + 1) : "";
+  if (extension) return EXTENSIONES_WHATSAPP.has(extension);
+  const tipo = String(archivo.type || "").split(";")[0].trim().toLowerCase();
+  return MIMES_WHATSAPP.has(tipo);
+}
 
 /** Tope por tipo antes de subir. Las fotos de más de 5 MB las reduce el servidor, así que se dejan hasta 25 MB. */
 export const TOPE_SUBIDA: Record<MediaKind, number> = {
@@ -110,4 +138,36 @@ export function nuevoClientMessageId(): string {
 /** Enlace de Google Maps de una ubicación (se abre aparte; no lleva datos de Katuq). */
 export function enlaceMapa(lat: number, lng: number): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lng}`)}`;
+}
+
+/**
+ * ¿Es el texto que el servidor guarda en lugar de un archivo («[imagen]», «[documento: x.pdf]», «[nota de voz]»…)?
+ * Lo leen el bot, la lista y la búsqueda; en la burbuja, junto al archivo, sobra. Solo se usa cuando el mensaje
+ * trae el archivo o la ubicación: un texto «[imagen]» escrito a mano, sin archivo, se muestra tal cual.
+ */
+export function esMarcadorDeArchivo(texto: string | null | undefined): boolean {
+  const t = String(texto || "").trim();
+  if (!t) return false;
+  return /^\[(imagen|video|audio|nota de voz|documento|sticker|ubicación)\]$/i.test(t) || /^\[(documento|ubicación): [\s\S]*\]$/i.test(t);
+}
+
+/** Tipos de entrante que el chat sabe pintar (con texto o con archivo). */
+const TIPOS_CONOCIDOS: ReadonlySet<string> = new Set([
+  "", "text", "image", "photo", "audio", "voice", "ptt", "video", "document", "file", "sticker", "location",
+  "contacts", "interactive", "button", "reaction", "order", "system",
+]);
+
+const NO_ADMITIDOS: ReadonlySet<string> = new Set(["encuesta", "editado", "unaVez", "evento", "videoRedondo", "otro"]);
+
+/**
+ * Qué mandó el cliente que Katuq no sabe mostrar, o null si es un tipo conocido. `dichoPorServidor` es el
+ * `tipoNoAdmitido` del listado (si el servidor lo manda); si no, una encuesta se reconoce por su tipo y lo demás
+ * queda como «otro».
+ */
+export function noAdmitidoDe(tipoCrudo: string | null | undefined, dichoPorServidor?: unknown): TipoNoAdmitido | null {
+  const tipo = String(tipoCrudo || "").toLowerCase();
+  if (TIPOS_CONOCIDOS.has(tipo)) return null;
+  if (typeof dichoPorServidor === "string" && NO_ADMITIDOS.has(dichoPorServidor)) return dichoPorServidor as TipoNoAdmitido;
+  if (/^poll/.test(tipo)) return "encuesta";
+  return "otro";
 }

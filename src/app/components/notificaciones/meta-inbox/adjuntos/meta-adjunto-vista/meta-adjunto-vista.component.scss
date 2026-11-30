@@ -128,9 +128,10 @@ $linea: #e9e6f3;
   font-weight: 700;
   letter-spacing: normal;
   color: $ink !important;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  // Nombre completo, con ajuste de línea (también va en el title al pasar el cursor).
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .madj__tarjeta--etiqueta .madj__nombre {

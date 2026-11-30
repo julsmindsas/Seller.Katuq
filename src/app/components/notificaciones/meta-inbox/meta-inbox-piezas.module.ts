@@ -4,6 +4,7 @@ import { FormsModule } from "@angular/forms";
 import { TranslateModule } from "@ngx-translate/core";
 
 import { InboxCoreModule } from "../inbox-core/inbox-core.module";
+import { TextoChatPipe } from "../inbox-core/formato/texto-chat.pipe";
 import { CopMonedaPipe } from "../../../shared/pipes/cop-moneda.pipe";
 import { MetaHiloDetalleComponent } from "./components/meta-hilo-detalle/meta-hilo-detalle.component";
 import { MetaContactPanelComponent } from "./components/meta-contact-panel/meta-contact-panel.component";
@@ -19,7 +20,7 @@ import { MetaAdjuntarComponent } from "./adjuntos/meta-adjuntar/meta-adjuntar.co
  */
 @NgModule({
   declarations: [MetaHiloDetalleComponent, MetaContactPanelComponent, MetaAdjuntoVistaComponent, MetaAdjuntarComponent],
-  imports: [CommonModule, FormsModule, TranslateModule, CopMonedaPipe, InboxCoreModule],
+  imports: [CommonModule, FormsModule, TranslateModule, CopMonedaPipe, InboxCoreModule, TextoChatPipe],
   exports: [MetaHiloDetalleComponent, MetaContactPanelComponent],
 })
 export class MetaInboxPiezasModule {}

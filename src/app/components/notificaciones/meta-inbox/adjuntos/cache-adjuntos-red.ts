@@ -14,7 +14,7 @@ export type MotivoFalloAdjuntoRed = 'vencido' | 'pesado' | 'noDisponible' | 'rei
 
 export type EstadoAdjuntoRed =
   | { estado: 'cargando' }
-  | { estado: 'listo'; url: SafeUrl; cruda: string; mime: string }
+  | { estado: 'listo'; url: SafeUrl; cruda: string; mime: string; bytes: number }
   | { estado: 'error'; motivo: MotivoFalloAdjuntoRed };
 
 export function motivoDeFalloRed(err: unknown): MotivoFalloAdjuntoRed {
@@ -178,7 +178,7 @@ export class CacheAdjuntosRed {
   private ponerListo(clave: string, kind: ReturnType<typeof kindDeAdjunto>, blob: Blob, mimeDicho?: string | null): void {
     const mime = !kind || kind === 'document' ? 'application/octet-stream' : mimeSeguroRed(kind, blob.type, mimeDicho);
     const cruda = URL.createObjectURL(new Blob([blob], { type: mime }));
-    this.mapa.set(clave, { estado: 'listo', cruda, mime, url: this.sanitizer.bypassSecurityTrustUrl(cruda) });
+    this.mapa.set(clave, { estado: 'listo', cruda, mime, bytes: blob.size, url: this.sanitizer.bypassSecurityTrustUrl(cruda) });
   }
 
   /** Guarda el archivo ya bajado con su nombre (sin abrir pestañas con el blob). */

@@ -181,15 +181,16 @@
                   </span>
                 </a>
               </ng-container>
+              <!-- Texto con el formato de WhatsApp y enlaces activos: escapado y pasado por el sanitizador (textoChat) -->
               <p
                 class="thread-detail__body-text"
-                *ngIf="!esPlaceholder(item.msg) && (vistaArchivo(item.msg) ? item.msg.body : true)"
-              >
-                {{ vistaArchivo(item.msg) ? item.msg.body : (item.msg.body || item.msg.snippet) }}
-              </p>
+                *ngIf="textoDe(item.msg) as texto"
+                [innerHTML]="texto | textoChat"
+              ></p>
               <p
                 class="thread-detail__media"
                 *ngIf="esPlaceholder(item.msg)"
+                [class.thread-detail__media--aviso]="!!item.msg.noAdmitido"
               >
                 {{ mediaLabel(item.msg) }}
               </p>

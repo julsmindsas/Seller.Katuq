@@ -134,9 +134,12 @@ export class MetaAdjuntoVistaComponent implements OnChanges, AfterViewInit, DoCh
     return !!e && e.estado === 'listo' && e.mime === 'application/octet-stream' && this.kind !== 'document';
   }
 
+  /** Peso: el que dice el servidor o, si no lo sabe (lo que manda el cliente), el del archivo ya bajado. */
   get tamano(): string {
     const idioma = (this.translate.currentLang || 'es').slice(0, 2);
-    return tamanoLegibleRed(this.adjunto?.bytes, LOCALE_POR_IDIOMA[idioma] || idioma);
+    const e = this.estado;
+    const bytes = this.adjunto?.bytes || (e && e.estado === 'listo' ? e.bytes : null);
+    return tamanoLegibleRed(bytes, LOCALE_POR_IDIOMA[idioma] || idioma);
   }
 
   get nombreArchivo(): string {

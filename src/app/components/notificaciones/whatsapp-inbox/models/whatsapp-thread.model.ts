@@ -147,7 +147,15 @@ export interface WhatsappMessage {
   adjuntos?: MediaInfo[];
   /** Bandeja única: ubicación que mandó el cliente. */
   ubicacion?: UbicacionMensaje | null;
+  /**
+   * Entrante de un tipo que Katuq no sabe mostrar (una encuesta, un mensaje editado…): qué fue, para avisarlo en
+   * palabras. Sin texto, la burbuja dice «El cliente envió una encuesta; ábrela en el celular».
+   */
+  noAdmitido?: TipoNoAdmitido | null;
 }
+
+/** Lo que mandó el cliente y Katuq no sabe mostrar. */
+export type TipoNoAdmitido = "encuesta" | "editado" | "unaVez" | "evento" | "videoRedondo" | "otro";
 
 /**
  * Línea del carrito que el bot de pedidos lleva armado en una conversación.

@@ -417,13 +417,23 @@ export class WhatsappThreadDetailComponent
     return !!(msg.adjuntos?.length || msg.ubicacion);
   }
 
+  /**
+   * El archivo o la ubicación se pintan siempre que el servidor los mande (también en Comunicaciones › WhatsApp:
+   * el servidor solo los manda a las empresas con la bandeja única, igual que en Comunicaciones › Todos).
+   */
   vistaArchivo(msg: WhatsappMessage): boolean {
-    return this.atencion && this.conArchivo(msg);
+    return this.conArchivo(msg);
   }
 
-  /** Sin la bandeja (buzón viejo), un mensaje con archivo y sin texto dice «Foto», «Audio»… como siempre. */
+  /** Mensaje sin texto ni archivo (o de un tipo que Katuq no sabe mostrar): se dice qué llegó con palabras. */
   esPlaceholder(msg: WhatsappMessage): boolean {
-    return !!msg.mediaPlaceholder || (!this.atencion && this.conArchivo(msg) && !(msg.body || "").trim());
+    return !!msg.mediaPlaceholder;
+  }
+
+  /** Texto de la burbuja: con archivo, solo el que lo acompaña; sin archivo, el texto (o el resumen). */
+  textoDe(msg: WhatsappMessage): string {
+    if (this.esPlaceholder(msg)) return "";
+    return this.vistaArchivo(msg) ? msg.body || "" : msg.body || msg.snippet || "";
   }
 
   trackAdjunto(_: number, a: MediaInfo): string {
@@ -591,6 +601,23 @@ export class WhatsappThreadDetailComponent
 
   /** Etiqueta del placeholder de media. */
   mediaLabel(msg: WhatsappMessage): string {
+    // Claves literales (no armadas en ejecución) para que el revisor de textos las encuentre.
+    switch (msg.noAdmitido) {
+      case "encuesta":
+        return this.translate.instant("notificaciones.wa2.noAdmitido.encuesta");
+      case "editado":
+        return this.translate.instant("notificaciones.wa2.noAdmitido.editado");
+      case "unaVez":
+        return this.translate.instant("notificaciones.wa2.noAdmitido.unaVez");
+      case "evento":
+        return this.translate.instant("notificaciones.wa2.noAdmitido.evento");
+      case "videoRedondo":
+        return this.translate.instant("notificaciones.wa2.noAdmitido.videoRedondo");
+      case "otro":
+        return this.translate.instant("notificaciones.wa2.noAdmitido.otro");
+      default:
+        break;
+    }
     switch (msg.type) {
       case "image":
         return this.translate.instant('notificaciones.whatsapp.media.image');

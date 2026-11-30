@@ -673,7 +673,12 @@ export class MetaHiloDetalleComponent implements OnChanges, OnDestroy, AfterView
     if (!this.esTiktok) {
       // Bandeja única: el archivo se ve dentro de la burbuja.
       if (this.vistaArchivo(m)) return null;
-      return !m.body && m.mediaUrl ? this.translate.instant('notificaciones.meta.attachment') : null;
+      if (!m.body && m.mediaUrl) return this.translate.instant('notificaciones.meta.attachment');
+      // Entrante sin texto ni archivo: un tipo que Katuq no sabe mostrar (encuesta, mensaje no admitido…).
+      if (m.direccion === 'inbound' && !m.body && this.adjuntosDe(m).length === 0) {
+        return this.translate.instant('notificaciones.redes3.noAdmitido', { canal: this.canalLabel });
+      }
+      return null;
     }
     if (this.imagenDe(m) || this.esPublicacion(m)) return null;
     if (m.tipo === 'sticker') return this.translate.instant('notificaciones.meta.tiktokSticker');
@@ -710,9 +715,12 @@ export class MetaHiloDetalleComponent implements OnChanges, OnDestroy, AfterView
     return Array.isArray(m.adjuntos) ? m.adjuntos : [];
   }
 
-  /** Con la bandeja, los archivos del mensaje se pintan dentro de la burbuja. */
+  /**
+   * Los archivos del mensaje se pintan dentro de la burbuja siempre que el servidor los mande (solo los manda a
+   * las empresas con la bandeja única), también en las pantallas de Instagram y Facebook fuera de la bandeja.
+   */
   vistaArchivo(m: MetaMensaje): boolean {
-    return this.usaArchivos && this.adjuntosDe(m).length > 0;
+    return canalConArchivos(this.canal) && this.adjuntosDe(m).length > 0;
   }
 
   trackAdjunto(i: number, a: MetaAdjunto): string {

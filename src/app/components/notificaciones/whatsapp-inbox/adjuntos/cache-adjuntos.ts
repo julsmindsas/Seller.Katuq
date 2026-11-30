@@ -6,17 +6,21 @@ import { MediaInfo } from "../models/whatsapp-thread.model";
 import { WhatsappInboxService } from "../whatsapp-inbox.service";
 import { esRutaDeMedia, mimeSeguro } from "./adjuntos.util";
 
-/** Por qué no se pudo bajar un archivo: 410 ya venció, 404 no está disponible, lo demás se puede reintentar. */
-export type MotivoFalloAdjunto = "vencido" | "noDisponible" | "reintentar";
+/**
+ * Por qué no se pudo bajar un archivo: 410 ya venció, 404 no está disponible, 413 es más pesado de lo que Katuq
+ * puede abrir (se mira en el celular; reintentar no lo arregla), lo demás se puede reintentar.
+ */
+export type MotivoFalloAdjunto = "vencido" | "noDisponible" | "muyPesado" | "reintentar";
 
 export type EstadoAdjunto =
   | { estado: "cargando" }
-  | { estado: "listo"; url: SafeUrl; cruda: string; mime: string }
+  | { estado: "listo"; url: SafeUrl; cruda: string; mime: string; bytes: number }
   | { estado: "error"; motivo: MotivoFalloAdjunto };
 
 export function motivoDeFallo(err: unknown): MotivoFalloAdjunto {
   const status = err instanceof HttpErrorResponse ? err.status : Number((err as any)?.status);
   if (status === 410) return "vencido";
+  if (status === 413) return "muyPesado";
   if (status === 404 || status === 403 || status === 422) return "noDisponible";
   return "reintentar";
 }
@@ -58,7 +62,7 @@ export class CacheAdjuntos {
         }
         const mime = a.kind === "document" ? "application/octet-stream" : mimeSeguro(a.kind, blob.type, a.mime);
         const cruda = URL.createObjectURL(new Blob([blob], { type: mime }));
-        this.mapa.set(a.url, { estado: "listo", cruda, mime, url: this.sanitizer.bypassSecurityTrustUrl(cruda) });
+        this.mapa.set(a.url, { estado: "listo", cruda, mime, bytes: blob.size, url: this.sanitizer.bypassSecurityTrustUrl(cruda) });
       },
       error: (err) => {
         this.enCurso.delete(a.url);

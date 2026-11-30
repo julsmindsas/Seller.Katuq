@@ -1,0 +1,26 @@
+// Marcado que pone `TextoChatPipe` dentro de la burbuja (llega por [innerHTML], fuera del encapsulado del
+// componente: se incluye bajo ::ng-deep). Plano, acento #5F3FE0, sin gradientes. Las clases no llevan «p-».
+@mixin texto-chat-marcado {
+  strong { font-weight: 700; color: inherit; }
+  em { font-style: italic; color: inherit; }
+  s { color: inherit; }
+  .txc-enlace {
+    color: #5F3FE0;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+    &:hover { color: #4a2fc0; }
+    &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 1px; border-radius: 3px; }
+  }
+  .txc-mono,
+  .txc-codigo {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92em;
+    color: inherit;
+    background: rgba(95, 63, 224, 0.08);
+    border-radius: 5px;
+    padding: 1px 4px;
+  }
+  .txc-mono { white-space: pre-wrap; display: inline-block; max-width: 100%; }
+}

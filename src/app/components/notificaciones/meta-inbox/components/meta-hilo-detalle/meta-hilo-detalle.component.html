@@ -84,7 +84,8 @@
                 (cargada)="alCargarAdjunto()"
               ></app-meta-adjunto-vista>
             </span>
-            <span class="mb-msg__texto" *ngIf="m.body">{{ m.body }}</span>
+            <!-- Texto con formato y enlaces activos: escapado y pasado por el sanitizador (textoChat) -->
+            <span class="mb-msg__texto" *ngIf="m.body" [innerHTML]="m.body | textoChat"></span>
             <!-- TikTok: imagen que escribió el cliente, ya descargada con la sesión -->
             <img class="mb-msg__imagen" *ngIf="imagenDe(m)" [src]="imagenDe(m)" alt="" (load)="alCargarImagen(m)" />
             <!-- TikTok: publicación compartida; su enlace es público -->

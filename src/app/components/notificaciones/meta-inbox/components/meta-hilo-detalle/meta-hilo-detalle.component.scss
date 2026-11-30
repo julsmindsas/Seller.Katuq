@@ -1,6 +1,8 @@
 /* Conversación abierta de los buzones de Meta — movida sin cambios desde meta-inbox-shell
    (tema canónico "Todos los pedidos": acento #5F3FE0, ink #211F3A, plano, sin gradientes). */
 
+@import '../../../inbox-core/formato/texto-chat';
+
 :host { display: contents; }
 
 $acento: #5f3fe0;
@@ -132,7 +134,12 @@ $error-bg: #fdecec;
     background: var(--ds-accent-soft);
     border-color: var(--ds-line-strong);
   }
-  &__texto { color: var(--ds-ink); font-size: 13px; }
+  &__texto {
+    color: var(--ds-ink);
+    font-size: 13px;
+    // Negrita, cursiva, tachado, monoespaciado y enlaces (llegan por [innerHTML]).
+    ::ng-deep { @include texto-chat-marcado; }
+  }
   &__adjunto { color: $muted; font-size: 13px; }
   /* [D-725] Quién envió el mensaje. */
   /* Hora y, con la bandeja única, quién envió. Los span llevan color y tamaño propios (span.ng-star-inserted). */

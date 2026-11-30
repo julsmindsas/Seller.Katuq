@@ -3,7 +3,7 @@
   <div class="wadj__tarjeta wadj__tarjeta--apagada" *ngIf="!a.disponible; else disponible">
     <span class="wadj__icono" aria-hidden="true"><i class="fa" [ngClass]="esImagen ? 'fa-picture-o' : iconoDocumento"></i></span>
     <span class="wadj__info">
-      <span class="wadj__nombre">{{ nombreArchivo }}</span>
+      <span class="wadj__nombre" [attr.title]="nombreArchivo">{{ nombreArchivo }}</span>
       <span class="wadj__detalle">{{ claveMotivo | translate }}</span>
     </span>
   </div>
@@ -13,7 +13,7 @@
     <div class="wadj__tarjeta wadj__tarjeta--apagada" *ngIf="estado?.estado === 'error'; else normal" role="status">
       <span class="wadj__icono" aria-hidden="true"><i class="fa fa-exclamation-circle"></i></span>
       <span class="wadj__info">
-        <span class="wadj__nombre">{{ nombreArchivo }}</span>
+        <span class="wadj__nombre" [attr.title]="nombreArchivo">{{ nombreArchivo }}</span>
         <span class="wadj__detalle">{{ claveFallo | translate }}</span>
       </span>
       <button *ngIf="puedeReintentarBajar" type="button" class="wadj__boton wadj__boton--sec" (click)="reintentarBajar()">
@@ -86,7 +86,7 @@
           <div class="wadj__tarjeta" *ngIf="!reproducir || estado?.estado !== 'listo'">
             <span class="wadj__icono" aria-hidden="true"><i class="fa fa-film"></i></span>
             <span class="wadj__info">
-              <span class="wadj__nombre">{{ nombreArchivo }}</span>
+              <span class="wadj__nombre" [attr.title]="nombreArchivo">{{ nombreArchivo }}</span>
               <span class="wadj__detalle" *ngIf="!reproducir && tamano">{{ tamano }}</span>
               <span class="wadj__detalle" *ngIf="reproducir" role="status">{{ 'notificaciones.wa2.adjuntos.cargando' | translate }}</span>
             </span>

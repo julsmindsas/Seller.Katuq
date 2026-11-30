@@ -104,9 +104,12 @@ export class WaAdjuntoVistaComponent implements OnChanges, AfterViewInit, DoChec
     return !!e && e.estado === "listo" && e.mime === "application/octet-stream" && this.adjunto?.kind !== "document";
   }
 
+  /** Peso: el que dice el servidor o, si no lo sabe (lo que manda el cliente), el del archivo ya bajado. */
   get tamano(): string {
     const idioma = (this.translate.currentLang || "es").slice(0, 2);
-    return tamanoLegible(this.adjunto?.bytes, LOCALE_POR_IDIOMA[idioma] || idioma);
+    const e = this.estado;
+    const bytes = this.adjunto?.bytes || (e && e.estado === "listo" ? e.bytes : null);
+    return tamanoLegible(bytes, LOCALE_POR_IDIOMA[idioma] || idioma);
   }
 
   get nombreArchivo(): string {
@@ -178,6 +181,7 @@ export class WaAdjuntoVistaComponent implements OnChanges, AfterViewInit, DoChec
     if (!e || e.estado !== "error") return "";
     if (e.motivo === "vencido") return "notificaciones.wa2.adjuntos.vencido";
     if (e.motivo === "noDisponible") return "notificaciones.wa2.adjuntos.noDisponible";
+    if (e.motivo === "muyPesado") return "notificaciones.wa2.adjuntos.muyPesadoBajar";
     return "notificaciones.wa2.adjuntos.errorBajar";
   }
 

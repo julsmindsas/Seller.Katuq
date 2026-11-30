@@ -24,7 +24,7 @@ import {
   WhatsappMessageType,
 } from "./models/whatsapp-thread.model";
 import { esNombreTecnicoPlantilla, textoHumanoDePlantilla } from "./components/whatsapp-thread-list/plantillas-humanas";
-import { esRutaDeMedia } from "./adjuntos/adjuntos.util";
+import { esMarcadorDeArchivo, esRutaDeMedia, noAdmitidoDe } from "./adjuntos/adjuntos.util";
 
 const KINDS_MEDIA: ReadonlySet<string> = new Set(["image", "audio", "video", "document", "sticker"]);
 
@@ -435,12 +435,18 @@ export class WhatsappInboxService extends BaseService {
       texto = humano(texto);
     }
     // Bandeja única: el archivo y la ubicación se pintan en la burbuja; el texto es solo el que los acompaña.
+    // El servidor guarda «[documento: x.pdf]», «[imagen]»… como texto (lo leen el bot, la lista y la búsqueda):
+    // aquí solo se esconde al pintar; el pie de foto que escribió el cliente sí se muestra.
     const adjuntos = this.adaptarAdjuntos(m.adjuntos);
     const ubicacion = entrante ? this.adaptarUbicacion(m.ubicacion) : null;
     if (adjuntos.length || ubicacion) {
-      texto = String(m.text || m.body || adjuntos[0]?.caption || "").trim();
+      const pie = String(adjuntos[0]?.caption || "").trim();
+      const delMensaje = String(m.text || m.body || "").trim();
+      texto = pie || (esMarcadorDeArchivo(delMensaje) ? "" : delMensaje);
     }
     const tipoFinal: WhatsappMessageType = adjuntos.length ? adjuntos[0].kind : ubicacion ? "location" : tipo;
+    // Encuesta u otro tipo que Katuq no sabe mostrar: se dice qué mandó el cliente (el bot lo sigue recibiendo igual).
+    const noAdmitido = entrante && !adjuntos.length && !ubicacion ? noAdmitidoDe(crudo, m.tipoNoAdmitido) : null;
     // Entrante sin texto (foto sin pie, nota de voz, ubicación…): se dice qué llegó, nunca una burbuja vacía.
     const sinTexto = !texto && !adjuntos.length && !ubicacion;
     return {
@@ -461,6 +467,7 @@ export class WhatsappInboxService extends BaseService {
       textoReintentable: !entrante && !!propio && String(m.type || "") === "REPLY_INBOUND",
       ...(adjuntos.length ? { adjuntos } : {}),
       ...(ubicacion ? { ubicacion } : {}),
+      ...(noAdmitido ? { noAdmitido } : {}),
     };
   }
 

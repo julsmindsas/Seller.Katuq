@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 
 import { SharedModule } from "../../../shared/shared.module";
 import { InboxCoreModule } from "../inbox-core/inbox-core.module";
+import { TextoChatPipe } from "../inbox-core/formato/texto-chat.pipe";
 
 import { WhatsappThreadDetailComponent } from "./components/whatsapp-thread-detail/whatsapp-thread-detail.component";
 import { WhatsappContactPanelComponent } from "./components/whatsapp-contact-panel/whatsapp-contact-panel.component";
@@ -26,7 +27,7 @@ import { WaAdjuntarComponent } from "./adjuntos/wa-adjuntar/wa-adjuntar.componen
     WaAdjuntoVistaComponent,
     WaAdjuntarComponent,
   ],
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, SharedModule, InboxCoreModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, SharedModule, InboxCoreModule, TextoChatPipe],
   exports: [WhatsappThreadDetailComponent, WhatsappContactPanelComponent, PhoneMaskPipe],
 })
 export class WhatsappInboxPiezasModule {}
