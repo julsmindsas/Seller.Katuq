@@ -475,3 +475,114 @@ $oc-accent: #5F3FE0;
   small { flex-basis: 100%; }
   button { margin-left: auto; border: 0; background: transparent; color: inherit; text-decoration: underline; }
 }
+
+// Tarjetas de producto y pedido bajo la respuesta (D-131/D-400): planas, borde lila, sin gradientes.
+.oc-tarjetas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.oc-card {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #e4def8;
+  border-radius: 11px;
+  color: #211F3A;
+  min-width: 0;
+}
+
+.oc-card-foto {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  border-radius: 11px;
+  object-fit: cover;
+  background: #f3f1fb;
+}
+
+.oc-card-foto--vacia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #5F3FE0;
+  font-size: 20px;
+}
+
+.oc-card-cuerpo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.oc-card-fila {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: #211F3A;
+  font-size: 13px;
+}
+
+.oc-card-titulo {
+  color: #211F3A;
+  font-size: 13px;
+  line-height: 1.3;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+
+.oc-card-meta {
+  color: #6b6885;
+  font-size: 12px;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+
+.oc-card-precio {
+  color: #211F3A;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.oc-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.oc-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #5F3FE0;
+  background: #f0ecfd;
+}
+
+.oc-tag--ok { color: #0f6b3f; background: #e3f6ec; }
+.oc-tag--mal { color: #a02727; background: #fdeaea; }
+.oc-tag--neutro { color: #5F3FE0; background: #f0ecfd; }
+
+.oc-card-boton {
+  margin-top: 4px;
+  padding: 4px 10px;
+  border: 1px solid #e4def8;
+  border-radius: 11px;
+  background: #fff;
+  color: #5F3FE0;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover { background: #f3f1fb; }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; }
+}

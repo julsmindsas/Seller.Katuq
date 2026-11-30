@@ -6,6 +6,7 @@ import { OpttiaSupportState } from './opttia-support-state';
 import { OpttiaSupportView } from './opttia-support.types';
 import { contextoDeConversacion, pantallaParaOpttia } from './opttia-pantalla';
 import { Observable } from 'rxjs';
+import { hayReferencias, hayTarjetas, limpiarReferencias, OpttiaTarjetas, validarTarjetas } from './opttia-tarjetas';
 import {
   KatuqCommerceContext,
   KatuqCommerceContextService
@@ -31,6 +32,8 @@ export interface OpttiaChatMessage {
   createdAt: Date;
   remoteId?: string;
   includeInContext?: boolean;
+  /** Productos y pedidos que el texto menciona, armados por código con los datos del comercio. */
+  tarjetas?: OpttiaTarjetas;
 }
 
 export interface OpttiaInterruptAction {
@@ -65,6 +68,8 @@ interface OpttiaSseEvent {
   title?: string;
   resumeToken?: string;
   actions?: OpttiaInterruptAction[];
+  productos?: unknown;
+  pedidos?: unknown;
 }
 
 /**
@@ -180,6 +185,9 @@ export class OpttiaChatService implements OnDestroy {
   private abortController: AbortController | null = null;
   private sessionId: string | null = null;
   private activeSessionScope: string | null = null;
+  /** Sube con cada clear(): las tarjetas que llegan de una conversación anterior se ignoran. */
+  private conversationEpoch = 0;
+  private readonly tarjetasEndpoint = `${environment.urlApi}/v1/opttia/tarjetas`;
   private readonly support: OpttiaSupportState;
   readonly support$: Observable<OpttiaSupportView | null>;
   get supportSubmitting(): boolean { return this.support?.submitting === true; }
@@ -368,6 +376,7 @@ export class OpttiaChatService implements OnDestroy {
   clear(): void {
     this.support.reset();
     this.cancel();
+    this.conversationEpoch++;
     this.sessionId = null;
     this.interruptSubject.next(null);
     this.errorSubject.next(null);
@@ -454,6 +463,10 @@ export class OpttiaChatService implements OnDestroy {
         this.removeEmptyAssistantMessage(event.messageId);
         break;
 
+      case 'katuq:REFERENCES':
+        void this.loadCards(event);
+        break;
+
       case 'katuq:FINAL_RESPONSE':
         if (event.message && !this.hasAssistantText(event.message)) {
           this.addMessage({
@@ -475,6 +488,36 @@ export class OpttiaChatService implements OnDestroy {
           event.message || event.details || 'Opttia no pudo completar la consulta.'
         );
         break;
+    }
+  }
+
+  /** Pide los datos de las tarjetas. Si falla no se muestra nada: el texto ya llegó. */
+  private async loadCards(event: OpttiaSseEvent): Promise<void> {
+    const remoteId = event.messageId;
+    const refs = limpiarReferencias(event);
+    const session = this.readSession();
+    if (!remoteId || !session || !hayReferencias(refs)) return;
+    const epoch = this.conversationEpoch;
+    const params: string[] = [];
+    if (refs.productos.length) params.push(`productos=${refs.productos.map(encodeURIComponent).join(',')}`);
+    if (refs.pedidos.length) params.push(`pedidos=${refs.pedidos.map(encodeURIComponent).join(',')}`);
+    try {
+      const response = await fetch(`${this.tarjetasEndpoint}?${params.join('&')}`, {
+        headers: this.buildHeaders(session, 'application/json')
+      });
+      if (!response.ok) return;
+      const tarjetas = validarTarjetas(await response.json());
+      const current = this.readSession();
+      if (epoch !== this.conversationEpoch
+        || current?.token !== session.token || current?.companyId !== session.companyId) return;
+      if (!hayTarjetas(tarjetas)) return;
+      const messages = [...this.messagesSubject.value];
+      const index = messages.findIndex(message => message.remoteId === remoteId);
+      if (index < 0) return;
+      messages[index] = { ...messages[index], tarjetas };
+      this.ngZone.run(() => this.messagesSubject.next(messages));
+    } catch {
+      // Sin tarjetas: la respuesta en texto ya está completa.
     }
   }
 

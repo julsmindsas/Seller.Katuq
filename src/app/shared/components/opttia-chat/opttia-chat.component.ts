@@ -9,6 +9,7 @@ import {
   Output,
   ViewChild
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { OpttiaSupportView } from '../../services/opttia-support.types';
@@ -18,6 +19,9 @@ import {
   OpttiaInterrupt
 } from '../../services/opttia-chat.service';
 import { sugerenciasDeOpttia } from '../../services/opttia-pantalla';
+import {
+  fechaCorta, formatearPesos, OpttiaTarjetaPedido, OpttiaTarjetaProducto, rutaDePedido, rutaDeProducto
+} from '../../services/opttia-tarjetas';
 
 @Component({
   selector: 'app-opttia-chat',
@@ -47,7 +51,8 @@ export class OpttiaChatComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   constructor(
     public readonly opttia: OpttiaChatService,
-    private readonly cdr: ChangeDetectorRef
+    private readonly cdr: ChangeDetectorRef,
+    private readonly router: Router
   ) {}
 
   ngOnInit(): void {
@@ -181,6 +186,24 @@ export class OpttiaChatComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   respond(interrupt: OpttiaInterrupt, action: string): void {
     void this.opttia.respondToInterrupt(interrupt, action);
+  }
+
+  readonly pesos = formatearPesos;
+  readonly fecha = (iso: string | null) => fechaCorta(iso);
+
+  /** Navega a la pantalla real y deja el chat abierto. */
+  abrirProducto(tarjeta: OpttiaTarjetaProducto): void {
+    const ruta = rutaDeProducto(tarjeta);
+    void this.router.navigate(ruta.commands, { queryParams: ruta.queryParams });
+  }
+
+  abrirPedido(tarjeta: OpttiaTarjetaPedido): void {
+    const ruta = rutaDePedido(tarjeta);
+    void this.router.navigate(ruta.commands, { queryParams: ruta.queryParams });
+  }
+
+  trackTarjeta(_: number, tarjeta: { id: string }): string {
+    return tarjeta.id;
   }
 
   trackMessage(_: number, message: OpttiaChatMessage): string {
