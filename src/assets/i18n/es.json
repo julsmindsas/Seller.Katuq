@@ -10309,6 +10309,8 @@
   "inventarios.crearBodegas.ultimaOpcionAyuda": "En la venta asistida, los productos salen de esta bodega solo si ninguna otra bodega de la zona tiene existencias.",
   "inventarios.consolidado.errorCarga": "No pudimos cargar el inventario. Revisa tu conexión e intenta de nuevo.",
   "inventarios.consolidado.reintentar": "Reintentar",
+  "inventarios.historial.saldo": "Saldo",
+  "inventarios.historial.saldoAyuda": "Unidades en esa bodega después del movimiento, calculadas desde las existencias de hoy hacia atrás.",
   "ventas.crearClienteModal.documentoYaExiste": "Ya existe un cliente con este documento: {{nombre}}. Búscalo en Clientes en vez de crear otro.",
   "ventas.crearClienteModal.documentoVariasFichas": "Ya hay varias fichas de clientes con este documento. Búscalas en Clientes en vez de crear otra.",
   "ventas.pedidoFacturacion.encontramosCliente": "Encontramos a {{nombre}} con este documento.",

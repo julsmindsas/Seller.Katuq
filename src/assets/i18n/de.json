@@ -10309,6 +10309,8 @@
     "inventarios.crearBodegas.ultimaOpcionAyuda": "Im begleiteten Verkauf kommen Produkte nur dann aus diesem Lager, wenn kein anderes Lager der Zone Bestand hat.",
     "inventarios.consolidado.errorCarga": "Wir konnten den Bestand nicht laden. Prüfe deine Verbindung und versuche es erneut.",
     "inventarios.consolidado.reintentar": "Erneut versuchen",
+    "inventarios.historial.saldo": "Bestand danach",
+    "inventarios.historial.saldoAyuda": "Einheiten in diesem Lager nach der Bewegung, vom heutigen Bestand aus rückwärts berechnet.",
     "ventas.crearClienteModal.documentoYaExiste": "Es gibt bereits einen Kunden mit dieser Ausweisnummer: {{nombre}}. Suche ihn unter Kunden, statt einen neuen anzulegen.",
     "ventas.crearClienteModal.documentoVariasFichas": "Es gibt bereits mehrere Kundenkarten mit dieser Ausweisnummer. Suche sie unter Kunden, statt eine neue anzulegen.",
     "ventas.pedidoFacturacion.encontramosCliente": "Wir haben {{nombre}} mit dieser Ausweisnummer gefunden.",

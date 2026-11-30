@@ -10477,6 +10477,8 @@
   "inventarios.crearBodegas.ultimaOpcionAyuda": "Na venda assistida, os produtos saem deste depósito somente se nenhum outro depósito da zona tiver estoque.",
   "inventarios.consolidado.errorCarga": "Não conseguimos carregar o estoque. Verifique sua conexão e tente novamente.",
   "inventarios.consolidado.reintentar": "Tentar novamente",
+  "inventarios.historial.saldo": "Saldo final",
+  "inventarios.historial.saldoAyuda": "Unidades nesse depósito depois do movimento, calculadas a partir do estoque de hoje para trás.",
   "ventas.crearClienteModal.documentoYaExiste": "Já existe um cliente com este documento: {{nombre}}. Procure-o em Clientes em vez de criar outro.",
   "ventas.crearClienteModal.documentoVariasFichas": "Já existem vários cadastros de clientes com este documento. Procure-os em Clientes em vez de criar outro.",
   "ventas.pedidoFacturacion.encontramosCliente": "Encontramos {{nombre}} com este documento.",

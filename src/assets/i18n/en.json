@@ -10489,6 +10489,8 @@
   "inventarios.crearBodegas.ultimaOpcionAyuda": "In assisted sales, products ship from this warehouse only if no other warehouse in the zone has stock.",
   "inventarios.consolidado.errorCarga": "We couldn't load the inventory. Check your connection and try again.",
   "inventarios.consolidado.reintentar": "Try again",
+  "inventarios.historial.saldo": "Balance",
+  "inventarios.historial.saldoAyuda": "Units in that warehouse after the movement, worked back from today's stock.",
   "ventas.crearClienteModal.documentoYaExiste": "A customer with this ID already exists: {{nombre}}. Find them in Customers instead of creating another one.",
   "ventas.crearClienteModal.documentoVariasFichas": "There are already several customer records with this ID. Find them in Customers instead of creating another one.",
   "ventas.pedidoFacturacion.encontramosCliente": "We found {{nombre}} with this ID.",

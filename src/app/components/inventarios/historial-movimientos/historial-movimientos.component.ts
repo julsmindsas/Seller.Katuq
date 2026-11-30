@@ -422,6 +422,7 @@ export class HistorialMovimientosComponent implements OnInit, OnDestroy {
             movimiento.bodegaDoc?.nombre || movimiento.bodega?.nombre || "N/A",
           Tipo: movimiento.tipo,
           Cantidad: movimiento.cantidad,
+          Saldo: movimiento.saldo ?? "", // ticket 1655
           Observaciones: movimiento.observaciones || "N/A",
           "Orden Compra": movimiento.ordenCompraId || "N/A",
           Usuario: movimiento.usuario,
@@ -599,6 +600,7 @@ export class HistorialMovimientosComponent implements OnInit, OnDestroy {
           movimiento.bodegaDoc?.nombre || movimiento.bodega?.nombre || "N/A",
         Tipo: movimiento.tipo,
         Cantidad: movimiento.cantidad,
+        Saldo: movimiento.saldo ?? "", // ticket 1655
         Observaciones: movimiento.observaciones || "N/A",
         "Orden Compra": movimiento.ordenCompraId || "N/A",
         Usuario: movimiento.usuario,

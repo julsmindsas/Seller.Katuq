@@ -14584,3 +14584,15 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
   - Sin banderas ni colecciones nuevas: quien deja de ser líder en la pantalla «Agentes» deja de recibirlo.
 - **Pruebas:** prueba local nueva 8/8 (D-566) y las de avisos de tickets sin regresiones.
 - **Estado:** backend `84ce38ed`, en `backend-aws-security`. Falta publicarlo en producción.
+
+### 2026-11-30 — D-742: saldo después de cada movimiento en el historial de inventario (ticket 1655, OH MY STORE)
+
+- **Pedido:** una columna «Saldo» al lado de Cantidad en Historial de movimientos, con lo que queda después de cada movimiento.
+- **Datos (copia katuq_dev, 30-nov):** `cantidad` trae signo en todos los tipos; solo el flujo de Fullpi guarda `cantidadDespues`. El historial no está completo (carga inicial y Cereza/Osmosis cambiaron existencias sin movimiento): sumando desde el primero, cuadra con el inventario en ALMACEN BOMBAS (1.510 de 1.511 producto+bodega) pero no en ALMARA (823 de 2.115) ni en OH MY STORE (963 de 4.166).
+- **Decisión de Santiago (30-nov), propuesta OpenSpec `saldo-movimientos-inventario` (backend):**
+  - El saldo es por producto y bodega, hacia atrás desde las existencias de hoy: saldo = existencias actuales (`getRealStockMap`, con negativos) − lo movido después en esa bodega. La fila más reciente coincide siempre con Existencias; donde hubo cambios sin movimiento, las filas anteriores a ese cambio no son exactas, y la ayuda de la columna lo dice.
+  - Solo lectura: `getHistorialMovimientos` agrega `saldo` (`services/inventory/saldoMovimientos.js`); si falla, el historial sale sin saldo. Seller: columna con ayuda, detalle, ventana del movimiento y los dos Excel.
+  - Fuera de alcance: guardar `cantidadAntes`/`cantidadDespues` en cada movimiento nuevo (toca `inventoryService.js`, D-134; va aparte con el diff aprobado por Daniel).
+- **Pruebas:** local fuera de git (D-566) `functions/tests/inventory/saldoMovimientos.test.js` 4/4; contra katuq_dev la respuesta es igual a la de antes salvo `saldo`, y la última fila de cada bodega coincide con las existencias (GCJ1236C, ALMARA, 285 de 285 en ALMACEN BOMBAS). Una página de 100 movimientos de OH MY STORE pasa de 0,55 s a 1,4 s.
+- **De paso (sin cambiar):** los ajustes `AJUSTE_SWEEP_CEREZA` de OH MY STORE guardan `fecha` como texto ISO y no como fecha, así que el historial (que filtra el rango con fechas) no los muestra; el saldo sí los cuenta. Queda anotado en el ticket.
+- **Estado:** sin desplegar. Publicar el Seller después del backend (sin backend la columna sale con «—»).
