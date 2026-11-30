@@ -14619,3 +14619,13 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
   - Seller (`produccion/dashboard`): las filas de una misma línea cuentan una vez (`pedido|indiceCarrito`, `shared/utils/produccion-lineas.ts`) y otra línea del mismo producto suma su cantidad y su historial al pedido. Al guardar, lo producido se reparte entre las líneas según lo que le falta a cada una en el proceso escogido, se escribe en la línea por `indiceCarrito` y cada línea se completa con su propia cantidad; el pedido se manda una vez. Sin `indiceCarrito`, o con una sola línea, todo queda como antes.
 - **Pruebas:** local fuera de git (D-566) `tests/produccion/produccion-lineas.test.js` 4/4; contra katuq_dev (solo lectura) el endpoint trae `indiceCarrito` en las 93 líneas de ALMARA (sep–dic); el agrupado cambia solo en los 3 pedidos con líneas repetidas (DAD-014819, DAD-014636, DAD-014866: la Copa de Postre de 20+20 pasa de 20 a 40 piezas) y en 0 de los demás. DAD-015587 y DAD-015777 no están en la copia. El guardado no se probó escribiendo.
 - **Estado:** sin desplegar. Publicar el Seller después del backend (sin `indiceCarrito` el tablero hace lo de antes).
+
+### 2026-11-30 — D-745: existencias por bodega en el editor de cotizaciones (ticket 1679, ALMACEN BOMBAS)
+
+- **Pedido:** al cotizar, los comerciales no veían el inventario por bodega; en la venta asistida sí.
+- **Decisión de Santiago (30-nov), propuesta OpenSpec `cotizacion-existencias-por-bodega` (backend), solo Seller:**
+  - Renglón de la cotización: «N unid.» (total entre bodegas) debajo de la referencia y, al pasar el mouse, «Existencias por bodega» con cada bodega que tiene unidades. Usa `inventarioService.getStockProductoEnBodegas` (el de la venta asistida), una consulta por producto con caché. Sin «cambiar aquí»: la cotización no tiene bodega (se escoge al convertir, D-726).
+  - Buscador: «N unid.» con lo que ya trae la búsqueda rápida (`stockPorBodega`, o `cantidadDisponible`), sin consultas extra.
+  - No aplica a ítems libres, productos no inventariables ni la fila de un combo cerrado. Estilos propios del popover (`cot-stock-popover`): los de la venta asistida solo cargan con esa pantalla.
+- **Pruebas:** tsc y build; contra katuq_dev (solo lectura) la A-23H sale en la búsqueda con 34 unid. y la consulta por bodegas da ZF-01 15, BOG-01 10, MED-VIT 8 y CAL-VIT 1.
+- **Estado:** sin publicar.
