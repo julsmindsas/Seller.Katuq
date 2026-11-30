@@ -17,6 +17,7 @@ import {
   OpttiaChatService,
   OpttiaInterrupt
 } from '../../services/opttia-chat.service';
+import { sugerenciasDeOpttia } from '../../services/opttia-pantalla';
 
 @Component({
   selector: 'app-opttia-chat',
@@ -37,12 +38,8 @@ export class OpttiaChatComponent implements OnInit, OnDestroy, AfterViewChecked 
   replyingToSupport = false;
 
   get suggestions(): string[] {
-    return [
-      { tool: 'get_sales_today', text: '¿Cómo van las ventas de hoy?' },
-      { tool: 'get_inventory_insights', text: '¿Qué tengo que comprar esta semana?' },
-      { tool: 'get_low_stock_products', text: '¿Qué productos tienen bajo stock?' },
-      { tool: 'get_orders', text: 'Muéstrame los pedidos pendientes' }
-    ].filter(suggestion => this.opttia.hasTool(suggestion.tool)).map(suggestion => suggestion.text);
+    // Cambian según la pantalla donde está la persona; sin zona conocida, las cuatro de siempre.
+    return sugerenciasDeOpttia(window.location.pathname, tool => this.opttia.hasTool(tool));
   }
 
   private shouldScroll = false;
@@ -145,7 +142,7 @@ export class OpttiaChatComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   /**
    * "Crear mi tienda con IA": solo si la herramienta le llegó a esta persona (bandera de la empresa y
-   * administrador; el servidor decide). El chat no recuerda mensajes, así que no se manda solo: llena el
+   * administrador; el servidor decide). No se manda solo: llena el
    * cuadro con una frase que la persona completa, para que el nombre y lo que vende viajen JUNTOS con la intención.
    */
   get canSuggestStore(): boolean {

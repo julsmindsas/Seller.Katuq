@@ -4,6 +4,7 @@ import { environment } from '../../../environments/environment';
 import { OpttiaSupportConfirmationService } from './opttia-support-confirmation.service';
 import { OpttiaSupportState } from './opttia-support-state';
 import { OpttiaSupportView } from './opttia-support.types';
+import { contextoDeConversacion, pantallaParaOpttia } from './opttia-pantalla';
 import { Observable } from 'rxjs';
 import {
   KatuqCommerceContext,
@@ -247,6 +248,11 @@ export class OpttiaChatService implements OnDestroy {
     this.errorSubject.next(null);
     this.interruptSubject.next(null);
 
+    // Memoria corta: los últimos mensajes de esta conversación viajan con la pregunta para que
+    // Opttia entienda «¿y ayer?». El servidor no guarda nada y vuelve a consultar los datos.
+    const anteriores = contextoDeConversacion(this.messagesSubject.value);
+    const screen = pantallaParaOpttia(window.location.pathname);
+
     this.addMessage({
       id: this.generateId('user'),
       role: 'user',
@@ -256,9 +262,8 @@ export class OpttiaChatService implements OnDestroy {
 
     const body = {
       company: session.companyId,
-      // El chat embebido es deliberadamente efímero: el endpoint básico recibe
-      // solo la pregunta actual y no hereda memoria ni potencia de opttia.com.
-      messages: [{ role: 'user' as const, content: text }],
+      messages: [...anteriores, { role: 'user' as const, content: text }],
+      ...(screen ? { screen } : {}),
       ...(supportDraft ? { supportDraft } : {})
     };
 
