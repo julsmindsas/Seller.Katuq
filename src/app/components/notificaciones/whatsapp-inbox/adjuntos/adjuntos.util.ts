@@ -34,12 +34,13 @@ export const ACCEPT_WHATSAPP = [
 
 /** Extensiones que WhatsApp acepta (las mismas del servidor: services/messaging/media/adjunto.js). */
 const EXTENSIONES_WHATSAPP: ReadonlySet<string> = new Set([
-  "jpg", "jpeg", "png", "pdf", "docx", "xlsx", "pptx", "txt", "mp4", "3gp", "mp3", "m4a", "aac", "amr", "ogg", "opus",
+  "jpg", "jpeg", "jpe", "jfif", "pjpeg", "pjp", "png", "pdf", "docx", "xlsx", "pptx", "txt", "mp4", "3gp", "mp3", "m4a",
+  "aac", "amr", "ogg", "opus",
 ]);
 
-/** Formatos que WhatsApp acepta, para cuando el archivo no tiene extensión. */
+/** Formatos que WhatsApp acepta según lo que dice el navegador (el servidor los confirma por la firma). */
 const MIMES_WHATSAPP: ReadonlySet<string> = new Set([
-  "image/jpeg", "image/png", "application/pdf", "text/plain",
+  "image/jpeg", "image/pjpeg", "image/png", "application/pdf", "text/plain",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "application/vnd.openxmlformats-officedocument.presentationml.presentation",
@@ -47,17 +48,21 @@ const MIMES_WHATSAPP: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * ¿WhatsApp acepta este archivo? Se mira la extensión (o, sin extensión, el formato que dice el navegador) para
- * avisar AL ELEGIRLO, antes de subir: un ZIP, un RAR, un .md o un .doc viejo no salen. Quien decide al final es
- * el servidor, por la firma de los bytes.
+ * ¿WhatsApp acepta este archivo? Sirve para avisar AL ELEGIRLO, antes de subir: un ZIP, un RAR, un .md o un .doc
+ * viejo no salen. Pasa si la extensión o el formato que dice el navegador están en la lista (una foto «.jfif» es
+ * image/jpeg). Lo que va después del último punto cuenta como extensión solo si es corta y sin espacios
+ * («Factura No. 45» no tiene extensión). Sin extensión ni formato conocido, decide el servidor por la firma de los
+ * bytes, que es quien decide siempre al final.
  */
 export function tipoAdmitidoWhatsapp(archivo: { type?: string; name?: string }): boolean {
-  const nombre = String(archivo.name || "").toLowerCase();
+  const nombre = String(archivo.name || "").trim().toLowerCase();
   const punto = nombre.lastIndexOf(".");
-  const extension = punto > 0 ? nombre.slice(punto + 1) : "";
-  if (extension) return EXTENSIONES_WHATSAPP.has(extension);
+  const cola = punto > 0 ? nombre.slice(punto + 1) : "";
+  const extension = /^[a-z0-9]{1,5}$/.test(cola) ? cola : "";
   const tipo = String(archivo.type || "").split(";")[0].trim().toLowerCase();
-  return MIMES_WHATSAPP.has(tipo);
+  if (extension && EXTENSIONES_WHATSAPP.has(extension)) return true;
+  if (tipo && MIMES_WHATSAPP.has(tipo)) return true;
+  return !extension && !tipo;
 }
 
 /** Tope por tipo antes de subir. Las fotos de más de 5 MB las reduce el servidor, así que se dejan hasta 25 MB. */
