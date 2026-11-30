@@ -1,14 +1,199 @@
 {
-  "version": "2026.11.30.2 - 30 de Noviembre 2026 (Beta)",
-  "publicada": "2026-11-30T16:44:03.893Z",
+  "version": "2026.11.30.3 - 30 de Noviembre 2026 (Beta)",
+  "publicada": "2026-11-30T16:49:36.778Z",
   "notas": [
     {
-      "fecha": "2026-11-30T16:30:00Z",
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Los enlaces de los mensajes ya se pueden abrir, y la negrita, la cursiva y el tachado se ven como en WhatsApp.",
+      "modulos": [
+        "notificaciones/bandeja",
+        "notificaciones/whatsapp/inbox",
+        "notificaciones/instagram/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Los videos largos que te mandan tus clientes ya se abren en el chat.",
+      "modulos": [
+        "notificaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Debajo de cada archivo ya no sale texto entre corchetes como [imagen], y ves el nombre completo del archivo.",
+      "modulos": [
+        "notificaciones/bandeja",
+        "notificaciones/whatsapp/inbox",
+        "notificaciones/instagram/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:47:00Z",
       "tipo": "MEJORA",
-      "texto": "Opttia ahora recuerda de qué venías hablando: puedes seguir con «¿y ayer?» sin repetir la pregunta. Además te sugiere preguntas según la pantalla donde estés."
+      "texto": "Si un cliente te manda una encuesta u otro mensaje que Katuq todavía no puede mostrar, el chat te lo dice y te pide abrirlo en el celular.",
+      "modulos": [
+        "notificaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "CORRIGE",
+      "texto": "En Comunicaciones › WhatsApp ya ves y descargas los archivos que te mandan tus clientes.",
+      "modulos": [
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "MEJORA",
+      "texto": "Si eliges un archivo que WhatsApp no acepta, como un ZIP, Katuq te avisa enseguida y te dice qué tipos sí puedes enviar.",
+      "modulos": [
+        "notificaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "MEJORA",
+      "texto": "El buscador de Comunicaciones encuentra un chat de WhatsApp por cualquier palabra de la conversación, no solo por el último mensaje.",
+      "modulos": [
+        "notificaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "CORRIGE",
+      "texto": "En Equipo, Informes y al pasar un chat ya ves el nombre de cada asesor y no su correo.",
+      "modulos": [
+        "notificaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "CORRIGE",
+      "texto": "La cifra de «Sin responder» de Chats ahora es la misma de Equipo.",
+      "modulos": [
+        "notificaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "MEJORA",
+      "texto": "Si tienes un filtro puesto (asesor, cola, etiqueta o número), lo ves arriba de la lista y lo quitas con la ✕.",
+      "modulos": [
+        "notificaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "CORRIGE",
+      "texto": "En un chat que atiende otra persona, «Usar» de Opttia te avisa que primero debes pasarte el chat; y «Confirmar cierre» se activa solo cuando eliges el motivo.",
+      "modulos": [
+        "notificaciones/bandeja"
+      ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Los enlaces de los mensajes ya se pueden abrir, y la negrita, la cursiva y el tachado se ven como en WhatsApp.",
+      "modulos": [
+        "notificaciones/bandeja",
+        "notificaciones/whatsapp/inbox",
+        "notificaciones/instagram/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Los videos largos que te mandan tus clientes ya se abren en el chat.",
+      "modulos": [
+        "notificaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Debajo de cada archivo ya no sale texto entre corchetes como [imagen], y ves el nombre completo del archivo.",
+      "modulos": [
+        "notificaciones/bandeja",
+        "notificaciones/whatsapp/inbox",
+        "notificaciones/instagram/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "MEJORA",
+      "texto": "Si un cliente te manda una encuesta u otro mensaje que Katuq todavía no puede mostrar, el chat te lo dice y te pide abrirlo en el celular.",
+      "modulos": [
+        "notificaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "CORRIGE",
+      "texto": "En Comunicaciones › WhatsApp ya ves y descargas los archivos que te mandan tus clientes.",
+      "modulos": [
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "MEJORA",
+      "texto": "Si eliges un archivo que WhatsApp no acepta, como un ZIP, Katuq te avisa enseguida y te dice qué tipos sí puedes enviar.",
+      "modulos": [
+        "notificaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "MEJORA",
+      "texto": "El buscador de Comunicaciones encuentra un chat de WhatsApp por cualquier palabra de la conversación, no solo por el último mensaje.",
+      "modulos": [
+        "notificaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "CORRIGE",
+      "texto": "En Equipo, Informes y al pasar un chat ya ves el nombre de cada asesor y no su correo.",
+      "modulos": [
+        "notificaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "CORRIGE",
+      "texto": "La cifra de «Sin responder» de Chats ahora es la misma de Equipo.",
+      "modulos": [
+        "notificaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "MEJORA",
+      "texto": "Si tienes un filtro puesto (asesor, cola, etiqueta o número), lo ves arriba de la lista y lo quitas con la ✕.",
+      "modulos": [
+        "notificaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:47:00Z",
+      "tipo": "CORRIGE",
+      "texto": "En un chat que atiende otra persona, «Usar» de Opttia te avisa que primero debes pasarte el chat; y «Confirmar cierre» se activa solo cuando eliges el motivo.",
+      "modulos": [
+        "notificaciones/bandeja"
+      ]
+    },
     {
       "fecha": "2026-11-30T16:30:00Z",
       "tipo": "MEJORA",
@@ -387,97 +572,8 @@
       "modulos": [
         "ventas/venta-asistida"
       ]
-    },
-    {
-      "fecha": "2026-11-11T14:40:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En Cartera, el clic en el nombre o el documento del cliente abre su ficha, sin cruzarse con los filtros de una búsqueda anterior.",
-      "modulos": [
-        "cartera"
-      ]
-    },
-    {
-      "fecha": "2026-11-10T21:00:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En el cierre de caja, la tabla de productos vendidos ahora muestra lo que se cobró de verdad, con el descuento de cada producto, y ya suma igual que el total.",
-      "modulos": [
-        "ventas/ventas-pos"
-      ]
-    },
-    {
-      "fecha": "2026-11-10T20:40:00Z",
-      "tipo": "MEJORA",
-      "texto": "En el recibo del punto de venta, el descuento ahora muestra su porcentaje y su valor debajo de cada producto, y el subtotal es el de antes del descuento, para que la resta se entienda.",
-      "modulos": [
-        "ventas/ventas-pos"
-      ]
-    },
-    {
-      "fecha": "2026-11-10T18:40:00Z",
-      "tipo": "CORRIGE",
-      "texto": "El PDF de una cotización larga ya no sale con la tabla descuadrada ni con las descripciones partidas letra por letra.",
-      "modulos": [
-        "cotizaciones"
-      ]
-    },
-    {
-      "fecha": "2026-11-10T18:40:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Al convertir una cotización en pedido, el descuento global de la cotización ahora pasa al pedido junto con el de cada producto.",
-      "modulos": [
-        "cotizaciones",
-        "ventas/venta-asistida"
-      ]
-    },
-    {
-      "fecha": "2026-11-10T18:40:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Al editar un producto de un pedido con el engranaje, ya no se pierde su descuento ni su precio especial.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
-    },
-    {
-      "fecha": "2026-11-10T17:32:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En el detalle de un pedido viejo, el domicilio y el total ya no salen en cero cuando su zona de envío ya no existe: se muestra el valor que se cobró.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
-    },
-    {
-      "fecha": "2026-11-10T14:33:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Al terminar un pedido en Venta asistida, la pantalla final vuelve a mostrar los productos y el total correcto; antes salía con subtotal en cero aunque el pedido quedaba bien guardado.",
-      "modulos": [
-        "ventas/venta-asistida"
-      ]
-    },
-    {
-      "fecha": "2026-11-10T02:58:00Z",
-      "tipo": "NUEVO",
-      "texto": "En «Mi marca» ahora puedes subir el ícono de tu marca para que salga en la pestaña del navegador, y en el editor de tu sitio hay una letra nueva: Montserrat.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-11-10T00:42:00Z",
-      "tipo": "MEJORA",
-      "texto": "En el editor de tu sitio, los campos de fecha, hora, contraseña y las casillas ahora se ven igual que el resto de Katuq, y el asistente de tu web se llama Opttia en todas partes.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-11-10T00:42:00Z",
-      "tipo": "MEJORA",
-      "texto": "En el editor de tu sitio, cada campo de los enlaces, preguntas, sedes y botones ahora dice qué va ahí, y en «A dónde lleva» puedes elegir tus páginas y tu tienda de una lista en vez de escribirlas.",
-      "modulos": [
-        "sitios"
-      ]
     }
   ],
-  "commit": "ae80ff8a73b3ad29e786dcab91d9d55dab7462d0",
+  "commit": "15665123ae0054874b3f109a196d7ecef7bd3497",
   "cambiosSinCommit": 0
 }
