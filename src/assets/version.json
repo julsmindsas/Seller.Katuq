@@ -1,8 +1,19 @@
 {
-  "version": "2026.11.30.1 - 30 de Noviembre 2026 (Beta)",
-  "publicada": "2026-11-30T16:02:21.295Z",
-  "notas": [],
+  "version": "2026.11.30.2 - 30 de Noviembre 2026 (Beta)",
+  "publicada": "2026-11-30T16:44:03.893Z",
+  "notas": [
+    {
+      "fecha": "2026-11-30T16:30:00Z",
+      "tipo": "MEJORA",
+      "texto": "Opttia ahora recuerda de qué venías hablando: puedes seguir con «¿y ayer?» sin repetir la pregunta. Además te sugiere preguntas según la pantalla donde estés."
+    }
+  ],
   "recientes": [
+    {
+      "fecha": "2026-11-30T16:30:00Z",
+      "tipo": "MEJORA",
+      "texto": "Opttia ahora recuerda de qué venías hablando: puedes seguir con «¿y ayer?» sin repetir la pregunta. Además te sugiere preguntas según la pantalla donde estés."
+    },
     {
       "fecha": "2026-11-27T23:16:00Z",
       "tipo": "MEJORA",
@@ -465,16 +476,8 @@
       "modulos": [
         "sitios"
       ]
-    },
-    {
-      "fecha": "2026-11-09T23:36:00Z",
-      "tipo": "NUEVO",
-      "texto": "En el editor de tu sitio, al chatear con Opttia ahora puedes elegir la sección que quieres cambiar en «¿Dónde?» o tocándola en la vista previa, y solo cambia esa.",
-      "modulos": [
-        "sitios"
-      ]
     }
   ],
-  "commit": "e4d2351536505f0f47a0f44b5db003913e14ace7",
+  "commit": "ae80ff8a73b3ad29e786dcab91d9d55dab7462d0",
   "cambiosSinCommit": 0
 }
