@@ -1,104 +1,83 @@
 {
-  "version": "2026.11.30.3 - 30 de Noviembre 2026 (Beta)",
-  "publicada": "2026-11-30T16:49:36.778Z",
+  "version": "2026.11.30.5 - 30 de Noviembre 2026 (Beta)",
+  "publicada": "2026-11-30T17:00:03.089Z",
   "notas": [
     {
-      "fecha": "2026-11-30T16:47:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Los enlaces de los mensajes ya se pueden abrir, y la negrita, la cursiva y el tachado se ven como en WhatsApp.",
-      "modulos": [
-        "notificaciones/bandeja",
-        "notificaciones/whatsapp/inbox",
-        "notificaciones/instagram/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T16:47:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Los videos largos que te mandan tus clientes ya se abren en el chat.",
-      "modulos": [
-        "notificaciones/bandeja",
-        "notificaciones/whatsapp/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T16:47:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Debajo de cada archivo ya no sale texto entre corchetes como [imagen], y ves el nombre completo del archivo.",
-      "modulos": [
-        "notificaciones/bandeja",
-        "notificaciones/whatsapp/inbox",
-        "notificaciones/instagram/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T16:47:00Z",
+      "fecha": "2026-11-30T16:55:09Z",
       "tipo": "MEJORA",
-      "texto": "Si un cliente te manda una encuesta u otro mensaje que Katuq todavía no puede mostrar, el chat te lo dice y te pide abrirlo en el celular.",
+      "texto": "El filtro «Sin responder» muestra los mismos chats que cuenta Equipo: los que tienen mensajes de los últimos 30 días.",
       "modulos": [
-        "notificaciones/bandeja",
-        "notificaciones/whatsapp/inbox"
+        "notificaciones/bandeja"
       ]
     },
     {
-      "fecha": "2026-11-30T16:47:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En Comunicaciones › WhatsApp ya ves y descargas los archivos que te mandan tus clientes.",
-      "modulos": [
-        "notificaciones/whatsapp/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T16:47:00Z",
+      "fecha": "2026-11-30T16:52:23Z",
       "tipo": "MEJORA",
-      "texto": "Si eliges un archivo que WhatsApp no acepta, como un ZIP, Katuq te avisa enseguida y te dice qué tipos sí puedes enviar.",
+      "texto": "En el celular y la tablet, la venta asistida muestra el total y el botón «Comprar y pagar» siempre abajo, y en la tablet el carrito queda al lado del catálogo.",
       "modulos": [
-        "notificaciones/bandeja",
-        "notificaciones/whatsapp/inbox"
+        "ventas/venta-asistida"
       ]
     },
     {
-      "fecha": "2026-11-30T16:47:00Z",
+      "fecha": "2026-11-30T16:57:23Z",
+      "tipo": "NUEVO",
+      "texto": "Nuevo Centro de ayuda: artículos paso a paso para vender, facturar, manejar el inventario, cobrar la cartera y más. Lo encuentras en el menú y Opttia también lo usa para responderte.",
+      "modulos": [
+        "centro-de-ayuda"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:57:23Z",
       "tipo": "MEJORA",
-      "texto": "El buscador de Comunicaciones encuentra un chat de WhatsApp por cualquier palabra de la conversación, no solo por el último mensaje.",
-      "modulos": [
-        "notificaciones/bandeja"
-      ]
+      "texto": "En Mis Ideas ahora ves en qué va cada idea que nos mandas: recibida, en evaluación, planeada, en desarrollo o hecha. También puedes apoyar las ideas de tu equipo con «A mí también me sirve»."
     },
     {
-      "fecha": "2026-11-30T16:47:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En Equipo, Informes y al pasar un chat ya ves el nombre de cada asesor y no su correo.",
+      "fecha": "2026-11-30T16:57:23Z",
+      "tipo": "NUEVO",
+      "texto": "Tus páginas de venta (landings) ahora tienen dirección corta, piden la autorización de datos al cliente y los interesados te llegan a «Leads landing», donde puedes asignarlos a alguien de tu equipo.",
       "modulos": [
-        "notificaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T16:47:00Z",
-      "tipo": "CORRIGE",
-      "texto": "La cifra de «Sin responder» de Chats ahora es la misma de Equipo.",
-      "modulos": [
-        "notificaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T16:47:00Z",
-      "tipo": "MEJORA",
-      "texto": "Si tienes un filtro puesto (asesor, cola, etiqueta o número), lo ves arriba de la lista y lo quitas con la ✕.",
-      "modulos": [
-        "notificaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T16:47:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En un chat que atiende otra persona, «Usar» de Opttia te avisa que primero debes pasarte el chat; y «Confirmar cierre» se activa solo cuando eliges el motivo.",
-      "modulos": [
-        "notificaciones/bandeja"
+        "sitios"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-11-30T16:57:23Z",
+      "tipo": "NUEVO",
+      "texto": "Nuevo Centro de ayuda: artículos paso a paso para vender, facturar, manejar el inventario, cobrar la cartera y más. Lo encuentras en el menú y Opttia también lo usa para responderte.",
+      "modulos": [
+        "centro-de-ayuda"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:57:23Z",
+      "tipo": "MEJORA",
+      "texto": "En Mis Ideas ahora ves en qué va cada idea que nos mandas: recibida, en evaluación, planeada, en desarrollo o hecha. También puedes apoyar las ideas de tu equipo con «A mí también me sirve»."
+    },
+    {
+      "fecha": "2026-11-30T16:57:23Z",
+      "tipo": "NUEVO",
+      "texto": "Tus páginas de venta (landings) ahora tienen dirección corta, piden la autorización de datos al cliente y los interesados te llegan a «Leads landing», donde puedes asignarlos a alguien de tu equipo.",
+      "modulos": [
+        "sitios"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:55:09Z",
+      "tipo": "MEJORA",
+      "texto": "El filtro «Sin responder» muestra los mismos chats que cuenta Equipo: los que tienen mensajes de los últimos 30 días.",
+      "modulos": [
+        "notificaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T16:52:23Z",
+      "tipo": "MEJORA",
+      "texto": "En el celular y la tablet, la venta asistida muestra el total y el botón «Comprar y pagar» siempre abajo, y en la tablet el carrito queda al lado del catálogo.",
+      "modulos": [
+        "ventas/venta-asistida"
+      ]
+    },
     {
       "fecha": "2026-11-30T16:47:00Z",
       "tipo": "CORRIGE",
@@ -532,48 +511,8 @@
       "modulos": [
         "despachos"
       ]
-    },
-    {
-      "fecha": "2026-11-11T19:21:00Z",
-      "tipo": "MEJORA",
-      "texto": "El link de acceso a la tienda que le envías a un cliente ahora sirve una sola vez: al abrirlo queda con su sesión en ese dispositivo, y si alguien más recibe el link ya no puede usarlo.",
-      "modulos": [
-        "ventas/clienteslista"
-      ]
-    },
-    {
-      "fecha": "2026-11-11T17:44:04Z",
-      "tipo": "NUEVO",
-      "texto": "En el editor de tu sitio, en Tienda → «Cuenta de clientes», ahora puedes dejar que tus compradores creen su cuenta y pidan una cuenta de mayorista; tú la apruebas ahí mismo y desde entonces ven sus precios al entrar.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-11-11T17:31:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Al asentar un pago, ya puedes registrar exactamente lo que falta por pagar; antes, si el saldo tenía centavos, Katuq decía que el valor era mayor y no dejaba guardarlo.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
-    },
-    {
-      "fecha": "2026-11-11T14:40:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Al cotizar un envío con Enviame.io ya puedes poner paquetes de más de 50 kg; el límite lo pone cada transportadora al cotizar.",
-      "modulos": [
-        "despachos"
-      ]
-    },
-    {
-      "fecha": "2026-11-11T14:40:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Si un producto pide dos imágenes, el pedido ahora guarda las dos; antes solo quedaba la última.",
-      "modulos": [
-        "ventas/venta-asistida"
-      ]
     }
   ],
-  "commit": "15665123ae0054874b3f109a196d7ecef7bd3497",
+  "commit": "0a0080c1a52d3075e195447e984ea708f0d24e4c",
   "cambiosSinCommit": 0
 }
