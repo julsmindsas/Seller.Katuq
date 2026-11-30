@@ -2240,13 +2240,16 @@ export class CrearVentasComponent
 
   /** Ticket 1434: ficha del borrador por retomar, si es de este documento. */
   private fichaDelBorradorPendiente(documento: string): string {
-    try {
-      const ctx = JSON.parse(sessionStorage.getItem(CLAVE_CONTEXTO_BORRADOR) || "null");
-      if (!ctx || String(ctx.documento || "") !== documento) return "";
-      return typeof ctx.cd === "string" ? ctx.cd : "";
-    } catch {
-      return "";
+    // Ticket 1434 (borrador) y 1659 (cotización convertida): la ficha que ya se sabe, para desempatar.
+    for (const clave of [CLAVE_CONTEXTO_BORRADOR, "cotizacionFichaCliente"]) {
+      try {
+        const ctx = JSON.parse(sessionStorage.getItem(clave) || "null");
+        if (ctx && String(ctx.documento || "") === documento && typeof ctx.cd === "string" && ctx.cd) return ctx.cd;
+      } catch {
+        /* sigue con la otra */
+      }
     }
+    return "";
   }
 
   /**

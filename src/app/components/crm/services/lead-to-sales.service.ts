@@ -83,7 +83,23 @@ export class LeadToSalesService {
    * correcto: el cupo solo significa algo cuando hay algo que cobrar.
    */
   async asegurarCliente(candidato: any): Promise<string | null> {
-    const yaCliente = await this.buscarCliente(candidato.documento);
+    // Ticket 1659: con la ficha (`cd`) el servidor desempata cuando hay varias fichas con el documento.
+    const yaCliente = await this.buscarCliente(candidato.documento, candidato.cd);
+    // Ticket 1659: «varias fichas» o un error NO significan que el cliente no exista; crear otro
+    // dejaría una ficha más. Se avisa y no se sigue.
+    if (yaCliente === LeadToSalesService.VARIAS_FICHAS) {
+      await Swal.fire({
+        title: this.translate.instant('crm.conversion.variasFichas'),
+        text: this.translate.instant('crm.conversion.variasFichasTexto'),
+        icon: 'warning',
+        confirmButtonColor: '#5F3FE0',
+      });
+      return null;
+    }
+    if (yaCliente === LeadToSalesService.ERROR_BUSQUEDA) {
+      await Swal.fire(this.translate.instant('comun.error'), this.translate.instant('crm.conversion.noSePudoRevisarCliente'), 'error');
+      return null;
+    }
     if (yaCliente) return yaCliente.documento || candidato.documento;
 
     // Con todos los datos → promoción automática, sin fricción.
@@ -103,7 +119,9 @@ export class LeadToSalesService {
     const candidato = await this.prepararCandidato(lead, 'crm.conversion.accionCotizar');
     if (!candidato) return;
 
-    const yaCliente = await this.buscarCliente(candidato.documento);
+    const encontrado = await this.buscarCliente(candidato.documento);
+    // Con varias fichas o un error se cotiza con la copia del lead (cotizar no crea el cliente).
+    const yaCliente = encontrado && typeof encontrado === 'object' ? encontrado : null;
     const cliente = yaCliente || candidato;
 
     // Handoff por sessionStorage: el editor no acepta el cliente por la URL y
@@ -183,14 +201,26 @@ export class LeadToSalesService {
     return [...new Set(malos)];
   }
 
-  private async buscarCliente(documento: string): Promise<any | null> {
+  /** Ticket 1659: resultados de `buscarCliente` que no son «no existe». */
+  static readonly VARIAS_FICHAS = 'varias-fichas';
+  static readonly ERROR_BUSQUEDA = 'error-busqueda';
+
+  /**
+   * La ficha del cliente con ese documento; `null` solo si de verdad no existe. Con `cd` el servidor
+   * desempata cuando hay varias fichas (ticket 1067); si aun así hay varias responde 409 →
+   * `VARIAS_FICHAS`. Otro error → `ERROR_BUSQUEDA` (antes ambos contaban como «no existe» y se
+   * ofrecía crear el cliente otra vez: ticket 1659, Portada Inmobiliaria con dos fichas).
+   */
+  private async buscarCliente(documento: string, cd?: string): Promise<any | null> {
     if (!documento) return null;
     try {
-      const res: any = await firstValueFrom(this.maestro.getClientByDocument({ documento }));
+      const datos: any = { documento };
+      if (typeof cd === 'string' && cd.trim()) datos.cd = cd.trim();
+      const res: any = await firstValueFrom(this.maestro.getClientByDocument(datos));
       if (Array.isArray(res)) return res.length ? res[0] : null;
       return res || null;
-    } catch {
-      return null;
+    } catch (err: any) {
+      return err?.status === 409 ? LeadToSalesService.VARIAS_FICHAS : LeadToSalesService.ERROR_BUSQUEDA;
     }
   }
 
