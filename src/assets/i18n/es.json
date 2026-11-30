@@ -10932,6 +10932,8 @@
   "cotizaciones.editor.consultandoExistencias": "Consultando existencias…",
   "cotizaciones.editor.existenciasError": "No se pudo consultar el inventario",
   "cotizaciones.editor.sinExistencias": "Sin existencias en ninguna bodega",
+  "ventas.carrito.descuentoGlobal": "Descuento global ({{pct}} %)",
+  "ventas.carrito.quitarDescuentoGlobal": "Quitar el descuento global",
   "asistenteConectar.titulo": "Conectar un número de WhatsApp",
   "asistenteConectar.subtitulo": "Son tres pasos y no toma más de unos minutos.",
   "asistenteConectar.pasosAria": "Pasos para conectar el número",

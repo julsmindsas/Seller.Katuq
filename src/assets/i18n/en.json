@@ -11112,6 +11112,8 @@
   "cotizaciones.editor.consultandoExistencias": "Checking stock…",
   "cotizaciones.editor.existenciasError": "Couldn't check the inventory",
   "cotizaciones.editor.sinExistencias": "No stock in any warehouse",
+  "ventas.carrito.descuentoGlobal": "Order discount ({{pct}}%)",
+  "ventas.carrito.quitarDescuentoGlobal": "Remove the order discount",
   "asistenteConectar.titulo": "Connect a WhatsApp number",
   "asistenteConectar.subtitulo": "It takes three steps and just a few minutes.",
   "asistenteConectar.pasosAria": "Steps to connect the number",

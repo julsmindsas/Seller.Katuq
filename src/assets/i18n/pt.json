@@ -11100,6 +11100,8 @@
   "cotizaciones.editor.consultandoExistencias": "Consultando estoque…",
   "cotizaciones.editor.existenciasError": "Não foi possível consultar o estoque",
   "cotizaciones.editor.sinExistencias": "Sem estoque em nenhum depósito",
+  "ventas.carrito.descuentoGlobal": "Desconto geral ({{pct}} %)",
+  "ventas.carrito.quitarDescuentoGlobal": "Remover o desconto geral",
   "asistenteConectar.titulo": "Conectar um número de WhatsApp",
   "asistenteConectar.subtitulo": "São três passos e leva só alguns minutos.",
   "asistenteConectar.pasosAria": "Passos para conectar o número",

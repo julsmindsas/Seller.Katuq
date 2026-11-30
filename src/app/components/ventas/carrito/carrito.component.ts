@@ -625,7 +625,24 @@ export class CarritoComponent implements OnInit {
 
   getTotalProductPriceWithDescountInCart(): number {
     const total = this.getTotalProductPriceInCart();
-    return total - this.valorDescuento;
+    return total - this.valorDescuento - this.getValorDescuentoGlobal();
+  }
+
+  /**
+   * Ticket 1654 (ALMACEN BOMBAS): el descuento global que trae una cotización al convertirse (ticket 1597) va en
+   * `pedido.porceDescuento` y el servidor lo aplica, pero el carrito no lo mostraba: el vendedor veía el total sin él
+   * y lo volvía a poner. Se muestra cuando no viene de un cupón (el cupón ya sale en su propia línea).
+   */
+  get porcentajeDescuentoGlobal(): number {
+    if (this.descuentoAplicado || this.valorDescuento > 0) return 0;
+    const pct = Number(this.pedido?.porceDescuento) || 0;
+    return pct > 0 && pct <= 100 ? pct : 0;
+  }
+
+  /** Valor del descuento global sobre el total ya neto del descuento de cada línea (como el servidor). */
+  getValorDescuentoGlobal(): number {
+    const pct = this.porcentajeDescuentoGlobal;
+    return pct ? this.getTotalProductPriceInCart() * pct / 100 : 0;
   }
 
   menosCantidad(itemCarrito: any): void {

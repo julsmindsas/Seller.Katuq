@@ -10932,6 +10932,8 @@
     "cotizaciones.editor.consultandoExistencias": "Bestand wird abgefragt…",
     "cotizaciones.editor.existenciasError": "Der Bestand konnte nicht abgefragt werden",
     "cotizaciones.editor.sinExistencias": "In keinem Lager vorrätig",
+    "ventas.carrito.descuentoGlobal": "Gesamtrabatt ({{pct}} %)",
+    "ventas.carrito.quitarDescuentoGlobal": "Gesamtrabatt entfernen",
     "asistenteConectar.titulo": "WhatsApp-Nummer verbinden",
     "asistenteConectar.subtitulo": "Es sind drei Schritte und dauert nur wenige Minuten.",
     "asistenteConectar.pasosAria": "Schritte zum Verbinden der Nummer",

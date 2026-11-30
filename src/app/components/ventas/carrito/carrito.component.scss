@@ -624,3 +624,17 @@
     &:hover { border-color: #f3c6cc; background: var(--kc-red-wash); }
   }
 }
+
+// Ticket 1654: quitar el descuento global desde el resumen del carrito.
+.btn-quitar-global {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0 4px;
+  margin-left: 4px;
+  cursor: pointer;
+  opacity: 0.7;
+  &:hover { opacity: 1; }
+}
