@@ -14567,3 +14567,13 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Pendientes:** búsqueda en todos los mensajes para redes; el filtro «Sin responder» de la lista incluye chats de 31 a 90 días y la cifra no (decisión de Daniel); peso de los archivos recibidos antes de bajarlos (Meta no lo manda); enviar como enlace de descarga lo que WhatsApp no acepta (ticket 1677); índice por empresa para la cuenta de chats en comercios grandes (con el sí de Daniel).
 - **Publicado el 30-nov (Daniel: «sí» a publicar):** backend en producción en `d94b0516` (servicio en línea, sin errores tras el reinicio; rutas nuevas responden 401 sin sesión) y Seller 2026.11.30.3 (candado OK).
 - **30-nov, después de publicar (Daniel: «sí»):** el filtro «Sin responder» de la lista también cuenta solo chats con algún mensaje en los últimos 30 días, igual que Equipo y la cifra del servidor; sin fecha conocida el chat se muestra. Pruebas locales 30/30.
+
+### 2026-11-30 — D-741: el cierre de un ticket también avisa a los líderes de la mesa de ayuda
+- **Pedido de Daniel (30-nov):** «solo veo que crean y crean tickets y ya no me llegan de que hemos cerrado». Aprobó la opción propuesta («sí, haz el primero»).
+- **Causa:** no era una falla. Desde el 8-sep el correo de cierre va solo al equipo del ticket (responsable, apoyos y observadores) y nunca a quien lo cerró. Quien lidera el soporte recibía todos los tickets nuevos y casi ningún cierre: los de otros agentes no lo incluían, y los suyos los cerraban sesiones por el conector con su cuenta, que contaba como «él mismo».
+- **D-741:** al pasar un ticket a Resuelto o Archivado, el correo de cierre le llega además a los líderes activos del registro de agentes (rol `lider`, D-636), estén o no en el ticket.
+  - El líder que cierra a mano en Support no recibe su propio cierre. Si lo cierra una sesión por el conector con su cuenta, sí le llega.
+  - Un solo correo por persona; el pie dice por qué le llega. El comercio, los afectados y los demás avisos quedan igual.
+  - Sin banderas ni colecciones nuevas: quien deja de ser líder en la pantalla «Agentes» deja de recibirlo.
+- **Pruebas:** prueba local nueva 8/8 (D-566) y las de avisos de tickets sin regresiones.
+- **Estado:** backend `84ce38ed`, en `backend-aws-security`. Falta publicarlo en producción.
