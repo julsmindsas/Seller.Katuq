@@ -14376,6 +14376,7 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
   - La instrucción del chat del Seller dice cuándo usar cada una; preguntas de inicio nuevas en Ventas, Productos, Envíos y dos zonas nuevas («Sitios web» y «Mi empresa»).
   - **Pruebas:** locales (D-566) de cada herramienta (aislamiento por empresa, lista blanca sin llaves, borrador ignorado, topes); suites de `tests/mcp` y de acceso de Opttia en verde salvo dos que ya fallaban igual antes (`notasInternasSoporte`, `opttiaSupportMcp`). En la copia `katuq_dev`, solo lectura, con Baudio y FLORECER: las tres responden con datos reales (5,4 mil caracteres la más grande), ningún rastro de llaves, el id de un producto no se lee desde otra empresa y ninguna escritura. Constructor, revisor y corrector por herramienta (Sonnet); revisión del orquestador.
   - **Sabido:** las existencias de la ficha salen del producto (`disponibilidad`), no de `inventory`; para cantidades está `get_product_stock`. Quien no tiene productos/ver (contador, tesorero) no ve la ficha ni lo publicado.
+  - **Publicado el 30-nov (Daniel: «sí, haz git pull y publica todo»):** backend `6c40cea2` (las tres herramientas registradas al arrancar), servicio de IA `a22a155` y Seller 2026.11.30.6 con la nota de versión. Sin probar todavía con una sesión real del Seller.
 
 ### 2026-11-25 — Barrido de tickets de error (aws-claude-2, pedido por Daniel: «cerrar todos los errores hoy»)
 
