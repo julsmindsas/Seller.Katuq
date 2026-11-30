@@ -44,6 +44,34 @@
         <app-opttia-markdown *ngIf="message.role === 'assistant'; else plainMessage"
           [content]="message.content"></app-opttia-markdown>
         <ng-template #plainMessage><div class="message-text">{{ message.content }}</div></ng-template>
+        <div class="oc-tarjetas" *ngIf="message.tarjetas as t">
+          <article class="oc-card" *ngFor="let prod of t.productos; trackBy: trackTarjeta">
+            <img *ngIf="prod.imagen; else sinFoto" class="oc-card-foto" [src]="prod.imagen" alt="" width="56" height="56" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+            <ng-template #sinFoto><span class="oc-card-foto oc-card-foto--vacia" aria-hidden="true"><i class="fa fa-cube"></i></span></ng-template>
+            <div class="oc-card-cuerpo">
+              <strong class="oc-card-titulo">{{ prod.nombre }}</strong>
+              <span class="oc-card-meta" *ngIf="prod.referencia">{{ prod.referencia }}</span>
+              <span class="oc-card-precio" *ngIf="prod.precio !== null">{{ pesos(prod.precio) }}</span>
+              <span class="oc-card-tags">
+                <span class="oc-tag" [class.oc-tag--ok]="prod.disponible" [class.oc-tag--mal]="!prod.disponible">{{ (prod.disponible ? 'asistentes.opttiaChat.tarjetaDisponible' : 'asistentes.opttiaChat.tarjetaAgotado') | translate }}</span>
+                <span class="oc-tag oc-tag--neutro" *ngIf="!prod.activo">{{ 'asistentes.opttiaChat.tarjetaInactivo' | translate }}</span>
+              </span>
+              <button type="button" class="oc-card-boton" [attr.aria-label]="('asistentes.opttiaChat.tarjetaAbrirProducto' | translate) + ' ' + prod.nombre" (click)="abrirProducto(prod)">{{ 'asistentes.opttiaChat.tarjetaAbrirProducto' | translate }}</button>
+            </div>
+          </article>
+          <article class="oc-card" *ngFor="let ped of t.pedidos; trackBy: trackTarjeta">
+            <div class="oc-card-cuerpo">
+              <span class="oc-card-fila">
+                <strong class="oc-card-titulo">{{ 'asistentes.opttiaChat.tarjetaPedido' | translate }} {{ ped.numero }}</strong>
+                <span class="oc-tag oc-tag--neutro" *ngIf="ped.estado">{{ ped.estado }}</span>
+              </span>
+              <span class="oc-card-meta" *ngIf="ped.cliente">{{ ped.cliente }}</span>
+              <span class="oc-card-precio" *ngIf="ped.total !== null">{{ pesos(ped.total) }}</span>
+              <span class="oc-card-meta" *ngIf="fecha(ped.fecha)">{{ fecha(ped.fecha) }}</span>
+              <button type="button" class="oc-card-boton" [attr.aria-label]="('asistentes.opttiaChat.tarjetaAbrirPedido' | translate) + ' ' + ped.numero" (click)="abrirPedido(ped)">{{ 'asistentes.opttiaChat.tarjetaAbrirPedido' | translate }}</button>
+            </div>
+          </article>
+        </div>
         <time>{{ message.createdAt | date:'HH:mm' }}</time>
       </div>
     </article>

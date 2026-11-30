@@ -19,6 +19,9 @@ import { buscarMunicipio, MUNICIPIOS_COLOMBIA, MunicipioDane } from "src/app/sha
  */
 @Injectable({ providedIn: "root" })
 export class CotizacionConvertService {
+  /** Ticket 1659: `{ documento, cd }` del cliente de la cotización que se está convirtiendo. */
+  static readonly FICHA_CLIENTE_KEY = "cotizacionFichaCliente";
+
   constructor(
     private cartService: CartSingletonService,
     private bodegaService: BodegaService,
@@ -246,6 +249,12 @@ export class CotizacionConvertService {
     // Cliente para la venta asistida (el checkout lo lee de sessionStorage).
     try {
       sessionStorage.setItem("cliente", JSON.stringify(cot.cliente));
+      // Ticket 1659: la ficha del cliente de la cotización, para que crear-ventas desempate si hay
+      // varias fichas con el mismo documento (igual que al retomar un borrador, ticket 1434).
+      const cd = (cot.cliente as any)?.cd;
+      if (typeof cd === "string" && cd) {
+        sessionStorage.setItem(CotizacionConvertService.FICHA_CLIENTE_KEY, JSON.stringify({ documento: String(documento), cd }));
+      }
     } catch { /* noop */ }
 
     // Contexto para que crear-ventas cargue el carrito, setee bodega/ciudad y salte

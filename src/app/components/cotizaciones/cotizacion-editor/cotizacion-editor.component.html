@@ -241,6 +241,11 @@
                   <span class="cot-sugg-sub">
                     <ng-container *ngIf="productoReferencia(p)">Ref: {{ productoReferencia(p) }} · </ng-container>
                     {{ productoPrecio(p) | copMoneda }}
+                    <!-- Ticket 1679 (D-745): existencias, como en la venta asistida -->
+                    <span class="cot-stock" *ngIf="unidadesBusqueda(p) !== null"
+                          [class.cot-stock-cero]="unidadesBusqueda(p) === 0">
+                      · {{ 'cotizaciones.editor.unidades' | translate: { n: unidadesBusqueda(p) } }}
+                    </span>
                     <span class="cot-sugg-tag" *ngIf="requiereConfiguracion(p)">configurable</span>
                   </span>
                 </span>
@@ -377,6 +382,33 @@
                 <span class="cl-prod-txt">
                   <span class="cl-titulo">{{ itemTitulo(item) }}</span>
                   <span class="cl-ref" *ngIf="itemReferencia(item)">Ref: {{ itemReferencia(item) }}</span>
+                  <!-- Ticket 1679 (D-745): existencias por bodega, como en la venta asistida -->
+                  <ng-container *ngIf="existenciasLinea(item) as ex">
+                    <span class="cot-stock cot-stock-linea"
+                          [class.cot-stock-cero]="!ex.cargando && !ex.error && ex.total === 0"
+                          [ngbPopover]="existenciasTpl"
+                          [popoverTitle]="'cotizaciones.editor.existenciasPorBodega' | translate"
+                          popoverClass="cot-stock-popover"
+                          triggers="mouseenter:mouseleave"
+                          container="body"
+                          (click)="$event.stopPropagation()"
+                          tabindex="0"
+                          [disablePopover]="ex.cargando">
+                      <ng-container *ngIf="ex.cargando">{{ 'cotizaciones.editor.consultandoExistencias' | translate }}</ng-container>
+                      <ng-container *ngIf="!ex.cargando && ex.error">{{ 'cotizaciones.editor.existenciasError' | translate }}</ng-container>
+                      <ng-container *ngIf="!ex.cargando && !ex.error">{{ 'cotizaciones.editor.unidades' | translate: { n: ex.total } }}</ng-container>
+                    </span>
+                    <ng-template #existenciasTpl>
+                      <div class="cot-stock-pop">
+                        <div class="sbp-empty" *ngIf="ex.error">{{ 'cotizaciones.editor.existenciasError' | translate }}</div>
+                        <div class="sbp-empty" *ngIf="!ex.error && ex.bodegas.length === 0">{{ 'cotizaciones.editor.sinExistencias' | translate }}</div>
+                        <div class="sbp-row" *ngFor="let b of ex.bodegas">
+                          <span class="sbp-nombre">{{ b.nombre || b.idBodega }}</span>
+                          <span class="sbp-cantidad">{{ b.cantidad }}</span>
+                        </div>
+                      </div>
+                    </ng-template>
+                  </ng-container>
                   <div class="cl-segmentos" *ngIf="preciosSegmento(item).length">
                     <!-- El chip lleva el NOMBRE del tipo y el precio; la descripción
                          (un párrafo) queda en el tooltip. -->

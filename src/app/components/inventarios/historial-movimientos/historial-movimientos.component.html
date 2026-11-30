@@ -287,6 +287,11 @@
                                 <th pSortableColumn="cantidad" style="width: 120px" class="text-center">
                                     Cantidad <p-sortIcon field="cantidad"></p-sortIcon>
                                 </th>
+                                <!-- Ticket 1655 (D-742) -->
+                                <th style="width: 110px" class="text-center">
+                                    {{ 'inventarios.historial.saldo' | translate }}
+                                    <i class="pi pi-info-circle ms-1" [pTooltip]="'inventarios.historial.saldoAyuda' | translate" tooltipPosition="top"></i>
+                                </th>
                                 <th style="width: 200px">Observaciones</th>
                                 <th style="width: 150px">Orden Compra</th>
                                 <th style="width: 180px">Usuario</th>
@@ -366,6 +371,11 @@
                                     </span>
                                 </td>
 
+                                <!-- Saldo (ticket 1655) -->
+                                <td class="text-center fw-bold">
+                                    {{ movimiento.saldo != null ? movimiento.saldo : '—' }}
+                                </td>
+
                                 <!-- Observaciones -->
                                 <td>
                                     <span class="text-truncate d-inline-block" style="max-width: 190px"
@@ -437,7 +447,7 @@
                         <!-- Row Expansion -->
                         <ng-template pTemplate="rowexpansion" let-movimiento>
                             <tr *ngIf="viewMode === 'detailed'">
-                                <td [attr.colspan]="11">
+                                <td [attr.colspan]="12">
                                     <div class="p-3 expanded-row">
                                         <div class="row g-3">
                                             <!-- Info del movimiento -->
@@ -464,6 +474,10 @@
                                                     <div class="detail-row">
                                                         <span class="detail-label">Cantidad:</span>
                                                         <span class="detail-value fw-bold">{{movimiento.cantidad}} unidades</span>
+                                                    </div>
+                                                    <div class="detail-row" *ngIf="movimiento.saldo != null">
+                                                        <span class="detail-label">{{ 'inventarios.historial.saldo' | translate }}:</span>
+                                                        <span class="detail-value fw-bold" [pTooltip]="'inventarios.historial.saldoAyuda' | translate">{{movimiento.saldo}}</span>
                                                     </div>
                                                     <div class="detail-row">
                                                         <span class="detail-label">Observaciones:</span>
@@ -512,7 +526,7 @@
                         <!-- Empty message -->
                         <ng-template pTemplate="emptymessage">
                             <tr>
-                                <td [attr.colspan]="viewMode === 'detailed' ? 11 : 10" class="text-center py-5">
+                                <td [attr.colspan]="viewMode === 'detailed' ? 12 : 11" class="text-center py-5">
                                     <i class="pi pi-inbox icono-vacio"></i>
                                     <p class="mt-3 text-muted">No se encontraron movimientos</p>
                                 </td>
@@ -566,9 +580,14 @@
         </div>
 
         <div class="row mb-3">
-            <div class="col-md-12">
+            <div [class]="movimientoParaModal.saldo != null ? 'col-md-6' : 'col-md-12'">
                 <p class="mb-1 text-muted small">Bodega</p>
                 <p class="fw-bold">{{movimientoParaModal.bodegaDoc?.nombre || movimientoParaModal.bodega?.nombre || 'N/A'}}</p>
+            </div>
+            <!-- Ticket 1655 (D-742) -->
+            <div class="col-md-6" *ngIf="movimientoParaModal.saldo != null">
+                <p class="mb-1 text-muted small">{{ 'inventarios.historial.saldo' | translate }}</p>
+                <p class="fw-bold" [pTooltip]="'inventarios.historial.saldoAyuda' | translate">{{movimientoParaModal.saldo}}</p>
             </div>
         </div>
 

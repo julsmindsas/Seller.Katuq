@@ -2513,6 +2513,18 @@
             </p>
             <p class="mb-2" *ngIf="vp.cliente">Factura a: <strong>{{ vp.cliente.nombre }}</strong> · {{ vp.cliente.documento }}</p>
             <p class="fvp-aviso" *ngFor="let a of vp.avisos">{{ a }}</p>
+            <!-- Ticket 1683 (D-743): el cliente tiene varias sucursales en SIIGO -->
+            <div class="mb-2" *ngIf="facturaSucursalesSiigo as suc">
+                <label class="form-label mb-1" for="factura-sucursal-siigo">{{ 'ventas.list.factura.sucursalSiigo' | translate }}</label>
+                <select id="factura-sucursal-siigo" class="form-select form-select-sm"
+                        [ngModel]="facturaSucursalSiigo ?? suc.elegida"
+                        (ngModelChange)="cambiarSucursalSiigo($event)">
+                    <option *ngFor="let o of suc.opciones" [ngValue]="o.sucursal">
+                        {{ o.sucursal }} · {{ o.direccion }}{{ o.ciudad ? ' · ' + o.ciudad : '' }}
+                    </option>
+                </select>
+                <small class="text-muted">{{ 'ventas.list.factura.sucursalSiigoAyuda' | translate }}</small>
+            </div>
             <div class="table-responsive">
                 <table class="table table-sm fvp-tabla mb-2">
                     <thead>

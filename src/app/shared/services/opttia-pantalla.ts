@@ -55,6 +55,7 @@ const ZONAS: Zona[] = [
       { tool: 'get_sales_today', text: '¿Cómo van las ventas de hoy?' },
       { tool: 'get_sales_by_period', text: 'Compara las ventas de esta semana con la pasada' },
       { tool: 'get_top_products', text: '¿Qué es lo que más se vende este mes?' },
+      { tool: 'get_company_info', text: '¿Qué medios de pago y formas de entrega tengo activos?' },
       { tool: 'get_top_customers', text: '¿Quiénes son mis mejores clientes?' }
     ]
   },
@@ -74,6 +75,7 @@ const ZONAS: Zona[] = [
     sugerencias: [
       { tool: 'get_top_products', text: '¿Qué es lo que más se vende este mes?' },
       { tool: 'get_low_stock_products', text: '¿Qué productos tienen bajo stock?' },
+      { tool: 'search_site_content', text: '¿Qué dice mi sitio sobre cambios y garantías?' },
       { tool: 'get_product_catalog', text: '¿Cuántos productos tengo activos?' },
       { tool: 'get_combos', text: '¿Qué combos tengo activos?' }
     ]
@@ -84,8 +86,27 @@ const ZONAS: Zona[] = [
     sugerencias: [
       { tool: 'get_pending_dispatches', text: '¿Qué envíos tengo pendientes?' },
       { tool: 'get_dispatches_by_date', text: '¿Qué se entrega hoy?' },
+      { tool: 'get_company_info', text: '¿Cuánto cobro de envío y desde qué monto es gratis?' },
       { tool: 'get_dispatch_insights', text: '¿Dónde se me están demorando los envíos?' },
       { tool: 'get_orders_attention', text: '¿Qué pedidos necesitan atención?' }
+    ]
+  },
+  {
+    prefijos: ['/sitios'],
+    titulo: 'Sitios web',
+    sugerencias: [
+      { tool: 'search_site_content', text: '¿Qué dice mi sitio sobre envíos y devoluciones?' },
+      { tool: 'get_company_info', text: '¿Mis sitios están publicados?' },
+      { tool: 'get_company_info', text: '¿Cuánto cobro de envío y desde qué monto es gratis?' }
+    ]
+  },
+  {
+    prefijos: ['/empresas', '/extras/formasPago', '/formasEntrega'],
+    titulo: 'Mi empresa',
+    sugerencias: [
+      { tool: 'get_company_info', text: '¿Qué medios de pago tengo activos?' },
+      { tool: 'get_company_info', text: '¿Qué formas de entrega tengo?' },
+      { tool: 'get_company_info', text: '¿Qué datos de contacto tengo registrados?' }
     ]
   },
   {

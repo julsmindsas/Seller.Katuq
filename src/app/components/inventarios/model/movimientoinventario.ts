@@ -35,6 +35,8 @@ export interface Movimiento {
     productDoc: ProductDoc;
     bodegaDoc: BodegaDoc;
     cantidad: number;
+    /** Ticket 1655 (D-742): unidades en la bodega después del movimiento, calculadas desde las existencias de hoy. */
+    saldo?: number | null;
     tipo: string;
     tipoMovimiento: string;
     observaciones: string;

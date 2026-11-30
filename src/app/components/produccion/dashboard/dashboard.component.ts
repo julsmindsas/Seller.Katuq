@@ -30,6 +30,7 @@ import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { ProduccionDirectService } from 'src/app/shared/services/produccion/produccion-direct.service';
 import { ToastrService } from 'ngx-toastr';
+import { claveLineaProduccion, repartirPiezasEntreLineas } from 'src/app/shared/utils/produccion-lineas';
 
 /**
  * Estados en los que el pedido ya salió físicamente. Registrar producción sobre
@@ -270,6 +271,47 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Ticket 1577: nombre sin espacios repetidos ni saltos de línea al inicio o al final. */
   private static nombreLimpio(nombre: any): string {
     return String(nombre ?? '').replace(/\s+/g, ' ').trim();
+  }
+
+  /**
+   * Ticket 1681 (D-744): suma la fila al pedido del grupo solo si es una línea del carrito que no se ha contado.
+   * Las filas de la misma línea (un proceso o centro de trabajo más) no suman; otra línea del mismo producto sí,
+   * con su cantidad y su historial. Sin `indiceCarrito` cuenta la primera fila del pedido, como antes.
+   * @returns true si la fila agregó una línea al pedido
+   */
+  private static sumarLineaAlPedido(grupo: any, detallePedido: any, item: any): boolean {
+    const vistas: Set<string> = grupo._lineasVistas || (grupo._lineasVistas = new Set<string>());
+    const linea = claveLineaProduccion(item.nroPedido, item.indiceCarrito);
+    if (vistas.has(linea)) return false;
+    vistas.add(linea);
+    const existente = grupo.detallePedido.find((d: any) => d.nroPedido === detallePedido.nroPedido);
+    if (!existente) {
+      grupo.detallePedido.push(detallePedido);
+      return true;
+    }
+    existente.cantidad += detallePedido.cantidad;
+    existente.cantidadArticulosPorPedido += detallePedido.cantidadArticulosPorPedido;
+    existente.historialPiezasProducidas = [
+      ...(existente.historialPiezasProducidas || []),
+      ...(detallePedido.historialPiezasProducidas || []),
+    ];
+    return true;
+  }
+
+  /**
+   * Ticket 1681 (D-744): piezas que le faltan a una línea del carrito en el proceso escogido: la cantidad unitaria
+   * del artículo por la cantidad de la línea, menos lo ya producido en esa misma línea.
+   */
+  private faltanteDeLinea(order: any, nombreArticulo: string): number {
+    const produccion = order?.producto?.otrosProcesos?.modulosVariables?.produccion?.find(
+      (p: any) => String(p?.titulo || '').trim() === String(nombreArticulo || '').trim()
+    );
+    const proceso = produccion?.procesos?.find((p: any) => p?.nombre === this.selectedProcesos);
+    if (!produccion || !proceso) return 0;
+    const necesario = (Number(produccion.cantidadUnitaria) || 0) * (Number(order?.cantidad) || 0);
+    const producido = (proceso.historialPiezasProducidas || [])
+      .reduce((acc: number, h: any) => acc + (Number(h?.piezasProducidas) || 0), 0);
+    return Math.max(0, necesario - producido);
   }
 
   private static inicioDeHoy(): Date {
@@ -881,12 +923,14 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         nombreProducto: item.nombreProducto
       };
 
-      // Crear clave compuesta para evitar duplicados por producto+pedido
-      const claveDetallePedido = `${detallePedido.nroPedido}|${item.nombreProducto}`;
+      // Crear clave compuesta para evitar duplicados por producto+pedido. Ticket 1681: y por línea del carrito,
+      // para que dos líneas del mismo producto (cada una con su personalización) sumen.
+      const claveDetallePedido = `${claveLineaProduccion(detallePedido.nroPedido, item.indiceCarrito)}|${item.nombreProducto}`;
+      const lineasVistas: Set<string> = acumulador[clave]._lineasVistas || (acumulador[clave]._lineasVistas = new Set<string>());
 
       // Validar duplicados usando clave compuesta
-      if (acumulador[clave].detallePedido.findIndex((detalle) =>
-        `${detalle.nroPedido}|${detalle.nombreProducto}` === claveDetallePedido) === -1) {
+      if (!lineasVistas.has(claveDetallePedido)) {
+        lineasVistas.add(claveDetallePedido);
 
         // Convertir valores a números para evitar concatenación de strings
         const cantidadProductoNum = Number(item.cantidadProducto) || 0;
@@ -906,6 +950,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             if (detalle.nroPedido === detallePedido.nroPedido) {
               detalle.cantidad += detallePedido.cantidad;
               detalle.cantidadArticulosPorPedido += detallePedido.cantidadArticulosPorPedido;
+              // Ticket 1681: lo producido de la otra línea también cuenta para el pedido.
+              detalle.historialPiezasProducidas = [
+                ...(detalle.historialPiezasProducidas || []),
+                ...(detallePedido.historialPiezasProducidas || []),
+              ];
             }
           });
         }
@@ -1077,6 +1126,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                 nombreProducto: DashboardComponent.nombreLimpio(pedido.producto.crearProducto.titulo),
                 cantidadProducto: pedido.cantidad,
                 cantidadTotalProductoEnsamble: pedido.cantidad,
+                indiceCarrito: pedido.indiceCarrito, // ticket 1681: la línea del carrito de esta fila
                 orderId: pedido.orderId,
                 nroPedido: pedido.nroPedido,
                 estadoPago: pedido.estadoPago,
@@ -1139,9 +1189,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
           piezasProducidas: 0,
           proceso: item.nombreProceso
         };
-        //validar si ya existe el nroPedido
-        if (acumulador[clave].detallePedido.findIndex((detalle) => detalle.nroPedido === detallePedido.nroPedido) === -1) {
-          acumulador[clave].detallePedido.push(detallePedido);
+        // Ticket 1681: las filas de una misma línea (procesos y centros) cuentan una vez; otra línea del mismo
+        // producto en el pedido suma a ese pedido.
+        if (DashboardComponent.sumarLineaAlPedido(acumulador[clave], detallePedido, item)) {
           // Convertir a número para evitar concatenación de strings
           acumulador[clave].cantidadTotalProducto += Number(item.cantidadProducto) || 0;
         }
@@ -1746,7 +1796,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
           item.detallePedido.forEach((detallePedido) => {
 
-            this.orders
+            const lineasDelPedido = this.orders
               .filter((order) => {
                 // Filtro condicional según modo de agrupación para búsqueda de órdenes
                 const isProductMatch = this.agruparSoloPorArticulo ?
@@ -1754,8 +1804,20 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                   DashboardComponent.nombreLimpio(order.producto.crearProducto.titulo) === item.nombreProducto;
 
                 return isProductMatch && order.nroPedido == detallePedido.nroPedido;
-              })
-              .forEach((order) => {
+              });
+
+            // Ticket 1681 (D-744): con varias líneas (el mismo producto con distinta personalización), lo producido
+            // se reparte entre ellas según lo que le falta a cada una en este proceso. Con una, todo va a esa.
+            const variasLineas = lineasDelPedido.length > 1;
+            const partes = variasLineas
+              ? repartirPiezasEntreLineas(
+                  Number(detallePedido.piezasProducidas) || 0,
+                  lineasDelPedido.map((order) => this.faltanteDeLinea(order, item.nombreArticulo)),
+                )
+              : [detallePedido.piezasProducidas];
+
+            lineasDelPedido
+              .forEach((order, indiceLinea) => {
                 const produccion = order.producto.otrosProcesos.modulosVariables.produccion.find(
                   (prod) => prod.titulo.trim() === item.nombreArticulo.trim()
                 );
@@ -1769,7 +1831,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                     const user = JSON.parse(localStorage.getItem('user')) as UserLogged;
                     const piezasProduccion: PiezasProduccion = {
                       fecha: new Date().toISOString(),
-                      piezasProducidas: detallePedido.piezasProducidas,
+                      piezasProducidas: partes[indiceLinea], // ticket 1681: la parte de esta línea
                       personaResponsable: user,
                       proceso: this.selectedProcesos
                     }
@@ -1786,7 +1848,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                     proceso.historialPiezasProducidas.push(piezasProduccion);
 
 
-                    proceso.piezasPorPedido = detallePedido.cantidad;
+                    // Ticket 1681: con varias líneas, cada una se completa con su propia cantidad.
+                    proceso.piezasPorPedido = variasLineas ? (Number(order.cantidad) || 0) : detallePedido.cantidad;
                     //cambiar el estado si la suma de historial es igual a piezas por pedido
                     const piezasProducidasSumadas = proceso.historialPiezasProducidas.reduce((acc, item) => acc + item.piezasProducidas, 0);
                     if (piezasProducidasSumadas === proceso.piezasPorPedido) {
@@ -1812,7 +1875,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                     return;
                   }
 
-                  let carrito = orderToUpdate.carrito.find(x => x.producto?.identificacion?.referencia == order.producto?.identificacion?.referencia);
+                  // Ticket 1681: la línea de esta fila por su posición en el carrito (si la referencia coincide); antes
+                  // se buscaba por referencia y con dos líneas del mismo producto siempre se escribía en la primera.
+                  const porIndice = Number.isInteger(order.indiceCarrito) ? orderToUpdate.carrito[order.indiceCarrito] : null;
+                  let carrito = porIndice && porIndice.producto?.identificacion?.referencia == order.producto?.identificacion?.referencia
+                    ? porIndice
+                    : orderToUpdate.carrito.find(x => x.producto?.identificacion?.referencia == order.producto?.identificacion?.referencia);
 
                   // Verificar si se encontró el carrito
                   if (!carrito) {
@@ -1910,7 +1978,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                   }
 
                   // this.editOrder(orderToUpdate);
-                  ordersPushToUpdate.push(orderToUpdate);
+                  // Ticket 1681: un pedido con varias líneas se manda una sola vez.
+                  if (!ordersPushToUpdate.includes(orderToUpdate)) ordersPushToUpdate.push(orderToUpdate);
                 }
               });
           });

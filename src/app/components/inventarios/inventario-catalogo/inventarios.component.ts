@@ -22,7 +22,7 @@ import { FulfillmentService } from "../../../shared/services/fulfillment/fulfill
 import { ToastrService } from "ngx-toastr";
 import { Table } from "primeng/table";
 import { MenuItem } from "primeng/api";
-import { Subject } from "rxjs";
+import { Subject, Subscription } from "rxjs";
 import { takeUntil } from "rxjs/operators";
 import { LoaderService } from "../../../shared/services/loader.service";
 import { ExplicacionIA, InventoryInsights } from "../central-abastecimiento/insights.modelos";
@@ -303,6 +303,10 @@ export class InventarioCatalogoComponent implements OnInit, OnDestroy {
     lastDoc: null,
   };
   loadingConsolidado: boolean = false;
+  /** Ticket 1657: la última carga falló; la tabla lo dice en vez de «No hay productos». */
+  errorConsolidado = false;
+  /** Ticket 1657: la carga en curso, para cancelarla si cambian la búsqueda o los filtros antes de que llegue. */
+  private cargaConsolidadoSub?: Subscription;
   // Totales globales calculados en backend
   totalesGlobales: {
     valorTotal: number;
@@ -638,7 +642,10 @@ export class InventarioCatalogoComponent implements OnInit, OnDestroy {
     // Cambios de página: solo productos (las métricas globales no cambian entre páginas).
     const includeMetrics = !this._metricasCargadas;
 
-    this.inventarioService.obtenerInventarioConsolidado({
+    // Ticket 1657: si llega tarde la respuesta de una búsqueda anterior, no debe pisar la de la búsqueda actual.
+    this.cargaConsolidadoSub?.unsubscribe();
+    this.errorConsolidado = false;
+    this.cargaConsolidadoSub = this.inventarioService.obtenerInventarioConsolidado({
       limit: this.paginationConsolidada.limit,
       page,
       soloInventariables: true,
@@ -694,14 +701,26 @@ export class InventarioCatalogoComponent implements OnInit, OnDestroy {
           this._metricasCargadas = true;
         } else {
           this.toastr.error("Error al cargar inventario consolidado");
+          this.marcarErrorConsolidado();
         }
         this.loadingConsolidado = false;
       },
       error: () => {
         this.toastr.error("Error al cargar inventario");
+        this.marcarErrorConsolidado();
         this.loadingConsolidado = false;
       },
     });
+  }
+
+  /**
+   * Ticket 1657: sin esto la tabla quedaba con lo de la búsqueda anterior (o vacía, con «No hay productos en el
+   * inventario») debajo de los filtros nuevos, y parecía que el producto no existía.
+   */
+  private marcarErrorConsolidado(): void {
+    this.errorConsolidado = true;
+    this.productosConsolidados = [];
+    this.aplicarFiltrosConsolidados();
   }
 
   /** Ticket 1062: opciones de categoría y subcategoría. Si falla, el filtro no aparece. */
@@ -775,8 +794,17 @@ export class InventarioCatalogoComponent implements OnInit, OnDestroy {
   onBusquedaConsolidadoInput(): void {
     clearTimeout(this._busquedaTimeout);
     this._busquedaTimeout = setTimeout(() => {
-      this.aplicarFiltrosYResetear();
+      this.aplicarBusquedaConsolidado();
     }, 500);
+  }
+
+  /**
+   * Ticket 1657: la búsqueda no cambia las bodegas ni los totales globales, así que no los vuelve a pedir (eran
+   * unos 3 s más por cada búsqueda en comercios grandes). Los demás filtros sí, porque el de bodega cambia columnas.
+   */
+  aplicarBusquedaConsolidado(): void {
+    clearTimeout(this._busquedaTimeout);
+    this.aplicarFiltrosYResetear(false);
   }
 
   /**
@@ -791,11 +819,11 @@ export class InventarioCatalogoComponent implements OnInit, OnDestroy {
    * Aplica filtros Y recarga desde el servidor en página 1.
    * Usar cuando el usuario cambia filtros (dropdown, cards, búsqueda).
    */
-  aplicarFiltrosYResetear(): void {
+  aplicarFiltrosYResetear(conMetricas = true): void {
     if (this.dtConsolidado) {
       this.dtConsolidado.first = 0;
     }
-    this._metricasCargadas = false;
+    if (conMetricas) this._metricasCargadas = false;
     this.cargarInventarioConsolidado(1);
   }
 

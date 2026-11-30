@@ -163,7 +163,7 @@
                                         <input id="inv-buscar" type="text"
                                                [(ngModel)]="filtrosConsolidados.busqueda"
                                                (input)="onBusquedaConsolidadoInput()"
-                                               (keyup.enter)="aplicarFiltrosYResetear()"
+                                               (keyup.enter)="aplicarBusquedaConsolidado()"
                                                placeholder="Nombre o referencia…"
                                                autocomplete="off">
                                     </div>
@@ -294,7 +294,7 @@
                                 <div class="inv-chips" *ngIf="hayFiltrosActivos()">
                                     <span class="inv-chip" *ngIf="filtrosConsolidados.busqueda">
                                         <i class="pi pi-search"></i>"{{ filtrosConsolidados.busqueda }}"
-                                        <i class="pi pi-times inv-chip-x" (click)="filtrosConsolidados.busqueda = ''; aplicarFiltrosYResetear()"></i>
+                                        <i class="pi pi-times inv-chip-x" (click)="filtrosConsolidados.busqueda = ''; aplicarBusquedaConsolidado()"></i>
                                     </span>
                                     <span class="inv-chip is-amber" *ngIf="filtrosConsolidados.estadoStock">
                                         <i class="pi pi-chart-bar"></i>{{ filtrosConsolidados.estadoStock }}
@@ -668,10 +668,19 @@
                                     <ng-template pTemplate="emptymessage">
                                         <tr>
                                             <td [attr.colspan]="bodegasConsolidadas.length + 9" class="text-center py-5">
-                                                <div class="inv-empty">
-                                                    <i class="pi pi-inbox"></i>
-                                                    <div class="inv-empty-title">No hay productos en el inventario</div>
+                                                <div class="inv-empty" *ngIf="errorConsolidado; else sinProductosConsolidado">
+                                                    <i class="pi pi-exclamation-triangle"></i>
+                                                    <div class="inv-empty-title">{{ 'inventarios.consolidado.errorCarga' | translate }}</div>
+                                                    <button pButton type="button" icon="pi pi-refresh" class="p-button-outlined p-button-sm mt-2"
+                                                            [label]="'inventarios.consolidado.reintentar' | translate"
+                                                            (click)="cargarInventarioConsolidado(1)"></button>
                                                 </div>
+                                                <ng-template #sinProductosConsolidado>
+                                                    <div class="inv-empty">
+                                                        <i class="pi pi-inbox"></i>
+                                                        <div class="inv-empty-title">No hay productos en el inventario</div>
+                                                    </div>
+                                                </ng-template>
                                             </td>
                                         </tr>
                                     </ng-template>

@@ -13,6 +13,7 @@ import { AngularFireStorage } from "@angular/fire/compat/storage";
 import { NgbModal } from "@ng-bootstrap/ng-bootstrap";
 import { MaestroService } from "../../../shared/services/maestros/maestro.service";
 import { VentasService } from "../../../shared/services/ventas/ventas.service";
+import { InventarioService } from "../../../shared/services/inventarios/inventario.service";
 import { SecurityService } from "../../../shared/services/security/security.service";
 import { CotizacionesService } from "../cotizaciones.service";
 import { CotizacionConvertService } from "../cotizacion-convert.service";
@@ -160,8 +161,59 @@ export class CotizacionEditorComponent implements OnInit, OnDestroy {
     private toastr: ToastrService,
     private convertService: CotizacionConvertService,
     private cdr: ChangeDetectorRef,
-    private storage: AngularFireStorage
+    private storage: AngularFireStorage,
+    private inventario: InventarioService
   ) {}
+
+  // ---- Ticket 1679 (D-745): existencias por bodega de cada producto, como en la venta asistida ----
+  /** Por producto: total entre bodegas y las bodegas con unidades. Se consulta una vez por producto. */
+  existencias: {
+    [productoId: string]: {
+      cargando: boolean;
+      error: boolean;
+      total: number;
+      bodegas: { idBodega: string; nombre: string; cantidad: number }[];
+    };
+  } = {};
+
+  /** Igual que la venta asistida: lo que no es inventariable va «Bajo pedido» y no tiene existencias. */
+  private esInventariable(p: any): boolean {
+    return !!p?.disponibilidad?.inventariable;
+  }
+
+  /** Existencias del producto del renglón (la primera vez las pide); null si no aplica. */
+  existenciasLinea(item: Carrito): { cargando: boolean; error: boolean; total: number; bodegas: { idBodega: string; nombre: string; cantidad: number }[] } | null {
+    const p: any = item?.producto;
+    const id = p?.cd || p?._id || p?.id;
+    if (!id || !this.esInventariable(p)) return null;
+    if (!this.existencias[id]) this.cargarExistencias(id);
+    return this.existencias[id];
+  }
+
+  private cargarExistencias(id: string): void {
+    this.existencias[id] = { cargando: true, error: false, total: 0, bodegas: [] };
+    this.inventario.getStockProductoEnBodegas(id).subscribe({
+      next: (resp) => {
+        const bodegas = (resp?.bodegas || []).filter((b) => Number(b.cantidad) > 0);
+        const total = bodegas.reduce((suma, b) => suma + (Number(b.cantidad) || 0), 0);
+        this.existencias[id] = { cargando: false, error: false, total, bodegas };
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.existencias[id] = { cargando: false, error: true, total: 0, bodegas: [] };
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  /** Unidades de un resultado del buscador con lo que ya trae la búsqueda; null si no es inventariable. */
+  unidadesBusqueda(p: any): number | null {
+    if (!this.esInventariable(p)) return null;
+    if (p?.stockPorBodega && typeof p.stockPorBodega === "object") {
+      return Object.values(p.stockPorBodega).reduce((suma: number, c: any) => suma + Math.max(0, Number(c) || 0), 0) as number;
+    }
+    return Math.max(0, Number(p?.disponibilidad?.cantidadDisponible) || 0);
+  }
 
   // ---- Ticket 1081: condiciones fijas de la empresa y documento anexo ----
   configCotizacion: { terminosBase: string; personalizados?: boolean; anexo?: { url: string; nombre: string } | null; valoresSinDecimales?: boolean; motivosRechazo?: string[] } | null = null;

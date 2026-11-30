@@ -1,46 +1,19 @@
 {
-  "version": "2026.11.30.5 - 30 de Noviembre 2026 (Beta)",
-  "publicada": "2026-11-30T17:00:03.089Z",
+  "version": "2026.11.30.6 - 30 de Noviembre 2026 (Beta)",
+  "publicada": "2026-11-30T17:08:09.383Z",
   "notas": [
     {
-      "fecha": "2026-11-30T16:55:09Z",
-      "tipo": "MEJORA",
-      "texto": "El filtro «Sin responder» muestra los mismos chats que cuenta Equipo: los que tienen mensajes de los últimos 30 días.",
-      "modulos": [
-        "notificaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T16:52:23Z",
-      "tipo": "MEJORA",
-      "texto": "En el celular y la tablet, la venta asistida muestra el total y el botón «Comprar y pagar» siempre abajo, y en la tablet el carrito queda al lado del catálogo.",
-      "modulos": [
-        "ventas/venta-asistida"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T16:57:23Z",
+      "fecha": "2026-11-30T17:04:30Z",
       "tipo": "NUEVO",
-      "texto": "Nuevo Centro de ayuda: artículos paso a paso para vender, facturar, manejar el inventario, cobrar la cartera y más. Lo encuentras en el menú y Opttia también lo usa para responderte.",
-      "modulos": [
-        "centro-de-ayuda"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T16:57:23Z",
-      "tipo": "MEJORA",
-      "texto": "En Mis Ideas ahora ves en qué va cada idea que nos mandas: recibida, en evaluación, planeada, en desarrollo o hecha. También puedes apoyar las ideas de tu equipo con «A mí también me sirve»."
-    },
-    {
-      "fecha": "2026-11-30T16:57:23Z",
-      "tipo": "NUEVO",
-      "texto": "Tus páginas de venta (landings) ahora tienen dirección corta, piden la autorización de datos al cliente y los interesados te llegan a «Leads landing», donde puedes asignarlos a alguien de tu equipo.",
-      "modulos": [
-        "sitios"
-      ]
+      "texto": "Ahora puedes preguntarle a Opttia por la garantía o la ficha de un producto, tus medios de pago, cuánto cobras de envío, tus datos de contacto y lo que dice tu sitio web."
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-11-30T17:04:30Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora puedes preguntarle a Opttia por la garantía o la ficha de un producto, tus medios de pago, cuánto cobras de envío, tus datos de contacto y lo que dice tu sitio web."
+    },
     {
       "fecha": "2026-11-30T16:57:23Z",
       "tipo": "NUEVO",
@@ -503,16 +476,8 @@
       "modulos": [
         "despachos"
       ]
-    },
-    {
-      "fecha": "2026-11-12T13:00:00Z",
-      "tipo": "NUEVO",
-      "texto": "En el mapa de Envíos ahora puedes armar las rutas del día: Katuq agrupa los pedidos listos por cercanía, tú ajustas el orden y creas la orden de envío de cada mensajero.",
-      "modulos": [
-        "despachos"
-      ]
     }
   ],
-  "commit": "0a0080c1a52d3075e195447e984ea708f0d24e4c",
+  "commit": "e34916b00bae61421bdf472007e9146d5e84a471",
   "cambiosSinCommit": 0
 }

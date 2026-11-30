@@ -222,6 +222,8 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
    * de la factura. retefuente null = ese renglón sin retención. Solo con invoiceItemWithholding.
    */
   facturaPorLinea: { [renglon: string]: { retefuente?: number | null; iva?: number } } = {};
+  /** Ticket 1683 (D-743): sucursal de SIIGO escogida a mano; null = la del pedido, la escoge el servidor. */
+  facturaSucursalSiigo: number | null = null;
   /**
    * Ticket 1052: vendedor y centro de costo de la factura, de los del SIIGO de la empresa.
    * Vienen ya marcados (quien factura si es vendedor en SIIGO, o lo último usado en ese tipo
@@ -1861,6 +1863,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
         this.facturaRetencionesPorTipo = this.agruparRetencionesFactura(this.extraerListaFactura(taxes, 'taxes'));
         this.facturaRetencionSel = {};
         this.facturaPorLinea = {}; // ticket 1417
+        this.facturaSucursalSiigo = null; // ticket 1683
         this.facturaRetencionesPorTipo.forEach((g) => (this.facturaRetencionSel[g.tipo] = null));
         this.prepararIvasFactura(this.extraerListaFactura(taxes, 'taxes'), config?.config?.config ?? config?.config ?? {});
         this.facturaVendedores = this.extraerListaFactura(sellers, 'sellers')
@@ -2113,8 +2116,22 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       costCenterId: this.facturaUsaCentroCosto ? (this.facturaCentroCostoId || undefined) : undefined,
       iva: this.facturaIvaElegido(),
       porLinea: this.facturaPorLineaElegido(), // ticket 1417
+      sucursalSiigo: this.facturaSucursalSiigo ?? undefined, // ticket 1683
       reemplazarFactura: this.facturaReemplazo?.pedidoId === this.facturaPedido?._id ? this.facturaReemplazo?.invoiceId : undefined,
     };
+  }
+
+  /**
+   * Ticket 1683 (D-743): el cliente tiene varias sucursales en SIIGO (mismo NIT). La factura sale a la que diga la
+   * vista previa; si la persona escoge otra, la vista previa queda desactualizada hasta pedirla de nuevo.
+   */
+  get facturaSucursalesSiigo(): { elegida: number; motivo: string; opciones: { sucursal: number; nombre: string; direccion: string; ciudad: string }[] } | null {
+    return this.facturaVistaPrevia?.sucursalesSiigo || null;
+  }
+
+  cambiarSucursalSiigo(valor: any): void {
+    const n = Number(valor);
+    this.facturaSucursalSiigo = Number.isInteger(n) && n >= 0 ? n : null;
   }
 
   /** Ticket 1417: la ventana deja escoger retefuente e IVA por renglón (solo ALMACEN BOMBAS). */
@@ -2233,6 +2250,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       costCenterId: this.facturaUsaCentroCosto ? (this.facturaCentroCostoId || undefined) : undefined,
       iva: this.facturaIvaElegido(), // ticket 1241
       porLinea: this.facturaPorLineaElegido(), // ticket 1417
+      sucursalSiigo: this.facturaSucursalSiigo ?? undefined, // ticket 1683
     };
     if (documentTypeId && (extras.sellerId || extras.costCenterId)) {
       this.recordarFactura(String(documentTypeId), { sellerId: extras.sellerId, costCenterId: extras.costCenterId });
@@ -2379,7 +2397,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
    * @param paymentTypeId ID de la forma de pago en SIIGO (D-042)
    * @param dueDate Fecha de vencimiento de crédito en formato yyyy-MM-dd (D-042)
    */
-  private ejecutarFacturacionSiigo(pedido: Pedido, documentTypeId?: number, prefijoId?: number, paymentTypeId?: number, dueDate?: string, extras?: { observaciones?: string; retenciones?: number[]; sellerId?: number; costCenterId?: number; iva?: { [pct: string]: number }; porLinea?: { [renglon: string]: { retefuente?: number | null; iva?: number } } }): void {
+  private ejecutarFacturacionSiigo(pedido: Pedido, documentTypeId?: number, prefijoId?: number, paymentTypeId?: number, dueDate?: string, extras?: { observaciones?: string; retenciones?: number[]; sellerId?: number; costCenterId?: number; iva?: { [pct: string]: number }; porLinea?: { [renglon: string]: { retefuente?: number | null; iva?: number } }; sucursalSiigo?: number }): void {
     const providerDisplayName = this.getAccountingProviderDisplayName();
     const nroPedido = pedido.nroPedido || pedido.referencia || pedido._id;
 
@@ -2405,6 +2423,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
     if (extras?.costCenterId) options.costCenterId = extras.costCenterId; // ticket 1052
     if (extras?.iva) options.iva = extras.iva; // ticket 1241
     if (extras?.porLinea) options.porLinea = extras.porLinea; // ticket 1417
+    if (extras?.sucursalSiigo !== undefined) options.sucursalSiigo = extras.sucursalSiigo; // ticket 1683
     // REFACTURAR: el servidor solo reemplaza si el pedido sigue con esta factura.
     const reemplazo = this.facturaReemplazo?.pedidoId === pedido._id ? this.facturaReemplazo : null;
     if (reemplazo) options.reemplazarFactura = reemplazo.invoiceId;

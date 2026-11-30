@@ -587,7 +587,24 @@ export class ProductosComponent implements OnInit, OnDestroy {
     }, () => { this.categoriasCargadas = true; });
 
     // Restaurar filtros de sesión si existen
+    const filtrosIniciales = JSON.parse(JSON.stringify(this.filtros));
     this.restaurarFiltros();
+
+    // Llegada desde otra pantalla con un producto puntual (la tarjeta de Opttia): `?buscar=<texto>&por=referencia|titulo`.
+    // Se parte de los filtros por defecto para que un filtro guardado no esconda el producto, y se consume el
+    // parámetro para que recargar no lo repita.
+    const buscar = (this.route.snapshot.queryParamMap.get('buscar') || '').trim().slice(0, 80);
+    if (buscar) {
+      const por = this.route.snapshot.queryParamMap.get('por') === 'titulo' ? 'titulo' : 'referencia';
+      this.filtros = { ...filtrosIniciales, texto: buscar, searchBy: por };
+      this.guardarFiltros();
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { buscar: null, por: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true
+      });
+    }
 
     // Restaurar configuración de columnas
     this.loadColConfig();
