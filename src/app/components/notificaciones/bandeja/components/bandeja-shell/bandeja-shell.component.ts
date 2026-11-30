@@ -81,10 +81,15 @@ const CONFIRMA_EN_VIVO_MS = 3000;
 const RESUMEN_MIN_MS = 30000;
 
 /**
- * Ticket 1670: la cifra de «Sin responder» de la lista se le pide al servidor (las reglas de Equipo) con el
- * refresco y con los cambios en vivo, como mucho cada 15 s.
+ * Ticket 1670: la cifra de «Sin responder» de la lista se le pide al servidor (las reglas de Equipo). La pide
+ * cada asesor y lee los chats de la empresa, así que va con freno: con los cambios en vivo que la mueven, como
+ * mucho cada 30 s; con el sondeo de respaldo (sin canal en vivo, o con chats del número compartido, que corre
+ * cada 5 s), como mucho cada 60 s. Al entrar y al refrescar a mano se pide en el momento.
  */
-const CUENTAS_MIN_MS = 15000;
+const CUENTAS_MIN_MS = 30000;
+const CUENTAS_SONDEO_MS = 60000;
+/** Cambios en vivo que pueden mover «Sin responder»: un mensaje, un cambio de dueño o un cierre/reapertura. */
+const MOTIVOS_CUENTA: ReadonlySet<string> = new Set(["entrante", "saliente", "dueno", "estado"]);
 
 /** La búsqueda en el servidor espera a que la persona deje de escribir y pide al menos 3 caracteres. */
 const BUSQUEDA_ESPERA_MS = 450;
@@ -364,7 +369,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
     }
     if (!r || !r.completo) this.programarConfirmacion();
     // Un mensaje, un cierre o un cambio de dueño pueden mover «Sin responder»: se vuelve a contar (con freno).
-    if (e.motivo !== "nota" && e.motivo !== "leido") this.cargarCuentas();
+    if (MOTIVOS_CUENTA.has(e.motivo)) this.cargarCuentas();
     if (delAbierto) {
       if (e.motivo === "nota") this.notasPendiente = true;
       if (eventoTocaMensajes(e)) this.detallePendiente = true;
@@ -1320,12 +1325,12 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
 
   /**
    * Ticket 1670: «Sin responder» de la lista con la cuenta del servidor (las mismas reglas de Equipo y solo los
-   * chats que esta persona ve), para los canales de su bandeja. Como mucho cada 15 s; `forzar` no espera. Si
+   * chats que esta persona ve), para los canales de su bandeja. Como mucho cada `minMs`; `forzar` no espera. Si
    * falla, se conserva la última cifra y, si nunca llegó, la lista cuenta lo cargado.
    */
-  private cargarCuentas(forzar = false): void {
+  private cargarCuentas(forzar = false, minMs = CUENTAS_MIN_MS): void {
     if (!this.atencion || !this.canales.length) return;
-    if (!forzar && Date.now() - this.ultimaCuenta < CUENTAS_MIN_MS) return;
+    if (!forzar && Date.now() - this.ultimaCuenta < minMs) return;
     if (this.cuentasSub && !this.cuentasSub.closed && !forzar) return;
     this.ultimaCuenta = Date.now();
     const canales = [...this.canales];
@@ -1510,7 +1515,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
     if (soloLista) return;
     // El resumen, la cifra de «Sin responder» y las notas se refrescan junto con la lista.
     this.cargarResumen();
-    this.cargarCuentas(!enSilencio);
+    this.cargarCuentas(!enSilencio, CUENTAS_SONDEO_MS);
     this.cargarColas();
     if (this.notasAbiertas && enSilencio) this.cargarNotas(true);
   }
