@@ -372,10 +372,11 @@ export class BandejaListaComponent implements OnChanges {
     };
     // Un chat cerrado ya no cuenta como sin responder (D-728). Con el dato del servidor cuenta también el chat que
     // Opttia pasó a un asesor; sin él, mira quién escribió último (ver `esSinResponder`).
-    // Ticket 1670: con la cifra del servidor (todos los chats con hilo de atención, cargados o no) se suman solo los
-    // cargados que el servidor no ve (número compartido u hilo sin el dato). Sin ella, lo cargado, como antes.
-    const locales = todas.filter((c) => esSinResponder(c) && (this.sinResponderServidor === null || c.sinResponderDesde === undefined));
-    this.sinResponderCount = (this.sinResponderServidor ?? 0) + locales.length;
+    // Ticket 1670: «el mismo número» que Equipo. Con la cifra del servidor (mismas reglas y alcance de Equipo) se
+    // muestra solo esa; sumarle los cargados sin hilo de atención (número compartido, redes sin hilo) volvía a
+    // separar las dos cifras. Sin ella, lo cargado, como antes.
+    const locales = this.sinResponderServidor === null ? todas.filter((c) => esSinResponder(c)) : [];
+    this.sinResponderCount = this.sinResponderServidor ?? locales.length;
     this.cerradosCount = todas.filter((c) => c.cerrado).length;
     // Con la bandeja apagada nadie trae `cerrado` y el filtro se queda en «Abiertos».
     if (!this.mostrarEstado && this.filtro.estado !== "abiertos") this.filtro = { ...this.filtro, estado: "abiertos" };
