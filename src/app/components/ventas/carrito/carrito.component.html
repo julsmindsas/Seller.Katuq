@@ -348,6 +348,15 @@
           <span>Descuento<span *ngIf="descuentoAplicado"> ({{ descuentoAplicado.codigoPersonalizado }})</span></span>
           <span>− {{valorDescuento | currency:'USD':'symbol':'1.0-0'}}</span>
         </div>
+        <!-- Ticket 1654: el descuento global (p. ej. el que trae la cotización) también se ve y se resta -->
+        <div class="summary-line discount" *ngIf="porcentajeDescuentoGlobal > 0">
+          <span>
+            {{ 'ventas.carrito.descuentoGlobal' | translate: { pct: porcentajeDescuentoGlobal } }}
+            <button type="button" class="btn-quitar-global" (click)="quitarDescuento()"
+                    [title]="'ventas.carrito.quitarDescuentoGlobal' | translate">×</button>
+          </span>
+          <span>− {{getValorDescuentoGlobal() | currency:'USD':'symbol':'1.0-0'}}</span>
+        </div>
         <div class="summary-line total">
           <span>Total</span>
           <span>{{getTotalProductPriceWithDescountInCart() | currency:'USD':'symbol':'1.0-0'}}</span>

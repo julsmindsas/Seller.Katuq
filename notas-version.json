@@ -242,5 +242,7 @@
   {"fecha":"2026-11-30T19:48:09Z","tipo":"CORRIGE","modulos":["notificaciones/bandeja","notificaciones/whatsapp/inbox"],"texto":"En los chats de WhatsApp ya puedes ver los mensajes anteriores con «Ver mensajes anteriores»."},
   {"fecha":"2026-11-30T19:48:09Z","tipo":"CORRIGE","modulos":["notificaciones/whatsapp/inbox"],"texto":"En Comunicaciones › WhatsApp ya puedes adjuntar fotos y archivos y grabar notas de voz, también desde el celular."},
   {"fecha":"2026-11-30T19:48:09Z","tipo":"MEJORA","modulos":["notificaciones/whatsapp/inbox","notificaciones/instagram/inbox","notificaciones/facebook/inbox"],"texto":"Comunicaciones ahora es para atender a tus clientes: tienes el botón «Nuevo chat» y las campañas quedan en Marketing › Campañas."},
-  {"fecha":"2026-11-30T19:48:09Z","tipo":"MEJORA","modulos":["notificaciones/bandeja"],"texto":"El chat abierto se ve más grande, y las etiquetas, notas, Opttia y los otros chats del cliente se abren al lado, sin tapar los mensajes."}
+  {"fecha":"2026-11-30T19:48:09Z","tipo":"MEJORA","modulos":["notificaciones/bandeja"],"texto":"El chat abierto se ve más grande, y las etiquetas, notas, Opttia y los otros chats del cliente se abren al lado, sin tapar los mensajes."},
+  {"fecha":"2026-11-30T19:50:00Z","tipo":"MEJORA","modulos":["produccion/dashboard"],"texto":"En producción, el botón de procesos de cada artículo sigue a la vista después de terminarlo, para que consultes lo producido en cada pedido sin salir del tablero."},
+  {"fecha":"2026-11-30T20:00:00Z","tipo":"CORRIGE","modulos":["ventas/venta-asistida","cotizaciones"],"texto":"Al convertir una cotización con descuento global en pedido, el carrito muestra ese descuento y lo resta del total, para que no lo vuelvas a aplicar. Si no va, lo quitas con la ×."}
 ]

@@ -672,10 +672,10 @@
                                         <ng-template pTemplate="body" let-row>
                                             <tr class="product-row">
                                                 <td class="action-column">
+                                                    <!-- Ticket 1682: también en lo ya terminado, para consultar (la ventana queda en solo lectura) -->
                                                     <button type="button" pButton pRipple icon="pi pi-sitemap"
                                                         class="process-menu-btn" pTooltip="Ver procesos de fabricación"
                                                         tooltipPosition="right"
-                                                        *ngIf="getProcessStatusClass(row) !== 'status-complete'"
                                                         (click)="seleccionarProcesoACerrar(processSelecteModal, row)">
                                                     </button>
                                                 </td>
