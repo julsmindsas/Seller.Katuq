@@ -19,7 +19,7 @@ const ESTADOS: Record<string, string> = {
   'pending': 'Pendiente',
   'on-hold': 'En revisión',
   'processing': 'En proceso',
-  'completed': 'Aprobado',
+  'completed': 'Completado',
   'cancelled': 'Cancelado',
   'refunded': 'Reembolsado',
   'failed': 'Fallido',
