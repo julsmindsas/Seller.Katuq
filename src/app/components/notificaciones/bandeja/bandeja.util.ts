@@ -50,11 +50,18 @@ export function leerSinResponderDesde(fila: object): string | null | undefined {
  * ¿El cliente espera respuesta de una persona? Con el dato del hilo de atención (`sinResponderDesde`) manda ese
  * dato: así cuenta también el chat que Opttia pasó a un asesor aunque el último mensaje sea del bot. Sin el dato,
  * la regla de siempre: el último mensaje es del cliente. Un chat cerrado nunca cuenta (D-728).
+ * Daniel (30-nov): igual que Equipo y la cifra del servidor, solo cuentan los chats con algún mensaje en los últimos
+ * `VENTANA_SIN_RESPONDER_DIAS` días; si no se sabe la fecha, cuenta (no se esconde un chat por un dato raro).
  */
-export function esSinResponder(c: ConversacionResumen): boolean {
+export const VENTANA_SIN_RESPONDER_DIAS = 30;
+
+export function esSinResponder(c: ConversacionResumen, ahoraMs: number = Date.now()): boolean {
   if (c.cerrado) return false;
-  if (c.sinResponderDesde !== undefined) return !!c.sinResponderDesde;
-  return c.ultimaDireccion === "inbound";
+  const espera = c.sinResponderDesde !== undefined ? !!c.sinResponderDesde : c.ultimaDireccion === "inbound";
+  if (!espera) return false;
+  const fechas = [Date.parse(c.ultimoEn || ""), Date.parse(c.sinResponderDesde || "")].filter((n) => Number.isFinite(n));
+  if (!fechas.length) return true;
+  return Math.max(...fechas) >= ahoraMs - VENTANA_SIN_RESPONDER_DIAS * 24 * 60 * 60 * 1000;
 }
 
 export function desdeRed(hilo: MetaHilo): ConversacionRed {
