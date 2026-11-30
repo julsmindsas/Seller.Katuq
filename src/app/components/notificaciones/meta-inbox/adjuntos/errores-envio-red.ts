@@ -55,3 +55,26 @@ export function claveDeErrorArchivoRed(err: any): string {
   if (status === 404) return 'notificaciones.redes3.errores.noEncontrado';
   return CLAVE_ERROR_ARCHIVO_RED;
 }
+
+/**
+ * Errores de un archivo que no se arreglan reintentando (el mismo archivo vuelve a fallar): tipo no admitido,
+ * muy pesado, vacío, texto muy largo, nota de voz no válida o rechazo de la red al archivo. Con ellos no se
+ * ofrece «Reintentar»; se quita y se elige otro.
+ */
+const SIN_REINTENTO_RED = new Set([
+  'MEDIA_VACIO',
+  'MEDIA_MUY_PESADO',
+  'MEDIA_TIPO_NO_PERMITIDO',
+  'MEDIA_TEXTO_LARGO',
+  'MENSAJE_MUY_LARGO',
+  'MEDIA_VOZ_NO_VALIDA',
+  'MEDIA_ID_INVALIDO',
+  'META_RECHAZO_ADJUNTO',
+  'MEDIA_RECHAZADO',
+]);
+
+export function seArreglaReintentandoRed(err: any): boolean {
+  const status = Number(err?.status);
+  if (status === 413 || status === 415) return false;
+  return !SIN_REINTENTO_RED.has(codigoDeError(err));
+}

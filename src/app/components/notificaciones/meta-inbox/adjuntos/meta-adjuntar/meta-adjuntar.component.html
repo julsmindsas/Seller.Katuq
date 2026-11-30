@@ -75,7 +75,8 @@
       {{ 'notificaciones.redes3.adjuntos.cancelar' | translate }}
     </button>
     <ng-container *ngIf="env.etapa === 'fallo'">
-      <button type="button" class="madjr__boton" (click)="reintentarEnvio()">
+      <!-- Sin «Reintentar» cuando el error no se arregla así (tipo no admitido, muy pesado…) -->
+      <button *ngIf="env.reintentable !== false" type="button" class="madjr__boton" (click)="reintentarEnvio()">
         {{ 'notificaciones.meta.retry' | translate }}
       </button>
       <button type="button" class="madjr__boton madjr__boton--sec" (click)="quitarEnvio()">

@@ -51,3 +51,27 @@ export function claveDeErrorChat(err: any, generica: string = CLAVE_ERROR_ENVIO_
   if (status === 404) return "notificaciones.wa2.errores.noEncontrado";
   return generica;
 }
+
+/**
+ * Errores de un archivo que no se arreglan reintentando (el mismo archivo vuelve a fallar): tipo no admitido,
+ * muy pesado, vacío, texto muy largo, texto en un audio, nota de voz no válida o rechazo de WhatsApp al
+ * archivo. Con ellos no se ofrece «Reintentar»; se quita y se elige otro.
+ */
+const SIN_REINTENTO = new Set([
+  "MEDIA_VACIO",
+  "MEDIA_MUY_PESADO",
+  "MEDIA_TIPO_NO_PERMITIDO",
+  "MEDIA_TEXTO_LARGO",
+  "MEDIA_AUDIO_CON_TEXTO",
+  "MEDIA_VOZ_NO_VALIDA",
+  "MEDIA_ID_INVALIDO",
+  "MEDIA_RECHAZADO",
+]);
+
+export function seArreglaReintentando(err: any): boolean {
+  const status = Number(err?.status);
+  if (status === 413 || status === 415) return false;
+  const cuerpo = err?.error && typeof err.error === "object" ? err.error : {};
+  const codigo = String(cuerpo.code || cuerpo.error || "");
+  return !SIN_REINTENTO.has(codigo);
+}

@@ -23,6 +23,7 @@ import {
   kindDeArchivo,
   nuevoClientMessageId,
   tamanoLegible,
+  tipoAdmitidoWhatsapp,
 } from "../adjuntos.util";
 import { EnvioAdjunto, EnvioAdjuntoService } from "../envio-adjunto.service";
 import { FalloGrabacion, FormatoVoz, GrabadorVoz, formatoDeVoz } from "../grabador-voz";
@@ -191,17 +192,23 @@ export class WaAdjuntarComponent implements OnChanges, OnDestroy {
       return false;
     }
     const kind = kindDeArchivo(archivo);
-    const tope = TOPE_SUBIDA[kind];
-    if (archivo.size > tope) {
-      this.aviso = { clave: "notificaciones.wa2.adjuntos.avisoPesado", params: { mb: Math.round(tope / (1024 * 1024)) } };
-      return false;
-    }
     if (/^image\/(heic|heif)$/i.test(archivo.type) || /\.(heic|heif)$/i.test(archivo.name)) {
       this.aviso = { clave: "notificaciones.wa2.adjuntos.avisoHeic" };
       return false;
     }
     if (kind === "video" && (/quicktime/i.test(archivo.type) || /\.mov$/i.test(archivo.name))) {
       this.aviso = { clave: "notificaciones.wa2.adjuntos.errores.videoComoDocumento" };
+      return false;
+    }
+    // ZIP, RAR, .md, .doc viejo…: se avisa al elegirlo, con la lista de lo que sí acepta WhatsApp (antes salía al
+    // enviar, con un «Reintentar» que siempre volvía a fallar).
+    if (!tipoAdmitidoWhatsapp(archivo)) {
+      this.aviso = { clave: "notificaciones.wa2.adjuntos.avisoTipo" };
+      return false;
+    }
+    const tope = TOPE_SUBIDA[kind];
+    if (archivo.size > tope) {
+      this.aviso = { clave: "notificaciones.wa2.adjuntos.avisoPesado", params: { mb: Math.round(tope / (1024 * 1024)) } };
       return false;
     }
     this.quitar();

@@ -80,7 +80,8 @@
       {{ 'notificaciones.wa2.adjuntos.cancelar' | translate }}
     </button>
     <ng-container *ngIf="env.etapa === 'fallo'">
-      <button type="button" class="wadjr__boton" (click)="reintentarEnvio()">
+      <!-- Sin «Reintentar» cuando el error no se arregla así (tipo no admitido, muy pesado…) -->
+      <button *ngIf="env.reintentable !== false" type="button" class="wadjr__boton" (click)="reintentarEnvio()">
         {{ 'notificaciones.wa2.detail.retry' | translate }}
       </button>
       <button type="button" class="wadjr__boton wadjr__boton--sec" (click)="quitarEnvio()">

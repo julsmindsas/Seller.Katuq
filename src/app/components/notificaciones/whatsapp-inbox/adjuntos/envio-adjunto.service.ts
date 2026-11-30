@@ -6,7 +6,7 @@ import { Subject, Subscription } from "rxjs";
 
 import { MediaKind } from "../models/whatsapp-thread.model";
 import { WhatsappInboxService } from "../whatsapp-inbox.service";
-import { claveDeErrorChat } from "../errores-envio";
+import { claveDeErrorChat, seArreglaReintentando } from "../errores-envio";
 
 /**
  * Etapas de un envío de archivo:
@@ -33,6 +33,8 @@ export interface EnvioAdjunto {
   errorClave: string | null;
   /** Se cortó después de subir: puede que sí haya salido. Se refresca el chat antes de reintentar. */
   quizaEnviado: boolean;
+  /** false: el error no se arregla reintentando (tipo no admitido, muy pesado…): no se ofrece «Reintentar». */
+  reintentable?: boolean;
 }
 
 export interface EventoEnvioAdjunto {
@@ -103,7 +105,7 @@ export class EnvioAdjuntoService implements OnDestroy {
   /** Reintenta con el MISMO id: si el primero sí salió, el servidor responde «repetido» y no envía otro. */
   reintentar(clave: string): void {
     const e = this.envios.get(clave);
-    if (!e || e.etapa !== "fallo") return;
+    if (!e || e.etapa !== "fallo" || e.reintentable === false) return;
     e.etapa = "subiendo";
     e.progreso = 0;
     e.errorClave = null;
@@ -170,6 +172,7 @@ export class EnvioAdjuntoService implements OnDestroy {
         const incierto = yaSubio && (status === 0 || (status >= 500 && !codigo));
         actual.etapa = "fallo";
         actual.quizaEnviado = incierto;
+        actual.reintentable = incierto || seArreglaReintentando(err);
         actual.errorClave = incierto
           ? "notificaciones.wa2.adjuntos.quizaEnviado"
           : claveDeErrorChat(err, "notificaciones.wa2.adjuntos.errores.generico");
