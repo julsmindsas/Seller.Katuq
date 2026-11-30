@@ -1615,16 +1615,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedOrdersEnsamble: PedidosParaProduccionEnsamble[] = [];
 
   seleccionarProcesoACerrar(content, event) {
-    // Si todos los procesos están completados, no abrir el modal
-    if (this.getProcessStatusClass(event) === 'status-complete') {
-      Swal.fire({
-        icon: 'info',
-        title: 'Procesos completados',
-        text: 'Todos los procesos para este artículo ya están completados.'
-      });
-      return;
-    }
-
+    // Ticket 1682 (ALMARA): con todo terminado la ventana se abre igual, para consultar el pedido. Un proceso
+    // completo se ve en solo lectura: la ventana de cierre deja «Guardar» deshabilitado («Todos Completos»).
     this.selectedOrdersEnsamble = [event]
     // buscar el nombre del articulo seleccionado y obtener los procesos de ese articulo en orders
     // a filter process debe tener los procesos agrupados
@@ -1636,20 +1628,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
       proceso.statusJararquiaProcess ||
       proceso.icon === 'pi-sync' ||
       proceso.icon === 'pi-cog');
-
-    // Verificar si quedan procesos por completar
-    const hayProcesosPendientes = this.filterProcess.some(proceso =>
-      proceso.status !== EstadoProcesoItem.ProducidasTotalmente);
-
-    // Si todos los procesos están completados, no abrir el modal
-    if (!hayProcesosPendientes) {
-      Swal.fire({
-        icon: 'info',
-        title: 'Procesos completados',
-        text: 'Todos los procesos para este artículo ya están completados.'
-      });
-      return;
-    }
 
     if (!hayProcesosSeleccionables) {
       Swal.fire({
