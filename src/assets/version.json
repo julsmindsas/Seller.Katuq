@@ -1,14 +1,237 @@
 {
-  "version": "2026.11.30.6 - 30 de Noviembre 2026 (Beta)",
-  "publicada": "2026-11-30T17:08:09.383Z",
+  "version": "2026.11.30.7 - 30 de Noviembre 2026 (Beta)",
+  "publicada": "2026-11-30T20:52:29.324Z",
   "notas": [
     {
-      "fecha": "2026-11-30T17:04:30Z",
+      "fecha": "2026-11-30T18:10:00Z",
       "tipo": "NUEVO",
-      "texto": "Ahora puedes preguntarle a Opttia por la garantía o la ficha de un producto, tus medios de pago, cuánto cobras de envío, tus datos de contacto y lo que dice tu sitio web."
+      "texto": "Cuando Opttia te nombra productos o pedidos, ahora los ves como tarjetas con foto, precio o estado, y un botón para abrirlos."
+    },
+    {
+      "fecha": "2026-11-30T18:40:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Al convertir una cotización en pedido ya no te pide registrar un cliente que ya existe. Si ese cliente quedó en dos fichas, te lo avisamos para que las unas en Clientes.",
+      "modulos": [
+        "cotizaciones",
+        "crm"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T18:40:00Z",
+      "tipo": "CORRIGE",
+      "texto": "En Existencias, buscar por nombre o referencia es mucho más rápido, y si la búsqueda no carga te lo decimos con un botón para reintentar, en vez de mostrar que no hay productos.",
+      "modulos": [
+        "inventario/inventario-catalogo"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T18:40:00Z",
+      "tipo": "CORRIGE",
+      "texto": "El Excel del historial de movimientos ya trae el nombre de cada producto.",
+      "modulos": [
+        "inventario/historial-movimientos"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T18:40:00Z",
+      "tipo": "NUEVO",
+      "texto": "En el historial de movimientos, la columna «Saldo» te muestra cuántas unidades quedaron en la bodega después de cada movimiento. También sale en el Excel.",
+      "modulos": [
+        "inventario/historial-movimientos"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T19:20:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Si tu cliente tiene varias sedes en SIIGO con el mismo NIT, la factura sale con la dirección de la sede de la ciudad del pedido, y en la vista previa ves cuál es y puedes cambiarla.",
+      "modulos": [
+        "ventas/pedidos"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T19:40:00Z",
+      "tipo": "CORRIGE",
+      "texto": "En producción, un pedido con el mismo producto en varias líneas (por ejemplo, dos cajas con distinta tarjeta) muestra todas las piezas y se puede aprobar cuando terminas cada una.",
+      "modulos": [
+        "produccion/dashboard"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T19:45:00Z",
+      "tipo": "NUEVO",
+      "texto": "Al cotizar ves cuántas unidades hay de cada producto y, al pasar el mouse, cuántas tiene cada bodega, como en la venta asistida.",
+      "modulos": [
+        "cotizaciones"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T19:48:09Z",
+      "tipo": "CORRIGE",
+      "texto": "En los chats de WhatsApp ya puedes ver los mensajes anteriores con «Ver mensajes anteriores».",
+      "modulos": [
+        "notificaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T19:48:09Z",
+      "tipo": "CORRIGE",
+      "texto": "En Comunicaciones › WhatsApp ya puedes adjuntar fotos y archivos y grabar notas de voz, también desde el celular.",
+      "modulos": [
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T19:48:09Z",
+      "tipo": "MEJORA",
+      "texto": "Comunicaciones ahora es para atender a tus clientes: tienes el botón «Nuevo chat» y las campañas quedan en Marketing › Campañas.",
+      "modulos": [
+        "notificaciones/whatsapp/inbox",
+        "notificaciones/instagram/inbox",
+        "notificaciones/facebook/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T19:48:09Z",
+      "tipo": "MEJORA",
+      "texto": "El chat abierto se ve más grande, y las etiquetas, notas, Opttia y los otros chats del cliente se abren al lado, sin tapar los mensajes.",
+      "modulos": [
+        "notificaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T19:50:00Z",
+      "tipo": "MEJORA",
+      "texto": "En producción, el botón de procesos de cada artículo sigue a la vista después de terminarlo, para que consultes lo producido en cada pedido sin salir del tablero.",
+      "modulos": [
+        "produccion/dashboard"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T20:00:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Al convertir una cotización con descuento global en pedido, el carrito muestra ese descuento y lo resta del total, para que no lo vuelvas a aplicar. Si no va, lo quitas con la ×.",
+      "modulos": [
+        "ventas/venta-asistida",
+        "cotizaciones"
+      ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-11-30T20:00:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Al convertir una cotización con descuento global en pedido, el carrito muestra ese descuento y lo resta del total, para que no lo vuelvas a aplicar. Si no va, lo quitas con la ×.",
+      "modulos": [
+        "ventas/venta-asistida",
+        "cotizaciones"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T19:50:00Z",
+      "tipo": "MEJORA",
+      "texto": "En producción, el botón de procesos de cada artículo sigue a la vista después de terminarlo, para que consultes lo producido en cada pedido sin salir del tablero.",
+      "modulos": [
+        "produccion/dashboard"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T19:48:09Z",
+      "tipo": "CORRIGE",
+      "texto": "En los chats de WhatsApp ya puedes ver los mensajes anteriores con «Ver mensajes anteriores».",
+      "modulos": [
+        "notificaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T19:48:09Z",
+      "tipo": "CORRIGE",
+      "texto": "En Comunicaciones › WhatsApp ya puedes adjuntar fotos y archivos y grabar notas de voz, también desde el celular.",
+      "modulos": [
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T19:48:09Z",
+      "tipo": "MEJORA",
+      "texto": "Comunicaciones ahora es para atender a tus clientes: tienes el botón «Nuevo chat» y las campañas quedan en Marketing › Campañas.",
+      "modulos": [
+        "notificaciones/whatsapp/inbox",
+        "notificaciones/instagram/inbox",
+        "notificaciones/facebook/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T19:48:09Z",
+      "tipo": "MEJORA",
+      "texto": "El chat abierto se ve más grande, y las etiquetas, notas, Opttia y los otros chats del cliente se abren al lado, sin tapar los mensajes.",
+      "modulos": [
+        "notificaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T19:45:00Z",
+      "tipo": "NUEVO",
+      "texto": "Al cotizar ves cuántas unidades hay de cada producto y, al pasar el mouse, cuántas tiene cada bodega, como en la venta asistida.",
+      "modulos": [
+        "cotizaciones"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T19:40:00Z",
+      "tipo": "CORRIGE",
+      "texto": "En producción, un pedido con el mismo producto en varias líneas (por ejemplo, dos cajas con distinta tarjeta) muestra todas las piezas y se puede aprobar cuando terminas cada una.",
+      "modulos": [
+        "produccion/dashboard"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T19:20:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Si tu cliente tiene varias sedes en SIIGO con el mismo NIT, la factura sale con la dirección de la sede de la ciudad del pedido, y en la vista previa ves cuál es y puedes cambiarla.",
+      "modulos": [
+        "ventas/pedidos"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T18:40:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Al convertir una cotización en pedido ya no te pide registrar un cliente que ya existe. Si ese cliente quedó en dos fichas, te lo avisamos para que las unas en Clientes.",
+      "modulos": [
+        "cotizaciones",
+        "crm"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T18:40:00Z",
+      "tipo": "CORRIGE",
+      "texto": "En Existencias, buscar por nombre o referencia es mucho más rápido, y si la búsqueda no carga te lo decimos con un botón para reintentar, en vez de mostrar que no hay productos.",
+      "modulos": [
+        "inventario/inventario-catalogo"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T18:40:00Z",
+      "tipo": "CORRIGE",
+      "texto": "El Excel del historial de movimientos ya trae el nombre de cada producto.",
+      "modulos": [
+        "inventario/historial-movimientos"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T18:40:00Z",
+      "tipo": "NUEVO",
+      "texto": "En el historial de movimientos, la columna «Saldo» te muestra cuántas unidades quedaron en la bodega después de cada movimiento. También sale en el Excel.",
+      "modulos": [
+        "inventario/historial-movimientos"
+      ]
+    },
+    {
+      "fecha": "2026-11-30T18:10:00Z",
+      "tipo": "NUEVO",
+      "texto": "Cuando Opttia te nombra productos o pedidos, ahora los ves como tarjetas con foto, precio o estado, y un botón para abrirlos."
+    },
     {
       "fecha": "2026-11-30T17:04:30Z",
       "tipo": "NUEVO",
@@ -229,7 +452,7 @@
       "tipo": "NUEVO",
       "texto": "Puedes marcar una bodega como «Usar solo como última opción»: los productos solo salen de ella si ninguna otra bodega de la zona tiene existencias.",
       "modulos": [
-        "inventarios/bodegas"
+        "inventario/bodegas"
       ]
     },
     {
@@ -372,112 +595,8 @@
       "modulos": [
         "integrations"
       ]
-    },
-    {
-      "fecha": "2026-11-19T21:31:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En el celular, los botones de arriba (idioma, tema, Opttia, avisos y tu perfil) ya caben completos en la pantalla."
-    },
-    {
-      "fecha": "2026-11-19T21:08:00Z",
-      "tipo": "CORRIGE",
-      "texto": "La venta asistida ya no se pone lenta cuando el pedido lleva muchos productos: agregar productos y subir sus imágenes vuelve a ser rápido.",
-      "modulos": [
-        "ventas/venta-asistida"
-      ]
-    },
-    {
-      "fecha": "2026-11-18T17:08:00Z",
-      "tipo": "NUEVO",
-      "texto": "«Despacho rápido» ya está en las opciones del pedido para todos los comercios: crea la orden de envío de ese pedido sin ir a Envíos a buscarlo.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
-    },
-    {
-      "fecha": "2026-11-18T16:41:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Quitamos del menú dos pantallas internas de Katuq que a los comercios no les cargaban («Katuq en vivo» y «Monitor A2A»), y la etiqueta NUEVO ahora desaparece sola a los 30 días."
-    },
-    {
-      "fecha": "2026-11-18T15:47:00Z",
-      "tipo": "MEJORA",
-      "texto": "En la barra superior, el nombre de tu comercio vuelve a verse al lado del logo en pantallas anchas, completo y sin cortarse cuando hay espacio."
-    },
-    {
-      "fecha": "2026-11-18T15:47:00Z",
-      "tipo": "MEJORA",
-      "texto": "Al editar un cliente, si no puedes cambiar el tipo de documento ahora la ficha te dice por qué: solo lo cambia un administrador de tu empresa.",
-      "modulos": [
-        "ventas/clienteslista"
-      ]
-    },
-    {
-      "fecha": "2026-11-18T15:09:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En el POS, la factura de la venta ahora abre en una ventana con los botones siempre a la vista: imprimes, cierras con la X o con Esc y sigues con la siguiente venta.",
-      "modulos": [
-        "ventas/ventas-pos"
-      ]
-    },
-    {
-      "fecha": "2026-11-17T14:55:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Las ventas del POS ya no desaparecen del listado de ventas después de hacer el cierre de caja: siguen ahí, marcadas como cerradas.",
-      "modulos": [
-        "ventas/ventas-pos",
-        "ventas/pedidos"
-      ]
-    },
-    {
-      "fecha": "2026-11-13T22:53:00Z",
-      "tipo": "NUEVO",
-      "texto": "En la tienda de tu sitio ahora puedes pedir la configuración antes de agregar al carrito: el comprador elige en la página del producto las opciones, la fecha de entrega, la ocasión y para quién es, y la fecha llega ya puesta al momento de pagar. Se enciende en el editor, en los ajustes de la tienda.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-11-13T20:00:00Z",
-      "tipo": "NUEVO",
-      "texto": "En un pedido ya creado, si tu empresa tiene esta función activa, puedes poner o cambiar el descuento de cada producto desde el engranaje del producto o al agregarlo con «Editar productos».",
-      "modulos": [
-        "ventas/pedidos"
-      ]
-    },
-    {
-      "fecha": "2026-11-13T16:09:00Z",
-      "tipo": "NUEVO",
-      "texto": "En el editor de tu sitio, Opttia ahora puede agregar las secciones que le pidas: beneficios con ícono, galería, buscador de regalos, opiniones que tú le dictas, video, marcas, cuenta regresiva y producto destacado.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-11-13T16:09:00Z",
-      "tipo": "NUEVO",
-      "texto": "En el editor de tu sitio ahora puedes poner las categorías del encabezado en una banda de color, mostrar tus redes junto al buscador, elegir un carrusel con el texto a un lado y la foto completa al otro, y ponerle un ícono a cada columna.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-11-13T16:09:00Z",
-      "tipo": "MEJORA",
-      "texto": "Si le muestras a Opttia una captura de una página que te gusta, ahora también arma un encabezado y una portada parecidos, no solo los colores; y el editor abre mostrando tu página tal como la verán tus clientes.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-11-12T17:50:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En Envíos, el detalle de la entrega ya muestra el celular y el WhatsApp del mensajero que lleva el pedido.",
-      "modulos": [
-        "despachos"
-      ]
     }
   ],
-  "commit": "e34916b00bae61421bdf472007e9146d5e84a471",
+  "commit": "8fd9dcd9e3992bf4a9877bace1dd38f5ff5567f4",
   "cambiosSinCommit": 0
 }
