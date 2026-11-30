@@ -415,7 +415,8 @@ export class HistorialMovimientosComponent implements OnInit, OnDestroy {
             this.fechaMovimiento(movimiento),
             "dd/MM/yyyy HH:mm",
           ),
-          Producto: movimiento.productDoc?.titulo || "N/A",
+          // Ticket 1656: el mismo nombre que muestra la tabla; productDoc solo lo traen los movimientos viejos.
+          Producto: movimiento.producto?.crearProducto?.titulo || movimiento.productDoc?.titulo || "N/A",
           Código: movimiento.producto?.identificacion?.referencia || "N/A",
           Bodega:
             movimiento.bodegaDoc?.nombre || movimiento.bodega?.nombre || "N/A",
@@ -592,7 +593,7 @@ export class HistorialMovimientosComponent implements OnInit, OnDestroy {
           this.fechaMovimiento(movimiento),
           "dd/MM/yyyy HH:mm",
         ),
-        Producto: movimiento.producto?.crearProducto?.titulo || "N/A",
+        Producto: movimiento.producto?.crearProducto?.titulo || movimiento.productDoc?.titulo || "N/A",
         Código: movimiento.producto?.identificacion?.referencia || "N/A",
         Bodega:
           movimiento.bodegaDoc?.nombre || movimiento.bodega?.nombre || "N/A",
