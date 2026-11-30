@@ -1255,6 +1255,7 @@ export class IntegrationsService {
     if (Array.isArray(options?.retenciones) && options.retenciones.length) body.retenciones = options.retenciones;
     if (options?.iva && Object.keys(options.iva).length) body.iva = options.iva; // ticket 1241: IVA de SIIGO escogido
     if (options?.porLinea && Object.keys(options.porLinea).length) body.porLinea = options.porLinea; // ticket 1417: retefuente e IVA por renglón
+    if (Number.isInteger(options?.sucursalSiigo)) body.sucursalSiigo = options.sucursalSiigo; // ticket 1683: sucursal de SIIGO escogida
     // Ticket 1052: vendedor y centro de costo elegidos en la ventana de factura.
     if (options?.sellerId) body.sellerId = options.sellerId;
     if (options?.costCenterId) body.costCenterId = options.costCenterId;
@@ -1282,6 +1283,7 @@ export class IntegrationsService {
     if (Array.isArray(options?.retenciones) && options.retenciones.length) body.retenciones = options.retenciones;
     if (options?.iva && Object.keys(options.iva).length) body.iva = options.iva; // ticket 1241: IVA de SIIGO escogido
     if (options?.porLinea && Object.keys(options.porLinea).length) body.porLinea = options.porLinea; // ticket 1417: retefuente e IVA por renglón
+    if (Number.isInteger(options?.sucursalSiigo)) body.sucursalSiigo = options.sucursalSiigo; // ticket 1683
     if (options?.sellerId) body.sellerId = options.sellerId;
     if (options?.costCenterId) body.costCenterId = options.costCenterId;
     if (options?.reemplazarFactura) body.reemplazarFactura = options.reemplazarFactura;

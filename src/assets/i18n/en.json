@@ -11105,6 +11105,8 @@
   "productos.exportarEspecificaciones.tiposDistintos": "These attributes have the same name and a different type in subcategories, and those cells are left empty: {{claves}}.",
   "ventas.list.pagoCorto.pospendiente": "Payment under review",
   "ventas.list.pagoLargo.pospendiente": "Payment under review - Payment uploaded, under treasury review",
+  "ventas.list.factura.sucursalSiigo": "Customer's branch in SIIGO",
+  "ventas.list.factura.sucursalSiigoAyuda": "The invoice uses this branch's address. If you change it, view the preview again.",
   "asistenteConectar.titulo": "Connect a WhatsApp number",
   "asistenteConectar.subtitulo": "It takes three steps and just a few minutes.",
   "asistenteConectar.pasosAria": "Steps to connect the number",

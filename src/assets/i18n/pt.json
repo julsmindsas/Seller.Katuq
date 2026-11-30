@@ -11093,6 +11093,8 @@
   "productos.exportarEspecificaciones.tiposDistintos": "Estes atributos têm o mesmo nome e tipo diferente em subcategorias, e essas células ficam vazias: {{claves}}.",
   "ventas.list.pagoCorto.pospendiente": "Pagamento em revisão",
   "ventas.list.pagoLargo.pospendiente": "Pagamento em revisão - Pagamento enviado, em revisão da tesouraria",
+  "ventas.list.factura.sucursalSiigo": "Filial do cliente no SIIGO",
+  "ventas.list.factura.sucursalSiigoAyuda": "A fatura sai com o endereço desta filial. Se você mudar, veja a prévia de novo.",
   "asistenteConectar.titulo": "Conectar um número de WhatsApp",
   "asistenteConectar.subtitulo": "São três passos e leva só alguns minutos.",
   "asistenteConectar.pasosAria": "Passos para conectar o número",

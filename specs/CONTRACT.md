@@ -14596,3 +14596,16 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Pruebas:** local fuera de git (D-566) `functions/tests/inventory/saldoMovimientos.test.js` 4/4; contra katuq_dev la respuesta es igual a la de antes salvo `saldo`, y la última fila de cada bodega coincide con las existencias (GCJ1236C, ALMARA, 285 de 285 en ALMACEN BOMBAS). Una página de 100 movimientos de OH MY STORE pasa de 0,55 s a 1,4 s.
 - **De paso (sin cambiar):** los ajustes `AJUSTE_SWEEP_CEREZA` de OH MY STORE guardan `fecha` como texto ISO y no como fecha, así que el historial (que filtra el rango con fechas) no los muestra; el saldo sí los cuenta. Queda anotado en el ticket.
 - **Estado:** sin desplegar. Publicar el Seller después del backend (sin backend la columna sale con «—»).
+
+### 2026-11-30 — D-743: la factura de SIIGO sale a la sucursal del pedido (ticket 1683, ALMACEN BOMBAS)
+
+- **Pedido:** la factura de BAS-000120 (Gaseosas Lux, entrega en Piedecuesta) salió con la dirección de Cúcuta.
+- **Causa:** Gaseosas Lux (NIT 860001697) tiene 8 terceros en SIIGO con el mismo NIT, uno por sucursal (100 Bogotá … 104 Piedecuesta … 107 Cúcuta; consulta de solo lectura del 30-nov). La factura manda solo NIT y sucursal, y la sucursal era la del primer tercero que devuelve la búsqueda (ticket 1316), la 107.
+- **Decisión de Santiago (30-nov), propuesta OpenSpec `siigo-sucursal-del-pedido` (backend):**
+  - Con varios terceros del NIT, la factura usa: la sucursal escogida en la ventana; si no, la de la ciudad de entrega (y la dirección más parecida si hay varias en la ciudad); si no, la de la ciudad de facturación; si no, la primera (lo de antes). Ciudades comparadas sin tildes, mayúsculas ni «D.C.» (`services/accounting/utils/sucursalSiigo.js`).
+  - Con un solo tercero (casi todos los clientes, y World Office) nada cambia. La facturación automática usa la misma regla.
+  - `findCustomerByIdentification` devuelve además `customers` (todas las páginas); `customer` sigue siendo el primero. La vista previa devuelve `sucursalesSiigo` y un aviso; el cuerpo de vista previa, factura y factura asíncrona acepta `sucursalSiigo`.
+  - Seller: en la vista previa de la factura de Pedidos, selector «Sucursal del cliente en SIIGO» cuando hay varias. Facturación electrónica no aplica (factura por la DIAN directa).
+- **Pruebas:** local fuera de git (D-566) `functions/tests/accounting/sucursalSiigo.test.js` 8/8 con las 8 sucursales reales; vista previa contra katuq_dev con SIIGO solo en lectura (lo demás bloqueado): BAS-000042 (Gaseosas Lux, Bogotá D.C.) sale a la 100 y el resto de la vista previa es idéntico; pedidos de clientes con una sola sucursal, idénticos. Sin emitir facturas.
+- **No cubre:** la factura ABV 1434 ya emitida (nota crédito en SIIGO, decisión del comercio).
+- **Estado:** sin desplegar.
