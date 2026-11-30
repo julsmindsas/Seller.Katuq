@@ -30,6 +30,12 @@ export class ChatAyudaComponent implements OnChanges, OnDestroy {
   @Input() threadId: string | null = null;
   /** Respuesta de quien aloja al «Usar». */
   @Input() resultado: ResultadoUso | null = null;
+  /**
+   * Ticket 1670: el chat lo atiende otra persona y el cuadro de escribir está en lectura (lo decide quien aloja,
+   * con el mismo criterio del cuadro). «Usar» queda deshabilitado con «Pásate el chat para responder» y se ofrece
+   * copiar el texto.
+   */
+  @Input() soloLectura = false;
 
   /** El texto que el asesor quiere en el cuadro de escribir (nunca se envía desde aquí). */
   @Output() usar = new EventEmitter<string>();
@@ -104,7 +110,7 @@ export class ChatAyudaComponent implements OnChanges, OnDestroy {
   }
 
   usarTexto(): void {
-    if (this.fase !== 'respuesta' || !this.texto) return;
+    if (this.fase !== 'respuesta' || !this.texto || this.soloLectura) return;
     this.usar.emit(this.texto);
   }
 

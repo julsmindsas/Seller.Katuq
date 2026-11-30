@@ -1,9 +1,12 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 
 import { BaseService } from '../base.service';
+import { environment } from '../../../../environments/environment';
+import { SKIP_LOADER } from '../interceptor/loader.interceptor';
+import { SIN_AVISO_NEGOCIO } from '../interceptor/sin-aviso-negocio.context';
 import {
   AccionHilo,
   AyudaOpttia,
@@ -11,6 +14,7 @@ import {
   CatalogosAtencion,
   ColaAtencion,
   ColasAtencion,
+  CuentasAtencion,
   DuenoChat,
   EstadoAsesor,
   FiltrosInformeAtencion,
@@ -58,6 +62,17 @@ export class AtencionService extends BaseService {
   /** Solo quien coordina (si no, 403). */
   resumen(): Observable<ResumenAtencion> {
     return this.get<ResumenAtencion>(`${this.base}/resumen`);
+  }
+
+  /**
+   * Ticket 1670: «Sin responder» de la lista de chats con las reglas de Equipo y lo que esta persona ve, para los
+   * canales de su bandeja. Va de fondo: sin pantalla de carga ni avisos (si falla, la lista cuenta lo cargado).
+   */
+  cuentas(canales: string[]): Observable<CuentasAtencion> {
+    const q = encodeURIComponent(canales.join(','));
+    return this.http.get<CuentasAtencion>(`${environment.urlApi}${this.base}/cuentas?canales=${q}`, {
+      context: new HttpContext().set(SKIP_LOADER, true).set(SIN_AVISO_NEGOCIO, true),
+    });
   }
 
   /** Informe de atención (D-729). Solo quien coordina (si no, 403); rango inválido = 422. Solo lectura. */

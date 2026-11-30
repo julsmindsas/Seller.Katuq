@@ -67,6 +67,18 @@ interface FilaVista {
 
 const LARGO_RESUMEN = 60;
 
+/** Filtros que viven dentro de «Filtros» (cerrado no se ven): cada uno sale como chip mientras está puesto. */
+export type TipoFiltroOculto = "asesor" | "cola" | "etiqueta" | "linea";
+
+/** Chip «Filtrando por» de un filtro puesto (ticket 1670), con lo que hace falta para quitarlo. */
+export interface ChipFiltro {
+  tipo: TipoFiltroOculto;
+  /** Etiqueta del filtro ya traducida («Asesor», «Cola»…). */
+  etiqueta: string;
+  /** Valor legible: el nombre del asesor, de la cola, de la etiqueta o del número. */
+  valor: string;
+}
+
 /**
  * Lista de la bandeja única (columna izquierda): una fila por conversación de cualquier canal, con su
  * distintivo de canal, el número de WhatsApp si hay varios, el dueño y los no leídos. Solo presenta y
@@ -124,6 +136,13 @@ export class BandejaListaComponent implements OnChanges {
   @Input() busquedaServidor = "";
   @Input() buscandoServidor = false;
 
+  /**
+   * Ticket 1670: «Sin responder» que cuenta el servidor con las reglas de Equipo y lo que esta persona ve (todos
+   * los chats con hilo de atención de sus canales, cargados o no). null = no se sabe (servidor viejo, sin bandeja o
+   * falló): la cifra sale de lo cargado, como antes.
+   */
+  @Input() sinResponderServidor: number | null = null;
+
   /** Filtros que la lista tenía al salir de la bandeja. Se aplican una vez, cuando existe cada opción. */
   @Input() filtroInicial: FiltroListaGuardado | null = null;
 
@@ -149,9 +168,15 @@ export class BandejaListaComponent implements OnChanges {
   sinResponderTexto = "";
   /** Puede haber chats sin cargar que cumplan los filtros (quedan páginas de WhatsApp). */
   puedeHaberMas = false;
+  /** La cifra de «Sin responder» puede quedarse corta (lleva «+»). */
+  sinResponderMas = false;
   /** Cuántos de asesor, etiqueta, cola y número están puestos (cifra del botón «Filtros»). */
   filtrosActivos = 0;
   filtrosAbiertos = false;
+  /** Chips «Filtrando por» de asesor, cola, etiqueta y número (se arman al recalcular, no en cada pintado). */
+  chipsFiltro: ChipFiltro[] = [];
+  /** Opciones del filtro por asesor, con el nombre resuelto (nunca el correo como nombre). */
+  opcionesAsesor: Array<{ email: string; nombre: string }> = [];
 
   private mapaEquipo = new Map<string, string>();
   /** Filtros recordados que esperan su opción (el canal, la etiqueta o el número llegan después). */
@@ -162,6 +187,9 @@ export class BandejaListaComponent implements OnChanges {
 
   ngOnChanges(cambios: SimpleChanges): void {
     if (cambios["equipo"]) this.mapaEquipo = mapaDeEquipo(this.equipo);
+    if (cambios["equipo"] || cambios["asesores"]) {
+      this.opcionesAsesor = (this.asesores || []).map((a) => ({ email: a.email, nombre: nombreConMapa(a.email, a.nombre, this.mapaEquipo) }));
+    }
     if (cambios["filtroInicial"] && this.filtroInicial && !this.restaurado) {
       this.restaurado = true;
       this.restaurar = { ...this.filtroInicial };
@@ -257,6 +285,18 @@ export class BandejaListaComponent implements OnChanges {
     this.verMas.emit();
   }
 
+  /** ✕ de un chip «Filtrando por»: quita ese filtro (y deja de recordarse). */
+  quitarFiltro(tipo: TipoFiltroOculto): void {
+    if (tipo === "asesor") this.asesorChange.emit(null);
+    else if (tipo === "cola") this.colaChange.emit(null);
+    else if (tipo === "etiqueta") this.cambiarFiltro({ etiqueta: null });
+    else this.cambiarFiltro({ lineId: null });
+  }
+
+  trackChip(_: number, c: ChipFiltro): string {
+    return c.tipo;
+  }
+
   /** Un cambio de la persona: gana sobre lo recordado y se avisa para recordarlo. */
   private cambiarFiltro(cambio: Partial<FiltroBandeja>): void {
     if (this.restaurar) {
@@ -332,7 +372,10 @@ export class BandejaListaComponent implements OnChanges {
     };
     // Un chat cerrado ya no cuenta como sin responder (D-728). Con el dato del servidor cuenta también el chat que
     // Opttia pasó a un asesor; sin él, mira quién escribió último (ver `esSinResponder`).
-    this.sinResponderCount = todas.filter((c) => esSinResponder(c)).length;
+    // Ticket 1670: con la cifra del servidor (todos los chats con hilo de atención, cargados o no) se suman solo los
+    // cargados que el servidor no ve (número compartido u hilo sin el dato). Sin ella, lo cargado, como antes.
+    const locales = todas.filter((c) => esSinResponder(c) && (this.sinResponderServidor === null || c.sinResponderDesde === undefined));
+    this.sinResponderCount = (this.sinResponderServidor ?? 0) + locales.length;
     this.cerradosCount = todas.filter((c) => c.cerrado).length;
     // Con la bandeja apagada nadie trae `cerrado` y el filtro se queda en «Abiertos».
     if (!this.mostrarEstado && this.filtro.estado !== "abiertos") this.filtro = { ...this.filtro, estado: "abiertos" };
@@ -355,7 +398,10 @@ export class BandejaListaComponent implements OnChanges {
     ].filter(Boolean).length;
     // Con más páginas de WhatsApp por traer, las cifras y el vacío no pueden asegurar que no haya más.
     this.puedeHaberMas = this.hayMas && (!this.filtro.canal || this.filtro.canal === "whatsapp");
-    this.sinResponderTexto = this.sinResponderCount > 0 ? `${this.sinResponderCount}${this.puedeHaberMas ? "+" : ""}` : "";
+    // El «+» solo cuando una parte de la cifra sale de lo cargado y quedan páginas sin traer.
+    this.sinResponderMas = this.puedeHaberMas && (this.sinResponderServidor === null || locales.length > 0);
+    this.sinResponderTexto = this.sinResponderCount > 0 ? `${this.sinResponderCount}${this.sinResponderMas ? "+" : ""}` : "";
+    this.chipsFiltro = this.armarChips();
     this.filas = this.conBusquedaServidor(todas, filtrar(todas, this.filtro, this.miEmail, this.colas)).map((c) =>
       this.armarFila(c),
     );
@@ -381,8 +427,45 @@ export class BandejaListaComponent implements OnChanges {
     // «Ana 3») el servidor se queda con las cifras y trae chats cuyo número termina en ellas: aquí se exige que el
     // texto aparezca de verdad en el nombre, el número o el último mensaje.
     const soloCifras = /^[\d\s+()-]+$/.test(this.filtro.busqueda.trim());
-    const extra = filtrar(candidatas, soloCifras ? { ...this.filtro, busqueda: "" } : this.filtro, this.miEmail, this.colas);
+    // Ticket 1670: lo que el servidor encontró en un mensaje que no es el último ya está comprobado allá (el texto
+    // no se ve en la fila): se le aplican los demás filtros, sin volver a exigir el texto.
+    const sinTexto = { ...this.filtro, busqueda: "" };
+    const enMensaje = candidatas.filter((c) => coincideEnMensaje(c));
+    const resto = candidatas.filter((c) => !coincideEnMensaje(c));
+    const extra = [
+      ...filtrar(resto, soloCifras ? sinTexto : this.filtro, this.miEmail, this.colas),
+      ...filtrar(enMensaje, sinTexto, this.miEmail, this.colas),
+    ];
     return extra.length ? mezclar([filtradas, extra]) : filtradas;
+  }
+
+  /**
+   * Chips «Filtrando por» (ticket 1670): asesor, cola, etiqueta y número viven dentro de «Filtros» y, recordados al
+   * volver, ocultaban chats sin que se notara. Cada uno puesto sale a la vista con su ✕.
+   */
+  private armarChips(): ChipFiltro[] {
+    const t = (k: string) => this.translate.instant(k);
+    const chips: ChipFiltro[] = [];
+    const f = this.filtro;
+    if (f.asesor) {
+      const valor = f.asesor === ASESOR_SIN_ASIGNAR
+        ? t("notificaciones.owner.unassigned")
+        : nombreConMapa(f.asesor, (this.asesores || []).find((a) => (a.email || "").toLowerCase() === f.asesor!.toLowerCase())?.nombre, this.mapaEquipo);
+      chips.push({ tipo: "asesor", etiqueta: t("notificaciones.bandeja.asesor.label"), valor });
+    }
+    if (f.colaId) {
+      const cola = (this.colas || []).find((q) => q.id === f.colaId);
+      chips.push({ tipo: "cola", etiqueta: t("notificaciones.bandeja.colas.filtro"), valor: cola?.nombre || f.colaId });
+    }
+    if (this.mostrarEtiqueta && f.etiqueta) {
+      const et = this.etiquetasCat.find((e) => e.id === f.etiqueta);
+      chips.push({ tipo: "etiqueta", etiqueta: t("notificaciones.bandeja.etiquetas.filtro"), valor: et?.nombre || "" });
+    }
+    if (this.mostrarLinea && f.lineId) {
+      const l = this.opcionesLinea.find((x) => x.id === f.lineId);
+      chips.push({ tipo: "linea", etiqueta: t("notificaciones.whatsapp.list.line"), valor: (l && (l.displayName || l.displayPhone)) || "" });
+    }
+    return chips;
   }
 
   /**
@@ -483,4 +566,9 @@ export class BandejaListaComponent implements OnChanges {
       return fecha.toLocaleDateString();
     }
   }
+}
+
+/** Fila que el servidor encontró por un mensaje que no es el último (ticket 1670; solo WhatsApp). */
+function coincideEnMensaje(c: ConversacionResumen): boolean {
+  return c.canal === "whatsapp" && (c.origen as { coincideEnMensaje?: boolean }).coincideEnMensaje === true;
 }

@@ -167,6 +167,15 @@ export interface CargaAsesor {
   coordina?: boolean;
 }
 
+/** `GET /atencion/cuentas` (ticket 1670): «Sin responder» con las reglas de Equipo y lo que la persona ve. */
+export interface CuentasAtencion {
+  sinResponder: number;
+  /** Por canal pedido. */
+  porCanal: Record<string, number>;
+  /** Días de la ventana (30, igual que Equipo). */
+  ventanaDias: number;
+}
+
 /** `GET /atencion/resumen` (solo quien coordina). */
 export interface ResumenAtencion {
   sinAsignar: number;

@@ -79,10 +79,10 @@
         <span
           class="bj-filtro__cuenta"
           *ngIf="sinResponderTexto"
-          [attr.title]="puedeHaberMas ? ('notificaciones.bandeja2.cuentaCargados' | translate) : null"
+          [attr.title]="sinResponderMas ? ('notificaciones.bandeja2.cuentaCargados' | translate) : null"
         >{{ sinResponderTexto }}</span>
         <!-- El «+» explicado también para el lector de pantalla y en táctil (el title no se oye ni se ve) -->
-        <span class="bj-solo-lector" *ngIf="sinResponderTexto && puedeHaberMas">{{ 'notificaciones.bandeja2.cuentaCargados' | translate }}</span>
+        <span class="bj-solo-lector" *ngIf="sinResponderTexto && sinResponderMas">{{ 'notificaciones.bandeja2.cuentaCargados' | translate }}</span>
       </button>
       <button
         type="button"
@@ -112,6 +112,27 @@
       </button>
     </div>
 
+    <!-- Filtros puestos dentro de «Filtros» (también los recordados al volver): siempre a la vista, con su ✕ -->
+    <div
+      class="bj-activos"
+      *ngIf="chipsFiltro.length"
+      role="group"
+      [attr.aria-label]="'notificaciones.bandeja.filtroActivo.aria' | translate"
+    >
+      <span class="bj-activos__titulo">{{ 'notificaciones.bandeja.filtroActivo.titulo' | translate }}</span>
+      <button
+        type="button"
+        class="bj-activos__quita"
+        *ngFor="let c of chipsFiltro; trackBy: trackChip"
+        [attr.aria-label]="'notificaciones.bandeja.filtroActivo.quitar' | translate: { filtro: c.etiqueta, valor: c.valor }"
+        [attr.title]="'notificaciones.bandeja.filtroActivo.quitar' | translate: { filtro: c.etiqueta, valor: c.valor }"
+        (click)="quitarFiltro(c.tipo)"
+      >
+        <span class="bj-activos__texto">{{ c.etiqueta }}: {{ c.valor }}</span>
+        <i class="fa fa-times bj-activos__x" aria-hidden="true"></i>
+      </button>
+    </div>
+
     <div class="bj-selectores" id="bj-selectores" *ngIf="mostrarBotonFiltros && filtrosAbiertos">
     <label class="bj-numero" *ngIf="mostrarAsesor">
       <span class="bj-numero__etiqueta">{{ 'notificaciones.bandeja.asesor.label' | translate }}</span>
@@ -123,7 +144,7 @@
       >
         <option value="">{{ 'notificaciones.bandeja.asesor.todos' | translate }}</option>
         <option [value]="sinAsignar">{{ 'notificaciones.owner.unassigned' | translate }}</option>
-        <option *ngFor="let a of asesores" [value]="a.email">{{ a.nombre || a.email }}</option>
+        <option *ngFor="let a of opcionesAsesor" [value]="a.email">{{ a.nombre }}</option>
       </select>
     </label>
 

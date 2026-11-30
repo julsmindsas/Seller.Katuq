@@ -80,6 +80,12 @@ const CONFIRMA_EN_VIVO_MS = 3000;
 /** El resumen de Equipo se pide solo con esa pestaña abierta, y con el refresco como mucho cada 30 s. */
 const RESUMEN_MIN_MS = 30000;
 
+/**
+ * Ticket 1670: la cifra de «Sin responder» de la lista se le pide al servidor (las reglas de Equipo) con el
+ * refresco y con los cambios en vivo, como mucho cada 15 s.
+ */
+const CUENTAS_MIN_MS = 15000;
+
 /** La búsqueda en el servidor espera a que la persona deje de escribir y pide al menos 3 caracteres. */
 const BUSQUEDA_ESPERA_MS = 450;
 const BUSQUEDA_MIN = 3;
@@ -186,6 +192,10 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
   avisoAbrirInforme = false;
 
   resumen: ResumenAtencion | null = null;
+  /** «Sin responder» del servidor para la lista (ticket 1670); null = no se sabe y la lista cuenta lo cargado. */
+  sinResponderServidor: number | null = null;
+  private ultimaCuenta = 0;
+  private cuentasSub?: Subscription;
   resumenCargando = false;
   resumenError = false;
   /** Cuándo se pidió el último resumen (para no pedirlo en cada refresco de la lista). */
@@ -353,6 +363,8 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
       if (delAbierto) this.actualizarSeleccion();
     }
     if (!r || !r.completo) this.programarConfirmacion();
+    // Un mensaje, un cierre o un cambio de dueño pueden mover «Sin responder»: se vuelve a contar (con freno).
+    if (e.motivo !== "nota" && e.motivo !== "leido") this.cargarCuentas();
     if (delAbierto) {
       if (e.motivo === "nota") this.notasPendiente = true;
       if (eventoTocaMensajes(e)) this.detallePendiente = true;
@@ -1148,6 +1160,16 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
     this.cargar(true);
   }
 
+  /**
+   * Ticket 1670: el chat abierto lo atiende otra persona, así que su cuadro de escribir está en lectura (mismo
+   * criterio que el detalle de WhatsApp y de redes). «Usar» de Opttia queda deshabilitado y lo explica.
+   */
+  get ayudaSoloLectura(): boolean {
+    const dueno = this.atencion ? this.seleccion?.dueno : null;
+    if (!dueno || !dueno.email) return false;
+    return dueno.email.toLowerCase() !== (this.miEmail || "").toLowerCase();
+  }
+
   /** «Usar» de la ayuda de Opttia: el chat abierto lo pone en su cuadro sin enviar (D-730). */
   usarSugerencia(texto: string): void {
     this.resultadoUso = null;
@@ -1289,7 +1311,33 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
               error: () => undefined,
             });
           if (this.coordina) this.cargarResumen();
+          this.cargarCuentas(true);
           this.cargarColas();
+        },
+        error: () => undefined,
+      });
+  }
+
+  /**
+   * Ticket 1670: «Sin responder» de la lista con la cuenta del servidor (las mismas reglas de Equipo y solo los
+   * chats que esta persona ve), para los canales de su bandeja. Como mucho cada 15 s; `forzar` no espera. Si
+   * falla, se conserva la última cifra y, si nunca llegó, la lista cuenta lo cargado.
+   */
+  private cargarCuentas(forzar = false): void {
+    if (!this.atencion || !this.canales.length) return;
+    if (!forzar && Date.now() - this.ultimaCuenta < CUENTAS_MIN_MS) return;
+    if (this.cuentasSub && !this.cuentasSub.closed && !forzar) return;
+    this.ultimaCuenta = Date.now();
+    const canales = [...this.canales];
+    this.cuentasSub?.unsubscribe();
+    this.cuentasSub = this.atencionSrv
+      .cuentas(canales)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (r) => {
+          const por = (r && r.porCanal) || {};
+          const n = canales.reduce((t, c) => t + (Number.isFinite(por[c]) ? Number(por[c]) : 0), 0);
+          this.sinResponderServidor = Number.isFinite(n) ? n : null;
         },
         error: () => undefined,
       });
@@ -1460,8 +1508,9 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
         this.seguirConfirmacionPendiente();
       });
     if (soloLista) return;
-    // El resumen y las notas se refrescan junto con la lista.
+    // El resumen, la cifra de «Sin responder» y las notas se refrescan junto con la lista.
     this.cargarResumen();
+    this.cargarCuentas(!enSilencio);
     this.cargarColas();
     if (this.notasAbiertas && enSilencio) this.cargarNotas(true);
   }

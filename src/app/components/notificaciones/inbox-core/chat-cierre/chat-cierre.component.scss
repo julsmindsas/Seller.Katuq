@@ -112,3 +112,12 @@
 
   &--linea { padding: 2px 2px 0; }
 }
+
+// Ticket 1670: por qué «Confirmar cierre» está deshabilitado (texto de ayuda, no error).
+.cx-ayuda {
+  flex: 1 0 100%;
+  margin: 0;
+  color: $cfg-muted;
+  font-size: 12.5px;
+  letter-spacing: normal;
+}

@@ -38,7 +38,8 @@
   <ng-container *ngIf="fase === 'respuesta'">
     <span class="ay-etiqueta">{{ 'notificaciones.bandeja.ayuda.respuestaTitulo' | translate }}</span>
     <p class="ay-cuerpo">{{ texto }}</p>
-    <p class="ay-aviso ay-aviso--alerta" role="status" *ngIf="bloqueado">{{ 'notificaciones.bandeja.ayuda.bloqueado' | translate }}</p>
+    <p class="ay-aviso ay-aviso--alerta" role="status" id="ay-pasate" *ngIf="soloLectura">{{ 'notificaciones.bandeja.ayuda.pasate' | translate }}</p>
+    <p class="ay-aviso ay-aviso--alerta" role="status" *ngIf="bloqueado && !soloLectura">{{ 'notificaciones.bandeja.ayuda.bloqueado' | translate }}</p>
   </ng-container>
 
   <div class="ay-error" role="alert" *ngIf="fase === 'error'">
@@ -48,10 +49,19 @@
   <p class="ay-aviso" *ngIf="fase === 'resumen' || fase === 'respuesta'">{{ 'notificaciones.bandeja.ayuda.aviso' | translate }}</p>
 
   <div class="ay-acciones" *ngIf="fase !== 'pensando'">
-    <button type="button" class="ay-btn ay-btn--fuerte" *ngIf="fase === 'respuesta' && !bloqueado" (click)="usarTexto()">
+    <!-- Chat de otra persona (ticket 1670): «Usar» se ve deshabilitado y el aviso dice por qué -->
+    <button
+      type="button"
+      class="ay-btn ay-btn--fuerte"
+      *ngIf="fase === 'respuesta' && !bloqueado"
+      [disabled]="soloLectura"
+      [attr.aria-describedby]="soloLectura ? 'ay-pasate' : null"
+      [attr.title]="soloLectura ? ('notificaciones.bandeja.ayuda.pasate' | translate) : null"
+      (click)="usarTexto()"
+    >
       <span class="ay-btn__texto">{{ 'notificaciones.bandeja.ayuda.usar' | translate }}</span>
     </button>
-    <button type="button" class="ay-btn ay-btn--fuerte" *ngIf="fase === 'respuesta' && bloqueado" (click)="copiar()">
+    <button type="button" class="ay-btn" [class.ay-btn--fuerte]="bloqueado" *ngIf="fase === 'respuesta' && (bloqueado || soloLectura)" (click)="copiar()">
       <span class="ay-btn__texto">{{ (copiado ? 'notificaciones.bandeja.ayuda.copiado' : 'notificaciones.bandeja.ayuda.copiar') | translate }}</span>
     </button>
     <button type="button" class="ay-btn" (click)="cerrar()">

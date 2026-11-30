@@ -195,6 +195,7 @@
         [busquedaServidor]="busquedaServidor"
         [buscandoServidor]="buscandoServidor"
         [filtroInicial]="filtroListaInicial"
+        [sinResponderServidor]="sinResponderServidor"
         (colaChange)="elegirCola($event)"
         (asesorChange)="elegirAsesor($event)"
         (seleccionar)="abrir($event)"
@@ -246,6 +247,7 @@
         <app-chat-ayuda
           [threadId]="threadIdAbierto"
           [resultado]="resultadoUso"
+          [soloLectura]="ayudaSoloLectura"
           (usar)="usarSugerencia($event)"
         ></app-chat-ayuda>
         <button

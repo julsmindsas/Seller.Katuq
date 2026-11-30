@@ -27,10 +27,16 @@
         <option *ngFor="let m of motivos" [value]="m">{{ m }}</option>
       </select>
     </label>
-    <button type="submit" class="cx-btn cx-btn--fuerte" [disabled]="ocupado">
+    <!-- Ticket 1670: sin motivo elegido no se puede confirmar (el servidor también lo exige) -->
+    <button
+      type="submit"
+      class="cx-btn cx-btn--fuerte"
+      [disabled]="ocupado || !motivo"
+      [attr.aria-describedby]="!motivo ? 'cx-falta-motivo' : null"
+    >
       <span class="cx-btn__texto">{{ (ocupado ? 'notificaciones.bandeja.cierre.cerrando' : 'notificaciones.bandeja.cierre.confirmar') | translate }}</span>
     </button>
-    <p class="cx-error" role="alert" *ngIf="intentado && !motivo">{{ 'notificaciones.bandeja.cierre.motivoObligatorio' | translate }}</p>
+    <p class="cx-ayuda" id="cx-falta-motivo" *ngIf="!motivo">{{ (motivos.length ? 'notificaciones.bandeja.cierre.motivoObligatorio' : 'notificaciones.bandeja.cierre.sinMotivos') | translate }}</p>
   </form>
 </ng-container>
 
