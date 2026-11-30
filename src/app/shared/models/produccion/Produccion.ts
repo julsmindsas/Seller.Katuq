@@ -13,6 +13,8 @@ export interface PedidoParaProduccion {
     formaEntrega: string | null;
     horarioEntrega: string | null;
     estadoProceso: string;
+    /** Ticket 1681 (D-744): posición de la línea en el carrito del pedido (la manda filterflatproduct). */
+    indiceCarrito?: number;
 }
 
 export interface PedidosParaProduccionEnsamble2 {

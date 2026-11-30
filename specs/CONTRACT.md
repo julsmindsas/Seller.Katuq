@@ -14609,3 +14609,13 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Pruebas:** local fuera de git (D-566) `functions/tests/accounting/sucursalSiigo.test.js` 8/8 con las 8 sucursales reales; vista previa contra katuq_dev con SIIGO solo en lectura (lo demás bloqueado): BAS-000042 (Gaseosas Lux, Bogotá D.C.) sale a la 100 y el resto de la vista previa es idéntico; pedidos de clientes con una sola sucursal, idénticos. Sin emitir facturas.
 - **No cubre:** la factura ABV 1434 ya emitida (nota crédito en SIIGO, decisión del comercio).
 - **Estado:** sin desplegar.
+
+### 2026-11-30 — D-744: producción de pedidos con el mismo producto en varias líneas (ticket 1681, ALMARA)
+
+- **Pedido:** DAD-015587 y DAD-015777 traen el mismo producto en dos líneas del carrito (cada una con su tarjeta). El tablero de producción mostraba 1 pieza y, después de producirla, no dejaba aprobar.
+- **Causa:** el tablero junta por número de pedido las filas que manda `filterflatproduct` (una por línea, multiplicada por proceso y centro de trabajo) y descartaba la segunda línea del mismo producto. Al guardar buscaba la línea por referencia (siempre la primera) y, después de la primera fila, la cantidad quedaba en 0: la segunda línea nunca se completaba.
+- **Decisión de Santiago (30-nov), propuesta OpenSpec `produccion-lineas-repetidas` (backend):**
+  - Backend: cada fila de `getOrdersWithFilterFlatProducts` trae `indiceCarrito` (posición de la línea en el carrito).
+  - Seller (`produccion/dashboard`): las filas de una misma línea cuentan una vez (`pedido|indiceCarrito`, `shared/utils/produccion-lineas.ts`) y otra línea del mismo producto suma su cantidad y su historial al pedido. Al guardar, lo producido se reparte entre las líneas según lo que le falta a cada una en el proceso escogido, se escribe en la línea por `indiceCarrito` y cada línea se completa con su propia cantidad; el pedido se manda una vez. Sin `indiceCarrito`, o con una sola línea, todo queda como antes.
+- **Pruebas:** local fuera de git (D-566) `tests/produccion/produccion-lineas.test.js` 4/4; contra katuq_dev (solo lectura) el endpoint trae `indiceCarrito` en las 93 líneas de ALMARA (sep–dic); el agrupado cambia solo en los 3 pedidos con líneas repetidas (DAD-014819, DAD-014636, DAD-014866: la Copa de Postre de 20+20 pasa de 20 a 40 piezas) y en 0 de los demás. DAD-015587 y DAD-015777 no están en la copia. El guardado no se probó escribiendo.
+- **Estado:** sin desplegar. Publicar el Seller después del backend (sin `indiceCarrito` el tablero hace lo de antes).
