@@ -224,5 +224,6 @@
   {"fecha":"2026-11-30T16:47:00Z","tipo":"CORRIGE","modulos":["notificaciones/bandeja"],"texto":"En Equipo, Informes y al pasar un chat ya ves el nombre de cada asesor y no su correo."},
   {"fecha":"2026-11-30T16:47:00Z","tipo":"CORRIGE","modulos":["notificaciones/bandeja"],"texto":"La cifra de «Sin responder» de Chats ahora es la misma de Equipo."},
   {"fecha":"2026-11-30T16:47:00Z","tipo":"MEJORA","modulos":["notificaciones/bandeja"],"texto":"Si tienes un filtro puesto (asesor, cola, etiqueta o número), lo ves arriba de la lista y lo quitas con la ✕."},
-  {"fecha":"2026-11-30T16:47:00Z","tipo":"CORRIGE","modulos":["notificaciones/bandeja"],"texto":"En un chat que atiende otra persona, «Usar» de Opttia te avisa que primero debes pasarte el chat; y «Confirmar cierre» se activa solo cuando eliges el motivo."}
+  {"fecha":"2026-11-30T16:47:00Z","tipo":"CORRIGE","modulos":["notificaciones/bandeja"],"texto":"En un chat que atiende otra persona, «Usar» de Opttia te avisa que primero debes pasarte el chat; y «Confirmar cierre» se activa solo cuando eliges el motivo."},
+  {"fecha":"2026-11-30T16:52:23Z","tipo":"MEJORA","modulos":["ventas/venta-asistida"],"texto":"En el celular y la tablet, la venta asistida muestra el total y el botón «Comprar y pagar» siempre abajo, y en la tablet el carrito queda al lado del catálogo."}
 ]
