@@ -123,21 +123,23 @@ export class CheckOutComponent implements OnInit, OnChanges {
    * Retorna el icono adecuado para una categoría de pago
    * @param categoria Nombre de la categoría
    * @returns Clase CSS para el icono FontAwesome
+   * Ojo: la app carga Font Awesome 4.7 (angular.json); los nombres de la 5 (fa-store, fa-wallet,
+   * fab, fa-money-bill…) no existen y el ícono sale vacío.
    */
   getPaymentCategoryIcon(categoria: string): string {
     switch (categoria.toLowerCase()) {
       case 'online':
         return 'fa fa-globe';
       case 'offline':
-        return 'fa fa-store';
+        return 'fa fa-shopping-bag';
       case 'billeteras virtuales':
-        return 'fa fa-wallet';
+        return 'fa fa-mobile';
       case 'criptomonedas':
-        return 'fab fa-bitcoin';
+        return 'fa fa-btc';
       case 'pago a crédito':
         return 'fa fa-credit-card';
       case 'envío de dinero a colombia':
-        return 'fa fa-money-bill-wave';
+        return 'fa fa-money';
       default:
         return 'fa fa-credit-card';
     }
@@ -149,32 +151,35 @@ export class CheckOutComponent implements OnInit, OnChanges {
    * @returns Clase CSS para el icono FontAwesome
    */
   getPaymentMethodIcon(metodo: string): string {
-    const nombre = metodo.toLowerCase();
-    
+    const nombre = (metodo || '').toLowerCase();
+
+    // Nombres de Font Awesome 4.7 (ver getPaymentCategoryIcon).
     if (nombre.includes('credit') || nombre.includes('crédito') || nombre.includes('visa') || nombre.includes('mastercard')) {
       return 'fa fa-credit-card';
     } else if (nombre.includes('debit') || nombre.includes('débito')) {
       return 'fa fa-credit-card';
     } else if (nombre.includes('paypal')) {
-      return 'fab fa-paypal';
+      return 'fa fa-paypal';
     } else if (nombre.includes('efectivo') || nombre.includes('cash')) {
-      return 'fa fa-money-bill';
+      return 'fa fa-money';
     } else if (nombre.includes('transferencia') || nombre.includes('transfer')) {
-      return 'fa fa-exchange-alt';
+      return 'fa fa-exchange';
     } else if (nombre.includes('bitcoin') || nombre.includes('crypto')) {
-      return 'fab fa-bitcoin';
+      return 'fa fa-btc';
     } else if (nombre.includes('wallet') || nombre.includes('nequi') || nombre.includes('daviplata')) {
-      return 'fa fa-wallet';
+      return 'fa fa-mobile';
     } else if (nombre.includes('giro') || nombre.includes('internacional')) {
       return 'fa fa-globe';
     } else if (nombre.includes('contra entrega') || nombre.includes('delivery')) {
-      return 'fa fa-box';
-    } else if (nombre.includes('wompi') || nombre.includes('pagos')) {
-      return 'fa fa-money-check-alt';
+      return 'fa fa-truck';
+    } else if (nombre.includes('bold')) {
+      return 'fa fa-link';
+    } else if (nombre.includes('wompi') || nombre.includes('epayco') || nombre.includes('pagos')) {
+      return 'fa fa-credit-card-alt';
     } else if (nombre.includes('pse')) {
       return 'fa fa-university';
     } else {
-      return 'fa fa-money-bill-alt';
+      return 'fa fa-money';
     }
   }
   

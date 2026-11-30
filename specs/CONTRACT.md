@@ -14462,3 +14462,12 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Pruebas de cierre (30-nov, back local + Bold pruebas real):** pago aprobado (CER-000023 Aprobado tras confirmar con Bold), firma falsa (400, el pedido no se toca), aviso repetido (una sola vez en el pedido y en `payments`), valor distinto (no se aplica, sin alerta), pedido sin pagar con aviso falso (CER-000024 sigue Pendiente), Integraciones dice «(pruebas)». Falta la compra real en producción.
 - **Al unir ramas:** además de D-722…D-725, el equipo usó D-737 y D-738 para otras cosas en `feature/venta-asistida-mejorada`: los D-737/D-738 de Bold también hay que renumerarlos. D-739 y D-740 están libres allá.
 - **Estado:** sin commitear.
+
+### 2026-11-30 — D-746: los íconos de las formas de pago de la venta vuelven a verse (pendiente P17 de pasarela-bold; rama feature/pasarela-bold)
+
+- **Por qué:** en la venta (checkout, «Formas de Pago») los íconos salían vacíos para todas las formas de pago. La app carga **Font Awesome 4.7** (`angular.json` y `index.html`), pero `getPaymentMethodIcon` y `getPaymentCategoryIcon` de `ventas/checkout/checkout.component.ts` devolvían nombres de la versión 5 (`fa-wallet`, `fa-money-bill`, `fa-exchange-alt`, `fab fa-paypal`, `fa-store`, `fa-box`, `fa-money-check-alt`…), que no existen en la 4.7.
+- **Cambio (solo presentación):** nombres equivalentes de la 4.7, verificados uno por uno contra `node_modules/font-awesome/css/font-awesome.css`: efectivo `fa-money`, transferencia `fa-exchange`, billeteras/Nequi/Daviplata `fa-mobile`, contra entrega `fa-truck`, PayPal `fa-paypal`, cripto `fa-btc`, Wompi/ePayco `fa-credit-card-alt`, **Bold `fa-link`** (nuevo), PSE `fa-university`; pestañas: offline `fa-shopping-bag`, billeteras `fa-mobile`, envío de dinero `fa-money`. Nada cambia en la lógica de pago.
+- **Notas de versión:** dos líneas en `notas-version.json` (íconos en ventas; alerta que se cierra sola en Tesorería, de D-740).
+- **Probado por Monika en pantalla (30-nov, FLORECER):** los íconos se ven.
+- **Ojo:** otras partes del mismo checkout usan nombres de la 5 (`fa-shipping-fast`, `fa-receipt`, `fa-map-marker-alt`, `fa-shield-alt`…) y también salen vacíos. No se tocaron: queda como mejora visual aparte.
+- **Estado:** sin commitear.
