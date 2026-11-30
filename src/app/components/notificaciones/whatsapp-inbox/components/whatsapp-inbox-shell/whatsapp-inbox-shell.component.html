@@ -2,60 +2,70 @@
   class="wa-shell"
   [class.wa-shell--detail-open]="selectedPhoneHash"
 >
-  <header class="wa-shell__header">
-    <div class="wa-shell__heading">
-      <h2 class="wa-shell__title">{{ 'notificaciones.whatsapp.shell.title' | translate }}</h2>
-      <p class="wa-shell__subtitle">
-        {{ 'notificaciones.whatsapp.shell.subtitle' | translate }}
-      </p>
+  <!-- Encabezado de una pantalla para ATENDER (D-400, tickets 1660 y 1665): sin campañas; los envíos masivos
+       viven en Marketing › Campañas. La acción principal es empezar un chat; la configuración queda discreta. -->
+  <header class="cfg-cabeza wa-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">{{ 'notificaciones.whatsapp.shell.eyebrow' | translate }}</span>
+      <h1 class="cfg-titulo">{{ 'notificaciones.whatsapp.shell.title' | translate }}</h1>
+      <p class="cfg-sub wa-cabeza__sub">{{ 'notificaciones.whatsapp.shell.subtitle' | translate }}</p>
     </div>
 
-    <nav class="wa-shell__tabs" role="tablist" [attr.aria-label]="'notificaciones.whatsapp.shell.tabsAria' | translate">
-      <button
-        type="button"
-        role="tab"
-        class="wa-shell__tab"
-        [class.is-active]="vista === 'conversaciones'"
-        [attr.aria-selected]="vista === 'conversaciones'"
-        (click)="setVista('conversaciones')"
-      >
-        <i class="fa fa-comments-o" aria-hidden="true"></i> {{ 'notificaciones.whatsapp.shell.tabConversations' | translate }}
-      </button>
-      <button
-        type="button"
-        role="tab"
-        class="wa-shell__tab"
-        [class.is-active]="vista === 'pedidos'"
-        [attr.aria-selected]="vista === 'pedidos'"
-        (click)="setVista('pedidos')"
-      >
-        <i class="fa fa-shopping-basket" aria-hidden="true"></i> {{ 'notificaciones.whatsapp.shell.tabOrders' | translate }}
-      </button>
-      <!-- D-707: la consola (Números, Plantillas, Envíos y Registro) es otra pantalla; el buzón no cambia -->
+    <div class="cfg-acciones wa-cabeza__acciones">
+      <!-- D-707: la consola (números, plantillas y registro) es configuración, para quien administra los números -->
       <a
         *ngIf="consolaVisible"
-        class="wa-shell__tab wa-shell__tab--consola"
-        role="tab"
-        aria-selected="false"
+        class="cfg-btn cfg-btn--sec wa-cabeza__ajustes"
         routerLink="/notificaciones/whatsapp/consola/numeros"
         [title]="'notificaciones.whatsapp.shell.consolaTitle' | translate"
+        [attr.aria-label]="'notificaciones.whatsapp.shell.consolaTitle' | translate"
       >
-        <i class="fa fa-sliders" aria-hidden="true"></i> {{ 'notificaciones.whatsapp.shell.tabConsole' | translate }}
+        <i class="fa fa-cog" aria-hidden="true"></i>
+        <span class="wa-cabeza__ajustes-texto">{{ 'notificaciones.whatsapp.shell.tabConsole' | translate }}</span>
       </a>
-    </nav>
-
-    <a
-      class="wa-shell__campaign"
-      routerLink="/marketing/campanas/whatsapp"
-      [title]="'notificaciones.whatsapp.shell.campaignTitle' | translate"
-    >
-      <i class="fa fa-bullhorn" aria-hidden="true"></i> {{ 'notificaciones.whatsapp.shell.newCampaign' | translate }}
-    </a>
+      <button
+        *ngIf="vista === 'conversaciones'"
+        type="button"
+        class="cfg-btn"
+        [title]="'notificaciones.whatsapp.shell.newChatTitle' | translate"
+        (click)="nuevoChat()"
+      >
+        <i class="fa fa-plus" aria-hidden="true"></i>
+        <span class="wa-cabeza__btn-texto">{{ 'notificaciones.whatsapp.shell.newChat' | translate }}</span>
+      </button>
+    </div>
   </header>
+
+  <!-- Pestañas: los chats o los pedidos que lleva Opttia. El chat abierto a la derecha no cambia -->
+  <nav class="wa-pestanas" role="tablist" [attr.aria-label]="'notificaciones.whatsapp.shell.tabsAria' | translate">
+    <button
+      type="button"
+      role="tab"
+      class="wa-pestana"
+      [class.is-activa]="vista === 'conversaciones'"
+      [attr.aria-selected]="vista === 'conversaciones'"
+      (click)="setVista('conversaciones')"
+    >
+      <i class="fa fa-comments-o" aria-hidden="true"></i>
+      <span class="wa-pestana__texto">{{ 'notificaciones.whatsapp.shell.tabConversations' | translate }}</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="wa-pestana"
+      [class.is-activa]="vista === 'pedidos'"
+      [attr.aria-selected]="vista === 'pedidos'"
+      (click)="setVista('pedidos')"
+    >
+      <i class="fa fa-shopping-basket" aria-hidden="true"></i>
+      <span class="wa-pestana__texto">{{ 'notificaciones.whatsapp.shell.tabOrders' | translate }}</span>
+    </button>
+  </nav>
 
   <div class="wa-shell__body">
     <aside class="wa-shell__list">
       <app-whatsapp-thread-list
+        #listaChats
         *ngIf="vista === 'conversaciones'"
         [lineas]="lineas"
         [esAdministrador]="esAdministrador"

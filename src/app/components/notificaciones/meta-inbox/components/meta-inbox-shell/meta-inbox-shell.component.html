@@ -6,6 +6,19 @@
           <h1 class="cfg-titulo">{{ 'notificaciones.meta.title' | translate: { canal: canalLabel } }}</h1>
           <p class="cfg-sub">{{ 'notificaciones.meta.subtitle' | translate: { canal: canalLabel } }}</p>
       </div>
+      <!-- Acceso discreto a la configuración del canal (ticket 1660): solo quien puede conectar las redes -->
+      <div class="cfg-acciones" *ngIf="esAdministrador">
+          <button
+              type="button"
+              class="cfg-btn cfg-btn--sec mb-cabeza__ajustes"
+              [title]="'notificaciones.meta.settingsTitle' | translate: { canal: canalLabel }"
+              [attr.aria-label]="'notificaciones.meta.settingsTitle' | translate: { canal: canalLabel }"
+              (click)="irAConexion()"
+          >
+              <i class="pi pi-cog" aria-hidden="true"></i>
+              <span class="mb-cabeza__ajustes-texto">{{ 'notificaciones.meta.settings' | translate }}</span>
+          </button>
+      </div>
   </header>
 
   <!-- Estado de conexión: lo primero que el usuario necesita entender -->

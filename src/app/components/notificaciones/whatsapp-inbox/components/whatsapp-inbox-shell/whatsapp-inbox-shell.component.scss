@@ -1,6 +1,10 @@
-// Shell Master-Detail — look del mockup "Marketing y WhatsApp":
-// lienzo lila, columnas como tarjetas blancas de radio 18px con sombra suave.
+// Shell Master-Detail — lienzo lila, columnas como tarjetas blancas de radio 18px con sombra suave.
+// El encabezado y las pestañas usan la base de pantallas internas (D-400, `config-pagina`), igual que
+// Todos y los buzones de redes: es una pantalla para atender chats, no la de campañas (tickets 1660 y 1665).
+// Ningún nombre de clase lleva «p-» (trampa de CSS global) y todo span con texto trae color y tamaño propios.
 @import '../../../../../shared/styles/katuq-marketing';
+@import '../../../../../shared/styles/config-pagina';
+@include config-pagina;
 
 :host {
   @include km-tokens;
@@ -18,34 +22,6 @@
   height: calc(100vh - 110px);
   min-height: 480px;
   font-family: var(--km-font);
-
-  &__header {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 10px 6px 14px;
-    flex-shrink: 0;
-    flex-wrap: wrap;
-  }
-
-  &__heading {
-    min-width: 0;
-  }
-
-  &__title {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 800;
-    color: var(--km-ink);
-    letter-spacing: -0.01em;
-  }
-
-  &__subtitle {
-    margin: 2px 0 0;
-    font-size: 12.5px;
-    font-weight: 500;
-    color: var(--km-muted);
-  }
 
   &__body {
     flex: 1;
@@ -105,65 +81,90 @@
   }
 }
 
-// Pestañas Conversaciones | Pedidos — pills sobre tarjeta blanca (mockup).
-.wa-shell__tabs {
-  display: flex;
-  gap: 2px;
-  margin-left: auto;
-  background: var(--km-surface);
-  border-radius: 12px;
-  padding: 3px;
-  box-shadow: var(--km-shadow);
+// Encabezado (D-400): tarjeta blanca compacta; la pantalla es de alto fijo y el chat necesita el espacio.
+.wa-cabeza {
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  margin: 6px 0 10px;
+
+  p, a, span, button { letter-spacing: normal; }
+
+  .cfg-cabeza__textos { gap: 4px; }
 }
 
-.wa-shell__tab {
+.wa-cabeza__sub {
+  font-size: 13px;
+  color: $cfg-body;
+}
+
+.wa-cabeza__acciones {
+  margin-left: auto;
+
+  .cfg-btn:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+}
+
+.wa-cabeza__ajustes-texto,
+.wa-cabeza__btn-texto {
+  font-size: 13.5px !important;
+  color: inherit !important;
+}
+
+// Pestañas Chats | Pedidos Opttia: subrayado, como las de Todos (Chats, Equipo, Informes).
+.wa-pestanas {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+  margin: 0 0 12px;
+  border-bottom: 1px solid $cfg-line;
+}
+
+.wa-pestana {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 8px 15px;
-  border-radius: 9px;
-  border: none;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-bottom: 3px solid transparent;
   background: transparent;
-  color: var(--km-muted);
-  font-size: 12.5px;
-  font-weight: 700;
+  color: $cfg-muted;
   font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: normal;
   cursor: pointer;
-  transition: background 0.12s ease, color 0.12s ease;
 
-  &.is-active {
-    background: var(--km-accent-wash);
-    color: var(--km-accent);
-    font-weight: 800;
-  }
+  i { font-size: 13px; }
 
-  i {
-    font-size: 13px;
+  &:hover { color: $cfg-accent-ink; }
+  &.is-activa { color: $cfg-accent-ink; border-bottom-color: $cfg-accent; }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: -3px; }
+}
+
+.wa-pestana__texto {
+  font-size: 13.5px !important;
+  color: inherit !important;
+}
+
+// Celular y tableta: subtítulo fuera y botones solo con ícono para que quepa el chat; con un chat abierto
+// se esconden encabezado y pestañas (se vuelve con «Volver»), como en Todos.
+@media (max-width: 767px) {
+  .wa-cabeza { padding: 12px 14px; }
+
+  .wa-cabeza__sub { display: none; }
+
+  .wa-cabeza__ajustes {
+    padding: 0 12px;
+
+    .wa-cabeza__ajustes-texto { display: none; }
   }
 }
 
-// Pestaña «Consola» (D-707): es un enlace a otra pantalla, con el mismo aspecto que las demás.
-a.wa-shell__tab {
-  text-decoration: none;
-
-  &:hover {
-    color: var(--km-accent);
-  }
-
-  &:focus-visible {
-    outline: 3px solid #7C5CFF;
-    outline-offset: 2px;
-  }
-}
-
-// Botón "Nueva campaña" del encabezado (mockup).
-.wa-shell__campaign {
-  @include km-btn-primary;
-  padding: 10px 18px;
-  font-size: 13px;
-  text-decoration: none;
-
-  &:hover {
-    color: #fff;
+@media (max-width: 1023px) {
+  .wa-shell--detail-open {
+    > .wa-cabeza,
+    > .wa-pestanas { display: none; }
   }
 }

@@ -4,6 +4,21 @@
 
 .titulo-pantalla {
   margin: 8px 0 16px;
+  align-items: center;
+}
+
+// Acceso a la configuración del canal: botón secundario; en celular, solo el ícono.
+.mb-cabeza__ajustes:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+
+.mb-cabeza__ajustes-texto {
+  font-size: 13.5px !important;
+  color: inherit !important;
+  letter-spacing: normal;
+}
+
+@media (max-width: 767px) {
+  .mb-cabeza__ajustes { padding: 0 12px; }
+  .mb-cabeza__ajustes-texto { display: none; }
 }
 
 /* Buzones de Meta — tema canónico "Todos los pedidos"

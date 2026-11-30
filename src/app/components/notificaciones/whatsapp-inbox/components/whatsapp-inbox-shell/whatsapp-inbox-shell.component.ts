@@ -4,6 +4,7 @@ import {
   ElementRef,
   OnDestroy,
   OnInit,
+  ViewChild,
 } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { Subject, Subscription, asyncScheduler } from "rxjs";
@@ -28,6 +29,7 @@ import {
 } from "../../../../../shared/services/messaging/messaging.models";
 import { esFamiliaAdministrador } from "../../../../../shared/utils/roles";
 import { WhatsappThread, claveChat } from "../../models/whatsapp-thread.model";
+import { WhatsappThreadListComponent } from "../whatsapp-thread-list/whatsapp-thread-list.component";
 
 /** Con el canal en vivo, la lista se relee como mucho cada 3 s (la fila ya trae lo nuevo al confirmarse). */
 const REFRESCO_LISTA_EN_VIVO_MS = 3000;
@@ -71,10 +73,13 @@ export class WhatsappInboxShellComponent
   readonly multiNumero: boolean;
   readonly esAdministrador: boolean;
   readonly miEmail: string;
-  /** [D-707] Pestaña «Consola»: con la bandera `whatsappConsola` y solo para quien administra los números. */
+  /** [D-707] Acceso a la configuración (la consola): con la bandera `whatsappConsola` y solo para quien administra los números. */
   readonly consolaVisible: boolean;
   lineas: MessagingLine[] = [];
   equipo: MiembroEquipo[] = [];
+
+  /** La lista de chats (solo existe en la pestaña Chats): «Nuevo chat» del encabezado abre su mismo diálogo. */
+  @ViewChild("listaChats") private listaChats?: WhatsappThreadListComponent;
 
   /**
    * Vista activa del panel izquierdo: los hilos de siempre o los pedidos que
@@ -260,6 +265,14 @@ export class WhatsappInboxShellComponent
 
   get claveSeleccion(): string | null {
     return this.selectedPhoneHash ? claveChat(this.selectedPhoneHash, this.selectedLineId) : null;
+  }
+
+  /**
+   * «Nuevo chat» del encabezado (tickets 1660 y 1665): abre el mismo diálogo que el «+» de la lista, con sus
+   * mismas reglas (plantilla aprobada, saldo y permisos los revisa el servidor). Solo se ofrece en la pestaña Chats.
+   */
+  nuevoChat(): void {
+    this.listaChats?.openNewConversation();
   }
 
   setVista(vista: "conversaciones" | "pedidos"): void {

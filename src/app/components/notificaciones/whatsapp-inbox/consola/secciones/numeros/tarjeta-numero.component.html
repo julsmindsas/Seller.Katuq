@@ -127,10 +127,7 @@
       <i class="fa fa-file-text-o" aria-hidden="true"></i>
       {{ 'consolaWhatsapp.secciones.plantillas' | translate }}
     </button>
-    <button type="button" class="cfg-btn cfg-btn--sec tarjeta__chico" (click)="abrir.emit('envios')">
-      <i class="fa fa-paper-plane" aria-hidden="true"></i>
-      {{ 'consolaWhatsapp.secciones.envios' | translate }}
-    </button>
+    <!-- Ticket 1665: sin acceso a envíos masivos desde Comunicaciones (viven en Marketing › Campañas) -->
     <button type="button" class="cfg-btn cfg-btn--sec tarjeta__chico" (click)="abrir.emit('registro')">
       <i class="fa fa-list-alt" aria-hidden="true"></i>
       {{ 'consolaWhatsapp.secciones.registro' | translate }}

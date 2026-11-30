@@ -30,9 +30,14 @@ export class ConsolaShellComponent implements OnInit, OnDestroy {
   readonly secciones: SeccionConsola[] = [
     { ruta: 'numeros', icono: 'fa-whatsapp', clave: 'consolaWhatsapp.secciones.numeros' },
     { ruta: 'plantillas', icono: 'fa-file-text-o', clave: 'consolaWhatsapp.secciones.plantillas' },
-    { ruta: 'envios', icono: 'fa-paper-plane', clave: 'consolaWhatsapp.secciones.envios' },
     { ruta: 'registro', icono: 'fa-list-alt', clave: 'consolaWhatsapp.secciones.registro' },
   ];
+
+  /**
+   * Ticket 1665: los envíos masivos viven en Marketing › Campañas, no en Comunicaciones. La pestaña «Envíos»
+   * queda como enlace a Marketing. La ruta `envios` sigue viva para los enlaces guardados.
+   */
+  readonly rutaCampanas = '/marketing/campanas';
 
   private readonly destroy$ = new Subject<void>();
 
