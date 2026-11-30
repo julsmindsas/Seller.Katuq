@@ -2,12 +2,21 @@
 // plano y sin gradientes. Ningún nombre de clase lleva «p-» (trampa de CSS global) y todo span con texto
 // trae color y tamaño propios. Lista y detalle se ven uno por vez en pantallas de menos de 1024 px.
 @import '../../../../../shared/styles/config-pagina';
+@import '../../../inbox-core/panel-lateral';
 @include config-pagina;
 
 :host {
   display: block;
   min-width: 0;
 }
+
+// Lo que ocupa el Seller encima de la página (encabezado fijo y margen) y la barra de navegación de abajo del
+// celular (solo < 992 px). Medidos en el navegador a 1440 y 390 px.
+$bj-arriba: 96px;
+$bj-arriba-celular: 104px;
+$bj-nav-inferior: 64px;
+// Desde este ancho de ventana la ficha del cliente de redes cabe al lado de la conversación sin apretarla.
+$bj-ficha-al-lado: 1600px;
 
 .bj {
   &__cuerpo {
@@ -17,6 +26,9 @@
     height: calc(100vh - 300px);
     min-height: 560px;
   }
+
+  // Los paneles del chat (Otros chats, Cerrar chat, Etiquetas, Opttia y Notas) se ubican contra esta columna.
+  &__detalle { position: relative; }
 
   &__lista,
   &__detalle {
@@ -51,6 +63,24 @@
   }
 }
 
+// Chats en computador: la página ocupa justo el alto de la ventana y la lista y el chat se quedan con todo lo que
+// dejan el encabezado y las pestañas, así la página entera no hace scroll y el cuadro de escribir siempre se ve.
+// Debajo de 560 px de alto (o si el encabezado crece) vuelve a mandar el mínimo y la página hace scroll.
+@media (min-width: 1024px) {
+  .bj.bj--chats {
+    height: calc(100vh - #{$bj-arriba});
+    height: calc(100dvh - #{$bj-arriba});
+    min-height: 0;
+    padding-bottom: 16px;
+
+    .bj__cuerpo {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 440px;
+    }
+  }
+}
+
 // Celular y tableta con un chat abierto: el encabezado y las pestañas se esconden y el chat usa la pantalla
 // (se vuelve con «Volver al listado»). 100vh queda de respaldo para navegadores sin dvh.
 @media (max-width: 1023px) {
@@ -61,10 +91,26 @@
     > .bj-tabs { display: none; }
 
     .bj__cuerpo {
-      height: calc(100vh - 124px);
-      height: calc(100dvh - 124px);
+      height: calc(100vh - #{$bj-arriba-celular});
+      height: calc(100dvh - #{$bj-arriba-celular});
       min-height: 420px;
     }
+  }
+}
+
+// Celular con un chat abierto: sin el margen de la página, el chat aprovecha el ancho y el alto, y la barra de
+// navegación de abajo del Seller no tapa el cuadro de escribir.
+@media (max-width: 991px) {
+  .bj.bj--detalle .bj__cuerpo {
+    height: calc(100vh - #{$bj-arriba-celular} - #{$bj-nav-inferior});
+    height: calc(100dvh - #{$bj-arriba-celular} - #{$bj-nav-inferior});
+  }
+}
+
+@media (max-width: 600px) {
+  .bj.bj--detalle {
+    padding-left: 8px;
+    padding-right: 8px;
   }
 }
 
@@ -95,12 +141,14 @@
 
 // Conversación de redes (Instagram, Facebook, TikTok) con su ficha
 .bj-red {
+  position: relative;
   display: flex;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
 
   &__chat {
+    position: relative;
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -122,19 +170,50 @@
     justify-content: space-between;
     gap: 8px;
     flex-shrink: 0;
+
+    // «Volver» y «Ver ficha» van dentro de la cabeza del chat (nombre y canal), no en una fila aparte.
+    @media (max-width: $bj-ficha-al-lado - 1px) {
+      position: absolute;
+      z-index: 3;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      padding: 0 8px;
+      pointer-events: none;
+
+      > button { margin: 0; pointer-events: auto; }
+      > .bj-ver-ficha { margin-left: auto; }
+    }
   }
 
-  // Menos de 1200 px: el chat ocupa todo y la ficha se ve en su lugar con «Ver ficha» (como en WhatsApp).
-  // El chat solo se esconde (no se destruye): lo escrito en el cuadro no se pierde.
-  @media (max-width: 1199px) {
+  // Hasta $bj-ficha-al-lado la conversación ocupa todo el ancho y la ficha va detrás de «Ver ficha» (como en
+  // WhatsApp): en computador se abre al lado, encima de la parte derecha del chat, sin esconderlo; en celular y
+  // tableta se ve en su lugar. El chat solo se esconde (no se destruye): lo escrito en el cuadro no se pierde.
+  @media (max-width: $bj-ficha-al-lado - 1px) {
     overflow-y: hidden;
 
     &__ficha { display: none; flex: 1 1 auto; border-left: 0; }
 
-    &--ficha {
-      .bj-red__chat { display: none; }
-      .bj-red__ficha { display: block; }
+    &--ficha .bj-red__ficha { display: block; }
+  }
+
+  @media (min-width: 1024px) and (max-width: $bj-ficha-al-lado - 1px) {
+    &--ficha .bj-red__ficha {
+      position: absolute;
+      z-index: 6;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(320px, 100%);
+      border-left: 1px solid $cfg-line;
+      background: var(--ds-surface);
+      box-shadow: -12px 0 32px rgba(95, 63, 224, .14);
     }
+  }
+
+  @media (max-width: 1023px) {
+    &--ficha .bj-red__chat { display: none; }
   }
 }
 
@@ -159,7 +238,16 @@
   &:hover { background: $cfg-tint; color: $cfg-accent-ink; }
   &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 2px; }
 
-  @media (max-width: 1199px) { display: inline-flex; }
+  @media (max-width: $bj-ficha-al-lado - 1px) { display: inline-flex; }
+
+  // Celular: solo el ícono (el texto queda para el lector de pantalla).
+  @media (max-width: 600px) {
+    min-width: 36px;
+    padding: 0 10px;
+    justify-content: center;
+
+    .bj-ver-ficha__texto { @include solo-lector; }
+  }
 }
 
 .bj-volver {
@@ -191,8 +279,27 @@
 
   // «Volver al chat» desde la ficha de redes: existe mientras la ficha va detrás de su botón.
   &--chat {
-    @media (max-width: 1199px) { display: inline-flex; }
+    @media (max-width: $bj-ficha-al-lado - 1px) { display: inline-flex; }
   }
+
+  // En la cabeza del chat de redes: solo la flecha.
+  .bj-red__acciones & {
+    min-height: 36px;
+    padding: 0 10px;
+
+    .bj-volver__texto { @include solo-lector; }
+  }
+}
+
+// La cabeza del chat de redes (nombre y canal) deja lugar a «Volver» y «Ver ficha», que van encima de ella.
+@media (max-width: $bj-ficha-al-lado - 1px) {
+  :host ::ng-deep .bj-red .mb-chat__head { padding-right: 132px; }
+}
+@media (max-width: 1023px) {
+  :host ::ng-deep .bj-red .mb-chat__head { padding-left: 56px; }
+}
+@media (max-width: 600px) {
+  :host ::ng-deep .bj-red .mb-chat__head { padding-right: 56px; }
 }
 
 // ── Mi estado (Disponible / Ausente) ──
@@ -305,15 +412,21 @@
   &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: -3px; }
 }
 
-// ── Barra y panel de notas del chat abierto ──
+// ── Barra y paneles del chat abierto ──
+// Ticket 1671: una sola fila compacta de $panel-barra-alto. Cada botón abre su panel al lado de la conversación
+// (_panel-lateral.scss), así que la barra no crece y los mensajes no bajan. La barra no lleva position para
+// que los paneles se ubiquen contra .bj__detalle.
 .bj-barra {
   display: flex;
-  flex-wrap: wrap; // D-728: cerrar y etiquetas abren su bloque en línea a todo el ancho
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
-  padding: 8px 12px;
+  box-sizing: border-box;
+  height: $panel-barra-alto;
+  min-width: 0;
+  padding: 8px 10px;
   border-bottom: 1px solid $cfg-line;
 
   // Chat sin hilo propio y sin otros chats que mostrar: la barra no ocupa lugar.
@@ -342,7 +455,10 @@
 
   &__texto { color: inherit; font-size: 13px; font-weight: 700; }
 
+  &__btn--barra { @include boton-barra('.bj-barra__texto'); }
+
   &__cuenta {
+    flex: 0 0 auto;
     min-width: 20px;
     padding: 0 6px;
     border-radius: 20px;
@@ -356,12 +472,7 @@
 }
 
 .bj-notas {
-  flex: 0 1 auto;
-  max-height: 45%;
-  min-height: 0;
-  overflow-y: auto;
-  border-bottom: 1px solid $cfg-line;
-  background: $cfg-tint;
+  @include panel-lateral;
 
   &__estado {
     display: flex;
@@ -370,12 +481,51 @@
     flex-wrap: wrap;
     gap: 10px;
     margin: 0;
-    padding: 14px;
+    padding: 10px 12px;
+    border-radius: 11px;
     color: $cfg-muted;
     font-size: 12.5px;
     &--error { background: $cfg-err-soft; }
   }
 
   &__error { margin: 0; color: $cfg-err; font-size: 12.5px; font-weight: 700; }
-  &__error--pie { padding: 0 14px 12px; }
+  &__error--pie { padding: 0 2px; }
+}
+
+@include panel-cabeza('bj-notas__cabeza');
+
+// Computador: con un panel abierto, la conversación se corre a la izquierda en vez de quedar tapada y la ficha del
+// cliente cede su sitio al panel mientras está abierto. Para que el chat no quede angosto, la lista se angosta a su
+// mínimo (1400 px o más) o se esconde mientras el panel está abierto (1024 a 1399 px). Todo vuelve al cerrarlo.
+// En tableta el panel flota encima de la parte derecha del chat y en el celular es una hoja inferior. Navegadores
+// sin :has() se quedan con el panel flotante.
+// Un :has() por panel y sin comas adentro: el encapsulado de Angular parte las listas con coma y les pone su marca.
+$bj-paneles: '.rel-bloque', '.cx-bloque', '.et-bloque', '.ay-bloque', '.bj-notas';
+
+@media (min-width: 1024px) {
+  @each $panel in $bj-paneles {
+    :host ::ng-deep .bj__detalle:has(#{$panel}) {
+      > app-whatsapp-thread-detail,
+      > .bj-red { margin-right: $panel-ancho + 16px; }
+
+      .thread-detail__panel,
+      .bj-red__ficha { display: none; }
+    }
+  }
+}
+
+@media (min-width: 1400px) {
+  @each $panel in $bj-paneles {
+    :host ::ng-deep .bj__cuerpo:has(#{$panel}) { grid-template-columns: 300px minmax(0, 1fr); }
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1399px) {
+  @each $panel in $bj-paneles {
+    :host ::ng-deep .bj__cuerpo:has(#{$panel}) {
+      grid-template-columns: minmax(0, 1fr);
+
+      > .bj__lista { display: none; }
+    }
+  }
 }

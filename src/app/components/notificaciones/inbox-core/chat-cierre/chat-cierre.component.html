@@ -2,9 +2,11 @@
 <ng-container *ngIf="!cerrado">
   <button
     type="button"
-    class="cx-btn"
+    class="cx-btn cx-btn--barra"
     [class.is-activo]="abierto"
     [attr.aria-expanded]="abierto"
+    aria-controls="cx-bloque"
+    [attr.title]="'notificaciones.bandeja.cierre.boton' | translate"
     [disabled]="ocupado"
     (click)="alternar()"
   >
@@ -12,7 +14,27 @@
     <span class="cx-btn__texto">{{ 'notificaciones.bandeja.cierre.boton' | translate }}</span>
   </button>
 
-  <form class="cx-bloque" *ngIf="abierto" (ngSubmit)="confirmar()" novalidate>
+  <!-- Ticket 1671: panel al lado de la conversación (en el celular, hoja inferior); no la empuja hacia abajo -->
+  <form
+    class="cx-bloque"
+    id="cx-bloque"
+    *ngIf="abierto"
+    (ngSubmit)="confirmar()"
+    (keydown.escape)="alternar()"
+    novalidate
+  >
+    <div class="cx-cabeza">
+      <span class="cx-cabeza__titulo">{{ 'notificaciones.bandeja.cierre.boton' | translate }}</span>
+      <button
+        type="button"
+        class="cx-cabeza__cerrar"
+        [attr.aria-label]="'comun.cerrar' | translate"
+        [attr.title]="'comun.cerrar' | translate"
+        (click)="alternar()"
+      >
+        <i class="fa fa-times" aria-hidden="true"></i>
+      </button>
+    </div>
     <label class="cx-campo">
       <span class="cx-campo__etiqueta">{{ 'notificaciones.bandeja.cierre.motivo' | translate }}</span>
       <select
@@ -43,8 +65,11 @@
 <!-- Chat cerrado: franja con el motivo y «Abrir de nuevo» -->
 <div class="cx-franja" *ngIf="cerrado" role="status">
   <i class="fa fa-lock" aria-hidden="true"></i>
-  <span class="cx-franja__texto">{{ 'notificaciones.bandeja.cierre.cerrado' | translate: { motivo: motivoCierre || ('notificaciones.bandeja.cierre.sinMotivo' | translate) } }}</span>
-  <button type="button" class="cx-btn" [disabled]="ocupado" (click)="reabrir.emit()">
+  <span
+    class="cx-franja__texto"
+    [attr.title]="'notificaciones.bandeja.cierre.cerrado' | translate: { motivo: motivoCierre || ('notificaciones.bandeja.cierre.sinMotivo' | translate) }"
+  >{{ 'notificaciones.bandeja.cierre.cerrado' | translate: { motivo: motivoCierre || ('notificaciones.bandeja.cierre.sinMotivo' | translate) } }}</span>
+  <button type="button" class="cx-btn cx-btn--franja" [disabled]="ocupado" (click)="reabrir.emit()">
     <span class="cx-btn__texto">{{ (ocupado ? 'notificaciones.bandeja.cierre.abriendo' : 'notificaciones.bandeja.cierre.abrir') | translate }}</span>
   </button>
 </div>

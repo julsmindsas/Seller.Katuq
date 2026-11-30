@@ -54,6 +54,7 @@
         type="button"
         class="thread-detail__action-btn thread-detail__action-btn--label"
         [class.is-active]="contactPanelOpen"
+        [attr.title]="(contactPanelOpen ? 'notificaciones.whatsapp.detail.hideProfile' : 'notificaciones.whatsapp.detail.showProfile') | translate"
         (click)="toggleContactPanel()"
       >
         <i class="fa fa-user-o" aria-hidden="true"></i>

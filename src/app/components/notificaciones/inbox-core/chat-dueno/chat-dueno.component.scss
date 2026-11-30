@@ -16,11 +16,12 @@ $warn-soft: #FFF1DF;
 
 :host { display: block; }
 
+// Compacta (Daniel, «chat más visible»): quién atiende y su motivo en una línea, con las acciones al lado.
 .dueno-franja {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 10px 14px;
+  gap: 8px;
+  padding: 6px 14px;
   background: $tint;
   border-bottom: 1px solid $line;
   color: $ink;
@@ -36,13 +37,13 @@ $warn-soft: #FFF1DF;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 6px 10px;
 }
 
 .dueno-franja__info {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
   flex: 1 1 240px;
 }
@@ -51,9 +52,9 @@ $warn-soft: #FFF1DF;
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
-  border-radius: 11px;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
   background: var(--ds-surface);
   color: $accent !important;
   font-size: 16px !important;
@@ -64,8 +65,9 @@ $warn-soft: #FFF1DF;
 
 .dueno-franja__textos {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
   min-width: 0;
 }
 
@@ -77,8 +79,28 @@ $warn-soft: #FFF1DF;
 
 .dueno-franja__motivo {
   font-size: 12px !important;
-  line-height: 1.4;
+  line-height: 1.35;
   color: $body !important;
+}
+
+// Celular: quién atiende y Tomar / Pasar en la misma fila; el motivo en dos líneas como mucho.
+@media (max-width: 600px) {
+  .dueno-franja { padding: 6px 10px; }
+
+  .dueno-franja__fila { flex-wrap: nowrap; }
+
+  .dueno-franja__info { flex: 1 1 0; }
+
+  .dueno-franja__textos { flex-direction: column; align-items: flex-start; }
+
+  .dueno-franja__motivo {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .dueno-franja__acciones { flex-wrap: nowrap; flex: 0 0 auto; }
 }
 
 .dueno-franja__acciones {

@@ -1,10 +1,11 @@
 // Ayuda de Opttia al asesor (D-730). Plano, acento #5F3FE0, tokens --ds-* (claro y oscuro).
 // Ningún nombre de clase lleva «p-» (trampa de CSS global) y cada span trae color y tamaño propios.
 @import '../../../../shared/styles/config-pagina';
+@import '../panel-lateral';
 
 :host { display: contents; }
 
-.ay-menu { position: relative; display: inline-flex; }
+.ay-menu { position: relative; display: inline-flex; flex: 0 1 auto; min-width: 0; }
 
 .ay-btn {
   display: inline-flex;
@@ -37,6 +38,9 @@
   }
 
   &__texto { color: inherit; font-size: 13px; font-weight: 700; }
+
+  // Botón de la barra del chat (ticket 1671): compacto, en una sola fila.
+  &--barra { @include boton-barra('.ay-btn__texto'); max-width: 100%; }
 }
 
 .ay-opciones {
@@ -73,16 +77,11 @@
 }
 
 .ay-bloque {
-  display: flex;
-  flex: 1 0 100%;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px;
-  border: 1px solid $cfg-line;
-  border-radius: 16px;
-  background: $cfg-tint;
-  text-align: left;
+  @include panel-lateral;
+  gap: 8px;
 }
+
+@include panel-cabeza('ay-cabeza');
 
 .ay-etiqueta {
   color: $cfg-muted;

@@ -1,0 +1,144 @@
+// Paneles del chat abierto en la Bandeja (ticket 1671, punto 3): Otros chats, Cerrar chat, Etiquetas, Opttia y
+// Notas se abren AL LADO de la conversación y no la empujan hacia abajo. Solo presentación.
+//
+// Quien los ubica es `.bj__detalle` (position: relative) de bandeja-shell: la barra de botones mide
+// $panel-barra-alto y los paneles quedan debajo de ella, pegados a la derecha. En el celular (≤ 600 px) son una
+// hoja que sube desde abajo. Plano, tarjeta blanca, radios 16/20 y sombra violeta difusa (D-131), tokens --ds-*.
+// Ningún nombre de clase lleva «p-» (trampa de CSS global) y cada span trae color y tamaño propios.
+@import '../../../shared/styles/config-pagina';
+
+$panel-barra-alto: 52px;
+$panel-ancho: 320px;
+
+// Oculta un texto a la vista y lo deja para el lector de pantalla.
+@mixin solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@mixin panel-lateral {
+  position: absolute;
+  z-index: 12;
+  top: $panel-barra-alto + 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(#{$panel-ancho}, calc(100% - 16px));
+  min-width: 0;
+  max-height: none;
+  margin: 0;
+  padding: 12px 14px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid $cfg-line;
+  border-radius: 16px;
+  background: var(--ds-surface);
+  box-shadow: 0 14px 36px rgba(95, 63, 224, .16);
+  text-align: left;
+
+  // Celular: hoja inferior que deja ver los últimos mensajes de arriba.
+  @media (max-width: 600px) {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-height: 78%;
+    padding: 10px 16px 16px;
+    border-bottom: 0;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -14px 36px rgba(33, 31, 58, .18);
+  }
+}
+
+// Cabeza del panel: título en UPPERCASE muted y «✕» para cerrarlo (el mismo botón de la barra también lo cierra).
+@mixin panel-cabeza($bloque) {
+  .#{$bloque} {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: -2px 0 0;
+
+    &__titulo {
+      min-width: 0;
+      color: $cfg-muted;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    &__cerrar {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 11px;
+      background: transparent;
+      color: $cfg-body;
+      cursor: pointer;
+
+      i { color: inherit; font-size: 14px !important; }
+      &:hover { background: $cfg-tint; color: $cfg-accent-ink; }
+      &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 2px; }
+    }
+  }
+}
+
+// Botón de la barra: compacto, en una sola fila. Donde los cinco textos no caben (celular y computadores de menos
+// de 1420 px, con la lista al lado) queda solo el ícono: el texto sigue ahí para el lector de pantalla y el título
+// lo muestra al pasar el cursor. Si aun así falta lugar, el texto se recorta con «…».
+@mixin boton-barra($texto) {
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 12px;
+  gap: 7px;
+  white-space: nowrap;
+
+  i { flex: 0 0 auto; }
+
+  #{$texto} {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 600px), (min-width: 1024px) and (max-width: 1419px) {
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0 10px;
+
+    #{$texto} { @include solo-lector; }
+  }
+}
+
+// Aviso de error de la barra (cerrar o etiquetar falló): flota debajo de la barra, sin moverla.
+@mixin aviso-barra {
+  position: absolute;
+  z-index: 13;
+  top: $panel-barra-alto + 6px;
+  left: 8px;
+  right: 8px;
+  flex: none;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 11px;
+  background: $cfg-err-soft;
+  box-shadow: 0 8px 20px rgba(33, 31, 58, .10);
+}

@@ -1,6 +1,7 @@
 // Otros chats de este cliente (CONV). Plano, acento #5F3FE0, tokens --ds-* (claro y oscuro), sin gradientes.
 // Ningún nombre de clase lleva «p-» (trampa de CSS global) y cada span trae color y tamaño propios.
 @import '../../../../../shared/styles/config-pagina';
+@import '../../../inbox-core/panel-lateral';
 
 :host { display: contents; }
 
@@ -27,7 +28,11 @@
 
   &__texto { color: inherit; font-size: 13px; font-weight: 700; }
 
+  // Botón de la barra del chat (ticket 1671): compacto, en una sola fila.
+  &--barra { @include boton-barra('.rel-btn__texto'); }
+
   &__cuenta {
+    flex: 0 0 auto;
     min-width: 20px;
     padding: 0 6px;
     border-radius: 20px;
@@ -41,23 +46,20 @@
 }
 
 .rel-bloque {
-  flex: 1 0 100%;
-  min-width: 0;
-  max-height: 50vh;
-  overflow-y: auto;
-  padding: 10px 12px;
-  border: 1px solid $cfg-line;
-  border-radius: 16px;
-  background: $cfg-tint;
-  text-align: left;
+  @include panel-lateral;
+  gap: 8px;
 }
+
+@include panel-cabeza('rel-cabeza');
+
+.rel-cabeza { align-items: flex-start; }
 
 .rel-titulo {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  margin: 0 0 8px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: 6px 0 0;
 
   &__texto {
     color: $cfg-muted;
@@ -76,7 +78,7 @@
 }
 
 .rel-ayuda {
-  margin: 0 0 8px;
+  margin: 0;
   color: $cfg-muted;
   font-size: 12.5px;
   letter-spacing: normal;

@@ -1,6 +1,7 @@
 // Cerrar y abrir de nuevo (D-728). Plano, acento #5F3FE0, tokens --ds-* (claro y oscuro).
 // Ningún nombre de clase lleva «p-» (trampa de CSS global) y cada span trae color y tamaño propios.
 @import '../../../../shared/styles/config-pagina';
+@import '../panel-lateral';
 
 :host { display: contents; }
 
@@ -34,23 +35,26 @@
   }
 
   &__texto { color: inherit; font-size: 13px; font-weight: 700; }
+
+  // Botón de la barra del chat (ticket 1671): compacto, en una sola fila.
+  &--barra { @include boton-barra('.cx-btn__texto'); }
+
+  // «Abrir de nuevo» dentro de la franja de chat cerrado.
+  &--franja { flex: 0 0 auto; min-height: 30px; padding: 0 12px; white-space: nowrap; }
 }
 
+// Ticket 1671: elegir el motivo en el panel lateral (hoja inferior en el celular), sin empujar la conversación.
 .cx-bloque {
-  display: flex;
-  flex: 1 0 100%;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid $cfg-line;
-  border-radius: 16px;
-  background: $cfg-tint;
+  @include panel-lateral;
+
+  .cx-btn--fuerte { align-self: flex-start; }
 }
+
+@include panel-cabeza('cx-cabeza');
 
 .cx-campo {
   display: flex;
-  flex: 1 1 200px;
+  flex: 0 0 auto;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
@@ -79,43 +83,48 @@
   }
 }
 
+// Chat cerrado: franja en la misma fila de la barra (a la izquierda), con el motivo recortado con «…» si no cabe
+// (el título lo muestra entero) y «Abrir de nuevo».
 .cx-franja {
   display: flex;
-  flex: 1 0 100%;
-  flex-wrap: wrap;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
+  gap: 8px;
+  order: -1;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 4px 0 12px;
   border-radius: 11px;
   background: $cfg-warn-soft;
   color: $cfg-warn;
 
-  i { color: inherit; font-size: 14px !important; }
+  i { flex: 0 0 auto; color: inherit; font-size: 14px !important; }
 
   &__texto {
-    flex: 1 1 160px;
+    flex: 1 1 auto;
     min-width: 0;
+    overflow: hidden;
     color: $cfg-warn;
     font-size: 13px;
     font-weight: 700;
-    overflow-wrap: anywhere;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
 .cx-error {
-  flex: 1 0 100%;
   margin: 0;
   color: $cfg-err;
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: normal;
 
-  &--linea { padding: 2px 2px 0; }
+  &--linea { @include aviso-barra; }
 }
 
 // Ticket 1670: por qué «Confirmar cierre» está deshabilitado (texto de ayuda, no error).
 .cx-ayuda {
-  flex: 1 0 100%;
   margin: 0;
   color: $cfg-muted;
   font-size: 12.5px;

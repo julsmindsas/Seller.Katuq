@@ -2,8 +2,9 @@
 <div class="ay-menu">
   <button
     type="button"
-    class="ay-btn"
+    class="ay-btn ay-btn--barra"
     [class.is-activo]="menu || fase !== 'reposo'"
+    [attr.title]="'notificaciones.bandeja.ayuda.boton' | translate"
     [attr.aria-expanded]="menu"
     aria-haspopup="true"
     [disabled]="ocupado || !threadId"
@@ -22,8 +23,29 @@
   </div>
 </div>
 
-<!-- Bloque en línea: pensando, resumen, respuesta o error. Nada se guarda. -->
-<div class="ay-bloque" *ngIf="fase !== 'reposo'" [attr.aria-busy]="ocupado">
+<!-- Panel al lado de la conversación (ticket 1671; en el celular, hoja inferior): pensando, resumen, respuesta o
+     error. Nada se guarda. -->
+<div
+  class="ay-bloque"
+  role="region"
+  [attr.aria-label]="'notificaciones.bandeja.ayuda.boton' | translate"
+  *ngIf="fase !== 'reposo'"
+  [attr.aria-busy]="ocupado"
+>
+  <div class="ay-cabeza">
+    <span class="ay-cabeza__titulo">{{ 'notificaciones.bandeja.ayuda.boton' | translate }}</span>
+    <!-- Mientras Opttia piensa no hay acciones (igual que antes): el «✕» sale con el resultado -->
+    <button
+      type="button"
+      class="ay-cabeza__cerrar"
+      *ngIf="fase !== 'pensando'"
+      [attr.aria-label]="'comun.cerrar' | translate"
+      [attr.title]="'comun.cerrar' | translate"
+      (click)="cerrar()"
+    >
+      <i class="fa fa-times" aria-hidden="true"></i>
+    </button>
+  </div>
   <p class="ay-estado" role="status" *ngIf="fase === 'pensando'">{{ 'notificaciones.bandeja.ayuda.pensando' | translate }}</p>
 
   <ng-container *ngIf="fase === 'resumen'">

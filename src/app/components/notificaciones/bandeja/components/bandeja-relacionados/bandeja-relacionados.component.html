@@ -1,7 +1,8 @@
 <button
   type="button"
-  class="rel-btn"
+  class="rel-btn rel-btn--barra"
   *ngIf="visible"
+  [attr.title]="'notificaciones.bandeja.relacionados.boton' | translate"
   [class.is-activo]="abierto"
   [attr.aria-expanded]="abierto"
   aria-controls="rel-bloque"
@@ -20,10 +21,22 @@
   *ngIf="visible && abierto"
   (keydown.escape)="cerrar()"
 >
-  <p class="rel-titulo">
-    <span class="rel-titulo__texto">{{ 'notificaciones.bandeja.relacionados.titulo' | translate }}</span>
-    <span class="rel-titulo__cliente" *ngIf="clienteNombre">{{ clienteNombre }}</span>
-  </p>
+  <!-- Ticket 1671: panel al lado de la conversación (en el celular, hoja inferior), con su «✕» -->
+  <div class="rel-cabeza">
+    <p class="rel-titulo">
+      <span class="rel-titulo__texto">{{ 'notificaciones.bandeja.relacionados.titulo' | translate }}</span>
+      <span class="rel-titulo__cliente" *ngIf="clienteNombre">{{ clienteNombre }}</span>
+    </p>
+    <button
+      type="button"
+      class="rel-cabeza__cerrar"
+      [attr.aria-label]="'comun.cerrar' | translate"
+      [attr.title]="'comun.cerrar' | translate"
+      (click)="cerrar()"
+    >
+      <i class="fa fa-times" aria-hidden="true"></i>
+    </button>
+  </div>
 
   <div class="rel-error" role="alert" *ngIf="hayError">
     <span class="rel-error__texto">{{ textoError | translate }}</span>

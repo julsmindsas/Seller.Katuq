@@ -2,6 +2,7 @@
 // Ningún nombre de clase lleva «p-» ni «chip-» (trampa de CSS global) y cada span trae color y tamaño propios.
 @import '../../../../shared/styles/config-pagina';
 @import '../_etiqueta-marca';
+@import '../panel-lateral';
 
 :host { display: contents; }
 
@@ -38,7 +39,11 @@
 
   &__texto { color: inherit; font-size: 13px; font-weight: 700; }
 
+  // Botón de la barra del chat (ticket 1671): compacto, en una sola fila.
+  &--barra { @include boton-barra('.et-btn__texto'); }
+
   &__cuenta {
+    flex: 0 0 auto;
     min-width: 20px;
     padding: 0 6px;
     border-radius: 20px;
@@ -52,14 +57,12 @@
 }
 
 .et-bloque {
-  flex: 1 0 100%;
-  padding: 10px 12px;
-  border: 1px solid $cfg-line;
-  border-radius: 16px;
-  background: $cfg-tint;
+  @include panel-lateral;
 }
 
-.et-form { display: flex; flex-direction: column; gap: 10px; }
+@include panel-cabeza('et-cabeza');
+
+.et-form { display: flex; flex-direction: column; gap: 12px; }
 
 .et-lista {
   display: flex;
@@ -101,9 +104,7 @@
 }
 
 .et-error {
-  flex: 1 0 100%;
-  margin: 0;
-  padding: 2px 2px 0;
+  @include aviso-barra;
   color: $cfg-err;
   font-size: 12.5px;
   font-weight: 700;

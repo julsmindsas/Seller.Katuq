@@ -1,8 +1,10 @@
 <button
   type="button"
-  class="et-btn"
+  class="et-btn et-btn--barra"
   [class.is-activo]="abierto"
   [attr.aria-expanded]="abierto"
+  aria-controls="et-bloque"
+  [attr.title]="'notificaciones.bandeja.etiquetas.boton' | translate"
   (click)="alternar()"
 >
   <i class="fa fa-tag" aria-hidden="true"></i>
@@ -10,7 +12,27 @@
   <span class="et-btn__cuenta" *ngIf="vigentes">{{ vigentes }}</span>
 </button>
 
-<div class="et-bloque" *ngIf="abierto">
+<!-- Ticket 1671: panel al lado de la conversación (en el celular, hoja inferior); no la empuja hacia abajo -->
+<div
+  class="et-bloque"
+  id="et-bloque"
+  role="region"
+  [attr.aria-label]="'notificaciones.bandeja.etiquetas.boton' | translate"
+  *ngIf="abierto"
+  (keydown.escape)="alternar()"
+>
+  <div class="et-cabeza">
+    <span class="et-cabeza__titulo">{{ 'notificaciones.bandeja.etiquetas.boton' | translate }}</span>
+    <button
+      type="button"
+      class="et-cabeza__cerrar"
+      [attr.aria-label]="'comun.cerrar' | translate"
+      [attr.title]="'comun.cerrar' | translate"
+      (click)="alternar()"
+    >
+      <i class="fa fa-times" aria-hidden="true"></i>
+    </button>
+  </div>
   <!-- Estado vacío: el comercio aún no creó etiquetas -->
   <div class="et-vacio" *ngIf="!casillas.length">
     <span class="et-vacio__titulo">{{ 'notificaciones.bandeja.etiquetas.vacioTitulo' | translate }}</span>

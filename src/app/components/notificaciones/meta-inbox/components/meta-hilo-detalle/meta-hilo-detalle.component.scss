@@ -80,15 +80,29 @@ $error-bg: #fdecec;
 }
 
 .mb-chat {
+  /* Cabeza compacta (Daniel, «chat más visible»): 48 px, con lugar para «Volver» y «Ver ficha» de la Bandeja. */
   &__head {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 10px;
-    padding: 14px 18px;
+    box-sizing: border-box;
+    min-height: 48px;
+    padding: 8px 16px;
     border-bottom: 1px solid $linea;
+    flex-shrink: 0;
   }
-  &__nombre { font-size: 16px; font-weight: 800; }
+  &__nombre {
+    min-width: 0;
+    overflow: hidden;
+    color: $ink;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: normal;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   &__canal {
+    flex: 0 0 auto;
     font-size: 10.5px;
     font-weight: 800;
     letter-spacing: 0.6px;
@@ -101,12 +115,14 @@ $error-bg: #fdecec;
     flex: 1 1 auto;
     min-height: 0;
     max-height: 70vh;
-    padding: 18px;
+    padding: 16px 18px 12px;
     display: flex;
     flex-direction: column;
     gap: 8px;
     overflow-y: auto;
     overscroll-behavior: contain;
+
+    @media (max-width: 600px) { padding: 12px 10px 10px; }
   }
   /* Solo los mensajes: la región que anuncia el lector de pantalla (los avisos de estado quedan fuera). */
   &__registro {
@@ -120,23 +136,27 @@ $error-bg: #fdecec;
   display: flex;
   &--mio { justify-content: flex-end; }
 
+  /* Burbujas legibles: letra de 14 px y ancho de lectura cómodo también en pantallas anchas. */
   &__burbuja {
-    max-width: 72%;
-    padding: 9px 14px;
-    border-radius: 14px;
+    max-width: min(78%, 620px);
+    padding: 9px 14px 7px;
+    border-radius: 16px 16px 16px 4px;
     background: var(--ds-chip-bg);
     border: 1px solid var(--ds-line);
-    font-size: 13px;
-    line-height: 1.45;
+    font-size: 14px;
+    line-height: 1.5;
     overflow-wrap: anywhere;
+
+    @media (max-width: 600px) { max-width: 86%; }
   }
   &--mio &__burbuja {
+    border-radius: 16px 16px 4px 16px;
     background: var(--ds-accent-soft);
     border-color: var(--ds-line-strong);
   }
   &__texto {
     color: var(--ds-ink);
-    font-size: 13px;
+    font-size: 14px;
     // Negrita, cursiva, tachado, monoespaciado y enlaces (llegan por [innerHTML]).
     ::ng-deep { @include texto-chat-marcado; }
   }
@@ -206,15 +226,21 @@ $error-bg: #fdecec;
   }
 }
 
+/* Cuando cambia quien habla, un poco más de aire entre burbujas. */
+.mb-msg:not(.mb-msg--mio) + .mb-msg--mio,
+.mb-msg--mio + .mb-msg:not(.mb-msg--mio) { margin-top: 6px; }
+
 /* La ventana de 24 h se explica siempre, no solo al fallar. */
 .mb-ventana {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 18px;
-  padding: 9px 14px;
+  flex-shrink: 0;
+  margin: 8px 16px 0;
+  padding: 7px 12px;
   border-radius: 11px;
   font-size: 12.5px;
+  line-height: 1.4;
   background: $superficie;
   border: 1px solid $chip-borde;
   color: #6b6786;
@@ -229,9 +255,12 @@ $error-bg: #fdecec;
 .mb-responder {
   position: relative; // D-728: la lista de respuestas rápidas flota encima del campo
   display: flex;
+  flex-shrink: 0;
   gap: 10px;
-  padding: 14px 18px;
+  padding: 10px 16px 12px;
   align-items: flex-end;
+
+  @media (max-width: 600px) { padding: 8px 10px 10px; }
 
   &__campo {
     flex: 1;

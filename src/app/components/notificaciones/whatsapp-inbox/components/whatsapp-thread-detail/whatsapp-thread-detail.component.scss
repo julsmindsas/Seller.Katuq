@@ -9,6 +9,8 @@
 // Mientras se decide si se oscurecen los tokens, el texto usa estas tintas y el fondo sigue siendo --ds-*-soft.
 $wa-tinta-aviso: #b45309;
 $wa-tinta-error: #b42f2f;
+// Hora y autor dentro de la burbuja: --km-muted (#8b879f) sobre el verde de las salientes no llega a 4.5:1.
+$wa-tinta-meta: #6b6786;
 
 :host {
   @include km-tokens;
@@ -26,11 +28,12 @@ $wa-tinta-error: #b42f2f;
   font-family: var(--km-font);
 
   // ---------------------------------------------------------------- header
+  // Cabeza compacta (Daniel, «chat más visible»): nombre arriba y teléfono y línea en una sola fila debajo.
   &__header {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 13px 18px;
+    gap: 10px;
+    padding: 9px 16px;
     border-bottom: 1px solid var(--km-line);
     flex-shrink: 0;
     flex-wrap: wrap;
@@ -56,7 +59,7 @@ $wa-tinta-error: #b42f2f;
   }
 
   &__avatar {
-    @include km-avatar(40px);
+    @include km-avatar(36px);
     background: var(--km-accent-wash);
     color: var(--km-accent);
 
@@ -64,11 +67,18 @@ $wa-tinta-error: #b42f2f;
   }
 
   &__header-info {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
     min-width: 0;
     margin-right: auto;
   }
 
   &__name {
+    flex: 1 0 100%;
+    min-width: 0;
     margin: 0;
     font-size: 15px;
     font-weight: 800;
@@ -79,7 +89,8 @@ $wa-tinta-error: #b42f2f;
   }
 
   &__phone {
-    margin: 1px 0 0;
+    margin: 0;
+    letter-spacing: normal;
     font-size: 12px;
     font-weight: 600;
     color: var(--km-muted);
@@ -140,7 +151,7 @@ $wa-tinta-error: #b42f2f;
 
   &__action-btn {
     @include km-btn-ghost;
-    padding: 9px 12px;
+    padding: 7px 12px;
     font-size: 12.5px;
 
     &--label {
@@ -161,7 +172,7 @@ $wa-tinta-error: #b42f2f;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 9px 18px;
+    padding: 7px 16px;
     background: var(--km-accent-wash2);
     border-bottom: 1px solid var(--km-line);
     flex-shrink: 0;
@@ -215,11 +226,14 @@ $wa-tinta-error: #b42f2f;
   &__messages {
     flex: 1;
     overflow-y: auto;
-    padding: 18px 20px 10px;
+    overscroll-behavior: contain;
+    padding: 16px 18px 12px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     min-height: 0;
+
+    @media (max-width: 600px) { padding: 12px 10px 10px; }
   }
 
   // «Ver mensajes anteriores»: botón secundario blanco con borde, centrado arriba del chat.
@@ -305,23 +319,35 @@ $wa-tinta-error: #b42f2f;
     }
 
     &.is-grouped {
-      margin-top: -6px;
+      margin-top: -4px;
     }
   }
 
-  &__bubble {
-    max-width: 78%;
-    padding: 12px 15px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    box-shadow: 0 2px 8px rgba(30, 20, 60, 0.04);
+  // Cuando cambia quien habla, un poco más de aire entre burbujas.
+  &__message.is-inbound + &__message.is-outbound,
+  &__message.is-outbound + &__message.is-inbound {
+    margin-top: 6px;
   }
 
+  // Burbujas legibles: letra de 14 px y ancho de lectura cómodo también en pantallas anchas.
+  &__bubble {
+    max-width: min(78%, 620px);
+    min-width: 0;
+    padding: 10px 14px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    box-shadow: 0 2px 8px rgba(30, 20, 60, 0.05);
+
+    @media (max-width: 600px) { max-width: 86%; }
+  }
+
+  // Es un <p>: el reset global le pone letter-spacing y la letra se ve separada; aquí se lee como en WhatsApp.
   &__body-text {
     margin: 0;
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.5;
+    letter-spacing: normal;
     color: var(--km-ink);
     white-space: pre-wrap;
     word-break: break-word;
@@ -332,6 +358,7 @@ $wa-tinta-error: #b42f2f;
 
   &__media {
     margin: 0;
+    letter-spacing: normal;
     font-size: 13px;
     color: var(--km-muted);
     font-weight: 600;
@@ -346,12 +373,21 @@ $wa-tinta-error: #b42f2f;
 
   &__meta {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 7px;
+    gap: 2px 6px;
     justify-content: flex-end;
     font-size: 11px;
     font-weight: 700;
-    color: var(--km-muted);
+    color: $wa-tinta-meta;
+  }
+
+  &__time {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: normal;
+    color: $wa-tinta-meta;
+    font-variant-numeric: tabular-nums;
   }
 
   &__bot-badge {
@@ -366,7 +402,7 @@ $wa-tinta-error: #b42f2f;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: normal;
-    color: var(--km-muted);
+    color: $wa-tinta-meta;
   }
 
   &__status-icon {
@@ -383,8 +419,8 @@ $wa-tinta-error: #b42f2f;
 
   // ------------------------------------------------------- tarjeta carrito
   &__cart {
-    margin: 0 20px 10px;
-    padding: 13px 16px;
+    margin: 0 16px 8px;
+    padding: 10px 14px;
     background: var(--km-surface);
     border: 1.5px solid var(--km-bubble-out-line);
     border-radius: 14px;
@@ -460,8 +496,8 @@ $wa-tinta-error: #b42f2f;
 
   // ----------------------------------------------------- tarjeta cotización
   &__order {
-    margin: 0 20px 10px;
-    padding: 13px 16px;
+    margin: 0 16px 8px;
+    padding: 10px 14px;
     background: var(--km-accent-wash2);
     border: 1.5px solid #e6ddff;
     border-radius: 14px;
@@ -513,8 +549,8 @@ $wa-tinta-error: #b42f2f;
   // ------------------------------------- pedido del bot (par aviso Katuq)
   // Mismo par fuerte/fondo suave que cfg-aviso (_config-pagina.scss), sin gradientes.
   &__pedido {
-    margin: 0 20px 10px;
-    padding: 12px 14px;
+    margin: 0 16px 8px;
+    padding: 9px 12px;
     border-radius: 11px;
     display: flex;
     align-items: center;
@@ -559,22 +595,36 @@ $wa-tinta-error: #b42f2f;
   }
 
   // -------------------------------------------------------------- composer
+  // Cuadro de escribir siempre abajo. Los avisos (solo lectura, ventana de 24 h) van compactos encima, y
+  // «Enviar plantilla» comparte la fila con el aviso de la ventana.
   &__composer-wrap {
     flex-shrink: 0;
-    padding: 10px 20px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px 12px;
     background: var(--km-surface);
     border-top: 1px solid var(--km-line);
+
+    > * { flex: 1 1 100%; min-width: 0; }
   }
 
+  // Respuestas fijas en una sola fila que se desliza de lado: no le quitan alto al chat.
   &__quick-replies {
     display: flex;
     gap: 7px;
-    flex-wrap: wrap;
-    margin-bottom: 9px;
+    flex-wrap: nowrap;
+    margin: 0;
+    padding-bottom: 2px;
+    overflow-x: auto;
+    scrollbar-width: thin;
   }
 
   &__quick-chip {
     @include km-pill;
+    flex: 0 0 auto;
+    white-space: nowrap;
     padding: 6px 12px;
     font-size: 11.5px;
     background: #fbfaff;
@@ -598,12 +648,12 @@ $wa-tinta-error: #b42f2f;
     resize: none;
     border: 1.5px solid var(--km-line2);
     border-radius: 13px;
-    padding: 11px 15px;
-    font-size: 13.5px;
+    padding: 10px 14px;
+    font-size: 14px;
     font-family: inherit;
     color: var(--km-ink);
     line-height: 1.45;
-    min-height: 44px;
+    min-height: 42px;
     max-height: 130px;
     background: #fbfaff;
 
@@ -622,7 +672,7 @@ $wa-tinta-error: #b42f2f;
     @include km-btn-primary;
     flex: none;
     font-size: 13.5px;
-    padding: 11px 18px;
+    padding: 10px 18px;
     border-radius: 11px;
     box-shadow: none;
 
@@ -693,8 +743,8 @@ $wa-tinta-error: #b42f2f;
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  margin-bottom: 9px;
-  padding: 10px 12px;
+  margin: 0;
+  padding: 7px 12px;
   border-radius: 11px;
   background: var(--ds-warn-soft);
   color: $wa-tinta-aviso;
@@ -714,7 +764,7 @@ $wa-tinta-error: #b42f2f;
   color: $wa-tinta-aviso !important;
 }
 
-.thread-detail__header-info app-linea-chip { margin-top: 3px; }
+.thread-detail__header-info app-linea-chip { margin-top: 0; }
 
 // Foco visible con teclado en los botones y el campo del chat (el reset global quita el outline).
 .thread-detail__back,
@@ -828,8 +878,8 @@ $wa-tinta-error: #b42f2f;
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  margin-bottom: 9px;
-  padding: 9px 12px;
+  margin: 0;
+  padding: 7px 12px;
   border-radius: 11px;
   background: var(--ds-warn-soft);
   color: $wa-tinta-aviso;
@@ -962,7 +1012,20 @@ $wa-tinta-error: #b42f2f;
 // En el celular (390 px) el cuadro va arriba, en su propia fila, y los botones debajo.
 @media (max-width: 600px) {
   .thread-detail__composer-wrap {
-    padding: 10px 12px 12px;
+    padding: 8px 10px 10px;
+  }
+
+  .thread-detail__header {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  // «Ver ficha» solo con el ícono (el texto sigue para el lector de pantalla y el título): el nombre gana lugar.
+  .thread-detail__action-btn--label {
+    font-size: 0;
+    gap: 0;
+
+    i { font-size: 14px; }
   }
 
   .thread-detail__composer-input {
@@ -981,13 +1044,26 @@ $wa-tinta-error: #b42f2f;
 .thread-detail__plantilla {
   display: flex;
   justify-content: flex-end;
-  margin: -2px 0 9px;
+  margin: 0;
+}
+
+// Ventana vencida y «Enviar plantilla» en la misma fila (en el celular, el botón baja a su propia fila).
+// (Sin plantilla al lado, el aviso crece y ocupa la fila entera.)
+.thread-detail__composer-wrap > .thread-detail__ventana {
+  flex: 1 1 240px;
+}
+
+.thread-detail__composer-wrap > .thread-detail__plantilla {
+  flex: 0 0 auto;
+
+  @media (max-width: 600px) { flex: 1 1 100%; }
 }
 
 .thread-detail__plantilla-boton {
   @include km-btn-primary;
   font-size: 13px;
-  padding: 9px 16px;
+  padding: 8px 14px;
+  white-space: nowrap;
   border-radius: 11px;
   box-shadow: none;
 
