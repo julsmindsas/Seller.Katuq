@@ -37,6 +37,11 @@ export class SelectorEquipoComponent implements OnChanges {
   /** Emails que no se ofrecen (por ejemplo, el dueño actual al pasar un chat). */
   @Input() excluir: string[] = [];
   @Input() inputId?: string;
+  /**
+   * Ticket 1670: la opción muestra solo el nombre (quien aloja ya lo resolvió, nunca el correo) y el buscador
+   * sigue encontrando también por correo. Sin él, como siempre: «Nombre (correo)».
+   */
+  @Input() soloNombre = false;
 
   @Output() emailsChange = new EventEmitter<string[]>();
 
@@ -46,11 +51,29 @@ export class SelectorEquipoComponent implements OnChanges {
 
   readonly overlay = { baseZIndex: 1100 };
 
+  /** Con `soloNombre` el buscador mira el nombre y el correo (el valor de la opción). */
+  get campoFiltro(): string {
+    return this.soloNombre ? 'label,value' : 'label';
+  }
+
   ngOnChanges(): void {
     const fuera = new Set((this.excluir || []).map((e) => (e || '').toLowerCase()));
-    this.opciones = (this.equipo || [])
-      .filter((m) => m && m.email && !fuera.has(m.email.toLowerCase()))
-      .map((m) => ({ label: m.nombre ? `${m.nombre} (${m.email})` : m.email, value: m.email }));
+    const visibles = (this.equipo || []).filter((m) => m && m.email && !fuera.has(m.email.toLowerCase()));
+    // Con `soloNombre`, dos personas con el mismo nombre se distinguen por su correo.
+    const repetidos = new Set<string>();
+    const vistos = new Set<string>();
+    for (const m of visibles) {
+      const k = (m.nombre || '').trim().toLowerCase();
+      if (k && vistos.has(k)) repetidos.add(k);
+      vistos.add(k);
+    }
+    this.opciones = visibles.map((m) => {
+      const unico = !repetidos.has((m.nombre || '').trim().toLowerCase());
+      return {
+        label: this.soloNombre && m.nombre && unico ? m.nombre : m.nombre ? `${m.nombre} (${m.email})` : m.email,
+        value: m.email,
+      };
+    });
     const actuales = Array.isArray(this.emails) ? this.emails.filter(Boolean) : [];
     this.valorMultiple = [...actuales];
     this.valorUnico = actuales[0] || null;

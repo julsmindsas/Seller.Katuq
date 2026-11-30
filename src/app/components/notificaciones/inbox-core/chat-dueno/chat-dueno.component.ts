@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 
 import { ColaBasica, DuenoChat, MiembroEquipo } from '../../../../shared/services/messaging/messaging.models';
-import { nombreDeAsesor } from './nombre-asesor';
+import { equipoConNombres, nombreDeAsesor } from './nombre-asesor';
 
 /**
  * Franja de "quién atiende" el chat (D-437). Solo presentación: emite Tomar,
@@ -63,8 +63,11 @@ export class ChatDuenoComponent implements OnChanges {
   excluirDueno: string[] = [];
   /** Nombre de quien atiende: el del equipo, nunca el correo si se conoce su nombre. */
   nombreDueno = '';
+  /** Equipo para «Pasar»: cada persona con su nombre (ticket 1670), nunca el correo como nombre. */
+  equipoVista: MiembroEquipo[] = [];
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['equipo']) this.equipoVista = equipoConNombres(this.equipo);
     if (changes['dueno'] || changes['equipo']) {
       this.nombreDueno = this.dueno ? nombreDeAsesor(this.dueno.email, this.dueno.nombre, this.equipo) : '';
     }

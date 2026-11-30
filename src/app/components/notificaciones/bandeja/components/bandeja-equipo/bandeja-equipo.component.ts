@@ -20,6 +20,7 @@ import {
   ResumenAtencion,
 } from "../../../../../shared/services/messaging/messaging.models";
 import { MAX_COLAS, paraGuardar } from "../../bandeja.colas";
+import { mapaDeEquipo, nombreConMapa } from "../../../inbox-core/chat-dueno/nombre-asesor";
 import { ASESOR_SIN_ASIGNAR } from "../../bandeja.models";
 import { numeroOpcional as numero, textoSegundos } from "../bandeja-informes/bandeja-informes.util";
 
@@ -107,7 +108,16 @@ export class BandejaEquipoComponent implements OnChanges {
   private enviada = false;
   readonly maxColas = MAX_COLAS;
 
+  /** Correo → nombre del equipo (ticket 1670): la carga por asesor nunca muestra el correo como nombre. */
+  private mapaEquipo = new Map<string, string>();
+
+  /** Nombre del asesor: el del equipo (como en «Atiende: …»), el que manda el servidor o uno legible del correo. */
+  nombreAsesor(a: CargaAsesor): string {
+    return nombreConMapa(a.email, a.nombre, this.mapaEquipo);
+  }
+
   ngOnChanges(cambios: SimpleChanges): void {
+    if (cambios["equipoCola"]) this.mapaEquipo = mapaDeEquipo(this.equipoCola);
     if (cambios["colas"] || cambios["resumen"]) this.armarFilasCola();
     if (cambios["colasGuardadoOk"] && this.colasGuardadoOk && this.enviada) {
       this.enviada = false;

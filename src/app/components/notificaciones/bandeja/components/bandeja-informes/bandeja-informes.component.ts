@@ -19,6 +19,7 @@ import {
   MiembroAtencion,
 } from "../../../../../shared/services/messaging/messaging.models";
 import { CANAL_BANDEJA_LABEL } from "../../bandeja.canales";
+import { mapaDeEquipo, nombreConMapa, nombreDeCorreo } from "../../../inbox-core/chat-dueno/nombre-asesor";
 import { CanalBandeja } from "../../bandeja.models";
 import {
   conPorcentaje,
@@ -123,7 +124,26 @@ export class BandejaInformesComponent implements OnChanges {
     return this.nombresLinea.get(id) || String(id || "").replace(/^red_/, "");
   }
 
+  /** Correo → nombre del equipo (ticket 1670): el asesor sale con su nombre, nunca con el correo. */
+  private mapaAsesores = new Map<string, string>();
+
+  /** Nombre del asesor de una fila «por asesor»: el del equipo, el que manda el servidor o uno legible del correo. */
+  nombreAsesor(f: CifraInforme): string {
+    return nombreConMapa(f.clave, f.nombre, this.mapaAsesores);
+  }
+
+  /** Opción del filtro por asesor. */
+  nombreOpcion(a: MiembroAtencion): string {
+    return nombreConMapa(a.email, a.nombre, this.mapaAsesores);
+  }
+
+  /** Columnas Asesor y «Cerró por» de la auditoría: si el servidor mandara un correo, se muestra legible. */
+  legible(texto: string | null | undefined): string {
+    return nombreDeCorreo(texto);
+  }
+
   ngOnChanges(cambios: SimpleChanges): void {
+    if (cambios["asesores"]) this.mapaAsesores = mapaDeEquipo(this.asesores);
     if (cambios["lineas"]) this.nombresLinea = new Map((this.lineas || []).map((l) => [l.id, l.nombre]));
     if (cambios["informe"]) this.armarVista();
     if (cambios["informe"] && this.informe && this.pedidos) {

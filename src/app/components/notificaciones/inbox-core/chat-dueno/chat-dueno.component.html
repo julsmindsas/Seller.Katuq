@@ -38,7 +38,8 @@
     </div>
     <div class="dueno-franja__selector" *ngIf="destinoTipo === 'persona' || !puedeCola">
       <app-selector-equipo
-        [equipo]="equipo"
+        [equipo]="equipoVista"
+        [soloNombre]="true"
         [emails]="destino"
         (emailsChange)="destino = $event"
         [excluir]="excluirDueno"

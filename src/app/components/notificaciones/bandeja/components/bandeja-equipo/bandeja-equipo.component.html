@@ -73,7 +73,7 @@
                 class="eq-asesor"
                 (click)="$event.stopPropagation(); verAsesor.emit(a.email)"
               >
-                <span class="eq-asesor__nombre">{{ a.nombre || a.email }}</span>
+                <span class="eq-asesor__nombre">{{ nombreAsesor(a) }}</span>
                 <span class="eq-solo-lector">{{ 'notificaciones.informes2.verChatsLector' | translate }}</span>
               </button>
               <span class="eq-pill" [class.eq-pill--ausente]="a.estado === 'ausente'">

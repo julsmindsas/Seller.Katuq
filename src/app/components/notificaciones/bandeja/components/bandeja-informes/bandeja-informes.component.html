@@ -35,7 +35,7 @@
         <span class="inf-campo__etiqueta">{{ 'notificaciones.bandeja.informes.asesor' | translate }}</span>
         <select class="inf-caja" [(ngModel)]="form.asesor" (ngModelChange)="tocar()">
           <option value="">{{ 'notificaciones.bandeja.informes.todos' | translate }}</option>
-          <option *ngFor="let a of asesores" [value]="a.email">{{ a.nombre || a.email }}</option>
+          <option *ngFor="let a of asesores" [value]="a.email">{{ nombreOpcion(a) }}</option>
           <option [value]="sistema">{{ 'notificaciones.bandeja.informes.sistema' | translate }}</option>
         </select>
       </label>
@@ -171,7 +171,7 @@
               </tr></thead>
               <tbody>
                 <tr *ngFor="let f of inf.resumen.porAsesor; trackBy: trackIdx">
-                  <td class="inf-td">{{ claveNombre('asesor', f) ? (claveNombre('asesor', f)! | translate) : f.nombre }}</td>
+                  <td class="inf-td">{{ claveNombre('asesor', f) ? (claveNombre('asesor', f)! | translate) : nombreAsesor(f) }}</td>
                   <td class="inf-td inf-td--num">{{ f.creados }}</td>
                   <td class="inf-td inf-td--num">{{ f.cerrados }}</td>
                 </tr>
@@ -279,7 +279,7 @@
                     >{{ 'notificaciones.informes2.abrirChat' | translate }}</button>
                   </span>
                 </td>
-                <td class="inf-td">{{ f.asesor === 'Sistema' ? ('notificaciones.bandeja.informes.sistema' | translate) : (f.asesor || '—') }}</td>
+                <td class="inf-td">{{ f.asesor === 'Sistema' ? ('notificaciones.bandeja.informes.sistema' | translate) : (legible(f.asesor) || '—') }}</td>
                 <td class="inf-td">{{ f.cola || '—' }}</td>
                 <td class="inf-td">{{ f.etiquetas?.length ? f.etiquetas.join(', ') : '—' }}</td>
                 <td class="inf-td inf-td--nowrap">{{ f.creadoEn ? (f.creadoEn | date: 'dd/MM/yyyy HH:mm' : '-0500') : '—' }}</td>
@@ -288,7 +288,7 @@
                   <span class="inf-pill" [class.inf-pill--cerrado]="f.estado === 'cerrado'">{{ ('notificaciones.bandeja.informes.estado.' + f.estado) | translate }}</span>
                 </td>
                 <td class="inf-td">{{ f.motivoCierre || '—' }}</td>
-                <td class="inf-td">{{ f.cerradoPor === 'Sistema' ? ('notificaciones.bandeja.informes.sistema' | translate) : (f.cerradoPor || '—') }}</td>
+                <td class="inf-td">{{ f.cerradoPor === 'Sistema' ? ('notificaciones.bandeja.informes.sistema' | translate) : (legible(f.cerradoPor) || '—') }}</td>
                 <td class="inf-td inf-td--nowrap">{{ min(f.duracionMin) }}</td>
                 <td class="inf-td inf-td--nowrap">{{ seg(f.primeraRespuestaSeg) }}</td>
               </tr>
