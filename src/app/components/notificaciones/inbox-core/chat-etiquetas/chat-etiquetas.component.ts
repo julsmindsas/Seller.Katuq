@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 
 import { EtiquetaChat } from '../../../../shared/services/messaging/messaging.models';
 import { MAX_ETIQUETAS_CHAT } from '../../bandeja/bandeja.catalogos';
@@ -33,6 +33,8 @@ export class ChatEtiquetasComponent implements OnChanges {
   @Input() error = '';
 
   @Output() guardar = new EventEmitter<string[]>();
+  /** Se abrió el panel: quien lo aloja cierra los demás (un panel a la vez, ticket 1671). */
+  @Output() abrio = new EventEmitter<void>();
 
   readonly max = MAX_ETIQUETAS_CHAT;
   abierto = false;
@@ -61,12 +63,22 @@ export class ChatEtiquetasComponent implements OnChanges {
     this.armar(vigentes);
   }
 
+  constructor(private readonly cdr: ChangeDetectorRef) {}
+
   alternar(): void {
     this.abierto = !this.abierto;
     if (this.abierto) {
       this.sucio = false;
       this.armar((this.seleccionadas || []).filter((id) => this.catalogo.some((e) => e.id === id)));
+      this.abrio.emit();
     }
+  }
+
+  /** Lo cierra quien lo aloja porque se abrió otro panel; igual que la «✕» (no cierra mientras guarda). */
+  cerrarPanel(): void {
+    if (!this.abierto || this.ocupado) return;
+    this.abierto = false;
+    this.cdr.markForCheck();
   }
 
   alMarcar(c: CasillaEtiqueta, marcada: boolean): void {

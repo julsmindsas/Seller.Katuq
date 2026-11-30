@@ -1,6 +1,10 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { ChatNotasComponent } from "../../../inbox-core/chat-notas/chat-notas.component";
+import { ChatAyudaComponent } from "../../../inbox-core/chat-ayuda/chat-ayuda.component";
+import { ChatCierreComponent } from "../../../inbox-core/chat-cierre/chat-cierre.component";
+import { ChatEtiquetasComponent } from "../../../inbox-core/chat-etiquetas/chat-etiquetas.component";
+import { BandejaRelacionadosComponent } from "../bandeja-relacionados/bandeja-relacionados.component";
 import { TranslateService } from "@ngx-translate/core";
 import { Subject, Subscription, asyncScheduler, interval, of } from "rxjs";
 import { debounceTime, distinctUntilChanged, map, switchMap, takeUntil, throttleTime } from "rxjs/operators";
@@ -1223,7 +1227,26 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
 
   alternarNotas(): void {
     this.notasAbiertas = !this.notasAbiertas;
-    if (this.notasAbiertas) this.cargarNotas(false);
+    if (this.notasAbiertas) {
+      this.alAbrirPanel("notas");
+      this.cargarNotas(false);
+    }
+  }
+
+  // ─── Un panel del chat a la vez (ticket 1671) ───
+  // Otros chats, Cerrar chat, Etiquetas, Opttia y Notas comparten el mismo lugar al lado del chat (en el celular,
+  // la hoja de abajo): al abrir uno se cierran los demás, como con su «✕».
+  @ViewChild(BandejaRelacionadosComponent) private panelRelacionados?: BandejaRelacionadosComponent;
+  @ViewChild(ChatCierreComponent) private panelCierre?: ChatCierreComponent;
+  @ViewChild(ChatEtiquetasComponent) private panelEtiquetas?: ChatEtiquetasComponent;
+  @ViewChild(ChatAyudaComponent) private panelAyuda?: ChatAyudaComponent;
+
+  alAbrirPanel(cual: "relacionados" | "cierre" | "etiquetas" | "ayuda" | "notas"): void {
+    if (cual !== "relacionados") this.panelRelacionados?.cerrarPanel();
+    if (cual !== "cierre") this.panelCierre?.cerrarPanel();
+    if (cual !== "etiquetas") this.panelEtiquetas?.cerrarPanel();
+    if (cual !== "ayuda") this.panelAyuda?.cerrarPanel();
+    if (cual !== "notas") this.notasAbiertas = false;
   }
 
   @ViewChild(ChatNotasComponent) private cuadroNotas?: ChatNotasComponent;

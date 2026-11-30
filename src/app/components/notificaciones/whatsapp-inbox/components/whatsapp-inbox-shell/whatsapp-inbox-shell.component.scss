@@ -168,3 +168,16 @@
     > .wa-pestanas { display: none; }
   }
 }
+
+// Celular (< 992 px): el Seller muestra abajo una barra de navegación fija (unos 64 px). Se descuenta del alto
+// para que el clip, el micrófono y «Enviar» no queden debajo de ella, igual que en la Bandeja.
+// 100vh queda de respaldo para navegadores sin dvh.
+$wa-nav-inferior: 64px;
+
+@media (max-width: 991px) {
+  .wa-shell {
+    height: calc(100vh - 100px - #{$wa-nav-inferior});
+    height: calc(100dvh - 100px - #{$wa-nav-inferior});
+    min-height: 420px;
+  }
+}

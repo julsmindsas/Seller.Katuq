@@ -39,6 +39,8 @@ export class ChatAyudaComponent implements OnChanges, OnDestroy {
 
   /** El texto que el asesor quiere en el cuadro de escribir (nunca se envía desde aquí). */
   @Output() usar = new EventEmitter<string>();
+  /** Se abrió el panel: quien lo aloja cierra los demás (un panel a la vez, ticket 1671). */
+  @Output() abrio = new EventEmitter<void>();
 
   menu = false;
   fase: Fase = 'reposo';
@@ -72,6 +74,16 @@ export class ChatAyudaComponent implements OnChanges, OnDestroy {
   alternar(): void {
     if (this.ocupado) return;
     this.menu = !this.menu;
+    if (this.menu) this.abrio.emit();
+  }
+
+  /**
+   * Lo cierra quien lo aloja porque se abrió otro panel; igual que la «✕». Mientras Opttia piensa no se cierra,
+   * para no perder una respuesta que ya se pidió.
+   */
+  cerrarPanel(): void {
+    if (this.ocupado || (!this.menu && this.fase === 'reposo')) return;
+    this.reiniciar();
   }
 
   pedir(tipo: TipoAyudaOpttia): void {

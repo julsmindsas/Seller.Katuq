@@ -74,6 +74,8 @@ export class BandejaRelacionadosComponent implements OnChanges, OnDestroy {
   @Output() elegir = new EventEmitter<ItemRelacionado>();
   /** Avisa si el botón se ve, para que la barra de quien lo aloja no quede vacía. */
   @Output() visibleChange = new EventEmitter<boolean>();
+  /** Se abrió el panel: quien lo aloja cierra los demás (un panel a la vez, ticket 1671). */
+  @Output() abrio = new EventEmitter<void>();
   private visibleEmitido: boolean | null = null;
 
   estado: EstadoRelacionados = 'vacio';
@@ -131,10 +133,18 @@ export class BandejaRelacionadosComponent implements OnChanges, OnDestroy {
 
   alternar(): void {
     this.abierto = !this.abierto;
+    if (this.abierto) this.abrio.emit();
   }
 
   cerrar(): void {
     this.abierto = false;
+  }
+
+  /** Lo cierra quien lo aloja porque se abrió otro panel. */
+  cerrarPanel(): void {
+    if (!this.abierto) return;
+    this.abierto = false;
+    this.cdr.markForCheck();
   }
 
   reintentar(): void {

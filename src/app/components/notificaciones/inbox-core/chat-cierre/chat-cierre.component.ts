@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 
 /**
  * Cerrar un chat con motivo y abrirlo de nuevo (D-728). Solo presenta y avisa lo que el usuario hace: quien lo
@@ -32,6 +32,8 @@ export class ChatCierreComponent implements OnChanges {
 
   @Output() cerrar = new EventEmitter<string>();
   @Output() reabrir = new EventEmitter<void>();
+  /** Se abrió el panel: quien lo aloja cierra los demás (un panel a la vez, ticket 1671). */
+  @Output() abrio = new EventEmitter<void>();
 
   abierto = false;
   motivo = '';
@@ -45,6 +47,8 @@ export class ChatCierreComponent implements OnChanges {
     if (cambios['motivos'] && this.motivo && !this.motivos.includes(this.motivo)) this.motivo = '';
   }
 
+  constructor(private readonly cdr: ChangeDetectorRef) {}
+
   alternar(): void {
     if (this.ocupado) return;
     this.abierto = !this.abierto;
@@ -53,6 +57,14 @@ export class ChatCierreComponent implements OnChanges {
       return;
     }
     if (!this.motivo && this.motivoSugerido && this.motivos.includes(this.motivoSugerido)) this.motivo = this.motivoSugerido;
+    this.abrio.emit();
+  }
+
+  /** Lo cierra quien lo aloja porque se abrió otro panel; igual que la «✕» (no cierra mientras guarda). */
+  cerrarPanel(): void {
+    if (!this.abierto || this.ocupado) return;
+    this.reiniciar();
+    this.cdr.markForCheck();
   }
 
   elegir(valor: string): void {

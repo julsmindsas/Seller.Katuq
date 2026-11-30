@@ -223,6 +223,7 @@
           [equipo]="equipo"
           (visibleChange)="alCambiarRelacionadosVisible($event)"
           (elegir)="abrirRelacionado($event)"
+          (abrio)="alAbrirPanel('relacionados')"
         ></app-bandeja-relacionados>
         <ng-container *ngIf="puedeVerNotas">
         <app-chat-cierre
@@ -235,6 +236,7 @@
           [error]="errorCierre"
           (cerrar)="cerrarChat($event)"
           (reabrir)="reabrirChat()"
+          (abrio)="alAbrirPanel('cierre')"
         ></app-chat-cierre>
         <app-chat-etiquetas
           [threadId]="threadIdAbierto"
@@ -243,12 +245,14 @@
           [ocupado]="ocupadoEtiquetas"
           [error]="errorEtiquetas"
           (guardar)="etiquetarChat($event)"
+          (abrio)="alAbrirPanel('etiquetas')"
         ></app-chat-etiquetas>
         <app-chat-ayuda
           [threadId]="threadIdAbierto"
           [resultado]="resultadoUso"
           [soloLectura]="ayudaSoloLectura"
           (usar)="usarSugerencia($event)"
+          (abrio)="alAbrirPanel('ayuda')"
         ></app-chat-ayuda>
         <button
           type="button"
