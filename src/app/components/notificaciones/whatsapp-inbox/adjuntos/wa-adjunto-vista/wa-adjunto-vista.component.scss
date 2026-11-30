@@ -78,6 +78,8 @@ $wa-tinta-error: #b42f2f;
 
 .wadj__tarjeta {
   display: flex;
+  // En el celular la burbuja es angosta: el botón baja a otra línea antes que partir el nombre letra por letra.
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
@@ -116,7 +118,7 @@ $wa-tinta-error: #b42f2f;
 }
 
 .wadj__info {
-  flex: 1;
+  flex: 1 1 96px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -128,10 +130,12 @@ $wa-tinta-error: #b42f2f;
   font-weight: 700;
   letter-spacing: normal;
   color: var(--km-ink) !important;
-  // Nombre completo, con ajuste de línea (también va en el title al pasar el cursor).
+  // Nombre completo, con ajuste de línea (también va en el title al pasar el cursor). `break-word` y no
+  // `anywhere`: así la tarjeta no se encoge al ancho de una letra («Not / a de / voz» en el celular) y un nombre
+  // largo sin espacios igual se parte cuando no cabe.
   white-space: normal;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .wadj__detalle {

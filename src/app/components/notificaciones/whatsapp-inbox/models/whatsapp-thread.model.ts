@@ -152,6 +152,11 @@ export interface WhatsappMessage {
    * palabras. Sin texto, la burbuja dice «El cliente envió una encuesta; ábrela en el celular».
    */
   noAdmitido?: TipoNoAdmitido | null;
+  /**
+   * Saliente que llegó con la sincronización del historial del celular (al conectar la línea): su hora es la de
+   * la sincronización, no la real, y el chat no la muestra.
+   */
+  historialCelular?: boolean;
 }
 
 /** Lo que mandó el cliente y Katuq no sabe mostrar. */

@@ -18,6 +18,7 @@ import { TranslateService } from "@ngx-translate/core";
 import Swal from "sweetalert2";
 
 import { AtencionService } from "../../../../../shared/services/messaging/atencion.service";
+import { CompanyFeaturesService } from "../../../../../shared/services/company-features.service";
 import { MessagingThreadsService } from "../../../../../shared/services/messaging/messaging-threads.service";
 import {
   DuenoChat,
@@ -38,6 +39,7 @@ import { SONDEO_RESPALDO_MS } from "../../../../../shared/services/messaging/ban
 import { KapsoTemplate, WhatsappInboxService } from "../../whatsapp-inbox.service";
 import { claveDeErrorChat } from "../../errores-envio";
 import { claveDeErrorPlantilla } from "./errores-plantilla";
+import { agregarAnteriores, cursorAnteriores, unirConAnteriores } from "./historial-chat";
 import {
   BotThreadState,
   ContactProfile,
@@ -238,8 +240,20 @@ export class WhatsappThreadDetailComponent
    * a la vista el chat anterior (su nombre o sus mensajes) mientras el cuadro le escribe al nuevo.
    */
   errorCarga = false;
-  /** El servidor dijo que hay mensajes más viejos que los cargados (la ventana de 24 h no se adivina con ellos). */
-  private hayAnteriores = false;
+  /**
+   * El servidor dijo que hay mensajes más viejos que los cargados (la ventana de 24 h no se adivina con ellos).
+   * El chat ofrece «Ver mensajes anteriores» para traerlos: así se ve todo el historial del cliente.
+   */
+  hayAnteriores = false;
+  /** Se están trayendo los mensajes anteriores (o falló la última vez). */
+  cargandoAnteriores = false;
+  errorAnteriores = false;
+  /** Ya se trajeron mensajes anteriores: el refresco los conserva y no vuelve a decidir si hay más. */
+  private conAnteriores = false;
+  /** Distancia al final antes de poner los anteriores arriba: así lo que se estaba leyendo no salta. */
+  private distanciaAlFinal: number | null = null;
+  /** Empresa con la bandeja única: el chat deja adjuntar y grabar notas de voz en las dos pantallas. */
+  private readonly bandejaUnica: boolean;
   contactPanelOpen = false;
 
   // ─── Bot de pedidos ────────────────────────────────────────────────────
@@ -353,8 +367,10 @@ export class WhatsappThreadDetailComponent
     private readonly translate: TranslateService,
     private readonly envios: EnvioAdjuntoService,
     sanitizer: DomSanitizer,
+    features: CompanyFeaturesService,
   ) {
     this.cache = new CacheAdjuntos(inbox, sanitizer);
+    this.bandejaUnica = features.isEnabled("bandejaUnica");
     this.envioSub = this.envios.eventos$.subscribe((ev) => this.alTerminarEnvioArchivo(ev));
   }
 
@@ -391,6 +407,12 @@ export class WhatsappThreadDetailComponent
       const el = this.messagesContainer.nativeElement;
       el.scrollTop = el.scrollHeight;
       this.needsScroll = false;
+      this.distanciaAlFinal = null;
+    } else if (this.distanciaAlFinal !== null && this.messagesContainer) {
+      // Los anteriores quedaron arriba: se deja a la vista lo mismo que se estaba leyendo.
+      const el = this.messagesContainer.nativeElement;
+      el.scrollTop = Math.max(0, el.scrollHeight - this.distanciaAlFinal);
+      this.distanciaAlFinal = null;
     }
   }
 
@@ -405,6 +427,14 @@ export class WhatsappThreadDetailComponent
   /** Clave de este chat (mismo cliente en otro número es otro chat). */
   get claveActual(): string {
     return claveChat(this.phoneHash || "", this.lineId);
+  }
+
+  /**
+   * Clip, micrófono, pegar y arrastrar archivos: en Comunicaciones › Todos y también en Comunicaciones › WhatsApp
+   * (el servidor acepta archivos de las empresas con la bandeja única, sin importar la pantalla).
+   */
+  get conArchivos(): boolean {
+    return this.atencion || this.bandejaUnica;
   }
 
   /** El servidor dice que pasaron las 24 h: no se adjunta ni se graba (sin plantilla no sale nada). */
@@ -447,19 +477,19 @@ export class WhatsappThreadDetailComponent
   /** Enviar se habilita con texto o con un archivo listo (no mientras se graba ni con el chat de otra persona). */
   get puedeEnviar(): boolean {
     if (this.sending || this.soloLectura || this.adjEstado.grabando) return false;
-    return !!(this.composerText || "").trim() || (this.atencion && this.adjEstado.conArchivo);
+    return !!(this.composerText || "").trim() || (this.conArchivos && this.adjEstado.conArchivo);
   }
 
   /** Texto de ayuda del cuadro: con un archivo es el pie de foto; con una nota de voz no se escribe. */
   get placeholderComposer(): string {
-    if (this.atencion && this.adjEstado.voz) return "notificaciones.wa2.adjuntos.cuadroVoz";
-    if (this.atencion && this.adjEstado.conArchivo) return "notificaciones.wa2.adjuntos.cuadroPie";
+    if (this.conArchivos && this.adjEstado.voz) return "notificaciones.wa2.adjuntos.cuadroVoz";
+    if (this.conArchivos && this.adjEstado.conArchivo) return "notificaciones.wa2.adjuntos.cuadroPie";
     return "notificaciones.whatsapp.detail.composerPlaceholder";
   }
 
   /** Pegar una captura o un archivo en el cuadro lo adjunta (bandeja única). */
   alPegar(ev: ClipboardEvent): void {
-    if (!this.atencion || !this.adjuntar) return;
+    if (!this.conArchivos || !this.adjuntar) return;
     const archivo = ev.clipboardData?.files && ev.clipboardData.files[0];
     if (!archivo) return;
     // Texto copiado de otra app (que a veces trae también una imagen): se pega como texto.
@@ -474,7 +504,7 @@ export class WhatsappThreadDetailComponent
   }
 
   alArrastrarEncima(ev: DragEvent): void {
-    if (!this.atencion || !this.adjuntar || !this.canShowComposer || !this.traeArchivos(ev)) return;
+    if (!this.conArchivos || !this.adjuntar || !this.canShowComposer || !this.traeArchivos(ev)) return;
     ev.preventDefault();
     if (ev.dataTransfer) ev.dataTransfer.dropEffect = "copy";
     this.arrastrando = true;
@@ -488,8 +518,8 @@ export class WhatsappThreadDetailComponent
   }
 
   alSoltar(ev: DragEvent): void {
-    // Sin la bandeja (buzón viejo) el chat no recibe archivos: el navegador se comporta como siempre.
-    if (!this.atencion || (!this.arrastrando && !this.traeArchivos(ev))) return;
+    // Sin la bandeja única el chat no recibe archivos: el navegador se comporta como siempre.
+    if (!this.conArchivos || (!this.arrastrando && !this.traeArchivos(ev))) return;
     ev.preventDefault();
     this.arrastrando = false;
     if (!this.adjuntar) return;
@@ -690,7 +720,7 @@ export class WhatsappThreadDetailComponent
   onSend(event: Event): void {
     event.preventDefault();
     // Bandeja única: con un archivo o una nota listos, se envía el archivo con el texto como pie de foto.
-    if (this.atencion && this.adjEstado.conArchivo && this.adjuntar) {
+    if (this.conArchivos && this.adjEstado.conArchivo && this.adjuntar) {
       if (this.soloLectura) return;
       const r = this.adjuntar.enviarElegido(this.adjEstado.voz ? "" : (this.composerText || "").trim());
       if (r === "enviado") {
@@ -1105,6 +1135,46 @@ export class WhatsappThreadDetailComponent
     return { clave: "notificaciones.wa2.ventana.quedan", params: { n: horas }, vencida: false };
   }
 
+  /**
+   * «Ver mensajes anteriores»: trae los mensajes de antes del más viejo que se ve y los pone arriba, sin mover lo
+   * que se estaba leyendo. Así se ve todo el historial del cliente (también el que trajo el celular al conectar
+   * la línea), no solo los últimos.
+   */
+  cargarAnteriores(): void {
+    if (!this.phoneHash || this.cargandoAnteriores || !this.hayAnteriores || this.messages.length === 0) return;
+    const hash = this.phoneHash;
+    const lineId = this.lineId;
+    const chat = this.chatSeq;
+    const antesDe = cursorAnteriores(this.messages);
+    if (!antesDe) return;
+    this.cargandoAnteriores = true;
+    this.errorAnteriores = false;
+    this.inbox
+      .getMessages(hash, lineId, antesDe)
+      .pipe(
+        finalize(() => {
+          if (chat === this.chatSeq) this.cargandoAnteriores = false;
+        }),
+      )
+      .subscribe({
+        next: (page) => {
+          if (chat !== this.chatSeq || this.phoneHash !== hash || this.lineId !== lineId) return;
+          const { lista, nuevos } = agregarAnteriores(this.messages, page.items);
+          this.conAnteriores = true;
+          // Si no llegó nada nuevo, no hay más que traer (evita un botón que no hace nada).
+          this.hayAnteriores = !!page.hasMore && nuevos > 0;
+          if (nuevos === 0) return;
+          const el = this.messagesContainer?.nativeElement;
+          this.distanciaAlFinal = el ? el.scrollHeight - el.scrollTop : null;
+          this.messages = lista;
+          this.feedItems = this.buildFeedItems(lista);
+        },
+        error: () => {
+          if (chat === this.chatSeq) this.errorAnteriores = true;
+        },
+      });
+  }
+
   /** «Reintentar» del aviso de error: vuelve a cargar el chat abierto. */
   reintentarCarga(): void {
     this.vaciarChat();
@@ -1158,12 +1228,13 @@ export class WhatsappThreadDetailComponent
         if (this.phoneHash !== hash || this.lineId !== lineId) return;
         // Una carga completa empezó después de este pedido: la suya manda.
         if (seq !== this.refrescoSeq) return;
-        const items = page.items;
-        if (items.length === 0) return; // mantener estado anterior si vacío
+        if (page.items.length === 0) return; // mantener estado anterior si vacío
+        // Los mensajes anteriores que el asesor ya trajo se conservan (el refresco solo trae lo más reciente).
+        const items = unirConAnteriores(this.messages, page.items, this.conAnteriores);
         // La carga había fallado y este refresco sí trajo el chat: se quita el aviso.
         const veniaDeError = this.errorCarga;
         this.errorCarga = false;
-        this.hayAnteriores = !!page.hasMore;
+        if (!this.conAnteriores) this.hayAnteriores = !!page.hasMore;
         this.ventana = page.ventana ?? null;
         // Nuevos = los que no estaban (por id): con la página llena el total no crece aunque lleguen mensajes.
         const previos = new Set(veniaDeError ? [] : this.messages.map((m) => m.id));
@@ -1372,6 +1443,10 @@ export class WhatsappThreadDetailComponent
     this.botState = null;
     this.errorCarga = false;
     this.hayAnteriores = false;
+    this.cargandoAnteriores = false;
+    this.errorAnteriores = false;
+    this.conAnteriores = false;
+    this.distanciaAlFinal = null;
     this.sending = false;
     this.pendingClientMessageId = null;
     this.pendingForText = null;

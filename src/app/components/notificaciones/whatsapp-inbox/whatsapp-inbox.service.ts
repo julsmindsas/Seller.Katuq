@@ -137,9 +137,22 @@ export class WhatsappInboxService extends BaseService {
     );
   }
 
-  /** Mensajes de un hilo, en orden ascendente. */
-  getMessages(phoneHash: string, lineId?: string | null): Observable<MessagesPage> {
-    return this.get<any>(this.rutaChat(phoneHash, "/messages", lineId)).pipe(
+  /**
+   * Mensajes del chat, del más viejo al más nuevo. Sin `antesDe`, los más recientes; con `antesDe` (hora e id del
+   * mensaje más viejo que ya se ve), los anteriores a él: así se recorre todo el historial del cliente. El id
+   * desempata los mensajes de la misma hora (el historial del celular trae varios en el mismo segundo).
+   */
+  getMessages(
+    phoneHash: string,
+    lineId?: string | null,
+    antesDe?: { sentAt: string; id: string } | null,
+  ): Observable<MessagesPage> {
+    const ruta = this.rutaChat(phoneHash, "/messages", lineId);
+    const cursor = antesDe
+      ? `before=${encodeURIComponent(antesDe.sentAt)}&beforeId=${encodeURIComponent(antesDe.id)}`
+      : "";
+    const conCursor = cursor ? `${ruta}${ruta.includes("?") ? "&" : "?"}${cursor}` : ruta;
+    return this.get<any>(conCursor).pipe(
       map((response: any) => {
         const raw: any[] = response?.items || [];
         const items = raw
@@ -459,6 +472,9 @@ export class WhatsappInboxService extends BaseService {
       body: texto,
       snippet: texto,
       sentAt: m.timestamp || m.sentAt || m.receivedAt || new Date().toISOString(),
+      // Lo que el comercio escribió desde el celular y llegó con la sincronización del historial: el servidor no
+      // guardó la hora real (tiene la de la sincronización), así que el chat no la muestra como si lo fuera.
+      ...(!entrante && m.origin === "history_sync" ? { historialCelular: true } : {}),
       status: m.status || (entrante ? "delivered" : "sent"),
       mediaPlaceholder: sinTexto,
       plantilla: plantilla || null,

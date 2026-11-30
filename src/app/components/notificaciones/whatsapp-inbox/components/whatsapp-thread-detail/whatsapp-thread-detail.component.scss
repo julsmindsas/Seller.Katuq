@@ -222,6 +222,48 @@ $wa-tinta-error: #b42f2f;
     min-height: 0;
   }
 
+  // «Ver mensajes anteriores»: botón secundario blanco con borde, centrado arriba del chat.
+  &__anteriores {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 4px;
+  }
+
+  &__anteriores-boton {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 7px 16px;
+    border: 1px solid #E4DEFB;
+    border-radius: 11px;
+    background: #fff;
+    color: #5F3FE0;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: normal;
+    cursor: pointer;
+
+    &:hover:not(:disabled) { background: #F4F1FE; }
+    &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+    &:disabled { cursor: default; opacity: 0.7; }
+  }
+
+  &__anteriores-texto {
+    color: #5F3FE0;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  &__anteriores-error {
+    color: $wa-tinta-error;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+  }
+
   &__date-separator {
     display: flex;
     justify-content: center;

@@ -108,8 +108,8 @@
     class="wadjr__accion"
     (click)="abrirSelector()"
     [disabled]="!puedeAdjuntar"
-    [attr.aria-label]="(ventanaCerrada ? 'notificaciones.wa2.adjuntos.avisoVentana' : 'notificaciones.wa2.adjuntos.adjuntar') | translate"
-    [title]="(ventanaCerrada ? 'notificaciones.wa2.adjuntos.avisoVentana' : 'notificaciones.wa2.adjuntos.adjuntar') | translate"
+    [attr.aria-label]="(ventanaCerrada ? 'notificaciones.wa2.adjuntos.avisoVentana' : bloqueado ? 'notificaciones.wa2.adjuntos.avisoBloqueado' : 'notificaciones.wa2.adjuntos.adjuntar') | translate"
+    [title]="(ventanaCerrada ? 'notificaciones.wa2.adjuntos.avisoVentana' : bloqueado ? 'notificaciones.wa2.adjuntos.avisoBloqueado' : 'notificaciones.wa2.adjuntos.adjuntar') | translate"
   >
     <i class="fa fa-paperclip" aria-hidden="true"></i>
   </button>
@@ -119,8 +119,8 @@
     class="wadjr__accion"
     (click)="grabar()"
     [disabled]="!puedeAdjuntar"
-    [attr.aria-label]="(ventanaCerrada ? 'notificaciones.wa2.adjuntos.avisoVentana' : 'notificaciones.wa2.adjuntos.voz.grabar') | translate"
-    [title]="(ventanaCerrada ? 'notificaciones.wa2.adjuntos.avisoVentana' : 'notificaciones.wa2.adjuntos.voz.grabar') | translate"
+    [attr.aria-label]="(ventanaCerrada ? 'notificaciones.wa2.adjuntos.avisoVentana' : bloqueado ? 'notificaciones.wa2.adjuntos.avisoBloqueado' : 'notificaciones.wa2.adjuntos.voz.grabar') | translate"
+    [title]="(ventanaCerrada ? 'notificaciones.wa2.adjuntos.avisoVentana' : bloqueado ? 'notificaciones.wa2.adjuntos.avisoBloqueado' : 'notificaciones.wa2.adjuntos.voz.grabar') | translate"
   >
     <i class="fa fa-microphone" aria-hidden="true"></i>
   </button>

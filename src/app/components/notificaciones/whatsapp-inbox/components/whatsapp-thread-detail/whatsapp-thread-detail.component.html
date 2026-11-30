@@ -140,6 +140,19 @@
         aria-live="polite"
         [attr.aria-label]="'notificaciones.wa2.detail.mensajesAria' | translate"
       >
+        <!-- Historial: los mensajes de antes (también los que trajo el celular al conectar la línea) -->
+        <div class="thread-detail__anteriores" *ngIf="hayAnteriores || errorAnteriores">
+          <button
+            type="button"
+            class="thread-detail__anteriores-boton"
+            (click)="cargarAnteriores()"
+            [disabled]="cargandoAnteriores || !hayAnteriores"
+          >
+            <i class="fa" [ngClass]="cargandoAnteriores ? 'fa-circle-o-notch fa-spin' : 'fa-history'" aria-hidden="true"></i>
+            <span class="thread-detail__anteriores-texto">{{ (cargandoAnteriores ? 'notificaciones.wa2.detail.cargandoAnteriores' : 'notificaciones.wa2.detail.verAnteriores') | translate }}</span>
+          </button>
+          <span class="thread-detail__anteriores-error" *ngIf="errorAnteriores" role="alert">{{ 'notificaciones.wa2.detail.errorAnteriores' | translate }}</span>
+        </div>
         <ng-container *ngFor="let item of feedItems; trackBy: trackFeedItem">
           <!-- Separador de fecha -->
           <div
@@ -202,9 +215,17 @@
                 >
                   {{ 'notificaciones.whatsapp.detail.botBadge' | translate }}
                 </span>
-                <span class="thread-detail__time">
+                <span
+                  class="thread-detail__time"
+                  *ngIf="!item.msg.historialCelular; else horaDelHistorial"
+                >
                   {{ formatTime(item.msg.sentAt) }}
                 </span>
+                <ng-template #horaDelHistorial>
+                  <span class="thread-detail__time" [title]="'notificaciones.wa2.detail.historialCelularAyuda' | translate">
+                    {{ 'notificaciones.wa2.detail.historialCelular' | translate }}
+                  </span>
+                </ng-template>
                 <span class="thread-detail__autor" *ngIf="autorDe(item.msg) as autor">· {{ autor }}</span>
                 <span
                   *ngIf="item.msg.direction === 'outbound' && item.msg.status !== 'failed'"
@@ -361,7 +382,7 @@
           ></app-chat-rapidos>
           <!-- Bandeja única: clip, micrófono, vista previa y avance del envío de archivos -->
           <app-wa-adjuntar
-            *ngIf="atencion"
+            *ngIf="conArchivos"
             [clave]="claveActual"
             [phoneHash]="phoneHash"
             [lineId]="lineId"
@@ -380,7 +401,7 @@
             (keydown)="alTeclaRapidos($event)"
             (keydown.enter)="onEnterPress($event)"
             (paste)="alPegar($event)"
-            [disabled]="sending || soloLectura || (atencion && (adjEstado.voz || adjEstado.grabando))"
+            [disabled]="sending || soloLectura || (conArchivos && (adjEstado.voz || adjEstado.grabando))"
             rows="1"
           ></textarea>
           <button
