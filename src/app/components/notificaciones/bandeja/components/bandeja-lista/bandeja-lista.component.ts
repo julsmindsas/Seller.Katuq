@@ -419,6 +419,9 @@ export class BandejaListaComponent implements OnChanges {
     if (!q || !this.resultadosBusqueda?.length || normalizarTexto(this.busquedaServidor) !== q) return filtradas;
     const yaEstan = new Set(filtradas.map((c) => c.clave));
     const cargadas = new Map(todas.map((c) => [c.clave, c]));
+    // La marca «coincide en un mensaje» viene solo en el resultado del servidor: la fila cargada (que la reemplaza
+    // abajo) no la trae, así que se toma antes del cambio.
+    const enMensajeSrv = new Set(this.resultadosBusqueda.filter((c) => coincideEnMensaje(c)).map((c) => c.clave));
     const candidatas = this.resultadosBusqueda
       .filter((c) => !yaEstan.has(c.clave))
       .map((c) => cargadas.get(c.clave) ?? c);
@@ -430,8 +433,8 @@ export class BandejaListaComponent implements OnChanges {
     // Ticket 1670: lo que el servidor encontró en un mensaje que no es el último ya está comprobado allá (el texto
     // no se ve en la fila): se le aplican los demás filtros, sin volver a exigir el texto.
     const sinTexto = { ...this.filtro, busqueda: "" };
-    const enMensaje = candidatas.filter((c) => coincideEnMensaje(c));
-    const resto = candidatas.filter((c) => !coincideEnMensaje(c));
+    const enMensaje = candidatas.filter((c) => enMensajeSrv.has(c.clave));
+    const resto = candidatas.filter((c) => !enMensajeSrv.has(c.clave));
     const extra = [
       ...filtrar(resto, soloCifras ? sinTexto : this.filtro, this.miEmail, this.colas),
       ...filtrar(enMensaje, sinTexto, this.miEmail, this.colas),
