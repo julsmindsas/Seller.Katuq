@@ -64,7 +64,7 @@ export class CheckOutComponent implements OnInit, OnChanges {
   // Opciones de forma de entrega disponibles
   formasEntregaOptions: { value: string; label: string; icon: string }[] = [
     { value: 'Domicilio', label: 'Envío a Domicilio', icon: 'fa-truck' },
-    { value: 'Recoge', label: 'Recoge en Tienda', icon: 'fa-store' }
+    { value: 'Recoge', label: 'Recoge en Tienda', icon: 'fa-shopping-bag' }
   ];
 
   // Forma de entrega seleccionada

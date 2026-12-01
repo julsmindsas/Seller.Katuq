@@ -203,5 +203,6 @@
   {"fecha":"2026-11-30T22:15:00Z","tipo":"CORRIGE","modulos":["ventas"],"texto":"Al vender, cada forma de pago vuelve a mostrar su ícono (antes salían cuadros vacíos)."},
   {"fecha":"2026-11-30T22:20:00Z","tipo":"MEJORA","modulos":["tesoreria"],"texto":"Cuando marcas como devuelto un pago que llegó a un pedido cancelado, su alerta en Tesorería se cierra sola."},
   {"fecha":"2026-12-01T19:10:00Z","tipo":"NUEVO","modulos":["tesoreria"],"texto":"La campana te avisa cuando un pago de un pedido cancelado lleva varios días sin devolverse al cliente, y te lleva directo a Devoluciones."},
-  {"fecha":"2026-12-01T21:00:00Z","tipo":"MEJORA","modulos":["tesoreria"],"texto":"Al marcar como devuelto un pago, ahora adjuntas el comprobante de la devolución, y queda a la mano en Tesorería para cualquier reclamo."}
+  {"fecha":"2026-12-01T21:00:00Z","tipo":"MEJORA","modulos":["tesoreria"],"texto":"Al marcar como devuelto un pago, ahora adjuntas el comprobante de la devolución, y queda a la mano en Tesorería para cualquier reclamo."},
+  {"fecha":"2026-12-01T22:30:00Z","tipo":"CORRIGE","modulos":["ventas"],"texto":"Al confirmar una venta, todos los íconos de la pantalla vuelven a verse (entrega, dirección, facturación, notas y pago seguro)."}
 ]

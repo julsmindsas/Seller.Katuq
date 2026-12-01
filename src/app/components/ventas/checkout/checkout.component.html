@@ -10,7 +10,7 @@
     <div class="checkout-header mb-4">
       <div class="row align-items-center">
         <div class="col-lg-8">
-          <h4 class="mb-0"><i class="fa fa-receipt me-2 text-primary"></i>Resumen y Confirmación</h4>
+          <h4 class="mb-0"><i class="fa fa-file-text-o me-2 text-primary"></i>Resumen y Confirmación</h4>
           <p class="text-muted mt-2 mb-0">Revisa los detalles de tu pedido antes de realizar el pago</p>
         </div>
         <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
@@ -29,7 +29,7 @@
             <div class="col-md-5">
               <div class="d-flex align-items-center">
                 <div class="delivery-icon me-3">
-                  <i class="fa fa-shipping-fast text-primary fs-3"></i>
+                  <i class="fa fa-truck text-primary fs-3"></i>
                 </div>
                 <div>
                   <p class="text-muted mb-0">Fecha estimada de entrega</p>
@@ -41,7 +41,7 @@
             <div class="col-md-7" *ngIf="mostrarSelectorFormaEntrega">
               <div class="forma-entrega-selector">
                 <label class="selector-label mb-2">
-                  <i class="fa fa-truck-loading me-1"></i> Forma de Entrega
+                  <i class="fa fa-truck me-1"></i> Forma de Entrega
                 </label>
                 <div class="btn-group w-100" role="group" aria-label="Forma de entrega">
                   <button *ngFor="let opcion of formasEntregaOptions"
@@ -59,11 +59,11 @@
             <div class="col-md-7" *ngIf="!mostrarSelectorFormaEntrega">
               <div class="forma-entrega-info">
                 <label class="selector-label mb-2">
-                  <i class="fa fa-truck-loading me-1"></i> Forma de Entrega
+                  <i class="fa fa-truck me-1"></i> Forma de Entrega
                 </label>
                 <div class="d-flex align-items-center">
                   <span class="badge bg-primary fs-6 py-2 px-3">
-                    <i class="fa" [ngClass]="{'fa-truck': selectedFormaEntrega === 'Domicilio', 'fa-store': selectedFormaEntrega === 'Recoge'}" class="me-2"></i>
+                    <i class="fa" [ngClass]="{'fa-truck': selectedFormaEntrega === 'Domicilio', 'fa-shopping-bag': selectedFormaEntrega === 'Recoge'}" class="me-2"></i>
                     {{ selectedFormaEntrega === 'Recoge' ? 'Recoge en Tienda' : 'Envío a Domicilio' }}
                   </span>
                 </div>
@@ -86,7 +86,7 @@
                 (click)="toggleStep('cliente')">
                 <i class="fa fa-user me-2"></i>{{ 'Datos de Cliente' | translate }}
                 <div class="accordion-summary ms-auto" *ngIf="pedido?.cliente">
-                  <span><i class="fa fa-id-card-alt me-1"></i>{{ pedido?.cliente?.tipo_documento_comprador }}</span>
+                  <span><i class="fa fa-id-card me-1"></i>{{ pedido?.cliente?.tipo_documento_comprador }}</span>
                   <span><i class="fa fa-envelope me-1"></i>{{ pedido?.cliente?.correo_electronico_comprador }}</span>
                   <span class="complete" *ngIf="pedido?.cliente"><i class="fa fa-check-circle me-1"></i>Completo</span>
                 </div>
@@ -185,7 +185,7 @@
                 (click)="toggleStep('envio')">
                 <i class="fa fa-truck me-2"></i>{{ 'Datos de Envío' | translate }}
                 <div class="accordion-summary ms-auto" *ngIf="pedido?.envio">
-                  <span><i class="fa fa-map-marker-alt me-1"></i>{{ pedido?.envio?.ciudad }}</span>
+                  <span><i class="fa fa-map-marker me-1"></i>{{ pedido?.envio?.ciudad }}</span>
                   <span><i class="fa fa-phone me-1"></i>{{ pedido?.envio?.celular }}</span>
                   <span class="complete" *ngIf="pedido?.envio?.direccionEntrega"><i
                       class="fa fa-check-circle me-1"></i>Completo</span>
@@ -226,7 +226,7 @@
                       <label for="envioDireccionEntrega"><strong>{{ 'Dirección de Entrega:' | translate
                           }}</strong></label>
                       <p id="envioDireccionEntrega" class="form-control-static">
-                        <i class="fa fa-map-marker-alt me-1 text-muted"></i>
+                        <i class="fa fa-map-marker me-1 text-muted"></i>
                         {{pedido?.envio?.direccionEntrega || '-'}}
                       </p>
                     </div>
@@ -268,7 +268,7 @@
               <button class="accordion-button" type="button" data-bs-toggle="collapse"
                 data-bs-target="#collapseFacturacion" [attr.aria-expanded]="activeStep === 'facturacion'"
                 aria-controls="collapseFacturacion" (click)="toggleStep('facturacion')">
-                <i class="fa fa-file-invoice me-2"></i>{{ 'Datos de Facturación' | translate }}
+                <i class="fa fa-file-text me-2"></i>{{ 'Datos de Facturación' | translate }}
                 <div class="accordion-summary ms-auto" *ngIf="pedido?.facturacion">
                   <span><i class="fa fa-id-card me-1"></i>{{ pedido?.facturacion?.documento }}</span>
                   <span class="complete" *ngIf="pedido?.facturacion?.documento"><i
@@ -313,7 +313,7 @@
                     <div class="mb-3 col-sm-12">
                       <label for="facturacionDireccion"><strong>{{ 'Dirección:' | translate }}</strong></label>
                       <p id="facturacionDireccion" class="form-control-static">
-                        <i class="fa fa-map-marker-alt me-1 text-muted"></i>
+                        <i class="fa fa-map-marker me-1 text-muted"></i>
                         {{pedido?.facturacion?.direccion || '-'}}
                       </p>
                     </div>
@@ -345,7 +345,7 @@
               <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEntrega"
                 [attr.aria-expanded]="activeStep === 'entrega'" aria-controls="collapseEntrega"
                 (click)="toggleStep('entrega')">
-                <i class="fa fa-calendar-alt me-2"></i>{{ 'Datos de Entrega' | translate }}
+                <i class="fa fa-calendar me-2"></i>{{ 'Datos de Entrega' | translate }}
                 <div class="accordion-summary ms-auto" *ngIf="pedido?.carrito?.[0]?.configuracion?.datosEntrega">
                   <span><i class="fa fa-calendar me-1"></i>{{ fechaEntregaEstimada }}</span>
                   <span><i class="fa fa-clock me-1"></i>{{
@@ -366,7 +366,7 @@
                         {{pedido?.carrito[0]?.configuracion?.datosEntrega?.fechaEntrega?.day}}/{{pedido?.carrito[0]?.configuracion?.datosEntrega?.fechaEntrega?.month}}/{{pedido?.carrito[0]?.configuracion?.datosEntrega?.fechaEntrega?.year}}</span>
                     </div>
                     <div class="info-summary-item">
-                      <i class="fa" [ngClass]="{'fa-truck': selectedFormaEntrega === 'Domicilio', 'fa-store': selectedFormaEntrega === 'Recoge'}"></i>
+                      <i class="fa" [ngClass]="{'fa-truck': selectedFormaEntrega === 'Domicilio', 'fa-shopping-bag': selectedFormaEntrega === 'Recoge'}"></i>
                       <span><strong>Forma:</strong> {{ selectedFormaEntrega === 'Recoge' ? 'Recoge en Tienda' : 'Domicilio' }}</span>
                     </div>
                     <div class="info-summary-item">
@@ -423,7 +423,7 @@
                                 <img [src]="archivo.url" [alt]="archivo.nombre" class="attachment-image">
                                 <div class="attachment-overlay">
                                   <a [href]="archivo.url" target="_blank" class="btn btn-sm btn-light">
-                                    <i class="fa fa-external-link-alt"></i>
+                                    <i class="fa fa-external-link"></i>
                                   </a>
                                 </div>
                               </div>
@@ -431,13 +431,13 @@
                                 <video [src]="archivo.url" class="attachment-video" controls></video>
                                 <div class="attachment-overlay">
                                   <a [href]="archivo.url" target="_blank" class="btn btn-sm btn-light">
-                                    <i class="fa fa-external-link-alt"></i>
+                                    <i class="fa fa-external-link"></i>
                                   </a>
                                 </div>
                               </div>
                               <div class="attachment-preview" *ngIf="archivo.tipo === 'documento'">
                                 <div class="attachment-document">
-                                  <i class="fa fa-file-alt"></i>
+                                  <i class="fa fa-file-text-o"></i>
                                   <span class="attachment-name">{{ archivo.nombre }}</span>
                                 </div>
                                 <div class="attachment-overlay">
@@ -476,7 +476,7 @@
                                 <img [src]="archivo.url" [alt]="archivo.nombre" class="attachment-image">
                                 <div class="attachment-overlay">
                                   <a [href]="archivo.url" target="_blank" class="btn btn-sm btn-light">
-                                    <i class="fa fa-external-link-alt"></i>
+                                    <i class="fa fa-external-link"></i>
                                   </a>
                                 </div>
                               </div>
@@ -484,13 +484,13 @@
                                 <video [src]="archivo.url" class="attachment-video" controls></video>
                                 <div class="attachment-overlay">
                                   <a [href]="archivo.url" target="_blank" class="btn btn-sm btn-light">
-                                    <i class="fa fa-external-link-alt"></i>
+                                    <i class="fa fa-external-link"></i>
                                   </a>
                                 </div>
                               </div>
                               <div class="attachment-preview" *ngIf="archivo.tipo === 'documento'">
                                 <div class="attachment-document">
-                                  <i class="fa fa-file-alt"></i>
+                                  <i class="fa fa-file-text-o"></i>
                                   <span class="attachment-name">{{ archivo.nombre }}</span>
                                 </div>
                                 <div class="attachment-overlay">
@@ -509,7 +509,7 @@
                   <!-- Notas de Entrega -->
                   <div *ngIf="pedido?.notasPedido?.notasEntregas?.length > 0" class="notes-section mb-4">
                     <h6 class="notes-section-title">
-                      <i class="fa fa-box me-2 text-warning"></i>Notas de Entrega
+                      <i class="fa fa-archive me-2 text-warning"></i>Notas de Entrega
                     </h6>
                     <div class="notes-list">
                       <div *ngFor="let nota of pedido.notasPedido.notasEntregas; let i = index" class="note-item">
@@ -529,7 +529,7 @@
                                 <img [src]="archivo.url" [alt]="archivo.nombre" class="attachment-image">
                                 <div class="attachment-overlay">
                                   <a [href]="archivo.url" target="_blank" class="btn btn-sm btn-light">
-                                    <i class="fa fa-external-link-alt"></i>
+                                    <i class="fa fa-external-link"></i>
                                   </a>
                                 </div>
                               </div>
@@ -537,13 +537,13 @@
                                 <video [src]="archivo.url" class="attachment-video" controls></video>
                                 <div class="attachment-overlay">
                                   <a [href]="archivo.url" target="_blank" class="btn btn-sm btn-light">
-                                    <i class="fa fa-external-link-alt"></i>
+                                    <i class="fa fa-external-link"></i>
                                   </a>
                                 </div>
                               </div>
                               <div class="attachment-preview" *ngIf="archivo.tipo === 'documento'">
                                 <div class="attachment-document">
-                                  <i class="fa fa-file-alt"></i>
+                                  <i class="fa fa-file-text-o"></i>
                                   <span class="attachment-name">{{ archivo.nombre }}</span>
                                 </div>
                                 <div class="attachment-overlay">
@@ -562,7 +562,7 @@
                   <!-- Notas de Facturación -->
                   <div *ngIf="pedido?.notasPedido?.notasFacturacionPagos?.length > 0" class="notes-section mb-4">
                     <h6 class="notes-section-title">
-                      <i class="fa fa-file-invoice me-2 text-danger"></i>Notas de Facturación
+                      <i class="fa fa-file-text me-2 text-danger"></i>Notas de Facturación
                     </h6>
                     <div class="notes-list">
                       <div *ngFor="let nota of pedido.notasPedido.notasFacturacionPagos; let i = index" class="note-item">
@@ -582,7 +582,7 @@
                                 <img [src]="archivo.url" [alt]="archivo.nombre" class="attachment-image">
                                 <div class="attachment-overlay">
                                   <a [href]="archivo.url" target="_blank" class="btn btn-sm btn-light">
-                                    <i class="fa fa-external-link-alt"></i>
+                                    <i class="fa fa-external-link"></i>
                                   </a>
                                 </div>
                               </div>
@@ -590,13 +590,13 @@
                                 <video [src]="archivo.url" class="attachment-video" controls></video>
                                 <div class="attachment-overlay">
                                   <a [href]="archivo.url" target="_blank" class="btn btn-sm btn-light">
-                                    <i class="fa fa-external-link-alt"></i>
+                                    <i class="fa fa-external-link"></i>
                                   </a>
                                 </div>
                               </div>
                               <div class="attachment-preview" *ngIf="archivo.tipo === 'documento'">
                                 <div class="attachment-document">
-                                  <i class="fa fa-file-alt"></i>
+                                  <i class="fa fa-file-text-o"></i>
                                   <span class="attachment-name">{{ archivo.nombre }}</span>
                                 </div>
                                 <div class="attachment-overlay">
@@ -753,7 +753,7 @@
                   <span>Pago Seguro</span>
                 </div>
                 <div class="security-badge">
-                  <i class="fa fa-shield-alt"></i>
+                  <i class="fa fa-shield"></i>
                   <span>Datos Protegidos</span>
                 </div>
                 <div class="security-badge">
@@ -777,7 +777,7 @@
                 </span>
               </button>
               <p class="text-muted mt-2 small">
-                <i class="fa fa-shield-alt me-1"></i> Pago seguro y procesado al instante
+                <i class="fa fa-shield me-1"></i> Pago seguro y procesado al instante
               </p>
             </div>
           </div>
