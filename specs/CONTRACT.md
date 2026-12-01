@@ -14656,3 +14656,11 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
   - Primer pedido real: DistriSex pidió que se le avise al enviarlo, para revisarlo antes de aprobarlo.
   - Confirmar el secreto de avisos de producción y ver llegar el primer aviso.
   - Ampliar la muestra del catálogo y decidir el envío automático, con el sí de Daniel.
+
+### 2026-11-30 — D-718 (seguimiento): primer pedido en DistriSex producción y cancelación desde la pantalla
+
+- **Falla encontrada al pasar a producción:** cancelar un pedido en «Todos los pedidos» deja `estadoPago: 'Cancelado'` y no mueve `estadoProceso`; la consulta de estados solo miraba `estadoProceso`, así que esa cancelación no llegaba a DistriSex. Corregido: un pedido cuenta como cancelado en Katuq con cualquiera de las dos marcas. Backend `d811e07a`, en producción con el merge `b6534b23` (Daniel, 30-nov: «Sí, publica»). Pruebas locales (D-566): `tests/distrisex` en verde con un caso nuevo que falla sin el cambio; `tests/flows` 23/23.
+- **Pedido de prueba en producción (Daniel, 30-nov: «Haz uno de prueba ya»):** ORE-002426 (Shopify #1201), un accesorio, por el camino real: pedido → orden de despacho 1363 → DistriSex producción 107298, en revisión, con Servientrega, la dirección por partes y la facturación de `/billing-profile`. Se canceló en Shopify, Katuq lo pasó a Cancelado y la consulta de estados lo canceló en DistriSex.
+- **Avisos de producción:** llegó firmado y se aplicó el aviso de ese pedido (`pending → on-hold`); el secreto de avisos de producción queda confirmado.
+- **Datos:** con el sí de Daniel se quitó la marca de atención de ORE-002303 (pedido de prueba, cancelado en los dos lados). ORE-002245 y ORE-002305 quedan con el aviso para el asesor: DistriSex pruebas los completó y la tienda los anuló después.
+- **Pendiente:** el primer pedido de un cliente real se avisa a DistriSex al enviarlo; ampliar la muestra del catálogo (el body de la muestra no existe en producción) y decidir el envío automático, con el sí de Daniel.
