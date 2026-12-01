@@ -115,3 +115,19 @@ button.tk-dev-card {
   .tk-value { font-size: clamp(18px, 2.2vw, 26px) !important; line-height: 1.1 !important; }
   .tk-sub { font-size: 12px !important; }
 }
+
+/* D-748: enlace al comprobante de la devolución */
+.tk-dev-comp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  color: #5F3FE0;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+}

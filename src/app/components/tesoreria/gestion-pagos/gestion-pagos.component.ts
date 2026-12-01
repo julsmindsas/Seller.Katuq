@@ -1,6 +1,7 @@
 import { Component, ElementRef, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { Tooltip } from 'primeng/tooltip';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ActivatedRoute } from '@angular/router';
 import { AjustesComprobanteComponent } from '../components/ajustes-comprobante/ajustes-comprobante.component';
 import { AjusteAlPesoComponent } from '../components/ajuste-al-peso/ajuste-al-peso.component';
 import { Subject } from 'rxjs';
@@ -9,6 +10,8 @@ import { TreasuryService } from '../../../shared/services/treasury/treasury.serv
 import { TreasuryMetrics } from '../../../shared/services/treasury/treasury.models';
 import { VentasService } from '../../../shared/services/ventas/ventas.service';
 import { CompanyFeaturesService } from '../../../shared/services/company-features.service';
+import { DevolucionPagoService } from '../../../shared/services/ventas/devolucion-pago.service';
+import { puedeMarcarDevolucion } from '../../../shared/utils/devolucion-pago';
 import {
   filtroPedidosTesoreria,
   PRESET_POR_REVISAR,
@@ -49,6 +52,8 @@ export class GestionPagosComponent implements OnInit, OnDestroy {
     private ventas: VentasService,
     private features: CompanyFeaturesService,
     private modal: NgbModal,
+    private route: ActivatedRoute,
+    private devolucionPago: DevolucionPagoService,
   ) {}
 
   /**
@@ -94,6 +99,12 @@ export class GestionPagosComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadMetrics();
+    // D-747: el aviso de la campana abre directo «Devoluciones» (?pestana=devoluciones), también si ya estabas aquí.
+    this.route.queryParamMap.pipe(takeUntil(this.destroy$)).subscribe((p) => {
+      if (p.get('pestana') === 'devoluciones' && this.devolucionesActivas) {
+        this.irAPestana(5);
+      }
+    });
   }
 
   /**
@@ -133,6 +144,7 @@ export class GestionPagosComponent implements OnInit, OnDestroy {
         },
       });
     this.loadSinPago();
+    this.loadDevoluciones();
   }
 
   /**
@@ -191,11 +203,37 @@ export class GestionPagosComponent implements OnInit, OnDestroy {
   onTabChange(event: { index: number }): void {
     this.filtroHistorial = null;
     this.activeIndex = event.index;
+    // Al salir de «Devoluciones» (donde se marca «Devuelto») el número se pone al día.
+    this.loadDevoluciones();
   }
 
   /** Un modal/acción cambió el estado de un pago → refrescar los KPIs. */
   onDataChanged(): void {
     this.loadMetrics();
+  }
+
+  /** D-747: cuántos pagos de pasarela siguen por devolver (número de la pestaña «Devoluciones»). */
+  devolucionesPorDevolver = 0;
+
+  private loadDevoluciones(): void {
+    let rol: any = null;
+    try {
+      rol = JSON.parse(localStorage.getItem('user') || '{}')?.rol;
+    } catch {
+      rol = null;
+    }
+    // Otro rol recibiría 403 del servidor (y un 403 cierra la sesión): no se pregunta.
+    if (!this.devolucionesActivas || !puedeMarcarDevolucion(rol)) {
+      this.devolucionesPorDevolver = 0;
+      return;
+    }
+    this.devolucionPago
+      .listar({ estado: 'por_devolver' })
+      .pipe(timeout(20000), takeUntil(this.destroy$))
+      .subscribe({
+        next: (t) => (this.devolucionesPorDevolver = Number(t?.resumen?.porDevolver?.cantidad) || 0),
+        error: () => {},
+      });
   }
 
   /** Desde una alerta: saltar a la cola "Por revisar". */

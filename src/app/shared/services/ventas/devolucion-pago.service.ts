@@ -1,15 +1,28 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { catchError, map, shareReplay } from 'rxjs/operators';
+import { AngularFireStorage } from '@angular/fire/compat/storage';
 import { BaseService } from '../base.service';
 import { CompanyFeaturesService } from '../company-features.service';
 import { DevolucionPagoVista } from '../../utils/devolucion-pago';
+
+/** D-748: comprobante de la devolución ya subido a Storage. */
+export interface ComprobanteDevolucion {
+  url: string;
+  nombre?: string;
+  hash?: string;
+}
 
 export interface DatosDevolucion {
   referencia: string;
   fechaDevolucion?: string;
   observacion?: string;
+  comprobante: ComprobanteDevolucion;
 }
+
+/** Tipos y tamaño que se aceptan como comprobante (D-748). */
+export const COMPROBANTE_TIPOS = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+export const COMPROBANTE_MAX_BYTES = 10 * 1024 * 1024;
 
 /** Un aviso de pago de una pasarela, ya traducido (D-725). */
 export interface AvisoPago {
@@ -53,6 +66,8 @@ export interface FilaDevolucion {
   observacion?: string | null;
   marcadoPor?: string | null;
   marcadoEn?: string | null;
+  /** D-748: null en las devoluciones marcadas antes de pedir comprobante. */
+  comprobante?: { url: string; nombre: string | null } | null;
 }
 
 export interface TableroDevoluciones {
@@ -76,6 +91,7 @@ export interface TableroDevoluciones {
 @Injectable({ providedIn: 'root' })
 export class DevolucionPagoService extends BaseService {
   private features = inject(CompanyFeaturesService);
+  private storage = inject(AngularFireStorage);
   private desde$?: Observable<string | null>;
   private desdeCargado: string | null = null;
 
@@ -113,6 +129,41 @@ export class DevolucionPagoService extends BaseService {
   /** D-725: historial de avisos de pago del pedido (solo lectura). */
   avisos(orderId: string): Observable<AvisosDePedido> {
     return this.getSinLoader<any>(`/v1/orders/${encodeURIComponent(orderId)}/avisos-pago`).pipe(map((r) => r.data as AvisosDePedido));
+  }
+
+  /**
+   * D-748: sube el comprobante a la misma carpeta de los comprobantes de pago y devuelve su dirección
+   * y huella SHA-256. El servidor solo acepta direcciones de Storage dentro de esa carpeta.
+   */
+  async subirComprobante(nroPedido: string, archivo: File): Promise<ComprobanteDevolucion> {
+    const limpio = (archivo.name || 'comprobante').replace(/[^\w.\-]+/g, '_').slice(-80);
+    const carpeta = String(nroPedido || 'sin-pedido').replace(/[^\w\-]+/g, '_');
+    const ruta = `comprobatensPago/${carpeta}/devolucion_${Date.now()}_${limpio}`;
+    // Si Storage no responde, la librería reintenta hasta 10 minutos sin avisar: a los 60 s se cancela
+    // y la ventana muestra el error en vez de quedarse cargando.
+    const subida = this.storage.upload(ruta, archivo, { contentType: archivo.type });
+    let reloj: any;
+    const limite = new Promise<never>((_, rechazar) => {
+      reloj = setTimeout(() => {
+        subida.cancel();
+        rechazar(new Error('TIEMPO_AGOTADO'));
+      }, 60000);
+    });
+    let url: string;
+    try {
+      const tarea = await Promise.race([subida.then((s) => s), limite]);
+      url = await tarea.ref.getDownloadURL();
+    } finally {
+      clearTimeout(reloj);
+    }
+    let hash = '';
+    try {
+      const digest = await crypto.subtle.digest('SHA-256', await archivo.arrayBuffer());
+      hash = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    } catch {
+      hash = '';
+    }
+    return { url, nombre: archivo.name, hash };
   }
 
   marcarDevuelto(orderId: string, datos: DatosDevolucion): Observable<DevolucionPagoVista> {

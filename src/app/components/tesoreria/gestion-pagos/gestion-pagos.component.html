@@ -195,6 +195,8 @@
       <ng-template pTemplate="header">
         <i class="pi pi-replay"></i>
         <span>{{ 'tesoreria.devoluciones.pestana' | translate }}</span>
+        <!-- D-747: pagos por devolver, igual que el número de Alertas -->
+        <span *ngIf="devolucionesPorDevolver" class="tk-tab-badge tk-tab-badge-danger">{{ devolucionesPorDevolver }}</span>
       </ng-template>
       <app-devoluciones-pago *ngIf="activeIndex === 5" [active]="activeIndex === 5"></app-devoluciones-pago>
     </p-tabPanel>

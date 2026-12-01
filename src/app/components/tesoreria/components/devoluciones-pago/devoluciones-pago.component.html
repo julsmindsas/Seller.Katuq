@@ -123,6 +123,11 @@
               <div class="tk-dev-ref">{{ f.referencia }}</div>
               <div class="tk-dev-sec">{{ f.fechaDevolucion }} · {{ f.marcadoPor }}</div>
               <div class="tk-dev-sec" *ngIf="f.observacion" [title]="f.observacion">{{ f.observacion }}</div>
+              <!-- D-748: comprobante de la devolución (las anteriores al cambio no tienen) -->
+              <a class="tk-dev-comp" *ngIf="f.comprobante?.url" [href]="f.comprobante?.url" target="_blank" rel="noopener noreferrer"
+                 [title]="f.comprobante?.nombre || ''">
+                <i class="pi pi-paperclip" aria-hidden="true"></i> {{ 'tesoreria.devoluciones.verComprobante' | translate }}
+              </a>
             </ng-container>
           </td>
           <td class="tk-dev-acc">

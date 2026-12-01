@@ -201,5 +201,7 @@
   {"fecha":"2026-11-28T22:00:00Z","tipo":"MEJORA","modulos":["ventas"],"texto":"Si al vender le das «Comprar y pagar» y falta algo (cliente, envío o facturación), ahora te dice qué falta y te lleva a llenarlo."},
   {"fecha":"2026-11-28T22:30:00Z","tipo":"NUEVO","modulos":["ventas","tesoreria"],"texto":"Si cobras con Bold, desde el pedido puedes copiar su link de pago o sacar uno nuevo cuando el anterior venció, y Tesorería te avisa si un cliente pagó dos veces, pagó un pedido cancelado o Bold anuló una venta."},
   {"fecha":"2026-11-30T22:15:00Z","tipo":"CORRIGE","modulos":["ventas"],"texto":"Al vender, cada forma de pago vuelve a mostrar su ícono (antes salían cuadros vacíos)."},
-  {"fecha":"2026-11-30T22:20:00Z","tipo":"MEJORA","modulos":["tesoreria"],"texto":"Cuando marcas como devuelto un pago que llegó a un pedido cancelado, su alerta en Tesorería se cierra sola."}
+  {"fecha":"2026-11-30T22:20:00Z","tipo":"MEJORA","modulos":["tesoreria"],"texto":"Cuando marcas como devuelto un pago que llegó a un pedido cancelado, su alerta en Tesorería se cierra sola."},
+  {"fecha":"2026-12-01T19:10:00Z","tipo":"NUEVO","modulos":["tesoreria"],"texto":"La campana te avisa cuando un pago de un pedido cancelado lleva varios días sin devolverse al cliente, y te lleva directo a Devoluciones."},
+  {"fecha":"2026-12-01T21:00:00Z","tipo":"MEJORA","modulos":["tesoreria"],"texto":"Al marcar como devuelto un pago, ahora adjuntas el comprobante de la devolución, y queda a la mano en Tesorería para cualquier reclamo."}
 ]

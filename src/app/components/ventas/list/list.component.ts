@@ -2588,7 +2588,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
     const dev = this.devolucionDe(pedido);
     if (!pedido || !dev || dev.estado !== 'por_devolver') return;
     const registro = await abrirMarcarDevuelto(this.devolucionPago, {
-      id: pedido._id, valor: dev.valor, pasarela: dev.pasarela, transaccion: dev.transaccion,
+      id: pedido._id, nroPedido: pedido.nroPedido, valor: dev.valor, pasarela: dev.pasarela, transaccion: dev.transaccion,
     });
     if (!registro) return;
     pedido.devolucionPago = registro;

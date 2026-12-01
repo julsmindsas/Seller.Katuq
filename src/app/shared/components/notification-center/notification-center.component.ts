@@ -10,6 +10,9 @@ import { NotificationPreferencesService } from '../../services/notifications/not
 import { NovedadesVersionService } from '../../services/novedades-version.service';
 import { ModuleUsageService } from '../../services/module-usage.service';
 import { NotaVersion } from '../../services/version-check.service';
+import { DevolucionPagoService } from '../../services/ventas/devolucion-pago.service';
+import { CompanyFeaturesService } from '../../services/company-features.service';
+import { puedeMarcarDevolucion } from '../../utils/devolucion-pago';
 import {
   KatuqNotification, 
   NotificationType, 
@@ -78,6 +81,16 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
   public novedades: NotaVersion[] = [];
   public hayNovedades = false;
 
+  /**
+   * D-747: pagos de pasarela por devolver que ya pasaron los días de aviso del comercio. No es una
+   * notificación guardada: se recalcula del tablero de Tesorería y solo se va cuando se devuelve el
+   * dinero (marcar como leído no la quita). Solo con la bandera y para quien puede marcar «Devuelto».
+   */
+  public devolucionesAtrasadas = 0;
+  public devolucionesValor = 0;
+  public devolucionesDiasAviso = 3;
+  private devolucionesIntervalo: any;
+
   /** Ticket 1178: sonido de notificaciones. Misma llave que usa el sidebar al sonar. */
   public soundEnabled: boolean = localStorage.getItem('notificationSound') !== 'false';
 
@@ -101,7 +114,9 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
     private router: Router,
     private translate: TranslateService,
     private novedadesService: NovedadesVersionService,
-    private moduleUsage: ModuleUsageService
+    private moduleUsage: ModuleUsageService,
+    private devolucionPago: DevolucionPagoService,
+    private features: CompanyFeaturesService
   ) {
     this.setupSearchDebouncing();
   }
@@ -113,6 +128,9 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.cleanupInterval) {
       clearInterval(this.cleanupInterval);
+    }
+    if (this.devolucionesIntervalo) {
+      clearInterval(this.devolucionesIntervalo);
     }
     this.destroy$.next();
     this.destroy$.complete();
@@ -162,6 +180,12 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
         this.hayNovedades = hay;
       });
 
+    // D-747: devoluciones atrasadas (se revisa al entrar, cada 30 min y al abrir la campana)
+    this.features.isEnabled$('paymentRefundTracking')
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.cargarDevolucionesAtrasadas());
+    this.devolucionesIntervalo = setInterval(() => this.cargarDevolucionesAtrasadas(), 30 * 60 * 1000);
+
     // Cargar preferencias in-app
     this.loadTypePreferences();
 
@@ -169,6 +193,53 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
     this.cleanupInterval = setInterval(() => {
       this.notificationManager.cleanupExpiredNotifications();
     }, 5 * 60 * 1000); // Cada 5 minutos
+  }
+
+  /**
+   * D-747: cuántos pagos por devolver van atrasados. Solo pregunta con la bandera encendida y un rol
+   * que pueda verlos: para otro rol el servidor responde 403, y un 403 cierra la sesión.
+   */
+  private cargarDevolucionesAtrasadas(): void {
+    let rol: any = null;
+    try {
+      rol = JSON.parse(localStorage.getItem('user') || '{}')?.rol;
+    } catch {
+      rol = null;
+    }
+    if (!this.devolucionPago.activa || !puedeMarcarDevolucion(rol)) {
+      this.devolucionesAtrasadas = 0;
+      this.devolucionesValor = 0;
+      return;
+    }
+    this.devolucionPago
+      .listar({ estado: 'por_devolver' })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (t) => {
+          const atrasadas = (t?.filas || []).filter((f) => f.atrasada);
+          this.devolucionesAtrasadas = atrasadas.length;
+          this.devolucionesValor = atrasadas.reduce((s, f) => s + (Number(f.valor) || 0), 0);
+          this.devolucionesDiasAviso = Number(t?.diasAviso) || 3;
+        },
+        // Si falla no se inventa nada: el aviso simplemente no sale esta vez.
+        error: () => {},
+      });
+  }
+
+  /** Valor en pesos como en el resto de Katuq ($89.000), sin depender del idioma del navegador. */
+  public get devolucionesValorTexto(): string {
+    return '$' + Math.round(this.devolucionesValor).toLocaleString('es-CO');
+  }
+
+  /** Total de la campana: avisos sin leer + devoluciones atrasadas. */
+  public get totalCampana(): number {
+    return this.unreadCount + this.devolucionesAtrasadas;
+  }
+
+  /** D-747: lleva a Tesorería › Devoluciones. */
+  public verDevoluciones(): void {
+    this.closePanel();
+    this.router.navigate(['/tesoreria'], { queryParams: { pestana: 'devoluciones' } });
   }
 
   /**
@@ -268,7 +339,8 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
     if (this.isOpen) {
       this.resetFilters();
       // Si lo único pendiente son novedades, se abre directo en ellas.
-      this.cambiarVista(this.hayNovedades && this.unreadCount === 0 ? 'novedades' : 'avisos');
+      this.cambiarVista(this.hayNovedades && this.totalCampana === 0 ? 'novedades' : 'avisos');
+      this.cargarDevolucionesAtrasadas();
       // Mover overlay y panel al body para escapar del stacking context del header
       setTimeout(() => {
         if (this.overlayEl?.nativeElement) {
