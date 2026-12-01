@@ -299,6 +299,12 @@ export class PedidoFacturacionComponent implements OnInit, AfterContentInit {
       documento: this.documentoBusqueda,
     };
 
+    // Ticket 1680: en la lista de pedidos, un pedido sin documento del cliente usa la ficha del documento escrito.
+    if (this.isEdit && !String(this.documentoBusqueda || "").trim()) {
+      this.guardarSinFichaDelPedido(datosFacturacionElec);
+      return false;
+    }
+
     // Ticket 1041: sin documento del cliente o sin formulario, la consulta
     // fallaba en silencio y "Guardar" no hacia nada. Ahora se avisa.
     if (!this.documentoBusqueda || !this.formulario) {
@@ -335,6 +341,14 @@ export class PedidoFacturacionComponent implements OnInit, AfterContentInit {
         this.datosFacturacionElectronica = [];
       }
       this.datosFacturacionElectronica.splice(0, this.datosFacturacionElectronica.length, ...nuevaLista);
+
+      // Ticket 1680: desde la lista de pedidos (isEdit) el formulario es la copia del cliente que guardó el
+      // pedido y no tiene `cd`; antes esto fallaba en silencio y «Guardar» no hacía nada. Se guarda solo la
+      // lista de datos de facturación en la ficha, sin pisar el resto de la ficha con esa copia.
+      if (this.isEdit && res?.cd) {
+        this.guardarListaEnFicha(res.cd, nuevaLista, datosFacturacionElec, "");
+        return;
+      }
 
       // ✅ IMPORTANTE: Setear el cd del cliente para que el backend pueda identificarlo
       this.formulario.controls["cd"].setValue(res.cd);
@@ -373,7 +387,9 @@ export class PedidoFacturacionComponent implements OnInit, AfterContentInit {
     };
 
     this.service.getClientByDocument(data).subscribe({
-      next: (res: any) => guardarSobreFicha(res),
+      // Ticket 1680: en la lista de pedidos, si el documento del pedido no es de ninguna ficha (p. ej. quedó
+      // el nombre del cliente, como en pedidos que llegan de Shopify), se usa la ficha del documento escrito.
+      next: (res: any) => (this.isEdit && !res?.cd ? this.guardarSinFichaDelPedido(datosFacturacionElec) : guardarSobreFicha(res)),
       error: (err) => {
         // Ticket 1041: cuando hay varias fichas con el mismo documento el
         // servidor responde 409 y no elige ninguna. Pero el pedido YA sabe cuál
@@ -406,6 +422,88 @@ export class PedidoFacturacionComponent implements OnInit, AfterContentInit {
     // que el `&& modal.dismiss('Save')` del template lo cierre antes de tiempo y
     // deje al usuario sin ver el aviso de error, con los datos perdidos.
     return false;
+  }
+
+  /**
+   * Ticket 1680 (OH MY STORE): el pedido trae un documento que no es de ninguna ficha (llegó el nombre de la
+   * clienta en vez de su número). Los datos se guardan en la ficha del documento que se escribió; si nadie
+   * tiene ese documento, sirven solo para este pedido. En los dos casos se ofrece usarlos en el pedido.
+   */
+  private guardarSinFichaDelPedido(datos: any): void {
+    const documento = String(datos?.documento || "").trim();
+    this.service.getClientByDocument({ documento }).subscribe({
+      next: (ficha: any) => {
+        if (!ficha?.cd) {
+          if (!Array.isArray(this.datosFacturacionElectronica)) this.datosFacturacionElectronica = [];
+          this.datosFacturacionElectronica.push(datos);
+          this.ofrecerUsarEnPedido(datos, "No hay un cliente con ese documento: estos datos no quedan guardados en ninguna ficha.", false);
+          return;
+        }
+        // Si la ficha ya tiene un dato con ese documento y esa razón social, se reemplaza en vez de repetirlo.
+        const previos = Array.isArray(ficha.datosFacturacionElectronica) ? ficha.datosFacturacionElectronica : [];
+        const igual = previos.findIndex((d: any) =>
+          d && claveDocumento(d.documento) === claveDocumento(documento) && mismaRazonSocial(d.nombres, datos.nombres));
+        const lista = igual >= 0 ? previos.map((d: any, i: number) => (i === igual ? datos : d)) : [...previos, datos];
+        const nombre = [ficha.nombres_completos, ficha.apellidos_completos].map((v) => String(v || "").trim()).filter(Boolean).join(" ");
+        this.guardarListaEnFicha(ficha.cd, lista, datos, nombre ? `Quedaron guardados en la ficha de ${nombre}.` : "");
+      },
+      error: (err) => {
+        // Varias fichas con ese documento: no se escoge ninguna, pero los datos sí sirven para este pedido.
+        if (err?.status === 409) {
+          if (!Array.isArray(this.datosFacturacionElectronica)) this.datosFacturacionElectronica = [];
+          this.datosFacturacionElectronica.push(datos);
+          this.ofrecerUsarEnPedido(datos, "Hay varias fichas con ese documento: estos datos no quedan guardados en ninguna.", false);
+          return;
+        }
+        Swal.fire({
+          title: "No se pudo guardar",
+          text: err?.error?.error || "No se pudo consultar el cliente con ese documento. Intente de nuevo.",
+          icon: "error",
+          confirmButtonText: "Ok",
+        });
+      },
+    });
+  }
+
+  /** Guarda solo la lista de datos de facturación en la ficha `cd`, sin tocar el resto de la ficha. */
+  private guardarListaEnFicha(cd: string, lista: any[], datos: any, nota: string): void {
+    this.service.editClient({ cd, datosFacturacionElectronica: lista }).subscribe({
+      next: () => {
+        if (!Array.isArray(this.datosFacturacionElectronica)) this.datosFacturacionElectronica = [];
+        this.datosFacturacionElectronica.splice(0, this.datosFacturacionElectronica.length, ...lista);
+        this.ofrecerUsarEnPedido(datos, nota, true);
+      },
+      error: (err) => {
+        console.error("Error al guardar datos de facturación:", err);
+        Swal.fire({
+          title: "Error",
+          text: "No se pudieron guardar los datos de facturación. Intente nuevamente.",
+          icon: "error",
+          confirmButtonText: "Ok",
+        });
+      },
+    });
+  }
+
+  /** Como en el ticket 1196: se pregunta de una vez si los datos nuevos se usan en el pedido. */
+  private ofrecerUsarEnPedido(datos: any, nota: string, guardados: boolean): void {
+    Swal.fire({
+      title: guardados ? "Datos de facturación guardados" : "Datos de facturación listos",
+      text: `${nota} ¿Quieres usarlos en este pedido?`.trim(),
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Sí, usar en el pedido",
+      cancelButtonText: guardados ? "No, solo guardarlos" : "No",
+      confirmButtonColor: "#5F3FE0",
+    }).then((r) => {
+      if (r.isConfirmed && this.pedidoGral) {
+        this.pedidoGral.facturacion = { ...datos };
+        this.pedidoGral = { ...this.pedidoGral };
+        this.overridePedido.emit(this.pedidoGral);
+      }
+      this.modalService.dismissAll();
+      this.limpiarVariables();
+    });
   }
 
   seleccionarDireccionFE(index) {
