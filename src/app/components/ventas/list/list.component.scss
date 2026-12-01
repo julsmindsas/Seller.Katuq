@@ -6805,3 +6805,50 @@ $pd-chip-border: var(--ds-control-border);
   &:hover { background: #EEEAFD; }
   &:focus-visible { outline: 3px solid #7C5CFF !important; }
 }
+
+/* D-814: filtro «Pago por devolver» */
+.dev-filtro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+
+.dev-filtro__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid #ddd6f7;
+  border-radius: 11px;
+  background: #fff;
+  color: #211F3A;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: normal;
+  cursor: pointer;
+
+  &:hover { border-color: #5F3FE0; }
+  &.is-activo { background: #5F3FE0; border-color: #5F3FE0; color: #fff; }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+}
+
+.dev-filtro__texto { color: inherit; font-size: 13px; }
+
+.dev-filtro__num {
+  min-width: 20px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: #fdecec;
+  color: #c0362c;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.dev-filtro__ayuda {
+  color: #6b6890;
+  font-size: 12.5px;
+  letter-spacing: normal;
+}

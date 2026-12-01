@@ -11024,6 +11024,8 @@
     "tesoreria.devoluciones.porDevolverDias": "Zu erstatten · {{dias}} T",
     "tesoreria.devoluciones.atrasadaDias": "Überfällig · {{dias}} T",
     "tesoreria.devoluciones.devuelto": "Erstattet",
+    "ventas.pagoPorDevolver.boton": "Rückerstattung offen",
+    "ventas.pagoPorDevolver.ayuda": "Nur stornierte Bestellungen mit zu erstattender Gateway-Zahlung, unabhängig von Datum und anderen Filtern.",
     "tesoreria.devoluciones.verComprobante": "Beleg ansehen",
     "tesoreria.devoluciones.facturadoSinNota": "Rechnung: Gutschrift fehlt",
     "tesoreria.devoluciones.marcarDevuelto": "Als erstattet markieren",

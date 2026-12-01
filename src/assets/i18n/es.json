@@ -11024,6 +11024,8 @@
   "tesoreria.devoluciones.porDevolverDias": "Por devolver · {{dias}} d",
   "tesoreria.devoluciones.atrasadaDias": "Atrasada · {{dias}} d",
   "tesoreria.devoluciones.devuelto": "Devuelto",
+  "ventas.pagoPorDevolver.boton": "Pago por devolver",
+  "ventas.pagoPorDevolver.ayuda": "Solo pedidos cancelados con un pago de pasarela por devolver, sin importar las fechas ni los demás filtros.",
   "tesoreria.devoluciones.verComprobante": "Ver comprobante",
   "tesoreria.devoluciones.facturadoSinNota": "Facturado: falta la nota crédito",
   "tesoreria.devoluciones.marcarDevuelto": "Marcar como devuelto",

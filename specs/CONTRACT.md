@@ -14528,3 +14528,12 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Qué NO se puede cambiar:** los mensajes de los commits ya subidos conservan el número viejo; para buscarlos, usar esta tabla.
 - **Para el equipo:** D-746 en adelante quedan libres en las otras ramas; D-801…D-813 son de Bold.
 - **Estado:** commiteado y pusheado en feature/pasarela-bold (1-dic).
+
+### 2026-12-01 — D-814: filtro «Pago por devolver» en la lista de Pedidos (pendiente P8 de pasarela-bold; rama feature/pasarela-bold)
+
+- **Pedido por Monika (1-dic):** la otra mitad de P8: ver en Pedidos solo los que tienen un pago de pasarela por devolver.
+- **Back (módulo sensible: camino aparte, sin tocar la búsqueda normal):** `POST /v1/orders/all/filter/optimized` con `pagoPorDevolver: true` sale al principio de `getAllByFilterOptimizedSinCompartir` hacia `listarPagoPorDevolver` (controllers/orders.js). Sin el campo, la búsqueda corre exactamente igual que antes. Los ids salen de `devolucionPago.idsPorDevolver`, que usa la MISMA regla del tablero de Tesorería (`listar`, estado `por_devolver`), así que Pedidos, Tesorería y la campana cuentan lo mismo. Pedidos completos con `leerPedidosCompletosConTotales`, paginados (máx. 100), misma forma de respuesta, `metrics: null`. Ignora fechas y demás filtros (vista de trabajo con pocos pedidos).
+- **Permisos:** solo con la bandera `paymentRefundTracking` y los roles de devolución (`isRoleAllowed` con `ROLES_DEVOLUCION`); si no, lista vacía (no 403, que cerraría la sesión). Esta búsqueda no se comparte entre usuarios (`claveFiltroPedidos` devuelve null), porque la respuesta depende del rol. Probado con datos simulados: rol permitido → ids; Vendedor → vacía; sin bandera → vacía.
+- **Front (`ventas/list`):** botón «Pago por devolver» con su número debajo de los filtros (solo con bandera, rol de devolución y fuera de Producción). Activo: manda `pagoPorDevolver`, no mezcla pedidos POS y no pide totales. Al marcar «Devuelto» desde la lista, el número baja y el pedido sale si el filtro está puesto. Textos `ventas.pagoPorDevolver.*` (4 idiomas).
+- **Despliegue:** el back primero (un back viejo ignoraría el campo y mostraría la lista normal).
+- **Estado:** commiteado y pusheado en feature/pasarela-bold (1-dic), sin desplegar; falta la prueba de Monika en pantalla.

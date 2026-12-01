@@ -2592,6 +2592,9 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
     });
     if (!registro) return;
     pedido.devolucionPago = registro;
+    // D-814: baja el número del botón y, con el filtro puesto, el pedido sale de la lista.
+    this.cargarPagosPorDevolver();
+    if (this.soloPagoPorDevolver) this.refrescarDatos(true);
     this.changeDetectorRef.detectChanges();
   }
 
@@ -3827,6 +3830,40 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
     estadoProceso: "all",
   };
 
+  /**
+   * D-814: filtro «Pago por devolver». Muestra solo los pedidos cancelados con un pago de pasarela
+   * por devolver (la misma regla del tablero de Tesorería), sin importar fechas ni otros filtros.
+   * Solo con la bandera y para quien puede marcar «Devuelto»: para otro rol el servidor devolvería
+   * la lista vacía.
+   */
+  soloPagoPorDevolver = false;
+  pagosPorDevolverCantidad = 0;
+
+  get puedeFiltrarDevoluciones(): boolean {
+    return !this.isFromProduction && this.devolucionPago.activa && puedeMarcarDevolucion(this.UserLogged?.rol);
+  }
+
+  alternarPagoPorDevolver(): void {
+    this.soloPagoPorDevolver = !this.soloPagoPorDevolver;
+    this.currentPage = 1;
+    this.refrescarDatos(true);
+    this.cargarPagosPorDevolver();
+  }
+
+  private cargarPagosPorDevolver(): void {
+    if (!this.puedeFiltrarDevoluciones) {
+      this.pagosPorDevolverCantidad = 0;
+      return;
+    }
+    this.devolucionPago.listar({ estado: 'por_devolver' }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (t) => {
+        this.pagosPorDevolverCantidad = Number(t?.resumen?.porDevolver?.cantidad) || 0;
+        this.changeDetectorRef.markForCheck();
+      },
+      error: () => {},
+    });
+  }
+
   // Nuevas propiedades para el diseño minimalista
   selectedDatePreset: string = "";
   datePresets = [
@@ -4481,6 +4518,8 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
     this.cargarAccesoCambiarCliente();
     // D-802: fecha desde la que el comercio marca devoluciones (solo con la bandera encendida).
     this.devolucionPago.desde().subscribe(() => this.changeDetectorRef.markForCheck());
+    // D-814: cuántos pagos siguen por devolver (número del botón «Pago por devolver»).
+    this.cargarPagosPorDevolver();
     // Ticket 1448: «Crédito» solo se ofrece como filtro con la bandera `estadoCredito` encendida.
     if (this.companyFeatures.isEnabled("estadoCredito")) {
       this.estadosPagoOptions.push({ label: "Crédito", value: "Credito" });
@@ -5042,6 +5081,11 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       filter.estadosPago = [this.quickFilters.estadoPago];
     }
 
+    // D-814: el servidor responde por un camino aparte con los pedidos por devolver.
+    if (this.soloPagoPorDevolver && this.puedeFiltrarDevoluciones) {
+      filter.pagoPorDevolver = true;
+    }
+
     // Apply quick filters for process status (fixed logic)
     if (this.quickFilters.estadoProceso !== "all") {
       if (this.isFromProduction) {
@@ -5116,7 +5160,8 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       // Obtener pedidos normales paginados y pedidos del POS en paralelo
       // Usar takeUntil para limpiar suscriptores cuando el componente se destruya
       // NOTA: Los pedidos POS solo se cargan en la primera página para no afectar la paginación
-      const shouldLoadPOS = this.currentPage === 1;
+      // D-814: con «Pago por devolver» no se mezclan los pedidos del POS.
+      const shouldLoadPOS = this.currentPage === 1 && !filter.pagoPorDevolver;
       
       // Usar forkJoin con tipos explícitos para evitar errores de TypeScript
       // Métricas solo en página 1: no cambian al paginar y en páginas siguientes
@@ -5139,7 +5184,8 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
           if (seqRefresco !== this.refrescoSeq) return;
           // Los totales no cambian al paginar: solo se piden con la página 1. Con búsqueda
           // o filtros de columna el servidor ya los manda junto con la lista.
-          if (!this.isFromProduction && esPrimeraPagina) {
+          // D-814: el filtro «Pago por devolver» no trae totales; las tarjetas se quedan con las del rango.
+          if (!this.isFromProduction && esPrimeraPagina && !filter.pagoPorDevolver) {
             this.cargarTotalesDelListado(filter, !!paginatedResponse?.metrics);
           }
           // Si debemos cargar POS, hacerlo en paralelo

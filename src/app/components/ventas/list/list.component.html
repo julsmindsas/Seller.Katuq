@@ -99,6 +99,17 @@
                                         </app-shared-filters>
                                         </div>
 
+                                        <!-- D-814: filtro «Pago por devolver» (misma regla del tablero de Tesorería) -->
+                                        <div class="dev-filtro" *ngIf="puedeFiltrarDevoluciones">
+                                            <button type="button" class="dev-filtro__btn" [class.is-activo]="soloPagoPorDevolver"
+                                                    [attr.aria-pressed]="soloPagoPorDevolver" (click)="alternarPagoPorDevolver()">
+                                                <i class="pi pi-replay" aria-hidden="true"></i>
+                                                <span class="dev-filtro__texto">{{ 'ventas.pagoPorDevolver.boton' | translate }}</span>
+                                                <span class="dev-filtro__num" *ngIf="pagosPorDevolverCantidad">{{ pagosPorDevolverCantidad }}</span>
+                                            </button>
+                                            <span class="dev-filtro__ayuda" *ngIf="soloPagoPorDevolver">{{ 'ventas.pagoPorDevolver.ayuda' | translate }}</span>
+                                        </div>
+
                                         <!-- BÚSQUEDA LOCAL ADICIONAL - Compacto -->
                                         <!-- COMENTADO: Búsqueda local oculta temporalmente -->
                                         <!--

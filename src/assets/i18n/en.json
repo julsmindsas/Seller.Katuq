@@ -11204,6 +11204,8 @@
   "tesoreria.devoluciones.porDevolverDias": "To refund · {{dias}} d",
   "tesoreria.devoluciones.atrasadaDias": "Overdue · {{dias}} d",
   "tesoreria.devoluciones.devuelto": "Refunded",
+  "ventas.pagoPorDevolver.boton": "Refund pending",
+  "ventas.pagoPorDevolver.ayuda": "Only cancelled orders with a gateway payment to refund, regardless of dates or other filters.",
   "tesoreria.devoluciones.verComprobante": "View receipt",
   "tesoreria.devoluciones.facturadoSinNota": "Invoiced: credit note missing",
   "tesoreria.devoluciones.marcarDevuelto": "Mark as refunded",

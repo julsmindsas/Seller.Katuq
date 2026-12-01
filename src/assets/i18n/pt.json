@@ -11192,6 +11192,8 @@
   "tesoreria.devoluciones.porDevolverDias": "A devolver · {{dias}} d",
   "tesoreria.devoluciones.atrasadaDias": "Atrasada · {{dias}} d",
   "tesoreria.devoluciones.devuelto": "Devolvido",
+  "ventas.pagoPorDevolver.boton": "Reembolso pendente",
+  "ventas.pagoPorDevolver.ayuda": "Somente pedidos cancelados com pagamento de gateway a reembolsar, sem considerar datas ou outros filtros.",
   "tesoreria.devoluciones.verComprobante": "Ver comprovante",
   "tesoreria.devoluciones.facturadoSinNota": "Faturado: falta a nota de crédito",
   "tesoreria.devoluciones.marcarDevuelto": "Marcar como devolvido",
