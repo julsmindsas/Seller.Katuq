@@ -14665,3 +14665,13 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Avisos de producción:** llegó firmado y se aplicó el aviso de ese pedido (`pending → on-hold`); el secreto de avisos de producción queda confirmado.
 - **Datos:** con el sí de Daniel se quitó la marca de atención de ORE-002303 (pedido de prueba, cancelado en los dos lados). ORE-002245 y ORE-002305 quedan con el aviso para el asesor: DistriSex pruebas los completó y la tienda los anuló después.
 - **Pendiente:** el primer pedido de un cliente real se avisa a DistriSex al enviarlo; ampliar la muestra del catálogo (el body de la muestra no existe en producción) y decidir el envío automático, con el sí de Daniel.
+
+### 2026-11-30 — D-718 (seguimiento): primer lote del catálogo real de DistriSex y dos fallas corregidas
+
+- **Aprobación:** Daniel, 30-nov («Amplía el catálogo»). Por cuidado se empezó con un lote de 50 productos (40 sencillos y 10 con variantes, todos con existencia, precio y foto) en vez de todo el catálogo.
+- **Simulación con el catálogo de producción (sin escribir):** 1.522 SKU leídos. Con la regla vigente de variantes salen 1.451 productos nuevos; 57 referencias ya son productos propios del comercio y no se tocan, 8 chocan con variantes que ya existen aparte, 4 no caben en dos ejes y 8 llegan sin precio al público. 562 están agotados en DistriSex.
+- **Lote de 50:** `soloReferencias` pasó de 3 a 53 en los dos flows de catálogo; el flow diario los creó en Katuq y `katuq-web-to-shopify` los publicó en la tienda, activos, con foto, precio y la cantidad de cada variante.
+- **Falla 1, existencias a medias:** en producción `/stock` pagina por producto y una página trae menos filas que `per_page` sin ser la última. El lector paraba en la primera página y dejaba en cero los SKU de las demás (44 de los 50 quedaron en cero en Katuq). Ahora manda `total_pages`. Backend `820e4b5a`.
+- **Falla 2, productos en cero:** un SKU sin precio al público se habría creado y publicado en $0. Ahora no se crea y se reporta (`PRICE_MISSING`). Backend `9f9472d3`.
+- **Estado:** los dos en producción con el merge `f3a0e74e` (Daniel: «Sí, publica»). Pruebas locales (D-566): `tests/distrisex` en verde con un caso nuevo por falla, que falla sin el cambio; `tests/flows` 23/23. Con los arreglos, la simulación del resto da 1.393 productos por crear y 77 que no entran.
+- **Pendiente:** confirmar las existencias de los 50 en Katuq y en la tienda después de la corrida siguiente; cargar el resto del catálogo con el sí de Daniel; primer pedido de un cliente real, avisando a DistriSex.
