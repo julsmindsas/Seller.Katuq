@@ -1,5 +1,5 @@
 /**
- * Devoluciones de pagos de pasarela, a mano (D-723). Espejo de la regla del backend
+ * Devoluciones de pagos de pasarela, a mano (D-802). Espejo de la regla del backend
  * (`services/orders/devolucionPago.js`, función `vista`): solo decide qué se MUESTRA; al marcar
  * «Devuelto» el servidor vuelve a validar todo.
  *

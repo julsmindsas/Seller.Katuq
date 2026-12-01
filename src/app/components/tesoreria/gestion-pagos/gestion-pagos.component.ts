@@ -70,7 +70,7 @@ export class GestionPagosComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** D-724: pestaña «Devoluciones» (pagos de pasarela de pedidos cancelados). */
+  /** D-803: pestaña «Devoluciones» (pagos de pasarela de pedidos cancelados). */
   get devolucionesActivas(): boolean {
     return this.features.isEnabled('paymentRefundTracking');
   }
@@ -99,7 +99,7 @@ export class GestionPagosComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadMetrics();
-    // D-747: el aviso de la campana abre directo «Devoluciones» (?pestana=devoluciones), también si ya estabas aquí.
+    // D-810: el aviso de la campana abre directo «Devoluciones» (?pestana=devoluciones), también si ya estabas aquí.
     this.route.queryParamMap.pipe(takeUntil(this.destroy$)).subscribe((p) => {
       if (p.get('pestana') === 'devoluciones' && this.devolucionesActivas) {
         this.irAPestana(5);
@@ -212,7 +212,7 @@ export class GestionPagosComponent implements OnInit, OnDestroy {
     this.loadMetrics();
   }
 
-  /** D-747: cuántos pagos de pasarela siguen por devolver (número de la pestaña «Devoluciones»). */
+  /** D-810: cuántos pagos de pasarela siguen por devolver (número de la pestaña «Devoluciones»). */
   devolucionesPorDevolver = 0;
 
   private loadDevoluciones(): void {

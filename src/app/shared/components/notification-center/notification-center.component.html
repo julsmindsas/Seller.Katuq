@@ -83,7 +83,7 @@
   <app-novedades-lista *ngIf="vista === 'novedades'" [notas]="novedades"></app-novedades-lista>
 
   <ng-container *ngIf="vista === 'avisos'">
-  <!-- D-747: pagos de pasarela por devolver que ya pasaron los días de aviso. Se va solo al marcar «Devuelto». -->
+  <!-- D-810: pagos de pasarela por devolver que ya pasaron los días de aviso. Se va solo al marcar «Devuelto». -->
   <div class="nc-devoluciones" *ngIf="devolucionesAtrasadas > 0 && !showPreferences && !showClearConfirm" role="alert">
     <i class="fa fa-undo nc-devoluciones-icono" aria-hidden="true"></i>
     <div class="nc-devoluciones-texto">

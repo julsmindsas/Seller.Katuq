@@ -10,7 +10,7 @@ import { abrirMarcarDevuelto } from '../../../../shared/utils/devolucion-pago-di
 import { puedeMarcarDevolucion } from '../../../../shared/utils/devolucion-pago';
 
 /**
- * D-724: tablero de devoluciones de Tesorería. Pagos de pasarela de pedidos cancelados: los que
+ * D-803: tablero de devoluciones de Tesorería. Pagos de pasarela de pedidos cancelados: los que
  * faltan por devolver (los más viejos arriba, «atrasado» desde `diasAviso` días) y los devueltos en
  * un periodo, con el resumen. Se ve con la bandera `paymentRefundTracking`; el servidor exige
  * Administrador o Tesorería (mismos roles que «Marcar como devuelto»).

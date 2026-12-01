@@ -6787,7 +6787,7 @@ $pd-chip-border: var(--ds-control-border);
   .pedido-row { min-height: 56px; }
 }
 
-// D-723: «Pago por devolver» (ámbar) y «Devuelto» (gris) de pagos de pasarela. Nombres sin «p-»
+// D-802: «Pago por devolver» (ámbar) y «Devuelto» (gris) de pagos de pasarela. Nombres sin «p-»
 // (trampa de [class*="p-"] del CSS global).
 .devpago-chip {
   display: inline-flex; align-items: center; gap: 4px;

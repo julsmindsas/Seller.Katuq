@@ -130,7 +130,7 @@ export class AlertasTesoreriaComponent implements OnChanges, OnDestroy {
   tipoLabel(grupo: AlertGroup): string {
     // Ticket 1452: pago de más que el ajuste al peso no tocó.
     if (grupo?.alertType === 'sobrepago') return this.translate.instant('tesoreria.alertasTesoreria.tipoSobrepago');
-    // D-739: pago doble, pago a un pedido cancelado o anulación avisados por la pasarela.
+    // D-807: pago doble, pago a un pedido cancelado o anulación avisados por la pasarela.
     if (grupo?.alertType === 'pago_pasarela') return this.translate.instant('tesoreria.alertasTesoreria.tipoPagoPasarela');
     return grupo?.alertType === 'duplicate_file'
       ? this.translate.instant('tesoreria.alertasTesoreria.tipoArchivoRepetido')

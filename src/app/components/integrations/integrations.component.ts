@@ -69,7 +69,7 @@ const NOMBRES_CAMPO: { [campo: string]: string } = {
 const BANDERA_DE_PROVEEDOR: { [proveedor: string]: CompanyFeatureFlag } = {
   addi: 'storeInstallmentPayments',
   sistecredito: 'storeInstallmentPayments',
-  // D-722: Bold se ofrece solo a los comercios con la pasarela encendida.
+  // D-801: Bold se ofrece solo a los comercios con la pasarela encendida.
   bold: 'paymentGatewayBold',
 };
 
@@ -382,12 +382,12 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
     return this.selectedIntegrationType === 'addi' || this.selectedIntegrationType === 'sistecredito';
   }
 
-  /** Bold (D-722): pasarela de pago; también se prueba antes de guardar, como Addi. */
+  /** Bold (D-801): pasarela de pago; también se prueba antes de guardar, como Addi. */
   get esBold(): boolean {
     return this.selectedIntegrationType === 'bold';
   }
 
-  /** Proveedores que solo se guardan con una prueba de conexión exitosa (D-518, D-722). */
+  /** Proveedores que solo se guardan con una prueba de conexión exitosa (D-518, D-801). */
   get pruebaObligatoria(): boolean {
     return this.esPagoACuotas || this.esBold;
   }
@@ -1158,7 +1158,7 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Bold (D-722): las dos llaves salen del panel de Bold (Integraciones › Llaves de
+   * Bold (D-801): las dos llaves salen del panel de Bold (Integraciones › Llaves de
    * integración), del mismo ambiente. La secreta se guarda cifrada y no vuelve al
    * navegador. Nace en Pruebas, como las demás pasarelas nuevas.
    */
@@ -2115,7 +2115,7 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
 
     // Al editar, las claves guardadas no llegan al navegador: probar con los
     // campos vacíos siempre fallaba aunque la conexión funcionara.
-    // Bold (D-722) prueba solo con la llave de identidad: la secreta guardada no hace falta.
+    // Bold (D-801) prueba solo con la llave de identidad: la secreta guardada no hace falta.
     const faltan = this.esBold ? [] : this.clavesVaciasAlEditar();
     if (faltan.length) {
       this.pruebaConexion = 'idle';
@@ -3583,7 +3583,7 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** Dirección del aviso de pago de Bold de esta empresa (D-738), para pegarla en el panel de Bold. */
+  /** Dirección del aviso de pago de Bold de esta empresa (D-806), para pegarla en el panel de Bold. */
   get webhookUrlBold(): string {
     const base = (environment as any).urlApi || 'https://back.katuq.com';
     let companyId = '';

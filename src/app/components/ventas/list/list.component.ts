@@ -191,7 +191,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
   private proveedorPorTipo: { orderInvoice: ProveedorResuelto; posInvoice: ProveedorResuelto } | null = null;
   // Con inject() para no cambiar el constructor.
   private companyFeatures = inject(CompanyFeaturesService);
-  // D-723: «Pago por devolver» / «Devuelto» de pagos de pasarela (bandera paymentRefundTracking).
+  // D-802: «Pago por devolver» / «Devuelto» de pagos de pasarela (bandera paymentRefundTracking).
   private devolucionPago = inject(DevolucionPagoService);
   // D-624 (ticket 1473): solo para «Despacho rápido», que abre Envíos con el pedido cargado.
   private routerDespacho = inject(Router);
@@ -618,7 +618,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       });
     }
 
-    // D-725: avisos que mandó la pasarela sobre este pedido.
+    // D-804: avisos que mandó la pasarela sobre este pedido.
     if (this.puedeVerAvisosPago()) {
       items.push({
         label: 'Avisos de pago',
@@ -627,7 +627,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       });
     }
 
-    // D-739: copiar el link de Bold del pedido, o uno nuevo si el anterior venció.
+    // D-807: copiar el link de Bold del pedido, o uno nuevo si el anterior venció.
     if (this.puedeNuevoLinkBold(pedido)) {
       items.push({
         label: 'Link de Bold',
@@ -636,7 +636,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       });
     }
 
-    // D-723: el pago de pasarela de un pedido cancelado ya se devolvió desde el panel de la pasarela.
+    // D-802: el pago de pasarela de un pedido cancelado ya se devolvió desde el panel de la pasarela.
     if (this.puedeMarcarDevuelto(pedido)) {
       items.push({
         label: 'Marcar pago como devuelto',
@@ -2497,7 +2497,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
    * sistema contable; la factura queda en el historial del pedido.
    */
   /**
-   * D-723: «Pago por devolver» (pedido pagado por pasarela y cancelado) o «Devuelto». null si no
+   * D-802: «Pago por devolver» (pedido pagado por pasarela y cancelado) o «Devuelto». null si no
    * aplica o la bandera `paymentRefundTracking` está apagada. Regla espejo del servidor.
    */
   devolucionDe(pedido: any): DevolucionPagoVista | null {
@@ -2522,7 +2522,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
     return !!dev && dev.estado === 'por_devolver' && puedeMarcarDevolucion(this.UserLogged?.rol);
   }
 
-  /** D-725: «Avisos de pago» del pedido (Administración, Tesorería y soporte; bandera paymentRefundTracking). */
+  /** D-804: «Avisos de pago» del pedido (Administración, Tesorería y soporte; bandera paymentRefundTracking). */
   puedeVerAvisosPago(): boolean {
     return !this.isFromProduction && this.devolucionPago.activa && puedeMarcarDevolucion(this.UserLogged?.rol);
   }
@@ -2532,7 +2532,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
     abrirAvisosPago(this.devolucionPago, pedido);
   }
 
-  /** D-739: pedido cobrado con Bold y todavía sin pagar (ni cancelado). */
+  /** D-807: pedido cobrado con Bold y todavía sin pagar (ni cancelado). */
   puedeNuevoLinkBold(pedido: any): boolean {
     if (this.isFromProduction || !pedido?._id || !this.companyFeatures.isEnabled("paymentGatewayBold")) return false;
     if (pedido.pagoInformation?.provider !== "bold") return false;
@@ -2540,7 +2540,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * D-739: link de Bold para reenviar. El servidor solo crea uno nuevo si el anterior ya no sirve
+   * D-807: link de Bold para reenviar. El servidor solo crea uno nuevo si el anterior ya no sirve
    * (Bold no deja anular un link: dos vivos = riesgo de doble pago). Si el actual sigue vigente,
    * se ofrece copiarlo para reenviarlo tal cual.
    */
@@ -2583,7 +2583,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  /** D-723: registra que el pago de pasarela ya se devolvió, con la referencia de la pasarela. */
+  /** D-802: registra que el pago de pasarela ya se devolvió, con la referencia de la pasarela. */
   async marcarPagoDevuelto(pedido: any): Promise<void> {
     const dev = this.devolucionDe(pedido);
     if (!pedido || !dev || dev.estado !== 'por_devolver') return;
@@ -4479,7 +4479,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit(): void {
     this.cargarAccesoCambiarCliente();
-    // D-723: fecha desde la que el comercio marca devoluciones (solo con la bandera encendida).
+    // D-802: fecha desde la que el comercio marca devoluciones (solo con la bandera encendida).
     this.devolucionPago.desde().subscribe(() => this.changeDetectorRef.markForCheck());
     // Ticket 1448: «Crédito» solo se ofrece como filtro con la bandera `estadoCredito` encendida.
     if (this.companyFeatures.isEnabled("estadoCredito")) {

@@ -7,7 +7,7 @@ import { COMPROBANTE_MAX_BYTES, COMPROBANTE_TIPOS, DevolucionPagoService } from 
 /** Lo que la ventana necesita del pedido: id, valor, pasarela y transacción. */
 export interface PedidoPorDevolver {
   id: string;
-  /** Para la carpeta del comprobante (D-748); sin él se usa el id. */
+  /** Para la carpeta del comprobante (D-811); sin él se usa el id. */
   nroPedido?: string | null;
   valor?: number;
   pasarela?: string | null;
@@ -15,9 +15,9 @@ export interface PedidoPorDevolver {
 }
 
 /**
- * D-723 / D-724: ventana «Marcar pago como devuelto» (lista de pedidos y tablero de Tesorería).
+ * D-802 / D-803: ventana «Marcar pago como devuelto» (lista de pedidos y tablero de Tesorería).
  * Pide la referencia de la pasarela (obligatoria), la fecha (hoy en Colombia, no futura) y una
- * observación, y desde D-748 el comprobante (foto o PDF, obligatorio); el servidor vuelve a validar todo. Devuelve el registro guardado o null si se cancela.
+ * observación, y desde D-811 el comprobante (foto o PDF, obligatorio); el servidor vuelve a validar todo. Devuelve el registro guardado o null si se cancela.
  */
 export async function abrirMarcarDevuelto(
   servicio: DevolucionPagoService,

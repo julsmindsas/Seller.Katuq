@@ -1632,7 +1632,7 @@ export class IntegrationsService {
           logo: "",
           active: true,
         },
-        // D-722: Bold. Sin logo; el formulario lo esconde con la bandera paymentGatewayBold apagada.
+        // D-801: Bold. Sin logo; el formulario lo esconde con la bandera paymentGatewayBold apagada.
         {
           id: "bold",
           name: "Bold",

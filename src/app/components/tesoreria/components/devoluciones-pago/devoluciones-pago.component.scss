@@ -1,5 +1,5 @@
 @import '../../tesoreria-shared';
-// D-724: tablero de devoluciones. Nombres de clase sin «p-» (trampa de [class*="p-"] del CSS global).
+// D-803: tablero de devoluciones. Nombres de clase sin «p-» (trampa de [class*="p-"] del CSS global).
 @include config-pagina;
 
 :host { display: block; }
@@ -116,7 +116,7 @@ button.tk-dev-card {
   .tk-sub { font-size: 12px !important; }
 }
 
-/* D-748: enlace al comprobante de la devolución */
+/* D-811: enlace al comprobante de la devolución */
 .tk-dev-comp {
   display: inline-flex;
   align-items: center;

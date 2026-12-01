@@ -4,7 +4,7 @@ import { escaparHtml } from './escapar-html';
 import { AvisoPago, DevolucionPagoService } from '../services/ventas/devolucion-pago.service';
 
 /**
- * D-725: ventana «Avisos de pago» del pedido. Muestra cada aviso que la pasarela mandó (Wompi,
+ * D-804: ventana «Avisos de pago» del pedido. Muestra cada aviso que la pasarela mandó (Wompi,
  * ePayco y luego Bold): cuándo, qué estado reportó, transacción, monto, si la firma pasó y qué hizo
  * Katuq. Solo lectura, para soporte, Administración y Tesorería.
  */

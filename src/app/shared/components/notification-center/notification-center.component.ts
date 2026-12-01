@@ -82,7 +82,7 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
   public hayNovedades = false;
 
   /**
-   * D-747: pagos de pasarela por devolver que ya pasaron los días de aviso del comercio. No es una
+   * D-810: pagos de pasarela por devolver que ya pasaron los días de aviso del comercio. No es una
    * notificación guardada: se recalcula del tablero de Tesorería y solo se va cuando se devuelve el
    * dinero (marcar como leído no la quita). Solo con la bandera y para quien puede marcar «Devuelto».
    */
@@ -180,7 +180,7 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
         this.hayNovedades = hay;
       });
 
-    // D-747: devoluciones atrasadas (se revisa al entrar, cada 30 min y al abrir la campana)
+    // D-810: devoluciones atrasadas (se revisa al entrar, cada 30 min y al abrir la campana)
     this.features.isEnabled$('paymentRefundTracking')
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => this.cargarDevolucionesAtrasadas());
@@ -196,7 +196,7 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * D-747: cuántos pagos por devolver van atrasados. Solo pregunta con la bandera encendida y un rol
+   * D-810: cuántos pagos por devolver van atrasados. Solo pregunta con la bandera encendida y un rol
    * que pueda verlos: para otro rol el servidor responde 403, y un 403 cierra la sesión.
    */
   private cargarDevolucionesAtrasadas(): void {
@@ -236,7 +236,7 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
     return this.unreadCount + this.devolucionesAtrasadas;
   }
 
-  /** D-747: lleva a Tesorería › Devoluciones. */
+  /** D-810: lleva a Tesorería › Devoluciones. */
   public verDevoluciones(): void {
     this.closePanel();
     this.router.navigate(['/tesoreria'], { queryParams: { pestana: 'devoluciones' } });

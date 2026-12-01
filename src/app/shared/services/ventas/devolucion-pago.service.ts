@@ -6,7 +6,7 @@ import { BaseService } from '../base.service';
 import { CompanyFeaturesService } from '../company-features.service';
 import { DevolucionPagoVista } from '../../utils/devolucion-pago';
 
-/** D-748: comprobante de la devolución ya subido a Storage. */
+/** D-811: comprobante de la devolución ya subido a Storage. */
 export interface ComprobanteDevolucion {
   url: string;
   nombre?: string;
@@ -20,11 +20,11 @@ export interface DatosDevolucion {
   comprobante: ComprobanteDevolucion;
 }
 
-/** Tipos y tamaño que se aceptan como comprobante (D-748). */
+/** Tipos y tamaño que se aceptan como comprobante (D-811). */
 export const COMPROBANTE_TIPOS = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 export const COMPROBANTE_MAX_BYTES = 10 * 1024 * 1024;
 
-/** Un aviso de pago de una pasarela, ya traducido (D-725). */
+/** Un aviso de pago de una pasarela, ya traducido (D-804). */
 export interface AvisoPago {
   id: string;
   fecha: string | null;
@@ -46,7 +46,7 @@ export interface AvisosDePedido {
   resumen: { total: number; aplicados: number; ignorados: number; rechazados: number; fallidos: number };
 }
 
-/** Fila del tablero de devoluciones de Tesorería (D-724). */
+/** Fila del tablero de devoluciones de Tesorería (D-803). */
 export interface FilaDevolucion {
   id: string;
   nroPedido: string | null;
@@ -66,7 +66,7 @@ export interface FilaDevolucion {
   observacion?: string | null;
   marcadoPor?: string | null;
   marcadoEn?: string | null;
-  /** D-748: null en las devoluciones marcadas antes de pedir comprobante. */
+  /** D-811: null en las devoluciones marcadas antes de pedir comprobante. */
   comprobante?: { url: string; nombre: string | null } | null;
 }
 
@@ -82,7 +82,7 @@ export interface TableroDevoluciones {
 }
 
 /**
- * Devoluciones de pagos de pasarela, a mano (D-723).
+ * Devoluciones de pagos de pasarela, a mano (D-802).
  *  - `desde()`: fecha desde la que el comercio marca devoluciones (null = función apagada o sin
  *    fecha). Solo se pide con la bandera `paymentRefundTracking` encendida: apagada, el servidor
  *    responde 403 y no hay nada que mostrar.
@@ -117,7 +117,7 @@ export class DevolucionPagoService extends BaseService {
     return this.desde$;
   }
 
-  /** D-724: tablero de Tesorería (Administrador y Tesorería). Fechas AAAA-MM-DD para los devueltos. */
+  /** D-803: tablero de Tesorería (Administrador y Tesorería). Fechas AAAA-MM-DD para los devueltos. */
   listar(filtro: { estado?: string; desde?: string; hasta?: string } = {}): Observable<TableroDevoluciones> {
     const q = Object.entries(filtro)
       .filter(([, v]) => !!v)
@@ -126,13 +126,13 @@ export class DevolucionPagoService extends BaseService {
     return this.getSinLoader<any>(`/v1/orders/devolucion-pago/lista${q ? '?' + q : ''}`).pipe(map((r) => r.data as TableroDevoluciones));
   }
 
-  /** D-725: historial de avisos de pago del pedido (solo lectura). */
+  /** D-804: historial de avisos de pago del pedido (solo lectura). */
   avisos(orderId: string): Observable<AvisosDePedido> {
     return this.getSinLoader<any>(`/v1/orders/${encodeURIComponent(orderId)}/avisos-pago`).pipe(map((r) => r.data as AvisosDePedido));
   }
 
   /**
-   * D-748: sube el comprobante a la misma carpeta de los comprobantes de pago y devuelve su dirección
+   * D-811: sube el comprobante a la misma carpeta de los comprobantes de pago y devuelve su dirección
    * y huella SHA-256. El servidor solo acepta direcciones de Storage dentro de esa carpeta.
    */
   async subirComprobante(nroPedido: string, archivo: File): Promise<ComprobanteDevolucion> {
@@ -172,7 +172,7 @@ export class DevolucionPagoService extends BaseService {
     );
   }
 
-  /** D-739: link nuevo de Bold cuando el anterior ya no sirve (el servidor lo comprueba con Bold). */
+  /** D-807: link nuevo de Bold cuando el anterior ya no sirve (el servidor lo comprueba con Bold). */
   nuevoLinkBold(orderId: string): Observable<{ linkPago: string; linkId: string; venceEn: string; monto: number; nroPedido: string }> {
     return this.postSinLoader<any>(`/v1/orders/${encodeURIComponent(orderId)}/bold/nuevo-link`, {}).pipe(map((r) => r.data));
   }
