@@ -14678,3 +14678,12 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Falla 2, productos en cero:** un SKU sin precio al público se habría creado y publicado en $0. Ahora no se crea y se reporta (`PRICE_MISSING`). Backend `9f9472d3`.
 - **Estado:** los dos en producción con el merge `f3a0e74e` (Daniel: «Sí, publica»). Pruebas locales (D-566): `tests/distrisex` en verde con un caso nuevo por falla, que falla sin el cambio; `tests/flows` 23/23. Con los arreglos, la simulación del resto da 1.393 productos por crear y 77 que no entran.
 - **Pendiente:** confirmar las existencias de los 50 en Katuq y en la tienda después de la corrida siguiente; cargar el resto del catálogo con el sí de Daniel; primer pedido de un cliente real, avisando a DistriSex.
+
+### 2026-12-02 — D-718 (seguimiento): catálogo completo de DistriSex cargado en OH MY STORE
+
+- **Aprobación:** Daniel, 2-dic («si» a cargar los productos restantes).
+- **Carga:** cuatro lotes de unos 350, con la publicación en la tienda entre uno y otro. Katuq pasó de 8.699 a 10.094 productos (1.395 nuevos de DistriSex). Al final, `soloReferencias` quedó vacío en `distrisex-catalog-full-oms` y `distrisex-catalog-changes-oms`: el flow diario toma todo el catálogo y los productos nuevos de DistriSex entran solos.
+- **No entran (77):** 57 referencias que ya son productos propios del comercio, 8 sin precio al público, 8 con variantes que ya existen aparte y 4 cuyas variantes no caben. Una referencia de Guía Cereza quedó con DistriSex de respaldo, como dice D-718.
+- **Tienda:** 892 productos de DistriSex activos, todos los que tienen existencias. Cuadre a las 15:43 UTC: 876 iguales; los otros 16 difieren en 1 o 2 unidades por la diferencia de horario entre las dos corridas de existencias. En total son 302.993 unidades en Katuq y 303.003 en la tienda. 555 productos agotados en DistriSex no se publican, porque `katuq-product-changed` omite los que tienen `exposicion.disponible: false`.
+- **Pendiente:** un producto que nace agotado no aparece en la tienda cuando DistriSex lo repone, porque el flujo de existencias no toca el producto. Hay que decidir si debe aparecer solo. Sigue pendiente el primer pedido de un cliente real, acompañado por DistriSex.
+- **Nota operativa:** `runCleanupService` marca como zombie una publicación larga (`BACKEND_RESTART`) aunque el proceso no se haya reiniciado. La corrida termina bien después.
