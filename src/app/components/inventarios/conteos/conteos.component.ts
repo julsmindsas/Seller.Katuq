@@ -10,6 +10,9 @@ import {
 import { Bodega } from '../../../shared/models/inventarios/bodega.model';
 import { TipoMovimientoInventario } from '../enums/tipos-movimiento.enum';
 
+/** Ticket 1690: valor del filtro para las líneas sin marca, categoría o subcategoría. */
+const SIN_DATO = '__sin__';
+
 /**
  * Conteos cíclicos: contar un pedazo chico de la bodega cada día en vez del
  * conteo general que cierra la operación un día entero.
@@ -45,6 +48,11 @@ export class ConteosComponent implements OnInit {
 
   /** Texto para encontrar un producto en un conteo largo (nombre, referencia o ubicación). */
   filtro = '';
+
+  /** Ticket 1690: filtros por marca y familia dentro del conteo. '' = todas; SIN_DATO = las líneas sin ese dato. */
+  filtroMarca = '';
+  filtroCategoria = '';
+  filtroSubcategoria = '';
 
   sesiones: SesionConteo[] = [];
   sesion: SesionConteo | null = null;
@@ -88,14 +96,97 @@ export class ConteosComponent implements OnInit {
       : `Armar conteo de ${this.tamano} productos`;
   }
 
-  /** Las líneas del conteo abierto que coinciden con el buscador; sin texto, todas. */
+  /** Las líneas del conteo abierto que coinciden con el buscador y los filtros; sin nada, todas. */
   get lineasVisibles(): LineaConteo[] {
     const lineas = this.sesion?.lineas || [];
     const texto = (this.filtro || '').trim().toLowerCase();
-    if (!texto) return lineas;
-    return lineas.filter((l) =>
-      [l.nombre, l.referencia, l.productoId, l.ubicacion].some((campo) => String(campo || '').toLowerCase().includes(texto)),
+    if (!texto && !this.hayFiltrosFamilia) return lineas;
+    return lineas.filter(
+      (l) =>
+        this.coincide(l, 'marca', this.filtroMarca) &&
+        this.coincide(l, 'categoria', this.filtroCategoria) &&
+        this.coincide(l, 'subcategoria', this.filtroSubcategoria) &&
+        (!texto ||
+          [l.nombre, l.referencia, l.productoId, l.ubicacion].some((campo) => String(campo || '').toLowerCase().includes(texto))),
     );
+  }
+
+  get hayFiltrosFamilia(): boolean {
+    return !!(this.filtroMarca || this.filtroCategoria || this.filtroSubcategoria);
+  }
+
+  /** ¿Hay buscador o algún filtro puesto? (para el «Mostrando N de M»). */
+  get hayFiltros(): boolean {
+    return !!(this.filtro || '').trim() || this.hayFiltrosFamilia;
+  }
+
+  private coincide(linea: LineaConteo, campo: 'marca' | 'categoria' | 'subcategoria', filtro: string): boolean {
+    if (!filtro) return true;
+    const valor = String(linea[campo] || '').trim();
+    return filtro === SIN_DATO ? !valor : valor === filtro;
+  }
+
+  // Ticket 1690: opciones de cada filtro, sacadas de las líneas del mismo conteo, con cuántos productos tiene cada
+  // una. Se guardan mientras no cambien las líneas (o la categoría, para la subcategoría).
+  private cacheOpciones = new Map<string, { lineas: LineaConteo[]; opciones: { valor: string; etiqueta: string; n: number }[] }>();
+
+  private opcionesDe(campo: 'marca' | 'categoria' | 'subcategoria', clave: string, lineas: LineaConteo[]) {
+    if (!this.cacheOpciones) this.cacheOpciones = new Map();
+    const guardado = this.cacheOpciones.get(clave);
+    if (guardado && guardado.lineas === lineas) return guardado.opciones;
+    const cuenta = new Map<string, number>();
+    let sinDato = 0;
+    for (const l of lineas) {
+      const valor = String(l[campo] || '').trim();
+      if (valor) cuenta.set(valor, (cuenta.get(valor) || 0) + 1);
+      else sinDato++;
+    }
+    const opciones = [...cuenta.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0], 'es', { sensitivity: 'base', numeric: true }))
+      .map(([valor, n]) => ({ valor, etiqueta: valor, n }));
+    if (sinDato) {
+      const etiqueta = campo === 'marca' ? 'Sin marca' : campo === 'categoria' ? 'Sin categoría' : 'Sin subcategoría';
+      opciones.push({ valor: SIN_DATO, etiqueta, n: sinDato });
+    }
+    this.cacheOpciones.set(clave, { lineas, opciones });
+    return opciones;
+  }
+
+  get opcionesMarca() {
+    return this.opcionesDe('marca', 'marca', this.sesion?.lineas || []);
+  }
+
+  get opcionesCategoria() {
+    return this.opcionesDe('categoria', 'categoria', this.sesion?.lineas || []);
+  }
+
+  /** Solo las subcategorías de la categoría escogida. */
+  get opcionesSubcategoria() {
+    if (!this.filtroCategoria) return [];
+    const lineas = this.sesion?.lineas || [];
+    const deLaCategoria = this.lineasDeCategoria(lineas);
+    return this.opcionesDe('subcategoria', 'subcategoria:' + this.filtroCategoria, deLaCategoria);
+  }
+
+  private cacheCategoria: { lineas: LineaConteo[]; categoria: string; resultado: LineaConteo[] } | null = null;
+
+  private lineasDeCategoria(lineas: LineaConteo[]): LineaConteo[] {
+    const c = this.cacheCategoria;
+    if (c && c.lineas === lineas && c.categoria === this.filtroCategoria) return c.resultado;
+    const resultado = lineas.filter((l) => this.coincide(l, 'categoria', this.filtroCategoria));
+    this.cacheCategoria = { lineas, categoria: this.filtroCategoria, resultado };
+    return resultado;
+  }
+
+  alCambiarCategoria(): void {
+    this.filtroSubcategoria = '';
+  }
+
+  limpiarFiltros(): void {
+    this.filtro = '';
+    this.filtroMarca = '';
+    this.filtroCategoria = '';
+    this.filtroSubcategoria = '';
   }
 
   armarConteo(): void {
@@ -108,7 +199,7 @@ export class ConteosComponent implements OnInit {
     this.inventarioService.crearConteo(this.bodegaSeleccionada, this.criterio, this.tamano).subscribe({
       next: (sesion) => {
         this.guardando = false;
-        this.filtro = '';
+        this.limpiarFiltros();
         this.sesion = sesion;
         this.cargarSesiones();
       },
@@ -135,7 +226,7 @@ export class ConteosComponent implements OnInit {
 
   cerrarDetalle(): void {
     this.sesion = null;
-    this.filtro = '';
+    this.limpiarFiltros();
     this.cargarSesiones();
   }
 

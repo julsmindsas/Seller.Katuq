@@ -14687,3 +14687,23 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Tienda:** 892 productos de DistriSex activos, todos los que tienen existencias. Cuadre a las 15:43 UTC: 876 iguales; los otros 16 difieren en 1 o 2 unidades por la diferencia de horario entre las dos corridas de existencias. En total son 302.993 unidades en Katuq y 303.003 en la tienda. 555 productos agotados en DistriSex no se publican, porque `katuq-product-changed` omite los que tienen `exposicion.disponible: false`.
 - **Pendiente:** un producto que nace agotado no aparece en la tienda cuando DistriSex lo repone, porque el flujo de existencias no toca el producto. Hay que decidir si debe aparecer solo. Sigue pendiente el primer pedido de un cliente real, acompañado por DistriSex.
 - **Nota operativa:** `runCleanupService` marca como zombie una publicación larga (`BACKEND_RESTART`) aunque el proceso no se haya reiniciado. La corrida termina bien después.
+
+### 2026-12-02 — Tickets 1684 y 1685 (OH MY STORE): «Agregar producto» al editar un pedido usa la lista del cliente del pedido (sin número nuevo)
+- **Causa:** el catálogo y `ConfProductToCartComponent` toman la lista de precios de `sessionStorage['cliente']`, que es el último cliente abierto en el navegador. En ORE-002119 y ORE-002249 las líneas agregadas al editar quedaron a precio de público aunque el cliente es mayorista. El backend calcula IVA y `precioEfectivoSinIva` con la lista del cliente (las facturas SIIGO 7723 y 7774 salieron bien), pero el subtotal legado suma `precioUnitarioSinIva`: Katuq mostraba subtotal y saldo inflados.
+- **Arreglo (Seller `c1fa6e18`):** en `ventas/list`, mientras está abierto «Agregar producto» o «Configurar» de una línea, `sessionStorage['cliente']` es el cliente del pedido y al cerrar se deja como estaba (mismo patrón del editor de cotizaciones). Pendiente aparte: si el pedido es de una campaña ya vencida, la pantalla aplica la lista de hoy y el backend la de la fecha del pedido.
+- **Estado:** sin publicar; falta prueba en Chrome.
+
+### 2026-12-02 — D-746: los pedidos de Shopify guardan la tarifa de IVA de cada línea (tickets 1686 y 1687, OH MY STORE)
+- **Causa:** el `mapper` del flow `shopify-orders-to-cereza-7e6ab5a3` saca el % de IVA del total del pedido con el envío sin IVA adentro (ORE-002126 al 16 %, ORE-002177 al 15 %). SIIGO factura al 19 % sobre la base inflada: las facturas 7970 y 7971 quedaron por encima de lo pagado.
+- **Decisión de Santiago (2-dic), propuesta OpenSpec `shopify-iva-por-linea` (backend `befbb50b`):** solo cambia `mapping.carrito`; cada línea toma su tarifa de `line_items[].tax_lines`; sin `tax_lines`, el % del pedido sin el envío. Script `scripts/fix-shopify-cereza-iva-por-linea.js` (simula; `--apply --version-viva=<N>` en transacción) y lista de afectados de solo lectura `scripts/facturacion/shopify-iva-mal-calculado.js`.
+- **Pruebas:** 8/8 con el motor de expresiones real (local, D-566); simulación en katuq_dev. En la copia (hasta el 3-nov): 37 pedidos con tarifa inválida, 1 facturado (ORE-001870, SIIGO 7497).
+- **Pendiente (con el sí de Daniel):** simular y aplicar en producción (v30 → v31) y sacar la lista de afectados para Jerónimo (notas crédito).
+
+### 2026-12-02 — Ticket 1689 (ALMARA): «Registró el pago» en Tesorería (sin número nuevo)
+- **Seller `0cd07a3e`:** columna nueva en Gestión de pagos con quién registró el pago (`usuarioRegistro`; si es un correo, el nombre del usuario de la empresa). «Vendedor» sigue siendo el asesor del pedido. Sin publicar.
+
+### 2026-12-02 — D-747: filtrar un conteo de bodega por marca, categoría y subcategoría (ticket 1690, ALMACEN BOMBAS)
+- **Decisión de Santiago (2-dic), propuesta OpenSpec `conteo-filtro-familia` (backend `051c4f85`):** cada línea del conteo trae `marca`, `categoria` y `subcategoria` del producto (solo lectura; familia con `rutaCategoria`, como el filtro del inventario por bodega del ticket 1062). Los conteos viejos se completan al leer sin escribir. En el detalle, selectores Marca / Categoría / Subcategoría combinados con el buscador; guardar y ajustar siguen sobre todas las líneas. Excepción de solo lectura a D-134 aprobada por Santiago: marca y familia para presentación, sin cambiar el write-set.
+- **Pruebas:** backend 14/14 del servicio de conteos y contra katuq_dev (solo lectura) un conteo viejo de BOD-008 sale con las 18 líneas con familia, sin escribir; Seller tsc, build y spec del conteo 11/11 (corrido en Node: Karma no arranca porque falta `quill` en node_modules).
+- **Ojo:** en la copia, 1.215 de 1.287 productos de ALMACEN BOMBAS tienen marca «Almacen Bombas»; el filtro por marca solo sirve si completan la marca real.
+- **Estado:** sin publicar; falta prueba en Chrome.

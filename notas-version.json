@@ -248,5 +248,6 @@
   {"fecha":"2026-12-01T00:19:00Z","tipo":"CORRIGE","modulos":["ventas/pedidos"],"texto":"En Facturación de un pedido, «Nuevos Datos» ya guarda: si el pedido llegó de tu página con un dato que no es un documento, escribe la cédula o el NIT correcto y Katuq te ofrece usarlo en el pedido para que lo factures."},
   {"fecha":"2026-12-02T14:48:00Z","tipo":"CORRIGE","modulos":["ventas/pedidos"],"texto":"En Facturación de un pedido, «Eliminar» y «Editar» un dato de facturación ya guardan el cambio en la ficha del cliente."},
   {"fecha":"2026-12-02T15:50:00Z","tipo":"CORRIGE","modulos":["ventas/pedidos"],"texto":"Al editar un pedido, los productos que agregas salen con la lista de precios del cliente del pedido (por ejemplo, precio de mayorista), y el subtotal y el saldo cuadran con la factura."},
-  {"fecha":"2026-12-02T15:50:00Z","tipo":"NUEVO","modulos":["tesoreria"],"texto":"En Tesorería, la lista de pagos muestra quién registró cada pago, al lado del vendedor del pedido."}
+  {"fecha":"2026-12-02T15:50:00Z","tipo":"NUEVO","modulos":["tesoreria"],"texto":"En Tesorería, la lista de pagos muestra quién registró cada pago, al lado del vendedor del pedido."},
+  {"fecha":"2026-12-02T16:30:00Z","tipo":"MEJORA","modulos":["inventario/conteos"],"texto":"En un conteo de bodega puedes filtrar los productos por marca, categoría y subcategoría para organizar el conteo. Lo que guardes sigue siendo de todo el conteo."}
 ]

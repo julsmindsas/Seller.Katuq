@@ -126,11 +126,47 @@
         </div>
       </div>
 
-      <label class="cnt-buscador" *ngIf="s.lineas.length > 15">
-        <span>Buscar en este conteo</span>
-        <input type="search" [(ngModel)]="filtro" placeholder="Nombre, referencia o ubicación" />
-        <small *ngIf="filtro">Mostrando {{ lineasVisibles.length }} de {{ s.lineas.length }}</small>
-      </label>
+      <div class="cnt-filtros" *ngIf="s.lineas.length > 15">
+        <label class="cnt-buscador">
+          <span>Buscar en este conteo</span>
+          <input type="search" [(ngModel)]="filtro" placeholder="Nombre, referencia o ubicación" />
+        </label>
+
+        <!-- Ticket 1690: organizar el conteo por marca y familia -->
+        <label class="cnt-buscador" *ngIf="opcionesMarca.length > 1">
+          <span>Marca</span>
+          <select [(ngModel)]="filtroMarca">
+            <option value="">Todas</option>
+            <option *ngFor="let o of opcionesMarca" [value]="o.valor">{{ o.etiqueta }} ({{ o.n }})</option>
+          </select>
+        </label>
+
+        <ng-container *ngIf="opcionesCategoria.length > 1">
+          <label class="cnt-buscador">
+            <span>Categoría</span>
+            <select [(ngModel)]="filtroCategoria" (ngModelChange)="alCambiarCategoria()">
+              <option value="">Todas</option>
+              <option *ngFor="let o of opcionesCategoria" [value]="o.valor">{{ o.etiqueta }} ({{ o.n }})</option>
+            </select>
+          </label>
+
+          <label class="cnt-buscador">
+            <span>Subcategoría</span>
+            <select [(ngModel)]="filtroSubcategoria" [disabled]="!filtroCategoria"
+                    [title]="filtroCategoria ? '' : 'Escoja primero una categoría'">
+              <option value="">Todas</option>
+              <option *ngFor="let o of opcionesSubcategoria" [value]="o.valor">{{ o.etiqueta }} ({{ o.n }})</option>
+            </select>
+          </label>
+        </ng-container>
+
+        <button type="button" class="cnt-accion cnt-limpiar" *ngIf="hayFiltros" (click)="limpiarFiltros()">
+          Quitar filtros
+        </button>
+      </div>
+      <small class="cnt-mostrando" *ngIf="hayFiltros">
+        Mostrando {{ lineasVisibles.length }} de {{ s.lineas.length }}
+      </small>
 
       <div class="cnt-tabla-marco">
         <table class="cnt-tabla">
