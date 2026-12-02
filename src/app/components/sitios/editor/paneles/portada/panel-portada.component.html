@@ -43,6 +43,21 @@
       <small class="portada__ayuda" *ngIf="!conTextoPorFoto">Mientras ninguna foto tenga título, subtítulo, botón o alineación
         propios, la portada sale con un solo texto, como hasta ahora.</small>
 
+      <div class="portada__campo">
+        <span class="portada__etiqueta" id="portada-carrusel-marca">Logo sobre el texto de cada foto (opcional)</span>
+        <div class="portada__foto" role="group" aria-labelledby="portada-carrusel-marca">
+          <img *ngIf="datos.marcaImagen" [src]="datos.marcaImagen" alt="" />
+          <label class="portada__archivo">
+            {{ subiendoMarca === 'marca' ? 'Subiendo…' : (datos.marcaImagen ? 'Cambiar' : 'Elegir una imagen') }}
+            <input type="file" accept="image/*" (change)="subirDeMarca($event, 'marca')" [disabled]="!!subiendoMarca" />
+          </label>
+          <button type="button" class="portada__quitar" *ngIf="datos.marcaImagen" (click)="quitarMarca()">Quitar</button>
+        </div>
+        <small class="portada__ayuda">Sale arriba del texto en las fotos que llevan texto propio. Con «Fondo claro» sube la versión
+          oscura del logo, con fondo transparente. En la altura «Banner», si todas las fotos tienen etiqueta, el indicador del
+          carrusel sale como barras junto a la etiqueta.</small>
+      </div>
+
       <div class="portada__espacio" *ngFor="let f of fotos; let i = index; trackBy: porIndice">
         <div class="portada__cabeza">
           <strong class="portada__nombre">Foto {{ i + 1 }} de {{ fotos.length }}</strong>
@@ -54,7 +69,7 @@
                placeholder="Una frase corta, como se la dirías a alguien por teléfono" />
 
         <label class="portada__etiqueta" [attr.for]="'portada-foto-ante-' + i">Etiqueta sobre el título (opcional)</label>
-        <input [id]="'portada-foto-ante-' + i" type="text" maxlength="40" [(ngModel)]="f.d.antetitulo" (ngModelChange)="cambiar()" placeholder="01 · Elige" />
+        <input [id]="'portada-foto-ante-' + i" type="text" maxlength="40" [(ngModel)]="f.d.antetitulo" (ngModelChange)="cambiar()" placeholder="01 Elige" />
 
         <label class="portada__etiqueta" [attr.for]="'portada-foto-titulo-' + i">Título de esta foto</label>
         <input [id]="'portada-foto-titulo-' + i" type="text" [attr.maxlength]="maxTituloFoto" [(ngModel)]="f.d.titulo" (ngModelChange)="cambiar()"
