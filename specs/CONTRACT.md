@@ -14701,7 +14701,7 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Arreglo (Seller `c1fa6e18`):** en `ventas/list`, mientras está abierto «Agregar producto» o «Configurar» de una línea, `sessionStorage['cliente']` es el cliente del pedido y al cerrar se deja como estaba (mismo patrón del editor de cotizaciones). Pendiente aparte: si el pedido es de una campaña ya vencida, la pantalla aplica la lista de hoy y el backend la de la fecha del pedido.
 - **Estado:** sin publicar; falta prueba en Chrome.
 
-### 2026-12-02 — D-746: los pedidos de Shopify guardan la tarifa de IVA de cada línea (tickets 1686 y 1687, OH MY STORE)
+### 2026-12-02 — D-750: los pedidos de Shopify guardan la tarifa de IVA de cada línea (tickets 1686 y 1687, OH MY STORE)
 - **Causa:** el `mapper` del flow `shopify-orders-to-cereza-7e6ab5a3` saca el % de IVA del total del pedido con el envío sin IVA adentro (ORE-002126 al 16 %, ORE-002177 al 15 %). SIIGO factura al 19 % sobre la base inflada: las facturas 7970 y 7971 quedaron por encima de lo pagado.
 - **Decisión de Santiago (2-dic), propuesta OpenSpec `shopify-iva-por-linea` (backend `befbb50b`):** solo cambia `mapping.carrito`; cada línea toma su tarifa de `line_items[].tax_lines`; sin `tax_lines`, el % del pedido sin el envío. Script `scripts/fix-shopify-cereza-iva-por-linea.js` (simula; `--apply --version-viva=<N>` en transacción) y lista de afectados de solo lectura `scripts/facturacion/shopify-iva-mal-calculado.js`.
 - **Pruebas:** 8/8 con el motor de expresiones real (local, D-566); simulación en katuq_dev. En la copia (hasta el 3-nov): 37 pedidos con tarifa inválida, 1 facturado (ORE-001870, SIIGO 7497).
@@ -14710,8 +14710,10 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 ### 2026-12-02 — Ticket 1689 (ALMARA): «Registró el pago» en Tesorería (sin número nuevo)
 - **Seller `0cd07a3e`:** columna nueva en Gestión de pagos con quién registró el pago (`usuarioRegistro`; si es un correo, el nombre del usuario de la empresa). «Vendedor» sigue siendo el asesor del pedido. Sin publicar.
 
-### 2026-12-02 — D-747: filtrar un conteo de bodega por marca, categoría y subcategoría (ticket 1690, ALMACEN BOMBAS)
+### 2026-12-02 — D-751: filtrar un conteo de bodega por marca, categoría y subcategoría (ticket 1690, ALMACEN BOMBAS)
 - **Decisión de Santiago (2-dic), propuesta OpenSpec `conteo-filtro-familia` (backend `051c4f85`):** cada línea del conteo trae `marca`, `categoria` y `subcategoria` del producto (solo lectura; familia con `rutaCategoria`, como el filtro del inventario por bodega del ticket 1062). Los conteos viejos se completan al leer sin escribir. En el detalle, selectores Marca / Categoría / Subcategoría combinados con el buscador; guardar y ajustar siguen sobre todas las líneas. Excepción de solo lectura a D-134 aprobada por Santiago: marca y familia para presentación, sin cambiar el write-set.
 - **Pruebas:** backend 14/14 del servicio de conteos y contra katuq_dev (solo lectura) un conteo viejo de BOD-008 sale con las 18 líneas con familia, sin escribir; Seller tsc, build y spec del conteo 11/11 (corrido en Node: Karma no arranca porque falta `quill` en node_modules).
 - **Ojo:** en la copia, 1.215 de 1.287 productos de ALMACEN BOMBAS tienen marca «Almacen Bombas»; el filtro por marca solo sirve si completan la marca real.
 - **Estado:** sin publicar; falta prueba en Chrome.
+
+> **Renumeración (2-dic):** la rama `feature/pasarela-bold` ya había usado D-746 a D-749 (íconos de formas de pago y devoluciones en Tesorería, 30-nov y 1-dic). Las decisiones de esta sesión que salieron como D-746 y D-747 quedan como **D-750** (IVA por línea de Shopify, tickets 1686/1687) y **D-751** (filtro del conteo por marca y familia, ticket 1690). Los commits `befbb50b`, `051c4f85`, `7c67272e` y `c193e23d` dicen el número viejo.
