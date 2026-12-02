@@ -7,6 +7,7 @@ import {
   Output,
 } from "@angular/core";
 import Swal from "sweetalert2";
+import { Observable, of } from "rxjs";
 import { Pedido } from "../modelo/pedido";
 import { NgbModal } from "@ng-bootstrap/ng-bootstrap";
 import { InfoIndicativos } from "src/Mock/indicativosPais";
@@ -42,6 +43,10 @@ export class PedidoFacturacionComponent implements OnInit, AfterContentInit {
   @Input() pedidoGral: Pedido;
   @Input() datosFacturacionElectronica: any[];
   @Input() documentoBusqueda: any;
+  // Lista de pedidos (isEdit): ficha cuyos datos de facturación se muestran y datos que solo sirven para el
+  // pedido (no están en ninguna ficha). El formulario de la lista es la copia del cliente del pedido y no trae cd.
+  private cdFichaLista: string | null = null;
+  private soloDelPedido = new Set<any>();
   @Input() formulario: any;
   @Input() isEdit: boolean = false;
   @Input() generarFactura: boolean = false;
@@ -101,6 +106,7 @@ export class PedidoFacturacionComponent implements OnInit, AfterContentInit {
       };
       this.datosFacturacionElectronica = [];
       this.service.getClientByDocument(data).subscribe((res: any) => {
+        this.cdFichaLista = res?.cd || null;
         if (res.datosFacturacionElectronica && Array.isArray(res.datosFacturacionElectronica)) {
           res.datosFacturacionElectronica.forEach((x: any) => {
             this.datosFacturacionElectronica.push(x);
@@ -436,6 +442,7 @@ export class PedidoFacturacionComponent implements OnInit, AfterContentInit {
         if (!ficha?.cd) {
           if (!Array.isArray(this.datosFacturacionElectronica)) this.datosFacturacionElectronica = [];
           this.datosFacturacionElectronica.push(datos);
+          this.soloDelPedido.add(datos);
           this.ofrecerUsarEnPedido(datos, "No hay un cliente con ese documento: estos datos no quedan guardados en ninguna ficha.", false);
           return;
         }
@@ -452,6 +459,7 @@ export class PedidoFacturacionComponent implements OnInit, AfterContentInit {
         if (err?.status === 409) {
           if (!Array.isArray(this.datosFacturacionElectronica)) this.datosFacturacionElectronica = [];
           this.datosFacturacionElectronica.push(datos);
+          this.soloDelPedido.add(datos);
           this.ofrecerUsarEnPedido(datos, "Hay varias fichas con ese documento: estos datos no quedan guardados en ninguna.", false);
           return;
         }
@@ -471,6 +479,8 @@ export class PedidoFacturacionComponent implements OnInit, AfterContentInit {
       next: () => {
         if (!Array.isArray(this.datosFacturacionElectronica)) this.datosFacturacionElectronica = [];
         this.datosFacturacionElectronica.splice(0, this.datosFacturacionElectronica.length, ...lista);
+        this.cdFichaLista = cd;
+        this.soloDelPedido.clear();
         this.ofrecerUsarEnPedido(datos, nota, true);
       },
       error: (err) => {
@@ -483,6 +493,16 @@ export class PedidoFacturacionComponent implements OnInit, AfterContentInit {
         });
       },
     });
+  }
+
+  /**
+   * Lista de pedidos (isEdit): guarda la lista que se ve en la ficha de donde salió, solo el campo
+   * datosFacturacionElectronica y sin los datos que eran solo del pedido. Si no hay ficha, no hay nada que guardar.
+   */
+  private guardarListaDeLaLista$(): Observable<any> {
+    if (!this.cdFichaLista) return of(null);
+    const lista = this.datosFacturacionElectronica.filter((d: any) => !this.soloDelPedido.has(d));
+    return this.service.editClient({ cd: this.cdFichaLista, datosFacturacionElectronica: lista });
   }
 
   /** Como en el ticket 1196: se pregunta de una vez si los datos nuevos se usan en el pedido. */
@@ -646,6 +666,21 @@ export class PedidoFacturacionComponent implements OnInit, AfterContentInit {
     );
   }
   eliminarDato(index: number): void {
+    if (this.isEdit) {
+      // Lista de pedidos: el formulario no trae cd; se guarda la lista en la ficha de donde salió.
+      const [quitado] = this.datosFacturacionElectronica.splice(index, 1);
+      const eraSoloDelPedido = this.soloDelPedido.delete(quitado);
+      const guardado$ = eraSoloDelPedido ? of(null) : this.guardarListaDeLaLista$();
+      guardado$.subscribe({
+        next: () => Swal.fire({ title: "Eliminado!", text: "Eliminado con exito", icon: "success", confirmButtonText: "Ok" }),
+        error: (err) => {
+          console.error("Error al eliminar datos de facturación:", err);
+          this.datosFacturacionElectronica.splice(index, 0, quitado);
+          Swal.fire({ title: "Error", text: "No se pudo eliminar. Intente nuevamente.", icon: "error", confirmButtonText: "Ok" });
+        },
+      });
+      return;
+    }
     // Eliminar el elemento en el índice especificado
     this.datosFacturacionElectronica.splice(index, 1);
     const data = {
@@ -688,8 +723,10 @@ export class PedidoFacturacionComponent implements OnInit, AfterContentInit {
       ciudad: this.ciudad_municipio,
       codigoPostal: this.codigo_postal,
     };
+    const anterior = this.datosFacturacionElectronica[this.idenxFacturacion];
     this.datosFacturacionElectronica[this.idenxFacturacion] =
       datosFacturacionElec;
+    if (this.soloDelPedido.delete(anterior)) this.soloDelPedido.add(datosFacturacionElec);
 
     // Si los datos editados son los que están en uso en el pedido, actualizarlos
     const esLaFacturacionEnUso = !!(this.pedidoGral?.facturacion && this.pedidoGral.facturacion.alias === this.originalAliasFact);
@@ -700,14 +737,18 @@ export class PedidoFacturacionComponent implements OnInit, AfterContentInit {
       this.overridePedido.emit(this.pedidoGral);
     }
 
-    // ✅ REFACTORIZADO: Actualizar solo el array de datosFacturacionElectronica en el formulario
-    // El cd ya está en el formulario desde cuando se buscó el cliente
-    this.formulario.controls["datosFacturacionElectronica"].setValue(
-      this.datosFacturacionElectronica,
-    );
-
-    // ✅ LLAMADA ÚNICA: Solo editClient() - el formulario ya tiene todos los datos
-    this.service.editClient(this.formulario.value).subscribe({
+    // En la lista de pedidos (isEdit) el formulario no trae cd: se guarda solo la lista en la ficha de donde salió.
+    // En crear venta el cd ya está en el formulario desde cuando se buscó el cliente.
+    let guardado$: Observable<any>;
+    if (this.isEdit) {
+      guardado$ = this.guardarListaDeLaLista$();
+    } else {
+      this.formulario.controls["datosFacturacionElectronica"].setValue(
+        this.datosFacturacionElectronica,
+      );
+      guardado$ = this.service.editClient(this.formulario.value);
+    }
+    guardado$.subscribe({
       next: (r) => {
         // Ticket 1196: si los datos editados NO eran los del pedido, se pregunta
         // de una vez si se usan en el pedido (antes había que volver a dar "Usar").
@@ -734,8 +775,9 @@ export class PedidoFacturacionComponent implements OnInit, AfterContentInit {
         // Resetear el flag de edición
         this.editandodato = false;
 
-        // Recargar los datos del servidor para actualizar la lista
-        this.service
+        // Recargar los datos del servidor para actualizar la lista (en la lista de pedidos ya quedó al día:
+        // puede venir de otra ficha que la del documento del pedido).
+        if (!this.isEdit) this.service
           .getClientByDocument({ documento: this.documentoBusqueda })
           .subscribe((clientRes: any) => {
             if (
