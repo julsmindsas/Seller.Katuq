@@ -3851,6 +3851,7 @@
   "tesoreria.tablaPagosPedidos.cliente": "Cliente",
   "tesoreria.tablaPagosPedidos.pago": "Pago",
   "tesoreria.tablaPagosPedidos.vendedor": "Vendedor",
+  "tesoreria.tablaPagosPedidos.registroPago": "Registró el pago",
   "tesoreria.tablaPagosPedidos.acciones": "Acciones",
   "tesoreria.tablaPagosPedidos.enRevision": "+ {{enRevision}} en revisión",
   "tesoreria.tablaPagosPedidos.revisar": "Revisar",

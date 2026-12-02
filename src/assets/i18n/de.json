@@ -3851,6 +3851,7 @@
     "tesoreria.tablaPagosPedidos.cliente": "Kunde",
     "tesoreria.tablaPagosPedidos.pago": "Zahlung",
     "tesoreria.tablaPagosPedidos.vendedor": "Verkäufer",
+    "tesoreria.tablaPagosPedidos.registroPago": "Zahlung erfasst von",
     "tesoreria.tablaPagosPedidos.acciones": "Aktionen",
     "tesoreria.tablaPagosPedidos.enRevision": "+ {{enRevision}} in Prüfung",
     "tesoreria.tablaPagosPedidos.revisar": "Prüfen",
