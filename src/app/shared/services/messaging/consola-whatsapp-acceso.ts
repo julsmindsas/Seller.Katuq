@@ -44,6 +44,6 @@ export class ConsolaWhatsappGuard implements CanActivate {
 
   canActivate(): boolean | UrlTree {
     if (consolaWhatsappActiva(this.features) && puedeAdministrarNumeros()) return true;
-    return this.router.createUrlTree(['/notificaciones/whatsapp/inbox']);
+    return this.router.createUrlTree(['/comunicaciones/whatsapp/inbox']);
   }
 }

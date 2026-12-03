@@ -4,6 +4,17 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { fixture } = require('./nav-fixture');
 const channels = ['/notificaciones/whatsapp/inbox', '/notificaciones/instagram/inbox', '/notificaciones/facebook/inbox'];
+// Ticket 1660: el rol guarda los permisos de siempre; el menú «Chats» los dibuja con las rutas nuevas de
+// Comunicaciones, y con WhatsApp suma «Pedidos Opttia».
+const nuevas = {
+  '/notificaciones/whatsapp/inbox': '/comunicaciones/whatsapp/inbox',
+  '/notificaciones/instagram/inbox': '/comunicaciones/instagram/inbox',
+  '/notificaciones/facebook/inbox': '/comunicaciones/facebook/inbox',
+};
+const enlaces = permisos => [
+  ...permisos.map(p => nuevas[p]),
+  ...(permisos.includes(channels[0]) ? ['/comunicaciones/pedidos-opttia'] : []),
+];
 
 for (const options of [
   { paths: [channels[0]], expected: [channels[0]] },
@@ -17,7 +28,7 @@ for (const options of [
     const { nav } = fixture(1440, options);
     const group = nav.getMenuItems().find(i => i.id === 'mensajes');
     assert(group);
-    assert.deepEqual(Array.from(group.children.filter(c => c.type === 'link'), c => c.path), options.expected);
+    assert.deepEqual(Array.from(group.children.filter(c => c.type === 'link'), c => c.path), enlaces(options.expected));
     const future = group.children.filter(c => c.type === 'info');
     assert.deepEqual(Array.from(future, c => c.title), ['TikTok', 'Correo', 'Llamadas']);
     assert(future.every(c => !c.path && c.badgeValue === 'Próximamente'));

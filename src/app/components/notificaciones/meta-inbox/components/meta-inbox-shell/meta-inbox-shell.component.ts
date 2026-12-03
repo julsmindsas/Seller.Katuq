@@ -174,7 +174,7 @@ export class MetaInboxShellComponent implements OnInit, OnDestroy, AfterViewChec
   /**
    * Deriva el canal de la URL y recarga si cambió.
    *
-   * El canal sale de la ruta (`/notificaciones/instagram/inbox`) y no de una
+   * El canal sale de la ruta (`/comunicaciones/instagram/inbox`) y no de una
    * config aparte: así no puede quedar desincronizado con el menú.
    */
   private aplicarCanalDeLaUrl(): void {

@@ -18,10 +18,7 @@ import {
   eventoTocaMensajes,
 } from "../../../../../shared/services/messaging/bandeja-en-vivo.service";
 import { MessagingLinesService } from "../../../../../shared/services/messaging/messaging-lines.service";
-import {
-  consolaWhatsappActiva,
-  puedeAdministrarNumeros,
-} from "../../../../../shared/services/messaging/consola-whatsapp-acceso";
+import { NavService } from "../../../../../shared/services/nav.service";
 import {
   DuenoChat,
   MessagingLine,
@@ -73,8 +70,12 @@ export class WhatsappInboxShellComponent
   readonly multiNumero: boolean;
   readonly esAdministrador: boolean;
   readonly miEmail: string;
-  /** [D-707] Acceso a la configuración (la consola): con la bandera `whatsappConsola` y solo para quien administra los números. */
-  readonly consolaVisible: boolean;
+  /**
+   * Ticket 1660: el engranaje lleva a Integraciones › Canales de atención (ahí quedó la consola de números,
+   * plantillas y registro). Solo para quien puede abrir esa pantalla.
+   */
+  readonly ajustesVisible: boolean;
+  readonly rutaAjustes = NavService.RUTAS_COMUNICACIONES.canalesAtencion;
   lineas: MessagingLine[] = [];
   equipo: MiembroEquipo[] = [];
 
@@ -83,8 +84,9 @@ export class WhatsappInboxShellComponent
 
   /**
    * Vista activa del panel izquierdo: los hilos de siempre o los pedidos que
-   * lleva el bot. El detalle de la derecha es el mismo en ambas — cambiar de
-   * pestaña no pierde la conversación abierta.
+   * lleva Opttia. El detalle de la derecha es el mismo en ambas — cambiar de
+   * pestaña no pierde la conversación abierta. Ticket 1660: «Pedidos Opttia»
+   * (`/comunicaciones/pedidos-opttia`) abre esta misma pantalla en la vista de pedidos.
    */
   vista: "conversaciones" | "pedidos" = "conversaciones";
 
@@ -112,9 +114,11 @@ export class WhatsappInboxShellComponent
     private readonly lineasService: MessagingLinesService,
     private readonly enVivoSrv: BandejaEnVivoService,
     features: CompanyFeaturesService,
+    nav: NavService,
   ) {
     this.multiNumero = features.isEnabled("whatsappMultiNumero");
-    this.consolaVisible = consolaWhatsappActiva(features) && puedeAdministrarNumeros();
+    this.ajustesVisible = nav.pantallaPermitida(this.rutaAjustes);
+    if (this.route.snapshot.data?.["vistaWhatsapp"] === "pedidos") this.vista = "pedidos";
     const usuario = this.leerUsuario();
     this.esAdministrador = esFamiliaAdministrador(usuario["rol"]);
     this.miEmail = String(usuario["email"] || "");

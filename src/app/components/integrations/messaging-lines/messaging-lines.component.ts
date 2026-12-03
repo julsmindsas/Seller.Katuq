@@ -541,7 +541,7 @@ export class MessagingLinesComponent implements OnInit, OnDestroy {
     this.actualizar(
       linea,
       { botEnabled: encendido },
-      encendido ? 'El asistente de pedidos atiende ahora este número.' : 'El asistente de pedidos quedó apagado en este número.',
+      encendido ? 'Opttia atiende ahora este número.' : 'Opttia ya no atiende este número.',
     );
   }
 

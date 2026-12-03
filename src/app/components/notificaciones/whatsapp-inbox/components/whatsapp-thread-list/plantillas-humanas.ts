@@ -26,7 +26,7 @@ const TEXTOS_PLANTILLA: Record<string, string> = {
  */
 const TEXTOS_TIPO_ENVIO: Record<string, string> = {
   REPLY_INBOUND: 'Respuesta enviada',
-  BOT_REPLY: 'Respuesta del asistente',
+  BOT_REPLY: 'Respuesta de Opttia',
   SYSTEM_REPLY: 'Aviso automático',
   ORDER_CONFIRM_REPLY: 'Confirmación de pedido',
   BUSINESS_APP_ECHO: 'Mensaje enviado desde el celular',

@@ -42,6 +42,16 @@
       >
         {{ canalLabel(canal) }}
       </button>
+      <!-- Ticket 1660: un canal sin conectar se ofrece para conectarlo en Canales de atención -->
+      <a
+        class="bj-filtro bj-filtro--conectar"
+        *ngFor="let canal of canalesSinConectar"
+        [routerLink]="rutaConectar"
+        [title]="'notificaciones.comunicaciones.conectarTitle' | translate: { canal: canalLabel(canal) }"
+      >
+        <i class="fa fa-plus" aria-hidden="true"></i>
+        <span class="bj-filtro__texto">{{ 'notificaciones.comunicaciones.conectar' | translate: { canal: canalLabel(canal) } }}</span>
+      </a>
     </div>
 
     <!-- Abiertos / Cerrados (D-728): nunca se mezclan -->

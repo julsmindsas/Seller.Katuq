@@ -9,6 +9,8 @@
   </div>
 
   <ng-container *ngIf="resumen as r">
+    <!-- Ticket 1660: cifras y carga por asesor solo en Supervisión -->
+    <ng-container *ngIf="modo === 'supervision'">
     <!-- Tres cifras -->
     <div class="eq-cifras">
       <!-- Sin aria-label: el lector dice la etiqueta y la cifra visibles, y luego la acción -->
@@ -86,16 +88,22 @@
         </tbody>
       </table>
     </section>
+    </ng-container>
+
+    <!-- Ticket 1660: en la configuración, quien no administra solo ve las colas -->
+    <p class="eq-aviso" role="status" *ngIf="modo === 'ajustes' && !esAdmin">
+      {{ 'notificaciones.comunicaciones.ajustes.soloAdmin' | translate }}
+    </p>
 
     <!-- Colas de atención (D-727): una fila por cola; solo el administrador crea y edita -->
-    <section class="eq-card" *ngIf="!abierto">
+    <section class="eq-card" *ngIf="!abierto || modo !== 'ajustes'">
       <div class="eq-cabeza">
         <h2 class="eq-titulo">{{ 'notificaciones.bandeja.colas.titulo' | translate }}</h2>
-        <button type="button" class="eq-btn" *ngIf="esAdmin" [disabled]="!puedeCrearCola" (click)="nuevaCola()">
+        <button type="button" class="eq-btn" *ngIf="esAdmin && modo === 'ajustes'" [disabled]="!puedeCrearCola" (click)="nuevaCola()">
           {{ 'notificaciones.bandeja.colas.nueva' | translate }}
         </button>
       </div>
-      <p class="eq-ayuda" *ngIf="esAdmin && colas.length >= maxColas">{{ 'notificaciones.bandeja.colas.maximo' | translate: { max: maxColas } }}</p>
+      <p class="eq-ayuda" *ngIf="esAdmin && modo === 'ajustes' && colas.length >= maxColas">{{ 'notificaciones.bandeja.colas.maximo' | translate: { max: maxColas } }}</p>
 
       <div class="eq-vacio" *ngIf="!filasCola.length">
         <span class="eq-vacio__icono"><i class="pi pi-sitemap" aria-hidden="true"></i></span>
@@ -124,14 +132,14 @@
             </span>
             <span class="eq-solo-lector">{{ 'notificaciones.informes2.verChatsLector' | translate }}</span>
           </button>
-          <button type="button" class="eq-btn eq-btn--sec eq-cola__editar" *ngIf="esAdmin" (click)="editarCola(c.id)">
+          <button type="button" class="eq-btn eq-btn--sec eq-cola__editar" *ngIf="esAdmin && modo === 'ajustes'" (click)="editarCola(c.id)">
             {{ 'notificaciones.bandeja.colas.editar' | translate }}
           </button>
         </li>
       </ul>
     </section>
 
-    <section class="eq-card" *ngIf="abierto && esAdmin">
+    <section class="eq-card" *ngIf="abierto && esAdmin && modo === 'ajustes'">
       <app-bandeja-cola-editor
         [cola]="editando"
         [colas]="colas"
@@ -146,7 +154,7 @@
 
     <!-- Catálogos de la fase E (D-728): motivos de cierre, etiquetas y respuestas rápidas; solo el administrador -->
     <app-bandeja-motivos
-      *ngIf="esAdmin"
+      *ngIf="esAdmin && modo === 'ajustes'"
       [motivos]="motivosCierre"
       [horas]="cierreAutoHoras"
       [guardando]="guardandoCat === 'motivos'"
@@ -155,7 +163,7 @@
       (guardar)="guardarCat('motivos', $event)"
     ></app-bandeja-motivos>
     <app-bandeja-etiquetas
-      *ngIf="esAdmin"
+      *ngIf="esAdmin && modo === 'ajustes'"
       [etiquetas]="etiquetasCat"
       [guardando]="guardandoCat === 'etiquetas'"
       [guardadoOk]="okCat === 'etiquetas'"
@@ -163,7 +171,7 @@
       (guardar)="guardarCat('etiquetas', $event)"
     ></app-bandeja-etiquetas>
     <app-bandeja-rapidos
-      *ngIf="esAdmin"
+      *ngIf="esAdmin && modo === 'ajustes'"
       [rapidos]="rapidos"
       [guardando]="guardandoCat === 'rapidos'"
       [guardadoOk]="okCat === 'rapidos'"
@@ -172,7 +180,7 @@
     ></app-bandeja-rapidos>
 
     <!-- Ajustes: solo el administrador -->
-    <section class="eq-card" *ngIf="esAdmin">
+    <section class="eq-card" *ngIf="esAdmin && modo === 'ajustes'">
       <h2 class="eq-titulo">{{ 'notificaciones.bandeja.equipo.ajustes.titulo' | translate }}</h2>
 
       <form class="eq-form" (ngSubmit)="enviar()">

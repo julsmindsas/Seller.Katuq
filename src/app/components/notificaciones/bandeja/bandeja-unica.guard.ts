@@ -17,6 +17,6 @@ export class BandejaUnicaGuard implements CanActivate {
 
   canActivate(): boolean | UrlTree {
     if (this.features.isEnabled('bandejaUnica')) return true;
-    return this.router.createUrlTree(['/notificaciones/whatsapp/inbox']);
+    return this.router.createUrlTree(['/comunicaciones/whatsapp/inbox']);
   }
 }

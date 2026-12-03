@@ -116,6 +116,17 @@ $canal-tiktok-fondo: #eef0f3;
   @media (max-width: 359px) { grid-template-columns: minmax(0, 1fr); }
 }
 
+// Ticket 1660: «Conectar TikTok» junto a los filtros: enlace con borde punteado, sin relleno.
+.bj-filtro.bj-filtro--conectar {
+  border-style: dashed;
+  background: transparent;
+  color: $cfg-accent-ink;
+  text-decoration: none;
+
+  &:hover { color: $cfg-accent-ink; text-decoration: none; }
+  .bj-filtro__texto { color: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: normal; }
+}
+
 .bj-filtro {
   display: inline-flex;
   align-items: center;

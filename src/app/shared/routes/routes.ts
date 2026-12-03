@@ -10,6 +10,7 @@ import { ConsolaWhatsappGuard } from "../services/messaging/consola-whatsapp-acc
 import { TiktokMensajesGuard } from "../../components/notificaciones/meta-inbox/tiktok-mensajes.guard";
 import { BandejaUnicaGuard } from "../../components/notificaciones/bandeja/bandeja-unica.guard";
 import { SinAccesoComponent } from "../components/sin-acceso/sin-acceso.component";
+import { vistaBandejaMatcher } from "./comunicaciones.rutas";
 
 export const content: Routes = [
   // Ticket 1637: a donde lleva MenuRolGuard cuando el rol no tiene la pantalla.
@@ -374,6 +375,75 @@ export const content: Routes = [
       ), // Apuntar al módulo correcto
     canActivate: [AdminGuard], // Usar AdminGuard como estaba previsto
   },
+  // ─── Comunicaciones (ticket 1660) ───
+  // Las rutas de antes (/notificaciones/...) redirigen aquí; el permiso de cada pantalla sigue siendo el de su
+  // buzón (NavService.comunicacionesPermitidas): los roles no cambian. Van ANTES de "integrations", que se
+  // tragaría /integrations/canales-de-atencion/...
+  //
+  // Bandeja, Supervisión, Informes y la configuración de la atención: el MISMO componente desde una sola ruta,
+  // para que pasar de una a otra conserve la lista y el chat abierto (ver comunicaciones.rutas.ts). Solo con la
+  // bandera `bandejaUnica`; sin ella vuelve al buzón de WhatsApp.
+  {
+    matcher: vistaBandejaMatcher,
+    loadChildren: () =>
+      import("../../components/notificaciones/bandeja/bandeja.module").then((m) => m.BandejaModule),
+    canActivate: [AuthGuard, BandejaUnicaGuard],
+    data: { title: "Chats" },
+  },
+  {
+    path: "comunicaciones/whatsapp",
+    loadChildren: () =>
+      import("../../components/notificaciones/whatsapp-inbox/whatsapp-inbox.module").then((m) => m.WhatsappInboxModule),
+    canActivate: [AuthGuard],
+    data: { title: "Chats de WhatsApp" },
+  },
+  // Pedidos Opttia (antes la pestaña Pedidos del buzón de WhatsApp): el mismo buzón, abierto en esa vista.
+  {
+    path: "comunicaciones/pedidos-opttia",
+    loadChildren: () =>
+      import("../../components/notificaciones/whatsapp-inbox/whatsapp-inbox.module").then((m) => m.WhatsappInboxModule),
+    canActivate: [AuthGuard],
+    data: { title: "Pedidos Opttia", vistaWhatsapp: "pedidos" },
+  },
+  {
+    path: "comunicaciones/instagram/inbox",
+    loadChildren: () =>
+      import("../../components/notificaciones/meta-inbox/meta-inbox.module").then((m) => m.MetaInboxModule),
+    canActivate: [AuthGuard],
+    data: { title: "Chats de Instagram" },
+  },
+  {
+    path: "comunicaciones/facebook/inbox",
+    loadChildren: () =>
+      import("../../components/notificaciones/meta-inbox/meta-inbox.module").then((m) => m.MetaInboxModule),
+    canActivate: [AuthGuard],
+    data: { title: "Chats de Facebook" },
+  },
+  // Buzón de TikTok (D-709): solo con la bandera `tiktokMensajes`; sin ella vuelve al buzón de WhatsApp.
+  {
+    path: "comunicaciones/tiktok/inbox",
+    loadChildren: () =>
+      import("../../components/notificaciones/meta-inbox/meta-inbox.module").then((m) => m.MetaInboxModule),
+    canActivate: [AuthGuard, TiktokMensajesGuard],
+    data: { title: "Chats de TikTok" },
+  },
+  // Consola de WhatsApp (D-707): Números, Plantillas y Registro, ahora en Integraciones › Canales de atención.
+  // Con la bandera `whatsappConsola` y solo para la familia Administrador (ConsolaWhatsappGuard).
+  {
+    path: "integrations/canales-de-atencion/whatsapp",
+    loadChildren: () =>
+      import("../../components/notificaciones/whatsapp-inbox/consola/whatsapp-consola.module").then((m) => m.WhatsappConsolaModule),
+    canActivate: [AuthGuard, ConsolaWhatsappGuard],
+    data: { title: "WhatsApp: números y plantillas" },
+  },
+  // Integraciones › Canales de atención: la configuración de los chats en un solo lugar.
+  {
+    path: "integrations/canales-de-atencion",
+    loadChildren: () =>
+      import("../../components/integrations/canales-atencion/canales-atencion.module").then((m) => m.CanalesAtencionModule),
+    canActivate: [AuthGuard],
+    data: { title: "Canales de atención" },
+  },
   {
     path: "integrations",
     loadChildren: () =>
@@ -434,74 +504,19 @@ export const content: Routes = [
     canActivate: [AuthGuard],
     data: { title: "Agenda" },
   },
-  // ⚠️ Los tres buzones van ANTES de "notificaciones" a propósito.
-  //
-  // Angular resuelve las rutas EN ORDEN y por prefijo: "notificaciones" a secas
-  // se traga cualquier URL que empiece por ahí, carga su módulo, no encuentra
-  // nada que responda por "whatsapp/inbox" y la navegación muere sin error
-  // visible — la pantalla simplemente se va a otra parte. Poniéndolos primero,
-  // la coincidencia exacta gana y "notificaciones" queda como lo que es: el
-  // último recurso.
-  {
-    path: "notificaciones/whatsapp/inbox",
-    loadChildren: () =>
-      import(
-        "../../components/notificaciones/whatsapp-inbox/whatsapp-inbox.module"
-      ).then((m) => m.WhatsappInboxModule),
-    canActivate: [AuthGuard],
-    data: { title: "Conversaciones WhatsApp" },
-  },
-  // Consola de WhatsApp (D-707): Números, Plantillas, Envíos y Registro. Con la bandera `whatsappConsola`
-  // y solo para la familia Administrador (ConsolaWhatsappGuard); sin ella vuelve al buzón.
-  {
-    path: "notificaciones/whatsapp/consola",
-    loadChildren: () =>
-      import(
-        "../../components/notificaciones/whatsapp-inbox/consola/whatsapp-consola.module"
-      ).then((m) => m.WhatsappConsolaModule),
-    canActivate: [AuthGuard, ConsolaWhatsappGuard],
-    data: { title: "Consola de WhatsApp" },
-  },
-  {
-    path: "notificaciones/instagram/inbox",
-    loadChildren: () =>
-      import(
-        "../../components/notificaciones/meta-inbox/meta-inbox.module"
-      ).then((m) => m.MetaInboxModule),
-    canActivate: [AuthGuard],
-    data: { title: "Conversaciones Instagram" },
-  },
-  {
-    path: "notificaciones/facebook/inbox",
-    loadChildren: () =>
-      import(
-        "../../components/notificaciones/meta-inbox/meta-inbox.module"
-      ).then((m) => m.MetaInboxModule),
-    canActivate: [AuthGuard],
-    data: { title: "Conversaciones Facebook" },
-  },
-  // Buzón de TikTok (D-709): mensajes directos con la ventana de 48 horas. Solo con la bandera
-  // `tiktokMensajes`; sin ella vuelve al buzón de WhatsApp.
-  {
-    path: "notificaciones/tiktok/inbox",
-    loadChildren: () =>
-      import(
-        "../../components/notificaciones/meta-inbox/meta-inbox.module"
-      ).then((m) => m.MetaInboxModule),
-    canActivate: [AuthGuard, TiktokMensajesGuard],
-    data: { title: "Conversaciones TikTok" },
-  },
-  // Bandeja única (conv-bandeja-unica): todos los canales en una sola lista. Solo con la bandera `bandejaUnica`;
-  // sin ella vuelve al buzón de WhatsApp. Va antes de la genérica «notificaciones», como los buzones.
-  {
-    path: "notificaciones/bandeja",
-    loadChildren: () =>
-      import(
-        "../../components/notificaciones/bandeja/bandeja.module"
-      ).then((m) => m.BandejaModule),
-    canActivate: [AuthGuard, BandejaUnicaGuard],
-    data: { title: "Todos los mensajes" },
-  },
+  // Ticket 1660: las pantallas de Comunicaciones se mudaron a /comunicaciones y la consola de WhatsApp a
+  // Integraciones › Canales de atención. Cada ruta de antes sigue abriendo lo mismo (avisos push, correos,
+  // marcadores y la app). Son redirecciones RELATIVAS a propósito: en Angular 14 una absoluta («/...») bota los
+  // parámetros de la dirección (`?chat=`, `?lineId=`, `?linea=`). Van ANTES de "notificaciones" (que se tragaría
+  // cualquier dirección que empiece así) y sin guard propio: la ruta nueva aplica los de siempre.
+  { path: "notificaciones/bandeja", redirectTo: "comunicaciones/bandeja", pathMatch: "full" },
+  { path: "notificaciones/whatsapp/inbox", redirectTo: "comunicaciones/whatsapp/inbox", pathMatch: "full" },
+  { path: "notificaciones/whatsapp/inbox/:phoneHash", redirectTo: "comunicaciones/whatsapp/inbox/:phoneHash", pathMatch: "full" },
+  { path: "notificaciones/whatsapp/consola", redirectTo: "integrations/canales-de-atencion/whatsapp", pathMatch: "full" },
+  { path: "notificaciones/whatsapp/consola/:seccion", redirectTo: "integrations/canales-de-atencion/whatsapp/:seccion", pathMatch: "full" },
+  { path: "notificaciones/instagram/inbox", redirectTo: "comunicaciones/instagram/inbox", pathMatch: "full" },
+  { path: "notificaciones/facebook/inbox", redirectTo: "comunicaciones/facebook/inbox", pathMatch: "full" },
+  { path: "notificaciones/tiktok/inbox", redirectTo: "comunicaciones/tiktok/inbox", pathMatch: "full" },
   {
     path: "notificaciones",
     loadChildren: () =>

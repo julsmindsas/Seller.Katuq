@@ -10,7 +10,8 @@ import { WhatsappInboxShellComponent } from "./components/whatsapp-inbox-shell/w
  * (ver spec 009 — wiring). NO se duplica aquí para evitar canActivate redundante.
  */
 const routes: Routes = [
-  { path: "", redirectTo: "inbox", pathMatch: "full" },
+  // Ticket 1660: sin redirección a «inbox», para que /comunicaciones/pedidos-opttia quede tal cual.
+  { path: "", component: WhatsappInboxShellComponent, pathMatch: "full" },
   { path: "inbox", component: WhatsappInboxShellComponent },
   { path: "inbox/:phoneHash", component: WhatsappInboxShellComponent },
 ];

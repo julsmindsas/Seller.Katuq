@@ -48,7 +48,8 @@ test('sin mayúsculas ni tildes, y por nombre actual o por ruta', () => {
 
 test('un grupo dibujado como enlace muestra solo su nombre, y los enlaces de la sección también', () => {
   assert.deepEqual(buscar('lista de precios'), ['Precios']);
-  assert.deepEqual(buscar('whatsapp'), ['WhatsApp']);
+  // Ticket 1660: Mensajes pasó a ser el grupo «Chats» (ya no va en línea), así que sus pantallas llevan su nombre.
+  assert.deepEqual(buscar('whatsapp'), ['Chats · WhatsApp']);
   assert.deepEqual(buscar('Cartera (CxC)'), ['Cartera']);
 });
 

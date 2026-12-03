@@ -1,0 +1,121 @@
+<div class="cfg-pagina ca">
+  <!-- Ticket 1660: Integraciones configura, Comunicaciones atiende. Cada tarjeta abre la pantalla de siempre -->
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">{{ 'notificaciones.canalesAtencion.eyebrow' | translate }}</span>
+      <h1 class="cfg-titulo">{{ 'notificaciones.canalesAtencion.titulo' | translate }}</h1>
+      <p class="cfg-sub">{{ 'notificaciones.canalesAtencion.sub' | translate }}</p>
+    </div>
+  </header>
+
+  <!-- Canales conectados -->
+  <section class="cfg-card ca-grupo" aria-labelledby="ca-canales">
+    <h2 class="cfg-card__titulo ca-grupo__titulo" id="ca-canales">{{ 'notificaciones.canalesAtencion.grupoCanales' | translate }}</h2>
+    <div class="ca-lista">
+      <article class="ca-tarjeta">
+        <span class="ca-icono ca-icono--whatsapp" aria-hidden="true"><i class="fa fa-whatsapp"></i></span>
+        <div class="ca-cuerpo">
+          <h3 class="ca-titulo">{{ 'notificaciones.canalesAtencion.whatsapp.titulo' | translate }}</h3>
+          <p class="ca-texto">{{ 'notificaciones.canalesAtencion.whatsapp.texto' | translate }}</p>
+        </div>
+        <a class="cfg-btn cfg-btn--sec ca-boton" routerLink="/integrations" [queryParams]="abrirWhatsapp">
+          {{ 'notificaciones.canalesAtencion.abrir' | translate }}
+        </a>
+      </article>
+
+      <article class="ca-tarjeta">
+        <span class="ca-icono" aria-hidden="true"><i class="fa fa-instagram"></i></span>
+        <div class="ca-cuerpo">
+          <h3 class="ca-titulo">{{ (tiktok ? 'notificaciones.canalesAtencion.redes.tituloTiktok' : 'notificaciones.canalesAtencion.redes.titulo') | translate }}</h3>
+          <p class="ca-texto">{{ 'notificaciones.canalesAtencion.redes.texto' | translate }}</p>
+        </div>
+        <a class="cfg-btn cfg-btn--sec ca-boton" routerLink="/integrations/meta">
+          {{ 'notificaciones.canalesAtencion.abrir' | translate }}
+        </a>
+      </article>
+    </div>
+  </section>
+
+  <!-- Opttia: el bot de pedidos (antes también en «¿Dónde vendes?» › «Pedidos por WhatsApp») -->
+  <section class="cfg-card ca-grupo" aria-labelledby="ca-opttia">
+    <h2 class="cfg-card__titulo ca-grupo__titulo" id="ca-opttia">{{ 'notificaciones.canalesAtencion.grupoOpttia' | translate }}</h2>
+    <div class="ca-lista">
+      <article class="ca-tarjeta">
+        <span class="ca-icono ca-icono--opttia" aria-hidden="true"><i class="fa fa-magic"></i></span>
+        <div class="ca-cuerpo">
+          <h3 class="ca-titulo">{{ 'notificaciones.canalesAtencion.opttia.titulo' | translate }}</h3>
+          <p class="ca-texto">{{ 'notificaciones.canalesAtencion.opttia.texto' | translate }}</p>
+        </div>
+        <a class="cfg-btn cfg-btn--sec ca-boton" routerLink="/integrations" [queryParams]="abrirWhatsapp">
+          {{ 'notificaciones.canalesAtencion.abrir' | translate }}
+        </a>
+      </article>
+    </div>
+  </section>
+
+  <!-- Consola de WhatsApp (D-707): números, plantillas y registro -->
+  <section class="cfg-card ca-grupo" aria-labelledby="ca-whatsapp" *ngIf="consolaVisible">
+    <h2 class="cfg-card__titulo ca-grupo__titulo" id="ca-whatsapp">{{ 'notificaciones.canalesAtencion.grupoWhatsapp' | translate }}</h2>
+    <div class="ca-lista">
+      <article class="ca-tarjeta">
+        <span class="ca-icono" aria-hidden="true"><i class="fa fa-whatsapp"></i></span>
+        <div class="ca-cuerpo">
+          <h3 class="ca-titulo">{{ 'notificaciones.canalesAtencion.numeros.titulo' | translate }}</h3>
+          <p class="ca-texto">{{ 'notificaciones.canalesAtencion.numeros.texto' | translate }}</p>
+        </div>
+        <a class="cfg-btn cfg-btn--sec ca-boton" [routerLink]="rutas.consolaWhatsapp + '/numeros'">
+          {{ 'notificaciones.canalesAtencion.abrir' | translate }}
+        </a>
+      </article>
+      <article class="ca-tarjeta">
+        <span class="ca-icono" aria-hidden="true"><i class="fa fa-file-text-o"></i></span>
+        <div class="ca-cuerpo">
+          <h3 class="ca-titulo">{{ 'notificaciones.canalesAtencion.plantillas.titulo' | translate }}</h3>
+          <p class="ca-texto">{{ 'notificaciones.canalesAtencion.plantillas.texto' | translate }}</p>
+        </div>
+        <a class="cfg-btn cfg-btn--sec ca-boton" [routerLink]="rutas.consolaWhatsapp + '/plantillas'">
+          {{ 'notificaciones.canalesAtencion.abrir' | translate }}
+        </a>
+      </article>
+      <article class="ca-tarjeta">
+        <span class="ca-icono" aria-hidden="true"><i class="fa fa-list-alt"></i></span>
+        <div class="ca-cuerpo">
+          <h3 class="ca-titulo">{{ 'notificaciones.canalesAtencion.registro.titulo' | translate }}</h3>
+          <p class="ca-texto">{{ 'notificaciones.canalesAtencion.registro.texto' | translate }}</p>
+        </div>
+        <a class="cfg-btn cfg-btn--sec ca-boton" [routerLink]="rutas.consolaWhatsapp + '/registro'">
+          {{ 'notificaciones.canalesAtencion.abrir' | translate }}
+        </a>
+      </article>
+    </div>
+  </section>
+
+  <!-- Atención: lo que estaba abajo de la pestaña Equipo de la bandeja -->
+  <section class="cfg-card ca-grupo" aria-labelledby="ca-atencion" *ngIf="atencionVisible">
+    <h2 class="cfg-card__titulo ca-grupo__titulo" id="ca-atencion">{{ 'notificaciones.canalesAtencion.grupoAtencion' | translate }}</h2>
+    <div class="ca-lista">
+      <article class="ca-tarjeta">
+        <span class="ca-icono" aria-hidden="true"><i class="fa fa-sitemap"></i></span>
+        <div class="ca-cuerpo">
+          <h3 class="ca-titulo">{{ 'notificaciones.canalesAtencion.atencion.titulo' | translate }}</h3>
+          <p class="ca-texto">{{ 'notificaciones.canalesAtencion.atencion.texto' | translate }}</p>
+        </div>
+        <a class="cfg-btn cfg-btn--sec ca-boton" [routerLink]="rutas.atencionAjustes">
+          {{ 'notificaciones.canalesAtencion.abrir' | translate }}
+        </a>
+      </article>
+    </div>
+  </section>
+
+  <!-- Consumo y costos: el mismo medidor de Configuración › Notificaciones -->
+  <section class="ca-grupo ca-grupo--consumo" aria-labelledby="ca-consumo">
+    <h2 class="ca-grupo__titulo ca-grupo__titulo--suelto" id="ca-consumo">{{ 'notificaciones.canalesAtencion.grupoConsumo' | translate }}</h2>
+    <app-whatsapp-billing-meter></app-whatsapp-billing-meter>
+  </section>
+
+  <!-- Los avisos de pedidos se quedan en Configuración › Notificaciones -->
+  <div class="cfg-aviso ca-avisos" role="note">
+    <span class="ca-avisos__texto">{{ 'notificaciones.canalesAtencion.avisos.texto' | translate }}</span>
+    <a class="ca-avisos__enlace" *ngIf="avisosVisibles" routerLink="/notificaciones">{{ 'notificaciones.canalesAtencion.avisos.ir' | translate }}</a>
+  </div>
+</div>

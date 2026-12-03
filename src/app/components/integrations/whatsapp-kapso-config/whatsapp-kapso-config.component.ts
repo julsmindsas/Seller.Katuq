@@ -183,7 +183,7 @@ export class WhatsappKapsoConfigComponent implements OnInit, OnDestroy {
   /** «Abrir consola de WhatsApp»: cierra la ventana de Integraciones y va a Comunicaciones › WhatsApp › Consola. */
   abrirConsola(): void {
     this.modal.dismissAll();
-    this.router.navigate(['/notificaciones/whatsapp/consola/numeros']);
+    this.router.navigate(['/integrations/canales-de-atencion/whatsapp/numeros']);
   }
 
   toggleAvanzado(): void {

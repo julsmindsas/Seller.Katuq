@@ -97,6 +97,12 @@ export class BandejaListaComponent implements OnChanges {
   /** Canales que el usuario puede ver y están conectados: son los chips del filtro. */
   @Input() canalesDisponibles: CanalBandeja[] = [];
   @Input() canalesCaidos: CanalBandeja[] = [];
+  /**
+   * Ticket 1660: canales que el rol puede ver pero no están conectados. Se ofrecen junto a los filtros para
+   * conectarlos en Integraciones › Canales de atención (solo llega lleno si la persona puede abrir esa pantalla).
+   */
+  @Input() canalesSinConectar: CanalBandeja[] = [];
+  @Input() rutaConectar = "";
   @Input() cargando = false;
   /** Ningún canal pedido pudo cargarse. */
   @Input() errorCarga = false;
@@ -207,7 +213,7 @@ export class BandejaListaComponent implements OnChanges {
   }
 
   get mostrarCanales(): boolean {
-    return this.canalesDisponibles.length > 1;
+    return this.canalesDisponibles.length > 1 || this.canalesSinConectar.length > 0;
   }
 
   get mostrarLinea(): boolean {

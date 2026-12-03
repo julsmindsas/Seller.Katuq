@@ -797,7 +797,7 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
         title: 'Chat sin responder',
         message: 'Tienes un chat sin responder.',
         actionText: 'Abrir la bandeja',
-        actionUrl: '/notificaciones/bandeja'
+        actionUrl: '/comunicaciones/bandeja'
       }
     },
     persistInNotificationCenter: true
@@ -813,7 +813,7 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
         title: 'Te mencionaron en un chat',
         message: 'Un compañero te mencionó en una nota interna.',
         actionText: 'Abrir la bandeja',
-        actionUrl: '/notificaciones/bandeja'
+        actionUrl: '/comunicaciones/bandeja'
       }
     },
     persistInNotificationCenter: true

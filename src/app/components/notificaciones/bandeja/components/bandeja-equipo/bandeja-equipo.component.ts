@@ -47,6 +47,12 @@ export interface FilaCola {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BandejaEquipoComponent implements OnChanges {
+  /**
+   * Ticket 1660: la antigua pestaña Equipo se partió en dos pantallas. `supervision` (Comunicaciones › Supervisión):
+   * cifras, carga por asesor y colas para ver sus chats. `ajustes` (Integraciones › Canales de atención): colas y
+   * horarios con su editor, motivos de cierre, etiquetas, respuestas rápidas y reglas de reparto y aviso.
+   */
+  @Input() modo: 'supervision' | 'ajustes' = 'supervision';
   @Input() resumen: ResumenAtencion | null = null;
   @Input() cargando = false;
   @Input() error = false;

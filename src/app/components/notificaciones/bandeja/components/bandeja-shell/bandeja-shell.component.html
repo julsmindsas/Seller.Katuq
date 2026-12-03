@@ -2,9 +2,9 @@
   <!-- Encabezado de la pantalla (D-400) -->
   <header class="cfg-cabeza">
     <div class="cfg-cabeza__textos">
-      <span class="cfg-eyebrow">{{ 'notificaciones.bandeja.eyebrow' | translate }}</span>
-      <h1 class="cfg-titulo">{{ 'notificaciones.bandeja.title' | translate }}</h1>
-      <p class="cfg-sub">{{ 'notificaciones.bandeja.subtitle' | translate }}</p>
+      <span class="cfg-eyebrow">{{ cabeza.eyebrow | translate }}</span>
+      <h1 class="cfg-titulo">{{ cabeza.titulo | translate }}</h1>
+      <p class="cfg-sub">{{ cabeza.sub | translate }}</p>
       <!-- Canal en vivo: solo se ve cuando está conectado o se está recuperando -->
       <div
         class="bj-vivo"
@@ -19,9 +19,28 @@
       </div>
     </div>
 
-    <!-- Mi estado para el reparto de chats (solo con la atención multiagente) -->
-    <div class="cfg-acciones bj-estado" *ngIf="atencion">
-      <div class="bj-estado__grupo" role="group" [attr.aria-label]="'notificaciones.bandeja.estado.aria' | translate">
+    <!-- Configuración de la atención (ticket 1660): vuelve a Canales de atención -->
+    <div class="cfg-acciones" *ngIf="(vistaPendiente || vista) === 'ajustes'">
+      <a class="cfg-btn cfg-btn--sec" [routerLink]="rutaAjustes">
+        <i class="fa fa-arrow-left" aria-hidden="true"></i>
+        <span class="bj-engranaje__texto">{{ 'notificaciones.canalesAtencion.volver' | translate }}</span>
+      </a>
+    </div>
+
+    <!-- Mi estado para el reparto de chats (solo con la atención multiagente) y el engranaje de la configuración -->
+    <div class="cfg-acciones bj-estado" *ngIf="(vistaPendiente || vista) !== 'ajustes' && (atencion || ajustesVisible)">
+      <!-- Ticket 1660: el engranaje lleva a Integraciones › Canales de atención -->
+      <a
+        *ngIf="ajustesVisible"
+        class="cfg-btn cfg-btn--sec bj-engranaje"
+        [routerLink]="rutaAjustes"
+        [title]="'notificaciones.canalesAtencion.irTitle' | translate"
+        [attr.aria-label]="'notificaciones.canalesAtencion.irTitle' | translate"
+      >
+        <i class="fa fa-cog" aria-hidden="true"></i>
+        <span class="bj-engranaje__texto">{{ 'notificaciones.whatsapp.shell.tabConsole' | translate }}</span>
+      </a>
+      <div class="bj-estado__grupo" *ngIf="atencion" role="group" [attr.aria-label]="'notificaciones.bandeja.estado.aria' | translate">
         <button
           type="button"
           class="bj-estado__opcion"
@@ -52,7 +71,7 @@
   <!-- Pestañas: «Equipo» solo la ve quien coordina. Patrón de pestañas: flechas, Inicio y Fin -->
   <div
     class="bj-tabs"
-    *ngIf="atencion && coordina"
+    *ngIf="atencion && coordina && vista !== 'ajustes'"
     role="tablist"
     [attr.aria-label]="'notificaciones.cierre.pestanasAria' | translate"
     (keydown)="alTeclaPestana($event)"
@@ -126,11 +145,13 @@
     (abrirChat)="abrirChatDelInforme($event)"
   ></app-bandeja-informes>
 
+  <!-- Ticket 1660: Supervisión (cifras, asesores y colas) y, en Canales de atención, la configuración de la atención -->
   <app-bandeja-equipo
-    *ngIf="atencion && coordina && vista === 'equipo'"
+    *ngIf="atencion && coordina && (vista === 'equipo' || vista === 'ajustes')"
     id="bj-panel-equipo"
-    role="tabpanel"
-    aria-labelledby="bj-tab-equipo"
+    [attr.role]="vista === 'equipo' ? 'tabpanel' : null"
+    [attr.aria-labelledby]="vista === 'equipo' ? 'bj-tab-equipo' : null"
+    [modo]="vista === 'ajustes' ? 'ajustes' : 'supervision'"
     [resumen]="resumen"
     [cargando]="resumenCargando"
     [error]="resumenError"
@@ -166,7 +187,7 @@
     id="bj-panel-chats"
     [attr.role]="atencion && coordina ? 'tabpanel' : null"
     [attr.aria-labelledby]="atencion && coordina ? 'bj-tab-chats' : null"
-    [class.bj__cuerpo--oculto]="atencion && coordina && vista !== 'chats'"
+    [class.bj__cuerpo--oculto]="(atencion && coordina && vista !== 'chats') || !!vistaPendiente"
   >
     <!-- Columna izquierda: una sola lista con todos los canales -->
     <aside class="bj__lista">
@@ -196,6 +217,8 @@
         [buscandoServidor]="buscandoServidor"
         [filtroInicial]="filtroListaInicial"
         [sinResponderServidor]="sinResponderServidor"
+        [canalesSinConectar]="ajustesVisible ? canalesSinConectar : []"
+        [rutaConectar]="rutaAjustes"
         (colaChange)="elegirCola($event)"
         (asesorChange)="elegirAsesor($event)"
         (seleccionar)="abrir($event)"

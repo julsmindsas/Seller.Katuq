@@ -5,7 +5,7 @@ import { ConsolaCompartidoModule } from './consola-compartido.module';
 import { ConsolaShellComponent } from './componentes/consola-shell/consola-shell.component';
 
 /**
- * Consola de WhatsApp (D-707), en `notificaciones/whatsapp/consola/:seccion`. Cada sección es un
+ * Consola de WhatsApp (D-707), en `integrations/canales-de-atencion/whatsapp/:seccion` (ticket 1660; antes `notificaciones/whatsapp/consola`). Cada sección es un
  * módulo lazy. La entrada la protege `ConsolaWhatsappGuard` (bandera `whatsappConsola` y familia
  * Administrador, registrada en `shared/routes/routes.ts`); sin ella se vuelve al buzón.
  */

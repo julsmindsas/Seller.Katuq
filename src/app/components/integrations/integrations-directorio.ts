@@ -87,7 +87,8 @@ export const DIRECTORIO_INTEGRACIONES: GrupoDirectorio[] = [
     entradas: [
       { id: 'shopify', nombre: 'Shopify', queHace: 'Recibe los pedidos de tu tienda Shopify y mantén tus existencias al día.', estado: 'conectable', categoria: C.ECOMMERCE, fuente: 'config', logo: L + 'shopify.svg' },
       { id: 'woocommerce', nombre: 'WooCommerce', queHace: 'Recibe los pedidos de tu tienda en WordPress.', estado: 'conectable', categoria: C.ECOMMERCE, fuente: 'config', logo: L + 'woocommerce.svg' },
-      { id: 'whatsapp_pedidos', nombre: 'Pedidos por WhatsApp', queHace: 'Tus clientes piden conversando y el pedido te queda como cotización para que lo confirmes.', estado: 'conectable', categoria: C.MARKETING, fuente: 'whatsapp_bot', abre: 'whatsapp_kapso' },
+      // Ticket 1660: «Pedidos por WhatsApp» salió de aquí: era una segunda entrada al mismo bot de pedidos. Se abre
+      // desde Integraciones › Canales de atención › Opttia (la ventana de WhatsApp Business).
       { id: 'mercadolibre', nombre: 'Mercado Libre', queHace: 'Publica tus productos y recibe las ventas en Katuq.', estado: 'pronto', categoria: C.ECOMMERCE, fuente: 'ninguna' },
       { id: 'whatsapp_catalogo', nombre: 'Catálogo en WhatsApp', queHace: 'Tus productos dentro de WhatsApp; el carrito del cliente llega como pedido.', estado: 'pronto', categoria: C.MARKETING, fuente: 'ninguna' },
       { id: 'tiktok_shop', nombre: 'TikTok Shop', queHace: 'Vende desde tus videos de TikTok.', estado: 'pronto', categoria: C.ECOMMERCE, fuente: 'ninguna' },
@@ -159,6 +160,8 @@ export const DIRECTORIO_INTEGRACIONES: GrupoDirectorio[] = [
     ayuda: 'Avísales del estado de su pedido y responde sus mensajes desde Katuq.',
     icono: 'M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-5.2A8.4 8.4 0 1 1 21 11.5z',
     entradas: [
+      // Ticket 1660: la configuración de los chats en un solo lugar (también en el menú, Integraciones › Canales de atención).
+      { id: 'canales_atencion', nombre: 'Canales de atención', queHace: 'Configura tus chats en un solo lugar: canales, plantillas, Opttia, colas y reglas de atención.', estado: 'conectable', categoria: C.MARKETING, fuente: 'ninguna', ruta: '/integrations/canales-de-atencion' },
       { id: 'whatsapp_kapso', nombre: 'WhatsApp Business', queHace: 'Avisa a tus clientes por WhatsApp cuando su pedido avanza.', estado: 'conectable', categoria: C.MARKETING, fuente: 'whatsapp' },
       { id: 'meta', nombre: 'Instagram y Messenger', queHace: 'Responde desde Katuq los mensajes que te llegan por redes.', estado: 'conectable', categoria: C.MARKETING, fuente: 'meta', ruta: '/integrations/meta' },
       // D-709: con TikTok encendido la tarjeta pasa a «Mensajes de redes» (la misma pantalla) y el «Próximamente» de TikTok se esconde.

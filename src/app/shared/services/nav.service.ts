@@ -9,7 +9,7 @@ import { CompanyFeatureFlag, CompanyFeaturesService } from "./company-features.s
 import { SecurityService } from "./security/security.service";
 import { dropshippingHabilitadoEnLaSesion } from "./dropshipping-settings.service";
 import { npsDisponible } from "./nps/nps.service";
-import { esFamiliaAdministrador, esSuperAdministrador } from "../utils/roles";
+import { esFamiliaAdministrador, esRolSupervisor, esSuperAdministrador } from "../utils/roles";
 import { canalesFuturosVisibles } from "../data/future-message-channels";
 
 // Menu
@@ -142,25 +142,74 @@ export class NavService implements OnDestroy {
   private bandejaPrendida = false;
   /** D-709: quien ve esta ruta («Instagram») ve también el buzón de TikTok. */
   private static readonly RUTA_BASE_TIKTOK = "/notificaciones/instagram/inbox";
-  /** D-709: la entrada del buzón de TikTok en Comunicaciones; solo se ofrece con la bandera `tiktokMensajes`. */
+
+  /**
+   * Ticket 1660: las pantallas de Comunicaciones viven en `/comunicaciones/...` y la configuración de los chats
+   * en Integraciones › Canales de atención. Las rutas `/notificaciones/...` de antes redirigen aquí
+   * (`shared/routes/routes.ts`).
+   *
+   * Los roles NO cambian: guardan las rutas de antes de cada buzón (`/notificaciones/whatsapp/inbox`...) y esas
+   * siguen siendo los permisos del menú fijo («Chats» › WhatsApp, Instagram, Facebook en el editor de Roles).
+   * Ninguna de estas pantallas es un permiso propio: cada una se abre con el permiso de su buzón.
+   */
+  static readonly RUTAS_COMUNICACIONES = {
+    bandeja: "/comunicaciones/bandeja",
+    supervision: "/comunicaciones/supervision",
+    informes: "/comunicaciones/informes",
+    pedidosOpttia: "/comunicaciones/pedidos-opttia",
+    canalesAtencion: "/integrations/canales-de-atencion",
+    atencionAjustes: "/integrations/canales-de-atencion/atencion",
+    consolaWhatsapp: "/integrations/canales-de-atencion/whatsapp",
+  };
+
+  /** Ticket 1660: cada buzón, con el permiso que guarda el rol (la ruta de antes) y su pantalla nueva. */
+  static readonly BUZONES: ReadonlyArray<{ canal: string; permiso: string; ruta: string }> = [
+    { canal: "whatsapp", permiso: "/notificaciones/whatsapp/inbox", ruta: "/comunicaciones/whatsapp/inbox" },
+    { canal: "instagram", permiso: "/notificaciones/instagram/inbox", ruta: "/comunicaciones/instagram/inbox" },
+    { canal: "facebook", permiso: "/notificaciones/facebook/inbox", ruta: "/comunicaciones/facebook/inbox" },
+    // D-709: TikTok no es un permiso propio: lo ve quien ve «Instagram», con la bandera `tiktokMensajes`.
+    { canal: "tiktok", permiso: NavService.RUTA_BASE_TIKTOK, ruta: "/comunicaciones/tiktok/inbox" },
+  ];
+
+  /** D-709: la entrada del buzón de TikTok (sin la bandeja única); solo con la bandera `tiktokMensajes`. */
   private static readonly ENTRADA_TIKTOK: Menu = {
-    path: "/notificaciones/tiktok/inbox",
+    path: "/comunicaciones/tiktok/inbox",
     title: "TikTok",
     menuIcon: "brand-tiktok",
     type: "link",
     icon: "message-circle",
   };
   /**
-   * La entrada «Todos» (bandeja única) de Comunicaciones: primer hijo de «Mensajes», solo con la bandera
-   * `bandejaUnica` y si el usuario ve al menos un buzón. No es un permiso propio (no entra al editor de
-   * roles): hereda de los buzones, igual que la de TikTok.
+   * Ticket 1660, grupo «Chats» con la bandeja única: Bandeja, Supervisión, Pedidos Opttia e Informes de
+   * atención. Los canales (WhatsApp, Instagram, Facebook y TikTok) son filtros dentro de la Bandeja.
+   * La Bandeja la ve quien ve al menos un buzón; Supervisión e Informes, además, quien coordina
+   * (familia Administrador o rol de supervisión, D-725); Pedidos Opttia, quien ve WhatsApp.
    */
-  private static readonly ENTRADA_TODOS: Menu = {
-    path: "/notificaciones/bandeja",
-    title: "Todos",
-    menuIcon: "inbox",
+  private static readonly ENTRADA_BANDEJA: Menu = {
+    path: NavService.RUTAS_COMUNICACIONES.bandeja,
+    title: "Bandeja",
+    previousTitle: "Todos",
     type: "link",
-    icon: "message-circle",
+    icon: "inbox",
+  };
+  private static readonly ENTRADA_SUPERVISION: Menu = {
+    path: NavService.RUTAS_COMUNICACIONES.supervision,
+    title: "Supervisión",
+    previousTitle: "Equipo",
+    type: "link",
+    icon: "users",
+  };
+  private static readonly ENTRADA_PEDIDOS_OPTTIA: Menu = {
+    path: NavService.RUTAS_COMUNICACIONES.pedidosOpttia,
+    title: "Pedidos Opttia",
+    type: "link",
+    icon: "shopping-bag",
+  };
+  private static readonly ENTRADA_INFORMES: Menu = {
+    path: NavService.RUTAS_COMUNICACIONES.informes,
+    title: "Informes de atención",
+    type: "link",
+    icon: "bar-chart-2",
   };
 
   constructor(
@@ -386,7 +435,76 @@ export class NavService implements OnDestroy {
       }
     };
     recorrer(this.calcularMenu(true));
+    // Ticket 1660: con la bandeja única los buzones no se dibujan, pero siguen abriendo (avisos, correos y la
+    // app llevan a un chat). Se suman con su permiso de siempre, igual que Bandeja, Supervisión e Informes.
+    const { user, authorizedPaths } = this.permisosDeLaSesion(true);
+    for (const r of NavService.comunicacionesPermitidas(authorizedPaths, user, true)) salida.add(NavService.normalizarRuta(r));
     return salida;
+  }
+
+  /** Ticket 1660: todas las pantallas de Comunicaciones (rutas nuevas), para reconocerlas en la dirección. */
+  static rutasDeComunicaciones(): string[] {
+    const r = NavService.RUTAS_COMUNICACIONES;
+    return [r.bandeja, r.supervision, r.informes, r.pedidosOpttia, ...NavService.BUZONES.map((b) => b.ruta)];
+  }
+
+  /** Ticket 1660: ¿el rol coordina la atención? Espejo de `coordina` del servidor (D-725). */
+  static coordinaAtencion(rol: unknown): boolean {
+    return esFamiliaAdministrador(rol) || esRolSupervisor(rol);
+  }
+
+  /**
+   * Ticket 1660: pantallas de Comunicaciones que el rol puede abrir, por el permiso de su buzón (las rutas que
+   * guarda el rol no cambian). `tiktokPrendido` es la bandera `tiktokMensajes` (el guard de la ruta la vuelve a
+   * pedir). La bandeja única no entra aquí: la exige el guard de cada ruta.
+   */
+  static comunicacionesPermitidas(authorizedPaths: string[], user: any, tiktokPrendido: boolean): string[] {
+    const r = NavService.RUTAS_COMUNICACIONES;
+    const salida: string[] = [];
+    let alguno = false;
+    for (const b of NavService.BUZONES) {
+      if (!authorizedPaths.includes(b.permiso)) continue;
+      if (b.canal === "tiktok" && !tiktokPrendido) continue;
+      salida.push(b.ruta);
+      if (b.canal !== "tiktok") alguno = true;
+    }
+    if (!alguno) return [];
+    salida.push(r.bandeja);
+    if (authorizedPaths.includes(NavService.BUZONES[0].permiso)) salida.push(r.pedidosOpttia);
+    if (NavService.coordinaAtencion(user?.rol)) salida.push(r.supervision, r.informes);
+    return salida;
+  }
+
+  /**
+   * Ticket 1660: canales cuyos buzones ve hoy el rol de la sesión (`whatsapp`, `instagram`, `facebook` y, con la
+   * bandera `tiktokMensajes`, `tiktok`). Antes la bandeja única los leía de los hijos dibujados de «Mensajes»; ahora
+   * los canales no se dibujan con la bandeja, así que se leen de los permisos, con la misma regla.
+   */
+  canalesAutorizados(): string[] {
+    const { authorizedPaths } = this.permisosDeLaSesion(false);
+    const tiktok = this.features.isEnabled("tiktokMensajes");
+    return NavService.BUZONES.filter(
+      (b) => authorizedPaths.includes(b.permiso) && (b.canal !== "tiktok" || tiktok),
+    ).map((b) => b.canal);
+  }
+
+  /**
+   * El rol de la sesión y las rutas que autoriza: todas las del menú para la familia Administrador, el
+   * Super Administrador y el comodín "*"; si no, las que guardó el rol. Con `todasLasBanderas` (lo usa el guard)
+   * y sin `authorizedMenuItems`, usa el menú que trajo el login (ticket 1637).
+   */
+  private permisosDeLaSesion(todasLasBanderas: boolean): { user: any; rawAuthorized: any[]; authorizedPaths: string[] } {
+    let rawAuthorized: any[] = JSON.parse(localStorage.getItem("authorizedMenuItems") || "[]");
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+    if (todasLasBanderas && !rawAuthorized.length && Array.isArray(user.menu)) rawAuthorized = user.menu;
+    const isSuperAdmin = user.rol === "Super Administrador";
+    const isCompanyAdmin = NavService.esRolAdministrador(user.rol);
+    const hasWildcard = rawAuthorized.some((item: any) => item === "*" || item?.path === "*");
+    const explicitPaths: string[] = rawAuthorized
+      .map((item: any) => (typeof item === "string" ? item : item?.path))
+      .filter((p: any) => typeof p === "string");
+    const authorizedPaths = isCompanyAdmin || hasWildcard || isSuperAdmin ? this.collectAllMenuPaths() : explicitPaths;
+    return { user, rawAuthorized, authorizedPaths };
   }
 
   /**
@@ -401,8 +519,9 @@ export class NavService implements OnDestroy {
     const primerSegmento = ruta.split("/")[0];
     if (NavService.RUTAS_SIEMPRE_ABIERTAS.includes(primerSegmento)) return true;
     let pantalla = "";
-    // «Todos» (bandeja única) no está en el menú fijo: se suma para que sea su propia pantalla y no la de «Notificaciones».
-    const rutasDelMenu = [...this.collectAllMenuPaths(), NavService.ENTRADA_TODOS.path as string];
+    // Ticket 1660: las pantallas de Comunicaciones no están todas en el menú fijo (sus permisos son los buzones):
+    // se suman para que cada una sea su propia pantalla y se abra con el permiso de su buzón.
+    const rutasDelMenu = [...this.collectAllMenuPaths(), ...NavService.rutasDeComunicaciones()];
     for (const p of rutasDelMenu.map(NavService.normalizarRuta)) {
       if (p && (ruta === p || ruta.startsWith(p + "/")) && p.length > pantalla.length) pantalla = p;
     }
@@ -431,34 +550,20 @@ export class NavService implements OnDestroy {
    * como si todas estuvieran encendidas y sin tocar el estado del servicio (lo usa pantallasDelRol).
    */
   private calcularMenu(todasLasBanderas: boolean): Menu[] {
-    let rawAuthorized: any[] = JSON.parse(
-      localStorage.getItem("authorizedMenuItems") || "[]",
-    );
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
     // Ticket 1637: si la sesión perdió authorizedMenuItems, el guard usa el menú que trajo el login
     // (igual que InitializationGuard). El menú lateral sigue como siempre.
-    if (todasLasBanderas && !rawAuthorized.length && Array.isArray(user.menu)) rawAuthorized = user.menu;
+    // Ticket 1177: el rol Administrador de cualquier comercio ve todo el menú
+    // por defecto (salvo lo exclusivo de Katuq/Super Administrador), sin que
+    // haya que marcar pantalla por pantalla en Roles. También se respeta el
+    // comodín "*" que ya usaban las plantillas de rol (role-templates.ts).
+    const { user, authorizedPaths } = this.permisosDeLaSesion(todasLasBanderas);
     const isSuperAdmin = user.rol === "Super Administrador";
     const isJulsmindAdmin =
       user.rol === "Administrador" && user.company === "Julsmind";
     const esAdministradorDeKatuq =
       user.company === "Julsmind" &&
       (user.rol === "Administrador" || user.rol === "Super Administrador");
-    // Ticket 1177: el rol Administrador de cualquier comercio ve todo el menú
-    // por defecto (salvo lo exclusivo de Katuq/Super Administrador), sin que
-    // haya que marcar pantalla por pantalla en Roles. También se respeta el
-    // comodín "*" que ya usaban las plantillas de rol (role-templates.ts).
     const isCompanyAdmin = NavService.esRolAdministrador(user.rol);
-    const hasWildcard = rawAuthorized.some(
-      (item: any) => item === "*" || item?.path === "*",
-    );
-    const explicitPaths: string[] = rawAuthorized
-      .map((item: any) => (typeof item === "string" ? item : item?.path))
-      .filter((p: any) => typeof p === "string");
-    const authorizedPaths: string[] =
-      isCompanyAdmin || hasWildcard || isSuperAdmin
-        ? this.collectAllMenuPaths()
-        : explicitPaths;
     // El centro DIAN es operativo y debe estar disponible para quien ya
     // administra integraciones o consulta la cartera del comercio.
     const canUseDianWorkspace =
@@ -592,15 +697,8 @@ export class NavService implements OnDestroy {
         // D-709: el buzón de TikTok se agrega aquí, igual que los canales futuros, y no en el menú fijo: no es un
         // permiso propio (no entra al editor de roles), lo ve quien ve «Instagram» y solo con la bandera
         // `tiktokMensajes`. Sin la bandera, TikTok sigue como «Próximamente».
-        const tiktok: Menu[] = tiktokPrendido && authorizedPaths.includes(NavService.RUTA_BASE_TIKTOK)
-          ? [{ ...NavService.ENTRADA_TIKTOK }]
-          : [];
-        // Bandeja única: «Todos» va de primero, solo con la bandera y porque ya quedó al menos un buzón visible.
-        const todos: Menu[] = bandejaPrendida ? [{ ...NavService.ENTRADA_TODOS }] : [];
         const children: Menu[] = item.id === "mensajes"
-          ? [...todos, ...filteredChildren, ...tiktok, ...canalesFuturosVisibles(flag => this.features.isEnabled(flag as CompanyFeatureFlag)).map(channel => ({
-              title: channel.title, icon: channel.icon, menuIcon: channel.menuIcon, type: "info", badgeValue: "Próximamente",
-            }))]
+          ? this.hijosDeChats(filteredChildren, authorizedPaths, user, tiktokPrendido, bandejaPrendida)
           : filteredChildren;
         return { ...item, children };
       }
@@ -668,6 +766,38 @@ export class NavService implements OnDestroy {
     }
 
     return finalMenu;
+  }
+
+  /**
+   * Ticket 1660: lo que se dibuja en el grupo «Chats», a partir de los buzones que el rol ve (`buzones`, ya
+   * filtrados por sus permisos; el grupo no llega aquí si no ve ninguno).
+   *  - Con la bandeja única (`bandejaUnica`): Bandeja, Supervisión, Pedidos Opttia e Informes de atención. Los
+   *    canales son filtros dentro de la Bandeja y los que no están conectados se ofrecen allí para conectarlos.
+   *  - Sin ella, todo sigue como antes: un enlace por buzón (en su ruta nueva), TikTok con su bandera, Pedidos
+   *    Opttia (antes la pestaña Pedidos de WhatsApp) y los canales «Próximamente».
+   */
+  private hijosDeChats(buzones: Menu[], authorizedPaths: string[], user: any, tiktokPrendido: boolean, bandejaPrendida: boolean): Menu[] {
+    const permitidas = new Set(NavService.comunicacionesPermitidas(authorizedPaths, user, tiktokPrendido));
+    const pedidos: Menu[] = permitidas.has(NavService.RUTAS_COMUNICACIONES.pedidosOpttia) ? [{ ...NavService.ENTRADA_PEDIDOS_OPTTIA }] : [];
+    if (bandejaPrendida) {
+      const coordina = permitidas.has(NavService.RUTAS_COMUNICACIONES.supervision);
+      return [
+        { ...NavService.ENTRADA_BANDEJA },
+        ...(coordina ? [{ ...NavService.ENTRADA_SUPERVISION }] : []),
+        ...pedidos,
+        ...(coordina ? [{ ...NavService.ENTRADA_INFORMES }] : []),
+      ];
+    }
+    // Los permisos del menú fijo guardan la ruta de antes: el enlace lleva a la pantalla nueva.
+    const canales: Menu[] = buzones.map((hijo) => {
+      const buzon = NavService.BUZONES.find((b) => b.permiso === hijo.path && b.canal !== "tiktok");
+      return buzon ? { ...hijo, path: buzon.ruta } : hijo;
+    });
+    const tiktok: Menu[] = permitidas.has(NavService.ENTRADA_TIKTOK.path as string) ? [{ ...NavService.ENTRADA_TIKTOK }] : [];
+    const futuros: Menu[] = canalesFuturosVisibles((flag) => this.features.isEnabled(flag as CompanyFeatureFlag)).map((channel) => ({
+      title: channel.title, icon: channel.icon, menuIcon: channel.menuIcon, type: "info", badgeValue: "Próximamente",
+    }));
+    return [...canales, ...tiktok, ...pedidos, ...futuros];
   }
 
   /**
@@ -1193,13 +1323,15 @@ export class NavService implements OnDestroy {
 
     // COMUNICACIONES — los tres buzones agrupados: el menú no crece cada vez que se suma un
     // canal, y el operador entiende que es la misma tarea en distintos lugares.
-    // La ruta de WhatsApp NO cambia, para no romper enlaces ya guardados.
-    // D-546: antes el grupo «Mensajes»; ahora sus canales son los enlaces de la sección Comunicaciones.
+    // D-546: antes el grupo «Mensajes». Ticket 1660: el grupo «Chats» (mismo `id`). Lo que se dibuja lo arma
+    // `hijosDeChats` (Bandeja, Supervisión, Pedidos Opttia e Informes con la bandeja única); estos tres hijos
+    // son los PERMISOS que guardan los roles y lo que ofrece el editor de Roles.
     { headTitle1: "Comunicaciones", id: "seccion-comunicaciones", menuIcon: "messages" },
     {
       id: "mensajes",
-      title: "Mensajes",
-      display: "inline",
+      title: "Chats",
+      previousTitle: "Mensajes",
+      menuIcon: "inbox",
       icon: "message-circle",
       type: "sub",
       active: false,
@@ -1207,7 +1339,9 @@ export class NavService implements OnDestroy {
         // OJO: estas rutas se comparan por texto EXACTO contra
         // `authorizedMenuItems` en filterMenuItemsByAuthorization(). La de
         // WhatsApp está registrada CON barra inicial — cambiarla la borra del
-        // menú de todas las empresas que hoy la tienen.
+        // menú de todas las empresas que hoy la tienen. Ticket 1660: por eso
+        // siguen con la ruta de antes aunque la pantalla viva en /comunicaciones
+        // (la de antes redirige).
         {
           path: "/notificaciones/whatsapp/inbox",
           title: "WhatsApp",
@@ -1418,6 +1552,15 @@ export class NavService implements OnDestroy {
       active: false,
       children: [
         { path: "integrations", title: "Conexiones", previousTitle: "Integraciones", type: "link", icon: "link-2" },
+        // Ticket 1660: la configuración de los chats en un solo lugar. No es un permiso propio: la ve quien ve
+        // «Conexiones» (WhatsApp Business y redes ya se configuraban allí).
+        {
+          path: "integrations/canales-de-atencion",
+          title: "Canales de atención",
+          type: "link",
+          icon: "message-square",
+          inheritsPermissionFrom: "integrations",
+        },
         { path: "flows", title: "Automatizaciones", type: "link", icon: "git-merge" },
       ],
     },

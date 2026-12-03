@@ -9,6 +9,9 @@
 //  - `sitios/landings`, que ve quien ve `sitios`;
 //  - ticket 1636: las pantallas internas de Katuq («Katuq en vivo», D-386, y «Monitor A2A») las ven solo el
 //    Administrador y el Super Administrador de Julsmind. Antes las veía el Administrador de cualquier comercio.
+//  - ticket 1660: cada buzón se dibuja con su ruta de Comunicaciones (el permiso del rol es el mismo), quien ve
+//    WhatsApp ve también «Pedidos Opttia» (la misma pantalla de antes, en su pestaña Pedidos), y quien ve
+//    Integraciones ve «Canales de atención» (hereda su permiso).
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const foto = require('./fixtures/menu-rutas-antes-f3.json');
@@ -16,6 +19,13 @@ const { visibles } = require('./fixtures/generar-menu-rutas');
 
 const LANDINGS = 'sitios/landings';
 const INTERNAS_DE_KATUQ = ['agent-builder/monitor', 'en-vivo/katuq'];
+const BUZON_NUEVO = {
+  '/notificaciones/whatsapp/inbox': '/comunicaciones/whatsapp/inbox',
+  '/notificaciones/instagram/inbox': '/comunicaciones/instagram/inbox',
+  '/notificaciones/facebook/inbox': '/comunicaciones/facebook/inbox',
+};
+const PEDIDOS_OPTTIA = '/comunicaciones/pedidos-opttia';
+const CANALES_DE_ATENCION = 'integrations/canales-de-atencion';
 const esAdministradorDeKatuq = user => user.company === 'Julsmind' && ['Administrador', 'Super Administrador'].includes(user.rol);
 
 test('la foto de antes de F3 está completa', () => {
@@ -30,6 +40,12 @@ test('ningún rol gana ni pierde una pantalla: las rutas visibles son las mismas
   for (const escenario of foto.escenarios) {
     const esperadas = new Set(escenario.visibles);
     if (esperadas.has('sitios')) esperadas.add(LANDINGS);
+    for (const [antes, ahora] of Object.entries(BUZON_NUEVO)) {
+      if (!esperadas.delete(antes)) continue;
+      esperadas.add(ahora);
+      if (antes.includes('/whatsapp/')) esperadas.add(PEDIDOS_OPTTIA);
+    }
+    if (esperadas.has('integrations')) esperadas.add(CANALES_DE_ATENCION);
     for (const interna of INTERNAS_DE_KATUQ) {
       if (esAdministradorDeKatuq(escenario.user)) esperadas.add(interna); else esperadas.delete(interna);
     }

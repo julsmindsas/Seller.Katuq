@@ -18,10 +18,4 @@ export const CANAL_BANDEJA_ICONO: Record<CanalBandeja, string> = {
   tiktok: "fa fa-music",
 };
 
-/** Rutas del menú «Mensajes» que dan acceso a cada buzón (el menú las compara por texto, ya normalizadas). */
-export const RUTA_MENU_CANAL: Record<CanalBandeja, string> = {
-  whatsapp: "notificaciones/whatsapp/inbox",
-  instagram: "notificaciones/instagram/inbox",
-  facebook: "notificaciones/facebook/inbox",
-  tiktok: "notificaciones/tiktok/inbox",
-};
+// Ticket 1660: los canales que ve cada rol los decide `NavService.canalesAutorizados` (permisos de los buzones).

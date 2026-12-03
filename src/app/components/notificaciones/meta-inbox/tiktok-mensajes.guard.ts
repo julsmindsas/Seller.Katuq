@@ -17,6 +17,6 @@ export class TiktokMensajesGuard implements CanActivate {
 
   canActivate(): boolean | UrlTree {
     if (this.features.isEnabled('tiktokMensajes')) return true;
-    return this.router.createUrlTree(['/notificaciones/whatsapp/inbox']);
+    return this.router.createUrlTree(['/comunicaciones/whatsapp/inbox']);
   }
 }

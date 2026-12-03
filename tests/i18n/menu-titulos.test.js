@@ -56,7 +56,8 @@ test('2.2 (D3): títulos, encabezados, rutas e insignias del menú idénticos al
 test('2.2 (D3): el código sigue comparando por el título en español', () => {
   const nav = leer('src/app/shared/services/nav.service.ts');
   // D-546: el menú ya no compara `item.title === "Mensajes"`; el grupo se identifica por su `id`, y su título sigue literal.
-  assert.match(nav, /id: "mensajes",\s+title: "Mensajes"/);
+  // Ticket 1660: el grupo se llama «Chats» (antes «Mensajes», que queda como nombre anterior).
+  assert.match(nav, /id: "mensajes",\s+title: "Chats"/);
   assert.match(nav, /badgeValue: "Próximamente"/, 'la insignia de los canales futuros sigue siendo el dato en español');
 });
 

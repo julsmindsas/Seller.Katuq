@@ -136,7 +136,7 @@ test('con el menú real: Producción, Precios y Notificaciones salen como enlace
   assert.deepEqual(Array.from(filaPorId(julsmind, 'en-vivo').hijos, h => h.titulo), ['En vivo', 'Katuq en vivo']);
 });
 
-test('con el menú real: Seguridad ya no se ve, y Finanzas y Comunicaciones son secciones de enlaces', () => {
+test('con el menú real: Seguridad ya no se ve, Finanzas es sección de enlaces y Comunicaciones tiene el grupo Chats', () => {
   const secciones = menuReal(ADMIN);
   assert(!filaPorId(secciones, 'seguridad'), 'Seguridad (solo Roles y Usuarios) deja de verse');
   assert(!secciones.some(s => (s.titulo || '').toLowerCase() === 'empresa'));
@@ -144,11 +144,14 @@ test('con el menú real: Seguridad ya no se ve, y Finanzas y Comunicaciones son 
   assert.deepEqual(Array.from(finanzas.filas, f => f.titulo), ['Facturación', 'Tesorería', 'Cartera', 'Contabilidad']);
   assert(finanzas.filas.every(f => f.nivel === 2 && f.tipo === 'enlace' && f.icono));
   const comunicaciones = secciones.find(s => s.id === 'seccion-comunicaciones');
-  assert.deepEqual(Array.from(comunicaciones.filas, f => [f.titulo, f.tipo, f.insignia?.texto]), [
+  // Ticket 1660: «Mensajes» es ahora el grupo «Chats» (sin bandeja única: los buzones, Pedidos Opttia y los Próximamente).
+  assert.deepEqual(Array.from(comunicaciones.filas, f => [f.titulo, f.tipo]), [['Chats', 'grupo']]);
+  assert.deepEqual(Array.from(comunicaciones.filas[0].hijos, f => [f.titulo, f.tipo, f.insignia?.texto]), [
     ['WhatsApp', 'enlace', undefined], ['Instagram', 'enlace', undefined], ['Facebook', 'enlace', undefined],
+    ['Pedidos Opttia', 'enlace', undefined],
     ['TikTok', 'info', 'PRONTO'], ['Correo', 'info', 'PRONTO'], ['Llamadas', 'info', 'PRONTO'],
   ]);
-  assert.equal(finanzas.grupoEnLinea.id, 'finanzas'); assert.equal(comunicaciones.grupoEnLinea.id, 'mensajes');
+  assert.equal(finanzas.grupoEnLinea.id, 'finanzas'); assert.equal(comunicaciones.grupoEnLinea, undefined);
 });
 
 test('con el menú real: el grupo que el rol deja con un solo hijo se dibuja como enlace', () => {

@@ -374,6 +374,17 @@ $bj-ficha-al-lado: 1600px;
   &__error { color: $cfg-err; font-size: 12.5px; font-weight: 700; }
 }
 
+// Ticket 1660: engranaje hacia Integraciones › Canales de atención (y «Volver» desde la configuración).
+.bj-engranaje {
+  &__texto { color: inherit; font-size: 13.5px; font-weight: 700; letter-spacing: normal; }
+
+  // En el celular queda solo el engranaje (el nombre va en title y aria-label).
+  @media (max-width: 575.98px) {
+    padding: 0 12px;
+    .bj-engranaje__texto { display: none; }
+  }
+}
+
 // ── Pestañas Chats / Equipo ──
 // «Abrir chat» del informe: «Abriendo el chat…» o el aviso de que no se pudo (par fuerte/suave de cfg-aviso).
 .bj-abrir-informe {

@@ -6,8 +6,8 @@ import { MetaInboxShellComponent } from "./components/meta-inbox-shell/meta-inbo
 /**
  * Rutas del buzón de Meta.
  *
- * El canal se deriva de la URL en el componente: `/notificaciones/instagram/inbox`
- * y `/notificaciones/facebook/inbox` montan este mismo módulo. Dos buzones para
+ * El canal se deriva de la URL en el componente: `/comunicaciones/instagram/inbox`
+ * y `/comunicaciones/facebook/inbox` (ticket 1660) montan este mismo módulo. Dos buzones para
  * el usuario, una implementación para el código.
  *
  * El AuthGuard lo aplica la ruta padre, igual que en el buzón de WhatsApp.

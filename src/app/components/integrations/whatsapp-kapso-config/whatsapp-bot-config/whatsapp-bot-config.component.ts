@@ -112,7 +112,7 @@ export class WhatsappBotConfigComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.loadError =
-            err?.error?.message || err?.message || 'No se pudo cargar el bot.';
+            err?.error?.message || err?.message || 'No se pudo cargar Opttia.';
         },
       });
   }

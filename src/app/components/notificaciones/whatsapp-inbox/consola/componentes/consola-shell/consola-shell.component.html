@@ -6,9 +6,10 @@
       <p class="cfg-sub">{{ 'consolaWhatsapp.subtitulo' | translate }}</p>
     </div>
     <div class="cfg-acciones">
-      <a class="cfg-btn cfg-btn--sec" routerLink="/notificaciones/whatsapp/inbox">
-        <i class="fa fa-comments-o" aria-hidden="true"></i>
-        {{ 'consolaWhatsapp.volverAlBuzon' | translate }}
+      <!-- Ticket 1660: la consola vive en Integraciones › Canales de atención -->
+      <a class="cfg-btn cfg-btn--sec" routerLink="/integrations/canales-de-atencion">
+        <i class="fa fa-arrow-left" aria-hidden="true"></i>
+        {{ 'notificaciones.canalesAtencion.volver' | translate }}
       </a>
     </div>
   </header>

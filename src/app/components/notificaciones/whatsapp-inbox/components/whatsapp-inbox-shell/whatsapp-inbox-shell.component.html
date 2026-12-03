@@ -7,18 +7,18 @@
   <header class="cfg-cabeza wa-cabeza">
     <div class="cfg-cabeza__textos">
       <span class="cfg-eyebrow">{{ 'notificaciones.whatsapp.shell.eyebrow' | translate }}</span>
-      <h1 class="cfg-titulo">{{ 'notificaciones.whatsapp.shell.title' | translate }}</h1>
-      <p class="cfg-sub wa-cabeza__sub">{{ 'notificaciones.whatsapp.shell.subtitle' | translate }}</p>
+      <h1 class="cfg-titulo">{{ (vista === 'pedidos' ? 'notificaciones.whatsapp.shell.tabOrders' : 'notificaciones.whatsapp.shell.title') | translate }}</h1>
+      <p class="cfg-sub wa-cabeza__sub">{{ (vista === 'pedidos' ? 'notificaciones.whatsapp.shell.pedidosSubtitle' : 'notificaciones.whatsapp.shell.subtitle') | translate }}</p>
     </div>
 
     <div class="cfg-acciones wa-cabeza__acciones">
-      <!-- D-707: la consola (números, plantillas y registro) es configuración, para quien administra los números -->
+      <!-- Ticket 1660: la configuración (números, plantillas, registro y Opttia) vive en Integraciones › Canales de atención -->
       <a
-        *ngIf="consolaVisible"
+        *ngIf="ajustesVisible"
         class="cfg-btn cfg-btn--sec wa-cabeza__ajustes"
-        routerLink="/notificaciones/whatsapp/consola/numeros"
-        [title]="'notificaciones.whatsapp.shell.consolaTitle' | translate"
-        [attr.aria-label]="'notificaciones.whatsapp.shell.consolaTitle' | translate"
+        [routerLink]="rutaAjustes"
+        [title]="'notificaciones.canalesAtencion.irTitle' | translate"
+        [attr.aria-label]="'notificaciones.canalesAtencion.irTitle' | translate"
       >
         <i class="fa fa-cog" aria-hidden="true"></i>
         <span class="wa-cabeza__ajustes-texto">{{ 'notificaciones.whatsapp.shell.tabConsole' | translate }}</span>

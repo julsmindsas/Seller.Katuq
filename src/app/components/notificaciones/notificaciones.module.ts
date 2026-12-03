@@ -4,20 +4,20 @@ import { RouterModule } from '@angular/router';
 
 import { NotificacionesRoutingModule } from './notificaciones-routing.module';
 import { NotificacionesComponent } from './notificaciones.component';
-import { WhatsappBillingMeterComponent } from './whatsapp-billing-meter/whatsapp-billing-meter.component';
+import { WhatsappBillingMeterModule } from './whatsapp-billing-meter/whatsapp-billing-meter.module';
 import { SharedModule } from '../../shared/shared.module';
 
 
 @NgModule({
     declarations: [
-        NotificacionesComponent,
-        WhatsappBillingMeterComponent
+        NotificacionesComponent
     ],
     imports: [
         CommonModule,
         RouterModule,
         NotificacionesRoutingModule,
-        SharedModule
+        SharedModule,
+        WhatsappBillingMeterModule
     ]
 })
 export class NotificacionesModule { }

@@ -1,0 +1,110 @@
+// Integraciones › Canales de atención (ticket 1660). Base D-400 (`config-pagina`): encabezado cfg-*, tarjetas
+// blancas sobre fondo lila, acento #5F3FE0, plano y sin gradientes. Ningún nombre de clase lleva «p-» (trampa de
+// CSS global) y todo span con texto trae color y tamaño propios.
+@import '../../../shared/styles/config-pagina';
+@include config-pagina;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.ca-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+
+  &__titulo {
+    margin: 0 0 8px;
+    font-size: 12px !important;
+    font-weight: 800;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    color: $cfg-muted;
+  }
+
+  &__titulo--suelto { margin: 0 4px 4px; }
+}
+
+.ca-lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+
+  @media (min-width: 992px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.ca-tarjeta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid $cfg-line;
+  border-radius: 11px;
+  background: var(--ds-surface);
+
+
+  @media (max-width: 575.98px) {
+    flex-wrap: wrap;
+    .ca-boton { margin-left: 54px; }
+  }
+}
+
+.ca-icono {
+  flex: 0 0 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: $cfg-accent-soft;
+  color: $cfg-accent-ink;
+  font-size: 18px;
+
+  i { color: inherit; }
+  &--whatsapp { background: $cfg-ok-soft; color: $cfg-ok; }
+}
+
+.ca-cuerpo {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ca-titulo {
+  margin: 0 0 2px;
+  font-size: 14.5px !important;
+  font-weight: 800;
+  color: $cfg-ink;
+  overflow-wrap: anywhere;
+}
+
+.ca-texto {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: $cfg-body;
+  letter-spacing: normal;
+}
+
+.ca-boton {
+  flex: 0 0 auto;
+  text-decoration: none;
+}
+
+
+.ca-avisos {
+  flex-wrap: wrap;
+  align-items: center;
+
+  &__texto { color: inherit; font-size: 13.5px; line-height: 1.5; }
+
+  &__enlace {
+    color: $cfg-accent-ink;
+    font-weight: 700;
+    letter-spacing: normal;
+    text-decoration: underline;
+  }
+}

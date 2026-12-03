@@ -52,7 +52,8 @@ import { MetaInboxService } from "../../../meta-inbox/meta-inbox.service";
 import { MetaConexiones, MetaHilo } from "../../../meta-inbox/models/meta-thread.model";
 import { WhatsappThread } from "../../../whatsapp-inbox/models/whatsapp-thread.model";
 import { BandejaService } from "../../bandeja.service";
-import { CANAL_BANDEJA_LABEL, CANALES_BANDEJA, RUTA_MENU_CANAL } from "../../bandeja.canales";
+import { CANAL_BANDEJA_LABEL, CANALES_BANDEJA } from "../../bandeja.canales";
+import { RUTA_DE_VISTA, VISTA_DE_SEGMENTO, VistaBandejaRuta } from "../../../../../shared/routes/comunicaciones.rutas";
 import {
   CanalBandeja,
   CargaBandeja,
@@ -65,8 +66,12 @@ import { ChatDelInforme } from "../bandeja-informes/bandeja-informes.component";
 import { FiltroListaGuardado } from "../bandeja-lista/bandeja-lista.component";
 import { guardarUltimoMotivo, guardarVuelta, leerUltimoMotivo, leerVuelta } from "./bandeja-recuerdo";
 
-/** Vistas de la bandeja: la lista de chats o, para quien coordina, las pestañas Equipo e Informes (D-729). */
-export type VistaBandeja = "chats" | "equipo" | "informes";
+/**
+ * Vistas de la bandeja: la lista de chats o, para quien coordina, Supervisión («equipo») e Informes (D-729) y,
+ * en Integraciones › Canales de atención, la configuración de la atención («ajustes»). Ticket 1660: cada una
+ * tiene su dirección (`comunicaciones.rutas.ts`); las pestañas navegan y la pantalla se reusa.
+ */
+export type VistaBandeja = VistaBandejaRuta;
 
 /** Orden de las pestañas (las flechas del teclado se mueven en este orden). */
 const PESTANAS: VistaBandeja[] = ["chats", "equipo", "informes"];
@@ -142,6 +147,18 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
   errorEstado = false;
   asesores: MiembroAtencion[] = [];
   vista: VistaBandeja = "chats";
+  /** La dirección pidió Supervisión, Informes o Ajustes antes de saber si la persona coordina (`/atencion/yo`). */
+  vistaPendiente: VistaBandeja | null = null;
+  /**
+   * La lista de chats se pide y se refresca solo si alguna vez se mostró una vista que la usa: quien entra
+   * directo a la configuración de la atención no consulta los chats.
+   */
+  private listaArrancada = false;
+  /** Ticket 1660: el engranaje lleva a Integraciones › Canales de atención, si la persona puede abrirla. */
+  readonly ajustesVisible: boolean;
+  readonly rutaAjustes = NavService.RUTAS_COMUNICACIONES.canalesAtencion;
+  /** Canales del rol que no están conectados: la lista ofrece conectarlos en Canales de atención. */
+  canalesSinConectar: CanalBandeja[] = [];
   /** Filtro por asesor: correo, 'sin-asignar' o null. */
   asesor: string | null = null;
 
@@ -299,6 +316,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
     features: CompanyFeaturesService,
   ) {
     this.multiNumero = features.isEnabled("whatsappMultiNumero");
+    this.ajustesVisible = this.nav.pantallaPermitida(this.rutaAjustes);
     const usuario = this.leerUsuario();
     this.esAdministrador = esFamiliaAdministrador(usuario["rol"]);
     this.miEmail = String(usuario["email"] || "");
@@ -321,10 +339,10 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
     this.escucharEnlace();
     this.escucharBusqueda();
     this.cargarAtencion();
-    this.elegirCanalesYCargar();
+    this.escucharVista();
     this.refrescoSub = interval(REFRESCO_MS).subscribe(() => {
       // Con la pestaña oculta no se pollea (D-117); al volver, el siguiente tick refresca.
-      if (document.hidden || this.cargando || this.cargandoMas) return;
+      if (!this.listaArrancada || document.hidden || this.cargando || this.cargandoMas) return;
       // Con el canal en vivo conectado este sondeo queda de respaldo: como mucho cada 30 s. Salvo con chats del
       // número compartido de WhatsApp, que no producen eventos: ahí sigue el de siempre.
       if (this.enVivo && !this.hayWhatsappSinHilo() && Date.now() - this.ultimoRefrescoCompleto < SONDEO_RESPALDO_MS) return;
@@ -479,7 +497,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
       if (!id) return;
       this.hiloPedido = id.slice(0, 300);
       this.claveARestaurar = null;
-      if (this.vista !== "chats") this.vista = "chats";
+      if (this.vista !== "chats") this.irAChats(true);
       if (this.carga) this.abrirPendiente();
     });
   }
@@ -746,20 +764,110 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
 
   // ─── Pestañas, filtro por asesor y estado ───
 
+  // ─── Vista según la dirección (ticket 1660) ───
+
+  /** La vista sale de la dirección (`/comunicaciones/bandeja`, `/supervision`, `/informes` o la de la atención). */
+  private escucharVista(): void {
+    this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe((p) => {
+      const vista = VISTA_DE_SEGMENTO[p.get("vista") || ""] || "chats";
+      if (vista === "chats") {
+        this.vistaPendiente = null;
+        this.mostrarVista("chats");
+        return;
+      }
+      // Hasta saber si la persona coordina, la vista espera (sin pedir la lista si es la configuración).
+      if (!this.atencion) {
+        this.vistaPendiente = vista;
+        if (vista !== "ajustes") this.arrancarLista();
+        return;
+      }
+      if (this.coordina) this.mostrarVista(vista);
+      else this.irAChats(true);
+    });
+  }
+
+  /** `/atencion/yo` respondió (o falló): la vista que pidió la dirección se muestra o vuelve a la Bandeja. */
+  private resolverVistaPendiente(): void {
+    const vista = this.vistaPendiente;
+    if (!vista) return;
+    this.vistaPendiente = null;
+    if (this.atencion && this.coordina) this.mostrarVista(vista);
+    else this.irAChats(true);
+  }
+
+  /** La lista de chats empieza a pedirse (una sola vez). */
+  private arrancarLista(): void {
+    if (this.listaArrancada) return;
+    this.listaArrancada = true;
+    this.elegirCanalesYCargar();
+  }
+
+  /** Vuelve a la Bandeja: la dirección cambia y la pantalla se reusa (la lista y sus filtros siguen). */
+  private irAChats(reemplazar = false): void {
+    this.mostrarVista("chats");
+    if (this.route.snapshot.paramMap.get("vista") === "bandeja") return;
+    this.router
+      .navigateByUrl(
+        this.router.createUrlTree([RUTA_DE_VISTA.chats], { queryParams: this.route.snapshot.queryParams }),
+        { replaceUrl: reemplazar },
+      )
+      .catch(() => undefined);
+  }
+
+  /** Pestañas: cambian la dirección; la vista la pone `escucharVista` al llegar. */
   cambiarVista(vista: VistaBandeja): void {
-    if ((vista === "equipo" || vista === "informes") && !this.coordina) return;
+    if (vista === this.vista) return;
+    if (vista !== "chats" && !this.coordina) return;
+    this.router.navigateByUrl(RUTA_DE_VISTA[vista]).catch(() => undefined);
+  }
+
+  /** Claves del encabezado de cada vista (ticket 1660: cada una es una pantalla del menú). */
+  get cabeza(): { eyebrow: string; titulo: string; sub: string } {
+    switch (this.vistaPendiente || this.vista) {
+      case "equipo":
+        return {
+          eyebrow: "notificaciones.comunicaciones.chats",
+          titulo: "notificaciones.comunicaciones.supervision.titulo",
+          sub: "notificaciones.comunicaciones.supervision.sub",
+        };
+      case "informes":
+        return {
+          eyebrow: "notificaciones.comunicaciones.chats",
+          titulo: "notificaciones.comunicaciones.informes.titulo",
+          sub: "notificaciones.comunicaciones.informes.sub",
+        };
+      case "ajustes":
+        return {
+          eyebrow: "notificaciones.canalesAtencion.titulo",
+          titulo: "notificaciones.comunicaciones.ajustes.titulo",
+          sub: "notificaciones.comunicaciones.ajustes.sub",
+        };
+      default:
+        return {
+          eyebrow: "notificaciones.comunicaciones.chats",
+          titulo: "notificaciones.bandeja.title",
+          sub: "notificaciones.bandeja.subtitle",
+        };
+    }
+  }
+
+  /** Muestra una vista (la dirección ya es la suya). Supervisión, Informes y Ajustes solo para quien coordina. */
+  private mostrarVista(vista: VistaBandeja): void {
+    if (vista !== "chats" && !this.coordina) return;
+    if (vista !== "ajustes") this.arrancarLista();
+    if (vista === this.vista && vista !== "equipo") return;
     this.cancelarAperturaInforme();
     this.vista = vista;
     // El resumen solo se pide aquí y con esta pestaña abierta (antes, en cada refresco de la lista).
-    if (vista === "equipo") this.cargarResumen(true);
+    if (vista === "equipo" || vista === "ajustes") this.cargarResumen(true);
     if (vista === "informes" && !this.informesVisto) {
       this.informesVisto = true;
       // Rango por defecto del servidor (los últimos 7 días) con todas las filas de una vez (`pagina` 0): cambiar de
       // página y descargar ya no vuelven a consultar, igual que después de «Ver informe».
       this.consultarInforme({ pagina: 0 });
     }
-    // Al entrar a Equipo se trae el catálogo al día (lo escrito en una tarjeta no se pisa: ver `sucio`).
-    if (vista === "equipo" && this.esAdmin) this.cargarCatalogos();
+    // Al entrar a la configuración se trae el catálogo al día (lo escrito en una tarjeta no se pisa: ver `sucio`).
+    if ((vista === "equipo" || vista === "ajustes") && this.esAdmin) this.cargarCatalogos();
   }
 
   /** Pestañas con flechas, Inicio y Fin (patrón de pestañas): mueven la elegida y el foco. */
@@ -788,7 +896,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
     if (!threadId || !CANALES_BANDEJA.includes(canal)) return;
     const cargada = this.conversaciones.find((x) => x.threadId === threadId);
     if (cargada) {
-      this.vista = "chats";
+      this.irAChats();
       this.abrir(cargada);
       return;
     }
@@ -824,7 +932,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
         this.avisoAbrirInforme = true;
         return;
       }
-      this.vista = "chats";
+      this.irAChats();
       this.abrir(fila);
     };
     this.atencionSrv
@@ -932,7 +1040,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
   verChatsDeCola(cola: string): void {
     this.cola = cola;
     this.asesor = null;
-    this.vista = "chats";
+    this.irAChats();
     this.recordarVuelta();
   }
 
@@ -990,7 +1098,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
   verChatsDe(asesor: string): void {
     this.asesor = asesor;
     this.cola = null;
-    this.vista = "chats";
+    this.irAChats();
     this.recordarVuelta();
   }
 
@@ -1341,8 +1449,9 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
           if (this.coordina) this.cargarResumen();
           this.cargarCuentas(true);
           this.cargarColas();
+          this.resolverVistaPendiente();
         },
-        error: () => undefined,
+        error: () => this.resolverVistaPendiente(),
       });
   }
 
@@ -1410,7 +1519,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
    * `forzar` (entrar a Equipo, guardar, reintentar) no espera.
    */
   private cargarResumen(forzar = false): void {
-    if (!this.atencion || !this.coordina || this.vista !== "equipo") return;
+    if (!this.atencion || !this.coordina || (this.vista !== "equipo" && this.vista !== "ajustes")) return;
     if (!forzar && Date.now() - this.ultimoResumen < RESUMEN_MIN_MS) return;
     this.ultimoResumen = Date.now();
     if (!this.resumen) this.resumenCargando = true;
@@ -1491,6 +1600,8 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
         this.canales = autorizados.filter(
           (c) => c === "whatsapp" || !conexiones || (conexiones[c]?.estado ?? "sin_conectar") !== "sin_conectar",
         );
+        // Ticket 1660: los canales del rol sin conectar se ofrecen en la lista, para conectarlos en Canales de atención.
+        this.canalesSinConectar = conexiones ? autorizados.filter((c) => !this.canales.includes(c)) : [];
         this.cargarLineasSiHayWhatsapp();
         this.cargar(false);
       });
@@ -1501,11 +1612,13 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
     if (this.multiNumero && this.canales.includes("whatsapp")) this.cargarLineas();
   }
 
-  /** Los buzones que el menú de este usuario ofrece hoy, en el orden de los filtros. */
+  /**
+   * Los buzones que el rol de este usuario ve hoy, en el orden de los filtros. Ticket 1660: con la bandeja los
+   * canales ya no se dibujan en el menú, así que se leen de los permisos con la misma regla (TikTok con su bandera).
+   */
   private canalesAutorizados(): CanalBandeja[] {
-    const grupo = this.nav.getMenuItems().find((i) => i.id === "mensajes");
-    const rutas = new Set((grupo?.children || []).map((h) => NavService.normalizarRuta(h.path)));
-    return CANALES_BANDEJA.filter((c) => rutas.has(RUTA_MENU_CANAL[c]));
+    const permitidos = new Set(this.nav.canalesAutorizados());
+    return CANALES_BANDEJA.filter((c) => permitidos.has(c));
   }
 
   /**

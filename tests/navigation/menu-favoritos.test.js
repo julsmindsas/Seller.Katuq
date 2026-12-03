@@ -94,7 +94,8 @@ test('un grupo que desaparece (Finanzas, Mensajes) queda como favorito de su sec
   eq(lista, [grupo('finanzas'), grupo('mensajes')]);
   eq(resolver(lista, secciones), [
     { titulo: 'Finanzas', grupo: '', ruta: undefined, pantallas: ['Facturación', 'Tesorería', 'Cartera', 'Contabilidad'] },
-    { titulo: 'Comunicaciones', grupo: '', ruta: undefined, pantallas: ['WhatsApp', 'Instagram', 'Facebook'] },
+    // Ticket 1660: Mensajes ya no desaparece: es el grupo «Chats» de Comunicaciones.
+    { titulo: 'Chats', grupo: 'Comunicaciones', ruta: undefined, pantallas: ['WhatsApp', 'Instagram', 'Facebook', 'Pedidos Opttia'] },
   ]);
   const [finanzas] = favoritos.resolverFavoritos(lista, secciones);
   assert.equal(finanzas.seccionId, 'seccion-finanzas'); assert.equal(finanzas.filaGrupo, undefined);

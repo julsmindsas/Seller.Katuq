@@ -37,6 +37,8 @@ const NOMBRES_LARGOS_APROBADOS = new Set([
   'Gestión General', 'Campañas de registro', 'Catálogo por link', 'Órdenes de producción', 'Centro operativo', 'Katuq en vivo',
   'Lista de precios', 'Panel gerencial', 'Módulos variables', 'Bodegas por canal', 'Tipos de cliente', 'Formas de entrega',
   'Tipos de entrega', 'Tiempos de entrega', 'Zonas de cobro', 'Automatizaciones',
+  // Ticket 1660: nombres que pidió Daniel para Comunicaciones e Integraciones.
+  'Canales de atención', 'Informes de atención',
 ]);
 // «Configuración Plataforma» no cambia (spec): su grupo conserva la mayúscula de siempre.
 const MAYUSCULAS_DE_ANTES = new Set(['Gestión General']);
@@ -135,7 +137,9 @@ test('ninguna ruta cambió: solo se suman Landings y el Centro de ayuda (D-628)'
   const rutas = new Set(todo.flatMap(i => [i.path, ...(i.children || []).map(c => c.path)]).filter(Boolean));
   const antes = require('./fixtures/menu-rutas-antes-f3.json').rutas;
   assert.deepEqual(antes.filter(r => !rutas.has(r)), [], 'ninguna ruta de antes de F3 desapareció');
-  assert.deepEqual([...rutas].filter(r => !antes.includes(r)).sort(), ['centro-de-ayuda', 'centro-de-ayuda/administrar', 'sitios/landings', 'sitios/leads'], 'las únicas rutas nuevas son Landings, Leads landing (D-633) y el Centro de ayuda (D-628)');
+  // Ticket 1660: Canales de atención es una entrada nueva de Integraciones (hereda su permiso). Los buzones conservan
+  // aquí su ruta de antes, que es el permiso que guardan los roles.
+  assert.deepEqual([...rutas].filter(r => !antes.includes(r)).sort(), ['centro-de-ayuda', 'centro-de-ayuda/administrar', 'integrations/canales-de-atencion', 'sitios/landings', 'sitios/leads'], 'las únicas rutas nuevas son Landings, Leads landing (D-633), el Centro de ayuda (D-628) y Canales de atención (ticket 1660)');
 });
 
 test('Leads landing (D-633) solo se ofrece con la bandera landingsV2 y a quien ve «Mis sitios»', () => {
