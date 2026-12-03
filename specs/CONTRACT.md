@@ -14717,3 +14717,26 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Estado:** sin publicar; falta prueba en Chrome.
 
 > **Renumeración (2-dic):** la rama `feature/pasarela-bold` ya había usado D-746 a D-749 (íconos de formas de pago y devoluciones en Tesorería, 30-nov y 1-dic). Las decisiones de esta sesión que salieron como D-746 y D-747 quedan como **D-750** (IVA por línea de Shopify, tickets 1686/1687) y **D-751** (filtro del conteo por marca y familia, ticket 1690). Los commits `befbb50b`, `051c4f85`, `7c67272e` y `c193e23d` dicen el número viejo.
+
+### 2026-12-03 — D-753: Adjuntos del chat de WhatsApp como en WhatsApp, etapa 1 (CONV; ticket 1677)
+
+- **Decisión (Daniel, 3-dic):**
+  - Se empieza por los adjuntos.
+  - No se hacen stickers, ni para enviar ni para crear.
+  - Los archivos de más de 16 MB y el envío como enlace de descarga quedan para después.
+- **Fuera del menú:**
+  - Encuesta y Evento, porque la API de Meta no permite enviarlos.
+  - Producto del catálogo, que va en el ticket del catálogo de WhatsApp.
+- **Cambios:**
+  - Clip con menú: Documento, Fotos y videos, Cámara, Audio, Ubicación y Contacto.
+  - Selector de emojis.
+  - Varios archivos a la vez (hasta 10), que salen uno por uno con reintento sin repetir.
+  - Miniatura de PDF, portada y duración de video, velocidad del audio y galería de fotos.
+  - Ubicación y contacto van por la ruta de respuesta de siempre. Siguen la misma secuencia de ventana, saldo, dueño, dedup, un cobro y registro. Solo con la bandeja única.
+  - Las descargas automáticas del chat van en fila, de a una, y reintentan si el servidor está ocupado. Un clic del asesor se salta la fila.
+- **Bot de Opttia:** no cambia. Los llamadores de siempre del envío de texto quedan iguales.
+- **Pruebas (locales, D-566):**
+  - Servidor: mensajería 63/63, bot y envíos 34/34.
+  - Seller: 50/50 y compilación sin errores.
+  - Recorrido en navegador a 1440 y 390 px, con rutas simuladas.
+  - Falta la prueba con mensajes reales.
