@@ -14778,3 +14778,4 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
   - Compilación sin errores.
   - Recorrido en navegador a 1440 y 390 px contra la copia de desarrollo, con el rol de asesor simulado.
 - **Publicado (3-dic, 1:34 p. m. hora de Colombia):** Seller 2026.12.03.4, solo con este cambio. El servidor no cambió. Falta verlo con un asesor real.
+- **Seguimiento (3-dic, Daniel: «quedó como muy apeñuscado»):** solo presentación. En Chats, en computador, el encabezado queda en una sola línea, sin la etiqueta ni la descripción, y la franja de quién atiende también ocupa una sola línea, con el motivo cortado con «…» y completo al pasar el mouse. Con la ventana de 24 h vencida no se muestran las respuestas rápidas, que no se pueden enviar. A 1366×768 el área de mensajes pasa de unos 190 px a unos 340 px. Probado en el navegador a 1440, 1366 y 390 px; mensajes 63/63 y compilación sin errores.

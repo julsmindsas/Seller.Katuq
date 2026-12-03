@@ -79,6 +79,30 @@ $bj-ficha-al-lado: 1600px;
       min-height: 440px;
     }
   }
+
+  // Daniel (3-dic, «quedó muy apeñuscado»): en Chats el encabezado es una franja de una línea (título, en vivo,
+  // estado y engranaje), sin la etiqueta ni la descripción, y con menos margen arriba. El chat gana ~90 px de alto.
+  .bj.bj--chats {
+    gap: 12px;
+    padding-top: 12px;
+
+    > .cfg-cabeza {
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px 8px 18px;
+    }
+
+    > .cfg-cabeza .cfg-cabeza__textos {
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+    }
+
+    > .cfg-cabeza .cfg-eyebrow,
+    > .cfg-cabeza .cfg-sub { display: none; }
+
+    > .cfg-cabeza .cfg-titulo { font-size: 18px !important; }
+  }
 }
 
 // Celular y tableta con un chat abierto: el encabezado y las pestañas se esconden y el chat usa la pantalla

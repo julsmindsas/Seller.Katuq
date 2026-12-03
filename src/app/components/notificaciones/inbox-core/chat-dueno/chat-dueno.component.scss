@@ -83,6 +83,21 @@ $warn-soft: #FFF1DF;
   color: $body !important;
 }
 
+// Computador: el motivo va en la misma línea del título y, si no cabe, se corta con «…» (el texto completo
+// queda en el title). Así la franja nunca pasa de una línea y no le quita alto a los mensajes.
+@media (min-width: 601px) {
+  .dueno-franja__textos { flex-wrap: nowrap; }
+
+  .dueno-franja__titulo { flex: 0 0 auto; white-space: nowrap; }
+
+  .dueno-franja__motivo {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
 // Celular: quién atiende y Tomar / Pasar en la misma fila; el motivo en dos líneas como mucho.
 @media (max-width: 600px) {
   .dueno-franja { padding: 6px 10px; }

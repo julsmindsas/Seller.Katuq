@@ -382,7 +382,8 @@
           </button>
         </div>
 
-        <div class="thread-detail__quick-replies" *ngIf="!soloLectura && verFijas">
+        <!-- Con la ventana de 24 h vencida no se puede escribir texto libre: las respuestas rápidas no ocupan lugar -->
+        <div class="thread-detail__quick-replies" *ngIf="!soloLectura && verFijas && !guiaVentana?.vencida">
           <button
             type="button"
             class="thread-detail__quick-chip"
