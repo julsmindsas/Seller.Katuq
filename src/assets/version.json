@@ -1,49 +1,45 @@
 {
-  "version": "2026.12.02.2 - 2 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-02T20:27:19.875Z",
+  "version": "2026.12.03.2 - 3 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-03T15:08:05.218Z",
   "notas": [
     {
-      "fecha": "2026-12-02T14:48:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En Facturación de un pedido, «Eliminar» y «Editar» un dato de facturación ya guardan el cambio en la ficha del cliente.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
-    },
-    {
-      "fecha": "2026-12-02T15:50:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Al editar un pedido, los productos que agregas salen con la lista de precios del cliente del pedido (por ejemplo, precio de mayorista), y el subtotal y el saldo cuadran con la factura.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
-    },
-    {
-      "fecha": "2026-12-02T15:50:00Z",
+      "fecha": "2026-12-03T14:00:00Z",
       "tipo": "NUEVO",
-      "texto": "En Tesorería, la lista de pagos muestra quién registró cada pago, al lado del vendedor del pedido.",
+      "texto": "En los chats de WhatsApp, el clip ahora tiene menú: envía documentos, fotos y videos, una foto con la cámara, audios, tu ubicación o un contacto. Puedes mandar hasta 10 archivos de una vez y poner emojis con el botón de la carita.",
       "modulos": [
-        "tesoreria"
+        "notificaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
       ]
     },
     {
-      "fecha": "2026-12-02T16:30:00Z",
+      "fecha": "2026-12-03T14:00:00Z",
       "tipo": "MEJORA",
-      "texto": "En un conteo de bodega puedes filtrar los productos por marca, categoría y subcategoría para organizar el conteo. Lo que guardes sigue siendo de todo el conteo.",
+      "texto": "Ahora ves la primera página y el número de páginas de los PDF, la portada y duración de los videos, y escuchas las notas de voz a 1x, 1.5x o 2x. Al abrir una foto pasas a la siguiente sin cerrarla.",
       "modulos": [
-        "inventario/conteos"
-      ]
-    },
-    {
-      "fecha": "2026-12-02T17:30:00Z",
-      "tipo": "MEJORA",
-      "texto": "En la portada con carrusel de tu sitio ahora puedes poner tu logo sobre el texto de cada foto. Con la altura «Banner» y una etiqueta en cada foto, el indicador sale como barras junto a la etiqueta.",
-      "modulos": [
-        "sitios"
+        "notificaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-03T14:00:00Z",
+      "tipo": "NUEVO",
+      "texto": "En los chats de WhatsApp, el clip ahora tiene menú: envía documentos, fotos y videos, una foto con la cámara, audios, tu ubicación o un contacto. Puedes mandar hasta 10 archivos de una vez y poner emojis con el botón de la carita.",
+      "modulos": [
+        "notificaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-12-03T14:00:00Z",
+      "tipo": "MEJORA",
+      "texto": "Ahora ves la primera página y el número de páginas de los PDF, la portada y duración de los videos, y escuchas las notas de voz a 1x, 1.5x o 2x. Al abrir una foto pasas a la siguiente sin cerrarla.",
+      "modulos": [
+        "notificaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
     {
       "fecha": "2026-12-02T17:30:00Z",
       "tipo": "MEJORA",
@@ -508,21 +504,8 @@
       "modulos": [
         "sitios"
       ]
-    },
-    {
-      "fecha": "2026-11-24T17:30:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Al crear un rol, la ventana de plantillas ya no queda tapada por la barra de arriba: ves su título y la X para cerrarla.",
-      "modulos": [
-        "rol"
-      ]
-    },
-    {
-      "fecha": "2026-11-24T17:30:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Las pantallas ya no se quedan cargando mientras Katuq consulta el nombre de tu plan: se abren de una vez."
     }
   ],
-  "commit": "9b46f5e3947b5ebcf80088fcdc282859393a22f5",
+  "commit": "48f1c46f6df8c2e7e1d706b4925aeacdf7c05490",
   "cambiosSinCommit": 0
 }

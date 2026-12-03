@@ -14741,3 +14741,4 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
   - Seller: 50/50 y compilación sin errores.
   - Recorrido en navegador a 1440 y 390 px, con rutas simuladas.
   - Falta la prueba con mensajes reales.
+- **Publicado (3-dic, 10:08 hora de Colombia):** servidor 346289af y Seller 2026.12.03.2. Falta la prueba con mensajes reales en ALMARA.
