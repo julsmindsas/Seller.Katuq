@@ -68,6 +68,7 @@
         <th style="min-width: 200px">{{ 'tesoreria.tablaPagosPedidos.cliente' | translate }}</th>
         <th style="min-width: 180px">{{ 'tesoreria.tablaPagosPedidos.pago' | translate }}</th>
         <th class="text-center" style="min-width: 140px">{{ 'tesoreria.historialPagos.estado' | translate }}</th>
+        <th style="min-width: 160px">{{ 'tesoreria.tablaPagosPedidos.registroPago' | translate }}</th>
         <th style="min-width: 140px">{{ 'tesoreria.tablaPagosPedidos.vendedor' | translate }}</th>
         <th class="text-center" style="min-width: 120px" *ngIf="verMora">{{ 'tesoreria.tablaPagosPedidos.mora' | translate }}</th>
         <th class="text-center" style="min-width: 160px">{{ 'tesoreria.tablaPagosPedidos.acciones' | translate }}</th>
@@ -135,6 +136,11 @@
           <div *ngIf="mode === 'rechazados' && quienRechazo(pedido) as rz" class="tk-reject-quien">
             {{ 'tesoreria.tablaPagosPedidos.rechazadoPorEl' | translate:{quien: (rz.quien || '—'), fecha: (rz.cuando | date:'dd/MM/yyyy HH:mm')} }}
           </div>
+        </td>
+
+        <!-- Ticket 1689: quién registró el pago -->
+        <td>
+          <span class="tk-cell-seller">{{ registroPago(pedido) || '—' }}</span>
         </td>
 
         <!-- Vendedor -->

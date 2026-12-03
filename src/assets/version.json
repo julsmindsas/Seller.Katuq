@@ -1,123 +1,97 @@
 {
-  "version": "2026.11.30.7 - 30 de Noviembre 2026 (Beta)",
-  "publicada": "2026-11-30T20:52:29.324Z",
+  "version": "2026.12.02.2 - 2 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-02T20:27:19.875Z",
   "notas": [
     {
-      "fecha": "2026-11-30T18:10:00Z",
-      "tipo": "NUEVO",
-      "texto": "Cuando Opttia te nombra productos o pedidos, ahora los ves como tarjetas con foto, precio o estado, y un botón para abrirlos."
-    },
-    {
-      "fecha": "2026-11-30T18:40:00Z",
+      "fecha": "2026-12-02T14:48:00Z",
       "tipo": "CORRIGE",
-      "texto": "Al convertir una cotización en pedido ya no te pide registrar un cliente que ya existe. Si ese cliente quedó en dos fichas, te lo avisamos para que las unas en Clientes.",
-      "modulos": [
-        "cotizaciones",
-        "crm"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T18:40:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En Existencias, buscar por nombre o referencia es mucho más rápido, y si la búsqueda no carga te lo decimos con un botón para reintentar, en vez de mostrar que no hay productos.",
-      "modulos": [
-        "inventario/inventario-catalogo"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T18:40:00Z",
-      "tipo": "CORRIGE",
-      "texto": "El Excel del historial de movimientos ya trae el nombre de cada producto.",
-      "modulos": [
-        "inventario/historial-movimientos"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T18:40:00Z",
-      "tipo": "NUEVO",
-      "texto": "En el historial de movimientos, la columna «Saldo» te muestra cuántas unidades quedaron en la bodega después de cada movimiento. También sale en el Excel.",
-      "modulos": [
-        "inventario/historial-movimientos"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T19:20:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Si tu cliente tiene varias sedes en SIIGO con el mismo NIT, la factura sale con la dirección de la sede de la ciudad del pedido, y en la vista previa ves cuál es y puedes cambiarla.",
+      "texto": "En Facturación de un pedido, «Eliminar» y «Editar» un dato de facturación ya guardan el cambio en la ficha del cliente.",
       "modulos": [
         "ventas/pedidos"
       ]
     },
     {
-      "fecha": "2026-11-30T19:40:00Z",
+      "fecha": "2026-12-02T15:50:00Z",
       "tipo": "CORRIGE",
-      "texto": "En producción, un pedido con el mismo producto en varias líneas (por ejemplo, dos cajas con distinta tarjeta) muestra todas las piezas y se puede aprobar cuando terminas cada una.",
+      "texto": "Al editar un pedido, los productos que agregas salen con la lista de precios del cliente del pedido (por ejemplo, precio de mayorista), y el subtotal y el saldo cuadran con la factura.",
       "modulos": [
-        "produccion/dashboard"
+        "ventas/pedidos"
       ]
     },
     {
-      "fecha": "2026-11-30T19:45:00Z",
+      "fecha": "2026-12-02T15:50:00Z",
       "tipo": "NUEVO",
-      "texto": "Al cotizar ves cuántas unidades hay de cada producto y, al pasar el mouse, cuántas tiene cada bodega, como en la venta asistida.",
+      "texto": "En Tesorería, la lista de pagos muestra quién registró cada pago, al lado del vendedor del pedido.",
       "modulos": [
-        "cotizaciones"
+        "tesoreria"
       ]
     },
     {
-      "fecha": "2026-11-30T19:48:09Z",
-      "tipo": "CORRIGE",
-      "texto": "En los chats de WhatsApp ya puedes ver los mensajes anteriores con «Ver mensajes anteriores».",
-      "modulos": [
-        "notificaciones/bandeja",
-        "notificaciones/whatsapp/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T19:48:09Z",
-      "tipo": "CORRIGE",
-      "texto": "En Comunicaciones › WhatsApp ya puedes adjuntar fotos y archivos y grabar notas de voz, también desde el celular.",
-      "modulos": [
-        "notificaciones/whatsapp/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T19:48:09Z",
+      "fecha": "2026-12-02T16:30:00Z",
       "tipo": "MEJORA",
-      "texto": "Comunicaciones ahora es para atender a tus clientes: tienes el botón «Nuevo chat» y las campañas quedan en Marketing › Campañas.",
+      "texto": "En un conteo de bodega puedes filtrar los productos por marca, categoría y subcategoría para organizar el conteo. Lo que guardes sigue siendo de todo el conteo.",
       "modulos": [
-        "notificaciones/whatsapp/inbox",
-        "notificaciones/instagram/inbox",
-        "notificaciones/facebook/inbox"
+        "inventario/conteos"
       ]
     },
     {
-      "fecha": "2026-11-30T19:48:09Z",
+      "fecha": "2026-12-02T17:30:00Z",
       "tipo": "MEJORA",
-      "texto": "El chat abierto se ve más grande, y las etiquetas, notas, Opttia y los otros chats del cliente se abren al lado, sin tapar los mensajes.",
+      "texto": "En la portada con carrusel de tu sitio ahora puedes poner tu logo sobre el texto de cada foto. Con la altura «Banner» y una etiqueta en cada foto, el indicador sale como barras junto a la etiqueta.",
       "modulos": [
-        "notificaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T19:50:00Z",
-      "tipo": "MEJORA",
-      "texto": "En producción, el botón de procesos de cada artículo sigue a la vista después de terminarlo, para que consultes lo producido en cada pedido sin salir del tablero.",
-      "modulos": [
-        "produccion/dashboard"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T20:00:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Al convertir una cotización con descuento global en pedido, el carrito muestra ese descuento y lo resta del total, para que no lo vuelvas a aplicar. Si no va, lo quitas con la ×.",
-      "modulos": [
-        "ventas/venta-asistida",
-        "cotizaciones"
+        "sitios"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-02T17:30:00Z",
+      "tipo": "MEJORA",
+      "texto": "En la portada con carrusel de tu sitio ahora puedes poner tu logo sobre el texto de cada foto. Con la altura «Banner» y una etiqueta en cada foto, el indicador sale como barras junto a la etiqueta.",
+      "modulos": [
+        "sitios"
+      ]
+    },
+    {
+      "fecha": "2026-12-02T16:30:00Z",
+      "tipo": "MEJORA",
+      "texto": "En un conteo de bodega puedes filtrar los productos por marca, categoría y subcategoría para organizar el conteo. Lo que guardes sigue siendo de todo el conteo.",
+      "modulos": [
+        "inventario/conteos"
+      ]
+    },
+    {
+      "fecha": "2026-12-02T15:50:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Al editar un pedido, los productos que agregas salen con la lista de precios del cliente del pedido (por ejemplo, precio de mayorista), y el subtotal y el saldo cuadran con la factura.",
+      "modulos": [
+        "ventas/pedidos"
+      ]
+    },
+    {
+      "fecha": "2026-12-02T15:50:00Z",
+      "tipo": "NUEVO",
+      "texto": "En Tesorería, la lista de pagos muestra quién registró cada pago, al lado del vendedor del pedido.",
+      "modulos": [
+        "tesoreria"
+      ]
+    },
+    {
+      "fecha": "2026-12-02T14:48:00Z",
+      "tipo": "CORRIGE",
+      "texto": "En Facturación de un pedido, «Eliminar» y «Editar» un dato de facturación ya guardan el cambio en la ficha del cliente.",
+      "modulos": [
+        "ventas/pedidos"
+      ]
+    },
+    {
+      "fecha": "2026-12-01T00:19:00Z",
+      "tipo": "CORRIGE",
+      "texto": "En Facturación de un pedido, «Nuevos Datos» ya guarda: si el pedido llegó de tu página con un dato que no es un documento, escribe la cédula o el NIT correcto y Katuq te ofrece usarlo en el pedido para que lo factures.",
+      "modulos": [
+        "ventas/pedidos"
+      ]
+    },
     {
       "fecha": "2026-11-30T20:00:00Z",
       "tipo": "CORRIGE",
@@ -547,56 +521,8 @@
       "fecha": "2026-11-24T17:30:00Z",
       "tipo": "CORRIGE",
       "texto": "Las pantallas ya no se quedan cargando mientras Katuq consulta el nombre de tu plan: se abren de una vez."
-    },
-    {
-      "fecha": "2026-11-24T16:45:00Z",
-      "tipo": "NUEVO",
-      "texto": "En el editor de tu sitio ahora puedes elegir el diseño de la rejilla del catálogo (vitrina, compacta o lista), el de los filtros (panel o barra) y el del asistente de la tienda.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-11-24T16:45:00Z",
-      "tipo": "MEJORA",
-      "texto": "En tu tienda en línea, tus compradores ahora entran o crean su cuenta con solo el correo: siempre les llega el código y, si son nuevos, completan sus datos después.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-11-24T02:26:00Z",
-      "tipo": "NUEVO",
-      "texto": "En el editor de tu sitio ahora puedes armar el encabezado en dos filas con submenús por columnas, una portada en escalera, banners con su propia foto para celular, categorías elegidas a mano, tarjetas con tu ícono, y un pie con todo tu menú y los datos de tu empresa.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-11-24T00:45:00Z",
-      "tipo": "MEJORA",
-      "texto": "Ahora cada usuario solo abre las pantallas que su rol tiene en el menú, también si escribe o pega la dirección. Si alguien necesita una pantalla, el administrador se la agrega a su rol en Roles.",
-      "modulos": [
-        "rol"
-      ]
-    },
-    {
-      "fecha": "2026-11-23T23:52:00Z",
-      "tipo": "MEJORA",
-      "texto": "La lista de pedidos ya no espera a que se calculen los totales: aparece primero y los totales llegan un momento después.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
-    },
-    {
-      "fecha": "2026-11-19T23:05:00Z",
-      "tipo": "NUEVO",
-      "texto": "En Conexiones ya puedes conectar DistriSex como proveedor: su catálogo, sus existencias y tus pedidos de sus productos van y vienen solos.",
-      "modulos": [
-        "integrations"
-      ]
     }
   ],
-  "commit": "8fd9dcd9e3992bf4a9877bace1dd38f5ff5567f4",
+  "commit": "9b46f5e3947b5ebcf80088fcdc282859393a22f5",
   "cambiosSinCommit": 0
 }

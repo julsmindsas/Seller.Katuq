@@ -4031,6 +4031,7 @@
   "tesoreria.tablaPagosPedidos.cliente": "Customer",
   "tesoreria.tablaPagosPedidos.pago": "Payment",
   "tesoreria.tablaPagosPedidos.vendedor": "Salesperson",
+  "tesoreria.tablaPagosPedidos.registroPago": "Payment recorded by",
   "tesoreria.tablaPagosPedidos.acciones": "Actions",
   "tesoreria.tablaPagosPedidos.enRevision": "+ {{enRevision}} under review",
   "tesoreria.tablaPagosPedidos.revisar": "Review",

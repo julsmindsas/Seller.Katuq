@@ -8304,6 +8304,8 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       preferencias:
         carritoConfiguracion?.configuracion?.preferencias?.length || 0,
     });
+    // Ticket 1684: la lista de precios sale del cliente del pedido (ver addProductToCart).
+    const restaurarCliente = this.usarClienteDelPedido(order);
     this.modalService
       .open(content, {
         size: "xl",
@@ -8314,6 +8316,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       })
       .result.then(
         (result) => {
+          restaurarCliente();
           const last = this.scrollStack.pop();
           if (last !== undefined) {
             setTimeout(() => {
@@ -8322,6 +8325,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
           }
         },
         (configuracionResult) => {
+          restaurarCliente();
           const last = this.scrollStack.pop();
           if (last !== undefined) {
             setTimeout(() => {
@@ -8433,6 +8437,41 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
     this.editOrder(order);
   }
 
+  /**
+   * Ticket 1684: pone el cliente del pedido en `sessionStorage['cliente']` (de donde
+   * el catálogo y `ConfProductToCartComponent` sacan la lista de precios) y devuelve
+   * con qué dejarlo como estaba. Sin cliente en el pedido se quita el de la sesión,
+   * para que no se cuele la lista de otro cliente. Mismo patrón que el editor de
+   * cotizaciones (`abrirPopupConfig`).
+   */
+  private usarClienteDelPedido(order: Pedido): () => void {
+    let previo: string | null = null;
+    try {
+      previo = sessionStorage.getItem("cliente");
+      if (order?.cliente) {
+        sessionStorage.setItem("cliente", JSON.stringify(order.cliente));
+      } else {
+        sessionStorage.removeItem("cliente");
+      }
+    } catch {
+      /* sin sessionStorage se queda como estaba */
+    }
+    let restaurado = false;
+    return () => {
+      if (restaurado) return;
+      restaurado = true;
+      try {
+        if (previo === null) {
+          sessionStorage.removeItem("cliente");
+        } else {
+          sessionStorage.setItem("cliente", previo);
+        }
+      } catch {
+        /* ignore */
+      }
+    };
+  }
+
   addProductToCart(content: any, order: Pedido) {
     if (!this.canModifyProducts(order)) {
       this.toastrService.warning(
@@ -8460,6 +8499,12 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       this.bodegaHeredadaDelPedido = !!delPedido;
     }
 
+    // Ticket 1684: el catálogo y la ventana de configurar producto toman la lista de
+    // precios del cliente en `sessionStorage['cliente']`, que es el último cliente
+    // abierto en el navegador, no el del pedido. Mientras el modal está abierto se
+    // usa el cliente del pedido y al cerrarlo se deja como estaba.
+    const restaurarCliente = this.usarClienteDelPedido(order);
+
     this.modalService
       .open(content, {
         size: "xl",
@@ -8470,6 +8515,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       })
       .result.then(
         (result) => {
+          restaurarCliente();
           const last = this.scrollStack.pop();
           if (last !== undefined) {
             setTimeout(() => {
@@ -8478,6 +8524,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
           }
         },
         (configuracionResult) => {
+          restaurarCliente();
           const last = this.scrollStack.pop();
           if (last !== undefined) {
             setTimeout(() => {

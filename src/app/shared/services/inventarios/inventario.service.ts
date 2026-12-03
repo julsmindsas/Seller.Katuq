@@ -353,6 +353,10 @@ export interface LineaConteo {
   /** Ticket 1034: nombre del producto (el operario cuenta por nombre, no por id). */
   nombre?: string | null;
   ubicacion: string | null;
+  /** Ticket 1690: marca y familia del producto, para filtrar el conteo. */
+  marca?: string | null;
+  categoria?: string | null;
+  subcategoria?: string | null;
   /** Lo que el sistema dice que debería haber. */
   esperado: number;
   /** Lo que el operario contó. null = todavía no lo ha contado. */

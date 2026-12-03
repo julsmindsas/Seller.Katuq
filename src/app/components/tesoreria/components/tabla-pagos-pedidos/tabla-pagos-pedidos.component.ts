@@ -150,6 +150,7 @@ export class TablaPagosPedidosComponent implements OnChanges, OnDestroy {
     if (changes['active'] && this.active && !this.loadedOnce) {
       this.loadedOnce = true;
       this.loadFormasPago();
+      this.cargarNombresUsuarios();
       // La p-table lazy dispara onLazyLoad al montarse → carga inicial.
     }
   }
@@ -204,7 +205,7 @@ export class TablaPagosPedidosComponent implements OnChanges, OnDestroy {
 
   /** Columnas de la tabla (para el mensaje de «sin resultados»). */
   get columnas(): number {
-    return 6 + (this.verMora ? 1 : 0) + (this.verMarcas ? 1 : 0);
+    return 7 + (this.verMora ? 1 : 0) + (this.verMarcas ? 1 : 0);
   }
 
   get verMora(): boolean {
@@ -341,6 +342,54 @@ export class TablaPagosPedidosComponent implements OnChanges, OnDestroy {
           this.formasPago = [];
         },
       });
+  }
+
+  /**
+   * Ticket 1689: nombre de cada usuario de la empresa por su correo, para decir quién registró
+   * el pago (`usuarioRegistro` suele ser el correo). Es un extra: si no carga, la columna
+   * muestra lo que traiga el pago.
+   */
+  private nombresUsuarios: Record<string, string> = {};
+
+  private cargarNombresUsuarios(): void {
+    this.maestro
+      .consultarUsuarios()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (lista: any) => {
+          const nombres: Record<string, string> = {};
+          for (const u of Array.isArray(lista) ? lista : []) {
+            const correo = String(u?.email || '').trim().toLowerCase();
+            if (!correo) continue;
+            const nombre = [u?.nombres || u?.nombre, u?.apellidos || u?.apellido]
+              .filter((x) => typeof x === 'string' && x.trim())
+              .join(' ')
+              .trim();
+            nombres[correo] = nombre || u?.name || '';
+          }
+          this.nombresUsuarios = nombres;
+        },
+        error: () => (this.nombresUsuarios = {}),
+      });
+  }
+
+  /**
+   * Ticket 1689: quién registró el pago de la fila. En «Por revisar», el comprobante en revisión;
+   * en «Rechazados», el último rechazado; en las demás, el último pago del pedido.
+   */
+  registroPago(pedido: any): string {
+    let pago: any = null;
+    if (this.mode === 'porRevisar') {
+      pago = this.pagoPendiente(pedido);
+    } else {
+      const pagos = pedido?.PagosAsentados || [];
+      for (let i = pagos.length - 1; i >= 0 && !pago; i--) {
+        if (this.mode !== 'rechazados' || pagos[i]?.estadoVerificacion === 'Rechazado') pago = pagos[i];
+      }
+    }
+    const quien = String(pago?.usuarioRegistro || pago?.registradoPor || '').trim();
+    if (!quien) return '';
+    return this.nombresUsuarios[quien.toLowerCase()] || quien;
   }
 
   // ── Toolbar ─────────────────────────────────────────────────────────────
