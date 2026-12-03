@@ -1,27 +1,25 @@
 {
-  "version": "2026.12.03.2 - 3 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-03T15:08:05.218Z",
+  "version": "2026.12.03.3 - 3 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-03T15:58:58.201Z",
   "notas": [
     {
-      "fecha": "2026-12-03T14:00:00Z",
-      "tipo": "NUEVO",
-      "texto": "En los chats de WhatsApp, el clip ahora tiene menú: envía documentos, fotos y videos, una foto con la cámara, audios, tu ubicación o un contacto. Puedes mandar hasta 10 archivos de una vez y poner emojis con el botón de la carita.",
-      "modulos": [
-        "notificaciones/bandeja",
-        "notificaciones/whatsapp/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T14:00:00Z",
+      "fecha": "2026-12-03T15:40:00Z",
       "tipo": "MEJORA",
-      "texto": "Ahora ves la primera página y el número de páginas de los PDF, la portada y duración de los videos, y escuchas las notas de voz a 1x, 1.5x o 2x. Al abrir una foto pasas a la siguiente sin cerrarla.",
+      "texto": "Al revisar una factura electrónica ahora ves el IVA separado por tarifa, con la base de cada una, y Katuq te avisa si la factura no cobra IVA. La tarjeta «IVA generado» te dice cuántas facturas del período salieron sin IVA.",
       "modulos": [
-        "notificaciones/bandeja",
-        "notificaciones/whatsapp/inbox"
+        "facturacion-electronica"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-03T15:40:00Z",
+      "tipo": "MEJORA",
+      "texto": "Al revisar una factura electrónica ahora ves el IVA separado por tarifa, con la base de cada una, y Katuq te avisa si la factura no cobra IVA. La tarjeta «IVA generado» te dice cuántas facturas del período salieron sin IVA.",
+      "modulos": [
+        "facturacion-electronica"
+      ]
+    },
     {
       "fecha": "2026-12-03T14:00:00Z",
       "tipo": "NUEVO",
@@ -496,16 +494,8 @@
       "modulos": [
         "ventas/pedidos"
       ]
-    },
-    {
-      "fecha": "2026-11-24T19:55:00Z",
-      "tipo": "MEJORA",
-      "texto": "El pago de tu tienda en línea es más claro para tus compradores, y en el editor (Estilo, «Vista del pago») ahora eliges cómo se arma: el de siempre, por bloques o por pasos.",
-      "modulos": [
-        "sitios"
-      ]
     }
   ],
-  "commit": "48f1c46f6df8c2e7e1d706b4925aeacdf7c05490",
+  "commit": "574d1bf62f569cba916f46c983cb60961d2a5dae",
   "cambiosSinCommit": 0
 }

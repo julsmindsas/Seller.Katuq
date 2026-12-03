@@ -14396,6 +14396,7 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
   - **Publicación (2-dic, Daniel: «Siii» a «¿Publico todo?»):** backend de producción en `2b489002` (el pull trajo también `7c67272e`, conteos del ticket 1690, de otra sesión). `prod-claro.js` cargó y publicó el carrusel en `baudio-v3-marca`; comprobado en vivo a 1920 y 390 px: las cinco fotos con logo, barras, texto oscuro y las medidas de la pieza, sin respuestas con error. **El Seller NO salió:** `npm run release` compiló la 2026.12.02.1 desde `cb575daa`, pero `firebase deploy` falló porque la sesión de Firebase de claude-dev venció (pide `firebase login --reauth`, que solo puede hacer Daniel). Sigue en vivo la 2026.11.30.8; quedan sin publicar `e9688364`, `c1fa6e18`, `0cd07a3e`, `c193e23d` y `cb575daa`. El `version.json` se devolvió a su estado en git: la próxima publicación compila de nuevo desde la punta. **Resuelto el mismo día:** Daniel renovó la sesión de Firebase con el código del enlace y el Seller salió como 2026.12.02.2 (desde `9b46f5e3`), con esos cinco commits.
   - **Carrusel de primero (2-dic, Daniel: «no me carga el cambio de la página» y luego «Si» a subirlo):** el cambio sí estaba en vivo, pero el carrusel quedaba debajo de la portada «Escalera» y no se veía al abrir. En `baudio-v3-marca` el bloque `b_lineas` pasó a ir justo debajo del encabezado y encima de `b_2_hero`. Solo cambió el orden de los bloques (`subir-carrusel.js` y `prod-subir.js`, locales; simulación limpia antes de ejecutar; respaldo del borrador en el servidor). El carrusel sigue como «portada secundaria»: el único `h1` de la página es «Más que vender tecnología.». Comprobado en vivo a 1366 y 390 px, sin errores. Sin cambios de código.
   - **Fotos de productos de Baudio (3-dic, Daniel: «revisa algunas fotos… están mal»):** revisión de solo lectura de los 793 productos (1.837 fotos, todas cargan a 1200 px). Mal en la foto principal: 1 de otro producto, 6 de otro color, 22 con cantidad que no coincide (packs con la misma foto), 2 con caja o enchufe europeo, 16 cortadas (Be-Smart); 145 productos sin foto. Las secundarias se miraron solo en parte. Con el «si» de Daniel se quitó la foto ajena de la cámara InSight S245ZI (`crearProducto.imagenesPrincipales` quedó vacío; respaldo en el servidor); el resto espera decisión. Herramientas y lista en la copia local (`baudio-v2/fotos-revision/`).
+    - **Fotos oficiales subidas (3-dic, Daniel: «si» a buscar y «si» a subir):** se buscaron en las páginas oficiales (tp-link.com, vigi.com, mercusys.com, anker.com, be-connected.com.co) las fotos de 192 productos y Daniel vio las hojas antes de subir. En producción quedaron 370 fotos en 164 productos (135 que no tenían y 29 con foto mal), subidas con `media.uploadMedia` a `Productos/` y escritas solo en `crearProducto.imagenesPrincipales`; simulación limpia, prueba con 3 y luego el resto; respaldo de lo anterior en la copia local. Comprobado: las 370 cargan y el catálogo en vivo las muestra. Siguen sin foto 9 licencias Omada y el BE-CC1; siguen con la foto anterior 16 de Be-Smart (su página tiene las mismas fotos cortadas), el cargador Anker A2699J21 y el Tapo P100 de 2 unidades.
 
 ### 2026-11-25 — Barrido de tickets de error (aws-claude-2, pedido por Daniel: «cerrar todos los errores hoy»)
 
@@ -14596,7 +14597,7 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
   - Un solo correo por persona; el pie dice por qué le llega. El comercio, los afectados y los demás avisos quedan igual.
   - Sin banderas ni colecciones nuevas: quien deja de ser líder en la pantalla «Agentes» deja de recibirlo.
 - **Pruebas:** prueba local nueva 8/8 (D-566) y las de avisos de tickets sin regresiones.
-- **Estado:** backend `84ce38ed`, en `backend-aws-security`. Falta publicarlo en producción.
+- **Estado:** backend `84ce38ed`, en `backend-aws-security`. Publicado en producción el 3-dic, dentro del despliegue del servidor `346289af` que hizo otra sesión. Falta ver el primer correo de cierre a un líder.
 
 ### 2026-11-30 — D-742: saldo después de cada movimiento en el historial de inventario (ticket 1655, OH MY STORE)
 
@@ -14742,3 +14743,15 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
   - Recorrido en navegador a 1440 y 390 px, con rutas simuladas.
   - Falta la prueba con mensajes reales.
 - **Publicado (3-dic, 10:08 hora de Colombia):** servidor 346289af y Seller 2026.12.03.2. Falta la prueba con mensajes reales en ALMARA.
+
+### 2026-12-03 — D-620 (paso A): el IVA por tarifa al revisar la factura y las facturas sin IVA en la tarjeta (ticket 1483)
+
+- **Aprobación:** Daniel dijo «si» al paso A de la propuesta `fe-retenciones-e-iva` el 3-dic, y «si» a subirlo después de ver el cambio. Los pasos B (retenciones y neto a pagar) y C (retenciones en el XML) siguen sin aprobar.
+- **Qué cambia:** solo presentación y lectura. No toca el XML, el CUFE, los totales ni los consecutivos.
+  - Al revisar una factura (libre o de pedido), el IVA sale una fila por tarifa con su base; con más de una tarifa se agrega «IVA total». Sale de las líneas que ya devuelve la revisión. Si la suma por tarifa no da el IVA total, se muestra solo el total, como antes.
+  - Aviso que no bloquea cuando la factura no cobra IVA en ninguna línea.
+  - La tarjeta «IVA generado» dice cuántas facturas aceptadas del período salieron sin IVA. Las que no guardaron su IVA (`totals` vacío) se cuentan aparte, como «sin detalle de IVA».
+- **Servidor:** `resumenPeriodo` (`indicadoresFacturacion.js`) devuelve `facturasSinIva` y `facturasSinDatoIva`. Sin endpoints, colecciones ni banderas nuevos. Un Seller nuevo con el servidor viejo no muestra la línea.
+- **Pruebas:** `test:dian-bandeja` con un caso nuevo; prueba local del cálculo por tarifa, 7 casos (D-566); compilación de producción sin errores. No se revisó en el navegador. Las pruebas de diccionarios del repo se quedan trabadas con o sin el cambio; las 6 claves nuevas se revisaron a mano en los 4 idiomas.
+- **Publicado (3-dic):** servidor `c8175998` y Seller 2026.12.03.3. Verificado que la versión viva sirve los textos y el código nuevos; falta verlo en pantalla con una factura real.
+- **Pendiente:** la respuesta del contador de JULSMIND SAS sobre el IVA en $0 (las facturas del hallazgo son de JULSMIND, no de ALMARA); pasos B y C.

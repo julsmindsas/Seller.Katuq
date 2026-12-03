@@ -179,3 +179,25 @@ export interface MembresiaCambios {
   descripcion?: string;
   observaciones?: string;
 }
+
+/**
+ * Ticket 1483 (D-620, paso A): el IVA de la factura revisada, agrupado por tarifa y con su base.
+ * Sale de las líneas que ya devolvió el servidor; si la suma no da el IVA total, devuelve vacío
+ * y la pantalla muestra solo el total.
+ */
+export function ivaPorTarifa(preview: InvoicePreview | null): { tarifa: number; base: number; iva: number }[] {
+  if (!preview || !Array.isArray(preview.lines) || !preview.lines.length) return [];
+  const round = (value: number) => Math.round(value * 100) / 100;
+  const grupos = new Map<number, { tarifa: number; base: number; iva: number }>();
+  for (const line of preview.lines) {
+    const tarifa = Number(line.ivaPct);
+    if (!Number.isFinite(tarifa)) return [];
+    const grupo = grupos.get(tarifa) || { tarifa, base: 0, iva: 0 };
+    grupo.base = round(grupo.base + (Number(line.lineExtension) || 0));
+    grupo.iva = round(grupo.iva + (Number(line.taxAmount) || 0));
+    grupos.set(tarifa, grupo);
+  }
+  const filas = Array.from(grupos.values()).sort((a, b) => a.tarifa - b.tarifa);
+  const suma = round(filas.reduce((total, fila) => total + fila.iva, 0));
+  return Math.abs(suma - (Number(preview.totals?.taxTotal) || 0)) <= 0.01 ? filas : [];
+}

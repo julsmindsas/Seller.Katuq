@@ -106,6 +106,8 @@
       <div class="fe-cifra" [title]="'facturacionElectronica.facturacionElectronica.ivaDeLasFacturasMenos' | translate">
         <span class="fe-cifra__nombre">{{ 'facturacionElectronica.facturacionElectronica.ivaGenerado' | translate }}</span><strong>{{ money(i.ivaGenerado) }}</strong>
         <small>{{ 'facturacionElectronica.facturacionElectronica.retenciones' | translate:{noRegistradas: (i.retenciones === null ? ('facturacionElectronica.facturacionElectronica.noRegistradas' | translate) : money(i.retenciones))} }}</small>
+        <small *ngIf="i.facturasSinIva > 0">{{ 'facturacionElectronica.facturacionElectronica.facturasSinIva' | translate:{sinIva: i.facturasSinIva, facturas: i.facturas} }}</small>
+        <small *ngIf="i.facturasSinDatoIva > 0">{{ 'facturacionElectronica.facturacionElectronica.facturasSinDatoIva' | translate:{cantidad: i.facturasSinDatoIva} }}</small>
       </div>
       <div class="fe-cifra" [title]="'facturacionElectronica.facturacionElectronica.notasCreditoAceptadasEnEl' | translate">
         <span class="fe-cifra__nombre">{{ 'facturacionElectronica.facturacionElectronica.notasCredito' | translate }}</span><strong>{{ money(i.notasCredito) }}</strong>
