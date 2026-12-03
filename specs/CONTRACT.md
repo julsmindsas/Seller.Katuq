@@ -14753,4 +14753,5 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
   - La tarjeta «IVA generado» dice cuántas facturas aceptadas del período salieron sin IVA. Las que no guardaron su IVA (`totals` vacío) se cuentan aparte, como «sin detalle de IVA».
 - **Servidor:** `resumenPeriodo` (`indicadoresFacturacion.js`) devuelve `facturasSinIva` y `facturasSinDatoIva`. Sin endpoints, colecciones ni banderas nuevos. Un Seller nuevo con el servidor viejo no muestra la línea.
 - **Pruebas:** `test:dian-bandeja` con un caso nuevo; prueba local del cálculo por tarifa, 7 casos (D-566); compilación de producción sin errores. No se revisó en el navegador. Las pruebas de diccionarios del repo se quedan trabadas con o sin el cambio; las 6 claves nuevas se revisaron a mano en los 4 idiomas.
-- **Pendiente:** publicar servidor y Seller; la respuesta del contador de JULSMIND SAS sobre el IVA en $0 (las facturas del hallazgo son de JULSMIND, no de ALMARA); pasos B y C.
+- **Publicado (3-dic):** servidor `c8175998` y Seller 2026.12.03.3. Verificado que la versión viva sirve los textos y el código nuevos; falta verlo en pantalla con una factura real.
+- **Pendiente:** la respuesta del contador de JULSMIND SAS sobre el IVA en $0 (las facturas del hallazgo son de JULSMIND, no de ALMARA); pasos B y C.
