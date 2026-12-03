@@ -14969,3 +14969,13 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Front (`ventas/list`):** botón «Pago por devolver» con su número debajo de los filtros (solo con bandera, rol de devolución y fuera de Producción). Activo: manda `pagoPorDevolver`, no mezcla pedidos POS y no pide totales. Al marcar «Devuelto» desde la lista, el número baja y el pedido sale si el filtro está puesto. Textos `ventas.pagoPorDevolver.*` (4 idiomas).
 - **Despliegue:** el back primero (un back viejo ignoraría el campo y mostraría la lista normal).
 - **Estado:** commiteado y pusheado en feature/pasarela-bold (1-dic), sin desplegar. **Probado por Monika en pantalla (1-dic, FLORECER): «funciona bien».**
+
+### 3-dic-2026 — Pasarela Bold unida a las ramas del equipo (aws-claude-1, con el sí de Daniel)
+
+- **Qué se unió:** `feature/pasarela-bold` (D-801 a D-814) en `backend-aws-security` (unión `7d47c6f0`, prueba de banderas `4380cc01`) y en `feature/venta-asistida-mejorada` (unión `a81ef69e`). **Nada publicado:** producción sigue como estaba.
+- **Choques:** en el servidor ninguno. En el Seller, traducciones (50 claves nuevas de Bold por idioma), notas de versión (las 8 de Bold quedaron con fecha de hoy para que salgan) y este contrato (se conservaron los dos lados).
+- **Revisión de arquitectura:** Bold entra como un proveedor más de `services/paymentGateway`, solo cuando el pedido lo pide y nunca cae a Wompi; todo detrás de las banderas por empresa `paymentGatewayBold` y `paymentRefundTracking` (apagadas); llaves en la configuración de integraciones; aviso de pago con firma, evento crudo, una sola aplicación y empresa comprobada. En el Seller: servicios sobre `BaseService`, sin gradientes ni primarios paralelos.
+- **Pruebas:** 102 pruebas de pedidos, pagos, tesorería, integraciones y empresas pasan sobre la unión; 4 (`soloLectura` y 3 de `pagoCuotas`) ya fallaban igual antes de unir. Build de producción del Seller sin errores.
+- **Antes de encender Bold en una empresa de producción:** crear en Postgres los índices de `orders` para buscar el pedido por link (`pagoInformation.linkId`, `referenciaPasarela`, `linkIds`, `referenciasPasarela`): Bold espera la respuesta en 2 segundos.
+- **Pendiente:** el guardián del ticket 1692 (una copia vieja del pedido no pisa el pago aprobado por la pasarela) reconoce el aprobado de Wompi; hay que sumarle el de Bold (`SALE_APPROVED`).
+- **Chat:** «Ver ficha del cliente» del panel del contacto abre Clientes buscando a esa persona (`d918fe52`).
