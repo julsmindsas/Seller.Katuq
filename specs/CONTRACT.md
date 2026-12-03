@@ -14755,3 +14755,25 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Pruebas:** `test:dian-bandeja` con un caso nuevo; prueba local del cálculo por tarifa, 7 casos (D-566); compilación de producción sin errores. No se revisó en el navegador. Las pruebas de diccionarios del repo se quedan trabadas con o sin el cambio; las 6 claves nuevas se revisaron a mano en los 4 idiomas.
 - **Publicado (3-dic):** servidor `c8175998` y Seller 2026.12.03.3. Verificado que la versión viva sirve los textos y el código nuevos; falta verlo en pantalla con una factura real.
 - **Pendiente:** la respuesta del contador de JULSMIND SAS sobre el IVA en $0 (las facturas del hallazgo son de JULSMIND, no de ALMARA); pasos B y C.
+
+### 2026-12-03 — D-754: Comunicaciones reorganizado, «Integraciones configura, Comunicaciones gestiona» (CONV; ticket 1660)
+
+- **Decisión:** Daniel la aprobó el 3-dic, con lo que Jairo definió en el ticket y sus dos notas.
+- **Menú:** el grupo Chats tiene Bandeja, Supervisión, Pedidos Opttia e Informes de atención, con rutas `/comunicaciones/...`.
+  - WhatsApp, Instagram, Facebook y TikTok salen del menú y quedan como filtros de la Bandeja.
+  - Llamadas no se agrega hasta que exista su registro.
+- **Configuración:** una sola pantalla, Integraciones › Canales de atención. Reúne la consola de WhatsApp, la atención (colas, motivos, etiquetas, respuestas y reglas), WhatsApp Business con Opttia, Meta y el consumo.
+  - La Bandeja tiene un engranaje que lleva allí.
+  - Se quitó la entrada duplicada «Pedidos por WhatsApp».
+  - Los avisos de pedidos siguen en Configuración › Notificaciones.
+- **Rutas viejas:** cada `/notificaciones/...` de los buzones, la bandeja y la consola redirige a la nueva y conserva los parámetros. Siguen sirviendo los avisos push, los correos y la app.
+- **Permisos:** no cambia ningún dato guardado. Los roles guardan las mismas rutas de buzón, y de ellas se derivan las pantallas nuevas. Supervisión e Informes son solo para quien coordina, con la misma regla del servidor. Canales de atención hereda el permiso de Integraciones. Las banderas mandan igual.
+- **Nombres:** frente al comercio, la IA se llama solo Opttia, sin «bot» ni «asistente de pedidos», y se dice «chat» en vez de «conversación» o «hilo». No cambian los campos ni la API.
+- **Pendiente:**
+  - En el servidor, sumar `comunicaciones/*` al catálogo de uso (D-700). Mientras tanto, esas visitas cuentan como «otros».
+  - Decidir si el medidor de consumo se queda en Canales de atención y en Notificaciones, o solo en uno.
+- **Pruebas (locales, D-566):**
+  - Mensajes: 63/63, con 13 nuevas de rutas, menú y permisos.
+  - Las pruebas de menú fallan solo en lo mismo que antes del cambio.
+  - Compilación sin errores.
+  - Recorrido en navegador a 1440 y 390 px contra la copia de desarrollo, con el rol de asesor simulado.
