@@ -39,6 +39,9 @@ import { ActivatedRoute, Router } from "@angular/router";
 // import * as jsPDF from 'jspdf';
 import html2canvas from "html2canvas";
 import Swal from "sweetalert2";
+import { armarInforme, nombreArchivo } from "./informe-ventas/informe-ventas.util";
+import { construirLibroInformeVentas, construirLibroPedidos } from "./informe-ventas/informe-ventas-excel";
+import { dibujarGraficos } from "./informe-ventas/informe-ventas-graficos";
 import { FormBuilder, Validators } from "@angular/forms";
 import { PedidoEntregaComponent } from "../entrega/pedido-entrega.component";
 import { PedidosUtilService } from "../service/pedidos.util.service";
@@ -65,7 +68,6 @@ import { ToastrService } from "ngx-toastr";
 import { LoaderService } from "../../../shared/services/loader.service";
 
 import { ColumnDefinition } from "../interfaces/column-definition.interface";
-import * as XLSX from "xlsx";
 import { EcomerceProductsComponent } from "../catalogo/ecomerce-products/ecomerce-products.component";
 import { PedidoEntrega } from "../../despachos/interfaces/pedido-entrega.interface";
 import { LogisticaService } from "../../../shared/services/despachos/logistica.services";
@@ -9886,6 +9888,10 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
    * @since 2025.11.24 - Nuevo endpoint dedicado para exportación sin límites
    */
   async exportarExcel(): Promise<void> {
+    // Ticket 1691: el listado de pedidos con formato o el informe de ventas del periodo.
+    const tipo = await this.escogerExporte();
+    if (!tipo) return;
+
     // Mostrar loading
     this.loading = true;
     const toastRef = this.toastrService.info(
@@ -9962,11 +9968,11 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
           return order;
         });
 
+        // Exportar a Excel
+        await this.exportarExcelConDatos(pedidosProcesados, tipo, company, fechaInicial, fechaFinal);
+
         // Cerrar toast de progreso
         this.toastrService.clear(toastRef.toastId);
-
-        // Exportar a Excel
-        this.exportarExcelConDatos(pedidosProcesados);
         this.toastrService.success(
           `Exportados ${pedidosProcesados.length} pedidos exitosamente`,
           'Exportación completada'
@@ -9995,93 +10001,64 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Realiza la exportación a Excel con los datos proporcionados
-   * @param pedidos Array de pedidos a exportar
+   * Ticket 1691 (D-752): pregunta qué descargar. «Informe de ventas» = resumen, desgloses y
+   * gráficos más el detalle; «Listado de pedidos» = el detalle con formato.
    */
-  private exportarExcelConDatos(pedidos: Pedido[]): void {
-    // Transformar los datos para la exportación con columnas legibles
-    const datosExportar = pedidos.map((pedido) => ({
-      'Nro Pedido': pedido.nroPedido || '',
-      'Fecha Creación': pedido.fechaCreacion ? new Date(pedido.fechaCreacion).toLocaleDateString('es-CO') : '',
-      'Fecha Entrega': pedido.fechaEntrega ? new Date(pedido.fechaEntrega).toLocaleDateString('es-CO') : '',
-      'Cliente': pedido.cliente?.nombres_completos || '',
-      'Documento': pedido.cliente?.documento || '',
-      'Teléfono': pedido.cliente?.numero_celular_comprador || '',
-      'Email': pedido.cliente?.correo_electronico_comprador || '',
-      'Ciudad': pedido.envio?.ciudad || '',
-      'Dirección': pedido.envio?.direccionEntrega || '',
-      'Zona': pedido.envio?.zonaCobro || '',
-      'Forma Entrega': pedido.formaEntrega || '',
-      'Horario Entrega': pedido.horarioEntrega || '',
-      'Estado Pago': pedido.estadoPago || '',
-      'Estado Proceso': pedido.estadoProceso || '',
-      'Validación': pedido.validacion ? 'Sí' : 'No',
-      'Valor Bruto': pedido.totalPedidoSinDescuento || 0,
-      'Descuento': pedido.totalDescuento || 0,
-      'Envío': pedido.totalEnvio || 0,
-      'IVA': pedido.totalImpuesto || 0,
-      'Subtotal': pedido.subtotal || 0,
-      'Total': pedido.totalPedididoConDescuento || 0,
-      'Anticipo': pedido.anticipo || 0,
-      'Falta por Pagar': pedido.faltaPorPagar || 0,
-      'Forma de Pago': pedido.formaDePago || '',
-      'Asesor': pedido.asesorAsignado?.name || '',
-      'Empacador': pedido.empacador || '',
-      'Despachador': pedido.despachador?.name || '',
-      'Transportador': typeof pedido.transportador === 'string' ? pedido.transportador : pedido.transportador?.nombre || '',
-      'Nro Factura': pedido.nroFactura || '',
-      'Nro Guía': pedido.nroShippingOrder || '',
-      'Canal': pedido.channel?.name || 'Regular',
-      'Notas': pedido.notasPedido?.notasCliente?.[0]?.nota || '',
-    }));
+  private async escogerExporte(): Promise<'informe' | 'pedidos' | null> {
+    const r = await Swal.fire({
+      title: this.translate.instant('ventas.list.exportar.titulo'),
+      text: this.translate.instant('ventas.list.exportar.texto'),
+      icon: 'question',
+      showDenyButton: true,
+      showCancelButton: true,
+      confirmButtonText: this.translate.instant('ventas.list.exportar.informe'),
+      denyButtonText: this.translate.instant('ventas.list.exportar.pedidos'),
+      cancelButtonText: this.translate.instant('ventas.list.exportar.cancelar'),
+      confirmButtonColor: '#5F3FE0',
+      denyButtonColor: '#6B6890',
+    });
+    if (r.isConfirmed) return 'informe';
+    if (r.isDenied) return 'pedidos';
+    return null;
+  }
 
-    const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(datosExportar);
-    
-    // Ajustar anchos de columna
-    const columnWidths = [
-      { wch: 12 }, // Nro Pedido
-      { wch: 12 }, // Fecha Creación
-      { wch: 12 }, // Fecha Entrega
-      { wch: 25 }, // Cliente
-      { wch: 15 }, // Documento
-      { wch: 15 }, // Teléfono
-      { wch: 25 }, // Email
-      { wch: 15 }, // Ciudad
-      { wch: 40 }, // Dirección
-      { wch: 15 }, // Zona
-      { wch: 15 }, // Forma Entrega
-      { wch: 15 }, // Horario Entrega
-      { wch: 12 }, // Estado Pago
-      { wch: 15 }, // Estado Proceso
-      { wch: 10 }, // Validación
-      { wch: 12 }, // Valor Bruto
-      { wch: 12 }, // Descuento
-      { wch: 10 }, // Envío
-      { wch: 10 }, // IVA
-      { wch: 12 }, // Subtotal
-      { wch: 12 }, // Total
-      { wch: 12 }, // Anticipo
-      { wch: 12 }, // Falta por Pagar
-      { wch: 15 }, // Forma de Pago
-      { wch: 20 }, // Asesor
-      { wch: 15 }, // Empacador
-      { wch: 15 }, // Despachador
-      { wch: 15 }, // Transportador
-      { wch: 12 }, // Nro Factura
-      { wch: 15 }, // Nro Guía
-      { wch: 12 }, // Canal
-      { wch: 40 }, // Notas
-    ];
-    worksheet['!cols'] = columnWidths;
-    
-    const workbook: XLSX.WorkBook = {
-      Sheets: { Pedidos: worksheet },
-      SheetNames: ["Pedidos"],
-    };
-    
-    // Generar nombre de archivo con fecha
-    const fecha = new Date().toISOString().split('T')[0];
-    XLSX.writeFile(workbook, `Pedidos_${fecha}.xlsx`);
+  /**
+   * Ticket 1691 (D-752): escribe el Excel con los pedidos ya procesados (los mismos valores del
+   * listado). `exceljs` y `echarts` se cargan solo aquí.
+   */
+  private async exportarExcelConDatos(
+    pedidos: Pedido[],
+    tipo: 'informe' | 'pedidos',
+    empresa: string,
+    desde: string,
+    hasta: string,
+  ): Promise<void> {
+    const informe = armarInforme(pedidos, empresa, desde, hasta);
+    const ExcelJS = await import('exceljs');
+    const ahora = new Date();
+    let libro: any;
+    if (tipo === 'informe') {
+      const graficos = await dibujarGraficos(informe);
+      const usuario = (() => {
+        try {
+          const u = JSON.parse(localStorage.getItem('user') || '{}');
+          return u?.name || u?.nombre || u?.email || '';
+        } catch {
+          return '';
+        }
+      })();
+      libro = construirLibroInformeVentas(ExcelJS, { informe, usuario, ahora, graficos });
+    } else {
+      libro = construirLibroPedidos(ExcelJS, informe, ahora);
+    }
+    const buffer = await libro.xlsx.writeBuffer();
+    const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${nombreArchivo(tipo === 'informe' ? 'Informe_ventas' : 'Pedidos', empresa, desde, hasta)}.xlsx`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   /**

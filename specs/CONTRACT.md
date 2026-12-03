@@ -14701,7 +14701,7 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 ### 2026-12-02 — Tickets 1684 y 1685 (OH MY STORE): «Agregar producto» al editar un pedido usa la lista del cliente del pedido (sin número nuevo)
 - **Causa:** el catálogo y `ConfProductToCartComponent` toman la lista de precios de `sessionStorage['cliente']`, que es el último cliente abierto en el navegador. En ORE-002119 y ORE-002249 las líneas agregadas al editar quedaron a precio de público aunque el cliente es mayorista. El backend calcula IVA y `precioEfectivoSinIva` con la lista del cliente (las facturas SIIGO 7723 y 7774 salieron bien), pero el subtotal legado suma `precioUnitarioSinIva`: Katuq mostraba subtotal y saldo inflados.
 - **Arreglo (Seller `c1fa6e18`):** en `ventas/list`, mientras está abierto «Agregar producto» o «Configurar» de una línea, `sessionStorage['cliente']` es el cliente del pedido y al cerrar se deja como estaba (mismo patrón del editor de cotizaciones). Pendiente aparte: si el pedido es de una campaña ya vencida, la pantalla aplica la lista de hoy y el backend la de la fecha del pedido.
-- **Estado:** sin publicar; falta prueba en Chrome.
+- **Estado:** EN VIVO en el Seller 2026.12.02.2 (publicado el 2-dic por otra sesión con el sí de Daniel). Falta probarlo en vivo.
 
 ### 2026-12-02 — D-750: los pedidos de Shopify guardan la tarifa de IVA de cada línea (tickets 1686 y 1687, OH MY STORE)
 - **Causa:** el `mapper` del flow `shopify-orders-to-cereza-7e6ab5a3` saca el % de IVA del total del pedido con el envío sin IVA adentro (ORE-002126 al 16 %, ORE-002177 al 15 %). SIIGO factura al 19 % sobre la base inflada: las facturas 7970 y 7971 quedaron por encima de lo pagado.
@@ -14710,13 +14710,13 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Pendiente (con el sí de Daniel):** simular y aplicar en producción (v30 → v31) y sacar la lista de afectados para Jerónimo (notas crédito).
 
 ### 2026-12-02 — Ticket 1689 (ALMARA): «Registró el pago» en Tesorería (sin número nuevo)
-- **Seller `0cd07a3e`:** columna nueva en Gestión de pagos con quién registró el pago (`usuarioRegistro`; si es un correo, el nombre del usuario de la empresa). «Vendedor» sigue siendo el asesor del pedido. Sin publicar.
+- **Seller `0cd07a3e`:** columna nueva en Gestión de pagos con quién registró el pago (`usuarioRegistro`; si es un correo, el nombre del usuario de la empresa). «Vendedor» sigue siendo el asesor del pedido. EN VIVO en el Seller 2026.12.02.2.
 
 ### 2026-12-02 — D-751: filtrar un conteo de bodega por marca, categoría y subcategoría (ticket 1690, ALMACEN BOMBAS)
 - **Decisión de Santiago (2-dic), propuesta OpenSpec `conteo-filtro-familia` (backend `051c4f85`):** cada línea del conteo trae `marca`, `categoria` y `subcategoria` del producto (solo lectura; familia con `rutaCategoria`, como el filtro del inventario por bodega del ticket 1062). Los conteos viejos se completan al leer sin escribir. En el detalle, selectores Marca / Categoría / Subcategoría combinados con el buscador; guardar y ajustar siguen sobre todas las líneas. Excepción de solo lectura a D-134 aprobada por Santiago: marca y familia para presentación, sin cambiar el write-set.
 - **Pruebas:** backend 14/14 del servicio de conteos y contra katuq_dev (solo lectura) un conteo viejo de BOD-008 sale con las 18 líneas con familia, sin escribir; Seller tsc, build y spec del conteo 11/11 (corrido en Node: Karma no arranca porque falta `quill` en node_modules).
 - **Ojo:** en la copia, 1.215 de 1.287 productos de ALMACEN BOMBAS tienen marca «Almacen Bombas»; el filtro por marca solo sirve si completan la marca real.
-- **Estado:** sin publicar; falta prueba en Chrome.
+- **Estado:** EN VIVO: backend de producción en `2b489002` (incluye `7c67272e`) y Seller 2026.12.02.2. Falta probarlo en vivo y responderle a Laura.
 
 > **Renumeración (2-dic):** la rama `feature/pasarela-bold` ya había usado D-746 a D-749 (íconos de formas de pago y devoluciones en Tesorería, 30-nov y 1-dic). Las decisiones de esta sesión que salieron como D-746 y D-747 quedan como **D-750** (IVA por línea de Shopify, tickets 1686/1687) y **D-751** (filtro del conteo por marca y familia, ticket 1690). Los commits `befbb50b`, `051c4f85`, `7c67272e` y `c193e23d` dicen el número viejo.
 
@@ -14778,3 +14778,14 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
   - Compilación sin errores.
   - Recorrido en navegador a 1440 y 390 px contra la copia de desarrollo, con el rol de asesor simulado.
 - **Publicado (3-dic, 1:34 p. m. hora de Colombia):** Seller 2026.12.03.4, solo con este cambio. El servidor no cambió. Falta verlo con un asesor real.
+
+### 2026-12-02 — D-752: «Exportar» en Pedidos da el listado con formato o un informe de ventas del periodo (ticket 1691, OH MY STORE)
+- **Pedido:** Jefferson (OH MY STORE) exporta Pedidos y arma a mano, con IA, el informe de ventas del mes (ejemplo de noviembre: hoja «Informe» con 15 secciones y 5 gráficos, y hoja «Pedidos»). El exporte de hoy era una hoja plana sin formato.
+- **Decisión de Santiago (2-dic), propuesta OpenSpec `pedidos-informe-ventas` (backend `aafe321f`), solo Seller:**
+  - «Exportar» pregunta qué descargar: **Informe de ventas** (hoja «Informe» con el resumen ejecutivo y las secciones 2 a 14 del ejemplo —semana, día, canal, asesor, top 10 ciudades, forma de entrega, zona, forma de pago, estado de pago y de proceso con todos los pedidos, transportador, top 10 clientes y ventas diarias—, cada una con pedidos, %, bruto, descuento, envío, subtotal, IVA, total, % ventas, ticket, anticipo, saldo y fila de total, más 5 gráficos) y hoja «Pedidos»; o **Listado de pedidos** (solo la hoja «Pedidos»).
+  - Hoja «Pedidos» con formato: encabezado de color, fila congelada y filtros, pesos con formato, fechas reales, documento, teléfono, factura y guía como texto, y columnas Semana, Día de la semana, Canal y Estado de la venta. Archivos `Informe_ventas_<comercio>_<desde>_<hasta>.xlsx` y `Pedidos_<comercio>_<desde>_<hasta>.xlsx`.
+  - Mismos pedidos y mismos cálculos de antes (rango de fechas, máx. 6.000). Ventas válidas = sin los caídos (estado de pago Cancelado, Anulado, Rechazado o Precancelado).
+  - `exceljs` y `echarts` se cargan solo al exportar; los gráficos van como imagen (exceljs no crea gráficos nativos). Fuera: la sección 15 «Hallazgos» (texto de IA) y los demás filtros de la lista.
+  - Código: `ventas/list/informe-ventas/` (`informe-ventas.util.ts`, `informe-ventas-excel.ts`, `informe-ventas-graficos.ts`); `ventas/list` deja de usar `xlsx`.
+- **Pruebas:** tsc y build de producción; con octubre de OH MY STORE en katuq_dev (solo lectura, 574 pedidos, 545 válidos) los totales de cada sección cuadran con el resumen y los dos libros se escriben y se releen; vista de las dos hojas exportada a PDF con Excel.
+- **Estado:** sin publicar; falta probar la descarga y los gráficos en Chrome.
