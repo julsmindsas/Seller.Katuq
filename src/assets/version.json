@@ -1,17 +1,19 @@
 {
-  "version": "2026.12.03.3 - 3 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-03T15:58:58.201Z",
+  "version": "2026.12.03.4 - 3 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-03T18:32:26.363Z",
   "notas": [
     {
-      "fecha": "2026-12-03T15:40:00Z",
+      "fecha": "2026-12-03T16:00:00Z",
       "tipo": "MEJORA",
-      "texto": "Al revisar una factura electrónica ahora ves el IVA separado por tarifa, con la base de cada una, y Katuq te avisa si la factura no cobra IVA. La tarjeta «IVA generado» te dice cuántas facturas del período salieron sin IVA.",
-      "modulos": [
-        "facturacion-electronica"
-      ]
+      "texto": "Tus chats quedaron juntos en el menú «Chats»: Bandeja, Supervisión, Pedidos Opttia e Informes de atención. Lo que configura tus chats (canales, Opttia, plantillas, colas y reglas) ahora está en Integraciones › Canales de atención. Los enlaces de antes siguen funcionando."
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-03T16:00:00Z",
+      "tipo": "MEJORA",
+      "texto": "Tus chats quedaron juntos en el menú «Chats»: Bandeja, Supervisión, Pedidos Opttia e Informes de atención. Lo que configura tus chats (canales, Opttia, plantillas, colas y reglas) ahora está en Integraciones › Canales de atención. Los enlaces de antes siguen funcionando."
+    },
     {
       "fecha": "2026-12-03T15:40:00Z",
       "tipo": "MEJORA",
@@ -486,16 +488,8 @@
       "modulos": [
         "ventas/pedidos"
       ]
-    },
-    {
-      "fecha": "2026-11-24T20:04:00Z",
-      "tipo": "MEJORA",
-      "texto": "Si Guía Cereza no logra pasar un pedido a ICG, ahora lo ves con un aviso junto al número del pedido; el aviso se quita solo cuando Cereza lo sincroniza.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
     }
   ],
-  "commit": "574d1bf62f569cba916f46c983cb60961d2a5dae",
+  "commit": "f3d4dfea7dcb7873d3ac3c9940f2d9de958524e6",
   "cambiosSinCommit": 0
 }

@@ -14777,3 +14777,4 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
   - Las pruebas de menú fallan solo en lo mismo que antes del cambio.
   - Compilación sin errores.
   - Recorrido en navegador a 1440 y 390 px contra la copia de desarrollo, con el rol de asesor simulado.
+- **Publicado (3-dic, 1:34 a. m. hora de Colombia):** Seller 2026.12.03.4, solo con este cambio. El servidor no cambió. Falta verlo con un asesor real.
