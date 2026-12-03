@@ -263,5 +263,6 @@
   {"fecha": "2026-12-03T23:16:24Z", "tipo": "NUEVO", "modulos": ["tesoreria"], "texto": "La campana te avisa cuando un pago de un pedido cancelado lleva varios días sin devolverse al cliente, y te lleva directo a Devoluciones."},
   {"fecha": "2026-12-03T23:16:25Z", "tipo": "MEJORA", "modulos": ["tesoreria"], "texto": "Al marcar como devuelto un pago, ahora adjuntas el comprobante de la devolución, y queda a la mano en Tesorería para cualquier reclamo."},
   {"fecha": "2026-12-03T23:16:26Z", "tipo": "CORRIGE", "modulos": ["ventas"], "texto": "Al confirmar una venta, todos los íconos de la pantalla vuelven a verse (entrega, dirección, facturación, notas y pago seguro)."},
-  {"fecha": "2026-12-03T23:16:27Z", "tipo": "NUEVO", "modulos": ["ventas"], "texto": "En Pedidos, el botón «Pago por devolver» te muestra de una vez los pedidos cancelados a los que les debes devolver un pago de pasarela."}
+  {"fecha": "2026-12-03T23:16:27Z", "tipo": "NUEVO", "modulos": ["ventas"], "texto": "En Pedidos, el botón «Pago por devolver» te muestra de una vez los pedidos cancelados a los que les debes devolver un pago de pasarela."},
+  {"fecha": "2026-12-03T23:20:01Z", "tipo": "CORRIGE", "modulos": ["comunicaciones/bandeja", "notificaciones/whatsapp/inbox"], "texto": "En el chat de WhatsApp, «Ver ficha del cliente» ahora abre Clientes ya buscando a esa persona, en vez de la lista completa."}
 ]

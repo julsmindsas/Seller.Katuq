@@ -116,6 +116,7 @@
         *ngIf="profile.isClienteRegistrado"
         class="contact-panel__cta contact-panel__cta--ghost"
         [routerLink]="['/ventas/clienteslista']"
+        [queryParams]="profile.clienteNombre ? { buscar: profile.clienteNombre } : {}"
         [title]="'notificaciones.whatsapp.contact.viewCustomerTitle' | translate"
       >
         {{ 'notificaciones.whatsapp.contact.viewCustomer' | translate }}
