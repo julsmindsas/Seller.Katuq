@@ -1,6 +1,7 @@
-import { Component, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { Tooltip } from 'primeng/tooltip';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ActivatedRoute } from '@angular/router';
 import { AjustesComprobanteComponent } from '../components/ajustes-comprobante/ajustes-comprobante.component';
 import { AjusteAlPesoComponent } from '../components/ajuste-al-peso/ajuste-al-peso.component';
 import { Subject } from 'rxjs';
@@ -9,6 +10,8 @@ import { TreasuryService } from '../../../shared/services/treasury/treasury.serv
 import { TreasuryMetrics } from '../../../shared/services/treasury/treasury.models';
 import { VentasService } from '../../../shared/services/ventas/ventas.service';
 import { CompanyFeaturesService } from '../../../shared/services/company-features.service';
+import { DevolucionPagoService } from '../../../shared/services/ventas/devolucion-pago.service';
+import { puedeMarcarDevolucion } from '../../../shared/utils/devolucion-pago';
 import {
   filtroPedidosTesoreria,
   PRESET_POR_REVISAR,
@@ -49,6 +52,8 @@ export class GestionPagosComponent implements OnInit, OnDestroy {
     private ventas: VentasService,
     private features: CompanyFeaturesService,
     private modal: NgbModal,
+    private route: ActivatedRoute,
+    private devolucionPago: DevolucionPagoService,
   ) {}
 
   /**
@@ -63,6 +68,11 @@ export class GestionPagosComponent implements OnInit, OnDestroy {
     } catch {
       return false;
     }
+  }
+
+  /** D-803: pestaña «Devoluciones» (pagos de pasarela de pedidos cancelados). */
+  get devolucionesActivas(): boolean {
+    return this.features.isEnabled('paymentRefundTracking');
   }
 
   abrirAjustesComprobante(): void {
@@ -89,6 +99,12 @@ export class GestionPagosComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadMetrics();
+    // D-810: el aviso de la campana abre directo «Devoluciones» (?pestana=devoluciones), también si ya estabas aquí.
+    this.route.queryParamMap.pipe(takeUntil(this.destroy$)).subscribe((p) => {
+      if (p.get('pestana') === 'devoluciones' && this.devolucionesActivas) {
+        this.irAPestana(5);
+      }
+    });
   }
 
   /**
@@ -97,6 +113,7 @@ export class GestionPagosComponent implements OnInit, OnDestroy {
    * (el texto también va en un `aria-describedby` para lectores de pantalla).
    */
   @ViewChildren(Tooltip) private ayudas!: QueryList<Tooltip>;
+  @ViewChild('pestanas', { read: ElementRef }) private pestanas?: ElementRef<HTMLElement>;
 
   ayudaFoco(evento: Event, abrir: boolean): void {
     const ayuda = this.ayudas?.find((t) => t.el.nativeElement === evento.target);
@@ -127,6 +144,7 @@ export class GestionPagosComponent implements OnInit, OnDestroy {
         },
       });
     this.loadSinPago();
+    this.loadDevoluciones();
   }
 
   /**
@@ -159,13 +177,63 @@ export class GestionPagosComponent implements OnInit, OnDestroy {
       });
   }
 
+  /**
+   * Las tarjetas de arriba llevan a su pestaña (pedido de Monika, 25-nov): Por revisar → «Por revisar»,
+   * Sin pago y Cartera pendiente → «Sin pago», Rechazados → «Rechazados», Recaudado hoy → «Historial»,
+   * Alertas → «Alertas». El botón de ayuda (i) de cada tarjeta no navega.
+   */
+  irAPestana(indice: number, evento?: Event, filtro: { status?: string; desde?: string; hasta?: string } | null = null): void {
+    const origen = evento?.target as HTMLElement | null;
+    if (origen?.closest && origen.closest('.tk-info-btn')) return;
+    evento?.preventDefault();
+    this.filtroHistorial = filtro;
+    this.activeIndex = indice;
+    setTimeout(() => this.pestanas?.nativeElement?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }
+
+  /** Filtro con el que abre «Historial» desde una tarjeta (null al entrar por la pestaña). */
+  filtroHistorial: { status?: string; desde?: string; hasta?: string } | null = null;
+
+  /** «Recaudado hoy» abre el Historial con lo mismo que cuenta la tarjeta: pagos aprobados de hoy (Colombia). */
+  verRecaudadoHoy(evento?: Event): void {
+    const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
+    this.irAPestana(3, evento, { status: 'Aprobado', desde: hoy, hasta: hoy });
+  }
+
   onTabChange(event: { index: number }): void {
+    this.filtroHistorial = null;
     this.activeIndex = event.index;
+    // Al salir de «Devoluciones» (donde se marca «Devuelto») el número se pone al día.
+    this.loadDevoluciones();
   }
 
   /** Un modal/acción cambió el estado de un pago → refrescar los KPIs. */
   onDataChanged(): void {
     this.loadMetrics();
+  }
+
+  /** D-810: cuántos pagos de pasarela siguen por devolver (número de la pestaña «Devoluciones»). */
+  devolucionesPorDevolver = 0;
+
+  private loadDevoluciones(): void {
+    let rol: any = null;
+    try {
+      rol = JSON.parse(localStorage.getItem('user') || '{}')?.rol;
+    } catch {
+      rol = null;
+    }
+    // Otro rol recibiría 403 del servidor (y un 403 cierra la sesión): no se pregunta.
+    if (!this.devolucionesActivas || !puedeMarcarDevolucion(rol)) {
+      this.devolucionesPorDevolver = 0;
+      return;
+    }
+    this.devolucionPago
+      .listar({ estado: 'por_devolver' })
+      .pipe(timeout(20000), takeUntil(this.destroy$))
+      .subscribe({
+        next: (t) => (this.devolucionesPorDevolver = Number(t?.resumen?.porDevolver?.cantidad) || 0),
+        error: () => {},
+      });
   }
 
   /** Desde una alerta: saltar a la cola "Por revisar". */

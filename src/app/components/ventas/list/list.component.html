@@ -99,6 +99,17 @@
                                         </app-shared-filters>
                                         </div>
 
+                                        <!-- D-814: filtro «Pago por devolver» (misma regla del tablero de Tesorería) -->
+                                        <div class="dev-filtro" *ngIf="puedeFiltrarDevoluciones">
+                                            <button type="button" class="dev-filtro__btn" [class.is-activo]="soloPagoPorDevolver"
+                                                    [attr.aria-pressed]="soloPagoPorDevolver" (click)="alternarPagoPorDevolver()">
+                                                <i class="pi pi-replay" aria-hidden="true"></i>
+                                                <span class="dev-filtro__texto">{{ 'ventas.pagoPorDevolver.boton' | translate }}</span>
+                                                <span class="dev-filtro__num" *ngIf="pagosPorDevolverCantidad">{{ pagosPorDevolverCantidad }}</span>
+                                            </button>
+                                            <span class="dev-filtro__ayuda" *ngIf="soloPagoPorDevolver">{{ 'ventas.pagoPorDevolver.ayuda' | translate }}</span>
+                                        </div>
+
                                         <!-- BÚSQUEDA LOCAL ADICIONAL - Compacto -->
                                         <!-- COMENTADO: Búsqueda local oculta temporalmente -->
                                         <!--
@@ -367,6 +378,9 @@
                                                                     'badge-info': pedido?.estadoPago === 'PreAprobado' || pedido?.estadoPago === 'Credito',
                                                                     'badge-danger': pedido?.estadoPago === 'Rechazado' || pedido?.estadoPago === 'Cancelado' || pedido?.estadoPago === 'Precancelado'
                                                                 }">{{ getPaymentStatusDisplay(pedido?.estadoPago).short }}</span>
+                                                            <!-- D-802: pago de pasarela por devolver / devuelto -->
+                                                            <span *ngIf="devolucionDe(pedido) as dev" class="devpago-chip" [class.devpago--listo]="dev.estado === 'devuelto'"
+                                                                [title]="tituloDevolucion(dev)">{{ dev.estado === 'devuelto' ? 'Devuelto' : 'Pago por devolver' }}</span>
                                                             <span class="modern-badge pedido-pill"
                                                                 [ngClass]="{
                                                                     'badge-secondary': pedido?.estadoProceso === 'SinProducir',
@@ -459,6 +473,11 @@
                                                                     'badge-info': pedidoDetalle?.estadoPago === 'PreAprobado' || pedidoDetalle?.estadoPago === 'Credito',
                                                                     'badge-danger': pedidoDetalle?.estadoPago === 'Rechazado' || pedidoDetalle?.estadoPago === 'Cancelado' || pedidoDetalle?.estadoPago === 'Precancelado'
                                                                 }">{{ 'Pago' | translate }}: {{ getPaymentStatusDisplay(pedidoDetalle?.estadoPago).short }}</span>
+                                                            <!-- D-802: pago de pasarela por devolver / devuelto, y el botón para marcarlo -->
+                                                            <span *ngIf="devolucionDe(pedidoDetalle) as dev" class="devpago-chip" [class.devpago--listo]="dev.estado === 'devuelto'"
+                                                                [title]="tituloDevolucion(dev)">{{ dev.estado === 'devuelto' ? 'Devuelto' : 'Pago por devolver' }}</span>
+                                                            <button *ngIf="puedeMarcarDevuelto(pedidoDetalle)" type="button" class="devpago-btn"
+                                                                (click)="marcarPagoDevuelto(pedidoDetalle)">Marcar como devuelto</button>
                                                             <span class="modern-badge pedido-pill"
                                                                 [ngClass]="{
                                                                     'badge-secondary': pedidoDetalle?.estadoProceso === 'SinProducir',
@@ -716,6 +735,14 @@
                                                     <div class="pedido-detail__footer">
                                                         <button type="button" class="pedido-detail__btn pedido-detail__btn--ghost" *ngIf="!(bloquePersonalizado && accionesDelBloque.includes('history'))" (click)="verHistorialPedido(pedidoDetalle); contarUso('history')">
                                                             <i class="pi pi-history"></i> {{ 'Historial' | translate }}
+                                                        </button>
+                                                        <!-- D-804: avisos que mandó la pasarela sobre este pedido -->
+                                                        <button type="button" class="pedido-detail__btn pedido-detail__btn--ghost" *ngIf="puedeVerAvisosPago()" (click)="verAvisosPago(pedidoDetalle)">
+                                                            <i class="pi pi-bell"></i> Avisos de pago
+                                                        </button>
+                                                        <!-- D-807: copiar el link de Bold, o uno nuevo si el anterior venció -->
+                                                        <button type="button" class="pedido-detail__btn pedido-detail__btn--ghost" *ngIf="puedeNuevoLinkBold(pedidoDetalle)" (click)="linkBold(pedidoDetalle)">
+                                                            <i class="pi pi-link"></i> Link de Bold
                                                         </button>
                                                         <button type="button" class="pedido-detail__btn pedido-detail__btn--primary" (click)="openOptionsModal(pedidoDetalle)">
                                                             <i class="pi pi-ellipsis-h"></i> {{ 'Más opciones' | translate }}
@@ -1307,6 +1334,9 @@
                                                     }"></i>
                                                     {{ getPaymentStatusDisplay(pedido?.estadoPago).short }}
                                                 </span>
+                                                <!-- D-802: pago de pasarela por devolver / devuelto -->
+                                                <span *ngIf="devolucionDe(pedido) as dev" class="devpago-chip devpago--fila" [class.devpago--listo]="dev.estado === 'devuelto'"
+                                                    [title]="tituloDevolucion(dev)">{{ dev.estado === 'devuelto' ? 'Devuelto' : 'Pago por devolver' }}</span>
                                             </td>
 
                                             <!-- Columna Estado de Proceso -->

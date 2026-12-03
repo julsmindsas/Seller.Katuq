@@ -1149,3 +1149,58 @@
   border-radius: 50%;
   background: #5F3FE0;
 }
+
+/* D-810: devoluciones atrasadas (aviso fijo arriba de los avisos; par color fuerte / fondo suave) */
+.nc-devoluciones {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 20px 0;
+  padding: 12px 14px;
+  border: 1px solid #f5c2c0;
+  border-radius: 11px;
+  background: #fdecec;
+  flex-shrink: 0;
+}
+
+.nc-devoluciones-icono {
+  color: #c0362c;
+  font-size: 18px;
+}
+
+.nc-devoluciones-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.nc-devoluciones-titulo {
+  color: #8a1f17;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+.nc-devoluciones-detalle {
+  color: #6b2a25;
+  font-size: 12px;
+  letter-spacing: normal;
+}
+
+.nc-devoluciones-btn {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 11px;
+  background: #5F3FE0;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: normal;
+  cursor: pointer;
+
+  &:hover { background: #4f31cc; }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+}

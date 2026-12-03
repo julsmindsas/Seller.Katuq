@@ -2,9 +2,9 @@
 <div #campanaEl class="notification-bell" (click)="togglePanel()" role="button" tabindex="0"
      aria-haspopup="dialog" [attr.aria-expanded]="isOpen" [attr.aria-label]="'shell.header.notifications' | translate"
      (keydown.enter)="togglePanel()" (keydown.space)="$event.preventDefault(); togglePanel()">
-  <i class="fa fa-bell" [class.has-notifications]="unreadCount > 0"></i>
-  <span class="notification-badge" *ngIf="unreadCount > 0" [@fadeIn]>
-    {{ unreadCount > 99 ? '99+' : unreadCount }}
+  <i class="fa fa-bell" [class.has-notifications]="totalCampana > 0"></i>
+  <span class="notification-badge" *ngIf="totalCampana > 0" [@fadeIn]>
+    {{ totalCampana > 99 ? '99+' : totalCampana }}
   </span>
   <!-- D-581: novedades sin ver, sin número para no competir con los avisos -->
   <span class="novedades-punto" *ngIf="hayNovedades" role="status"
@@ -83,6 +83,22 @@
   <app-novedades-lista *ngIf="vista === 'novedades'" [notas]="novedades"></app-novedades-lista>
 
   <ng-container *ngIf="vista === 'avisos'">
+  <!-- D-810: pagos de pasarela por devolver que ya pasaron los días de aviso. Se va solo al marcar «Devuelto». -->
+  <div class="nc-devoluciones" *ngIf="devolucionesAtrasadas > 0 && !showPreferences && !showClearConfirm" role="alert">
+    <i class="fa fa-undo nc-devoluciones-icono" aria-hidden="true"></i>
+    <div class="nc-devoluciones-texto">
+      <strong class="nc-devoluciones-titulo">
+        {{ (devolucionesAtrasadas === 1 ? 'shell.devoluciones.tituloUno' : 'shell.devoluciones.tituloVarios') | translate: { count: devolucionesAtrasadas } }}
+      </strong>
+      <span class="nc-devoluciones-detalle">
+        {{ 'shell.devoluciones.detalle' | translate: { valor: devolucionesValorTexto, dias: devolucionesDiasAviso } }}
+      </span>
+    </div>
+    <button type="button" class="nc-devoluciones-btn" (click)="verDevoluciones()">
+      {{ 'shell.devoluciones.ver' | translate }}
+    </button>
+  </div>
+
   <!-- Preferences Panel -->
   <div class="preferences-panel" *ngIf="showPreferences" [@slideIn]>
     <div class="preferences-header">
