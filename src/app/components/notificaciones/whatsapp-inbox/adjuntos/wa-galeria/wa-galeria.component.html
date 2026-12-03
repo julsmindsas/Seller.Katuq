@@ -1,0 +1,54 @@
+<div class="wgal" #caja role="dialog" aria-modal="true" [attr.aria-label]="nombre" (click)="alFondo($event)">
+  <div class="wgal__barra">
+    <span class="wgal__cuenta" aria-live="polite">
+      {{ 'notificaciones.wa2.adjuntos.galeria.posicion' | translate: { n: posicion + 1, total: total } }}
+    </span>
+    <span class="wgal__nombre" [attr.title]="nombre">{{ nombre }}</span>
+    <button
+      #botonCerrar
+      type="button"
+      class="wgal__boton"
+      (click)="cerrar.emit()"
+      [attr.aria-label]="'notificaciones.wa2.adjuntos.cerrar' | translate"
+    >
+      <i class="fa fa-times" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div class="wgal__escenario" (click)="alFondo($event)">
+    <img
+      *ngIf="estado?.estado === 'listo'"
+      class="wgal__foto"
+      [src]="$any(estado).url"
+      [alt]="nombre"
+    />
+    <span class="wgal__estado" *ngIf="!estado || estado.estado === 'cargando'" role="status">
+      {{ 'notificaciones.wa2.adjuntos.cargando' | translate }}
+    </span>
+    <span class="wgal__estado" *ngIf="estado?.estado === 'error'" role="status">
+      {{ 'notificaciones.wa2.adjuntos.errorBajar' | translate }}
+      <button type="button" class="wgal__reintentar" (click)="reintentar()">{{ 'notificaciones.wa2.detail.retry' | translate }}</button>
+    </span>
+  </div>
+
+  <button
+    type="button"
+    class="wgal__boton wgal__flecha wgal__flecha--antes"
+    *ngIf="total > 1"
+    (click)="mover(-1)"
+    [disabled]="!hayAnterior"
+    [attr.aria-label]="'notificaciones.wa2.adjuntos.galeria.anterior' | translate"
+  >
+    <i class="fa fa-chevron-left" aria-hidden="true"></i>
+  </button>
+  <button
+    type="button"
+    class="wgal__boton wgal__flecha wgal__flecha--despues"
+    *ngIf="total > 1"
+    (click)="mover(1)"
+    [disabled]="!haySiguiente"
+    [attr.aria-label]="'notificaciones.wa2.adjuntos.galeria.siguiente' | translate"
+  >
+    <i class="fa fa-chevron-right" aria-hidden="true"></i>
+  </button>
+</div>

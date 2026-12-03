@@ -1,0 +1,166 @@
+<div class="wuc__fondo" (click)="alFondo($event)">
+  <!-- Sin <form>: esta ventana vive dentro del formulario del cuadro de escribir (Enter en un campo envía aquí) -->
+  <div class="wuc" #caja role="dialog" aria-modal="true" aria-labelledby="wuc-titulo" (keydown.enter)="alEnter($event)">
+    <header class="wuc__cabeza">
+      <span class="wuc__icono" aria-hidden="true"><i class="fa" [ngClass]="modo === 'ubicacion' ? 'fa-map-marker' : 'fa-address-card-o'"></i></span>
+      <h3 class="wuc__titulo" id="wuc-titulo">
+        {{ (modo === 'ubicacion' ? 'notificaciones.wa2.envio.ubicacion.titulo' : 'notificaciones.wa2.envio.contacto.titulo') | translate }}
+      </h3>
+      <button type="button" class="wuc__cerrar" (click)="cerrar.emit()" [disabled]="enviando" [attr.aria-label]="'notificaciones.wa2.adjuntos.cerrar' | translate">
+        <i class="fa fa-times" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <div class="wuc__cuerpo">
+      <!-- Ubicación: dirección escrita o «Mi ubicación», con nombre opcional -->
+      <ng-container *ngIf="modo === 'ubicacion'">
+        <button type="button" class="wuc__gps" (click)="miUbicacion()" [disabled]="ubicando || enviando">
+          <i class="fa" [ngClass]="ubicando ? 'fa-circle-o-notch fa-spin' : 'fa-location-arrow'" aria-hidden="true"></i>
+          {{ (ubicando ? 'notificaciones.wa2.envio.ubicacion.ubicando' : 'notificaciones.wa2.envio.ubicacion.mia') | translate }}
+        </button>
+
+        <label class="wuc__campo" for="wuc-direccion">
+          <span class="wuc__etiqueta">{{ 'notificaciones.wa2.envio.ubicacion.direccion' | translate }}</span>
+          <input
+            #primerCampo
+            id="wuc-direccion"
+            class="wuc__control"
+            type="text"
+            name="direccion"
+            autocomplete="street-address"
+            [maxlength]="maxDireccion"
+            [ngModelOptions]="{ standalone: true }"
+            [(ngModel)]="direccion"
+            (ngModelChange)="alCambiarDireccion()"
+            [placeholder]="'notificaciones.wa2.envio.ubicacion.direccionAyuda' | translate"
+            aria-describedby="wuc-dir-ayuda"
+          />
+          <span class="wuc__ayuda" id="wuc-dir-ayuda">{{ 'notificaciones.wa2.envio.ubicacion.direccionNota' | translate }}</span>
+        </label>
+
+        <label class="wuc__campo" for="wuc-lugar">
+          <span class="wuc__etiqueta">{{ 'notificaciones.wa2.envio.ubicacion.nombre' | translate }}</span>
+          <input
+            id="wuc-lugar"
+            class="wuc__control"
+            type="text"
+            name="nombreLugar"
+            [maxlength]="maxNombreUbicacion"
+            [ngModelOptions]="{ standalone: true }"
+            [(ngModel)]="nombreLugar"
+            [placeholder]="'notificaciones.wa2.envio.ubicacion.nombreAyuda' | translate"
+          />
+        </label>
+
+        <div class="wuc__punto" *ngIf="coords" role="status">
+          <i class="fa fa-map-marker" aria-hidden="true"></i>
+          <span class="wuc__punto-texto">
+            {{ (coords.origen === 'gps' ? 'notificaciones.wa2.envio.ubicacion.listaGps' : 'notificaciones.wa2.envio.ubicacion.listaDireccion') | translate }}
+            <span class="wuc__punto-coords">{{ coordsTexto }}</span>
+            <span class="wuc__punto-coords" *ngIf="coords.precision">&nbsp;· {{ 'notificaciones.wa2.envio.ubicacion.precision' | translate: { m: coords.precision } }}</span>
+          </span>
+          <a class="wuc__mapa" *ngIf="mapa" [href]="mapa" target="_blank" rel="noopener noreferrer">{{ 'notificaciones.wa2.adjuntos.verMapa' | translate }}</a>
+        </div>
+      </ng-container>
+
+      <!-- Contacto: nombre, de uno a tres teléfonos y correo opcional -->
+      <ng-container *ngIf="modo === 'contacto'">
+        <label class="wuc__campo" for="wuc-nombre">
+          <span class="wuc__etiqueta">{{ 'notificaciones.wa2.envio.contacto.nombre' | translate }}</span>
+          <input
+            #primerCampo
+            id="wuc-nombre"
+            class="wuc__control"
+            [class.wuc__control--error]="tieneError('nombre')"
+            type="text"
+            name="nombreContacto"
+            autocomplete="name"
+            maxlength="100"
+            required
+            [ngModelOptions]="{ standalone: true }"
+            [(ngModel)]="nombreContacto"
+            (ngModelChange)="alCorregir('nombre')"
+            [attr.aria-invalid]="tieneError('nombre')"
+          />
+        </label>
+
+        <fieldset class="wuc__grupo">
+          <legend class="wuc__etiqueta">{{ 'notificaciones.wa2.envio.contacto.telefonos' | translate }}</legend>
+          <div class="wuc__fila" *ngFor="let t of telefonos; let i = index; trackBy: trackIndice">
+            <input
+              [id]="'wuc-tel-' + i"
+              class="wuc__control"
+              [class.wuc__control--error]="tieneError('telefono', i)"
+              type="tel"
+              inputmode="tel"
+              autocomplete="tel"
+              maxlength="24"
+              [name]="'telefono' + i"
+              [ngModelOptions]="{ standalone: true }"
+              [(ngModel)]="telefonos[i]"
+              (ngModelChange)="alCorregir('telefono', i)"
+              [attr.aria-invalid]="tieneError('telefono', i)"
+              [attr.aria-label]="'notificaciones.wa2.envio.contacto.telefonoN' | translate: { n: i + 1 }"
+            />
+            <button
+              *ngIf="telefonos.length > 1"
+              type="button"
+              class="wuc__quitar"
+              (click)="quitarTelefono(i)"
+              [attr.aria-label]="'notificaciones.wa2.envio.contacto.quitarTelefono' | translate: { n: i + 1 }"
+            >
+              <i class="fa fa-times" aria-hidden="true"></i>
+            </button>
+          </div>
+          <span class="wuc__ayuda">{{ 'notificaciones.wa2.envio.contacto.telefonoAyuda' | translate }}</span>
+          <button *ngIf="telefonos.length < maxTelefonos" type="button" class="wuc__agregar" (click)="agregarTelefono()">
+            <i class="fa fa-plus" aria-hidden="true"></i>
+            {{ 'notificaciones.wa2.envio.contacto.agregarTelefono' | translate }}
+          </button>
+        </fieldset>
+
+        <label class="wuc__campo" for="wuc-correo">
+          <span class="wuc__etiqueta">{{ 'notificaciones.wa2.envio.contacto.correo' | translate }}</span>
+          <input
+            id="wuc-correo"
+            class="wuc__control"
+            [class.wuc__control--error]="tieneError('correo')"
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            maxlength="254"
+            name="correo"
+            [ngModelOptions]="{ standalone: true }"
+            [(ngModel)]="correo"
+            (ngModelChange)="alCorregir('correo')"
+            [attr.aria-invalid]="tieneError('correo')"
+          />
+        </label>
+      </ng-container>
+
+      <div class="wuc__aviso" *ngIf="aviso" [class.wuc__aviso--info]="aviso.tipo === 'info'" [attr.role]="aviso.tipo === 'error' ? 'alert' : 'status'">
+        <i class="fa" [ngClass]="aviso.tipo === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'" aria-hidden="true"></i>
+        <span class="wuc__aviso-texto">{{ aviso.clave | translate }}</span>
+      </div>
+    </div>
+
+    <div class="wuc__acciones">
+      <button type="button" class="wuc__boton wuc__boton--sec" (click)="cerrar.emit()" [disabled]="enviando">
+        {{ 'notificaciones.wa2.adjuntos.cancelar' | translate }}
+      </button>
+      <button type="button" class="wuc__boton" (click)="enviar()" [disabled]="enviando || buscando || ubicando">
+        <i class="fa" [ngClass]="enviando || buscando ? 'fa-circle-o-notch fa-spin' : modo === 'ubicacion' && !coords ? 'fa-search' : 'fa-paper-plane'" aria-hidden="true"></i>
+        {{
+          (enviando
+            ? 'notificaciones.whatsapp.detail.sending'
+            : buscando
+            ? 'notificaciones.wa2.envio.ubicacion.buscando'
+            : modo === 'ubicacion' && !coords
+            ? 'notificaciones.wa2.envio.ubicacion.buscar'
+            : 'notificaciones.whatsapp.detail.send'
+          ) | translate
+        }}
+      </button>
+    </div>
+  </div>
+</div>

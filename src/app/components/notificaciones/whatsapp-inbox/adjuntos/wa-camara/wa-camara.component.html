@@ -1,0 +1,48 @@
+<div class="wcam__fondo" (click)="alFondo($event)">
+  <div class="wcam" #caja role="dialog" aria-modal="true" aria-labelledby="wcam-titulo">
+    <header class="wcam__cabeza">
+      <h3 class="wcam__titulo" id="wcam-titulo">{{ 'notificaciones.wa2.envio.camara.titulo' | translate }}</h3>
+      <button type="button" class="wcam__cerrar" (click)="cerrar.emit()" [attr.aria-label]="'notificaciones.wa2.adjuntos.cerrar' | translate">
+        <i class="fa fa-times" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <div class="wcam__escenario">
+      <video
+        #video
+        *ngIf="estado === 'viendo' || estado === 'pidiendo'"
+        class="wcam__video"
+        autoplay
+        muted
+        playsinline
+        [attr.aria-label]="'notificaciones.wa2.envio.camara.vivo' | translate"
+      ></video>
+      <img *ngIf="estado === 'tomada' && vista" class="wcam__video" [src]="vista" [alt]="'notificaciones.wa2.envio.camara.tomada' | translate" />
+      <span class="wcam__estado" *ngIf="estado === 'pidiendo'" role="status">{{ 'notificaciones.wa2.envio.camara.pidiendo' | translate }}</span>
+      <span class="wcam__estado wcam__estado--error" *ngIf="estado === 'error'" role="alert">{{ motivo | translate }}</span>
+    </div>
+
+    <div class="wcam__acciones">
+      <ng-container *ngIf="estado === 'viendo'">
+        <button #botonPrincipal type="button" class="wcam__boton" (click)="disparar()">
+          <i class="fa fa-camera" aria-hidden="true"></i>
+          {{ 'notificaciones.wa2.envio.camara.disparar' | translate }}
+        </button>
+      </ng-container>
+      <ng-container *ngIf="estado === 'tomada'">
+        <button type="button" class="wcam__boton wcam__boton--sec" (click)="repetir()">
+          {{ 'notificaciones.wa2.envio.camara.repetir' | translate }}
+        </button>
+        <button #botonPrincipal type="button" class="wcam__boton" (click)="usar()">
+          <i class="fa fa-check" aria-hidden="true"></i>
+          {{ 'notificaciones.wa2.envio.camara.usar' | translate }}
+        </button>
+      </ng-container>
+      <ng-container *ngIf="estado === 'error'">
+        <button #botonPrincipal type="button" class="wcam__boton wcam__boton--sec" (click)="cerrar.emit()">
+          {{ 'notificaciones.wa2.adjuntos.cerrar' | translate }}
+        </button>
+      </ng-container>
+    </div>
+  </div>
+</div>

@@ -249,6 +249,7 @@ $wa-tinta-error: #b42f2f;
 }
 
 .wadjr__acciones {
+  position: relative;
   display: flex;
   align-items: flex-end;
   gap: 6px;
@@ -278,9 +279,254 @@ $wa-tinta-error: #b42f2f;
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
+// ─── Ticket 1677: menú del clip y bandeja de varios archivos ────────────────────────────────────────────
+.wadjr__accion--activa {
+  border-color: #5F3FE0 !important;
+  color: #5F3FE0 !important;
+  background: #f2eeff !important;
+}
+
+.wadjr__menu {
+  @include km-tokens;
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  max-width: calc(100vw - 24px);
+  padding: 6px;
+  border-radius: 16px;
+  border: 1px solid #ece8f8;
+  background: #fff;
+  box-shadow: 0 18px 44px rgba(60, 40, 140, 0.18);
+}
+
+.wadjr__opcion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover,
+  &:focus { background: #f6f3ff; outline: none; }
+}
+
+.wadjr__opcion-icono {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 99px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f2eeff;
+  color: #5F3FE0;
+
+  i { font-size: 14px; color: inherit; }
+}
+
+.wadjr__opcion-texto {
+  font-size: 13.5px !important;
+  font-weight: 700;
+  letter-spacing: normal;
+  color: #211F3A !important;
+}
+
+.wadjr__lote {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 11px;
+  border: 1px solid var(--km-line2);
+  background: #fbfaff;
+  min-width: 0;
+}
+
+.wadjr__lote-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.wadjr__lote-titulo {
+  font-size: 12.5px !important;
+  font-weight: 800;
+  letter-spacing: normal;
+  color: #211F3A !important;
+}
+
+.wadjr__lote-ayuda {
+  flex: 1 1 160px;
+  min-width: 0;
+  font-size: 11.5px !important;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: normal;
+  color: var(--km-muted) !important;
+  overflow-wrap: anywhere;
+}
+
+.wadjr__enlace {
+  border: none;
+  background: transparent;
+  padding: 4px 2px;
+  min-height: 28px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: normal;
+  color: #5F3FE0;
+  cursor: pointer;
+}
+
+.wadjr__fichas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.wadjr__ficha {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wadjr__vista {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 11px;
+  overflow: hidden;
+  background: #f2eeff;
+  border: 1px solid #ece8f8;
+  color: #5F3FE0;
+}
+
+.wadjr__vista-medio {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wadjr__vista-icono {
+  font-size: 26px;
+  color: inherit;
+}
+
+.wadjr__vista-marca {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  font-size: 18px;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(33, 31, 58, 0.6);
+}
+
+.wadjr__vista-texto {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: #5F3FE0;
+  font-size: 10px !important;
+  font-weight: 800;
+  letter-spacing: normal;
+  color: #fff !important;
+}
+
+.wadjr__ficha-nombre {
+  font-size: 11.5px !important;
+  font-weight: 700;
+  letter-spacing: normal;
+  color: #211F3A !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wadjr__ficha-peso {
+  font-size: 10.5px !important;
+  font-weight: 600;
+  letter-spacing: normal;
+  color: var(--km-muted) !important;
+}
+
+.wadjr__ficha-quitar {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #211F3A;
+  font-size: 12px;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(33, 31, 58, 0.2);
+
+  i { color: inherit; }
+
+  &:hover { color: #b42f2f; }
+}
+
+.wadjr__botones {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  flex: 0 1 auto;
+}
+
+// En el celular el avance del envío y sus botones van en dos líneas.
+// La bandeja de archivos va en una sola fila que se desliza de lado, para que el cuadro de texto siga a la vista.
+@media (max-width: 600px) {
+  .wadjr__fila { flex-wrap: wrap; }
+  .wadjr__botones { flex: 1 1 100%; }
+  .wadjr__fichas {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 76px;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 4px;
+  }
+}
+
 .wadjr__x,
 .wadjr__boton,
-.wadjr__accion {
+.wadjr__accion,
+.wadjr__enlace,
+.wadjr__ficha-quitar,
+.wadjr__opcion {
   &:focus-visible {
     outline: 3px solid #7C5CFF !important;
     outline-offset: 2px;

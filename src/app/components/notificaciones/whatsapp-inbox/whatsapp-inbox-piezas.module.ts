@@ -11,6 +11,12 @@ import { WhatsappContactPanelComponent } from "./components/whatsapp-contact-pan
 import { PhoneMaskPipe } from "./pipes/phone-mask.pipe";
 import { WaAdjuntoVistaComponent } from "./adjuntos/wa-adjunto-vista/wa-adjunto-vista.component";
 import { WaAdjuntarComponent } from "./adjuntos/wa-adjuntar/wa-adjuntar.component";
+import { PickerModule } from "@ctrl/ngx-emoji-mart";
+import { WaPdfMiniaturaComponent } from "./adjuntos/wa-pdf-miniatura/wa-pdf-miniatura.component";
+import { WaGaleriaComponent } from "./adjuntos/wa-galeria/wa-galeria.component";
+import { WaCamaraComponent } from "./adjuntos/wa-camara/wa-camara.component";
+import { WaUbicacionContactoComponent } from "./adjuntos/wa-ubicacion-contacto/wa-ubicacion-contacto.component";
+import { WaEmojisComponent } from "./adjuntos/wa-emojis/wa-emojis.component";
 
 /**
  * Piezas del buzón de WhatsApp que otras pantallas pueden reutilizar sin traer
@@ -26,8 +32,14 @@ import { WaAdjuntarComponent } from "./adjuntos/wa-adjuntar/wa-adjuntar.componen
     PhoneMaskPipe,
     WaAdjuntoVistaComponent,
     WaAdjuntarComponent,
+    // Ticket 1677: menú del clip, cámara, ubicación, contacto, emojis, galería y miniatura de PDF.
+    WaPdfMiniaturaComponent,
+    WaGaleriaComponent,
+    WaCamaraComponent,
+    WaUbicacionContactoComponent,
+    WaEmojisComponent,
   ],
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, SharedModule, InboxCoreModule, TextoChatPipe],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, SharedModule, InboxCoreModule, TextoChatPipe, PickerModule],
   exports: [WhatsappThreadDetailComponent, WhatsappContactPanelComponent, PhoneMaskPipe],
 })
 export class WhatsappInboxPiezasModule {}

@@ -153,7 +153,10 @@ export function enlaceMapa(lat: number, lng: number): string {
 export function esMarcadorDeArchivo(texto: string | null | undefined): boolean {
   const t = String(texto || "").trim();
   if (!t) return false;
-  return /^\[(imagen|video|audio|nota de voz|documento|sticker|ubicación)\]$/i.test(t) || /^\[(documento|ubicación): [\s\S]*\]$/i.test(t);
+  return (
+    /^\[(imagen|video|audio|nota de voz|documento|sticker|ubicación|contacto|contacto compartido)\]$/i.test(t) ||
+    /^\[(documento|ubicación|contacto): [\s\S]*\]$/i.test(t)
+  );
 }
 
 /** Tipos de entrante que el chat sabe pintar (con texto o con archivo). */
@@ -175,4 +178,286 @@ export function noAdmitidoDe(tipoCrudo: string | null | undefined, dichoPorServi
   if (typeof dichoPorServidor === "string" && NO_ADMITIDOS.has(dichoPorServidor)) return dichoPorServidor as TipoNoAdmitido;
   if (/^poll/.test(tipo)) return "encuesta";
   return "otro";
+}
+
+// ─── Ticket 1677 (etapa 1): menú del clip, varios archivos, ubicación, contacto y vistas previas ─────────────
+
+/** Opciones del menú del clip que abren el selector de archivos. */
+export type OpcionArchivo = "documento" | "fotosVideos" | "audio" | "camara";
+
+/**
+ * Tipos que ofrece el selector según la opción del menú (siempre dentro de lo que acepta WhatsApp). La cámara
+ * del celular usa `capture` con fotos JPG o PNG (el iPhone convierte la HEIC al tomarla).
+ */
+export const ACCEPT_POR_OPCION: Record<OpcionArchivo, string> = {
+  documento: [
+    "application/pdf",
+    ".pdf",
+    ".docx",
+    ".xlsx",
+    ".pptx",
+    ".txt",
+  ].join(","),
+  fotosVideos: ["image/jpeg", "image/png", "video/mp4", "video/3gpp", ".jpg", ".jpeg", ".png", ".mp4", ".3gp"].join(","),
+  audio: ["audio/mpeg", "audio/mp4", "audio/aac", "audio/amr", "audio/ogg", ".m4a", ".mp3", ".aac", ".amr", ".ogg", ".opus"].join(","),
+  camara: ["image/jpeg", "image/png"].join(","),
+};
+
+/** Archivos que se pueden enviar de una vez (clip, arrastrar o pegar). */
+export const MAX_ARCHIVOS = 10;
+
+/** Por qué no se puede enviar un archivo (clave de traducción y sus datos), o el tipo si sí se puede. */
+export type RevisionArchivo =
+  | { ok: true; kind: MediaKind }
+  | { ok: false; clave: string; params?: Record<string, unknown> };
+
+/**
+ * Revisión de un archivo al elegirlo, igual para el clip, la cámara, arrastrar y pegar: vacío, HEIC, video .mov,
+ * tipo que WhatsApp no acepta y tamaño. Solo avisa: quien decide al final es el servidor.
+ */
+export function revisarArchivo(archivo: { type?: string; name?: string; size?: number }): RevisionArchivo {
+  const tipo = String(archivo.type || "");
+  const nombre = String(archivo.name || "");
+  if (!archivo.size) return { ok: false, clave: "notificaciones.wa2.adjuntos.errores.vacio" };
+  const kind = kindDeArchivo(archivo);
+  if (/^image\/(heic|heif)$/i.test(tipo) || /\.(heic|heif)$/i.test(nombre)) {
+    return { ok: false, clave: "notificaciones.wa2.adjuntos.avisoHeic" };
+  }
+  if (kind === "video" && (/quicktime/i.test(tipo) || /\.mov$/i.test(nombre))) {
+    return { ok: false, clave: "notificaciones.wa2.adjuntos.errores.videoComoDocumento" };
+  }
+  if (!tipoAdmitidoWhatsapp(archivo)) return { ok: false, clave: "notificaciones.wa2.adjuntos.avisoTipo" };
+  const tope = TOPE_SUBIDA[kind];
+  if (Number(archivo.size) > tope) {
+    return { ok: false, clave: "notificaciones.wa2.adjuntos.avisoPesado", params: { mb: Math.round(tope / MB) } };
+  }
+  return { ok: true, kind };
+}
+
+/**
+ * A cuál de los archivos va el texto escrito: al primero que lo admite (WhatsApp no deja texto en un audio),
+ * como hace WhatsApp con la primera foto. -1 si ninguno lo admite (solo audios).
+ */
+export function indicePie(kinds: ReadonlyArray<MediaKind>): number {
+  return kinds.findIndex((k) => k !== "audio");
+}
+
+/** Inserta `insercion` donde está el cursor (o en lugar de lo seleccionado) y dice dónde queda el cursor. */
+export function insertarEnCursor(
+  texto: string,
+  inicio: number | null | undefined,
+  fin: number | null | undefined,
+  insercion: string,
+): { texto: string; cursor: number } {
+  const base = String(texto || "");
+  const largo = base.length;
+  const a = Number.isFinite(Number(inicio)) ? Math.min(Math.max(0, Number(inicio)), largo) : largo;
+  const b = Number.isFinite(Number(fin)) ? Math.min(Math.max(a, Number(fin)), largo) : a;
+  const nuevo = base.slice(0, a) + insercion + base.slice(b);
+  return { texto: nuevo, cursor: a + insercion.length };
+}
+
+/** Velocidades del audio y la nota de voz, en orden. */
+export const VELOCIDADES_AUDIO: ReadonlyArray<number> = [1, 1.5, 2];
+
+/** Siguiente velocidad (1x → 1.5x → 2x → 1x). */
+export function siguienteVelocidad(actual: number): number {
+  const i = VELOCIDADES_AUDIO.indexOf(actual);
+  return VELOCIDADES_AUDIO[(i + 1) % VELOCIDADES_AUDIO.length] || 1;
+}
+
+/** Tope para traer solos el video, el audio y el PDF al quedar a la vista; con más peso se pide con un botón. */
+export const TOPE_AUTOMATICO = 16 * MB;
+
+/** ¿Los bytes empiezan como un PDF («%PDF-»)? Solo así se abre en otra pestaña. */
+export function pareceDePdf(inicio: ArrayLike<number> | null | undefined): boolean {
+  if (!inicio || inicio.length < 5) return false;
+  const firma = [0x25, 0x50, 0x44, 0x46, 0x2d];
+  // Algunos PDF traen unos bytes basura antes de la firma: se busca en los primeros 1024.
+  const hasta = Math.min(inicio.length - 5, 1024);
+  for (let i = 0; i <= hasta; i++) {
+    let igual = true;
+    for (let j = 0; j < 5; j++) {
+      if (inicio[i + j] !== firma[j]) {
+        igual = false;
+        break;
+      }
+    }
+    if (igual) return true;
+  }
+  return false;
+}
+
+/** ¿El archivo del mensaje es un PDF (por el formato o por el nombre)? */
+export function esPdf(a: { kind?: string; mime?: string | null; filename?: string | null }): boolean {
+  if (a.kind !== "document") return false;
+  return /pdf/i.test(String(a.mime || "")) || /\.pdf$/i.test(String(a.filename || "").trim());
+}
+
+/** Posición vecina en la galería (sin dar la vuelta): -1 si no hay. */
+export function indiceVecino(total: number, actual: number, paso: 1 | -1): number {
+  const siguiente = actual + paso;
+  return siguiente >= 0 && siguiente < total ? siguiente : -1;
+}
+
+// ─── Ubicación y contacto ───────────────────────────────────────────────
+
+/** Ubicación lista para enviar. */
+export interface UbicacionEnvio {
+  lat: number;
+  lng: number;
+  nombre?: string;
+  direccion?: string;
+}
+
+/** Contacto listo para enviar. */
+export interface ContactoEnvio {
+  nombre: string;
+  telefonos: string[];
+  correo?: string;
+}
+
+/** Topes del servidor para la ubicación (nombre y dirección). */
+export const MAX_NOMBRE_UBICACION = 120;
+export const MAX_DIRECCION_UBICACION = 300;
+
+/** Indicativo que se pone a un teléfono escrito sin él (Colombia), para que el cliente vea «Escribir por WhatsApp». */
+export const INDICATIVO_POR_DEFECTO = "+57";
+
+/** Máximo de teléfonos por contacto. */
+export const MAX_TELEFONOS_CONTACTO = 3;
+
+/** Coordenadas con sentido (no 0,0 ni fuera del rango). */
+export function coordenadasValidas(lat: unknown, lng: unknown): boolean {
+  const a = Number(lat);
+  const b = Number(lng);
+  if (lat === null || lat === undefined || lat === "" || lng === null || lng === undefined || lng === "") return false;
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return false;
+  if (Math.abs(a) > 90 || Math.abs(b) > 180) return false;
+  return !(a === 0 && b === 0);
+}
+
+/** Texto sin espacios de más, recortado a `max`; vacío → undefined. */
+function textoCorto(v: unknown, max: number): string | undefined {
+  const t = String(v ?? "").replace(/\s+/g, " ").trim();
+  return t ? t.slice(0, max) : undefined;
+}
+
+/** Arma la ubicación que se envía, o null si las coordenadas no sirven. */
+export function armarUbicacion(lat: unknown, lng: unknown, nombre?: unknown, direccion?: unknown): UbicacionEnvio | null {
+  if (!coordenadasValidas(lat, lng)) return null;
+  const redondear = (n: number) => Math.round(n * 1e6) / 1e6;
+  const u: UbicacionEnvio = { lat: redondear(Number(lat)), lng: redondear(Number(lng)) };
+  const n = textoCorto(nombre, MAX_NOMBRE_UBICACION);
+  const d = textoCorto(direccion, MAX_DIRECCION_UBICACION);
+  if (n) u.nombre = n;
+  if (d) u.direccion = d;
+  return u;
+}
+
+/**
+ * Teléfono como lo entiende WhatsApp: «+» al inicio y de 7 a 15 dígitos (se quitan espacios, guiones y
+ * paréntesis). Con `indicativo`, al que se escribió sin «+» se le pone ese indicativo (un «57…» de 12 dígitos ya
+ * lo trae).
+ */
+export function normalizarTelefono(v: unknown, indicativo?: string): string | null {
+  const crudo = String(v ?? "").trim();
+  if (!crudo) return null;
+  if (/[^0-9+()\-.\s]/.test(crudo) || crudo.lastIndexOf("+") > 0) return null;
+  const mas = crudo.startsWith("+");
+  let digitos = crudo.replace(/\D/g, "");
+  let conMas = mas;
+  if (!mas && indicativo) {
+    const ind = indicativo.replace(/\D/g, "");
+    if (ind && !(digitos.startsWith(ind) && digitos.length >= 11)) digitos = ind + digitos;
+    conMas = true;
+  }
+  if (digitos.length < 7 || digitos.length > 15) return null;
+  return (conMas ? "+" : "") + digitos;
+}
+
+const CORREO = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@.]{2,24}$/;
+
+/** Error del formulario de contacto: qué campo y qué clave de traducción. */
+export interface ErrorContacto {
+  campo: "nombre" | "telefono" | "correo";
+  /** Posición del teléfono con el error (solo con `campo: "telefono"`). */
+  indice?: number;
+  clave: string;
+}
+
+/**
+ * Revisa y arma el contacto: nombre obligatorio, de uno a tres teléfonos válidos (los vacíos se ignoran, los
+ * repetidos se juntan) y correo opcional con forma de correo.
+ */
+export function armarContacto(
+  nombre: unknown,
+  telefonos: ReadonlyArray<unknown>,
+  correo?: unknown,
+): { ok: true; contacto: ContactoEnvio } | { ok: false; error: ErrorContacto } {
+  const n = textoCorto(nombre, 100);
+  if (!n) return { ok: false, error: { campo: "nombre", clave: "notificaciones.wa2.envio.contacto.errores.nombre" } };
+  const lista: string[] = [];
+  const crudos = (telefonos || []).slice(0, MAX_TELEFONOS_CONTACTO);
+  for (let i = 0; i < crudos.length; i++) {
+    const t = String(crudos[i] ?? "").trim();
+    // Vacío o solo el indicativo que viene puesto: ese renglón no cuenta.
+    if (!t || t.replace(/\s/g, "") === INDICATIVO_POR_DEFECTO) continue;
+    const norm = normalizarTelefono(t, INDICATIVO_POR_DEFECTO);
+    if (!norm || norm === INDICATIVO_POR_DEFECTO) return { ok: false, error: { campo: "telefono", indice: i, clave: "notificaciones.wa2.envio.contacto.errores.telefono" } };
+    if (!lista.includes(norm)) lista.push(norm);
+  }
+  if (!lista.length) {
+    return { ok: false, error: { campo: "telefono", indice: 0, clave: "notificaciones.wa2.envio.contacto.errores.sinTelefono" } };
+  }
+  const c: ContactoEnvio = { nombre: n, telefonos: lista };
+  const correoTexto = String(correo ?? "").trim();
+  if (correoTexto) {
+    if (correoTexto.length > 254 || !CORREO.test(correoTexto)) {
+      return { ok: false, error: { campo: "correo", clave: "notificaciones.wa2.envio.contacto.errores.correo" } };
+    }
+    c.correo = correoTexto;
+  }
+  return { ok: true, contacto: c };
+}
+
+/** Texto para copiar un contacto: nombre, teléfonos y correo, uno por línea. */
+export function textoParaCopiarContacto(c: { nombre: string; telefonos: string[]; correo: string | null }): string {
+  return [c.nombre, ...c.telefonos, c.correo || ""].map((l) => String(l || "").trim()).filter((l) => !!l).join("\n");
+}
+
+/** Contacto de un mensaje (entrante o saliente), como lo pinta la burbuja. */
+export interface ContactoMensajeUtil {
+  nombre: string;
+  telefonos: string[];
+  correo: string | null;
+}
+
+/**
+ * Contactos del mensaje tal como llegan del servidor (`contacto` o `contactos`). Se descarta lo que no tenga la
+ * forma esperada; como máximo 5 por mensaje y 3 teléfonos por contacto.
+ */
+export function adaptarContactos(crudo: unknown): ContactoMensajeUtil[] {
+  const lista = Array.isArray(crudo) ? crudo : crudo && typeof crudo === "object" ? [crudo] : [];
+  const out: ContactoMensajeUtil[] = [];
+  for (const c of lista) {
+    if (!c || typeof c !== "object") continue;
+    const o = c as Record<string, unknown>;
+    const telefonos = (Array.isArray(o["telefonos"]) ? (o["telefonos"] as unknown[]) : [])
+      .map((t) => (typeof t === "string" ? t.replace(/\s+/g, " ").trim().slice(0, 30) : ""))
+      .filter((t) => !!t)
+      .slice(0, MAX_TELEFONOS_CONTACTO);
+    const nombre = textoCorto(o["nombre"], 100) || "";
+    const correo = typeof o["correo"] === "string" && CORREO.test(o["correo"].trim()) ? o["correo"].trim() : null;
+    if (!nombre && !telefonos.length) continue;
+    out.push({ nombre, telefonos, correo });
+    if (out.length >= 5) break;
+  }
+  return out;
+}
+
+/** Enlace `tel:` de un teléfono del contacto (solo dígitos y «+»); null si no parece un teléfono. */
+export function enlaceTelefono(t: string): string | null {
+  const norm = normalizarTelefono(t);
+  return norm ? `tel:${norm}` : null;
 }

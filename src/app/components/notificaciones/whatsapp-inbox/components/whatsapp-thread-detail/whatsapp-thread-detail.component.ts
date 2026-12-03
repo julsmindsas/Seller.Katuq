@@ -43,6 +43,7 @@ import { agregarAnteriores, cursorAnteriores, unirConAnteriores } from "./histor
 import {
   BotThreadState,
   ContactProfile,
+  ContactoMensaje,
   MediaInfo,
   UbicacionMensaje,
   VentanaChat,
@@ -53,7 +54,7 @@ import {
 import { CacheAdjuntos } from "../../adjuntos/cache-adjuntos";
 import { EnvioAdjuntoService, EventoEnvioAdjunto } from "../../adjuntos/envio-adjunto.service";
 import { EstadoAdjuntar, WaAdjuntarComponent } from "../../adjuntos/wa-adjuntar/wa-adjuntar.component";
-import { enlaceMapa } from "../../adjuntos/adjuntos.util";
+import { enlaceMapa, enlaceTelefono, insertarEnCursor, textoParaCopiarContacto } from "../../adjuntos/adjuntos.util";
 
 /** Ventana de 24 h de WhatsApp desde el último mensaje del cliente (guía visual; el servidor decide). */
 const VENTANA_MS = 24 * 60 * 60 * 1000;
@@ -195,6 +196,8 @@ export class WhatsappThreadDetailComponent
   @ViewChild(ChatRapidosComponent) rapidosLista?: ChatRapidosComponent;
   /** Bandeja única: clip, micrófono y envío de archivos del cuadro de escribir. */
   @ViewChild(WaAdjuntarComponent) adjuntar?: WaAdjuntarComponent;
+  /** Cuadro de escribir (el selector de emojis pone el emoji donde está el cursor). */
+  @ViewChild("cuadro") cuadro?: ElementRef<HTMLTextAreaElement>;
   /**
    * «Enviar plantilla»: al abrir, el foco va a la caja (nunca está desactivada, así Esc y Tab funcionan de una);
    * cuando llegan las plantillas pasa a la lista.
@@ -227,6 +230,11 @@ export class WhatsappThreadDetailComponent
   ventana: VentanaChat | null = null;
   /** Lo que tiene el adjuntar: archivo o nota listos, o grabando. */
   adjEstado: EstadoAdjuntar = { conArchivo: false, voz: false, grabando: false };
+  /** Galería abierta en esta foto (ticket 1677). */
+  galeriaFoto: MediaInfo | null = null;
+  /** Contacto recién copiado (para decir «Copiado»). */
+  contactoCopiado: ContactoMensaje | null = null;
+  private memoFotos: { de: WhatsappMessage[]; fotos: MediaInfo[] } | null = null;
   /** Se arrastra un archivo sobre el chat («Suelta para adjuntar»). */
   arrastrando = false;
   private envioSub: Subscription;
@@ -442,9 +450,70 @@ export class WhatsappThreadDetailComponent
     return this.ventana?.abierta === false;
   }
 
-  /** Con la bandeja, el archivo o la ubicación se pintan dentro de la burbuja. */
+  /** Con la bandeja, el archivo, la ubicación o el contacto se pintan dentro de la burbuja. */
   conArchivo(msg: WhatsappMessage): boolean {
-    return !!(msg.adjuntos?.length || msg.ubicacion);
+    return !!(msg.adjuntos?.length || msg.ubicacion || msg.contactos?.length);
+  }
+
+  // ─── Ticket 1677: galería, contactos y emojis ──────────────────────
+
+  /** Fotos del chat en orden (para pasar de una a otra en la galería). */
+  get fotosDelChat(): MediaInfo[] {
+    if (this.memoFotos && this.memoFotos.de === this.messages) return this.memoFotos.fotos;
+    const fotos: MediaInfo[] = [];
+    for (const m of this.messages) {
+      for (const a of m.adjuntos || []) if (a.kind === "image" && a.disponible) fotos.push(a);
+    }
+    this.memoFotos = { de: this.messages, fotos };
+    return fotos;
+  }
+
+  abrirGaleria(a: MediaInfo): void {
+    this.galeriaFoto = a;
+  }
+
+  cerrarGaleria(): void {
+    this.galeriaFoto = null;
+  }
+
+  trackContacto(i: number): number {
+    return i;
+  }
+
+  telDe(t: string): string | null {
+    return enlaceTelefono(t);
+  }
+
+  /** «Copiar» de un contacto: nombre, teléfonos y correo, uno por línea. */
+  copiarContacto(c: ContactoMensaje): void {
+    const texto = textoParaCopiarContacto(c);
+    const listo = () => {
+      this.contactoCopiado = c;
+      setTimeout(() => {
+        if (this.contactoCopiado === c) this.contactoCopiado = null;
+      }, 2500);
+    };
+    const portapapeles = typeof navigator !== "undefined" ? navigator.clipboard : undefined;
+    if (portapapeles && typeof portapapeles.writeText === "function") {
+      portapapeles.writeText(texto).then(listo, () => this.toastr.error(this.translate.instant("notificaciones.wa2.envio.contacto.noCopio")));
+    } else {
+      this.toastr.error(this.translate.instant("notificaciones.wa2.envio.contacto.noCopio"));
+    }
+  }
+
+  /** Emoji del selector: va donde está el cursor (o en lugar de lo seleccionado) y el cursor queda después. */
+  alElegirEmoji(emoji: string): void {
+    const el = this.cuadro?.nativeElement;
+    const r = insertarEnCursor(this.composerText || "", el?.selectionStart, el?.selectionEnd, emoji);
+    this.composerText = r.texto;
+    if (el) {
+      el.value = r.texto;
+      el.setSelectionRange(r.cursor, r.cursor);
+      // Angular vuelve a escribir el valor del campo al repintar: el cursor se deja otra vez después del emoji.
+      setTimeout(() => {
+        if (el.value === r.texto) el.setSelectionRange(r.cursor, r.cursor);
+      });
+    }
   }
 
   /**
@@ -487,15 +556,15 @@ export class WhatsappThreadDetailComponent
     return "notificaciones.whatsapp.detail.composerPlaceholder";
   }
 
-  /** Pegar una captura o un archivo en el cuadro lo adjunta (bandeja única). */
+  /** Pegar capturas o archivos en el cuadro los adjunta (bandeja única), varios a la vez. */
   alPegar(ev: ClipboardEvent): void {
     if (!this.conArchivos || !this.adjuntar) return;
-    const archivo = ev.clipboardData?.files && ev.clipboardData.files[0];
-    if (!archivo) return;
+    const archivos = ev.clipboardData?.files ? Array.from(ev.clipboardData.files) : [];
+    if (!archivos.length) return;
     // Texto copiado de otra app (que a veces trae también una imagen): se pega como texto.
     if ((ev.clipboardData?.getData("text/plain") || "").trim()) return;
     ev.preventDefault();
-    this.adjuntar.tomarArchivo(archivo);
+    this.adjuntar.tomarArchivos(archivos);
   }
 
   private traeArchivos(ev: DragEvent): boolean {
@@ -523,8 +592,8 @@ export class WhatsappThreadDetailComponent
     ev.preventDefault();
     this.arrastrando = false;
     if (!this.adjuntar) return;
-    const archivo = ev.dataTransfer?.files && ev.dataTransfer.files[0];
-    if (archivo) this.adjuntar.tomarArchivo(archivo);
+    const archivos = ev.dataTransfer?.files ? Array.from(ev.dataTransfer.files) : [];
+    if (archivos.length) this.adjuntar.tomarArchivos(archivos);
   }
 
   /** Terminó un envío de archivo (de este chat o de otro; el servicio avisa los de otros chats). */
@@ -661,6 +730,8 @@ export class WhatsappThreadDetailComponent
         return this.translate.instant('notificaciones.whatsapp.media.sticker');
       case "location":
         return this.translate.instant('notificaciones.wa2.adjuntos.ubicacion');
+      case "contact":
+        return this.translate.instant('notificaciones.wa2.envio.contacto.compartido');
       default:
         return this.translate.instant('notificaciones.whatsapp.media.attachment');
     }
@@ -1434,6 +1505,8 @@ export class WhatsappThreadDetailComponent
     this.chatSeq++;
     // Los archivos bajados del chat anterior se sueltan (revoke) y una descarga tardía se descarta.
     this.cache.soltar();
+    this.galeriaFoto = null;
+    this.contactoCopiado = null;
     this.ventana = null;
     // El adjuntar se vuelve a crear vacío al cargar (lo elegido o grabado era de antes).
     this.adjEstado = { conArchivo: false, voz: false, grabando: false };

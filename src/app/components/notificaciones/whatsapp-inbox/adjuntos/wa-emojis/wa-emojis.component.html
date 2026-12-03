@@ -1,0 +1,28 @@
+<button
+  #boton
+  type="button"
+  class="wemo__boton"
+  (click)="alternar()"
+  [disabled]="deshabilitado"
+  aria-haspopup="dialog"
+  [attr.aria-expanded]="abierto"
+  [attr.aria-label]="'notificaciones.wa2.emojis.abrir' | translate"
+  [title]="'notificaciones.wa2.emojis.abrir' | translate"
+>
+  <i class="fa fa-smile-o" aria-hidden="true"></i>
+</button>
+<div class="wemo__panel" *ngIf="abierto" role="dialog" [attr.aria-label]="'notificaciones.wa2.emojis.titulo' | translate">
+  <emoji-mart
+    [isNative]="true"
+    [showPreview]="false"
+    [perLine]="8"
+    [emojiSize]="22"
+    [totalFrequentLines]="2"
+    [i18n]="i18n"
+    [darkMode]="false"
+    [useButton]="true"
+    [autoFocus]="true"
+    color="#5F3FE0"
+    (emojiSelect)="alElegir($event)"
+  ></emoji-mart>
+</div>

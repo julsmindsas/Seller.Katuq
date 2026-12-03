@@ -179,6 +179,7 @@
                   [adjunto]="a"
                   [cache]="cache"
                   [saliente]="item.msg.direction === 'outbound'"
+                  (abrirFoto)="abrirGaleria($event)"
                 ></app-wa-adjunto-vista>
                 <a
                   *ngIf="item.msg.ubicacion as u"
@@ -194,6 +195,31 @@
                     <span class="thread-detail__ubicacion-ver">{{ 'notificaciones.wa2.adjuntos.verMapa' | translate }}</span>
                   </span>
                 </a>
+                <!-- Contacto compartido (de los dos lados): nombre, teléfonos, correo y «Copiar» -->
+                <div class="thread-detail__contacto" *ngFor="let c of item.msg.contactos || []; trackBy: trackContacto">
+                  <div class="thread-detail__contacto-cabeza">
+                    <span class="thread-detail__ubicacion-icono" aria-hidden="true"><i class="fa fa-user"></i></span>
+                    <span class="thread-detail__contacto-nombre">{{ c.nombre || ('notificaciones.wa2.envio.contacto.sinNombre' | translate) }}</span>
+                  </div>
+                  <ul class="thread-detail__contacto-datos">
+                    <li *ngFor="let t of c.telefonos">
+                      <a *ngIf="telDe(t) as tel; else telPlano" class="thread-detail__contacto-dato" [href]="tel">{{ t }}</a>
+                      <ng-template #telPlano><span class="thread-detail__contacto-dato">{{ t }}</span></ng-template>
+                    </li>
+                    <li *ngIf="c.correo">
+                      <a class="thread-detail__contacto-dato" [href]="'mailto:' + c.correo">{{ c.correo }}</a>
+                    </li>
+                  </ul>
+                  <button
+                    type="button"
+                    class="thread-detail__contacto-copiar"
+                    (click)="copiarContacto(c)"
+                    [attr.aria-label]="'notificaciones.wa2.envio.contacto.copiarAria' | translate: { nombre: c.nombre }"
+                  >
+                    <i class="fa" [ngClass]="contactoCopiado === c ? 'fa-check' : 'fa-clone'" aria-hidden="true"></i>
+                    <span class="thread-detail__contacto-copiar-texto" aria-live="polite">{{ (contactoCopiado === c ? 'notificaciones.wa2.envio.contacto.copiado' : 'notificaciones.wa2.envio.contacto.copiar') | translate }}</span>
+                  </button>
+                </div>
               </ng-container>
               <!-- Texto con el formato de WhatsApp y enlaces activos: escapado y pasado por el sanitizador (textoChat) -->
               <p
@@ -382,6 +408,11 @@
             (elegir)="alElegirRapida($event)"
           ></app-chat-rapidos>
           <!-- Bandeja única: clip, micrófono, vista previa y avance del envío de archivos -->
+          <!-- Ticket 1677: emojis donde está el cursor (solo pone texto; enviar sigue igual) -->
+          <app-wa-emojis
+            [deshabilitado]="sending || soloLectura || (conArchivos && (adjEstado.voz || adjEstado.grabando))"
+            (elegir)="alElegirEmoji($event)"
+          ></app-wa-emojis>
           <app-wa-adjuntar
             *ngIf="conArchivos"
             [clave]="claveActual"
@@ -392,6 +423,7 @@
             (estadoCambio)="adjEstado = $event"
           ></app-wa-adjuntar>
           <textarea
+            #cuadro
             class="thread-detail__composer-input"
             [(ngModel)]="composerText"
             name="composerText"
@@ -415,6 +447,15 @@
           </button>
         </form>
       </div>
+
+      <!-- Ticket 1677: galería de fotos del chat (anterior y siguiente) -->
+      <app-wa-galeria
+        *ngIf="galeriaFoto"
+        [fotos]="fotosDelChat"
+        [inicial]="galeriaFoto"
+        [cache]="cache"
+        (cerrar)="cerrarGaleria()"
+      ></app-wa-galeria>
 
       <!-- «Enviar plantilla»: la misma elección de plantilla del buzón, sin pedir el teléfono -->
       <div

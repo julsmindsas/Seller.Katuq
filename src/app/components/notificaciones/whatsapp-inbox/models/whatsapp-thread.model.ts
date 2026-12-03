@@ -18,7 +18,8 @@ export type WhatsappMessageType =
   | "video"
   | "document"
   | "sticker"
-  | "location";
+  | "location"
+  | "contact";
 
 /** Tipo de archivo de un mensaje (bandeja única). */
 export type MediaKind = "image" | "audio" | "video" | "document" | "sticker";
@@ -48,6 +49,13 @@ export interface UbicacionMensaje {
   lng: number;
   nombre: string | null;
   direccion: string | null;
+}
+
+/** Contacto compartido en un mensaje (entrante o saliente). */
+export interface ContactoMensaje {
+  nombre: string;
+  telefonos: string[];
+  correo: string | null;
 }
 
 /** Ventana de 24 h según el servidor (solo para avisar; al enviar decide el servidor). */
@@ -145,8 +153,10 @@ export interface WhatsappMessage {
   textoReintentable?: boolean;
   /** Bandeja única: archivo del mensaje (0 o 1). Con archivo, `body` es solo el texto que lo acompaña. */
   adjuntos?: MediaInfo[];
-  /** Bandeja única: ubicación que mandó el cliente. */
+  /** Bandeja única: ubicación del mensaje (la que mandó el cliente o la que se le envió). */
   ubicacion?: UbicacionMensaje | null;
+  /** Bandeja única: contactos compartidos en el mensaje (de los dos lados). */
+  contactos?: ContactoMensaje[];
   /**
    * Entrante de un tipo que Katuq no sabe mostrar (una encuesta, un mensaje editado…): qué fue, para avisarlo en
    * palabras. Sin texto, la burbuja dice «El cliente envió una encuesta; ábrela en el celular».

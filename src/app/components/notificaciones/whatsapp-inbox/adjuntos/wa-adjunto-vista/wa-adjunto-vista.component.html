@@ -22,8 +22,8 @@
     </div>
 
     <ng-template #normal>
-      <ng-container [ngSwitch]="esImagen && !soloDescarga && !noSeReproduce ? 'imagen' : a.kind">
-        <!-- Foto o sticker: se baja al quedar a la vista y se amplía dentro de la página -->
+      <ng-container [ngSwitch]="vista">
+        <!-- Foto o sticker: se baja al quedar a la vista y se abre en la galería del chat -->
         <ng-container *ngSwitchCase="'imagen'">
           <button
             type="button"
@@ -47,64 +47,89 @@
           </button>
         </ng-container>
 
-        <!-- Audio o nota de voz -->
+        <!-- Audio o nota de voz: duración y velocidad -->
         <ng-container *ngSwitchCase="'audio'">
           <div class="wadj__tarjeta" [class.wadj__tarjeta--voz]="a.voice">
             <span class="wadj__icono" aria-hidden="true"><i class="fa" [ngClass]="a.voice ? 'fa-microphone' : 'fa-music'"></i></span>
             <span class="wadj__info">
               <span class="wadj__nombre">{{ (a.voice ? 'notificaciones.wa2.adjuntos.nombreVoz' : 'notificaciones.wa2.adjuntos.nombreAudio') | translate }}</span>
-              <span class="wadj__detalle" *ngIf="tamano">{{ tamano }}</span>
+              <span class="wadj__detalle" *ngIf="duracionTexto || tamano">
+                {{ duracionTexto }}<ng-container *ngIf="duracionTexto && tamano"> · </ng-container>{{ tamano }}
+              </span>
+              <span class="wadj__detalle" *ngIf="estado?.estado === 'cargando'" role="status">{{ 'notificaciones.wa2.adjuntos.cargando' | translate }}</span>
             </span>
-            <button *ngIf="!reproducir" type="button" class="wadj__boton" (click)="alReproducir()">
+            <button
+              *ngIf="estado?.estado === 'listo' && !noSeReproduce && !soloDescarga"
+              type="button"
+              class="wadj__velocidad"
+              (click)="cambiarVelocidad()"
+              [attr.aria-label]="'notificaciones.wa2.adjuntos.velocidad' | translate: { v: velocidadTexto }"
+              [title]="'notificaciones.wa2.adjuntos.velocidad' | translate: { v: velocidadTexto }"
+            >
+              {{ velocidadTexto }}
+            </button>
+            <button *ngIf="estado?.estado === 'pesado' || !estado" type="button" class="wadj__boton" (click)="traerPesado()">
               <i class="fa fa-play" aria-hidden="true"></i>
-              {{ 'notificaciones.wa2.adjuntos.reproducir' | translate }}
+              {{ (pesoPesado ? 'notificaciones.wa2.adjuntos.escucharPeso' : 'notificaciones.wa2.adjuntos.reproducir') | translate: { peso: pesoPesado } }}
             </button>
           </div>
-          <ng-container *ngIf="reproducir">
-            <span class="wadj__detalle wadj__detalle--estado" *ngIf="estado?.estado === 'cargando'" role="status">{{ 'notificaciones.wa2.adjuntos.cargando' | translate }}</span>
-            <audio
-              *ngIf="estado?.estado === 'listo' && !noSeReproduce && !soloDescarga && $any(estado).url as src"
-              class="wadj__audio"
-              controls
-              autoplay
-              preload="auto"
-              [src]="src"
-              (error)="alFallarReproduccion()"
-            ></audio>
-            <div class="wadj__aviso" *ngIf="estado?.estado === 'listo' && (noSeReproduce || soloDescarga)" role="status">
-              <span class="wadj__aviso-texto">{{ 'notificaciones.wa2.adjuntos.noReproduceAudio' | translate }}</span>
-              <button type="button" class="wadj__boton wadj__boton--sec" (click)="descargar()">
-                <i class="fa fa-download" aria-hidden="true"></i>
-                {{ 'notificaciones.wa2.adjuntos.descargar' | translate }}
-              </button>
-            </div>
-          </ng-container>
+          <audio
+            #reproductor
+            *ngIf="estado?.estado === 'listo' && !noSeReproduce && !soloDescarga && $any(estado).url as src"
+            class="wadj__audio"
+            controls
+            preload="metadata"
+            [src]="src"
+            (loadedmetadata)="alTenerDatos($event)"
+            (error)="alFallarReproduccion()"
+          ></audio>
+          <div class="wadj__aviso" *ngIf="estado?.estado === 'listo' && (noSeReproduce || soloDescarga)" role="status">
+            <span class="wadj__aviso-texto">{{ 'notificaciones.wa2.adjuntos.noReproduceAudio' | translate }}</span>
+            <button type="button" class="wadj__boton wadj__boton--sec" (click)="descargar()">
+              <i class="fa fa-download" aria-hidden="true"></i>
+              {{ 'notificaciones.wa2.adjuntos.descargar' | translate }}
+            </button>
+          </div>
         </ng-container>
 
-        <!-- Video -->
+        <!-- Video: portada (primer cuadro) con la duración; se reproduce dentro del chat -->
         <ng-container *ngSwitchCase="'video'">
-          <div class="wadj__tarjeta" *ngIf="!reproducir || estado?.estado !== 'listo'">
+          <div class="wadj__tarjeta" *ngIf="estado?.estado !== 'listo'">
             <span class="wadj__icono" aria-hidden="true"><i class="fa fa-film"></i></span>
             <span class="wadj__info">
               <span class="wadj__nombre" [attr.title]="nombreArchivo">{{ nombreArchivo }}</span>
-              <span class="wadj__detalle" *ngIf="!reproducir && tamano">{{ tamano }}</span>
-              <span class="wadj__detalle" *ngIf="reproducir" role="status">{{ 'notificaciones.wa2.adjuntos.cargando' | translate }}</span>
+              <span class="wadj__detalle" *ngIf="estado?.estado === 'cargando'" role="status">{{ 'notificaciones.wa2.adjuntos.cargando' | translate }}</span>
+              <span class="wadj__detalle" *ngIf="estado?.estado !== 'cargando' && tamano">{{ tamano }}</span>
             </span>
-            <button *ngIf="!reproducir" type="button" class="wadj__boton" (click)="alReproducir()">
+            <button *ngIf="estado?.estado === 'pesado' || !estado" type="button" class="wadj__boton" (click)="traerPesado()">
               <i class="fa fa-play" aria-hidden="true"></i>
-              {{ 'notificaciones.wa2.adjuntos.reproducir' | translate }}
+              {{ (pesoPesado ? 'notificaciones.wa2.adjuntos.verVideoPeso' : 'notificaciones.wa2.adjuntos.reproducir') | translate: { peso: pesoPesado } }}
             </button>
           </div>
-          <ng-container *ngIf="reproducir && estado?.estado === 'listo'">
-            <video
-              *ngIf="!noSeReproduce && !soloDescarga && $any(estado).url as src"
-              class="wadj__video"
-              controls
-              playsinline
-              autoplay
-              [src]="src"
-              (error)="alFallarReproduccion()"
-            ></video>
+          <ng-container *ngIf="estado?.estado === 'listo'">
+            <div class="wadj__portada" *ngIf="!noSeReproduce && !soloDescarga && portadaVideo as src">
+              <video
+                #reproductor
+                class="wadj__video"
+                playsinline
+                preload="metadata"
+                [src]="src"
+                [attr.aria-label]="nombreArchivo"
+                (loadedmetadata)="alTenerDatos($event)"
+                (play)="reproducir = true"
+                (error)="alFallarReproduccion()"
+              ></video>
+              <button
+                *ngIf="!reproducir"
+                type="button"
+                class="wadj__play"
+                (click)="reproducirVideo()"
+                [attr.aria-label]="'notificaciones.wa2.adjuntos.reproducirVideo' | translate: { nombre: nombreArchivo, duracion: duracionTexto }"
+              >
+                <i class="fa fa-play" aria-hidden="true"></i>
+              </button>
+              <span class="wadj__duracion" *ngIf="!reproducir && duracionTexto" aria-hidden="true">{{ duracionTexto }}</span>
+            </div>
             <span class="wadj__detalle wadj__detalle--estado" *ngIf="tamano">{{ tamano }}</span>
             <div class="wadj__aviso" *ngIf="noSeReproduce || soloDescarga" role="status">
               <span class="wadj__aviso-texto">{{ 'notificaciones.wa2.adjuntos.noReproduceVideo' | translate }}</span>
@@ -114,6 +139,45 @@
               </button>
             </div>
           </ng-container>
+        </ng-container>
+
+        <!-- PDF: miniatura de la primera página, páginas, nombre completo y peso; abrir sin descargar -->
+        <ng-container *ngSwitchCase="'pdf'">
+          <div class="wadj__pdf">
+            <div class="wadj__pdf-hoja" *ngIf="blobListo && !sinMiniatura" aria-hidden="true">
+              <app-wa-pdf-miniatura [blob]="blobListo" (paginas)="alPaginas($event)" (fallo)="alFallarMiniatura()"></app-wa-pdf-miniatura>
+            </div>
+            <div class="wadj__tarjeta wadj__tarjeta--pdf">
+              <span class="wadj__icono" aria-hidden="true"><i class="fa fa-file-pdf-o"></i></span>
+              <span class="wadj__info">
+                <span class="wadj__nombre" [attr.title]="nombreArchivo">{{ nombreArchivo }}</span>
+                <span class="wadj__detalle" *ngIf="estado?.estado === 'cargando'" role="status">{{ 'notificaciones.wa2.adjuntos.cargando' | translate }}</span>
+                <span class="wadj__detalle" *ngIf="estado?.estado !== 'cargando'">
+                  <ng-container *ngIf="paginas">{{ (paginas === 1 ? 'notificaciones.wa2.adjuntos.pdf.unaPagina' : 'notificaciones.wa2.adjuntos.pdf.paginas') | translate: { n: paginas } }} · </ng-container>
+                  <ng-container *ngIf="estado?.estado === 'pesado' ? pesoPesado : tamano as peso">{{ peso }} · </ng-container>PDF
+                </span>
+              </span>
+              <span class="wadj__botones">
+                <button type="button" class="wadj__boton" (click)="abrirPdf()" [attr.aria-label]="('notificaciones.wa2.adjuntos.pdf.abrir' | translate) + ' ' + nombreArchivo">
+                  <i class="fa fa-external-link" aria-hidden="true"></i>
+                  {{ 'notificaciones.wa2.adjuntos.pdf.abrir' | translate }}
+                </button>
+                <button
+                  type="button"
+                  class="wadj__boton wadj__boton--sec"
+                  (click)="descargar()"
+                  [disabled]="estado?.estado === 'cargando'"
+                  [attr.aria-label]="('notificaciones.wa2.adjuntos.descargar' | translate) + ' ' + nombreArchivo"
+                >
+                  <i class="fa fa-download" aria-hidden="true"></i>
+                  {{ 'notificaciones.wa2.adjuntos.descargar' | translate }}
+                </button>
+              </span>
+            </div>
+            <div class="wadj__aviso" *ngIf="avisoAbrir" role="status">
+              <span class="wadj__aviso-texto">{{ avisoAbrir | translate }}</span>
+            </div>
+          </div>
         </ng-container>
 
         <!-- Documento (o archivo que el navegador no muestra) -->
@@ -134,27 +198,4 @@
       </ng-container>
     </ng-template>
   </ng-template>
-
-  <!-- Foto ampliada dentro de la página (Esc o la X cierran) -->
-  <div
-    class="wadj__ampliada"
-    *ngIf="ampliada && estado?.estado === 'listo'"
-    role="dialog"
-    aria-modal="true"
-    [attr.aria-label]="nombreArchivo"
-    (click)="cerrar()"
-    (keydown.tab)="retenerFoco($event)"
-    (keydown.shift.tab)="retenerFoco($event)"
-  >
-    <button
-      #cerrarAmpliada
-      type="button"
-      class="wadj__cerrar"
-      (click)="cerrar(); $event.stopPropagation()"
-      [attr.aria-label]="'notificaciones.wa2.adjuntos.cerrar' | translate"
-    >
-      <i class="fa fa-times" aria-hidden="true"></i>
-    </button>
-    <img class="wadj__grande" [src]="$any(estado).url" [alt]="nombreArchivo" (click)="$event.stopPropagation()" />
-  </div>
 </div>

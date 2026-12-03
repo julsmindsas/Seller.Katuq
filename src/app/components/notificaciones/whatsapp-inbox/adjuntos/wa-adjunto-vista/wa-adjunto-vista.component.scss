@@ -214,48 +214,119 @@ $wa-tinta-error: #b42f2f;
   color: $wa-tinta-aviso !important;
 }
 
-.wadj__ampliada {
-  position: fixed;
-  inset: 0;
-  z-index: 1080;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 48px 16px 16px;
-  background: rgba(33, 31, 58, 0.82);
-  cursor: zoom-out;
-}
-
-.wadj__grande {
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-  border-radius: 11px;
-  object-fit: contain;
-  cursor: default;
-}
-
-.wadj__cerrar {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 40px;
-  height: 40px;
-  border: none;
-  border-radius: 11px;
-  background: #fff;
-  color: #211F3A;
-  font-size: 18px;
+// ─── Ticket 1677: velocidad del audio, portada del video y miniatura del PDF ─────────────────────────────
+.wadj__velocidad {
+  flex: none;
+  min-width: 44px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1.5px solid #e4dcff;
+  border-radius: 99px;
+  background: #f2eeff;
+  color: #5F3FE0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
   cursor: pointer;
 
-  i { color: inherit; }
+  &:hover { border-color: #5F3FE0; }
+}
+
+.wadj__portada {
+  position: relative;
+  max-width: 320px;
+  border-radius: 11px;
+  overflow: hidden;
+  background: #211F3A;
+}
+
+.wadj__portada .wadj__video {
+  border-radius: 0;
+}
+
+.wadj__play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 56px;
+  height: 56px;
+  border: none;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #5F3FE0;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(33, 31, 58, 0.28);
+
+  i { color: inherit; margin-left: 3px; }
+
+  &:hover { background: #fff; }
+}
+
+.wadj__duracion {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(33, 31, 58, 0.78);
+  color: #fff !important;
+  font-size: 11.5px !important;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+}
+
+.wadj__pdf {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-width: 320px;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 1px solid var(--km-line2);
+  background: var(--km-surface);
+}
+
+.wadj__pdf-hoja {
+  height: 150px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--km-line2);
+  background: #fff;
+}
+
+.wadj__tarjeta--pdf {
+  border: none;
+  border-radius: 0;
+}
+
+.wadj--saliente .wadj__pdf .wadj__tarjeta--pdf {
+  background: var(--km-surface);
+}
+
+.wadj__pdf .wadj__aviso {
+  border-radius: 0;
+}
+
+.wadj__botones {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .wadj__foto,
 .wadj__boton,
-.wadj__cerrar {
+.wadj__velocidad,
+.wadj__play {
   &:focus-visible {
     outline: 3px solid #7C5CFF !important;
     outline-offset: 2px;
   }
+}
+
+.wadj__video:focus-visible {
+  outline: 3px solid #7C5CFF !important;
+  outline-offset: 2px;
 }

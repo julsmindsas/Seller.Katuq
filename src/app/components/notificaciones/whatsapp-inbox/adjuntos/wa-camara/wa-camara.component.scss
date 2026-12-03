@@ -1,0 +1,56 @@
+// Cámara del computador (ticket 1677). Tarjeta blanca sobre fondo de tinta, acento #5F3FE0, radios 16/11, sin
+// gradientes. Ninguna clase lleva «p-»; cada span con texto lleva color y tamaño propios.
+@import '../wa-ventana';
+
+.wcam__fondo { @include wa-ventana-fondo; }
+
+.wcam {
+  @include wa-ventana-caja;
+  width: min(560px, 100%);
+}
+
+.wcam__cabeza { @include wa-ventana-cabeza; }
+.wcam__titulo { @include wa-ventana-titulo; }
+.wcam__cerrar { @include wa-ventana-cerrar; }
+
+.wcam__escenario {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  margin: 0 16px;
+  border-radius: 11px;
+  overflow: hidden;
+  background: #211F3A;
+}
+
+.wcam__video {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+}
+
+.wcam__estado {
+  position: absolute;
+  inset: auto 12px 12px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  background: #fff;
+  font-size: 12.5px !important;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: normal;
+  color: #211F3A !important;
+
+  &--error {
+    position: static;
+    margin: 16px;
+    background: var(--ds-err-soft, #fdf1f4);
+    color: #b42f2f !important;
+  }
+}
+
+.wcam__acciones { @include wa-ventana-acciones; }
+.wcam__boton { @include wa-ventana-boton; }

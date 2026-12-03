@@ -3,32 +3,39 @@ import {
   Component,
   DoCheck,
   ElementRef,
-  HostListener,
+  EventEmitter,
   Input,
   NgZone,
   OnChanges,
   OnDestroy,
+  Output,
   SimpleChanges,
   ViewChild,
 } from "@angular/core";
+import { DomSanitizer, SafeUrl } from "@angular/platform-browser";
 import { TranslateService } from "@ngx-translate/core";
 
 import { MediaInfo } from "../../models/whatsapp-thread.model";
 import { CacheAdjuntos, EstadoAdjunto } from "../cache-adjuntos";
-import { tamanoLegible } from "../adjuntos.util";
+import { TOPE_AUTOMATICO, duracionLegible, esPdf, pareceDePdf, siguienteVelocidad, tamanoLegible } from "../adjuntos.util";
+
+/** Cuánto vive la dirección del PDF abierto en otra pestaña antes de soltarla. */
+const VIDA_PDF_ABIERTO_MS = 120000;
 
 const LOCALE_POR_IDIOMA: Record<string, string> = { es: "es-CO", en: "en-US", pt: "pt-BR", de: "de-DE" };
 
 /**
  * Archivo de un mensaje del chat de WhatsApp (solo presentación, bandeja única):
- *  - foto y sticker: se bajan al quedar a la vista y se amplían dentro de la página (Esc cierra);
- *  - audio y nota de voz: «Reproducir» baja el archivo al tocarlo; si el navegador no lo reproduce
- *    (Safari con Ogg), se ofrece descargarlo;
- *  - video: tarjeta con «Reproducir» y luego el reproductor;
- *  - documento: ícono, nombre, tamaño y «Descargar»;
+ *  - foto y sticker: se bajan al quedar a la vista; al tocarlos se abre la galería del chat (`abrirFoto`);
+ *  - audio y nota de voz: se bajan al quedar a la vista (hasta 16 MB; con más, un botón con el peso), con la
+ *    duración y la velocidad 1x, 1.5x y 2x; si el navegador no lo reproduce (Safari con Ogg), se ofrece descargarlo;
+ *  - video: igual, con la portada (primer cuadro) y la duración; se reproduce dentro del chat;
+ *  - PDF: miniatura de la primera página, número de páginas, nombre completo, peso, «Abrir» y «Descargar»;
+ *  - otro documento: ícono, nombre, tamaño y «Descargar»;
  *  - no disponible: el motivo en palabras.
  * Los archivos se piden por el servicio con la sesión (blob) a través de la caché del chat, que los suelta al
- * cambiar de chat. Nunca se abre un blob en otra pestaña.
+ * cambiar de chat. El único blob que se abre en otra pestaña es el PDF, y solo si sus bytes empiezan como PDF
+ * («%PDF-») y con el formato `application/pdf`: así el navegador lo muestra en su visor y nunca como página.
  */
 @Component({
   selector: "app-wa-adjunto-vista",
@@ -41,19 +48,38 @@ export class WaAdjuntoVistaComponent implements OnChanges, AfterViewInit, DoChec
   /** Lo envió el comercio (cambia el color de la tarjeta). */
   @Input() saliente = false;
 
-  @ViewChild("caja") caja?: ElementRef<HTMLElement>;
-  @ViewChild("cerrarAmpliada") cerrarAmpliada?: ElementRef<HTMLButtonElement>;
+  /** Tocaron una foto o un sticker ya bajados: el chat abre su galería. */
+  @Output() abrirFoto = new EventEmitter<MediaInfo>();
 
-  /** El reproductor de audio o video se pidió (se monta al tener el archivo). */
+  @ViewChild("caja") caja?: ElementRef<HTMLElement>;
+  @ViewChild("reproductor") reproductor?: ElementRef<HTMLMediaElement>;
+
+  /** El video se está reproduciendo (o ya se tocó «Reproducir»): se muestran los controles. */
   reproducir = false;
   /** El navegador no pudo mostrar o reproducir el archivo: se ofrece descargarlo. */
   noSeReproduce = false;
-  ampliada = false;
+  /** Duración del audio o del video (segundos), cuando el navegador la sabe. */
+  duracion: number | null = null;
+  /** Velocidad del audio o la nota de voz. */
+  velocidad = 1;
+  /** Páginas del PDF (se saben al dibujar la miniatura). */
+  paginas: number | null = null;
+  /** No se pudo dibujar la miniatura del PDF: se muestra el ícono. */
+  sinMiniatura = false;
+  /** «Abrir» no pudo abrir el PDF (el navegador bloqueó la pestaña o el archivo no es un PDF). */
+  avisoAbrir: string | null = null;
 
   private observador: IntersectionObserver | null = null;
-  private focoPrevio: HTMLElement | null = null;
+  /** Dirección del video con «#t=0.1» (para que Safari pinte el primer cuadro), guardada por archivo. */
+  private memoPortada: { cruda: string; url: SafeUrl } | null = null;
+  /** «Abrir» se tocó antes de tener el PDF: la pestaña ya está abierta y espera el archivo. */
+  private pestanaPendiente: Window | null = null;
 
-  constructor(private readonly translate: TranslateService, private readonly zona: NgZone) {}
+  constructor(
+    private readonly translate: TranslateService,
+    private readonly zona: NgZone,
+    private readonly sanitizer: DomSanitizer,
+  ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
     const cambio = changes["adjunto"];
@@ -73,7 +99,13 @@ export class WaAdjuntoVistaComponent implements OnChanges, AfterViewInit, DoChec
       }
       this.reproducir = false;
       this.noSeReproduce = false;
-      this.ampliada = false;
+      this.duracion = null;
+      this.velocidad = 1;
+      this.paginas = null;
+      this.sinMiniatura = false;
+      this.avisoAbrir = null;
+      this.memoPortada = null;
+      this.cerrarPestanaPendiente();
       this.observar();
     }
   }
@@ -84,6 +116,7 @@ export class WaAdjuntoVistaComponent implements OnChanges, AfterViewInit, DoChec
 
   ngOnDestroy(): void {
     this.dejarDeObservar();
+    this.cerrarPestanaPendiente();
   }
 
   get a(): MediaInfo | null {
@@ -98,6 +131,63 @@ export class WaAdjuntoVistaComponent implements OnChanges, AfterViewInit, DoChec
     return this.adjunto?.kind === "image" || this.adjunto?.kind === "sticker";
   }
 
+  /** PDF (por el formato o el nombre): miniatura, páginas y «Abrir». */
+  get esPdf(): boolean {
+    return !!this.adjunto && esPdf(this.adjunto);
+  }
+
+  /** Lo que se muestra: foto, audio, video, pdf o documento. */
+  get vista(): "imagen" | "audio" | "video" | "pdf" | "documento" {
+    const a = this.adjunto;
+    if (!a) return "documento";
+    if (this.esImagen && !this.soloDescarga && !this.noSeReproduce) return "imagen";
+    if (a.kind === "audio") return "audio";
+    if (a.kind === "video") return "video";
+    if (this.esPdf) return "pdf";
+    return "documento";
+  }
+
+  /** El archivo ya bajado (para la miniatura del PDF). */
+  get blobListo(): Blob | null {
+    const e = this.estado;
+    return e && e.estado === "listo" ? e.blob : null;
+  }
+
+  /** Pesa más de lo que se trae solo: el botón dice cuánto (si se sabe). */
+  get pesoPesado(): string {
+    const e = this.estado;
+    const bytes = (e && e.estado === "pesado" ? e.bytes : null) || this.adjunto?.bytes || null;
+    return tamanoLegible(bytes, this.locale);
+  }
+
+  get duracionTexto(): string {
+    return this.duracion && Number.isFinite(this.duracion) ? duracionLegible(this.duracion) : "";
+  }
+
+  /** «1x», «1.5x», «2x» con el separador decimal del idioma. */
+  get velocidadTexto(): string {
+    try {
+      return `${this.velocidad.toLocaleString(this.locale, { maximumFractionDigits: 1 })}x`;
+    } catch {
+      return `${this.velocidad}x`;
+    }
+  }
+
+  /** Dirección del video con el primer cuadro como portada (la misma mientras sea el mismo archivo). */
+  get portadaVideo(): SafeUrl | null {
+    const e = this.estado;
+    if (!e || e.estado !== "listo") return null;
+    if (!this.memoPortada || this.memoPortada.cruda !== e.cruda) {
+      this.memoPortada = { cruda: e.cruda, url: this.sanitizer.bypassSecurityTrustUrl(`${e.cruda}#t=0.1`) };
+    }
+    return this.memoPortada.url;
+  }
+
+  private get locale(): string {
+    const idioma = (this.translate.currentLang || "es").slice(0, 2);
+    return LOCALE_POR_IDIOMA[idioma] || idioma;
+  }
+
   /** El archivo llegó con un formato que el navegador no muestra: se trata como documento. */
   get soloDescarga(): boolean {
     const e = this.estado;
@@ -106,10 +196,9 @@ export class WaAdjuntoVistaComponent implements OnChanges, AfterViewInit, DoChec
 
   /** Peso: el que dice el servidor o, si no lo sabe (lo que manda el cliente), el del archivo ya bajado. */
   get tamano(): string {
-    const idioma = (this.translate.currentLang || "es").slice(0, 2);
     const e = this.estado;
     const bytes = this.adjunto?.bytes || (e && e.estado === "listo" ? e.bytes : null);
-    return tamanoLegible(bytes, LOCALE_POR_IDIOMA[idioma] || idioma);
+    return tamanoLegible(bytes, this.locale);
   }
 
   get nombreArchivo(): string {
@@ -194,12 +283,107 @@ export class WaAdjuntoVistaComponent implements OnChanges, AfterViewInit, DoChec
     if (this.adjunto && this.cache) this.cache.pedir(this.adjunto, true);
   }
 
-  /** «Reproducir» de audio y video: baja el archivo y monta el reproductor. */
-  alReproducir(): void {
+  /** Botón con el peso (audio, video o PDF de más de 16 MB): ahora sí se trae. */
+  traerPesado(): void {
     if (!this.adjunto || !this.cache) return;
-    this.reproducir = true;
     this.noSeReproduce = false;
-    this.cache.pedir(this.adjunto);
+    this.cache.pedir(this.adjunto, true);
+  }
+
+  /** Portada del video: arranca la reproducción dentro del chat, con los controles del navegador. */
+  reproducirVideo(): void {
+    this.reproducir = true;
+    const v = this.reproductor?.nativeElement;
+    if (!v) return;
+    v.controls = true;
+    const promesa = v.play();
+    if (promesa && typeof promesa.catch === "function") promesa.catch(() => undefined);
+    setTimeout(() => v.focus());
+  }
+
+  /** El navegador ya sabe la duración: se pinta y se aplica la velocidad elegida. */
+  alTenerDatos(ev: Event): void {
+    const m = ev.target as HTMLMediaElement | null;
+    if (!m) return;
+    const d = Number(m.duration);
+    this.duracion = Number.isFinite(d) && d > 0 ? d : null;
+    m.playbackRate = this.velocidad;
+  }
+
+  /** 1x → 1.5x → 2x → 1x (audio y nota de voz). */
+  cambiarVelocidad(): void {
+    this.velocidad = siguienteVelocidad(this.velocidad);
+    const m = this.reproductor?.nativeElement;
+    if (m) m.playbackRate = this.velocidad;
+  }
+
+  alPaginas(n: number): void {
+    this.paginas = n > 0 ? n : null;
+  }
+
+  alFallarMiniatura(): void {
+    this.sinMiniatura = true;
+  }
+
+  /**
+   * «Abrir» del PDF, en otra pestaña y sin descargarlo. La pestaña se abre en el mismo clic (si se abriera al
+   * llegar el archivo, el navegador la bloquearía) y sin acceso a esta página; luego se le pone el PDF.
+   */
+  abrirPdf(): void {
+    const a = this.adjunto;
+    if (!a || !this.cache) return;
+    this.avisoAbrir = null;
+    this.cerrarPestanaPendiente();
+    const pestana = window.open("", "_blank");
+    if (!pestana) {
+      this.avisoAbrir = "notificaciones.wa2.adjuntos.pdf.bloqueada";
+      return;
+    }
+    try {
+      pestana.opener = null;
+    } catch {
+      /* algunos navegadores no lo dejan cambiar */
+    }
+    const e = this.estado;
+    if (e && e.estado === "listo") {
+      this.mostrarPdf(pestana, e.blob);
+      return;
+    }
+    this.pestanaPendiente = pestana;
+    this.cache.pedir(a, true);
+  }
+
+  private async mostrarPdf(pestana: Window, blob: Blob): Promise<void> {
+    try {
+      const inicio = new Uint8Array(await blob.slice(0, 1100).arrayBuffer());
+      if (!pareceDePdf(inicio)) {
+        pestana.close();
+        this.zona.run(() => (this.avisoAbrir = "notificaciones.wa2.adjuntos.pdf.noEsPdf"));
+        return;
+      }
+      const url = URL.createObjectURL(new Blob([blob], { type: "application/pdf" }));
+      pestana.location.href = url;
+      setTimeout(() => URL.revokeObjectURL(url), VIDA_PDF_ABIERTO_MS);
+    } catch {
+      try {
+        pestana.close();
+      } catch {
+        /* ya estaba cerrada */
+      }
+      this.zona.run(() => (this.avisoAbrir = "notificaciones.wa2.adjuntos.pdf.noAbre"));
+    }
+  }
+
+  private cerrarPestanaPendiente(): void {
+    const p = this.pestanaPendiente;
+    this.pestanaPendiente = null;
+    if (p) {
+      try {
+        p.close();
+      } catch {
+        /* ya estaba cerrada */
+      }
+    }
   }
 
   /** «Descargar»: baja el archivo si hace falta y lo guarda con su nombre. */
@@ -213,8 +397,23 @@ export class WaAdjuntoVistaComponent implements OnChanges, AfterViewInit, DoChec
   /** Se pidió «Descargar» antes de tener el archivo: se guarda en cuanto llega. */
   private pendienteGuardar = false;
 
-  /** Se revisa en cada vuelta: si la descarga pedida ya llegó, se guarda. */
+  /** Se revisa en cada vuelta: si la descarga pedida ya llegó, se guarda (o se abre el PDF en su pestaña). */
   ngDoCheck(): void {
+    if (this.pestanaPendiente && this.adjunto && this.cache) {
+      const e = this.estado;
+      if (e && e.estado !== "cargando") {
+        const pestana = this.pestanaPendiente;
+        this.pestanaPendiente = null;
+        if (e.estado === "listo") this.mostrarPdf(pestana, e.blob);
+        else {
+          try {
+            pestana.close();
+          } catch {
+            /* ya estaba cerrada */
+          }
+        }
+      }
+    }
     if (!this.pendienteGuardar || !this.adjunto || !this.cache) return;
     const e = this.estado;
     if (!e || e.estado === "cargando") return;
@@ -226,40 +425,33 @@ export class WaAdjuntoVistaComponent implements OnChanges, AfterViewInit, DoChec
     this.noSeReproduce = true;
   }
 
+  /** Foto o sticker ya bajados: la galería del chat la muestra en grande. */
   ampliar(): void {
-    if (!this.esImagen || this.estado?.estado !== "listo" || this.soloDescarga) return;
-    this.focoPrevio = document.activeElement as HTMLElement | null;
-    this.ampliada = true;
-    setTimeout(() => this.cerrarAmpliada?.nativeElement.focus());
+    if (!this.esImagen || this.estado?.estado !== "listo" || this.soloDescarga || !this.adjunto) return;
+    this.abrirFoto.emit(this.adjunto);
   }
 
-  cerrar(): void {
-    if (!this.ampliada) return;
-    this.ampliada = false;
-    const previo = this.focoPrevio;
-    this.focoPrevio = null;
-    if (previo && typeof previo.focus === "function") setTimeout(() => previo.focus());
+  /** Tope con que se pide solo: fotos sin tope (como antes); audio, video y PDF hasta 16 MB. */
+  private get topeAutomatico(): number | undefined {
+    return this.esImagen ? undefined : TOPE_AUTOMATICO;
   }
 
-  /** La foto ampliada es una ventana modal: Tab y Mayús+Tab se quedan en su único botón. */
-  retenerFoco(evento: Event): void {
-    evento.preventDefault();
-    this.cerrarAmpliada?.nativeElement.focus();
+  /** ¿Este archivo se trae solo al quedar a la vista? Fotos, stickers, audios, videos y PDF. */
+  private get seTraeSolo(): boolean {
+    const a = this.adjunto;
+    if (!a) return false;
+    return a.kind === "image" || a.kind === "sticker" || a.kind === "audio" || a.kind === "video" || esPdf(a);
   }
 
-  @HostListener("document:keydown.escape")
-  alEscape(): void {
-    this.cerrar();
-  }
-
-  /** Fotos y stickers se bajan al quedar a la vista (no todas al abrir el chat). */
+  /** Se bajan al quedar a la vista (no todos al abrir el chat). */
   private observar(): void {
     this.dejarDeObservar();
     const a = this.adjunto;
-    if (!a || !a.disponible || !this.cache || !(a.kind === "image" || a.kind === "sticker")) return;
+    if (!a || !a.disponible || !this.cache || !this.seTraeSolo) return;
+    const tope = this.topeAutomatico;
     const el = this.caja?.nativeElement;
     if (!el || typeof IntersectionObserver === "undefined") {
-      this.cache.pedir(a);
+      this.cache.pedir(a, false, tope);
       return;
     }
     this.observador = new IntersectionObserver(
@@ -268,7 +460,7 @@ export class WaAdjuntoVistaComponent implements OnChanges, AfterViewInit, DoChec
         // Dentro de Angular: así la respuesta de la descarga repinta la burbuja.
         this.zona.run(() => {
           this.dejarDeObservar();
-          if (this.adjunto && this.cache) this.cache.pedir(this.adjunto);
+          if (this.adjunto && this.cache) this.cache.pedir(this.adjunto, false, this.topeAutomatico);
         });
       },
       { rootMargin: "200px" },

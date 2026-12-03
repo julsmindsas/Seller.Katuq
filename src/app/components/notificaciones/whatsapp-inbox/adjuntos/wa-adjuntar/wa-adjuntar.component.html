@@ -1,7 +1,7 @@
 <!-- Bandeja encima del cuadro: aviso, vista previa, grabación y avance del envío -->
 <div
   class="wadjr__bandeja"
-  *ngIf="aviso || elegido || envio || estadoGrabacion !== 'inactivo'"
+  *ngIf="aviso || elegidos.length || envio || estadoGrabacion !== 'inactivo'"
 >
   <!-- Aviso local (tamaño, tipo, micrófono, ventana cerrada…) -->
   <div class="wadjr__aviso" *ngIf="aviso" role="status">
@@ -31,42 +31,75 @@
     </button>
   </div>
 
-  <!-- Vista previa de lo elegido (aún no se envía) -->
-  <div class="wadjr__fila" *ngIf="elegido as e">
-    <img *ngIf="e.kind === 'image' && e.vista" class="wadjr__miniatura" [src]="e.vista" [alt]="e.nombre" />
-    <span *ngIf="e.kind !== 'image'" class="wadjr__icono" aria-hidden="true">
-      <i class="fa" [ngClass]="e.voz ? 'fa-microphone' : e.kind === 'video' ? 'fa-film' : e.kind === 'audio' ? 'fa-music' : 'fa-file-o'"></i>
-    </span>
+  <!-- Nota de voz lista (aún no se envía) -->
+  <div class="wadjr__fila" *ngIf="voz as e">
+    <span class="wadjr__icono" aria-hidden="true"><i class="fa fa-microphone"></i></span>
     <span class="wadjr__info">
-      <span class="wadjr__nombre" [attr.title]="e.nombre">
-        {{ e.voz ? ('notificaciones.wa2.adjuntos.nombreVoz' | translate) : e.nombre }}
-      </span>
-      <span class="wadjr__detalle">
-        {{ e.voz ? duracionElegida : tamanoElegido }}
-        <ng-container *ngIf="e.kind === 'audio' && !e.voz"> · {{ 'notificaciones.wa2.adjuntos.audioSinTexto' | translate }}</ng-container>
-        <ng-container *ngIf="e.voz"> · {{ 'notificaciones.wa2.adjuntos.voz.lista' | translate }}</ng-container>
-      </span>
+      <span class="wadjr__nombre">{{ 'notificaciones.wa2.adjuntos.nombreVoz' | translate }}</span>
+      <span class="wadjr__detalle">{{ duracionElegida }} · {{ 'notificaciones.wa2.adjuntos.voz.lista' | translate }}</span>
       <span class="wadjr__detalle wadjr__detalle--aviso" *ngIf="e.comoArchivo">{{ 'notificaciones.wa2.adjuntos.voz.comoArchivo' | translate }}</span>
-      <audio *ngIf="e.kind === 'audio' && e.vista" class="wadjr__audio" controls preload="metadata" [src]="e.vista"></audio>
+      <audio *ngIf="e.vista" class="wadjr__audio" controls preload="metadata" [src]="e.vista"></audio>
     </span>
     <button type="button" class="wadjr__boton wadjr__boton--sec" (click)="quitar()">
-      {{ (e.voz ? 'notificaciones.wa2.adjuntos.voz.descartar' : 'notificaciones.wa2.adjuntos.quitar') | translate }}
+      {{ 'notificaciones.wa2.adjuntos.voz.descartar' | translate }}
     </button>
   </div>
 
-  <!-- Envío en camino (sigue aunque cambies de chat) -->
+  <!-- Archivos elegidos (aún no se envían): vista previa de cada uno y «Quitar» -->
+  <div class="wadjr__lote" *ngIf="archivos.length">
+    <div class="wadjr__lote-cabeza">
+      <span class="wadjr__lote-titulo">
+        {{ (archivos.length === 1 ? 'notificaciones.wa2.envio.archivos.uno' : 'notificaciones.wa2.envio.archivos.varios') | translate: { n: archivos.length, max: maxArchivos } }}
+      </span>
+      <span class="wadjr__lote-ayuda" *ngIf="indiceTexto >= 0 && archivos.length > 1">
+        {{ 'notificaciones.wa2.envio.archivos.textoCon' | translate: { nombre: archivos[indiceTexto].nombre } }}
+      </span>
+      <span class="wadjr__lote-ayuda" *ngIf="indiceTexto < 0">{{ 'notificaciones.wa2.adjuntos.audioSinTexto' | translate }}</span>
+      <button *ngIf="archivos.length > 1" type="button" class="wadjr__enlace" (click)="quitar()">
+        {{ 'notificaciones.wa2.envio.archivos.quitarTodos' | translate }}
+      </button>
+    </div>
+    <ul class="wadjr__fichas" [attr.aria-label]="'notificaciones.wa2.envio.archivos.lista' | translate">
+      <li class="wadjr__ficha" *ngFor="let e of archivos; let i = index; trackBy: trackElegido">
+        <span class="wadjr__vista" aria-hidden="true">
+          <img *ngIf="e.kind === 'image' && e.vista" class="wadjr__vista-medio" [src]="e.vista" alt="" />
+          <video *ngIf="e.kind === 'video' && e.vista" class="wadjr__vista-medio" [src]="e.vista" preload="metadata" muted playsinline></video>
+          <app-wa-pdf-miniatura *ngIf="e.pdf" class="wadjr__vista-medio" [blob]="e.archivo"></app-wa-pdf-miniatura>
+          <i *ngIf="!e.vista && !e.pdf" class="fa wadjr__vista-icono" [ngClass]="iconoDe(e)"></i>
+          <i *ngIf="e.kind === 'video'" class="fa fa-play-circle wadjr__vista-marca"></i>
+          <span class="wadjr__vista-texto" *ngIf="i === indiceTexto && archivos.length > 1">{{ 'notificaciones.wa2.envio.archivos.conTexto' | translate }}</span>
+        </span>
+        <span class="wadjr__ficha-nombre" [attr.title]="e.nombre">{{ e.nombre }}</span>
+        <span class="wadjr__ficha-peso">{{ tamanoDe(e) }}</span>
+        <button
+          type="button"
+          class="wadjr__ficha-quitar"
+          (click)="quitarUno(e)"
+          [attr.aria-label]="'notificaciones.wa2.envio.archivos.quitarUno' | translate: { nombre: e.nombre }"
+          [title]="'notificaciones.wa2.adjuntos.quitar' | translate"
+        >
+          <i class="fa fa-times" aria-hidden="true"></i>
+        </button>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Envío en camino (sigue aunque cambies de chat); con varios archivos, «2 de 4» -->
   <div class="wadjr__fila" *ngIf="envio as env" [class.wadjr__fila--fallo]="env.etapa === 'fallo'">
     <span class="wadjr__icono" aria-hidden="true">
       <i class="fa" [ngClass]="env.etapa === 'fallo' ? 'fa-exclamation-circle' : env.voz ? 'fa-microphone' : 'fa-paperclip'"></i>
     </span>
     <span class="wadjr__info">
       <span class="wadjr__nombre" [attr.title]="env.nombre">
-        {{ env.voz ? ('notificaciones.wa2.adjuntos.nombreVoz' | translate) : env.nombre }}
+        <ng-container *ngIf="env.total">{{ 'notificaciones.wa2.envio.archivos.avance' | translate: { n: env.indice, total: env.total } }} · </ng-container>{{ env.voz ? ('notificaciones.wa2.adjuntos.nombreVoz' | translate) : env.nombre }}
       </span>
       <span class="wadjr__detalle" aria-live="polite">
         <ng-container *ngIf="env.etapa === 'subiendo'">{{ 'notificaciones.wa2.adjuntos.subiendo' | translate: { n: env.progreso } }}</ng-container>
         <ng-container *ngIf="env.etapa === 'enviando'">{{ 'notificaciones.wa2.adjuntos.enviando' | translate }}</ng-container>
         <ng-container *ngIf="env.etapa === 'fallo'">{{ (env.errorClave || 'notificaciones.wa2.adjuntos.errores.generico') | translate }}</ng-container>
+      </span>
+      <span class="wadjr__detalle" *ngIf="env.etapa === 'fallo' && pendientesLote">
+        {{ 'notificaciones.wa2.envio.archivos.esperan' | translate: { n: pendientesLote } }}
       </span>
       <span class="wadjr__progreso" *ngIf="env.etapa !== 'fallo'" aria-hidden="true">
         <span
@@ -76,28 +109,34 @@
         ></span>
       </span>
     </span>
-    <button *ngIf="env.etapa === 'subiendo'" type="button" class="wadjr__boton wadjr__boton--sec" (click)="cancelarEnvio()">
-      {{ 'notificaciones.wa2.adjuntos.cancelar' | translate }}
-    </button>
-    <ng-container *ngIf="env.etapa === 'fallo'">
-      <!-- Sin «Reintentar» cuando el error no se arregla así (tipo no admitido, muy pesado…) -->
-      <button *ngIf="env.reintentable !== false" type="button" class="wadjr__boton" (click)="reintentarEnvio()">
-        {{ 'notificaciones.wa2.detail.retry' | translate }}
+    <span class="wadjr__botones">
+      <button *ngIf="env.etapa === 'subiendo'" type="button" class="wadjr__boton wadjr__boton--sec" (click)="cancelarEnvio()">
+        {{ 'notificaciones.wa2.adjuntos.cancelar' | translate }}
       </button>
-      <button type="button" class="wadjr__boton wadjr__boton--sec" (click)="quitarEnvio()">
-        {{ 'notificaciones.wa2.adjuntos.quitar' | translate }}
-      </button>
-    </ng-container>
+      <ng-container *ngIf="env.etapa === 'fallo'">
+        <!-- Sin «Reintentar» cuando el error no se arregla así (tipo no admitido, muy pesado…) -->
+        <button *ngIf="env.reintentable !== false" type="button" class="wadjr__boton" (click)="reintentarEnvio()">
+          {{ 'notificaciones.wa2.detail.retry' | translate }}
+        </button>
+        <button type="button" class="wadjr__boton wadjr__boton--sec" (click)="quitarEnvio()">
+          {{ (pendientesLote ? 'notificaciones.wa2.envio.archivos.omitir' : 'notificaciones.wa2.adjuntos.quitar') | translate }}
+        </button>
+        <button *ngIf="pendientesLote" type="button" class="wadjr__boton wadjr__boton--sec" (click)="descartarResto()">
+          {{ 'notificaciones.wa2.envio.archivos.noEnviarResto' | translate }}
+        </button>
+      </ng-container>
+    </span>
   </div>
 </div>
 
-<!-- Clip y micrófono (al lado del cuadro de escribir) -->
+<!-- Clip con menú y micrófono (al lado del cuadro de escribir) -->
 <div class="wadjr__acciones">
   <input
     #selector
     type="file"
     class="wadjr__selector"
     [accept]="accept"
+    multiple
     (change)="alElegir($event)"
     tabindex="-1"
     aria-hidden="true"
@@ -106,13 +145,38 @@
     #botonClip
     type="button"
     class="wadjr__accion"
-    (click)="abrirSelector()"
+    [class.wadjr__accion--activa]="menuAbierto"
+    (click)="alternarMenu()"
     [disabled]="!puedeAdjuntar"
-    [attr.aria-label]="(ventanaCerrada ? 'notificaciones.wa2.adjuntos.avisoVentana' : bloqueado ? 'notificaciones.wa2.adjuntos.avisoBloqueado' : 'notificaciones.wa2.adjuntos.adjuntar') | translate"
-    [title]="(ventanaCerrada ? 'notificaciones.wa2.adjuntos.avisoVentana' : bloqueado ? 'notificaciones.wa2.adjuntos.avisoBloqueado' : 'notificaciones.wa2.adjuntos.adjuntar') | translate"
+    aria-haspopup="menu"
+    [attr.aria-expanded]="menuAbierto"
+    aria-controls="wadjr-menu"
+    [attr.aria-label]="(ventanaCerrada ? 'notificaciones.wa2.adjuntos.avisoVentana' : bloqueado ? 'notificaciones.wa2.adjuntos.avisoBloqueado' : 'notificaciones.wa2.envio.menu.abrir') | translate"
+    [title]="(ventanaCerrada ? 'notificaciones.wa2.adjuntos.avisoVentana' : bloqueado ? 'notificaciones.wa2.adjuntos.avisoBloqueado' : 'notificaciones.wa2.envio.menu.abrir') | translate"
   >
     <i class="fa fa-paperclip" aria-hidden="true"></i>
   </button>
+  <div
+    #menu
+    id="wadjr-menu"
+    class="wadjr__menu"
+    *ngIf="menuAbierto"
+    role="menu"
+    [attr.aria-label]="'notificaciones.wa2.envio.menu.titulo' | translate"
+    (keydown)="alTeclaMenu($event)"
+  >
+    <button
+      *ngFor="let item of menuItems"
+      type="button"
+      role="menuitem"
+      class="wadjr__opcion"
+      tabindex="-1"
+      (click)="elegirOpcion(item.opcion)"
+    >
+      <span class="wadjr__opcion-icono" [attr.data-opcion]="item.opcion" aria-hidden="true"><i class="fa" [ngClass]="item.icono"></i></span>
+      <span class="wadjr__opcion-texto">{{ item.clave | translate }}</span>
+    </button>
+  </div>
   <button
     *ngIf="formatoVoz"
     type="button"
@@ -125,3 +189,17 @@
     <i class="fa fa-microphone" aria-hidden="true"></i>
   </button>
 </div>
+
+<!-- Cámara del computador -->
+<app-wa-camara *ngIf="camaraAbierta" (foto)="alTomarFoto($event)" (cerrar)="cerrarCamara()"></app-wa-camara>
+
+<!-- Ubicación o contacto -->
+<app-wa-ubicacion-contacto
+  *ngIf="ficha && phoneHash"
+  [modo]="ficha"
+  [clave]="clave"
+  [phoneHash]="phoneHash"
+  [lineId]="lineId"
+  (cerrar)="cerrarFicha()"
+  (enviado)="cerrarFicha()"
+></app-wa-ubicacion-contacto>

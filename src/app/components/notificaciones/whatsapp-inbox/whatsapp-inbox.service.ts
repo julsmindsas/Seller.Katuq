@@ -24,7 +24,14 @@ import {
   WhatsappMessageType,
 } from "./models/whatsapp-thread.model";
 import { esNombreTecnicoPlantilla, textoHumanoDePlantilla } from "./components/whatsapp-thread-list/plantillas-humanas";
-import { esMarcadorDeArchivo, esRutaDeMedia, noAdmitidoDe } from "./adjuntos/adjuntos.util";
+import {
+  ContactoEnvio,
+  UbicacionEnvio,
+  adaptarContactos,
+  esMarcadorDeArchivo,
+  esRutaDeMedia,
+  noAdmitidoDe,
+} from "./adjuntos/adjuntos.util";
 
 const KINDS_MEDIA: ReadonlySet<string> = new Set(["image", "audio", "video", "document", "sticker"]);
 
@@ -40,6 +47,7 @@ const TIPOS_MEDIA: Record<string, WhatsappMessageType> = {
   file: "document",
   sticker: "sticker",
   location: "location",
+  contacts: "contact",
 };
 
 /** Plantilla aprobada del WABA (modal "Iniciar nueva conversación"). */
@@ -87,7 +95,8 @@ export interface KapsoTemplate {
  *   PATCH  /v1/whatsapp/conversations/:phoneHash/rating   ?lineId=  { score }
  *   PATCH  /v1/whatsapp/conversations/:phoneHash/optout   ?lineId=  { optedOut }
  *   POST   /v1/whatsapp/conversations/:phoneHash/reply    ?lineId=  { text, clientMessageId }
- *          (bandeja única: también multipart con `file`, `text`, `clientMessageId`, `kind`, `durationSec`)
+ *          (bandeja única: también multipart con `file`, `text`, `clientMessageId`, `kind`, `durationSec`;
+ *          y JSON `{ clientMessageId, ubicacion }` o `{ clientMessageId, contacto }`, ticket 1677)
  *   GET    /v1/whatsapp/conversations/:phoneHash/media/:docId ?lineId=  (bandeja única: el archivo, como blob)
  *   GET    /v1/whatsapp/conversations/:phoneHash/bot      ?lineId=
  *   POST   /v1/whatsapp/conversations/:phoneHash/bot/{tomar,devolver} ?lineId=
@@ -256,6 +265,46 @@ export class WhatsappInboxService extends BaseService {
       context: new HttpContext().set(SKIP_LOADER, true),
     });
     return this.http.request<any>(req);
+  }
+
+  /**
+   * Bandeja única (ticket 1677): envía una ubicación por la misma ruta del texto. 422 `UBICACION_INVALIDA` si el
+   * servidor no la acepta; los demás errores, iguales que el texto. Sin pantalla de carga global: la ventana de
+   * la ubicación muestra su propio estado.
+   */
+  enviarUbicacion(phoneHash: string, ubicacion: UbicacionEnvio, clientMessageId: string, lineId?: string | null): Observable<unknown> {
+    return this.http.post<unknown>(
+      `${environment.urlApi}${this.rutaChat(phoneHash, "/reply", lineId)}`,
+      { clientMessageId, ubicacion },
+      { context: new HttpContext().set(SKIP_LOADER, true) },
+    );
+  }
+
+  /** Bandeja única (ticket 1677): envía un contacto. 422 `CONTACTO_INVALIDO`; lo demás, igual que el texto. */
+  enviarContacto(phoneHash: string, contacto: ContactoEnvio, clientMessageId: string, lineId?: string | null): Observable<unknown> {
+    return this.http.post<unknown>(
+      `${environment.urlApi}${this.rutaChat(phoneHash, "/reply", lineId)}`,
+      { clientMessageId, contacto },
+      { context: new HttpContext().set(SKIP_LOADER, true) },
+    );
+  }
+
+  /**
+   * Igual que `descargarAdjunto`, pero con el avance de la bajada: quien llama mira el peso (`total`, de la
+   * cabecera) o lo que lleva (`loaded`) y corta la suscripción si pasa su tope (video, audio y PDF que se traen
+   * solos al quedar a la vista).
+   */
+  descargarAdjuntoConAvance(ruta: string): Observable<HttpEvent<Blob>> {
+    if (!esRutaDeMedia(ruta)) {
+      return throwError(() => new HttpErrorResponse({ status: 404, statusText: "ruta_no_valida" }));
+    }
+    // En GET el tercer argumento ya son las opciones (no hay cuerpo).
+    const req = new HttpRequest<null>("GET", `${environment.urlApi}${ruta}`, {
+      responseType: "blob",
+      reportProgress: true,
+      context: new HttpContext().set(SKIP_LOADER, true).set(SIN_AVISO_NEGOCIO, true),
+    });
+    return this.http.request<Blob>(req);
   }
 
   /**
@@ -451,17 +500,25 @@ export class WhatsappInboxService extends BaseService {
     // El servidor guarda «[documento: x.pdf]», «[imagen]»… como texto (lo leen el bot, la lista y la búsqueda):
     // aquí solo se esconde al pintar; el pie de foto que escribió el cliente sí se muestra.
     const adjuntos = this.adaptarAdjuntos(m.adjuntos);
-    const ubicacion = entrante ? this.adaptarUbicacion(m.ubicacion) : null;
-    if (adjuntos.length || ubicacion) {
+    // La ubicación y el contacto llegan con la misma forma de los dos lados (lo enviado desde Katuq también).
+    const ubicacion = this.adaptarUbicacion(m.ubicacion);
+    const contactos = adaptarContactos(m.contacto ?? m.contactos);
+    if (adjuntos.length || ubicacion || contactos.length) {
       const pie = String(adjuntos[0]?.caption || "").trim();
       const delMensaje = String(m.text || m.body || "").trim();
       texto = pie || (esMarcadorDeArchivo(delMensaje) ? "" : delMensaje);
     }
-    const tipoFinal: WhatsappMessageType = adjuntos.length ? adjuntos[0].kind : ubicacion ? "location" : tipo;
+    const tipoFinal: WhatsappMessageType = adjuntos.length
+      ? adjuntos[0].kind
+      : ubicacion
+      ? "location"
+      : contactos.length
+      ? "contact"
+      : tipo;
     // Encuesta u otro tipo que Katuq no sabe mostrar: se dice qué mandó el cliente (el bot lo sigue recibiendo igual).
-    const noAdmitido = entrante && !adjuntos.length && !ubicacion ? noAdmitidoDe(crudo, m.tipoNoAdmitido) : null;
+    const noAdmitido = entrante && !adjuntos.length && !ubicacion && !contactos.length ? noAdmitidoDe(crudo, m.tipoNoAdmitido) : null;
     // Entrante sin texto (foto sin pie, nota de voz, ubicación…): se dice qué llegó, nunca una burbuja vacía.
-    const sinTexto = !texto && !adjuntos.length && !ubicacion;
+    const sinTexto = !texto && !adjuntos.length && !ubicacion && !contactos.length;
     return {
       id: m.id,
       direction: entrante ? "inbound" : "outbound",
@@ -483,6 +540,7 @@ export class WhatsappInboxService extends BaseService {
       textoReintentable: !entrante && !!propio && String(m.type || "") === "REPLY_INBOUND",
       ...(adjuntos.length ? { adjuntos } : {}),
       ...(ubicacion ? { ubicacion } : {}),
+      ...(contactos.length ? { contactos } : {}),
       ...(noAdmitido ? { noAdmitido } : {}),
     };
   }

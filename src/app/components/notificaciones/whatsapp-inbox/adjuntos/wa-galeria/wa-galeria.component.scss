@@ -1,0 +1,128 @@
+// Galería de fotos del chat (ticket 1677). Fondo de tinta, botones blancos, acento #5F3FE0, sin gradientes.
+// Ninguna clase lleva «p-»; cada span con texto lleva color y tamaño propios.
+.wgal {
+  position: fixed;
+  inset: 0;
+  z-index: 1080;
+  display: flex;
+  flex-direction: column;
+  background: rgba(33, 31, 58, 0.9);
+}
+
+.wgal__barra {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+
+.wgal__cuenta {
+  flex: none;
+  font-size: 13px !important;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  color: #fff !important;
+}
+
+.wgal__nombre {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px !important;
+  font-weight: 600;
+  letter-spacing: normal;
+  color: #e9e6f3 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wgal__escenario {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 64px 16px;
+
+  @media (max-width: 600px) { padding: 0 8px 72px; }
+}
+
+.wgal__foto {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 11px;
+  object-fit: contain;
+}
+
+.wgal__estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px !important;
+  font-weight: 700;
+  letter-spacing: normal;
+  color: #fff !important;
+}
+
+.wgal__reintentar {
+  min-height: 34px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 11px;
+  background: #fff;
+  color: #5F3FE0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.wgal__boton {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 11px;
+  background: #fff;
+  color: #211F3A;
+  font-size: 18px;
+  cursor: pointer;
+
+  i { color: inherit; }
+
+  &:hover:not(:disabled) { color: #5F3FE0; }
+  &:disabled { opacity: 0.4; cursor: default; }
+}
+
+.wgal__flecha {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+
+  &--antes { left: 12px; }
+  &--despues { right: 12px; }
+
+  // En el celular las flechas bajan para no tapar la foto.
+  @media (max-width: 600px) {
+    top: auto;
+    bottom: 14px;
+    transform: none;
+
+    &--antes { left: calc(50% - 54px); }
+    &--despues { right: calc(50% - 54px); }
+  }
+}
+
+.wgal__boton,
+.wgal__reintentar {
+  &:focus-visible {
+    outline: 3px solid #7C5CFF !important;
+    outline-offset: 2px;
+  }
+}

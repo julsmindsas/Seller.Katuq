@@ -1305,3 +1305,86 @@ $wa-tinta-meta: #6b6786;
   .wpl-caja { max-width: none; border-radius: 20px 20px 0 0; max-height: 94vh; }
   .wpl-pie .wpl-btn { flex: 1 1 auto; justify-content: center; }
 }
+
+// ─── Ticket 1677: contacto compartido en la burbuja (de los dos lados) ───────────────────────────────────
+.thread-detail__contacto {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 300px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--km-line2);
+  background: var(--km-surface);
+}
+
+.thread-detail__contacto-cabeza {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.thread-detail__contacto-nombre {
+  min-width: 0;
+  font-size: 13px !important;
+  font-weight: 800;
+  letter-spacing: normal;
+  color: var(--km-ink) !important;
+  overflow-wrap: anywhere;
+}
+
+.thread-detail__contacto-datos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0 0 0 44px;
+  list-style: none;
+}
+
+.thread-detail__contacto-dato {
+  font-size: 12.5px !important;
+  font-weight: 700;
+  letter-spacing: normal;
+  color: #5F3FE0 !important;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+span.thread-detail__contacto-dato { color: var(--km-ink2) !important; }
+
+.thread-detail__contacto-copiar {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin-left: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--km-line2);
+  border-radius: 11px;
+  background: var(--km-surface);
+  color: var(--km-ink2);
+  font-family: inherit;
+  cursor: pointer;
+
+  i { color: inherit; font-size: 12px; }
+
+  &:hover { border-color: #d9cffb; color: #5F3FE0; }
+}
+
+.thread-detail__contacto-copiar-texto {
+  font-size: 12px !important;
+  font-weight: 800;
+  letter-spacing: normal;
+  color: inherit !important;
+}
+
+.thread-detail__contacto-dato,
+.thread-detail__contacto-copiar {
+  &:focus-visible {
+    outline: 3px solid #7C5CFF !important;
+    outline-offset: 2px;
+  }
+}
