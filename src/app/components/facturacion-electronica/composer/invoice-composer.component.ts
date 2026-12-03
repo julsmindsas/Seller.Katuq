@@ -6,7 +6,7 @@ import { CompanyFeaturesService } from '../../../shared/services/company-feature
 import { IntegrationsService } from '../../integrations/integrations.service';
 import { DianInvoiceService } from './dian-invoice.service';
 import { ManualInvoiceFormComponent } from './manual-invoice-form.component';
-import { InvoicePreview, InvoiceRequest, InvoiceSelection, ManualInvoice, PAYMENT_METHODS, MAX_INVOICE_OBSERVATIONS_LENGTH, MAX_PURCHASE_ORDER_LENGTH, composeObservations, invoiceTotals, purchaseOrderProblem, splitObservations } from './invoice-composer.models';
+import { InvoicePreview, InvoiceRequest, InvoiceSelection, ManualInvoice, PAYMENT_METHODS, MAX_INVOICE_OBSERVATIONS_LENGTH, MAX_PURCHASE_ORDER_LENGTH, composeObservations, invoiceTotals, ivaPorTarifa, purchaseOrderProblem, splitObservations } from './invoice-composer.models';
 
 import { TranslateService } from '@ngx-translate/core';
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -360,6 +360,17 @@ export class InvoiceComposerComponent implements OnInit, OnDestroy {
       ? this.translate.instant('facturacionElectronica.composer.laConexionNoConfirmoEl')
       : error?.status === 404 ? this.translate.instant('facturacionElectronica.composer.noEncontramosEstaOperacionVerifica')
       : this.translate.instant('facturacionElectronica.composer.noPudimosCompletarLaOperacion'));
+  }
+  // ===== IVA de la factura revisada (ticket 1483, D-620 paso A) =====
+  private ivaCalculado: { de: InvoicePreview | null; filas: { tarifa: number; base: number; iva: number }[] } = { de: null, filas: [] };
+  /** IVA por tarifa de la revisión; vacío si no hay revisión o si no cuadra con el total. */
+  get ivaFilas(): { tarifa: number; base: number; iva: number }[] {
+    if (this.ivaCalculado.de !== this.preview) this.ivaCalculado = { de: this.preview, filas: ivaPorTarifa(this.preview) };
+    return this.ivaCalculado.filas;
+  }
+  /** La factura revisada no cobra IVA en ninguna línea: se avisa, sin impedir emitir. */
+  get sinIva(): boolean {
+    return !!this.preview && this.preview.lines?.length > 0 && !(Number(this.preview.totals?.taxTotal) > 0);
   }
   // ===== Resumen en vivo y lista de pendientes (panel lateral) =====
   get liveTotals() {

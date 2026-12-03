@@ -14596,7 +14596,7 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
   - Un solo correo por persona; el pie dice por qué le llega. El comercio, los afectados y los demás avisos quedan igual.
   - Sin banderas ni colecciones nuevas: quien deja de ser líder en la pantalla «Agentes» deja de recibirlo.
 - **Pruebas:** prueba local nueva 8/8 (D-566) y las de avisos de tickets sin regresiones.
-- **Estado:** backend `84ce38ed`, en `backend-aws-security`. Falta publicarlo en producción.
+- **Estado:** backend `84ce38ed`, en `backend-aws-security`. Publicado en producción el 3-dic, dentro del despliegue del servidor `346289af` que hizo otra sesión. Falta ver el primer correo de cierre a un líder.
 
 ### 2026-11-30 — D-742: saldo después de cada movimiento en el historial de inventario (ticket 1655, OH MY STORE)
 
@@ -14742,3 +14742,14 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
   - Recorrido en navegador a 1440 y 390 px, con rutas simuladas.
   - Falta la prueba con mensajes reales.
 - **Publicado (3-dic, 10:08 hora de Colombia):** servidor 346289af y Seller 2026.12.03.2. Falta la prueba con mensajes reales en ALMARA.
+
+### 2026-12-03 — D-620 (paso A): el IVA por tarifa al revisar la factura y las facturas sin IVA en la tarjeta (ticket 1483)
+
+- **Aprobación:** Daniel dijo «si» al paso A de la propuesta `fe-retenciones-e-iva` el 3-dic, y «si» a subirlo después de ver el cambio. Los pasos B (retenciones y neto a pagar) y C (retenciones en el XML) siguen sin aprobar.
+- **Qué cambia:** solo presentación y lectura. No toca el XML, el CUFE, los totales ni los consecutivos.
+  - Al revisar una factura (libre o de pedido), el IVA sale una fila por tarifa con su base; con más de una tarifa se agrega «IVA total». Sale de las líneas que ya devuelve la revisión. Si la suma por tarifa no da el IVA total, se muestra solo el total, como antes.
+  - Aviso que no bloquea cuando la factura no cobra IVA en ninguna línea.
+  - La tarjeta «IVA generado» dice cuántas facturas aceptadas del período salieron sin IVA. Las que no guardaron su IVA (`totals` vacío) se cuentan aparte, como «sin detalle de IVA».
+- **Servidor:** `resumenPeriodo` (`indicadoresFacturacion.js`) devuelve `facturasSinIva` y `facturasSinDatoIva`. Sin endpoints, colecciones ni banderas nuevos. Un Seller nuevo con el servidor viejo no muestra la línea.
+- **Pruebas:** `test:dian-bandeja` con un caso nuevo; prueba local del cálculo por tarifa, 7 casos (D-566); compilación de producción sin errores. No se revisó en el navegador. Las pruebas de diccionarios del repo se quedan trabadas con o sin el cambio; las 6 claves nuevas se revisaron a mano en los 4 idiomas.
+- **Pendiente:** publicar servidor y Seller; la respuesta del contador de JULSMIND SAS sobre el IVA en $0 (las facturas del hallazgo son de JULSMIND, no de ALMARA); pasos B y C.
