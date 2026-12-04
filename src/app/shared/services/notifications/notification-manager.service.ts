@@ -4,6 +4,7 @@ import { filter, debounceTime, distinctUntilChanged, map } from 'rxjs/operators'
 import { AngularFireDatabase } from '@angular/fire/compat/database';
 import { HttpClient } from '@angular/common/http';
 import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
 
 import { 
   KatuqNotification, 
@@ -65,7 +66,8 @@ export class NotificationManagerService {
     private toastr: ToastrService,
     private preferencesService: NotificationPreferencesService,
     private authService: AuthService,
-    private securityService: SecurityService
+    private securityService: SecurityService,
+    private router: Router
   ) {
     this.initializeService();
     this.setupOnlineDetection();
@@ -498,7 +500,8 @@ export class NotificationManagerService {
 
       // Bandeja única (D-725)
       'chat_sin_responder': NotificationType.CHAT_SIN_RESPONDER,
-      'chat_mencion': NotificationType.CHAT_MENCION
+      'chat_mencion': NotificationType.CHAT_MENCION,
+      'chat_mensaje_nuevo': NotificationType.CHAT_MENSAJE_NUEVO
     };
 
     return typeMap[type] || NotificationType.SYSTEM_ALERT;
@@ -527,7 +530,8 @@ export class NotificationManagerService {
       'TICKET_REOPENED': 'Ticket reabierto',
       'NPS_DETRACTOR': 'Cliente inconforme',
       'chat_sin_responder': 'Chat sin responder',
-      'chat_mencion': 'Te mencionaron en un chat'
+      'chat_mencion': 'Te mencionaron en un chat',
+      'chat_mensaje_nuevo': 'Mensaje nuevo en un chat'
     };
     
     return typeNames[notification.type] || 'Notificación';
@@ -566,21 +570,71 @@ export class NotificationManagerService {
 
     const title = notification.title || 'Notificación';
     const message = notification.message || '';
-    const toastrOpts = { timeOut: 5000, progressBar: true, closeButton: true };
+    const esChat = NotificationManagerService.TIPOS_CHAT.has(notification.type);
+    // Los avisos de chats duran más, suenan y, al tocarlos, abren el chat.
+    const toastrOpts = { timeOut: esChat ? 8000 : 5000, progressBar: true, closeButton: true, tapToDismiss: true };
 
+    let toast: any;
     switch (this.mapPriorityToLegacyType(notification.priority)) {
       case 'danger':
-        this.toastr.error(message, title, toastrOpts);
+        toast = this.toastr.error(message, title, toastrOpts);
         break;
       case 'warning':
-        this.toastr.warning(message, title, toastrOpts);
+        toast = this.toastr.warning(message, title, toastrOpts);
         break;
       case 'success':
-        this.toastr.success(message, title, toastrOpts);
+        toast = this.toastr.success(message, title, toastrOpts);
         break;
       default:
-        this.toastr.info(message, title, toastrOpts);
+        toast = this.toastr.info(message, title, toastrOpts);
         break;
+    }
+
+    if (esChat) {
+      this.sonarAvisoChat();
+      const destino = notification.actionUrl;
+      if (destino && destino.startsWith('/') && toast?.onTap) {
+        toast.onTap.subscribe(() => {
+          if (notification.id) this.markAsRead(notification.id);
+          this.router.navigateByUrl(destino);
+        });
+      }
+    }
+  }
+
+  private static readonly TIPOS_CHAT = new Set<NotificationType>([
+    NotificationType.CHAT_MENSAJE_NUEVO,
+    NotificationType.CHAT_SIN_RESPONDER,
+    NotificationType.CHAT_MENCION
+  ]);
+  private audioAviso: any = null;
+
+  /**
+   * Dos notas cortas generadas en el navegador, como la campana de la bandeja de redes: sin archivo de audio.
+   * Si el navegador no deja sonar (nadie ha tocado la página todavía), no suena y nada más.
+   */
+  private sonarAvisoChat(): void {
+    try {
+      const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext;
+      if (!Ctx) return;
+      if (!this.audioAviso) this.audioAviso = new Ctx();
+      const ctx = this.audioAviso as AudioContext;
+      if (ctx.state === 'suspended') ctx.resume();
+      const ahora = ctx.currentTime;
+      [{ hz: 880, en: 0 }, { hz: 1170, en: 0.12 }].forEach(({ hz, en }) => {
+        const osc = ctx.createOscillator();
+        const vol = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = hz;
+        vol.gain.setValueAtTime(0.0001, ahora + en);
+        vol.gain.exponentialRampToValueAtTime(0.12, ahora + en + 0.02);
+        vol.gain.exponentialRampToValueAtTime(0.0001, ahora + en + 0.28);
+        osc.connect(vol).connect(ctx.destination);
+        osc.start(ahora + en);
+        osc.stop(ahora + en + 0.3);
+      });
+    } catch (_) {
+      // sin sonido; el aviso igual queda en la campana
     }
   }
 

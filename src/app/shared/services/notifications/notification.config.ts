@@ -817,6 +817,22 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
       }
     },
     persistInNotificationCenter: true
+  },
+
+  [NotificationType.CHAT_MENSAJE_NUEVO]: {
+    type: NotificationType.CHAT_MENSAJE_NUEVO,
+    channels: [NotificationChannel.IN_APP, NotificationChannel.FIREBASE_REALTIME],
+    priority: NotificationPriority.NORMAL,
+    targetRoles: [UserRole.ADMIN, UserRole.SELLER],
+    templates: {
+      [NotificationChannel.IN_APP]: {
+        title: 'Mensaje nuevo en un chat',
+        message: 'Un cliente te escribió.',
+        actionText: 'Abrir chat',
+        actionUrl: '/comunicaciones/bandeja'
+      }
+    },
+    persistInNotificationCenter: true
   }
 };
 

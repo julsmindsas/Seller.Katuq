@@ -75,7 +75,9 @@ export enum NotificationType {
 
   // Bandeja única (D-725): avisos para quien atiende el chat (paraEmails)
   CHAT_SIN_RESPONDER = 'chat_sin_responder',
-  CHAT_MENCION = 'chat_mencion'
+  CHAT_MENCION = 'chat_mencion',
+  // Mensaje nuevo de un cliente (4-dic): al dueño del chat o, sin dueño, a los asesores disponibles
+  CHAT_MENSAJE_NUEVO = 'chat_mensaje_nuevo'
 }
 
 // Canales de notificación disponibles

@@ -1033,6 +1033,7 @@
   "shell.notificationCenter.types.npsDetractor": "Cliente inconforme",
   "shell.notificationCenter.types.chatSinResponder": "Chat sin responder",
   "shell.notificationCenter.types.chatMencion": "Te mencionaron en un chat",
+  "shell.notificationCenter.types.chatMensajeNuevo": "Mensaje nuevo en un chat",
   "shell.notificationCenter.prefs.outOfStock": "Producto agotado",
   "shell.notificationCenter.prefs.npsDetractor": "Cliente inconforme (NPS)",
   "shell.notificationCenter.title": "Notificaciones",

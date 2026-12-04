@@ -567,7 +567,8 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
 
       // Bandeja única (D-725)
       [NotificationType.CHAT_SIN_RESPONDER]: 'fa-clock-o',
-      [NotificationType.CHAT_MENCION]: 'fa-at'
+      [NotificationType.CHAT_MENCION]: 'fa-at',
+      [NotificationType.CHAT_MENSAJE_NUEVO]: 'fa-comments-o'
     };
 
     return iconMap[type] || 'fa-info-circle';
@@ -708,7 +709,8 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
       [NotificationType.TICKET_REOPENED]: 'shell.notificationCenter.types.ticketReopened',
       [NotificationType.NPS_DETRACTOR]: 'shell.notificationCenter.types.npsDetractor',
       [NotificationType.CHAT_SIN_RESPONDER]: 'shell.notificationCenter.types.chatSinResponder',
-      [NotificationType.CHAT_MENCION]: 'shell.notificationCenter.types.chatMencion'
+      [NotificationType.CHAT_MENCION]: 'shell.notificationCenter.types.chatMencion',
+      [NotificationType.CHAT_MENSAJE_NUEVO]: 'shell.notificationCenter.types.chatMensajeNuevo'
     };
 
     return nameMap[type] || type;

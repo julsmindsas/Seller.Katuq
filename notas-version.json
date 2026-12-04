@@ -265,5 +265,6 @@
   {"fecha": "2026-12-03T23:16:26Z", "tipo": "CORRIGE", "modulos": ["ventas"], "texto": "Al confirmar una venta, todos los íconos de la pantalla vuelven a verse (entrega, dirección, facturación, notas y pago seguro)."},
   {"fecha": "2026-12-03T23:16:27Z", "tipo": "NUEVO", "modulos": ["ventas"], "texto": "En Pedidos, el botón «Pago por devolver» te muestra de una vez los pedidos cancelados a los que les debes devolver un pago de pasarela."},
   {"fecha": "2026-12-03T23:20:01Z", "tipo": "CORRIGE", "modulos": ["comunicaciones/bandeja", "notificaciones/whatsapp/inbox"], "texto": "En el chat de WhatsApp, «Ver ficha del cliente» ahora abre Clientes ya buscando a esa persona, en vez de la lista completa."},
-  {"fecha":"2026-12-03T22:50:00Z","tipo":"MEJORA","modulos":["comunicaciones/bandeja"],"texto":"El chat abierto en la Bandeja ahora tiene más espacio para los mensajes: el encabezado de la pantalla y la franja de quién atiende ocupan una sola línea."}
+  {"fecha":"2026-12-03T22:50:00Z","tipo":"MEJORA","modulos":["comunicaciones/bandeja"],"texto":"El chat abierto en la Bandeja ahora tiene más espacio para los mensajes: el encabezado de la pantalla y la franja de quién atiende ocupan una sola línea."},
+  {"fecha":"2026-12-04T15:30:00Z","tipo":"NUEVO","modulos":["comunicaciones/bandeja"],"texto":"Cuando un cliente te escribe, te llega un aviso con sonido en la campana, estés en la pantalla que estés de Katuq. Si el chat no tiene asesor, el aviso les llega a los asesores disponibles. Al tocarlo se abre ese chat."}
 ]

@@ -1033,6 +1033,7 @@
     "shell.notificationCenter.types.npsDetractor": "Unzufriedener Kunde",
     "shell.notificationCenter.types.chatSinResponder": "Unbeantworteter Chat",
     "shell.notificationCenter.types.chatMencion": "Sie wurden in einem Chat erwähnt",
+    "shell.notificationCenter.types.chatMensajeNuevo": "Neue Nachricht in einem Chat",
     "shell.notificationCenter.prefs.outOfStock": "Produkt ausverkauft",
     "shell.notificationCenter.prefs.npsDetractor": "Unzufriedener Kunde (NPS)",
     "shell.notificationCenter.title": "Benachrichtigungen",
