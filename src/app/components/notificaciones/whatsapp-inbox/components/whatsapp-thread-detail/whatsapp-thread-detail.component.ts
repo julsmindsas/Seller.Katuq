@@ -1434,16 +1434,44 @@ export class WhatsappThreadDetailComponent
   devolverAlBot(): void {
     if (!this.phoneHash || this.botActionBusy) return;
     const hash = this.phoneHash;
+    const seq = this.chatSeq;
+    const threadId = this.chat?.threadId;
     this.botActionBusy = true;
     this.inbox.devolverAlBot(hash, this.lineId).subscribe({
       next: () => {
         this.botActionBusy = false;
         this.toastr.success(this.translate.instant('notificaciones.whatsapp.detail.returnedToBot'));
         this.cargarEstadoBot(hash);
+        // Devolver también suelta el chat en el servidor: se trae el dueño al día para que se vea que atiende Opttia.
+        if (seq === this.chatSeq) this.refrescarDuenoTrasDevolver(threadId, seq);
       },
-      error: () => {
+      error: (err: any) => {
         this.botActionBusy = false;
+        // Otra persona es la dueña: el servidor no lo suelta ni lo devuelve. Se muestra quién lo tiene.
+        if (seq === this.chatSeq && esErrorChatConDueno(err)) {
+          this.ponerDueno(err.error.owner || null);
+          this.toastr.warning(this.textoChatConDueno(err.error.owner), this.translate.instant('notificaciones.whatsapp.detail.ownedTitle'));
+          return;
+        }
         this.toastr.error(this.translate.instant('notificaciones.whatsapp.detail.returnError'));
+      },
+    });
+  }
+
+  /** Tras «Devolver a Opttia»: con la bandeja se relee el dueño; sin ella, el 200 del servidor ya dice que lo soltó. */
+  private refrescarDuenoTrasDevolver(threadId: string | null | undefined, seq: number): void {
+    if (!this.dueno) return;
+    if (!this.atencion || !threadId) {
+      this.ponerDueno(null);
+      return;
+    }
+    this.atencionSrv.hilo(threadId).subscribe({
+      next: (h) => {
+        if (seq === this.chatSeq) this.ponerDueno(h?.owner || null);
+      },
+      // Si la lectura falla, vale el 200 de devolver: el servidor ya soltó el chat.
+      error: () => {
+        if (seq === this.chatSeq) this.ponerDueno(null);
       },
     });
   }

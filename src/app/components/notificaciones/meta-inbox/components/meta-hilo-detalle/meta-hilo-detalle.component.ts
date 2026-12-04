@@ -261,6 +261,8 @@ export class MetaHiloDetalleComponent implements OnChanges, OnDestroy, AfterView
     const anterior = changes['hilo'].previousValue as MetaHilo | null;
     if (anterior?.identidadHash !== this.hilo.identidadHash || changes['canal']) {
       this.soltarImagenesEntrantes();
+      // Tomar, soltar o pasar en camino era del chat anterior: no bloquea los botones de este.
+      this.duenoOcupado = false;
       // Archivos: lo bajado del chat anterior se suelta (revoke) y una descarga tardía se descarta. Un envío en
       // camino sigue en el servicio; si termina mientras se mira este otro chat, sale un aviso.
       this.cache.soltar();
@@ -1293,15 +1295,27 @@ export class MetaHiloDetalleComponent implements OnChanges, OnDestroy, AfterView
   ): void {
     if (this.duenoOcupado) return;
     this.duenoOcupado = true;
+    // La respuesta es del chat donde se tocó: el componente se reusa al abrir otro chat de red, así que si ya se
+    // mira otro no se le pinta ese dueño ni esa cola (como hace WhatsApp con chatSeq).
+    const clave = this.hilo ? this.claveChat(this.hilo) : null;
+    const otroChat = () => !this.hilo || this.claveChat(this.hilo) !== clave;
     peticion.pipe(takeUntil(this.destroy$)).subscribe({
       next: (owner) => {
         this.duenoOcupado = false;
+        if (otroChat()) return;
         this.ponerDueno(owner);
         if (colaId) this.colaCambiada.emit(colaId);
         this.toastr.success(this.translate.instant(exito));
       },
       error: (err: any) => {
         this.duenoOcupado = false;
+        if (otroChat()) {
+          // Falló en el chat anterior: se avisa sin tocar el abierto.
+          if (!esErrorChatConDueno(err) && err?.status !== 403) {
+            this.toastr.error(this.translate.instant('notificaciones.wa2.errores.otroChatDueno'));
+          }
+          return;
+        }
         if (esErrorChatConDueno(err)) {
           this.ponerDueno(err.error.owner || null);
           this.toastr.warning(
