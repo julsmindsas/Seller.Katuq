@@ -215,6 +215,52 @@ $canal-tiktok-fondo: #eef0f3;
   &__x { color: inherit; font-size: 12px !important; }
 }
 
+// Ticket 1671: filtros de «Cerrados» (motivo, quién cerró y fechas), en dos columnas como «Filtros».
+.bj-cierres {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+
+  @media (max-width: 359px) { grid-template-columns: minmax(0, 1fr); }
+
+  &__pie {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  &__ayuda {
+    min-width: 0;
+    color: $cfg-muted;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  &__quitar {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 30px;
+    padding: 0 10px;
+    border: 1px solid $cfg-chip-border;
+    border-radius: 20px;
+    background: var(--ds-surface);
+    color: $cfg-accent-ink;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+
+    i { font-size: 11px; color: inherit; }
+    &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+  }
+
+  &__quitar-texto { color: inherit; font-size: 12px; letter-spacing: normal; }
+}
+
 .bj-numero {
   display: flex;
   flex-direction: column;
@@ -323,6 +369,30 @@ $canal-tiktok-fondo: #eef0f3;
     background: rgba(124, 92, 255, .09);
     box-shadow: inset 0 0 0 1px #d9cffb;
   }
+
+  // Ticket 1671: el chat abierto desde Informes, resaltado con el acento (plano, sin barra lateral).
+  &.is-fijada {
+    background: $cfg-accent-soft;
+    box-shadow: inset 0 0 0 2px $cfg-accent-ink;
+  }
+
+  &__informe {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    align-self: flex-start;
+    margin-bottom: 4px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    background: var(--ds-surface);
+    color: $cfg-accent-ink;
+    font-size: 11px;
+    font-weight: 800;
+
+    i { font-size: 11px; color: inherit; }
+  }
+
+  &__informe-texto { color: $cfg-accent-ink; font-size: 11px; font-weight: 800; letter-spacing: normal; }
 
   // Un tono suave por cliente (fondo suave y tinta fuerte, plano): dos chats sin nombre no se ven iguales.
   &__avatar {

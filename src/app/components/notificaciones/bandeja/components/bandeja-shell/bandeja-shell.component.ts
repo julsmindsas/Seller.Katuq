@@ -30,6 +30,7 @@ import {
   ColaAtencion,
   ColaBasica,
   DuenoChat,
+  CupoAyuda,
   EstadoAsesor,
   EtiquetaChat,
   FiltrosInformeAtencion,
@@ -137,6 +138,17 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
   readonly miEmail: string;
   lineas: MessagingLine[] = [];
   equipo: MiembroEquipo[] = [];
+  /**
+   * Ticket 1671: el equipo para «Pasar», con el estado y los chats abiertos de cada uno cuando se conocen (quien
+   * coordina). Campo estable: se arma al llegar el equipo o el resumen, no en cada revisión.
+   */
+  equipoPasar: MiembroEquipo[] = [];
+  /** Cuándo se pidió el resumen para «Pasar» (como mucho cada 30 s). */
+  private ultimoResumenPasar = 0;
+  /** Ticket 1671: chat abierto con «Abrir chat» de Informes; la lista lo muestra de primero y resaltado. */
+  fijadaInforme: ConversacionResumen | null = null;
+  /** Ticket 1671: cupo del mes de la ayuda de Opttia; undefined = no se sabe. */
+  cupoAyuda: CupoAyuda | undefined = undefined;
 
   // ─── Atención multiagente (D-725). Si `/atencion/yo` falla, todo queda como antes ───
   atencion = false;
@@ -700,6 +712,8 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
   abrir(conversacion: ConversacionResumen): void {
     // Un «Abrir chat» del informe que aún espera respuesta ya no debe cambiar este chat por el suyo.
     this.cancelarAperturaInforme();
+    // Ticket 1671: abrir otro chat suelta el que venía de Informes (si es el mismo, lo vuelve a fijar quien llama).
+    this.fijadaInforme = null;
     // Marcado visual de «leído», como el buzón de WhatsApp; el detalle lo confirma al servidor.
     if ((conversacion.sinLeer || 0) > 0) {
       conversacion.sinLeer = 0;
@@ -723,6 +737,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
   /** Mobile: de vuelta a la lista. */
   volver(): void {
     this.cancelarAperturaInforme();
+    this.fijadaInforme = null;
     this.seleccion = null;
     this.fichaRedAbierta = false;
     this.reiniciarNotas();
@@ -898,6 +913,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
     if (cargada) {
       this.irAChats();
       this.abrir(cargada);
+      this.fijadaInforme = cargada;
       return;
     }
     // Sin la forma «<línea>__<hash>» no hay fila que armar: se avisa en el informe en lugar de no hacer nada.
@@ -934,6 +950,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
       }
       this.irAChats();
       this.abrir(fila);
+      this.fijadaInforme = fila;
     };
     this.atencionSrv
       .hilo(threadId)
@@ -1435,6 +1452,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
           this.esAdmin = !!yo.esAdmin;
           this.estado = yo.estado === "ausente" ? "ausente" : "disponible";
           this.miNombre = yo.nombre || "";
+          this.cupoAyuda = esCupoAyuda(yo.cupoAyuda) ? yo.cupoAyuda : undefined;
           this.cargarCatalogos();
           this.atencionSrv
             .equipo()
@@ -1443,6 +1461,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
               next: (equipo) => {
                 this.asesores = equipo;
                 this.equipo = equipo.map((m) => ({ email: m.email, nombre: m.nombre, rol: m.rol }));
+                this.armarEquipoPasar();
               },
               error: () => undefined,
             });
@@ -1531,6 +1550,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
           this.resumen = r;
           this.resumenCargando = false;
           this.resumenError = false;
+          this.armarEquipoPasar();
         },
         error: () => {
           this.resumenCargando = false;
@@ -1541,6 +1561,56 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
 
   reintentarResumen(): void {
     this.cargarResumen(true);
+  }
+
+  /**
+   * Ticket 1671: se abrió «Pasar». Quien coordina pide el resumen de fondo (como mucho cada 30 s) para ver el estado
+   * y los chats abiertos de cada asesor junto a su nombre. Quien no coordina ve solo los nombres (el servidor no le
+   * da el estado ni la carga del equipo).
+   */
+  alAbrirPasar(): void {
+    if (!this.atencion || !this.coordina) return;
+    if (Date.now() - Math.max(this.ultimoResumenPasar, this.ultimoResumen) < RESUMEN_MIN_MS && this.resumen) return;
+    this.ultimoResumenPasar = Date.now();
+    this.atencionSrv
+      .resumenDeFondo()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (r) => {
+          this.resumen = r;
+          this.armarEquipoPasar();
+        },
+        error: () => undefined,
+      });
+  }
+
+  /**
+   * El equipo de «Pasar» con estado y chats abiertos. El estado sale del resumen (lo más reciente) o del equipo; los
+   * chats, del resumen (sin fila en el resumen = 0). Sin resumen, sin cifra; quien no coordina, solo nombres.
+   */
+  private armarEquipoPasar(): void {
+    if (!this.coordina) {
+      this.equipoPasar = this.equipo;
+      return;
+    }
+    const norm = (e: string) => (e || "").trim().toLowerCase();
+    const estados = new Map<string, EstadoAsesor>();
+    for (const a of this.asesores) if (a.estado) estados.set(norm(a.email), a.estado);
+    const carga = new Map<string, number>();
+    for (const f of this.resumen?.porAsesor || []) {
+      carga.set(norm(f.email), f.chats || 0);
+      if (f.estado) estados.set(norm(f.email), f.estado);
+    }
+    const conResumen = !!this.resumen;
+    this.equipoPasar = this.equipo.map((m) => {
+      const k = norm(m.email);
+      const estado = estados.get(k);
+      return {
+        ...m,
+        ...(estado ? { estado } : {}),
+        ...(conResumen ? { chatsAbiertos: carga.get(k) || 0 } : {}),
+      };
+    });
   }
 
   verMas(): void {
@@ -1573,7 +1643,10 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (res) => {
           this.lineas = res.lines;
-          if (!this.asesores.length) this.equipo = res.equipo;
+          if (!this.asesores.length) {
+            this.equipo = res.equipo;
+            this.armarEquipoPasar();
+          }
         },
         error: () => undefined,
       });
@@ -1823,4 +1896,12 @@ interface ConversacionBaseEnVivo {
   cerrado: boolean;
   motivoCierre: string | undefined;
   sinResponderDesde: string | null | undefined;
+}
+
+/** Ticket 1671: el cupo de la ayuda de Opttia tiene la forma esperada (números o null los dos). */
+export function esCupoAyuda(c: unknown): c is CupoAyuda {
+  if (!c || typeof c !== "object") return false;
+  const { restantes, tope } = c as CupoAyuda;
+  const ok = (v: unknown) => v === null || (typeof v === "number" && Number.isFinite(v) && v >= 0);
+  return ok(restantes) && ok(tope) && (restantes === null) === (tope === null);
 }

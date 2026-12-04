@@ -76,6 +76,10 @@ export interface MetaHilo {
   /** [D-728] Chat cerrado con motivo; ausente = abierto. Solo llega con la bandeja única. */
   cerrado?: boolean;
   motivoCierre?: string | null;
+  /** Ticket 1671: cuándo (ISO) y quién cerró (correo o «sistema») y el nombre guardado al cerrar; null si está abierto. */
+  cerradoEn?: string | null;
+  cerradoPor?: string | null;
+  cerradoPorNombre?: string | null;
   /** [D-728] Ids de etiqueta vigentes. */
   etiquetas?: string[];
 }

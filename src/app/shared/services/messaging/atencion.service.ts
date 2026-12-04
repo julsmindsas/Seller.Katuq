@@ -65,6 +65,16 @@ export class AtencionService extends BaseService {
   }
 
   /**
+   * Ticket 1671: el mismo resumen, de fondo (sin pantalla de carga ni avisos), para mostrar el estado y los chats
+   * abiertos de cada asesor en «Pasar». Solo quien coordina; si falla, «Pasar» muestra solo los nombres.
+   */
+  resumenDeFondo(): Observable<ResumenAtencion> {
+    return this.http.get<ResumenAtencion>(`${environment.urlApi}${this.base}/resumen`, {
+      context: new HttpContext().set(SKIP_LOADER, true).set(SIN_AVISO_NEGOCIO, true),
+    });
+  }
+
+  /**
    * Ticket 1670: «Sin responder» de la lista de chats con las reglas de Equipo y lo que esta persona ve, para los
    * canales de su bandeja. Va de fondo: sin pantalla de carga ni avisos (si falla, la lista cuenta lo cargado).
    */

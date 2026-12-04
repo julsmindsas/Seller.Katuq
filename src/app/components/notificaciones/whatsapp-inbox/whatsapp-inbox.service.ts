@@ -468,6 +468,10 @@ export class WhatsappInboxService extends BaseService {
       // [D-728] Solo llegan con la bandeja única; sin ellos el chat queda abierto y sin etiquetas.
       cerrado: it.cerrado === true,
       motivoCierre: it.motivoCierre || null,
+      // Ticket 1671: cuándo y quién cerró, para los filtros de «Cerrados».
+      cerradoEn: typeof it.cerradoEn === "string" ? it.cerradoEn : null,
+      cerradoPor: typeof it.cerradoPor === "string" ? it.cerradoPor : null,
+      cerradoPorNombre: typeof it.cerradoPorNombre === "string" ? it.cerradoPorNombre : null,
       etiquetas: Array.isArray(it.etiquetas) ? it.etiquetas : [],
     };
   }

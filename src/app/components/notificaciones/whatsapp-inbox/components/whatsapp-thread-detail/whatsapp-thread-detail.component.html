@@ -73,6 +73,8 @@
     [puedePasar]="puedePasarChat"
     [conNota]="atencion"
     [equipo]="equipo"
+    [equipoPasar]="equipoPasar"
+    (abrioPasar)="abrioPasar.emit()"
     [colas]="colas"
     [colaActualId]="chat?.colaId || null"
     [ocupado]="duenoOcupado"

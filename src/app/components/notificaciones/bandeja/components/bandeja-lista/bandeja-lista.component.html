@@ -77,6 +77,69 @@
       >{{ 'notificaciones.bandeja.estadoChat.cerrados' | translate }}</button>
     </div>
 
+    <!-- Ticket 1671: en «Cerrados», filtrar por motivo, por quién cerró y por la fecha del cierre (sobre lo cargado) -->
+    <div
+      class="bj-cierres"
+      *ngIf="mostrarEstado && filtro.estado === 'cerrados'"
+      role="group"
+      [attr.aria-label]="'notificaciones.bandeja.cierreFiltro.aria' | translate"
+    >
+      <label class="bj-numero">
+        <span class="bj-numero__etiqueta">{{ 'notificaciones.bandeja.cierreFiltro.motivo' | translate }}</span>
+        <select
+          class="bj-numero__campo"
+          [ngModel]="filtro.cierreMotivo || ''"
+          (ngModelChange)="elegirCierreMotivo($event)"
+        >
+          <option value="">{{ 'notificaciones.bandeja.cierreFiltro.todos' | translate }}</option>
+          <option *ngFor="let m of opcionesMotivoCierre" [value]="m">{{ m }}</option>
+        </select>
+      </label>
+      <label class="bj-numero">
+        <span class="bj-numero__etiqueta">{{ 'notificaciones.bandeja.cierreFiltro.por' | translate }}</span>
+        <select
+          class="bj-numero__campo"
+          [ngModel]="filtro.cierrePor || ''"
+          (ngModelChange)="elegirCierrePor($event)"
+        >
+          <option value="">{{ 'notificaciones.bandeja.cierreFiltro.todos' | translate }}</option>
+          <option *ngFor="let o of opcionesCierrePor" [value]="o.valor">{{ o.nombre }}</option>
+        </select>
+      </label>
+      <label class="bj-numero">
+        <span class="bj-numero__etiqueta">{{ 'notificaciones.bandeja.cierreFiltro.desde' | translate }}</span>
+        <input
+          type="date"
+          class="bj-numero__campo"
+          [ngModel]="filtro.cierreDesde || ''"
+          (ngModelChange)="elegirCierreDesde($event)"
+          [attr.max]="filtro.cierreHasta || null"
+        />
+      </label>
+      <label class="bj-numero">
+        <span class="bj-numero__etiqueta">{{ 'notificaciones.bandeja.cierreFiltro.hasta' | translate }}</span>
+        <input
+          type="date"
+          class="bj-numero__campo"
+          [ngModel]="filtro.cierreHasta || ''"
+          (ngModelChange)="elegirCierreHasta($event)"
+          [attr.min]="filtro.cierreDesde || null"
+        />
+      </label>
+      <div class="bj-cierres__pie">
+        <span class="bj-cierres__ayuda">{{ 'notificaciones.bandeja.cierreFiltro.ayuda' | translate }}</span>
+        <button
+          type="button"
+          class="bj-cierres__quitar"
+          *ngIf="filtrosCierreActivos > 0"
+          (click)="quitarFiltrosCierre()"
+        >
+          <i class="fa fa-times" aria-hidden="true"></i>
+          <span class="bj-cierres__quitar-texto">{{ 'notificaciones.bandeja.cierreFiltro.quitar' | translate }}</span>
+        </button>
+      </div>
+    </div>
+
     <div class="bj-filtros">
       <button
         type="button"
@@ -241,6 +304,7 @@
       class="bj-fila"
       *ngFor="let fila of filas; trackBy: trackFila"
       [class.is-activa]="esSeleccionada(fila)"
+      [class.is-fijada]="fila.fijada"
       [class.is-sin-leer]="(fila.conversacion.sinLeer || 0) > 0"
       (click)="alElegir(fila)"
     >
@@ -250,6 +314,11 @@
       </span>
 
       <span class="bj-fila__cuerpo">
+        <!-- Ticket 1671: el chat que se abrió desde Informes, aunque no cumpla los filtros -->
+        <span class="bj-fila__informe" *ngIf="fila.fijada">
+          <i class="fa fa-bar-chart" aria-hidden="true"></i>
+          <span class="bj-fila__informe-texto">{{ (fila.fueraDeFiltro ? 'notificaciones.bandeja.informeFijado.fuera' : 'notificaciones.bandeja.informeFijado.titulo') | translate }}</span>
+        </span>
         <span class="bj-fila__arriba">
           <span class="bj-fila__nombre" [attr.title]="fila.nombre">{{ fila.nombre }}</span>
           <span class="bj-fila__hora">{{ fila.hora }}</span>
@@ -284,9 +353,9 @@
           </span>
         </span>
 
-        <span class="bj-fila__dueno" *ngIf="fila.motivo">
+        <span class="bj-fila__dueno" *ngIf="fila.motivo || fila.cierreDetalle">
           <i class="fa fa-lock" aria-hidden="true"></i>
-          <span class="bj-fila__dueno-texto">{{ 'notificaciones.bandeja.cierre.cerrado' | translate: { motivo: fila.motivo } }}</span>
+          <span class="bj-fila__dueno-texto">{{ 'notificaciones.bandeja.cierre.cerrado' | translate: { motivo: fila.motivo || ('notificaciones.bandeja.cierre.sinMotivo' | translate) } }}{{ fila.cierreDetalle ? ' · ' + fila.cierreDetalle : '' }}</span>
         </span>
 
         <!-- Quién atiende y la cola, en una sola línea («Sin asignar» va en el filtro, no en cada fila) -->

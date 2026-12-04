@@ -14,12 +14,16 @@
     <span class="ay-btn__texto">{{ 'notificaciones.bandeja.ayuda.boton' | translate }}</span>
   </button>
   <div class="ay-opciones" *ngIf="menu" role="menu">
-    <button type="button" class="ay-opcion" role="menuitem" (click)="pedir('resumen')">
+    <button type="button" class="ay-opcion" role="menuitem" [disabled]="sinCupo" (click)="pedir('resumen')">
       <span class="ay-opcion__texto">{{ 'notificaciones.bandeja.ayuda.resumir' | translate }}</span>
     </button>
-    <button type="button" class="ay-opcion" role="menuitem" (click)="pedir('respuesta')">
+    <button type="button" class="ay-opcion" role="menuitem" [disabled]="sinCupo" (click)="pedir('respuesta')">
       <span class="ay-opcion__texto">{{ 'notificaciones.bandeja.ayuda.sugerir' | translate }}</span>
     </button>
+    <!-- Ticket 1671: cupo del mes (solo si se sabe) -->
+    <p class="ay-cupo" *ngIf="textoCupo" [class.ay-cupo--agotado]="sinCupo">
+      {{ textoCupo | translate: { n: cupo?.restantes, tope: cupo?.tope } }}
+    </p>
   </div>
 </div>
 
@@ -46,7 +50,21 @@
       <i class="fa fa-times" aria-hidden="true"></i>
     </button>
   </div>
-  <p class="ay-estado" role="status" *ngIf="fase === 'pensando'">{{ 'notificaciones.bandeja.ayuda.pensando' | translate }}</p>
+  <!-- Ticket 1671: avance mientras Opttia trabaja (estimado por el tiempo; tarda unos 10 s) -->
+  <div class="ay-avance" *ngIf="fase === 'pensando'">
+    <p class="ay-estado" role="status">{{ paso | translate }}</p>
+    <div
+      class="ay-avance__barra"
+      role="progressbar"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuenow]="avance"
+      [attr.aria-label]="'notificaciones.bandeja.ayuda.pensando' | translate"
+    >
+      <div class="ay-avance__relleno" [style.width.%]="avance"></div>
+    </div>
+    <span class="ay-avance__tiempo">{{ segundos }} s</span>
+  </div>
 
   <ng-container *ngIf="fase === 'resumen'">
     <span class="ay-etiqueta">{{ 'notificaciones.bandeja.ayuda.resumenTitulo' | translate }}</span>
@@ -69,6 +87,9 @@
   </div>
 
   <p class="ay-aviso" *ngIf="fase === 'resumen' || fase === 'respuesta'">{{ 'notificaciones.bandeja.ayuda.aviso' | translate }}</p>
+  <p class="ay-cupo" *ngIf="textoCupo && fase !== 'pensando'" [class.ay-cupo--agotado]="sinCupo">
+    {{ textoCupo | translate: { n: cupo?.restantes, tope: cupo?.tope } }}
+  </p>
 
   <div class="ay-acciones" *ngIf="fase !== 'pensando'">
     <!-- Chat de otra persona (ticket 1670): «Usar» se ve deshabilitado y el aviso dice por qué -->

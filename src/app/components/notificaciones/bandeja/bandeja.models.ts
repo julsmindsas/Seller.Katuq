@@ -38,6 +38,10 @@ interface ConversacionBase {
   /** Fase E (D-728): chat cerrado con motivo. */
   cerrado?: boolean;
   motivoCierre?: string;
+  /** Ticket 1671: cuándo (ISO) y quién cerró (correo en minúsculas o «sistema»), y el nombre guardado al cerrar. */
+  cerradoEn?: string;
+  cerradoPor?: string;
+  cerradoPorNombre?: string;
   /** Fase E (D-728): ids de etiqueta vigentes del catálogo. */
   etiquetas?: string[];
   /**
@@ -83,6 +87,14 @@ export interface FiltroBandeja {
   estado: "abiertos" | "cerrados";
   /** Id de etiqueta; null = todas. */
   etiqueta: string | null;
+  /**
+   * Ticket 1671: filtros de «Cerrados» (solo cuentan con `estado` en «cerrados»). Motivo exacto, quién cerró (correo
+   * en minúsculas o «sistema») y rango de la fecha de cierre `AAAA-MM-DD` (día del navegador, ambos incluidos).
+   */
+  cierreMotivo: string | null;
+  cierrePor: string | null;
+  cierreDesde: string | null;
+  cierreHasta: string | null;
 }
 
 /** Valor del filtro por asesor para los chats sin dueño. */
@@ -98,6 +110,10 @@ export const FILTRO_BANDEJA_VACIO: FiltroBandeja = {
   colaId: null,
   estado: "abiertos",
   etiqueta: null,
+  cierreMotivo: null,
+  cierrePor: null,
+  cierreDesde: null,
+  cierreHasta: null,
 };
 
 /** Lo que devuelve una carga de la bandeja. */

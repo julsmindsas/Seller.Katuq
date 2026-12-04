@@ -40,6 +40,11 @@ export class ChatDuenoComponent implements OnChanges {
   /** Pide una nota opcional al pasar y emite `{ email, nota }` en vez del correo. */
   @Input() conNota = false;
   @Input() equipo: MiembroEquipo[] = [];
+  /**
+   * Ticket 1671: el equipo con estado (disponible o ausente) y chats abiertos de cada uno, para la lista de «Pasar».
+   * Solo lo llena quien coordina; vacío = la lista usa `equipo` (solo nombres).
+   */
+  @Input() equipoPasar: MiembroEquipo[] = [];
   @Input() ocupado = false;
   /** [D-727] Colas activas a las que se puede pasar el chat. Debe ser un campo estable, no un getter. */
   @Input() colas: ColaBasica[] = [];
@@ -50,6 +55,8 @@ export class ChatDuenoComponent implements OnChanges {
   @Output() soltar = new EventEmitter<void>();
   /** `Transferencia` ({ email? | colaId?, nota }) con `conNota`; el correo solo (string) si no, como hoy. */
   @Output() pasar = new EventEmitter<any>();
+  /** Ticket 1671: se abrió «Pasar» (quien aloja puede traer el estado y la carga del equipo). */
+  @Output() abrioPasar = new EventEmitter<void>();
 
   modoPasar = false;
   destino: string[] = [];
@@ -67,7 +74,17 @@ export class ChatDuenoComponent implements OnChanges {
   equipoVista: MiembroEquipo[] = [];
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['equipo']) this.equipoVista = equipoConNombres(this.equipo);
+    if (changes['equipo'] || changes['equipoPasar']) {
+      // Los nombres se resuelven con el equipo completo; el estado y la carga vienen de `equipoPasar` si llegó.
+      const base = equipoConNombres(this.equipo);
+      const extra = new Map((this.equipoPasar || []).map((m) => [(m.email || '').toLowerCase(), m]));
+      this.equipoVista = extra.size
+        ? base.map((m) => {
+            const e = extra.get((m.email || '').toLowerCase());
+            return e ? { ...m, estado: e.estado, chatsAbiertos: e.chatsAbiertos } : m;
+          })
+        : base;
+    }
     if (changes['dueno'] || changes['equipo']) {
       this.nombreDueno = this.dueno ? nombreDeAsesor(this.dueno.email, this.dueno.nombre, this.equipo) : '';
     }
@@ -131,6 +148,7 @@ export class ChatDuenoComponent implements OnChanges {
     this.nota = '';
     this.destinoTipo = 'persona';
     this.colaDestino = '';
+    this.abrioPasar.emit();
   }
 
   cancelarPasar(): void {

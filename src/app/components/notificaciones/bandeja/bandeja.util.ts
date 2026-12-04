@@ -29,6 +29,7 @@ export function desdeWhatsapp(hilo: WhatsappThread): ConversacionWhatsapp {
     colaId: hilo.colaId || undefined,
     cerrado: hilo.cerrado === true,
     motivoCierre: hilo.motivoCierre || undefined,
+    ...datosDeCierre(hilo),
     etiquetas: hilo.etiquetas || undefined,
     sinResponderDesde: hilo.threadId ? leerSinResponderDesde(hilo) : undefined,
     origen: hilo,
@@ -80,11 +81,55 @@ export function desdeRed(hilo: MetaHilo): ConversacionRed {
     colaId: hilo.colaId || undefined,
     cerrado: hilo.cerrado === true,
     motivoCierre: hilo.motivoCierre || undefined,
+    ...datosDeCierre(hilo),
     etiquetas: hilo.etiquetas || undefined,
     // Solo con el hilo de atención que manda el servidor (con la bandeja); si no, la regla de siempre.
     sinResponderDesde: hilo.threadId ? leerSinResponderDesde(hilo) : undefined,
     origen: hilo,
   };
+}
+
+/**
+ * Ticket 1671: cuándo y quién cerró, tal como lo manda el servidor en la fila (solo si el chat está cerrado). Un
+ * dato que no es texto se ignora. Sin él (servidor viejo), los filtros de «Cerrados» por fecha y persona no lo
+ * encuentran.
+ */
+export function datosDeCierre(
+  hilo: { cerrado?: boolean; cerradoEn?: string | null; cerradoPor?: string | null; cerradoPorNombre?: string | null },
+): { cerradoEn?: string; cerradoPor?: string; cerradoPorNombre?: string } {
+  if (hilo.cerrado !== true) return {};
+  const texto = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
+  const por = texto(hilo.cerradoPor);
+  return {
+    cerradoEn: texto(hilo.cerradoEn),
+    cerradoPor: por ? por.toLowerCase() : undefined,
+    cerradoPorNombre: texto(hilo.cerradoPorNombre),
+  };
+}
+
+/**
+ * Ticket 1671: ¿el chat cerrado cumple los filtros de «Cerrados»? Motivo exacto, quién cerró y el día del cierre
+ * (`AAAA-MM-DD` del navegador, ambos extremos incluidos). Con fecha pedida y sin fecha conocida, no cumple.
+ */
+export function cumpleFiltrosDeCierre(c: ConversacionResumen, filtro: FiltroBandeja): boolean {
+  if (filtro.cierreMotivo && (c.motivoCierre || "") !== filtro.cierreMotivo) return false;
+  if (filtro.cierrePor && (c.cerradoPor || "") !== filtro.cierrePor.trim().toLowerCase()) return false;
+  if (filtro.cierreDesde || filtro.cierreHasta) {
+    const dia = diaLocal(c.cerradoEn);
+    if (!dia) return false;
+    if (filtro.cierreDesde && dia < filtro.cierreDesde) return false;
+    if (filtro.cierreHasta && dia > filtro.cierreHasta) return false;
+  }
+  return true;
+}
+
+/** `AAAA-MM-DD` del día (hora del navegador) de una fecha ISO; vacío si no se puede leer. */
+export function diaLocal(iso: string | null | undefined): string {
+  const t = Date.parse(iso || "");
+  if (!Number.isFinite(t)) return "";
+  const d = new Date(t);
+  const dos = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
 }
 
 /** Clave de fila de un chat relacionado: la misma que arman desdeWhatsapp y desdeRed. */
@@ -282,6 +327,8 @@ export function filtrar(
     if (filtro.colaId && colaIdDe(c, colas) !== filtro.colaId) return false;
     // D-728: abiertos y cerrados no se mezclan; sin la bandeja nadie trae `cerrado` y todo es «abierto».
     if (!!c.cerrado !== (filtro.estado === "cerrados")) return false;
+    // Ticket 1671: motivo, quién cerró y fecha, solo en «Cerrados».
+    if (filtro.estado === "cerrados" && !cumpleFiltrosDeCierre(c, filtro)) return false;
     if (filtro.etiqueta && !(c.etiquetas || []).includes(filtro.etiqueta)) return false;
     if (busqueda && !coincideBusqueda(c, busqueda)) return false;
     return true;

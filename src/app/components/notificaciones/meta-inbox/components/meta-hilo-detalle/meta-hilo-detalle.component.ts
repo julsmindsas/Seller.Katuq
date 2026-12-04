@@ -93,6 +93,10 @@ export class MetaHiloDetalleComponent implements OnChanges, OnDestroy, AfterView
   /** Quien coordina (administrador o supervisor). */
   @Input() coordina = false;
   @Input() equipo: MiembroEquipo[] = [];
+  /** Ticket 1671: el equipo para «Pasar» con estado y chats abiertos (quien coordina); vacío = se usa `equipo`. */
+  @Input() equipoPasar: MiembroEquipo[] = [];
+  /** Ticket 1671: se abrió «Pasar» (quien aloja trae el estado y la carga del equipo). */
+  @Output() abrioPasar = new EventEmitter<void>();
   /** Cambió el dueño del chat abierto. */
   @Output() duenoCambiado = new EventEmitter<DuenoChat | null>();
   /** [D-727] Colas activas a las que se puede pasar el chat (campo estable de quien aloja). */

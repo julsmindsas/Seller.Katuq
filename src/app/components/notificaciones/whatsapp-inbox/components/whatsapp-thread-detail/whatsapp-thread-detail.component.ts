@@ -162,6 +162,10 @@ export class WhatsappThreadDetailComponent
   /** [D-437] Bandera `whatsappMultiNumero` del comercio. */
   @Input() multiNumero = false;
   @Input() equipo: MiembroEquipo[] = [];
+  /** Ticket 1671: el equipo para «Pasar» con estado y chats abiertos (quien coordina); vacío = se usa `equipo`. */
+  @Input() equipoPasar: MiembroEquipo[] = [];
+  /** Ticket 1671: se abrió «Pasar» (quien aloja trae el estado y la carga del equipo). */
+  @Output() abrioPasar = new EventEmitter<void>();
   @Input() esAdministrador = false;
   @Input() miEmail = "";
   /** [D-725] Bandeja única con `bandejaUnica`: dueño por AtencionService, pasar con nota y autor de cada saliente. Sin ella, igual que antes. */

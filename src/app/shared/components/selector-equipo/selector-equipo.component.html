@@ -35,6 +35,21 @@
       [emptyFilterMessage]="'selectorEquipo.selectorEquipo.noHayNadieConEse' | translate"
       [emptyMessage]="'selectorEquipo.selectorEquipo.noHayPersonasParaElegir' | translate"
       [style]="{ width: '100%' }"
-    ></p-dropdown>
+    >
+      <!-- Ticket 1671: nombre y, si se conocen, estado y chats abiertos (sin ellos, solo el nombre) -->
+      <ng-template let-op pTemplate="item">
+        <span class="sel-eq">
+          <span class="sel-eq__nombre">{{ op.label }}</span>
+          <span class="sel-eq__datos" *ngIf="op.estado || op.chats !== undefined">
+            <span
+              class="sel-eq__estado"
+              *ngIf="op.estado"
+              [class.sel-eq__estado--ausente]="op.estado === 'ausente'"
+            >{{ (op.estado === 'ausente' ? 'selectorEquipo.selectorEquipo.ausente' : 'selectorEquipo.selectorEquipo.disponible') | translate }}</span>
+            <span class="sel-eq__chats" *ngIf="op.chats !== undefined">{{ 'selectorEquipo.selectorEquipo.chatsAbiertos' | translate: { n: op.chats } }}</span>
+          </span>
+        </span>
+      </ng-template>
+    </p-dropdown>
   </ng-template>
 </div>

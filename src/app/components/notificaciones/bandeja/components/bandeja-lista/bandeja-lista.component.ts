@@ -1,6 +1,8 @@
 import {
+  AfterViewChecked,
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   EventEmitter,
   Input,
   OnChanges,
@@ -63,7 +65,22 @@ interface FilaVista {
   etiquetas: MarcaEtiqueta[];
   /** Motivo del cierre; vacío si el chat está abierto. */
   motivo: string;
+  /** Ticket 1671: fecha y quién cerró («03/12/2026 · Ana López»); vacío si no se sabe o está abierto. */
+  cierreDetalle: string;
+  /** Ticket 1671: el chat que se abrió desde Informes; va de primero y resaltado. */
+  fijada: boolean;
+  /** …y no cumple los filtros puestos (se muestra igual). */
+  fueraDeFiltro: boolean;
 }
+
+/** Ticket 1671: una opción del filtro «Cerró» (correo en minúsculas o «sistema»). */
+export interface OpcionCierrePor {
+  valor: string;
+  nombre: string;
+}
+
+/** Valor de `cerradoPor` en el cierre automático por inactividad. */
+const CIERRE_SISTEMA = "sistema";
 
 const LARGO_RESUMEN = 60;
 
@@ -92,7 +109,7 @@ export interface ChipFiltro {
   styleUrls: ["./bandeja-lista.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BandejaListaComponent implements OnChanges {
+export class BandejaListaComponent implements OnChanges, AfterViewChecked {
   @Input() conversaciones: ConversacionResumen[] = [];
   /** Canales que el usuario puede ver y están conectados: son los chips del filtro. */
   @Input() canalesDisponibles: CanalBandeja[] = [];
@@ -152,6 +169,12 @@ export class BandejaListaComponent implements OnChanges {
   /** Filtros que la lista tenía al salir de la bandeja. Se aplican una vez, cuando existe cada opción. */
   @Input() filtroInicial: FiltroListaGuardado | null = null;
 
+  /**
+   * Ticket 1671: chat abierto con «Abrir chat» de Informes. Se muestra de primero y resaltado aunque no cumpla los
+   * filtros o no esté en lo cargado, hasta que se abra otro chat. null = ninguno.
+   */
+  @Input() fijada: ConversacionResumen | null = null;
+
   @Output() colaChange = new EventEmitter<string | null>();
   @Output() asesorChange = new EventEmitter<string | null>();
   @Output() seleccionar = new EventEmitter<ConversacionResumen>();
@@ -183,15 +206,31 @@ export class BandejaListaComponent implements OnChanges {
   chipsFiltro: ChipFiltro[] = [];
   /** Opciones del filtro por asesor, con el nombre resuelto (nunca el correo como nombre). */
   opcionesAsesor: Array<{ email: string; nombre: string }> = [];
+  /** Ticket 1671: motivos y personas que cerraron entre los chats cerrados cargados (filtros de «Cerrados»). */
+  opcionesMotivoCierre: string[] = [];
+  opcionesCierrePor: OpcionCierrePor[] = [];
+  /** Cuántos filtros de «Cerrados» están puestos (para «Quitar filtros»). */
+  filtrosCierreActivos = 0;
+  readonly cierreSistema = CIERRE_SISTEMA;
 
   private mapaEquipo = new Map<string, string>();
   /** Filtros recordados que esperan su opción (el canal, la etiqueta o el número llegan después). */
   private restaurar: FiltroListaGuardado | null = null;
   private restaurado = false;
+  /** El chat de Informes cambió: al pintar se lleva a la vista una vez. */
+  private llevarAFijada = false;
 
-  constructor(private readonly translate: TranslateService) {}
+  constructor(private readonly translate: TranslateService, private readonly host: ElementRef<HTMLElement>) {}
+
+  ngAfterViewChecked(): void {
+    if (!this.llevarAFijada) return;
+    this.llevarAFijada = false;
+    const fila = this.host.nativeElement.querySelector(".bj-fila.is-fijada") as HTMLElement | null;
+    if (fila && typeof fila.scrollIntoView === "function") fila.scrollIntoView({ block: "nearest" });
+  }
 
   ngOnChanges(cambios: SimpleChanges): void {
+    if (cambios["fijada"] && this.fijada) this.llevarAFijada = true;
     if (cambios["equipo"]) this.mapaEquipo = mapaDeEquipo(this.equipo);
     if (cambios["equipo"] || cambios["asesores"]) {
       this.opcionesAsesor = (this.asesores || []).map((a) => ({ email: a.email, nombre: nombreConMapa(a.email, a.nombre, this.mapaEquipo) }));
@@ -245,6 +284,27 @@ export class BandejaListaComponent implements OnChanges {
 
   elegirEstado(estado: "abiertos" | "cerrados"): void {
     this.cambiarFiltro({ estado });
+  }
+
+  /** Ticket 1671: filtros de «Cerrados» (no se recuerdan al salir: son de una consulta puntual). */
+  elegirCierreMotivo(valor: string): void {
+    this.cambiarFiltro({ cierreMotivo: valor || null });
+  }
+
+  elegirCierrePor(valor: string): void {
+    this.cambiarFiltro({ cierrePor: valor || null });
+  }
+
+  elegirCierreDesde(valor: string): void {
+    this.cambiarFiltro({ cierreDesde: valor || null });
+  }
+
+  elegirCierreHasta(valor: string): void {
+    this.cambiarFiltro({ cierreHasta: valor || null });
+  }
+
+  quitarFiltrosCierre(): void {
+    this.cambiarFiltro({ cierreMotivo: null, cierrePor: null, cierreDesde: null, cierreHasta: null });
   }
 
   elegirEtiqueta(valor: string): void {
@@ -409,9 +469,24 @@ export class BandejaListaComponent implements OnChanges {
     this.sinResponderMas = this.puedeHaberMas && (this.sinResponderServidor === null || locales.length > 0);
     this.sinResponderTexto = this.sinResponderCount > 0 ? `${this.sinResponderCount}${this.sinResponderMas ? "+" : ""}` : "";
     this.chipsFiltro = this.armarChips();
-    this.filas = this.conBusquedaServidor(todas, filtrar(todas, this.filtro, this.miEmail, this.colas)).map((c) =>
-      this.armarFila(c),
-    );
+    this.armarOpcionesCierre(todas);
+    const f = this.filtro;
+    this.filtrosCierreActivos = [f.cierreMotivo, f.cierrePor, f.cierreDesde, f.cierreHasta].filter(Boolean).length;
+    let lista = this.conBusquedaServidor(todas, filtrar(todas, this.filtro, this.miEmail, this.colas));
+    // Ticket 1671: el chat abierto desde Informes va de primero aunque no cumpla los filtros (o no esté cargado).
+    // Se usa la fila cargada si existe, que es la que el canal en vivo pone al día.
+    const claveFijada = this.fijada?.clave || null;
+    let fueraDeFiltro = false;
+    if (claveFijada && this.fijada) {
+      const actual = todas.find((c) => c.clave === claveFijada) ?? this.fijada;
+      const i = lista.findIndex((c) => c.clave === claveFijada);
+      fueraDeFiltro = i < 0;
+      lista = [actual, ...lista.filter((c) => c.clave !== claveFijada)];
+    }
+    this.filas = lista.map((c) => this.armarFila(c));
+    if (claveFijada && this.filas.length) {
+      this.filas[0] = { ...this.filas[0], fijada: true, fueraDeFiltro };
+    }
     this.avisoCaidos = this.canalesCaidos.map((c) => CANAL_BANDEJA_LABEL[c]).join(", ");
   }
 
@@ -479,6 +554,51 @@ export class BandejaListaComponent implements OnChanges {
   }
 
   /**
+   * Ticket 1671: opciones de los filtros de «Cerrados» sacadas de los chats cerrados cargados: cada motivo y cada
+   * persona que cerró (con su nombre del equipo; el cierre automático, con su nombre). Lo elegido se conserva
+   * aunque ya no aparezca, para poder quitarlo.
+   */
+  private armarOpcionesCierre(todas: ConversacionResumen[]): void {
+    const motivos = new Set<string>();
+    const por = new Map<string, string>();
+    for (const c of todas) {
+      if (!c.cerrado) continue;
+      if (c.motivoCierre) motivos.add(c.motivoCierre);
+      if (c.cerradoPor && !por.has(c.cerradoPor)) por.set(c.cerradoPor, this.nombreDeQuienCerro(c.cerradoPor, c.cerradoPorNombre));
+    }
+    const f = this.filtro;
+    if (f.cierreMotivo) motivos.add(f.cierreMotivo);
+    if (f.cierrePor && !por.has(f.cierrePor)) por.set(f.cierrePor, this.nombreDeQuienCerro(f.cierrePor, null));
+    const orden = (a: string, b: string) => a.localeCompare(b, "es", { sensitivity: "base" });
+    this.opcionesMotivoCierre = [...motivos].sort(orden);
+    this.opcionesCierrePor = [...por.entries()]
+      .map(([valor, nombre]) => ({ valor, nombre }))
+      .sort((a, b) => orden(a.nombre, b.nombre));
+  }
+
+  private nombreDeQuienCerro(por: string, nombreGuardado: string | null | undefined): string {
+    if (por === CIERRE_SISTEMA) return this.translate.instant("notificaciones.bandeja.cierreFiltro.automatico");
+    return nombreConMapa(por, nombreGuardado, this.mapaEquipo);
+  }
+
+  /** «03/12/2026 · Ana López»: el día del cierre y quién cerró; vacío si no se sabe nada. */
+  private detalleDeCierre(c: ConversacionResumen): string {
+    if (!c.cerrado) return "";
+    const partes: string[] = [];
+    const t = Date.parse(c.cerradoEn || "");
+    if (Number.isFinite(t)) {
+      const opciones: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" };
+      try {
+        partes.push(new Date(t).toLocaleDateString(this.translate.currentLang || undefined, opciones));
+      } catch {
+        partes.push(new Date(t).toLocaleDateString(undefined, opciones));
+      }
+    }
+    if (c.cerradoPor) partes.push(this.nombreDeQuienCerro(c.cerradoPor, c.cerradoPorNombre));
+    return partes.join(" · ");
+  }
+
+  /**
    * Números del selector: quien administra ve todos; los demás, los que tienen asignados. A ambos se
    * suman los que aparecen en sus chats (igual que el buzón de WhatsApp). Sin la bandera, ninguno.
    */
@@ -530,6 +650,9 @@ export class BandejaListaComponent implements OnChanges {
       canalIcono: CANAL_BANDEJA_ICONO[c.canal],
       etiquetas: this.atencion ? marcasDe(c.etiquetas, this.etiquetasCat) : [],
       motivo: c.cerrado ? c.motivoCierre || "" : "",
+      cierreDetalle: this.detalleDeCierre(c),
+      fijada: false,
+      fueraDeFiltro: false,
     };
   }
 

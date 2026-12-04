@@ -9,6 +9,10 @@ export interface MiembroEquipo {
   email: string;
   nombre: string;
   rol?: string;
+  /** Ticket 1671: estado del asesor, solo donde se conoce (quien coordina, al pasar un chat). */
+  estado?: EstadoAsesor;
+  /** Ticket 1671: chats abiertos a su nombre, solo donde se conoce (quien coordina, al pasar un chat). */
+  chatsAbiertos?: number;
 }
 
 export interface VendedorLinea {
@@ -145,6 +149,14 @@ export interface YoAtencion {
   coordina: boolean;
   esAdmin: boolean;
   estado: EstadoAsesor;
+  /** Ticket 1671: cupo del mes de la ayuda de Opttia; ausente = no se sabe (servidor viejo o falló). */
+  cupoAyuda?: CupoAyuda;
+}
+
+/** Ticket 1671: lo que queda del cupo mensual de la ayuda de Opttia. `null` y `null` = el plan no tiene tope. */
+export interface CupoAyuda {
+  restantes: number | null;
+  tope: number | null;
 }
 
 /** Ajustes de atención del comercio (`companyConfig/{empresa}.atencion`). */
@@ -431,8 +443,8 @@ export type TipoAyudaOpttia = 'resumen' | 'respuesta';
 
 /** `POST /atencion/threads/:id/ayuda`: no guarda nada en el chat ni envía nada al cliente. */
 export type AyudaOpttia =
-  | { tipo: 'resumen'; resumen: string; pendiente: string }
-  | { tipo: 'respuesta'; texto: string };
+  | { tipo: 'resumen'; resumen: string; pendiente: string; cupo?: CupoAyuda }
+  | { tipo: 'respuesta'; texto: string; cupo?: CupoAyuda };
 
 /** Lo que el asesor eligió hacer con la sugerencia en el cuadro de escribir. */
 export type ResultadoUsoSugerencia = 'usado' | 'bloqueado' | 'cancelado';

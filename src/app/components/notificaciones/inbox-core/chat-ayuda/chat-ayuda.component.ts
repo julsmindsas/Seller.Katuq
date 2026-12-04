@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Subscription, interval } from 'rxjs';
 
 import { AtencionService } from '../../../../shared/services/messaging/atencion.service';
-import { AyudaOpttia, ResultadoUsoSugerencia, TipoAyudaOpttia } from '../../../../shared/services/messaging/messaging.models';
+import { AyudaOpttia, CupoAyuda, ResultadoUsoSugerencia, TipoAyudaOpttia } from '../../../../shared/services/messaging/messaging.models';
 
 /** Lo que el chat abierto contestó al intento de usar la sugerencia (`n` distingue intentos repetidos). */
 export interface ResultadoUso {
@@ -12,6 +12,27 @@ export interface ResultadoUso {
 
 type Fase = 'reposo' | 'pensando' | 'resumen' | 'respuesta' | 'error';
 
+/** Ticket 1671: cada cuánto se mueve la barra de avance mientras Opttia trabaja (unos 10 s). */
+const PASO_AVANCE_MS = 400;
+/** Constante de tiempo de la barra: a los 10 s va en ~80 % y nunca llega a 100 % hasta que hay respuesta. */
+const TAU_AVANCE_MS = 6000;
+
+/**
+ * Ticket 1671: avance estimado (0 a 95) a partir del tiempo que lleva. No es el avance real (el servidor no lo
+ * informa): crece rápido al principio y se frena, para que se vea que sigue trabajando. Función pura.
+ */
+export function avanceEstimado(ms: number): number {
+  if (!Number.isFinite(ms) || ms <= 0) return 0;
+  return Math.min(95, Math.round(100 * (1 - Math.exp(-ms / TAU_AVANCE_MS))));
+}
+
+/** Ticket 1671: texto del paso según el tiempo que lleva y lo que se pidió. Función pura. */
+export function pasoDeAvance(ms: number, tipo: TipoAyudaOpttia): string {
+  if (ms < 2000) return 'notificaciones.bandeja.ayuda.paso.leyendo';
+  if (ms < 9000) return tipo === 'resumen' ? 'notificaciones.bandeja.ayuda.paso.resumiendo' : 'notificaciones.bandeja.ayuda.paso.redactando';
+  if (ms < 16000) return 'notificaciones.bandeja.ayuda.paso.casi';
+  return 'notificaciones.bandeja.ayuda.paso.tarda';
+}
 /**
  * Ayuda de Opttia al asesor (D-730): «Resumir chat» y «Sugerir respuesta». Solo presenta: pide al servidor
  * por `AtencionService.ayuda`, que no envía nada al cliente ni guarda nada en el chat. «Usar» solo avisa
@@ -36,7 +57,11 @@ export class ChatAyudaComponent implements OnChanges, OnDestroy {
    * copiar el texto.
    */
   @Input() soloLectura = false;
+  /** Ticket 1671: cupo del mes de la ayuda (lo trae `/atencion/yo`); undefined = no se sabe y no se muestra. */
+  @Input() cupo: CupoAyuda | undefined = undefined;
 
+  /** Ticket 1671: la respuesta de Opttia trajo el cupo que queda; quien aloja lo guarda para los demás chats. */
+  @Output() cupoChange = new EventEmitter<CupoAyuda>();
   /** El texto que el asesor quiere en el cuadro de escribir (nunca se envía desde aquí). */
   @Output() usar = new EventEmitter<string>();
   /** Se abrió el panel: quien lo aloja cierra los demás (un panel a la vez, ticket 1671). */
@@ -52,8 +77,14 @@ export class ChatAyudaComponent implements OnChanges, OnDestroy {
   /** El cuadro no admite escribir: el texto se muestra para copiar. */
   bloqueado = false;
   copiado = false;
+  /** Ticket 1671: mientras Opttia trabaja: avance estimado (0-95), segundos que lleva y texto del paso. */
+  avance = 0;
+  segundos = 0;
+  paso = '';
 
   private sub?: Subscription;
+  private relojSub?: Subscription;
+  private tipoPedido: TipoAyudaOpttia = 'resumen';
   private seq = 0;
 
   constructor(private srv: AtencionService, private cdr: ChangeDetectorRef) {}
@@ -65,6 +96,19 @@ export class ChatAyudaComponent implements OnChanges, OnDestroy {
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+    this.pararReloj();
+  }
+
+  /** Ticket 1671: se acabó el cupo del mes (con tope): no se ofrece pedir. */
+  get sinCupo(): boolean {
+    return !!this.cupo && this.cupo.tope !== null && this.cupo.restantes === 0;
+  }
+
+  /** Clave del texto del cupo; vacío = no se muestra (no se sabe). */
+  get textoCupo(): string {
+    if (!this.cupo) return '';
+    if (this.cupo.tope === null) return 'notificaciones.bandeja.ayuda.cupoSinTope';
+    return this.cupo.restantes === 0 ? 'notificaciones.bandeja.ayuda.cupoAgotado' : 'notificaciones.bandeja.ayuda.cupoQueda';
   }
 
   get ocupado(): boolean {
@@ -88,9 +132,11 @@ export class ChatAyudaComponent implements OnChanges, OnDestroy {
 
   pedir(tipo: TipoAyudaOpttia): void {
     const id = this.threadId;
-    if (!id || this.ocupado) return;
+    if (!id || this.ocupado || this.sinCupo) return;
     this.menu = false;
     this.fase = 'pensando';
+    this.tipoPedido = tipo;
+    this.arrancarReloj();
     this.bloqueado = false;
     this.copiado = false;
     this.mensajeError = '';
@@ -99,6 +145,8 @@ export class ChatAyudaComponent implements OnChanges, OnDestroy {
     this.sub = this.srv.ayuda(id, tipo).subscribe({
       next: (r: AyudaOpttia) => {
         if (mio !== this.seq || this.threadId !== id) return;
+        this.pararReloj();
+        if (r?.cupo && cupoValido(r.cupo)) this.cupoChange.emit(r.cupo);
         if (r?.tipo === 'resumen' && tipo === 'resumen') {
           this.resumen = r.resumen || '';
           this.pendiente = r.pendiente || '';
@@ -113,6 +161,7 @@ export class ChatAyudaComponent implements OnChanges, OnDestroy {
       },
       error: (err) => {
         if (mio !== this.seq || this.threadId !== id) return;
+        this.pararReloj();
         const m = err?.error?.message;
         this.mensajeError = typeof m === 'string' ? m.trim() : '';
         this.fase = 'error';
@@ -148,9 +197,31 @@ export class ChatAyudaComponent implements OnChanges, OnDestroy {
     this.cdr.markForCheck();
   }
 
+  /** Ticket 1671: la barra de avance corre mientras se espera la respuesta. */
+  private arrancarReloj(): void {
+    this.pararReloj();
+    const inicio = Date.now();
+    this.avance = 0;
+    this.segundos = 0;
+    this.paso = pasoDeAvance(0, this.tipoPedido);
+    this.relojSub = interval(PASO_AVANCE_MS).subscribe(() => {
+      const ms = Date.now() - inicio;
+      this.avance = avanceEstimado(ms);
+      this.segundos = Math.floor(ms / 1000);
+      this.paso = pasoDeAvance(ms, this.tipoPedido);
+      this.cdr.markForCheck();
+    });
+  }
+
+  private pararReloj(): void {
+    this.relojSub?.unsubscribe();
+    this.relojSub = undefined;
+  }
+
   private reiniciar(): void {
     this.seq++;
     this.sub?.unsubscribe();
+    this.pararReloj();
     this.menu = false;
     this.fase = 'reposo';
     this.resumen = '';
@@ -161,4 +232,10 @@ export class ChatAyudaComponent implements OnChanges, OnDestroy {
     this.copiado = false;
     this.cdr.markForCheck();
   }
+}
+
+/** El cupo que manda el servidor tiene la forma esperada (números de 0 en adelante, o null los dos). */
+function cupoValido(c: CupoAyuda): boolean {
+  const ok = (v: unknown) => v === null || (typeof v === 'number' && Number.isFinite(v) && v >= 0);
+  return ok(c.restantes) && ok(c.tope) && (c.restantes === null) === (c.tope === null);
 }
