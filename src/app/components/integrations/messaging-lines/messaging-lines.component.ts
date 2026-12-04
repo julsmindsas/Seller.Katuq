@@ -552,13 +552,15 @@ export class MessagingLinesComponent implements OnInit, OnDestroy {
     this.ocupada = linea.id;
     this.cdr.markForCheck();
     this.servicio
-      .actualizar(linea.id, cambios)
+      .actualizarConAdvertencia(linea.id, cambios)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: (nueva) => {
+        next: ({ line, advertencia }) => {
           this.ocupada = null;
-          this.ponerLinea(nueva);
+          this.ponerLinea(line);
           this.toastr.success(exito);
+          // Encender Opttia en el número no enciende el bot del comercio: el servidor avisa si está apagado o en prueba.
+          if (advertencia) this.toastr.warning(advertencia);
           this.cdr.markForCheck();
         },
         error: (err) => {

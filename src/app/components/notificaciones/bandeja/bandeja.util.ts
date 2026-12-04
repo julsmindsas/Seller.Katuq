@@ -65,6 +65,22 @@ export function esSinResponder(c: ConversacionResumen, ahoraMs: number = Date.no
   return Math.max(...fechas) >= ahoraMs - VENTANA_SIN_RESPONDER_DIAS * 24 * 60 * 60 * 1000;
 }
 
+/**
+ * Cifra de «Sin responder» de la lista (ticket 1670), igual a lo que muestra el filtro. El servidor cuenta los
+ * hilos de atención que tienen `sinResponderDesde`; esas filas llegan con el dato (texto o null) y salen solo de su
+ * cifra. Las filas sin el dato (número compartido de Katuq, redes sin hilo, hilos que aún no lo guardan) el
+ * servidor no las cuenta, pero el filtro sí las muestra (regla de quién escribió último): esas se suman de lo
+ * cargado. Sin la cifra del servidor, todo sale de lo cargado. `locales` son las que se sumaron de lo cargado.
+ */
+export function contarSinResponder(
+  todas: ConversacionResumen[],
+  servidor: number | null,
+  ahoraMs: number = Date.now(),
+): { total: number; locales: number } {
+  const locales = todas.filter((c) => (servidor === null || c.sinResponderDesde === undefined) && esSinResponder(c, ahoraMs)).length;
+  return { total: (servidor ?? 0) + locales, locales };
+}
+
 export function desdeRed(hilo: MetaHilo): ConversacionRed {
   return {
     clave: `${hilo.canal}|${hilo.identidadHash}`,

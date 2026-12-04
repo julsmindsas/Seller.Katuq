@@ -1301,21 +1301,23 @@ export class MetaHiloDetalleComponent implements OnChanges, OnDestroy, AfterView
     const otroChat = () => !this.hilo || this.claveChat(this.hilo) !== clave;
     peticion.pipe(takeUntil(this.destroy$)).subscribe({
       next: (owner) => {
-        this.duenoOcupado = false;
+        // Si ya se mira otro chat, el candado es de ese (se soltó al cambiar y quizá ya lo tomó su propia acción):
+        // no se suelta aquí, para que no se pueda mandar dos veces la acción del otro chat.
         if (otroChat()) return;
+        this.duenoOcupado = false;
         this.ponerDueno(owner);
         if (colaId) this.colaCambiada.emit(colaId);
         this.toastr.success(this.translate.instant(exito));
       },
       error: (err: any) => {
-        this.duenoOcupado = false;
         if (otroChat()) {
-          // Falló en el chat anterior: se avisa sin tocar el abierto.
+          // Falló en el chat anterior: se avisa sin tocar el abierto ni su candado.
           if (!esErrorChatConDueno(err) && err?.status !== 403) {
             this.toastr.error(this.translate.instant('notificaciones.wa2.errores.otroChatDueno'));
           }
           return;
         }
+        this.duenoOcupado = false;
         if (esErrorChatConDueno(err)) {
           this.ponerDueno(err.error.owner || null);
           this.toastr.warning(

@@ -7,10 +7,12 @@ import { BaseService } from '../base.service';
 import {
   CambiosLinea,
   ConexionProveedor,
+  LineaActualizada,
   MessagingLine,
   MessagingLinesResponse,
   ModoConexionMeta,
   PlantillaLinea,
+  textoAdvertencia,
 } from './messaging.models';
 
 /**
@@ -61,8 +63,13 @@ export class MessagingLinesService extends BaseService {
   }
 
   actualizar(lineId: string, cambios: CambiosLinea): Observable<MessagingLine> {
-    return this.patch<{ line: MessagingLine }>(`${this.base}/${encodeURIComponent(lineId)}`, cambios).pipe(
-      map((res) => res.line),
+    return this.actualizarConAdvertencia(lineId, cambios).pipe(map((res) => res.line));
+  }
+
+  /** Igual que `actualizar`, con la advertencia en palabras que el servidor manda al encender Opttia (o null). */
+  actualizarConAdvertencia(lineId: string, cambios: CambiosLinea): Observable<LineaActualizada> {
+    return this.patch<{ line: MessagingLine; advertencia?: unknown }>(`${this.base}/${encodeURIComponent(lineId)}`, cambios).pipe(
+      map((res) => ({ line: res.line, advertencia: textoAdvertencia(res?.advertencia) })),
     );
   }
 

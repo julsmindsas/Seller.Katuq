@@ -90,6 +90,18 @@ export interface CambiosLinea {
   botEnabled?: boolean;
 }
 
+/** Respuesta de guardar una línea: la línea y, si la hay, una advertencia en palabras (Opttia apagado o en prueba). */
+export interface LineaActualizada {
+  line: MessagingLine;
+  advertencia: string | null;
+}
+
+/** Texto de la advertencia que manda el servidor al guardar una línea: texto o `{ message }`; lo demás, null. */
+export function textoAdvertencia(v: unknown): string | null {
+  const texto = typeof v === 'string' ? v : v && typeof v === 'object' ? (v as { message?: unknown }).message : null;
+  return typeof texto === 'string' && texto.trim() ? texto.trim() : null;
+}
+
 /** Resumen de la línea que viaja con cada chat del buzón (`null` = número compartido de Katuq). */
 export interface LineaResumen {
   id: string;

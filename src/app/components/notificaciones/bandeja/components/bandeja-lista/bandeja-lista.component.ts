@@ -32,7 +32,7 @@ import {
   FiltroBandeja,
 } from "../../bandeja.models";
 import { MarcaEtiqueta, marcasDe } from "../../bandeja.catalogos";
-import { colaIdDe, esSinResponder, filtrar, mezclar, normalizarTexto, telefonoDe } from "../../bandeja.util";
+import { colaIdDe, contarSinResponder, filtrar, mezclar, normalizarTexto, telefonoDe } from "../../bandeja.util";
 
 /**
  * Lo que la lista recuerda al volver (de un pedido, por ejemplo): sus filtros locales. La búsqueda no va: puede
@@ -438,12 +438,9 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     };
     // Un chat cerrado ya no cuenta como sin responder (D-728). Con el dato del servidor cuenta también el chat que
     // Opttia pasó a un asesor; sin él, mira quién escribió último (ver `esSinResponder`).
-    // Ticket 1670: «el mismo número» que Equipo. Con la cifra del servidor (mismas reglas y alcance de Equipo) los
-    // chats con hilo de atención salen solo de esa cifra. El servidor no puede contar los chats sin hilo (número
-    // compartido de Katuq), pero el filtro sí los muestra: esos se suman de lo cargado para que el botón y el filtro
-    // coincidan. Sin la cifra del servidor, todo sale de lo cargado, como antes.
-    const locales = todas.filter((c) => (this.sinResponderServidor === null || !c.threadId) && esSinResponder(c));
-    this.sinResponderCount = (this.sinResponderServidor ?? 0) + locales.length;
+    // Ticket 1670: «el mismo número» que Equipo, y la misma cifra que muestra el filtro (ver `contarSinResponder`).
+    const cuenta = contarSinResponder(todas, this.sinResponderServidor);
+    this.sinResponderCount = cuenta.total;
     this.cerradosCount = todas.filter((c) => c.cerrado).length;
     // Con la bandeja apagada nadie trae `cerrado` y el filtro se queda en «Abiertos».
     if (!this.mostrarEstado && this.filtro.estado !== "abiertos") this.filtro = { ...this.filtro, estado: "abiertos" };
@@ -467,7 +464,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     // Con más páginas de WhatsApp por traer, las cifras y el vacío no pueden asegurar que no haya más.
     this.puedeHaberMas = this.hayMas && (!this.filtro.canal || this.filtro.canal === "whatsapp");
     // El «+» solo cuando una parte de la cifra sale de lo cargado y quedan páginas sin traer.
-    this.sinResponderMas = this.puedeHaberMas && (this.sinResponderServidor === null || locales.length > 0);
+    this.sinResponderMas = this.puedeHaberMas && (this.sinResponderServidor === null || cuenta.locales > 0);
     this.sinResponderTexto = this.sinResponderCount > 0 ? `${this.sinResponderCount}${this.sinResponderMas ? "+" : ""}` : "";
     this.chipsFiltro = this.armarChips();
     this.armarOpcionesCierre(todas);

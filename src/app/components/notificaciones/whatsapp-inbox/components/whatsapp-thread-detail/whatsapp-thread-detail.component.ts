@@ -1447,6 +1447,8 @@ export class WhatsappThreadDetailComponent
       },
       error: (err: any) => {
         this.botActionBusy = false;
+        // Ya se mira otro chat: un 409 (dueño) del anterior se calla, como en accionDueno; no se pinta en el abierto.
+        if (seq !== this.chatSeq && err?.status === 409) return;
         // Otra persona es la dueña: el servidor no lo suelta ni lo devuelve. Se muestra quién lo tiene.
         if (seq === this.chatSeq && esErrorChatConDueno(err)) {
           this.ponerDueno(err.error.owner || null);
