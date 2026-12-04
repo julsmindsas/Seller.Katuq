@@ -15063,3 +15063,27 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Pruebas:** 5 comprobaciones locales; 72 pruebas de sitios pasan y 9 ya fallaban antes del cambio. Build de producción del Seller sin errores.
 
 - **Publicado (4-dic-2026, 21:38 UTC):** D-757, D-758 y D-759 en Seller 2026.12.04.4; servidor `49261872` en producción (katuq-api en línea).
+
+### 2026-12-04 — D-761: comprobación de funciones de Comunicaciones y sus arreglos (CONV)
+
+- **Pedido:** Daniel (4-dic): asegurar que funcionen tomar, soltar, informes, permisos y seguridad, «y que si encienden Opttia este responda de acuerdo a lo que le configuraron».
+- **Cómo:** seis agentes comprobaron cada área con pruebas en memoria y otros seis intentaron refutar cada hallazgo. Tres agentes arreglaron y tres revisaron; una segunda ronda cerró lo que encontró la revisión.
+- **Opttia:**
+  - En un número con Opttia atendiendo, el chat nuevo nace sin dueño y contesta el bot, también con un solo vendedor (ajusta D-437) y con el reparto automático sin cola. El reparto ocurre cuando el bot entrega el chat.
+  - Fuera del horario del bot, o con el bot apagado, el chat se trata como en un número sin bot: se reparte o avisa en la campana.
+  - Siempre que el bot no atienda y el chat siga sin dueño, se avisa a las personas.
+  - Opttia vuelve a atender cuando el asesor suelta o cierra el chat. «Devolver a Opttia» suelta también al dueño.
+  - Responder desde otro número del comercio ya no calla al bot. El reintento de un entrante que falló a medias termina el trabajo sin duplicar.
+  - El horario del bot acepta cruzar la medianoche; la misma hora de apertura y cierre significa todo el día; se valida solo cuando el horario cambia. En producción ningún comercio tenía el horario encendido al publicar.
+- **Permisos:**
+  - Los chats de redes exigen la pantalla de Mensajes en todas las acciones de la bandeja.
+  - Coordina la familia Administrador, o un rol de supervisión que además tenga la pantalla de Mensajes. Aplica también al canal en vivo.
+  - Los avisos de chat sin dueño van a quienes coordinan por rol y a los supervisores de la lista que pueden abrir ese chat (ajusta D-758).
+  - Sin la lista, el reparto de redes solo incluye a quienes tienen la pantalla de Mensajes.
+  - Quien cierra un chat que le pasaron lo sigue viendo y lo puede reabrir.
+  - Con cola manual o fuera de horario, el cliente que vuelve queda sin asignar (D-727).
+- **Seller:** la respuesta tardía de un chat de redes no se aplica a otro; la cifra de «Sin responder» coincide con el filtro; el interruptor de Opttia de un número avisa si el bot del comercio está apagado.
+- **Código:** servidor `1fb817a9`, `3c234a59` y `0b5a6421`; Seller `5ad67d64` y `67d20939`.
+- **Pruebas:** mensajería 88/88, bot de Opttia y envíos 25/25, canal en vivo 15/15, `tests/mensajes` 139/139. La revisión final no encontró nada que impida publicar.
+- **Pendiente de decisión de Daniel:** enviar la «Respuesta automática» de Integraciones › WhatsApp (hoy se guarda y ningún camino la envía) y los mensajes de la cola cuando el número tiene bot.
+- **Pendiente técnico:** un índice para la consulta de chats cerrados por la persona, si la colección de hilos crece.
