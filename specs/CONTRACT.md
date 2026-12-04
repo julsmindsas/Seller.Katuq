@@ -14791,7 +14791,6 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
   - Código: `ventas/list/informe-ventas/` (`informe-ventas.util.ts`, `informe-ventas-excel.ts`, `informe-ventas-graficos.ts`); `ventas/list` deja de usar `xlsx`.
 - **Pruebas:** tsc y build de producción; con octubre de OH MY STORE en katuq_dev (solo lectura, 574 pedidos, 545 válidos) los totales de cada sección cuadran con el resumen y los dos libros se escriben y se releen; vista de las dos hojas exportada a PDF con Excel.
 - **Estado:** sin publicar; falta probar la descarga y los gráficos en Chrome.
-||||||| 28143f07
 
 
 ### 2026-11-25 — D-801: pasarela de pago Bold, tarea 1 — conectar las llaves de Bold por comercio (pedido por Monika)
