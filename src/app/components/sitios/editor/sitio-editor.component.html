@@ -4275,6 +4275,20 @@
           </div>
         </div>
 
+        <!-- Ticket 1397: quién puede leer la página para responder preguntas (robots.txt y llms.txt). -->
+        <div class="grupo">
+          <h3>Asistentes de inteligencia artificial</h3>
+          <div class="campo">
+            <label class="casilla">
+              <input type="checkbox" [ngModel]="!contenido.seo.bloquearIA"
+                     (ngModelChange)="contenido.seo.bloquearIA = !$event; marcarSucio()"
+                     name="katuq-seo-asistentes-ia" />
+              Dejar que ChatGPT, Claude, Perplexity y Gemini lean y recomienden mi página
+            </label>
+            <small>Encendido, tu negocio puede aparecer cuando alguien les pregunta dónde comprar. Google y los demás buscadores entran siempre. El cambio aplica al publicar.</small>
+          </div>
+        </div>
+
         <div class="grupo">
           <h3>Publicación</h3>
           <div class="acciones-publicacion">

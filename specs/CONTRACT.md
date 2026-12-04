@@ -15007,3 +15007,11 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Pruebas:** `tests/mensajes` 63/63; build de producción sin errores; sin gradientes nuevos y sin clases con «p-». Navegador con el arnés local (katuq_dev, solo lectura) a 1700, 1440 y 390 px: FLORECER (ficha abre el panel del cliente) y ALMARA (pedido DAD-005969 desplegado y «Abrir en Pedidos» lo encuentra).
 - **Sin cambios de servidor.**
 - **Publicado (4-dic, 11:25 a. m. hora de Colombia):** Seller 2026.12.04.3. Falta verlo con un asesor real.
+
+### 4-dic-2026 — KLAN-E3 (ticket 1397), primera pieza: los asistentes de IA en robots.txt (aws-claude-1)
+
+- **Pedido de Daniel:** «sigue con catálogo y landings». Se empezó por KLAN-E3 (SEO y GEO) porque vive en el motor de sitios y no toca pedidos, pagos ni inventario. KLAN-E1 (1396) ya estaba cerrado.
+- **Hecho (E3.9), sin publicar:** `robots.txt` de cada sitio nombra a los robots de ChatGPT, Claude, Perplexity, Gemini, Apple, Meta y Common Crawl con permiso de lectura (`utils/siteRobots.js`). El editor del sitio trae el interruptor «Asistentes de inteligencia artificial»: apagado, guarda `seo.bloquearIA`, esos robots quedan fuera y `llms.txt` responde 404. Los buscadores entran siempre. Sin bandera por empresa.
+- **Ya existía y cumple el ticket:** sitemap, canonical, `indexable` por página, verificación de Search Console por etiqueta, Product/Offer, FAQPage, Organization/LocalBusiness con NIT y redes, BreadcrumbList y `llms.txt`.
+- **Falta de E3:** bloque de respuesta directa (E3.5), preguntas propuestas por Opttia (E3.6), hechos citables y fechados (E3.7), schema `Service`, validar el schema antes de publicar, `noindex` por defecto en landings con vigencia, lectura de Search Console (E3.4) y la medición de visibilidad en IA (E3.10), que pide decisión de costo.
+- **Pruebas:** 5 comprobaciones locales; 72 pruebas de sitios pasan y 9 ya fallaban antes del cambio. Build de producción del Seller sin errores.

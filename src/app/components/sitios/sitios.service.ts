@@ -358,7 +358,8 @@ export interface ContenidoSitio {
   /** Páginas además del inicio. Vacío en un sitio de una sola página. */
   paginas?: PaginaSitio[];
   tema: TemaSitio;
-  seo: { titulo: string; descripcion: string; imagen: string; favicon?: string };
+  /** `bloquearIA` (ticket 1397): los asistentes de IA no leen la página (robots.txt y llms.txt). */
+  seo: { titulo: string; descripcion: string; imagen: string; favicon?: string; bloquearIA?: boolean };
   tienda: TiendaSitio;
   analitica: AnaliticaSitio;
   /** Ticket 1245: redirecciones 301 desde la página anterior (rutas del sitio). */
