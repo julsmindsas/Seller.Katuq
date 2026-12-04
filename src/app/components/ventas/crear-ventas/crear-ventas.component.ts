@@ -3713,7 +3713,57 @@ export class CrearVentasComponent
     if (err?.error?.error === "SIN_EXISTENCIAS" && err.error.msg) {
       return { titulo: "Sin existencias en esta bodega", texto: err.error.msg, icono: "warning" };
     }
+    // Pasarela-bold, tarea 2: forma de pago «Bold» sin Bold conectado. El pedido no se creó.
+    if (err?.error?.error === "PASARELA_NO_CONECTADA" && err.error.msg) {
+      return { titulo: "El pedido no se creó", texto: err.error.msg, icono: "warning" };
+    }
     return { titulo: "Error", texto: porDefecto, icono: "error" };
+  }
+
+  /**
+   * Pasarela-bold, tarea 2: el pedido se creó con forma de pago «Bold» y el
+   * servidor trajo el link. Se muestra para copiarlo y mandárselo al cliente.
+   * Si Bold no lo pudo crear, el pedido existe igual y se dice.
+   */
+  private mostrarLinkBold(link: string | undefined, venceEn: string | undefined, nroPedido: string): void {
+    if (!link) {
+      Swal.fire({
+        title: "Pedido creado, sin link de Bold",
+        text: `El pedido ${nroPedido} se creó, pero Bold no generó el link de pago. Revisa la conexión de Bold en Integraciones.`,
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
+    const escapar = (t: string) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
+    const vence = venceEn
+      ? new Date(venceEn).toLocaleString("es-CO", { timeZone: "America/Bogota", dateStyle: "medium", timeStyle: "short" })
+      : "";
+    Swal.fire({
+      title: "¡Pedido creado!",
+      icon: "success",
+      html:
+        `<p>Mándale este link de pago de Bold al cliente del pedido <b>${escapar(nroPedido)}</b>:</p>` +
+        `<input id="link-bold" class="swal2-input" readonly value="${escapar(link)}" style="font-size:14px">` +
+        (vence ? `<p style="font-size:13px;color:#6b6880">Vence el ${escapar(vence)}</p>` : ""),
+      showCancelButton: true,
+      confirmButtonText: "Copiar link",
+      cancelButtonText: "Cerrar",
+      confirmButtonColor: "#5F3FE0",
+      preConfirm: () =>
+        navigator.clipboard?.writeText(link).then(
+          () => true,
+          () => false,
+        ) ?? false,
+    }).then((r) => {
+      if (r.isConfirmed) {
+        if (r.value) {
+          this.toastrService.success("Link de Bold copiado. Ya lo puedes pegar en WhatsApp o en un correo.");
+        } else {
+          this.toastrService.info("No se pudo copiar solo: selecciona el link y cópialo a mano.");
+        }
+      }
+    });
   }
 
   // Método para continuar con la creación del pedido normal (no Wompi)
@@ -3805,13 +3855,18 @@ export class CrearVentasComponent
                 }
                 this.mywizard.goToNextStep();
 
-                // Mostrar mensaje de éxito
-                Swal.fire({
-                  title: "¡Pedido creado!",
-                  text: "El pedido se ha creado exitosamente",
-                  icon: "success",
-                  confirmButtonText: "Ok",
-                });
+                // Mostrar mensaje de éxito (con Bold, el link para mandarle al cliente)
+                const pagoBold = res.order?.pagoInformation?.provider === "bold" ? res.order.pagoInformation : null;
+                if (pagoBold) {
+                  this.mostrarLinkBold(pagoBold.linkPago, pagoBold.venceEn, nroPedido);
+                } else {
+                  Swal.fire({
+                    title: "¡Pedido creado!",
+                    text: "El pedido se ha creado exitosamente",
+                    icon: "success",
+                    confirmButtonText: "Ok",
+                  });
+                }
 
                 // Encolar facturación electrónica en background si está habilitada globalmente o si el checkbox está marcado
                 if (orderId && (context.siigoEnabled || context.generarFacturaElectronica)) {

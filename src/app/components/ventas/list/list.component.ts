@@ -39,6 +39,9 @@ import { ActivatedRoute, Router } from "@angular/router";
 // import * as jsPDF from 'jspdf';
 import html2canvas from "html2canvas";
 import Swal from "sweetalert2";
+import { armarInforme, nombreArchivo } from "./informe-ventas/informe-ventas.util";
+import { construirLibroInformeVentas, construirLibroPedidos } from "./informe-ventas/informe-ventas-excel";
+import { dibujarGraficos } from "./informe-ventas/informe-ventas-graficos";
 import { FormBuilder, Validators } from "@angular/forms";
 import { PedidoEntregaComponent } from "../entrega/pedido-entrega.component";
 import { PedidosUtilService } from "../service/pedidos.util.service";
@@ -46,6 +49,10 @@ import { UserLogged } from "../../../shared/models/User/UserLogged";
 import { UserLite } from "../../../shared/models/User/UserLite";
 import { ClienteFactura, clienteDeFactura, facturaPorErrorAConsumidorFinal } from "../../../shared/utils/cliente-factura";
 import { escaparHtml } from "../../../shared/utils/escapar-html";
+import { DevolucionPagoService } from "../../../shared/services/ventas/devolucion-pago.service";
+import { DevolucionPagoVista, devolucionPagoDe, puedeMarcarDevolucion } from "../../../shared/utils/devolucion-pago";
+import { abrirMarcarDevuelto } from "../../../shared/utils/devolucion-pago-dialogo";
+import { abrirAvisosPago } from "../../../shared/utils/avisos-pago-dialogo";
 // Ticket 1618 (openspec descuento-linea-edicion-pedido): mismo saneo 0-100 que usa el carrito
 // de Venta asistida (`carrito.component.ts::onDescLineaChange`) y el POS.
 import { sanearDescuento } from "../../../shared/utils/pos-linea-precio";
@@ -65,7 +72,6 @@ import { ToastrService } from "ngx-toastr";
 import { LoaderService } from "../../../shared/services/loader.service";
 
 import { ColumnDefinition } from "../interfaces/column-definition.interface";
-import * as XLSX from "xlsx";
 import { EcomerceProductsComponent } from "../catalogo/ecomerce-products/ecomerce-products.component";
 import { PedidoEntrega } from "../../despachos/interfaces/pedido-entrega.interface";
 import { LogisticaService } from "../../../shared/services/despachos/logistica.services";
@@ -188,6 +194,8 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
   private proveedorPorTipo: { orderInvoice: ProveedorResuelto; posInvoice: ProveedorResuelto } | null = null;
   // Con inject() para no cambiar el constructor.
   private companyFeatures = inject(CompanyFeaturesService);
+  // D-802: «Pago por devolver» / «Devuelto» de pagos de pasarela (bandera paymentRefundTracking).
+  private devolucionPago = inject(DevolucionPagoService);
   // D-624 (ticket 1473): solo para «Despacho rápido», que abre Envíos con el pedido cargado.
   private routerDespacho = inject(Router);
   private facturacionAutomatica = inject(FacturacionAutomaticaService);
@@ -612,6 +620,33 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
         label: 'Facturar',
         icon: 'pi pi-file-export',
         command: () => this.facturarPedidoSiigo(this.selectedMenuPedido)
+      });
+    }
+
+    // D-804: avisos que mandó la pasarela sobre este pedido.
+    if (this.puedeVerAvisosPago()) {
+      items.push({
+        label: 'Avisos de pago',
+        icon: 'pi pi-bell',
+        command: () => this.verAvisosPago(this.selectedMenuPedido)
+      });
+    }
+
+    // D-807: copiar el link de Bold del pedido, o uno nuevo si el anterior venció.
+    if (this.puedeNuevoLinkBold(pedido)) {
+      items.push({
+        label: 'Link de Bold',
+        icon: 'pi pi-link',
+        command: () => this.linkBold(this.selectedMenuPedido)
+      });
+    }
+
+    // D-802: el pago de pasarela de un pedido cancelado ya se devolvió desde el panel de la pasarela.
+    if (this.puedeMarcarDevuelto(pedido)) {
+      items.push({
+        label: 'Marcar pago como devuelto',
+        icon: 'pi pi-replay',
+        command: () => this.marcarPagoDevuelto(this.selectedMenuPedido)
       });
     }
 
@@ -2483,6 +2518,108 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
    * corregir los datos de facturación y volver a facturar. Katuq no anula nada en el
    * sistema contable; la factura queda en el historial del pedido.
    */
+  /**
+   * D-802: «Pago por devolver» (pedido pagado por pasarela y cancelado) o «Devuelto». null si no
+   * aplica o la bandera `paymentRefundTracking` está apagada. Regla espejo del servidor.
+   */
+  devolucionDe(pedido: any): DevolucionPagoVista | null {
+    if (!pedido || !this.devolucionPago.activa) return null;
+    return devolucionPagoDe(pedido, this.devolucionPago.desdeActual);
+  }
+
+  /** Texto de ayuda de la etiqueta de devolución. */
+  tituloDevolucion(dev: DevolucionPagoVista | null): string {
+    if (!dev) return '';
+    const valor = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(Number(dev.valor) || 0);
+    if (dev.estado === 'devuelto') {
+      return `Devuelto ${valor} por ${dev.pasarela || 'la pasarela'} · referencia ${dev.referencia || ''} · ${dev.fechaDevolucion || ''} · marcado por ${dev.marcadoPor || ''}`;
+    }
+    return `El cliente pagó ${valor} con ${dev.pasarela || 'una pasarela'} (transacción ${dev.transaccion || 'sin número'}) y el pedido se canceló. Devuélvelo desde el panel de ${dev.pasarela || 'la pasarela'} y márcalo aquí.`;
+  }
+
+  /** Administrador y Tesorería, con el pedido por devolver (el servidor vuelve a validar). */
+  puedeMarcarDevuelto(pedido: any): boolean {
+    if (this.isFromProduction) return false;
+    const dev = this.devolucionDe(pedido);
+    return !!dev && dev.estado === 'por_devolver' && puedeMarcarDevolucion(this.UserLogged?.rol);
+  }
+
+  /** D-804: «Avisos de pago» del pedido (Administración, Tesorería y soporte; bandera paymentRefundTracking). */
+  puedeVerAvisosPago(): boolean {
+    return !this.isFromProduction && this.devolucionPago.activa && puedeMarcarDevolucion(this.UserLogged?.rol);
+  }
+
+  verAvisosPago(pedido: any): void {
+    if (!pedido?._id || !this.puedeVerAvisosPago()) return;
+    abrirAvisosPago(this.devolucionPago, pedido);
+  }
+
+  /** D-807: pedido cobrado con Bold y todavía sin pagar (ni cancelado). */
+  puedeNuevoLinkBold(pedido: any): boolean {
+    if (this.isFromProduction || !pedido?._id || !this.companyFeatures.isEnabled("paymentGatewayBold")) return false;
+    if (pedido.pagoInformation?.provider !== "bold") return false;
+    return !["Aprobado", "Pagado", "Cancelado", "Precancelado"].includes(pedido.estadoPago);
+  }
+
+  /**
+   * D-807: link de Bold para reenviar. El servidor solo crea uno nuevo si el anterior ya no sirve
+   * (Bold no deja anular un link: dos vivos = riesgo de doble pago). Si el actual sigue vigente,
+   * se ofrece copiarlo para reenviarlo tal cual.
+   */
+  async linkBold(pedido: any): Promise<void> {
+    if (!this.puedeNuevoLinkBold(pedido)) return;
+    Swal.fire({ title: "Link de Bold", text: "Revisando con Bold…", didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+    try {
+      const r = await firstValueFrom(this.devolucionPago.nuevoLinkBold(pedido._id));
+      pedido.pagoInformation = { ...(pedido.pagoInformation || {}), linkPago: r.linkPago, linkId: r.linkId, venceEn: r.venceEn, monto: r.monto };
+      this.mostrarLinkParaCopiar("Link nuevo de Bold", `El link anterior ya no se podía pagar (venció o su pago se anuló). Este es por ${new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(r.monto)}:`, r.linkPago, r.venceEn);
+    } catch (e: any) {
+      const codigo = e?.error?.code;
+      const mensaje = e?.error?.message || "No pudimos crear el link nuevo.";
+      const actual = pedido.pagoInformation?.linkPago;
+      if (codigo === "LINK_VIGENTE" && actual) {
+        this.mostrarLinkParaCopiar("El link actual sigue sirviendo", mensaje, actual, pedido.pagoInformation?.venceEn);
+      } else {
+        Swal.fire({ icon: "warning", title: "Link de Bold", text: mensaje, confirmButtonColor: "#5F3FE0" });
+      }
+    }
+  }
+
+  private mostrarLinkParaCopiar(titulo: string, texto: string, link: string, venceEn?: string): void {
+    const esc = (t: string) => String(t || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
+    const vence = venceEn ? new Date(venceEn).toLocaleString("es-CO", { timeZone: "America/Bogota", dateStyle: "medium", timeStyle: "short" }) : "";
+    Swal.fire({
+      title: titulo,
+      icon: "info",
+      html: `<p>${esc(texto)}</p><input class="swal2-input" readonly value="${esc(link)}" style="font-size:14px">` +
+        (vence ? `<p style="font-size:13px;color:#6b6880">Vence el ${esc(vence)}</p>` : ""),
+      showCancelButton: true,
+      confirmButtonText: "Copiar link",
+      cancelButtonText: "Cerrar",
+      confirmButtonColor: "#5F3FE0",
+      preConfirm: () => navigator.clipboard?.writeText(link).then(() => true, () => false) ?? false,
+    }).then((r) => {
+      if (!r.isConfirmed) return;
+      if (r.value) this.toastrService.success("Link de Bold copiado. Ya lo puedes pegar en WhatsApp o en un correo.");
+      else this.toastrService.info("No se pudo copiar solo: selecciona el link y cópialo a mano.");
+    });
+  }
+
+  /** D-802: registra que el pago de pasarela ya se devolvió, con la referencia de la pasarela. */
+  async marcarPagoDevuelto(pedido: any): Promise<void> {
+    const dev = this.devolucionDe(pedido);
+    if (!pedido || !dev || dev.estado !== 'por_devolver') return;
+    const registro = await abrirMarcarDevuelto(this.devolucionPago, {
+      id: pedido._id, nroPedido: pedido.nroPedido, valor: dev.valor, pasarela: dev.pasarela, transaccion: dev.transaccion,
+    });
+    if (!registro) return;
+    pedido.devolucionPago = registro;
+    // D-814: baja el número del botón y, con el filtro puesto, el pedido sale de la lista.
+    this.cargarPagosPorDevolver();
+    if (this.soloPagoPorDevolver) this.refrescarDatos(true);
+    this.changeDetectorRef.detectChanges();
+  }
+
   liberarFactura(pedido: Pedido): void {
     const fiscal = (pedido as any)?.facturacionElectronica || {};
     const numero = escaparHtml(fiscal.invoiceNumber || pedido.nroFactura || '');
@@ -3715,6 +3852,40 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
     estadoProceso: "all",
   };
 
+  /**
+   * D-814: filtro «Pago por devolver». Muestra solo los pedidos cancelados con un pago de pasarela
+   * por devolver (la misma regla del tablero de Tesorería), sin importar fechas ni otros filtros.
+   * Solo con la bandera y para quien puede marcar «Devuelto»: para otro rol el servidor devolvería
+   * la lista vacía.
+   */
+  soloPagoPorDevolver = false;
+  pagosPorDevolverCantidad = 0;
+
+  get puedeFiltrarDevoluciones(): boolean {
+    return !this.isFromProduction && this.devolucionPago.activa && puedeMarcarDevolucion(this.UserLogged?.rol);
+  }
+
+  alternarPagoPorDevolver(): void {
+    this.soloPagoPorDevolver = !this.soloPagoPorDevolver;
+    this.currentPage = 1;
+    this.refrescarDatos(true);
+    this.cargarPagosPorDevolver();
+  }
+
+  private cargarPagosPorDevolver(): void {
+    if (!this.puedeFiltrarDevoluciones) {
+      this.pagosPorDevolverCantidad = 0;
+      return;
+    }
+    this.devolucionPago.listar({ estado: 'por_devolver' }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (t) => {
+        this.pagosPorDevolverCantidad = Number(t?.resumen?.porDevolver?.cantidad) || 0;
+        this.changeDetectorRef.markForCheck();
+      },
+      error: () => {},
+    });
+  }
+
   // Nuevas propiedades para el diseño minimalista
   selectedDatePreset: string = "";
   datePresets = [
@@ -4363,6 +4534,10 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit(): void {
     this.cargarAccesoCambiarCliente();
+    // D-802: fecha desde la que el comercio marca devoluciones (solo con la bandera encendida).
+    this.devolucionPago.desde().subscribe(() => this.changeDetectorRef.markForCheck());
+    // D-814: cuántos pagos siguen por devolver (número del botón «Pago por devolver»).
+    this.cargarPagosPorDevolver();
     // Ticket 1448: «Crédito» solo se ofrece como filtro con la bandera `estadoCredito` encendida.
     if (this.companyFeatures.isEnabled("estadoCredito")) {
       this.estadosPagoOptions.push({ label: "Crédito", value: "Credito" });
@@ -4943,6 +5118,11 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       filter.estadosPago = [this.quickFilters.estadoPago];
     }
 
+    // D-814: el servidor responde por un camino aparte con los pedidos por devolver.
+    if (this.soloPagoPorDevolver && this.puedeFiltrarDevoluciones) {
+      filter.pagoPorDevolver = true;
+    }
+
     // Apply quick filters for process status (fixed logic)
     if (this.quickFilters.estadoProceso !== "all") {
       if (this.isFromProduction) {
@@ -5017,7 +5197,8 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       // Obtener pedidos normales paginados y pedidos del POS en paralelo
       // Usar takeUntil para limpiar suscriptores cuando el componente se destruya
       // NOTA: Los pedidos POS solo se cargan en la primera página para no afectar la paginación
-      const shouldLoadPOS = this.currentPage === 1;
+      // D-814: con «Pago por devolver» no se mezclan los pedidos del POS.
+      const shouldLoadPOS = this.currentPage === 1 && !filter.pagoPorDevolver;
       
       // Usar forkJoin con tipos explícitos para evitar errores de TypeScript
       // Métricas solo en página 1: no cambian al paginar y en páginas siguientes
@@ -5040,7 +5221,8 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
           if (seqRefresco !== this.refrescoSeq) return;
           // Los totales no cambian al paginar: solo se piden con la página 1. Con búsqueda
           // o filtros de columna el servidor ya los manda junto con la lista.
-          if (!this.isFromProduction && esPrimeraPagina) {
+          // D-814: el filtro «Pago por devolver» no trae totales; las tarjetas se quedan con las del rango.
+          if (!this.isFromProduction && esPrimeraPagina && !filter.pagoPorDevolver) {
             this.cargarTotalesDelListado(filter, !!paginatedResponse?.metrics);
           }
           // Si debemos cargar POS, hacerlo en paralelo
@@ -9886,6 +10068,10 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
    * @since 2025.11.24 - Nuevo endpoint dedicado para exportación sin límites
    */
   async exportarExcel(): Promise<void> {
+    // Ticket 1691: el listado de pedidos con formato o el informe de ventas del periodo.
+    const tipo = await this.escogerExporte();
+    if (!tipo) return;
+
     // Mostrar loading
     this.loading = true;
     const toastRef = this.toastrService.info(
@@ -9962,11 +10148,11 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
           return order;
         });
 
+        // Exportar a Excel
+        await this.exportarExcelConDatos(pedidosProcesados, tipo, company, fechaInicial, fechaFinal);
+
         // Cerrar toast de progreso
         this.toastrService.clear(toastRef.toastId);
-
-        // Exportar a Excel
-        this.exportarExcelConDatos(pedidosProcesados);
         this.toastrService.success(
           `Exportados ${pedidosProcesados.length} pedidos exitosamente`,
           'Exportación completada'
@@ -9995,93 +10181,64 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Realiza la exportación a Excel con los datos proporcionados
-   * @param pedidos Array de pedidos a exportar
+   * Ticket 1691 (D-752): pregunta qué descargar. «Informe de ventas» = resumen, desgloses y
+   * gráficos más el detalle; «Listado de pedidos» = el detalle con formato.
    */
-  private exportarExcelConDatos(pedidos: Pedido[]): void {
-    // Transformar los datos para la exportación con columnas legibles
-    const datosExportar = pedidos.map((pedido) => ({
-      'Nro Pedido': pedido.nroPedido || '',
-      'Fecha Creación': pedido.fechaCreacion ? new Date(pedido.fechaCreacion).toLocaleDateString('es-CO') : '',
-      'Fecha Entrega': pedido.fechaEntrega ? new Date(pedido.fechaEntrega).toLocaleDateString('es-CO') : '',
-      'Cliente': pedido.cliente?.nombres_completos || '',
-      'Documento': pedido.cliente?.documento || '',
-      'Teléfono': pedido.cliente?.numero_celular_comprador || '',
-      'Email': pedido.cliente?.correo_electronico_comprador || '',
-      'Ciudad': pedido.envio?.ciudad || '',
-      'Dirección': pedido.envio?.direccionEntrega || '',
-      'Zona': pedido.envio?.zonaCobro || '',
-      'Forma Entrega': pedido.formaEntrega || '',
-      'Horario Entrega': pedido.horarioEntrega || '',
-      'Estado Pago': pedido.estadoPago || '',
-      'Estado Proceso': pedido.estadoProceso || '',
-      'Validación': pedido.validacion ? 'Sí' : 'No',
-      'Valor Bruto': pedido.totalPedidoSinDescuento || 0,
-      'Descuento': pedido.totalDescuento || 0,
-      'Envío': pedido.totalEnvio || 0,
-      'IVA': pedido.totalImpuesto || 0,
-      'Subtotal': pedido.subtotal || 0,
-      'Total': pedido.totalPedididoConDescuento || 0,
-      'Anticipo': pedido.anticipo || 0,
-      'Falta por Pagar': pedido.faltaPorPagar || 0,
-      'Forma de Pago': pedido.formaDePago || '',
-      'Asesor': pedido.asesorAsignado?.name || '',
-      'Empacador': pedido.empacador || '',
-      'Despachador': pedido.despachador?.name || '',
-      'Transportador': typeof pedido.transportador === 'string' ? pedido.transportador : pedido.transportador?.nombre || '',
-      'Nro Factura': pedido.nroFactura || '',
-      'Nro Guía': pedido.nroShippingOrder || '',
-      'Canal': pedido.channel?.name || 'Regular',
-      'Notas': pedido.notasPedido?.notasCliente?.[0]?.nota || '',
-    }));
+  private async escogerExporte(): Promise<'informe' | 'pedidos' | null> {
+    const r = await Swal.fire({
+      title: this.translate.instant('ventas.list.exportar.titulo'),
+      text: this.translate.instant('ventas.list.exportar.texto'),
+      icon: 'question',
+      showDenyButton: true,
+      showCancelButton: true,
+      confirmButtonText: this.translate.instant('ventas.list.exportar.informe'),
+      denyButtonText: this.translate.instant('ventas.list.exportar.pedidos'),
+      cancelButtonText: this.translate.instant('ventas.list.exportar.cancelar'),
+      confirmButtonColor: '#5F3FE0',
+      denyButtonColor: '#6B6890',
+    });
+    if (r.isConfirmed) return 'informe';
+    if (r.isDenied) return 'pedidos';
+    return null;
+  }
 
-    const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(datosExportar);
-    
-    // Ajustar anchos de columna
-    const columnWidths = [
-      { wch: 12 }, // Nro Pedido
-      { wch: 12 }, // Fecha Creación
-      { wch: 12 }, // Fecha Entrega
-      { wch: 25 }, // Cliente
-      { wch: 15 }, // Documento
-      { wch: 15 }, // Teléfono
-      { wch: 25 }, // Email
-      { wch: 15 }, // Ciudad
-      { wch: 40 }, // Dirección
-      { wch: 15 }, // Zona
-      { wch: 15 }, // Forma Entrega
-      { wch: 15 }, // Horario Entrega
-      { wch: 12 }, // Estado Pago
-      { wch: 15 }, // Estado Proceso
-      { wch: 10 }, // Validación
-      { wch: 12 }, // Valor Bruto
-      { wch: 12 }, // Descuento
-      { wch: 10 }, // Envío
-      { wch: 10 }, // IVA
-      { wch: 12 }, // Subtotal
-      { wch: 12 }, // Total
-      { wch: 12 }, // Anticipo
-      { wch: 12 }, // Falta por Pagar
-      { wch: 15 }, // Forma de Pago
-      { wch: 20 }, // Asesor
-      { wch: 15 }, // Empacador
-      { wch: 15 }, // Despachador
-      { wch: 15 }, // Transportador
-      { wch: 12 }, // Nro Factura
-      { wch: 15 }, // Nro Guía
-      { wch: 12 }, // Canal
-      { wch: 40 }, // Notas
-    ];
-    worksheet['!cols'] = columnWidths;
-    
-    const workbook: XLSX.WorkBook = {
-      Sheets: { Pedidos: worksheet },
-      SheetNames: ["Pedidos"],
-    };
-    
-    // Generar nombre de archivo con fecha
-    const fecha = new Date().toISOString().split('T')[0];
-    XLSX.writeFile(workbook, `Pedidos_${fecha}.xlsx`);
+  /**
+   * Ticket 1691 (D-752): escribe el Excel con los pedidos ya procesados (los mismos valores del
+   * listado). `exceljs` y `echarts` se cargan solo aquí.
+   */
+  private async exportarExcelConDatos(
+    pedidos: Pedido[],
+    tipo: 'informe' | 'pedidos',
+    empresa: string,
+    desde: string,
+    hasta: string,
+  ): Promise<void> {
+    const informe = armarInforme(pedidos, empresa, desde, hasta);
+    const ExcelJS = await import('exceljs');
+    const ahora = new Date();
+    let libro: any;
+    if (tipo === 'informe') {
+      const graficos = await dibujarGraficos(informe);
+      const usuario = (() => {
+        try {
+          const u = JSON.parse(localStorage.getItem('user') || '{}');
+          return u?.name || u?.nombre || u?.email || '';
+        } catch {
+          return '';
+        }
+      })();
+      libro = construirLibroInformeVentas(ExcelJS, { informe, usuario, ahora, graficos });
+    } else {
+      libro = construirLibroPedidos(ExcelJS, informe, ahora);
+    }
+    const buffer = await libro.xlsx.writeBuffer();
+    const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${nombreArchivo(tipo === 'informe' ? 'Informe_ventas' : 'Pedidos', empresa, desde, hasta)}.xlsx`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   /**
