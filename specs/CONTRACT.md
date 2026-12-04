@@ -15018,3 +15018,27 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Código:** Seller `1bcfa2fb`; servidor `03851d89` (sin cambios en entrantes, salientes ni el bot de Opttia).
 - **Pruebas:** Seller `tests/mensajes` 72/72 (9 nuevas, locales); servidor mensajería 65/65 (5 nuevas, locales) y las del bot y envíos sin fallas; build de producción sin errores. Navegador con el arnés local (katuq_dev, solo lectura, FLORECER) a 1440 y 390 px: filtros de Cerrados, «Pasar» con «Disponible · Chats abiertos: 0» y «Quedan 1000 de 1000 usos de Opttia este mes», sin scroll horizontal ni errores. El chat fijado desde Informes quedó probado solo con pruebas.
 - **Al publicar:** servidor y Seller juntos; con el servidor viejo el Seller funciona sin cupo ni datos de cierre.
+
+### 2026-12-04 — D-758: «Quién atiende chats», la lista de asesores y supervisores de la atención (CONV; ticket 1662)
+
+- **Pedido:** Jairo (29-nov), ticket 1662. En ALMARA, el filtro de asesor, «Pasar», Supervisión, los informes, el reparto y los avisos usaban a los 19 usuarios del comercio (despachos, diseño, compras, pruebas).
+- **Dato:** `companyConfig/{empresa}.atencion.asesores = [{ email, rol: "asesor" | "supervisor" }]`. Sin bandera: si la lista está vacía o ninguno de los marcados sigue en el equipo, todo funciona como antes.
+- **Qué cambia con la lista:**
+  - `leerEquipo` devuelve solo a los marcados, y `coordina` es verdadero cuando están marcados como supervisor. `leerEquipoCompleto` conserva el equipo de antes, para la pantalla y como respaldo.
+  - Reparto: en redes, entre los marcados como asesor; por cola, solo con los asesores de la cola que estén en la lista; en un número sin cola, solo con los vendedores del número que estén en la lista.
+  - Supervisión: el contador de disponibles cuenta solo a los marcados como asesor. Quien no está en la lista pero tiene chats abiertos sale con su nombre, marcado como fuera del equipo.
+  - Informes: toman los nombres del equipo completo.
+  - Avisos «sin responder» y de mensaje nuevo: van a los supervisores de la lista. Si no hay ninguno marcado, van a quienes coordinan por su rol de Katuq, para que el aviso no se pierda.
+- **Permisos sin cambio:** lo que cada persona ve o hace sigue saliendo de su rol de Katuq. Tomar, pasar y mencionar siguen validando contra todos los usuarios del comercio.
+- **Ojo al activarla:** quien esté en una cola o figure como vendedor de un número sin estar marcado deja de entrar al reparto y de recibir avisos de chats sin dueño. Por sus permisos, sigue viendo sus chats.
+- **Rutas:**
+  - `GET /atencion/asesores`, para quien coordina: todo el equipo con su marca, `sinNombre` y su rol de Katuq.
+  - `PUT /atencion/asesores`, para la familia Administrador: correos del equipo, rol válido, sin repetidos y como máximo 300. Un arreglo vacío limpia la lista. Guarda `atencion.asesores` con ruta de puntos, sin pisar el resto de `atencion`.
+- **Pantalla:** tarjeta «Quién atiende chats» en Integraciones › Canales de atención › Atención, solo para el administrador. Cada persona tiene «No atiende chats», «Asesor» o «Supervisor», su rol de Katuq y, si no tiene nombre, el aviso «Sin nombre: complétalo en Usuarios». El correo nunca se usa como nombre.
+- **Fuera:** el tope de chats simultáneos por asesor y mostrar en qué colas está cada persona (hoy eso se configura en cada cola). Quedan pendientes en el ticket.
+- **Código:** servidor `a3a0bd33`, Seller `af6ac0a5`.
+- **Pruebas:**
+  - Servidor: mensajería 66/66, con 14 pruebas nuevas locales. Pasan las del bot de Opttia y las de envíos salientes.
+  - Seller: `tests/mensajes` 78/78; build de producción sin errores.
+  - Navegador con el arnés local (katuq_dev, solo lectura, FLORECER), a 1440 y 390 px: la tarjeta carga con `GET 200`, sin scroll horizontal ni errores. Guardar no se probó porque el arnés no escribe.
+- **Al publicar:** servidor y Seller juntos.
