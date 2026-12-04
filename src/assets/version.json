@@ -1,14 +1,181 @@
 {
-  "version": "2026.12.03.4 - 3 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-03T18:32:26.363Z",
+  "version": "2026.12.04.1 - 4 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-04T14:35:43.196Z",
   "notas": [
     {
-      "fecha": "2026-12-03T16:00:00Z",
+      "fecha": "2026-12-03T23:16:20Z",
       "tipo": "MEJORA",
-      "texto": "Tus chats quedaron juntos en el menú «Chats»: Bandeja, Supervisión, Pedidos Opttia e Informes de atención. Lo que configura tus chats (canales, Opttia, plantillas, colas y reglas) ahora está en Integraciones › Canales de atención. Los enlaces de antes siguen funcionando."
+      "texto": "Si al vender le das «Comprar y pagar» y falta algo (cliente, envío o facturación), ahora te dice qué falta y te lleva a llenarlo.",
+      "modulos": [
+        "ventas"
+      ]
+    },
+    {
+      "fecha": "2026-12-03T23:16:21Z",
+      "tipo": "NUEVO",
+      "texto": "Si cobras con Bold, desde el pedido puedes copiar su link de pago o sacar uno nuevo cuando el anterior venció, y Tesorería te avisa si un cliente pagó dos veces, pagó un pedido cancelado o Bold anuló una venta.",
+      "modulos": [
+        "ventas",
+        "tesoreria"
+      ]
+    },
+    {
+      "fecha": "2026-12-03T23:16:22Z",
+      "tipo": "CORRIGE",
+      "texto": "Al vender, cada forma de pago vuelve a mostrar su ícono (antes salían cuadros vacíos).",
+      "modulos": [
+        "ventas"
+      ]
+    },
+    {
+      "fecha": "2026-12-03T23:16:23Z",
+      "tipo": "MEJORA",
+      "texto": "Cuando marcas como devuelto un pago que llegó a un pedido cancelado, su alerta en Tesorería se cierra sola.",
+      "modulos": [
+        "tesoreria"
+      ]
+    },
+    {
+      "fecha": "2026-12-03T23:16:24Z",
+      "tipo": "NUEVO",
+      "texto": "La campana te avisa cuando un pago de un pedido cancelado lleva varios días sin devolverse al cliente, y te lleva directo a Devoluciones.",
+      "modulos": [
+        "tesoreria"
+      ]
+    },
+    {
+      "fecha": "2026-12-03T23:16:25Z",
+      "tipo": "MEJORA",
+      "texto": "Al marcar como devuelto un pago, ahora adjuntas el comprobante de la devolución, y queda a la mano en Tesorería para cualquier reclamo.",
+      "modulos": [
+        "tesoreria"
+      ]
+    },
+    {
+      "fecha": "2026-12-03T23:16:26Z",
+      "tipo": "CORRIGE",
+      "texto": "Al confirmar una venta, todos los íconos de la pantalla vuelven a verse (entrega, dirección, facturación, notas y pago seguro).",
+      "modulos": [
+        "ventas"
+      ]
+    },
+    {
+      "fecha": "2026-12-03T23:16:27Z",
+      "tipo": "NUEVO",
+      "texto": "En Pedidos, el botón «Pago por devolver» te muestra de una vez los pedidos cancelados a los que les debes devolver un pago de pasarela.",
+      "modulos": [
+        "ventas"
+      ]
+    },
+    {
+      "fecha": "2026-12-03T23:20:01Z",
+      "tipo": "CORRIGE",
+      "texto": "En el chat de WhatsApp, «Ver ficha del cliente» ahora abre Clientes ya buscando a esa persona, en vez de la lista completa.",
+      "modulos": [
+        "comunicaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-12-03T22:50:00Z",
+      "tipo": "MEJORA",
+      "texto": "El chat abierto en la Bandeja ahora tiene más espacio para los mensajes: el encabezado de la pantalla y la franja de quién atiende ocupan una sola línea.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-03T23:20:01Z",
+      "tipo": "CORRIGE",
+      "texto": "En el chat de WhatsApp, «Ver ficha del cliente» ahora abre Clientes ya buscando a esa persona, en vez de la lista completa.",
+      "modulos": [
+        "comunicaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-12-03T23:16:27Z",
+      "tipo": "NUEVO",
+      "texto": "En Pedidos, el botón «Pago por devolver» te muestra de una vez los pedidos cancelados a los que les debes devolver un pago de pasarela.",
+      "modulos": [
+        "ventas"
+      ]
+    },
+    {
+      "fecha": "2026-12-03T23:16:26Z",
+      "tipo": "CORRIGE",
+      "texto": "Al confirmar una venta, todos los íconos de la pantalla vuelven a verse (entrega, dirección, facturación, notas y pago seguro).",
+      "modulos": [
+        "ventas"
+      ]
+    },
+    {
+      "fecha": "2026-12-03T23:16:25Z",
+      "tipo": "MEJORA",
+      "texto": "Al marcar como devuelto un pago, ahora adjuntas el comprobante de la devolución, y queda a la mano en Tesorería para cualquier reclamo.",
+      "modulos": [
+        "tesoreria"
+      ]
+    },
+    {
+      "fecha": "2026-12-03T23:16:24Z",
+      "tipo": "NUEVO",
+      "texto": "La campana te avisa cuando un pago de un pedido cancelado lleva varios días sin devolverse al cliente, y te lleva directo a Devoluciones.",
+      "modulos": [
+        "tesoreria"
+      ]
+    },
+    {
+      "fecha": "2026-12-03T23:16:23Z",
+      "tipo": "MEJORA",
+      "texto": "Cuando marcas como devuelto un pago que llegó a un pedido cancelado, su alerta en Tesorería se cierra sola.",
+      "modulos": [
+        "tesoreria"
+      ]
+    },
+    {
+      "fecha": "2026-12-03T23:16:22Z",
+      "tipo": "CORRIGE",
+      "texto": "Al vender, cada forma de pago vuelve a mostrar su ícono (antes salían cuadros vacíos).",
+      "modulos": [
+        "ventas"
+      ]
+    },
+    {
+      "fecha": "2026-12-03T23:16:21Z",
+      "tipo": "NUEVO",
+      "texto": "Si cobras con Bold, desde el pedido puedes copiar su link de pago o sacar uno nuevo cuando el anterior venció, y Tesorería te avisa si un cliente pagó dos veces, pagó un pedido cancelado o Bold anuló una venta.",
+      "modulos": [
+        "ventas",
+        "tesoreria"
+      ]
+    },
+    {
+      "fecha": "2026-12-03T23:16:20Z",
+      "tipo": "MEJORA",
+      "texto": "Si al vender le das «Comprar y pagar» y falta algo (cliente, envío o facturación), ahora te dice qué falta y te lleva a llenarlo.",
+      "modulos": [
+        "ventas"
+      ]
+    },
+    {
+      "fecha": "2026-12-03T22:50:00Z",
+      "tipo": "MEJORA",
+      "texto": "El chat abierto en la Bandeja ahora tiene más espacio para los mensajes: el encabezado de la pantalla y la franja de quién atiende ocupan una sola línea.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-03T17:00:00Z",
+      "tipo": "NUEVO",
+      "texto": "En Pedidos, «Exportar» te deja escoger: el listado de pedidos con formato (moneda, fechas, filtros y documentos como texto) o un informe de ventas del periodo con resumen, ventas por semana, día, canal, asesor, ciudad, forma de pago y más, con gráficos.",
+      "modulos": [
+        "ventas/pedidos"
+      ]
+    },
     {
       "fecha": "2026-12-03T16:00:00Z",
       "tipo": "MEJORA",
@@ -400,96 +567,8 @@
       "modulos": [
         "sitios"
       ]
-    },
-    {
-      "fecha": "2026-11-26T20:00:00Z",
-      "tipo": "NUEVO",
-      "texto": "En la sección «Dónde estás» de tu sitio ahora puedes mostrar el mapa interactivo de Google: tus clientes lo mueven, hacen zoom y lo abren en Maps. Si escribes el nombre de tu negocio como aparece en Google, el mapa muestra tus estrellas y reseñas.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-11-26T18:30:00Z",
-      "tipo": "NUEVO",
-      "texto": "En el carrito puedes escoger de qué bodega sale cada producto y ves cuántas existencias tiene cada bodega.",
-      "modulos": [
-        "ventas/venta-asistida"
-      ]
-    },
-    {
-      "fecha": "2026-11-26T18:30:00Z",
-      "tipo": "NUEVO",
-      "texto": "Puedes marcar una bodega como «Usar solo como última opción»: los productos solo salen de ella si ninguna otra bodega de la zona tiene existencias.",
-      "modulos": [
-        "inventario/bodegas"
-      ]
-    },
-    {
-      "fecha": "2026-11-26T18:00:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Un pedido con descuento por producto y descuento global muestra el mismo total en el pedido, el PDF y la orden de venta.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
-    },
-    {
-      "fecha": "2026-11-26T16:30:00Z",
-      "tipo": "NUEVO",
-      "texto": "En tu sitio, una pestaña de la sección de productos ahora se puede llenar sola con los productos que marques como Recomendado, Nuevo u Oferta.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-11-26T14:15:00Z",
-      "tipo": "NUEVO",
-      "texto": "En «Cómo va» de tu sitio ahora ves cuántas respuestas con inteligencia artificial lleva tu asistente en el mes.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-11-25T19:58:00Z",
-      "tipo": "CORRIGE",
-      "texto": "«Reenviar a Cereza», en el menú de un pedido que no llegó a ICG, ya funciona: antes no hacía nada al darle clic.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
-    },
-    {
-      "fecha": "2026-11-25T16:55:00Z",
-      "tipo": "NUEVO",
-      "texto": "En «Cómo va» de tu sitio ahora ves de qué temas le preguntaron a tu asistente y no supo responder, para que publiques ese dato y la próxima vez lo conteste.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-11-24T20:48:00Z",
-      "tipo": "MEJORA",
-      "texto": "En Despachos, las órdenes que salen con DistriSex ahora muestran el número y el estado del pedido allá, y un aviso si DistriSex lo cancela o no lo recibe.",
-      "modulos": [
-        "despachos"
-      ]
-    },
-    {
-      "fecha": "2026-11-24T20:38:00Z",
-      "tipo": "NUEVO",
-      "texto": "Si un pedido no llegó a ICG, ahora lo puedes reenviar a Guía Cereza desde el menú del pedido, con «Reenviar a Cereza». El estado del pedido no cambia.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
-    },
-    {
-      "fecha": "2026-11-24T20:32:00Z",
-      "tipo": "MEJORA",
-      "texto": "Los pedidos que despachas con DistriSex ahora muestran junto a su número el número y el estado que tienen allá; si DistriSex no lo recibe, ves el motivo ahí mismo.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
     }
   ],
-  "commit": "f3d4dfea7dcb7873d3ac3c9940f2d9de958524e6",
+  "commit": "d69a8b4b76210d91970c07b2883cd8f646151669",
   "cambiosSinCommit": 0
 }
