@@ -1,17 +1,27 @@
 {
-  "version": "2026.12.04.2 - 4 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-04T16:04:14.823Z",
+  "version": "2026.12.04.3 - 4 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-04T16:24:23.994Z",
   "notas": [
     {
-      "fecha": "2026-12-04T15:30:00Z",
-      "tipo": "NUEVO",
-      "texto": "Cuando un cliente te escribe, te llega un aviso con sonido en la campana, estés en la pantalla que estés de Katuq. Si el chat no tiene asesor, el aviso les llega a los asesores disponibles. Al tocarlo se abre ese chat.",
+      "fecha": "2026-12-04T16:11:00Z",
+      "tipo": "CORRIGE",
+      "texto": "En la ficha del cliente dentro del chat, «Ver ficha del cliente» ya abre la ficha de esa persona en Clientes, y al tocar un pedido ves su detalle ahí mismo (productos, pago, entrega y dirección) sin salir del chat, con un botón para abrirlo en Pedidos.",
       "modulos": [
-        "comunicaciones/bandeja"
+        "comunicaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-04T16:11:00Z",
+      "tipo": "CORRIGE",
+      "texto": "En la ficha del cliente dentro del chat, «Ver ficha del cliente» ya abre la ficha de esa persona en Clientes, y al tocar un pedido ves su detalle ahí mismo (productos, pago, entrega y dirección) sin salir del chat, con un botón para abrirlo en Pedidos.",
+      "modulos": [
+        "comunicaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
     {
       "fecha": "2026-12-04T15:30:00Z",
       "tipo": "NUEVO",
@@ -485,16 +495,8 @@
         "notificaciones/whatsapp/inbox",
         "marketing/campanas"
       ]
-    },
-    {
-      "fecha": "2026-11-27T23:16:00Z",
-      "tipo": "MEJORA",
-      "texto": "Solo un administrador de tu tienda puede conectar o desconectar Instagram, Facebook y TikTok.",
-      "modulos": [
-        "notificaciones/instagram/inbox"
-      ]
     }
   ],
-  "commit": "2ceddbf08367ab7d012e7a5042603b9d9c7b2e50",
+  "commit": "86e968102e378fae2e18ce7f00e9205186d09791",
   "cambiosSinCommit": 0
 }

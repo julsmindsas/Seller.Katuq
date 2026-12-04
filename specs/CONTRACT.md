@@ -15006,3 +15006,4 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
   - Tocar un pedido de la ficha lo despliega ahí mismo (`app-chat-pedido`, en `InboxCoreModule`): estado de pago y de proceso, productos y cantidades, total, falta por pagar (no en pagos caídos), entrega, fecha, dirección y asesor, con «Abrir en Pedidos». Lee `GET /v1/orders/getOrderByNroPedido/:nro` (empresa del token). Fechas en dd/mm/aaaa.
 - **Pruebas:** `tests/mensajes` 63/63; build de producción sin errores; sin gradientes nuevos y sin clases con «p-». Navegador con el arnés local (katuq_dev, solo lectura) a 1700, 1440 y 390 px: FLORECER (ficha abre el panel del cliente) y ALMARA (pedido DAD-005969 desplegado y «Abrir en Pedidos» lo encuentra).
 - **Sin cambios de servidor.**
+- **Publicado (4-dic, 11:25 a. m. hora de Colombia):** Seller 2026.12.04.3. Falta verlo con un asesor real.
