@@ -270,6 +270,8 @@ export interface ContactProfile {
   phoneHash: string;
   phoneMasked: string;
   clienteNombre?: string;
+  /** Id de la ficha en `clients` (abre la ficha en Clientes). */
+  clienteId?: string | null;
   profileName?: string;
   isClienteRegistrado: boolean;
   lead?: ContactProfileLead | null;

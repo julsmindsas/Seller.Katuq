@@ -58,8 +58,25 @@ export class MetaContactPanelComponent implements OnChanges, OnDestroy {
       .subscribe((t) => this.ejecutarBusqueda(t));
   }
 
+  /** Pedido desplegado en la ficha (su detalle se ve sin salir del chat). */
+  pedidoAbierto: string | null = null;
+
+  alternarPedido(nro: string): void {
+    this.pedidoAbierto = this.pedidoAbierto === nro ? null : nro;
+  }
+
+  /** «Ver ficha del cliente»: Clientes abre la ficha del cliente vinculado. */
+  get fichaQueryParams(): Record<string, string> {
+    const c = this.perfil?.cliente;
+    const p: Record<string, string> = {};
+    if (c?.nombre) p['buscar'] = c.nombre;
+    if (c?.id) p['cliente'] = c.id;
+    return p;
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['identidadHash'] || changes['canal']) {
+      this.pedidoAbierto = null;
       this.resultados = [];
       this.termino = '';
       this.cargarPerfil();

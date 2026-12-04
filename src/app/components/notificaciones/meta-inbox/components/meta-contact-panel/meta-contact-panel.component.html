@@ -62,6 +62,14 @@
         <span class="mp__origen" *ngIf="perfil.origenVinculo === 'sugerido_ia'">
           {{ 'notificaciones.meta.suggestedLink' | translate }}
         </span>
+        <a
+          *ngIf="perfil.cliente?.id"
+          class="mp__ficha"
+          [routerLink]="['/ventas/clienteslista']"
+          [queryParams]="fichaQueryParams"
+        >
+          <span class="mp__ficha-texto">{{ 'notificaciones.whatsapp.contact.viewCustomer' | translate }}</span>
+        </a>
       </div>
 
       <div class="mp__bloque" *ngIf="perfil.lead">
@@ -75,15 +83,21 @@
         <p class="mp__sin-resultados" *ngIf="perfil.pedidos.length === 0">
           {{ 'notificaciones.meta.noOrders' | translate }}
         </p>
-        <a
-          class="mp__pedido"
-          *ngFor="let p of perfil.pedidos"
-          [routerLink]="p.deepLink"
-        >
-          <span class="mp__pedido-nro">{{ p.nroPedido }}</span>
-          <span class="mp__pedido-estado" *ngIf="p.estado">{{ p.estado }}</span>
-          <span class="mp__pedido-total">{{ p.total | copMoneda }}</span>
-        </a>
+        <ng-container *ngFor="let p of perfil.pedidos">
+          <button
+            type="button"
+            class="mp__pedido"
+            [class.is-open]="pedidoAbierto === p.nroPedido"
+            [attr.aria-expanded]="pedidoAbierto === p.nroPedido"
+            (click)="alternarPedido(p.nroPedido)"
+            [title]="'notificaciones.chatPedido.verDetalle' | translate: { numero: p.nroPedido }"
+          >
+            <span class="mp__pedido-nro">{{ p.nroPedido }}</span>
+            <span class="mp__pedido-estado" *ngIf="p.estado">{{ p.estado }}</span>
+            <span class="mp__pedido-total">{{ p.total | copMoneda }}</span>
+          </button>
+          <app-chat-pedido *ngIf="pedidoAbierto === p.nroPedido" [nroPedido]="p.nroPedido"></app-chat-pedido>
+        </ng-container>
       </div>
     </ng-container>
   </ng-container>

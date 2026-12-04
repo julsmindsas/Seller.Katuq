@@ -2,6 +2,8 @@ import { NgModule } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { TranslateModule } from "@ngx-translate/core";
+// Sin RouterModule los enlaces de la ficha del chat no navegaban.
+import { RouterModule } from "@angular/router";
 
 import { InboxCoreModule } from "../inbox-core/inbox-core.module";
 import { TextoChatPipe } from "../inbox-core/formato/texto-chat.pipe";
@@ -20,7 +22,7 @@ import { MetaAdjuntarComponent } from "./adjuntos/meta-adjuntar/meta-adjuntar.co
  */
 @NgModule({
   declarations: [MetaHiloDetalleComponent, MetaContactPanelComponent, MetaAdjuntoVistaComponent, MetaAdjuntarComponent],
-  imports: [CommonModule, FormsModule, TranslateModule, CopMonedaPipe, InboxCoreModule, TextoChatPipe],
+  imports: [CommonModule, FormsModule, RouterModule, TranslateModule, CopMonedaPipe, InboxCoreModule, TextoChatPipe],
   exports: [MetaHiloDetalleComponent, MetaContactPanelComponent],
 })
 export class MetaInboxPiezasModule {}

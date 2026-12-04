@@ -154,9 +154,30 @@ $chip-borde: #e9e7f3;
     border-radius: 10px;
     text-decoration: none;
     color: $ink;
+    // Botón que despliega el detalle del pedido sin salir del chat.
+    appearance: none;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
     &:hover { background: var(--ds-row-hover); }
+    &.is-open { background: #efe9ff; }
     &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 1px; }
   }
+  &__ficha {
+    display: inline-block;
+    margin-top: 4px;
+    color: #5F3FE0 !important;
+    font-size: 12.5px !important;
+    font-weight: 700;
+    letter-spacing: normal;
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
+    &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 2px; }
+  }
+  &__ficha-texto { color: inherit !important; font-size: inherit !important; }
   &__pedido-nro {
     font-family: 'JetBrains Mono', ui-monospace, monospace;
     font-size: 12px;

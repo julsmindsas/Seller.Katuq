@@ -14995,3 +14995,14 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Seller:** tipo nuevo en la campana (ícono y nombre en 4 idiomas). Los avisos de chats (nuevo, sin responder, mención) suenan (dos notas generadas en el navegador, como la bandeja de redes), duran 8 s y al tocarlos abren el chat.
 - **Pruebas:** backend: 63 pruebas de mensajería y 27 del bot de Opttia sin fallas; 9 casos nuevos locales (D-566) del aviso (dueño, repetición, bot y traspaso, cola, vendedores, ausentes, coordinadores, Instagram, fallo de la campana). Seller: `tests/mensajes` 63/63 y build de producción sin errores. Falta verlo con un mensaje real.
 - **Publicado (4-dic, 11:05 a. m. hora de Colombia):** servidor `55443f0f` y Seller 2026.12.04.2. Falta verlo con un mensaje real.
+
+### 2026-12-04 — D-756: la ficha del cliente en el chat abre la ficha y muestra el detalle de los pedidos (CONV)
+
+- **Pedido (Daniel, 4-dic):** «las fichas o los botones de ver ficha del cliente no sirve, y no me da para dar clic en los pedidos si quiero más detalle, mejoremos esa experiencia de CRM».
+- **Causa:** los módulos de piezas de los buzones (`WhatsappInboxPiezasModule`, `MetaInboxPiezasModule`) no importaban `RouterModule` (`SharedModule` lo importa pero no lo exporta), así que `routerLink` no hacía nada: «Ver ficha del cliente», los pedidos, «Ver todos» y la oportunidad no navegaban (`href` vacío, comprobado en el navegador).
+- **Qué cambió (solo Seller, presentación y navegación):**
+  - `RouterModule` en los dos módulos de piezas y en `InboxCoreModule`.
+  - «Ver ficha del cliente» abre la ficha de esa persona: Clientes acepta `?cliente=<id>` y abre el panel de detalle sin esperar la lista (el perfil del chat ya traía `clienteId`; el servicio lo descartaba). En Instagram/Facebook/TikTok se agrega el mismo enlace para el cliente vinculado.
+  - Tocar un pedido de la ficha lo despliega ahí mismo (`app-chat-pedido`, en `InboxCoreModule`): estado de pago y de proceso, productos y cantidades, total, falta por pagar (no en pagos caídos), entrega, fecha, dirección y asesor, con «Abrir en Pedidos». Lee `GET /v1/orders/getOrderByNroPedido/:nro` (empresa del token). Fechas en dd/mm/aaaa.
+- **Pruebas:** `tests/mensajes` 63/63; build de producción sin errores; sin gradientes nuevos y sin clases con «p-». Navegador con el arnés local (katuq_dev, solo lectura) a 1700, 1440 y 390 px: FLORECER (ficha abre el panel del cliente) y ALMARA (pedido DAD-005969 desplegado y «Abrir en Pedidos» lo encuentra).
+- **Sin cambios de servidor.**

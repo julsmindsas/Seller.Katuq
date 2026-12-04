@@ -2,6 +2,8 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
+import { RouterModule } from '@angular/router';
+import { CopMonedaPipe } from '../../../shared/pipes/cop-moneda.pipe';
 
 import { SelectorEquipoModule } from '../../../shared/components/selector-equipo/selector-equipo.module';
 import { ChatDuenoComponent } from './chat-dueno/chat-dueno.component';
@@ -11,6 +13,7 @@ import { ChatAyudaComponent } from './chat-ayuda/chat-ayuda.component';
 import { ChatRapidosComponent } from './chat-rapidos/chat-rapidos.component';
 import { ChatNotasComponent } from './chat-notas/chat-notas.component';
 import { ChipLineaComponent } from './chip-linea/chip-linea.component';
+import { ChatPedidoComponent } from './chat-pedido/chat-pedido.component';
 
 /**
  * Piezas de presentación compartidas por los buzones (D-437), sin depender del
@@ -19,7 +22,7 @@ import { ChipLineaComponent } from './chip-linea/chip-linea.component';
  * usa ya; Meta las adopta en el cambio de unificación de buzones.
  */
 @NgModule({
-  imports: [CommonModule, FormsModule, SelectorEquipoModule, TranslateModule],
+  imports: [CommonModule, FormsModule, RouterModule, SelectorEquipoModule, TranslateModule, CopMonedaPipe],
   declarations: [
     ChatDuenoComponent,
     ChatNotasComponent,
@@ -28,6 +31,7 @@ import { ChipLineaComponent } from './chip-linea/chip-linea.component';
     ChatEtiquetasComponent,
     ChatRapidosComponent,
     ChatAyudaComponent,
+    ChatPedidoComponent,
   ],
   exports: [
     ChatDuenoComponent,
@@ -37,6 +41,7 @@ import { ChipLineaComponent } from './chip-linea/chip-linea.component';
     ChatEtiquetasComponent,
     ChatRapidosComponent,
     ChatAyudaComponent,
+    ChatPedidoComponent,
   ],
 })
 export class InboxCoreModule {}

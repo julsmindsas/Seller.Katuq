@@ -62,12 +62,14 @@
       <h5 class="contact-panel__label">{{ 'notificaciones.whatsapp.contact.lastOrders' | translate }}</h5>
 
       <div class="contact-panel__orders" *ngIf="visibleOrders.length > 0">
-        <a
-          *ngFor="let order of visibleOrders; trackBy: trackByOrder"
+        <div class="contact-panel__order-item" *ngFor="let order of visibleOrders; trackBy: trackByOrder">
+        <button
+          type="button"
           class="contact-panel__order"
-          [routerLink]="['/ventas/pedidos']"
-          [queryParams]="orderQueryParams(order)"
-          [title]="'notificaciones.whatsapp.contact.openOrder' | translate: { numero: order.nroPedido }"
+          [class.is-open]="pedidoAbierto === order.nroPedido"
+          [attr.aria-expanded]="pedidoAbierto === order.nroPedido"
+          (click)="alternarPedido(order.nroPedido)"
+          [title]="'notificaciones.chatPedido.verDetalle' | translate: { numero: order.nroPedido }"
         >
           <div class="contact-panel__order-top">
             <span class="contact-panel__order-num">{{ order.nroPedido }}</span>
@@ -80,7 +82,7 @@
           </div>
           <div class="contact-panel__order-bottom">
             <span class="contact-panel__muted">
-              {{ order.fechaCreacion | date: "shortDate" }}
+              {{ order.fechaCreacion | date: "dd/MM/yyyy" }}
             </span>
             <span class="contact-panel__order-total">
               {{
@@ -89,7 +91,9 @@
               }}
             </span>
           </div>
-        </a>
+        </button>
+        <app-chat-pedido *ngIf="pedidoAbierto === order.nroPedido" [nroPedido]="order.nroPedido"></app-chat-pedido>
+        </div>
       </div>
 
       <a
@@ -116,7 +120,7 @@
         *ngIf="profile.isClienteRegistrado"
         class="contact-panel__cta contact-panel__cta--ghost"
         [routerLink]="['/ventas/clienteslista']"
-        [queryParams]="profile.clienteNombre ? { buscar: profile.clienteNombre } : {}"
+        [queryParams]="fichaQueryParams"
         [title]="'notificaciones.whatsapp.contact.viewCustomerTitle' | translate"
       >
         {{ 'notificaciones.whatsapp.contact.viewCustomer' | translate }}

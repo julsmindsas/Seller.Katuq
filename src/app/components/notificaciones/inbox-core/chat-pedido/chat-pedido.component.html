@@ -1,0 +1,63 @@
+<div class="cp" role="region" [attr.aria-label]="'notificaciones.chatPedido.titulo' | translate: { numero: nroPedido }">
+  <p class="cp__estado" *ngIf="cargando">{{ 'notificaciones.chatPedido.cargando' | translate }}</p>
+
+  <div class="cp__estado cp__estado--fallo" *ngIf="!cargando && fallo">
+    <span class="cp__texto">{{ 'notificaciones.chatPedido.noCargo' | translate }}</span>
+    <button type="button" class="cp__reintentar" (click)="cargar()">{{ 'notificaciones.chatPedido.reintentar' | translate }}</button>
+  </div>
+
+  <ng-container *ngIf="!cargando && resumen as r">
+    <div class="cp__chips">
+      <span class="cp__chip" *ngIf="r.estadoPago">
+        <span class="cp__clave">{{ 'notificaciones.chatPedido.pago' | translate }}</span>
+        <span class="cp__valor">{{ r.estadoPago }}</span>
+      </span>
+      <span class="cp__chip" *ngIf="r.estadoProceso">
+        <span class="cp__clave">{{ 'notificaciones.chatPedido.proceso' | translate }}</span>
+        <span class="cp__valor">{{ r.estadoProceso }}</span>
+      </span>
+    </div>
+
+    <ul class="cp__productos" *ngIf="r.productos.length">
+      <li class="cp__producto" *ngFor="let l of r.productos">
+        <span class="cp__cant">{{ l.cantidad }}×</span>
+        <span class="cp__nombre" [attr.title]="l.nombre">{{ l.nombre }}</span>
+      </li>
+      <li class="cp__mas" *ngIf="totalLineas > maxProductos">
+        <span class="cp__texto">{{ 'notificaciones.chatPedido.masProductos' | translate: { n: totalLineas - maxProductos } }}</span>
+      </li>
+    </ul>
+
+    <dl class="cp__datos">
+      <div class="cp__fila" *ngIf="r.total !== null">
+        <dt>{{ 'notificaciones.chatPedido.total' | translate }}</dt>
+        <dd>{{ r.total | copMoneda }}</dd>
+      </div>
+      <div class="cp__fila" *ngIf="r.faltaPorPagar !== null && r.faltaPorPagar > 0 && !r.caido">
+        <dt>{{ 'notificaciones.chatPedido.falta' | translate }}</dt>
+        <dd class="cp__alerta">{{ r.faltaPorPagar | copMoneda }}</dd>
+      </div>
+      <div class="cp__fila" *ngIf="r.formaEntrega">
+        <dt>{{ 'notificaciones.chatPedido.entrega' | translate }}</dt>
+        <dd>{{ r.formaEntrega }}</dd>
+      </div>
+      <div class="cp__fila" *ngIf="r.fechaEntrega">
+        <dt>{{ 'notificaciones.chatPedido.fechaEntrega' | translate }}</dt>
+        <dd>{{ r.fechaEntrega | date: 'dd/MM/yyyy' }}<ng-container *ngIf="r.horarioEntrega"> · {{ r.horarioEntrega }}</ng-container></dd>
+      </div>
+      <div class="cp__fila" *ngIf="r.direccion">
+        <dt>{{ 'notificaciones.chatPedido.direccion' | translate }}</dt>
+        <dd>{{ r.direccion }}</dd>
+      </div>
+      <div class="cp__fila" *ngIf="r.asesor">
+        <dt>{{ 'notificaciones.chatPedido.asesor' | translate }}</dt>
+        <dd>{{ r.asesor }}</dd>
+      </div>
+    </dl>
+
+    <a class="cp__abrir" [routerLink]="['/ventas/pedidos']" [queryParams]="enlacePedidos">
+      <span class="cp__texto">{{ 'notificaciones.chatPedido.abrir' | translate }}</span>
+      <i class="fa fa-external-link" aria-hidden="true"></i>
+    </a>
+  </ng-container>
+</div>

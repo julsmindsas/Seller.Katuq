@@ -150,6 +150,12 @@ export class ClientesListaComponent implements OnInit, OnDestroy {
                 // Primera carga: valen los filtros guardados que la pantalla muestra.
                 this.cargarClientes({ aplicar: true });
             }
+            // Desde la ficha de un chat (?cliente=<id>): abre la ficha de esa persona sin esperar la lista.
+            const clienteId = (params['cliente'] || '').toString().trim();
+            if (clienteId && /^[A-Za-z0-9_-]{1,64}$/.test(clienteId) && this.clienteDetalle?.cd !== clienteId) {
+                this.fichaPendiente = null;
+                this.verDetalles({ cd: clienteId, nombres_completos: buscar || '' });
+            }
         });
 
         this.clientConfig.loadClientTags().subscribe(tags => {

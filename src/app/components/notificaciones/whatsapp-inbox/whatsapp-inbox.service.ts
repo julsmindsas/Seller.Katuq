@@ -185,6 +185,7 @@ export class WhatsappInboxService extends BaseService {
         // Sin número, vacío: la cabecera usa el de la fila o «Contacto», nunca signos de pregunta.
         phoneMasked: p?.phoneMasked || "",
         clienteNombre: p?.clienteNombre || undefined,
+        clienteId: typeof p?.clienteId === 'string' && p.clienteId ? p.clienteId : null,
         profileName: p?.profileName || undefined,
         isClienteRegistrado: !!p?.isClienteRegistrado,
         hasOrderHistory: !!p?.hasOrderHistory,

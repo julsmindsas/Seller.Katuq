@@ -148,9 +148,21 @@
     border-radius: var(--km-radius-sm);
     text-decoration: none;
     background: var(--km-surface);
+    // Es un botón que despliega el detalle del pedido (antes un enlace que no navegaba).
+    appearance: none;
+    width: 100%;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    cursor: pointer;
 
     &:hover {
       border-color: #d9cffb;
+      background: #faf8ff;
+    }
+
+    &.is-open {
+      border-color: #5F3FE0;
       background: #faf8ff;
     }
   }

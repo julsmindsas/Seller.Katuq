@@ -54,6 +54,7 @@ export class WhatsappContactPanelComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes["phoneHash"] || changes["lineId"]) {
+      this.pedidoAbierto = null;
       this.loadAll();
     }
   }
@@ -161,6 +162,21 @@ export class WhatsappContactPanelComponent implements OnChanges {
    * centro del rango (±2 días) para asegurar que entra en el filtro de fechas
    * del listado, sin abrir un rango innecesariamente amplio.
    */
+  /** Pedido desplegado en la ficha (su detalle se ve sin salir del chat). */
+  pedidoAbierto: string | null = null;
+
+  alternarPedido(nro: string): void {
+    this.pedidoAbierto = this.pedidoAbierto === nro ? null : nro;
+  }
+
+  /** «Ver ficha del cliente»: Clientes abre la ficha de esta persona (`cliente`) con la lista ya buscándola. */
+  get fichaQueryParams(): Record<string, string> {
+    const p: Record<string, string> = {};
+    if (this.profile?.clienteNombre) p['buscar'] = this.profile.clienteNombre;
+    if (this.profile?.clienteId) p['cliente'] = this.profile.clienteId;
+    return p;
+  }
+
   orderQueryParams(order: Order): Record<string, string> {
     const params: Record<string, string> = { buscar: order.nroPedido };
     if (order.fechaCreacion) {

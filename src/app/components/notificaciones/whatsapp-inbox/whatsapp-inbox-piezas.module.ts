@@ -1,6 +1,8 @@
 import { NgModule } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
+// Sin RouterModule los enlaces de la ficha del chat («Ver ficha del cliente», los pedidos) no navegaban.
+import { RouterModule } from "@angular/router";
 
 import { SharedModule } from "../../../shared/shared.module";
 import { InboxCoreModule } from "../inbox-core/inbox-core.module";
@@ -39,7 +41,7 @@ import { WaEmojisComponent } from "./adjuntos/wa-emojis/wa-emojis.component";
     WaUbicacionContactoComponent,
     WaEmojisComponent,
   ],
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, SharedModule, InboxCoreModule, TextoChatPipe, PickerModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, SharedModule, InboxCoreModule, TextoChatPipe, PickerModule],
   exports: [WhatsappThreadDetailComponent, WhatsappContactPanelComponent, PhoneMaskPipe],
 })
 export class WhatsappInboxPiezasModule {}
