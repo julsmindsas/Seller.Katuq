@@ -15006,7 +15006,6 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Pruebas:** `tests/mensajes` 63/63; build de producción sin errores; sin gradientes nuevos y sin clases con «p-». Navegador con el arnés local (katuq_dev, solo lectura) a 1700, 1440 y 390 px: FLORECER (ficha abre el panel del cliente) y ALMARA (pedido DAD-005969 desplegado y «Abrir en Pedidos» lo encuentra).
 - **Sin cambios de servidor.**
 - **Publicado (4-dic, 11:25 a. m. hora de Colombia):** Seller 2026.12.04.3. Falta verlo con un asesor real.
-<<<<<<< HEAD
 
 ### 2026-12-04 — D-757: Bandeja: «Pasar» con estado y carga, filtros de Cerrados, chat fijado desde Informes y cupo de Opttia (CONV; ticket 1671, puntos 1, 2, 4 y 5)
 
@@ -15054,8 +15053,6 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **WhatsApp en Integraciones:** estado arriba con un solo «Conectar número», cada número como tarjeta («Editar» y «Más»), «Avisos de pedidos» en su tarjeta y lo técnico en «Avanzado», cerrado al entrar. Las variantes con y sin consola usan el mismo orden.
 - **Pruebas:** `tests/mensajes` 78/78; build de producción sin errores; navegador con el arnés local a 1440 y 390 px (Bandeja, chat de WhatsApp y de redes, configuración y WhatsApp en Integraciones), sin scroll horizontal ni errores. Guardar no se probó porque el arnés no escribe.
 - **Pendiente pedido por Daniel:** retirar las banderas `bandejaUnica`, `whatsappConsola`, `whatsappMultiNumero` y `whatsappMetaDirecto` (encendidas para todos) al cerrar el rediseño. MUNDO SORPRESA las tiene encendidas desde hoy.
-||||||| 2ad84ed0
-=======
 
 ### 4-dic-2026 — KLAN-E3 (ticket 1397), primera pieza: los asistentes de IA en robots.txt (aws-claude-1)
 
@@ -15064,4 +15061,3 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Ya existía y cumple el ticket:** sitemap, canonical, `indexable` por página, verificación de Search Console por etiqueta, Product/Offer, FAQPage, Organization/LocalBusiness con NIT y redes, BreadcrumbList y `llms.txt`.
 - **Falta de E3:** bloque de respuesta directa (E3.5), preguntas propuestas por Opttia (E3.6), hechos citables y fechados (E3.7), schema `Service`, validar el schema antes de publicar, `noindex` por defecto en landings con vigencia, lectura de Search Console (E3.4) y la medición de visibilidad en IA (E3.10), que pide decisión de costo.
 - **Pruebas:** 5 comprobaciones locales; 72 pruebas de sitios pasan y 9 ya fallaban antes del cambio. Build de producción del Seller sin errores.
->>>>>>> origin/feature/venta-asistida-mejorada
