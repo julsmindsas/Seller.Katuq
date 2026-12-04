@@ -15064,7 +15064,7 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 
 - **Publicado (4-dic-2026, 21:38 UTC):** D-757, D-758 y D-759 en Seller 2026.12.04.4; servidor `49261872` en producción (katuq-api en línea).
 
-### 2026-12-04 — D-761: comprobación de funciones de Comunicaciones y sus arreglos (CONV)
+### 2026-12-04 — D-760: comprobación de funciones de Comunicaciones y sus arreglos (CONV)
 
 - **Pedido:** Daniel (4-dic): asegurar que funcionen tomar, soltar, informes, permisos y seguridad, «y que si encienden Opttia este responda de acuerdo a lo que le configuraron».
 - **Cómo:** seis agentes comprobaron cada área con pruebas en memoria y otros seis intentaron refutar cada hallazgo. Tres agentes arreglaron y tres revisaron; una segunda ronda cerró lo que encontró la revisión.
