@@ -26,6 +26,8 @@ import {
 import {
   AccionHilo,
   AjustesAtencion,
+  AsesorMarcado,
+  AsesoresAtencion,
   CatalogosAtencion,
   ColaAtencion,
   ColaBasica,
@@ -241,6 +243,13 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
   guardandoAjustes = false;
   ajustesGuardados = false;
   errorAjustes = false;
+  /** Ticket 1662: quién atiende chats (solo el administrador, en Canales de atención). */
+  asesoresConfig: AsesoresAtencion | null = null;
+  asesoresCargando = false;
+  asesoresError = false;
+  guardandoAsesores = false;
+  asesoresGuardados = false;
+  errorAsesores = "";
 
   // Ayuda de Opttia (D-730): texto que «Usar» pone en el cuadro de escribir y lo que el cuadro contestó.
   // Son campos estables (no se arman en la plantilla) y se sueltan al cambiar de chat.
@@ -883,6 +892,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
     }
     // Al entrar a la configuración se trae el catálogo al día (lo escrito en una tarjeta no se pisa: ver `sucio`).
     if ((vista === "equipo" || vista === "ajustes") && this.esAdmin) this.cargarCatalogos();
+    if (vista === "ajustes" && this.esAdmin) this.cargarAsesores();
   }
 
   /** Pestañas con flechas, Inicio y Fin (patrón de pestañas): mueven la elegida y el foco. */
@@ -1454,23 +1464,78 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
           this.miNombre = yo.nombre || "";
           this.cupoAyuda = esCupoAyuda(yo.cupoAyuda) ? yo.cupoAyuda : undefined;
           this.cargarCatalogos();
-          this.atencionSrv
-            .equipo()
-            .pipe(takeUntil(this.destroy$))
-            .subscribe({
-              next: (equipo) => {
-                this.asesores = equipo;
-                this.equipo = equipo.map((m) => ({ email: m.email, nombre: m.nombre, rol: m.rol }));
-                this.armarEquipoPasar();
-              },
-              error: () => undefined,
-            });
+          this.cargarEquipo();
           if (this.coordina) this.cargarResumen();
           this.cargarCuentas(true);
           this.cargarColas();
           this.resolverVistaPendiente();
         },
         error: () => this.resolverVistaPendiente(),
+      });
+  }
+
+  /**
+   * El equipo de atención (filtro de asesor, «Pasar», menciones, colas). Con la lista «Quién atiende chats»
+   * (ticket 1662) el servidor manda solo a los marcados. Un fallo conserva el equipo anterior.
+   */
+  private cargarEquipo(): void {
+    this.atencionSrv
+      .equipo()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (equipo) => {
+          this.asesores = equipo;
+          this.equipo = equipo.map((m) => ({ email: m.email, nombre: m.nombre, rol: m.rol }));
+          this.armarEquipoPasar();
+        },
+        error: () => undefined,
+      });
+  }
+
+  /** Ticket 1662: todo el equipo con su marca, para la tarjeta «Quién atiende chats». Solo el administrador. */
+  cargarAsesores(): void {
+    if (!this.atencion || !this.esAdmin || this.asesoresCargando) return;
+    this.asesoresCargando = true;
+    this.asesoresError = false;
+    this.atencionSrv
+      .asesores()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (datos) => {
+          this.asesoresCargando = false;
+          this.asesoresConfig = datos;
+        },
+        error: () => {
+          this.asesoresCargando = false;
+          this.asesoresError = true;
+        },
+      });
+  }
+
+  /**
+   * Ticket 1662: guarda quién atiende chats. Al guardar se recargan el equipo y el resumen, para que las listas y
+   * el contador de asesores disponibles coincidan con lo marcado.
+   */
+  guardarAsesores(asesores: AsesorMarcado[]): void {
+    if (this.guardandoAsesores) return;
+    this.guardandoAsesores = true;
+    this.asesoresGuardados = false;
+    this.errorAsesores = "";
+    this.atencionSrv
+      .guardarAsesores(asesores)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (datos) => {
+          this.guardandoAsesores = false;
+          this.asesoresGuardados = true;
+          this.asesoresConfig = datos;
+          this.cargarEquipo();
+          this.cargarResumen(true);
+        },
+        error: (err) => {
+          this.guardandoAsesores = false;
+          this.errorAsesores = this.mensajeDe(err, "notificaciones.bandeja.asesores.errorGuardar");
+        },
       });
   }
 

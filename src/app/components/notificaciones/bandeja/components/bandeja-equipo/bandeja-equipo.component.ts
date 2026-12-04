@@ -10,6 +10,8 @@ import {
 
 import {
   AjustesAtencion,
+  AsesorMarcado,
+  AsesoresAtencion,
   CargaAsesor,
   CatalogosAtencion,
   ColaAtencion,
@@ -88,6 +90,15 @@ export class BandejaEquipoComponent implements OnChanges {
   @Input() errorCatClave = '';
   @Input() errorCatMensaje = '';
 
+  // ─── Quién atiende chats (ticket 1662): campos estables de quien aloja; solo el administrador ───
+  @Input() asesoresConfig: AsesoresAtencion | null = null;
+  @Input() asesoresCargando = false;
+  @Input() asesoresError = false;
+  @Input() guardandoAsesores = false;
+  @Input() asesoresGuardados = false;
+  /** Mensaje del servidor (o el general) al fallar el guardado; vacío = sin error. */
+  @Input() errorAsesores = '';
+
   /** Correo del asesor, o `sin-asignar`: la bandeja filtra la lista y vuelve a Chats. */
   @Output() verAsesor = new EventEmitter<string>();
   @Output() reintentar = new EventEmitter<void>();
@@ -98,6 +109,9 @@ export class BandejaEquipoComponent implements OnChanges {
   @Output() guardarColas = new EventEmitter<ColaAtencion[]>();
   /** Un pedazo de los catálogos con su tarjeta de origen. */
   @Output() guardarCatalogos = new EventEmitter<{ clave: string; parcial: Partial<CatalogosAtencion> }>();
+  /** Ticket 1662: la lista de personas marcadas para guardar. */
+  @Output() guardarAsesores = new EventEmitter<AsesorMarcado[]>();
+  @Output() reintentarAsesores = new EventEmitter<void>();
 
   readonly minutosMax = 240;
   readonly sinAsignar = ASESOR_SIN_ASIGNAR;

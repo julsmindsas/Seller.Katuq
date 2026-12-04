@@ -1,0 +1,97 @@
+// Tarjeta «Quién atiende chats» (ticket 1662). Base: tarjetas de catálogos (plano, acento #5F3FE0, tokens --ds-*).
+// Ningún nombre de clase lleva «p-» (trampa de CSS global) y todo span con texto trae color y tamaño propios.
+@import '../catalogo-comun';
+
+.as-lista {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 1px solid $cfg-line;
+  border-radius: 11px;
+  list-style: none;
+  overflow: hidden;
+}
+
+.as-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-bottom: 1px solid $cfg-line-soft;
+
+  &:last-child { border-bottom: 0; }
+  &--marcada { background: $cfg-tint; }
+}
+
+.as-quien {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.as-nombre {
+  overflow: hidden;
+  color: $cfg-ink;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.as-datos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.as-dato {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: $cfg-muted;
+  font-size: 12px;
+  line-height: 1.4;
+
+  &--rol { color: $cfg-body; font-weight: 600; }
+}
+
+.as-aviso {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: $cfg-warn-soft;
+  color: $cfg-warn;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.as-marca {
+  flex: 0 0 180px;
+  max-width: 100%;
+}
+
+.as-estado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  color: $cfg-body;
+  font-size: 13px;
+}
+
+.as-estado__texto { color: $cfg-body; font-size: 13px; }
+
+@media (max-width: 480px) {
+  .as-marca { flex: 1 1 100%; }
+}
+
+.as-form { display: flex; flex-direction: column; gap: 12px; min-width: 0; }

@@ -166,6 +166,33 @@ export interface AjustesAtencion {
   minutosSinResponder: number;
 }
 
+/** Ticket 1662: marca de una persona en «Quién atiende chats». */
+export type MarcaAsesor = 'asesor' | 'supervisor';
+
+/** Ticket 1662: una persona del comercio en `GET /atencion/asesores`. */
+export interface PersonaAsesores {
+  email: string;
+  /** Vacío cuando la persona no tiene nombre (nunca el correo). */
+  nombre: string;
+  sinNombre: boolean;
+  /** Rol de la persona en Katuq, solo como dato. */
+  rolKatuq: string;
+  /** null = no atiende chats. */
+  marca: MarcaAsesor | null;
+}
+
+/** Ticket 1662: `GET`/`PUT /atencion/asesores`. `configurado` = la lista marca al menos a una persona del equipo. */
+export interface AsesoresAtencion {
+  configurado: boolean;
+  personas: PersonaAsesores[];
+}
+
+/** Ticket 1662: lo que se guarda por cada persona marcada. */
+export interface AsesorMarcado {
+  email: string;
+  rol: MarcaAsesor;
+}
+
 /** Una fila de carga por asesor en la vista Equipo. */
 export interface CargaAsesor {
   email: string;

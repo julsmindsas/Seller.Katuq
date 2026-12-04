@@ -1,0 +1,77 @@
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+
+import { AsesorMarcado, AsesoresAtencion } from '../../../../../shared/services/messaging/messaging.models';
+import {
+  FilaAsesor,
+  MAX_ASESORES,
+  asesoresParaGuardar,
+  conMarca,
+  cuentaMarcas,
+  filasDeAsesores,
+} from './bandeja-asesores.util';
+
+/**
+ * Tarjeta «Quién atiende chats» (ticket 1662, solo administrador, en Canales de atención): cada persona del
+ * comercio como «No atiende chats», «Asesor» o «Supervisor». Solo decide quién aparece en las listas, el reparto,
+ * los avisos y los informes; lo que cada uno puede ver o hacer sigue saliendo de su rol de Katuq.
+ * Mismo patrón que las otras tarjetas: copia al recibir mientras no esté «sucia» y no pisa lo elegido.
+ */
+@Component({
+  selector: 'app-bandeja-asesores',
+  templateUrl: './bandeja-asesores.component.html',
+  styleUrls: ['./bandeja-asesores.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class BandejaAsesoresComponent implements OnChanges {
+  /** Lo que devolvió el servidor: campo estable de quien aloja. */
+  @Input() datos: AsesoresAtencion | null = null;
+  @Input() cargando = false;
+  /** No se pudo traer la lista. */
+  @Input() error = false;
+  @Input() guardando = false;
+  @Input() guardadoOk = false;
+  /** Mensaje del servidor al fallar el guardado; vacío = sin error. */
+  @Input() errorServidor = '';
+
+  @Output() guardar = new EventEmitter<AsesorMarcado[]>();
+  @Output() reintentar = new EventEmitter<void>();
+
+  readonly maxAsesores = MAX_ASESORES;
+
+  filas: FilaAsesor[] = [];
+  sucio = false;
+
+  ngOnChanges(cambios: SimpleChanges): void {
+    if (cambios['guardadoOk'] && this.guardadoOk) this.sucio = false;
+    if ((cambios['datos'] || cambios['guardadoOk']) && !this.sucio) {
+      this.filas = filasDeAsesores(this.datos?.personas);
+    }
+  }
+
+  get cuenta(): { asesores: number; supervisores: number } {
+    return cuentaMarcas(this.filas);
+  }
+
+  get marcados(): number {
+    const c = this.cuenta;
+    return c.asesores + c.supervisores;
+  }
+
+  get demasiados(): boolean {
+    return this.marcados > this.maxAsesores;
+  }
+
+  cambiarMarca(f: FilaAsesor, marca: string): void {
+    this.filas = conMarca(this.filas, f.email, marca);
+    this.sucio = true;
+  }
+
+  enviar(): void {
+    if (!this.sucio || this.guardando || this.demasiados) return;
+    this.guardar.emit(asesoresParaGuardar(this.filas));
+  }
+
+  trackFila(_: number, f: FilaAsesor): string {
+    return f.email;
+  }
+}

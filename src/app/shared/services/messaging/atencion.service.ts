@@ -11,6 +11,8 @@ import {
   AccionHilo,
   AyudaOpttia,
   AjustesAtencion,
+  AsesorMarcado,
+  AsesoresAtencion,
   CatalogosAtencion,
   ColaAtencion,
   ColasAtencion,
@@ -120,6 +122,28 @@ export class AtencionService extends BaseService {
   /** PUT: solo el administrador. */
   guardarAjustes(ajustes: AjustesAtencion): Observable<AjustesAtencion> {
     return this.put<AjustesAtencion>(`${this.base}/ajustes`, ajustes);
+  }
+
+  /** Ticket 1662: todo el equipo con su marca en «Quién atiende chats». GET: quien coordina. */
+  asesores(): Observable<AsesoresAtencion> {
+    return this.get<Partial<AsesoresAtencion>>(`${this.base}/asesores`).pipe(map((res) => this.normalizarAsesores(res)));
+  }
+
+  /**
+   * Ticket 1662: guarda la lista entera (solo las personas marcadas); vacía = todos cuentan como equipo de chats.
+   * PUT: solo el administrador. Un 422 trae el mensaje en `error.message`.
+   */
+  guardarAsesores(asesores: AsesorMarcado[]): Observable<AsesoresAtencion> {
+    return this.put<Partial<AsesoresAtencion>>(`${this.base}/asesores`, { asesores }).pipe(
+      map((res) => this.normalizarAsesores(res)),
+    );
+  }
+
+  private normalizarAsesores(res: Partial<AsesoresAtencion> | null): AsesoresAtencion {
+    return {
+      configurado: !!res?.configurado,
+      personas: Array.isArray(res?.personas) ? (res?.personas as AsesoresAtencion['personas']) : [],
+    };
   }
 
   /** Dueño, notas e historial. Un 404 se entrega como sin dueño y sin notas. */

@@ -152,6 +152,19 @@
       ></app-bandeja-cola-editor>
     </section>
 
+    <!-- Ticket 1662: quién atiende chats (asesor o supervisor); solo el administrador -->
+    <app-bandeja-asesores
+      *ngIf="esAdmin && modo === 'ajustes'"
+      [datos]="asesoresConfig"
+      [cargando]="asesoresCargando"
+      [error]="asesoresError"
+      [guardando]="guardandoAsesores"
+      [guardadoOk]="asesoresGuardados"
+      [errorServidor]="errorAsesores"
+      (guardar)="guardarAsesores.emit($event)"
+      (reintentar)="reintentarAsesores.emit()"
+    ></app-bandeja-asesores>
+
     <!-- Catálogos de la fase E (D-728): motivos de cierre, etiquetas y respuestas rápidas; solo el administrador -->
     <app-bandeja-motivos
       *ngIf="esAdmin && modo === 'ajustes'"

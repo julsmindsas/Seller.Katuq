@@ -1,0 +1,67 @@
+<section class="ca-card" aria-labelledby="as-titulo">
+  <div class="ca-cabeza">
+    <h2 class="ca-titulo" id="as-titulo">{{ 'notificaciones.bandeja.asesores.titulo' | translate }}</h2>
+    <span class="ca-cuenta" *ngIf="filas.length">
+      {{ 'notificaciones.bandeja.asesores.cuenta' | translate: { asesores: cuenta.asesores, supervisores: cuenta.supervisores } }}
+    </span>
+  </div>
+  <p class="ca-ayuda">{{ 'notificaciones.bandeja.asesores.ayuda' | translate }}</p>
+  <p class="ca-ayuda">{{ 'notificaciones.bandeja.asesores.explica' | translate }}</p>
+
+  <div class="as-estado" role="status" *ngIf="cargando && !filas.length">
+    <span class="as-estado__texto">{{ 'notificaciones.bandeja.asesores.cargando' | translate }}</span>
+  </div>
+
+  <div class="as-estado" role="alert" *ngIf="error && !cargando && !filas.length">
+    <span class="as-estado__texto">{{ 'notificaciones.bandeja.asesores.errorCargar' | translate }}</span>
+    <button type="button" class="ca-btn ca-btn--sec" (click)="reintentar.emit()">
+      {{ 'notificaciones.bandeja.asesores.reintentar' | translate }}
+    </button>
+  </div>
+
+  <div class="ca-vacio" *ngIf="datos && !cargando && !error && !filas.length">
+    <span class="ca-vacio__icono"><i class="pi pi-users" aria-hidden="true"></i></span>
+    <span class="ca-vacio__titulo">{{ 'notificaciones.bandeja.asesores.vacioTitulo' | translate }}</span>
+    <span class="ca-vacio__texto">{{ 'notificaciones.bandeja.asesores.vacioTexto' | translate }}</span>
+  </div>
+
+  <form class="as-form" (ngSubmit)="enviar()" novalidate *ngIf="filas.length">
+    <ul class="as-lista">
+      <li class="as-fila" [class.as-fila--marcada]="!!f.marca" *ngFor="let f of filas; trackBy: trackFila">
+        <div class="as-quien">
+          <span class="as-nombre" [title]="f.nombre">{{ f.nombre }}</span>
+          <span class="as-aviso" *ngIf="f.sinNombre">{{ 'notificaciones.bandeja.asesores.sinNombre' | translate }}</span>
+          <span class="as-datos">
+            <span class="as-dato as-dato--rol">
+              {{ f.rolKatuq ? ('notificaciones.bandeja.asesores.rolKatuq' | translate: { rol: f.rolKatuq }) : ('notificaciones.bandeja.asesores.sinRol' | translate) }}
+            </span>
+            <span class="as-dato">{{ f.email }}</span>
+          </span>
+        </div>
+        <select
+          class="ca-caja as-marca"
+          [name]="'marca-' + f.email"
+          [attr.aria-label]="'notificaciones.bandeja.asesores.marca' | translate: { nombre: f.nombre }"
+          [ngModel]="f.marca"
+          (ngModelChange)="cambiarMarca(f, $event)"
+        >
+          <option value="">{{ 'notificaciones.bandeja.asesores.opciones.ninguna' | translate }}</option>
+          <option value="asesor">{{ 'notificaciones.bandeja.asesores.opciones.asesor' | translate }}</option>
+          <option value="supervisor">{{ 'notificaciones.bandeja.asesores.opciones.supervisor' | translate }}</option>
+        </select>
+      </li>
+    </ul>
+
+    <p class="ca-errores ca-errores--servidor" role="alert" *ngIf="demasiados">
+      {{ 'notificaciones.bandeja.asesores.maximo' | translate: { max: maxAsesores } }}
+    </p>
+    <p class="ca-errores ca-errores--servidor" role="alert" *ngIf="errorServidor">{{ errorServidor }}</p>
+
+    <div class="ca-pie">
+      <button type="submit" class="ca-btn" [disabled]="!sucio || guardando || demasiados">
+        {{ (guardando ? 'notificaciones.bandeja.equipo.ajustes.guardando' : 'notificaciones.bandeja.equipo.ajustes.guardar') | translate }}
+      </button>
+      <span class="ca-ok" role="status" *ngIf="guardadoOk && !sucio">{{ 'notificaciones.bandeja.equipo.ajustes.guardado' | translate }}</span>
+    </div>
+  </form>
+</section>
