@@ -15006,3 +15006,15 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Pruebas:** `tests/mensajes` 63/63; build de producción sin errores; sin gradientes nuevos y sin clases con «p-». Navegador con el arnés local (katuq_dev, solo lectura) a 1700, 1440 y 390 px: FLORECER (ficha abre el panel del cliente) y ALMARA (pedido DAD-005969 desplegado y «Abrir en Pedidos» lo encuentra).
 - **Sin cambios de servidor.**
 - **Publicado (4-dic, 11:25 a. m. hora de Colombia):** Seller 2026.12.04.3. Falta verlo con un asesor real.
+
+### 2026-12-04 — D-757: Bandeja: «Pasar» con estado y carga, filtros de Cerrados, chat fijado desde Informes y cupo de Opttia (CONV; ticket 1671, puntos 1, 2, 4 y 5)
+
+- **Pedido:** Jairo (29-nov), ticket 1671. El punto 3 salió con D-738; los puntos 6 (identificador de Meta) y 7 (enlace de pago, módulo de pagos) quedan fuera.
+- **Qué cambió (presentación y lectura, sin escribir datos):**
+  - **«Pasar» (punto 1):** quien coordina ve en cada persona su estado (Disponible/Ausente) y sus chats abiertos, tomados del resumen del equipo que ya existía (pedido de fondo, a lo más cada 30 s). Quien no coordina sigue viendo solo nombres: mostrarle la carga del equipo cambiaría lo que decidió D-725.
+  - **Cerrados (punto 2):** filtros por motivo, por quién cerró (incluye «Cierre automático») y por fecha, con «Quitar filtros»; cada fila dice «Cerrado: motivo · fecha · quién». El servidor agrega `cerradoEn`, `cerradoPor` y `cerradoPorNombre` a las filas de WhatsApp y de redes, de la misma lectura de `messaging_threads` (sin consultas ni índices nuevos). Reabrir ya existía («Abrir de nuevo» al abrir el chat). Los filtros trabajan sobre lo cargado; los chats más viejos llegan con «Cargar más».
+  - **Abrir chat desde Informes (punto 4):** ese chat queda primero en la lista, resaltado y con la marca «Abierto desde Informes» (y «no cumple los filtros» cuando aplica), hasta abrir otro.
+  - **Opttia (punto 5):** el panel muestra los usos que quedan del mes (o «sin tope») y deshabilita Resumir y Sugerir cuando se acaban. Mientras trabaja muestra pasos y segundos (avance estimado por tiempo; el servidor no informa avance). El servidor devuelve `cupo` en la respuesta de la ayuda y `cupoAyuda` en `GET /atencion/yo`, leído sin consumir.
+- **Código:** Seller `1bcfa2fb`; servidor `03851d89` (sin cambios en entrantes, salientes ni el bot de Opttia).
+- **Pruebas:** Seller `tests/mensajes` 72/72 (9 nuevas, locales); servidor mensajería 65/65 (5 nuevas, locales) y las del bot y envíos sin fallas; build de producción sin errores. Navegador con el arnés local (katuq_dev, solo lectura, FLORECER) a 1440 y 390 px: filtros de Cerrados, «Pasar» con «Disponible · Chats abiertos: 0» y «Quedan 1000 de 1000 usos de Opttia este mes», sin scroll horizontal ni errores. El chat fijado desde Informes quedó probado solo con pruebas.
+- **Al publicar:** servidor y Seller juntos; con el servidor viejo el Seller funciona sin cupo ni datos de cierre.
