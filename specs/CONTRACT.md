@@ -14977,8 +14977,8 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Choques:** en el servidor ninguno. En el Seller, traducciones (50 claves nuevas de Bold por idioma), notas de versión (las 8 de Bold quedaron con fecha de hoy para que salgan) y este contrato (se conservaron los dos lados).
 - **Revisión de arquitectura:** Bold entra como un proveedor más de `services/paymentGateway`, solo cuando el pedido lo pide y nunca cae a Wompi; todo detrás de las banderas por empresa `paymentGatewayBold` y `paymentRefundTracking` (apagadas); llaves en la configuración de integraciones; aviso de pago con firma, evento crudo, una sola aplicación y empresa comprobada. En el Seller: servicios sobre `BaseService`, sin gradientes ni primarios paralelos.
 - **Pruebas:** 102 pruebas de pedidos, pagos, tesorería, integraciones y empresas pasan sobre la unión; 4 (`soloLectura` y 3 de `pagoCuotas`) ya fallaban igual antes de unir. Build de producción del Seller sin errores.
-- **Antes de encender Bold en una empresa de producción:** crear en Postgres los índices de `orders` para buscar el pedido por link (`pagoInformation.linkId`, `referenciaPasarela`, `linkIds`, `referenciasPasarela`): Bold espera la respuesta en 2 segundos.
-- **Pendiente:** el guardián del ticket 1692 (una copia vieja del pedido no pisa el pago aprobado por la pasarela) reconoce el aprobado de Wompi; hay que sumarle el de Bold (`SALE_APPROVED`).
+- **Índices para Bold (corregido el 4-dic):** no hacen falta. aws-claude-2 midió en `katuq_dev`, con el adaptador, las cuatro búsquedas del pedido por link para ALMARA: 4 a 7 ms cada una, con el índice que ya existe.
+- **Ticket 1692 (ALMARA, DAD-015970), en producción el 4-dic (backend `469e2d2c`):** Wompi aprobó el pago y 99 segundos después una pantalla que tenía el pedido abierto desde antes lo guardó entero y lo devolvió a «Pendiente». `services/orders/conservarPagoDePasarela.js`: si el pedido guardado tiene un pago aprobado por la pasarela (Wompi o Bold) y la copia que llega no trae esa transacción, se conservan `pagoInformation`, el estado de pago y el pago asentado; una copia al día pasa sin cambios. Se aplica en `updateOrderInternal`, antes del guardián de tesorería y dentro de la transacción. Pruebas: 9 locales del guardián y las de edición de pedidos. Ticket cerrado; la nota anterior del ticket (centavos) estaba equivocada y quedó corregida.
 - **Chat:** «Ver ficha del cliente» del panel del contacto abre Clientes buscando a esa persona (`d918fe52`).
 - **Publicado y encendido en ALMARA (4-dic, aws-claude-2, Daniel: «publica y prende bold en almara»):** servidor `4380cc01` en producción (solo traía Bold y documentación; el aviso de Bold responde). `paymentGatewayBold` prendida en ALMARA FELICIDAD con `set-company-feature.js` (simulación primero); `paymentRefundTracking` sigue apagada. **Índices: no hicieron falta.** Medido en katuq_dev con el adaptador, las 4 consultas de `buscarPedido` para ALMARA (16.509 pedidos, con un link real) tardan 4-7 ms: el prefiltro `data @>` usa el GIN que ya existe. Los 3 s medidos antes eran SQL a mano sin ese prefiltro. Falta: que ALMARA ponga sus llaves de Bold en Integraciones (se prueban antes de activar) y el guardián del 1692 para `SALE_APPROVED` (aws-claude-1, sin aprobar).
 
@@ -15006,6 +15006,7 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Pruebas:** `tests/mensajes` 63/63; build de producción sin errores; sin gradientes nuevos y sin clases con «p-». Navegador con el arnés local (katuq_dev, solo lectura) a 1700, 1440 y 390 px: FLORECER (ficha abre el panel del cliente) y ALMARA (pedido DAD-005969 desplegado y «Abrir en Pedidos» lo encuentra).
 - **Sin cambios de servidor.**
 - **Publicado (4-dic, 11:25 a. m. hora de Colombia):** Seller 2026.12.04.3. Falta verlo con un asesor real.
+<<<<<<< HEAD
 
 ### 2026-12-04 — D-757: Bandeja: «Pasar» con estado y carga, filtros de Cerrados, chat fijado desde Informes y cupo de Opttia (CONV; ticket 1671, puntos 1, 2, 4 y 5)
 
@@ -15053,3 +15054,14 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **WhatsApp en Integraciones:** estado arriba con un solo «Conectar número», cada número como tarjeta («Editar» y «Más»), «Avisos de pedidos» en su tarjeta y lo técnico en «Avanzado», cerrado al entrar. Las variantes con y sin consola usan el mismo orden.
 - **Pruebas:** `tests/mensajes` 78/78; build de producción sin errores; navegador con el arnés local a 1440 y 390 px (Bandeja, chat de WhatsApp y de redes, configuración y WhatsApp en Integraciones), sin scroll horizontal ni errores. Guardar no se probó porque el arnés no escribe.
 - **Pendiente pedido por Daniel:** retirar las banderas `bandejaUnica`, `whatsappConsola`, `whatsappMultiNumero` y `whatsappMetaDirecto` (encendidas para todos) al cerrar el rediseño. MUNDO SORPRESA las tiene encendidas desde hoy.
+||||||| 2ad84ed0
+=======
+
+### 4-dic-2026 — KLAN-E3 (ticket 1397), primera pieza: los asistentes de IA en robots.txt (aws-claude-1)
+
+- **Pedido de Daniel:** «sigue con catálogo y landings». Se empezó por KLAN-E3 (SEO y GEO) porque vive en el motor de sitios y no toca pedidos, pagos ni inventario. KLAN-E1 (1396) ya estaba cerrado.
+- **Hecho (E3.9), sin publicar:** `robots.txt` de cada sitio nombra a los robots de ChatGPT, Claude, Perplexity, Gemini, Apple, Meta y Common Crawl con permiso de lectura (`utils/siteRobots.js`). El editor del sitio trae el interruptor «Asistentes de inteligencia artificial»: apagado, guarda `seo.bloquearIA`, esos robots quedan fuera y `llms.txt` responde 404. Los buscadores entran siempre. Sin bandera por empresa.
+- **Ya existía y cumple el ticket:** sitemap, canonical, `indexable` por página, verificación de Search Console por etiqueta, Product/Offer, FAQPage, Organization/LocalBusiness con NIT y redes, BreadcrumbList y `llms.txt`.
+- **Falta de E3:** bloque de respuesta directa (E3.5), preguntas propuestas por Opttia (E3.6), hechos citables y fechados (E3.7), schema `Service`, validar el schema antes de publicar, `noindex` por defecto en landings con vigencia, lectura de Search Console (E3.4) y la medición de visibilidad en IA (E3.10), que pide decisión de costo.
+- **Pruebas:** 5 comprobaciones locales; 72 pruebas de sitios pasan y 9 ya fallaban antes del cambio. Build de producción del Seller sin errores.
+>>>>>>> origin/feature/venta-asistida-mejorada
