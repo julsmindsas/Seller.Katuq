@@ -1,91 +1,25 @@
 {
-  "version": "2026.12.04.1 - 4 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-04T14:35:43.196Z",
+  "version": "2026.12.04.2 - 4 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-04T16:04:14.823Z",
   "notas": [
     {
-      "fecha": "2026-12-03T23:16:20Z",
-      "tipo": "MEJORA",
-      "texto": "Si al vender le das «Comprar y pagar» y falta algo (cliente, envío o facturación), ahora te dice qué falta y te lleva a llenarlo.",
-      "modulos": [
-        "ventas"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T23:16:21Z",
+      "fecha": "2026-12-04T15:30:00Z",
       "tipo": "NUEVO",
-      "texto": "Si cobras con Bold, desde el pedido puedes copiar su link de pago o sacar uno nuevo cuando el anterior venció, y Tesorería te avisa si un cliente pagó dos veces, pagó un pedido cancelado o Bold anuló una venta.",
-      "modulos": [
-        "ventas",
-        "tesoreria"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T23:16:22Z",
-      "tipo": "CORRIGE",
-      "texto": "Al vender, cada forma de pago vuelve a mostrar su ícono (antes salían cuadros vacíos).",
-      "modulos": [
-        "ventas"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T23:16:23Z",
-      "tipo": "MEJORA",
-      "texto": "Cuando marcas como devuelto un pago que llegó a un pedido cancelado, su alerta en Tesorería se cierra sola.",
-      "modulos": [
-        "tesoreria"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T23:16:24Z",
-      "tipo": "NUEVO",
-      "texto": "La campana te avisa cuando un pago de un pedido cancelado lleva varios días sin devolverse al cliente, y te lleva directo a Devoluciones.",
-      "modulos": [
-        "tesoreria"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T23:16:25Z",
-      "tipo": "MEJORA",
-      "texto": "Al marcar como devuelto un pago, ahora adjuntas el comprobante de la devolución, y queda a la mano en Tesorería para cualquier reclamo.",
-      "modulos": [
-        "tesoreria"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T23:16:26Z",
-      "tipo": "CORRIGE",
-      "texto": "Al confirmar una venta, todos los íconos de la pantalla vuelven a verse (entrega, dirección, facturación, notas y pago seguro).",
-      "modulos": [
-        "ventas"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T23:16:27Z",
-      "tipo": "NUEVO",
-      "texto": "En Pedidos, el botón «Pago por devolver» te muestra de una vez los pedidos cancelados a los que les debes devolver un pago de pasarela.",
-      "modulos": [
-        "ventas"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T23:20:01Z",
-      "tipo": "CORRIGE",
-      "texto": "En el chat de WhatsApp, «Ver ficha del cliente» ahora abre Clientes ya buscando a esa persona, en vez de la lista completa.",
-      "modulos": [
-        "comunicaciones/bandeja",
-        "notificaciones/whatsapp/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T22:50:00Z",
-      "tipo": "MEJORA",
-      "texto": "El chat abierto en la Bandeja ahora tiene más espacio para los mensajes: el encabezado de la pantalla y la franja de quién atiende ocupan una sola línea.",
+      "texto": "Cuando un cliente te escribe, te llega un aviso con sonido en la campana, estés en la pantalla que estés de Katuq. Si el chat no tiene asesor, el aviso les llega a los asesores disponibles. Al tocarlo se abre ese chat.",
       "modulos": [
         "comunicaciones/bandeja"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-04T15:30:00Z",
+      "tipo": "NUEVO",
+      "texto": "Cuando un cliente te escribe, te llega un aviso con sonido en la campana, estés en la pantalla que estés de Katuq. Si el chat no tiene asesor, el aviso les llega a los asesores disponibles. Al tocarlo se abre ese chat.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
     {
       "fecha": "2026-12-03T23:20:01Z",
       "tipo": "CORRIGE",
@@ -559,16 +493,8 @@
       "modulos": [
         "notificaciones/instagram/inbox"
       ]
-    },
-    {
-      "fecha": "2026-11-27T15:00:00Z",
-      "tipo": "NUEVO",
-      "texto": "Si usas un asistente de IA en tu navegador (Claude, ChatGPT, Gemini), ahora entiende mejor el editor de tu sitio y te ayuda a armar tu página. Con «Copiar guía para mi asistente» le pasas las instrucciones en un clic.",
-      "modulos": [
-        "sitios"
-      ]
     }
   ],
-  "commit": "d69a8b4b76210d91970c07b2883cd8f646151669",
+  "commit": "2ceddbf08367ab7d012e7a5042603b9d9c7b2e50",
   "cambiosSinCommit": 0
 }
