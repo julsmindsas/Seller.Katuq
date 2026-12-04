@@ -90,11 +90,8 @@
     </section>
     </ng-container>
 
-    <!-- Ticket 1660: en la configuración, quien no administra solo ve las colas -->
-    <p class="eq-aviso" role="status" *ngIf="modo === 'ajustes' && !esAdmin">
-      {{ 'notificaciones.comunicaciones.ajustes.soloAdmin' | translate }}
-    </p>
-
+    <!-- Colas de atención: el mismo bloque sale en Supervisión y, en la configuración, dentro de su sección -->
+    <ng-template #bloqueColas>
     <!-- Colas de atención (D-727): una fila por cola; solo el administrador crea y edita -->
     <section class="eq-card" *ngIf="!abierto || modo !== 'ajustes'">
       <div class="eq-cabeza">
@@ -152,91 +149,150 @@
       ></app-bandeja-cola-editor>
     </section>
 
-    <!-- Ticket 1662: quién atiende chats (asesor o supervisor); solo el administrador -->
-    <app-bandeja-asesores
-      *ngIf="esAdmin && modo === 'ajustes'"
-      [datos]="asesoresConfig"
-      [cargando]="asesoresCargando"
-      [error]="asesoresError"
-      [guardando]="guardandoAsesores"
-      [guardadoOk]="asesoresGuardados"
-      [errorServidor]="errorAsesores"
-      (guardar)="guardarAsesores.emit($event)"
-      (reintentar)="reintentarAsesores.emit()"
-    ></app-bandeja-asesores>
+    </ng-template>
 
-    <!-- Catálogos de la fase E (D-728): motivos de cierre, etiquetas y respuestas rápidas; solo el administrador -->
-    <app-bandeja-motivos
-      *ngIf="esAdmin && modo === 'ajustes'"
-      [motivos]="motivosCierre"
-      [horas]="cierreAutoHoras"
-      [guardando]="guardandoCat === 'motivos'"
-      [guardadoOk]="okCat === 'motivos'"
-      [errorServidor]="errorCatClave === 'motivos' ? errorCatMensaje : ''"
-      (guardar)="guardarCat('motivos', $event)"
-    ></app-bandeja-motivos>
-    <app-bandeja-etiquetas
-      *ngIf="esAdmin && modo === 'ajustes'"
-      [etiquetas]="etiquetasCat"
-      [guardando]="guardandoCat === 'etiquetas'"
-      [guardadoOk]="okCat === 'etiquetas'"
-      [errorServidor]="errorCatClave === 'etiquetas' ? errorCatMensaje : ''"
-      (guardar)="guardarCat('etiquetas', $event)"
-    ></app-bandeja-etiquetas>
-    <app-bandeja-rapidos
-      *ngIf="esAdmin && modo === 'ajustes'"
-      [rapidos]="rapidos"
-      [guardando]="guardandoCat === 'rapidos'"
-      [guardadoOk]="okCat === 'rapidos'"
-      [errorServidor]="errorCatClave === 'rapidos' ? errorCatMensaje : ''"
-      (guardar)="guardarCat('rapidos', $event)"
-    ></app-bandeja-rapidos>
+    <ng-container *ngIf="modo === 'supervision'">
+      <ng-container *ngTemplateOutlet="bloqueColas"></ng-container>
+    </ng-container>
 
-    <!-- Ajustes: solo el administrador -->
-    <section class="eq-card" *ngIf="esAdmin && modo === 'ajustes'">
-      <h2 class="eq-titulo">{{ 'notificaciones.bandeja.equipo.ajustes.titulo' | translate }}</h2>
+    <!-- Configuración (rediseño 4-dic): menú de secciones a la izquierda y una sola sección a la vista.
+         En el celular primero se ve el menú; al tocar una sección se abre con su botón para volver. -->
+    <ng-container *ngIf="modo === 'ajustes'">
+      <!-- Ticket 1660: en la configuración, quien no administra solo ve las colas -->
+      <p class="eq-aviso" role="status" *ngIf="!esAdmin">
+        {{ 'notificaciones.comunicaciones.ajustes.soloAdmin' | translate }}
+      </p>
 
-      <form class="eq-form" (ngSubmit)="enviar()">
-        <label class="eq-check">
-          <input
-            type="checkbox"
-            class="eq-check__caja"
-            name="reparto"
-            [ngModel]="form.repartoAutomatico"
-            (ngModelChange)="cambiarReparto($event)"
-          />
-          <span class="eq-check__texto">
-            <span class="eq-check__titulo">{{ 'notificaciones.bandeja.equipo.ajustes.reparto' | translate }}</span>
-            <span class="eq-check__ayuda">{{ 'notificaciones.bandeja.equipo.ajustes.repartoAyuda' | translate }}</span>
-          </span>
-        </label>
-
-        <label class="eq-campo">
-          <span class="eq-campo__etiqueta">{{ 'notificaciones.bandeja.equipo.ajustes.minutos' | translate }}</span>
-          <input
-            type="number"
-            class="eq-campo__caja"
-            name="minutos"
-            min="0"
-            [max]="minutosMax"
-            step="1"
-            inputmode="numeric"
-            [ngModel]="form.minutosSinResponder"
-            (ngModelChange)="cambiarMinutos($event)"
-          />
-          <span class="eq-campo__ayuda" [class.eq-campo__ayuda--error]="!minutosValidos">
-            {{ (minutosValidos ? 'notificaciones.bandeja.equipo.ajustes.minutosAyuda' : 'notificaciones.bandeja.equipo.ajustes.minutosError') | translate: { max: minutosMax } }}
-          </span>
-        </label>
-
-        <div class="eq-form__pie">
-          <button type="submit" class="eq-btn" [disabled]="!puedeGuardar">
-            {{ (guardando ? 'notificaciones.bandeja.equipo.ajustes.guardando' : 'notificaciones.bandeja.equipo.ajustes.guardar') | translate }}
+      <div class="eq-aj" [class.eq-aj--abierta]="!!seccion" [class.eq-aj--sola]="secciones.length < 2">
+        <nav class="eq-aj__nav" *ngIf="secciones.length > 1" [attr.aria-label]="'notificaciones.bandeja.ajustesNav.aria' | translate">
+          <button
+            type="button"
+            class="eq-aj__item"
+            *ngFor="let s of secciones; trackBy: trackSeccion"
+            [class.is-activo]="seccionActiva === s.id"
+            [attr.aria-current]="seccionActiva === s.id ? 'page' : null"
+            (click)="abrirSeccion(s.id)"
+          >
+            <span class="eq-aj__icono"><i [class]="s.icono" aria-hidden="true"></i></span>
+            <span class="eq-aj__textos">
+              <span class="eq-aj__nombre">{{ 'notificaciones.bandeja.ajustesNav.' + s.id + '.titulo' | translate }}</span>
+              <span class="eq-aj__desc">{{ 'notificaciones.bandeja.ajustesNav.' + s.id + '.desc' | translate }}</span>
+            </span>
+            <span class="eq-aj__dato" *ngIf="datoDeSeccion(s.id) as dato">{{ dato }}</span>
+            <span class="eq-aj__dato" *ngIf="s.id === 'reparto'" [class.eq-aj__dato--ok]="form.repartoAutomatico">
+              {{ (form.repartoAutomatico ? 'notificaciones.bandeja.ajustesNav.encendido' : 'notificaciones.bandeja.ajustesNav.apagado') | translate }}
+            </span>
+            <i class="fa fa-angle-right eq-aj__flecha" aria-hidden="true"></i>
           </button>
-          <span class="eq-form__ok" role="status" *ngIf="guardadoOk && !sucio">{{ 'notificaciones.bandeja.equipo.ajustes.guardado' | translate }}</span>
-          <span class="eq-form__error" role="alert" *ngIf="errorGuardar">{{ 'notificaciones.bandeja.equipo.ajustes.errorGuardar' | translate }}</span>
+        </nav>
+
+        <div class="eq-aj__contenido">
+          <button type="button" class="eq-aj__volver" *ngIf="secciones.length > 1" (click)="volverAlMenu()">
+            <i class="fa fa-angle-left" aria-hidden="true"></i>
+            <span class="eq-aj__volver-texto">{{ 'notificaciones.bandeja.ajustesNav.volver' | translate }}</span>
+          </button>
+
+          <div class="eq-aj__panel" *ngIf="esAdmin" [hidden]="seccionActiva !== 'equipo'">
+          <!-- Ticket 1662: quién atiende chats (asesor o supervisor); solo el administrador -->
+          <app-bandeja-asesores
+            *ngIf="esAdmin && modo === 'ajustes'"
+            [datos]="asesoresConfig"
+            [cargando]="asesoresCargando"
+            [error]="asesoresError"
+            [guardando]="guardandoAsesores"
+            [guardadoOk]="asesoresGuardados"
+            [errorServidor]="errorAsesores"
+            (guardar)="guardarAsesores.emit($event)"
+            (reintentar)="reintentarAsesores.emit()"
+          ></app-bandeja-asesores>
+
+          </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'colas'">
+          <ng-container *ngTemplateOutlet="bloqueColas"></ng-container>
+          </div>
+          <div class="eq-aj__panel" *ngIf="esAdmin" [hidden]="seccionActiva !== 'reparto'">
+          <!-- Ajustes: solo el administrador -->
+          <section class="eq-card" *ngIf="esAdmin && modo === 'ajustes'">
+            <h2 class="eq-titulo">{{ 'notificaciones.bandeja.equipo.ajustes.titulo' | translate }}</h2>
+
+            <form class="eq-form" (ngSubmit)="enviar()">
+              <label class="eq-check">
+                <input
+                  type="checkbox"
+                  class="eq-check__caja"
+                  name="reparto"
+                  [ngModel]="form.repartoAutomatico"
+                  (ngModelChange)="cambiarReparto($event)"
+                />
+                <span class="eq-check__texto">
+                  <span class="eq-check__titulo">{{ 'notificaciones.bandeja.equipo.ajustes.reparto' | translate }}</span>
+                  <span class="eq-check__ayuda">{{ 'notificaciones.bandeja.equipo.ajustes.repartoAyuda' | translate }}</span>
+                </span>
+              </label>
+
+              <label class="eq-campo">
+                <span class="eq-campo__etiqueta">{{ 'notificaciones.bandeja.equipo.ajustes.minutos' | translate }}</span>
+                <input
+                  type="number"
+                  class="eq-campo__caja"
+                  name="minutos"
+                  min="0"
+                  [max]="minutosMax"
+                  step="1"
+                  inputmode="numeric"
+                  [ngModel]="form.minutosSinResponder"
+                  (ngModelChange)="cambiarMinutos($event)"
+                />
+                <span class="eq-campo__ayuda" [class.eq-campo__ayuda--error]="!minutosValidos">
+                  {{ (minutosValidos ? 'notificaciones.bandeja.equipo.ajustes.minutosAyuda' : 'notificaciones.bandeja.equipo.ajustes.minutosError') | translate: { max: minutosMax } }}
+                </span>
+              </label>
+
+              <div class="eq-form__pie">
+                <button type="submit" class="eq-btn" [disabled]="!puedeGuardar">
+                  {{ (guardando ? 'notificaciones.bandeja.equipo.ajustes.guardando' : 'notificaciones.bandeja.equipo.ajustes.guardar') | translate }}
+                </button>
+                <span class="eq-form__ok" role="status" *ngIf="guardadoOk && !sucio">{{ 'notificaciones.bandeja.equipo.ajustes.guardado' | translate }}</span>
+                <span class="eq-form__error" role="alert" *ngIf="errorGuardar">{{ 'notificaciones.bandeja.equipo.ajustes.errorGuardar' | translate }}</span>
+              </div>
+            </form>
+          </section>
+          </div>
+          <div class="eq-aj__panel" *ngIf="esAdmin" [hidden]="seccionActiva !== 'cierre'">
+          <!-- Catálogos de la fase E (D-728): motivos de cierre, etiquetas y respuestas rápidas; solo el administrador -->
+          <app-bandeja-motivos
+            *ngIf="esAdmin && modo === 'ajustes'"
+            [motivos]="motivosCierre"
+            [horas]="cierreAutoHoras"
+            [guardando]="guardandoCat === 'motivos'"
+            [guardadoOk]="okCat === 'motivos'"
+            [errorServidor]="errorCatClave === 'motivos' ? errorCatMensaje : ''"
+            (guardar)="guardarCat('motivos', $event)"
+          ></app-bandeja-motivos>
+          </div>
+          <div class="eq-aj__panel" *ngIf="esAdmin" [hidden]="seccionActiva !== 'etiquetas'">
+          <app-bandeja-etiquetas
+            *ngIf="esAdmin && modo === 'ajustes'"
+            [etiquetas]="etiquetasCat"
+            [guardando]="guardandoCat === 'etiquetas'"
+            [guardadoOk]="okCat === 'etiquetas'"
+            [errorServidor]="errorCatClave === 'etiquetas' ? errorCatMensaje : ''"
+            (guardar)="guardarCat('etiquetas', $event)"
+          ></app-bandeja-etiquetas>
+          </div>
+          <div class="eq-aj__panel" *ngIf="esAdmin" [hidden]="seccionActiva !== 'rapidos'">
+          <app-bandeja-rapidos
+            *ngIf="esAdmin && modo === 'ajustes'"
+            [rapidos]="rapidos"
+            [guardando]="guardandoCat === 'rapidos'"
+            [guardadoOk]="okCat === 'rapidos'"
+            [errorServidor]="errorCatClave === 'rapidos' ? errorCatMensaje : ''"
+            (guardar)="guardarCat('rapidos', $event)"
+          ></app-bandeja-rapidos>
+
+          </div>
         </div>
-      </form>
-    </section>
+      </div>
+    </ng-container>
   </ng-container>
 </div>

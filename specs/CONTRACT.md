@@ -15042,3 +15042,14 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
   - Seller: `tests/mensajes` 78/78; build de producción sin errores.
   - Navegador con el arnés local (katuq_dev, solo lectura, FLORECER), a 1440 y 390 px: la tarjeta carga con `GET 200`, sin scroll horizontal ni errores. Guardar no se probó porque el arnés no escribe.
 - **Al publicar:** servidor y Seller juntos.
+
+### 2026-12-04 — D-759: rediseño de la Bandeja, su configuración y WhatsApp en Integraciones (CONV)
+
+- **Pedido:** Daniel (4-dic): «el diseño de la bandeja unificada y las configuraciones siguen muy apeñuzcadas, muy difícil de saber qué mover» y «esa configuración de números y Kapso en integraciones también es muy enredada». Solo presentación: ninguna ruta, validación ni evento cambió.
+- **Configuración de la atención:** menú de seis secciones (Equipo, Colas y horarios, Reparto y avisos, Cierre de chats, Etiquetas, Respuestas rápidas) con una sola a la vista. En el celular primero sale el menú y cada sección abre con su botón para volver. Quien no administra solo ve las colas. Se corrigió el campo «Cerrar solos tras» que salía gigante.
+- **Lista de chats:** buscar y «Filtros» en una fila; Abiertos y Cerrados como pestañas; el canal pasó de una fila de botones a una lista, junto a «Sin responder» y «Míos».
+- **Chat abierto:** la barra de herramientas quedó sin cajas y más baja; el encabezado en una fila; la franja de quién atiende con un chip de estado y «Tomar» y «Pasar» a la derecha.
+- **Celular:** el encabezado de Chats es una sola franja.
+- **WhatsApp en Integraciones:** estado arriba con un solo «Conectar número», cada número como tarjeta («Editar» y «Más»), «Avisos de pedidos» en su tarjeta y lo técnico en «Avanzado», cerrado al entrar. Las variantes con y sin consola usan el mismo orden.
+- **Pruebas:** `tests/mensajes` 78/78; build de producción sin errores; navegador con el arnés local a 1440 y 390 px (Bandeja, chat de WhatsApp y de redes, configuración y WhatsApp en Integraciones), sin scroll horizontal ni errores. Guardar no se probó porque el arnés no escribe.
+- **Pendiente pedido por Daniel:** retirar las banderas `bandejaUnica`, `whatsappConsola`, `whatsappMultiNumero` y `whatsappMetaDirecto` (encendidas para todos) al cerrar el rediseño. MUNDO SORPRESA las tiene encendidas desde hoy.

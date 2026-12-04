@@ -29,6 +29,9 @@
 .ca-titulo { margin: 0; color: $cfg-ink; font-size: 15px !important; font-weight: 800; }
 .ca-ayuda { margin: 0; color: $cfg-muted; font-size: 12.5px; line-height: 1.45; }
 
+// El formulario separa la lista, los campos y el pie (antes el botón quedaba pegado a la última fila).
+.ca-form { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
 .ca-lista { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 
 .ca-fila {
@@ -53,7 +56,8 @@
 
   &--area { padding: 10px 12px; resize: vertical; line-height: 1.45; }
   &--corta { flex: 0 1 140px; }
-  &--num { flex: 0 1 120px; max-width: 160px; }
+  // Dentro de `.ca-campo` (columna) la base de flex sería el alto: se fija el ancho y no se estira.
+  &--num { flex: 0 0 auto; width: 120px; max-width: 160px; }
 }
 
 .ca-campo {
@@ -127,6 +131,6 @@
   &--servidor { padding-left: 12px; }
 }
 
-.ca-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ca-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid $cfg-line; }
 .ca-ok { color: $cfg-ok; font-size: 12.5px; font-weight: 700; }
 .ca-cuenta { color: $cfg-muted; font-size: 12px; font-weight: 700; }

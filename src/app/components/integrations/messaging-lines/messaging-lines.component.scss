@@ -7,7 +7,7 @@
 
 :host {
   display: block;
-  margin-top: 16px;
+  min-width: 0;
 }
 
 .lineas {
@@ -21,28 +21,66 @@
   input:focus-visible { outline: 3px solid $cfg-accent-2 !important; outline-offset: 2px; }
 }
 
+// Estado arriba (icono + «Conectado: 2 números» / «Sin conectar») y «Conectar número».
 .lineas__cabeza {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
+  align-items: center;
+  gap: 14px;
+}
+
+.lineas__icono {
+  flex: 0 0 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: $cfg-accent-soft;
+  color: $cfg-accent-ink;
+  font-size: 24px;
+
+  i { color: inherit; }
+  &.is-ok { background: $cfg-ok-soft; color: $cfg-ok; }
 }
 
 .lineas__textos {
+  flex: 1 1 220px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
-  max-width: 620px;
 }
 
 .lineas__titulo {
   margin: 0;
-  font-size: 16px !important;
-  line-height: 1.3;
+  font-size: 18px !important;
+  line-height: 1.25;
   font-weight: 800;
-  color: $cfg-ink;
+  color: $cfg-ink !important;
+}
+
+.lineas__sub {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: $cfg-body;
+}
+
+.lineas__cabeza-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.lineas__nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: $cfg-muted;
+}
+
+.lineas__nota-texto {
+  font-size: 13px !important;
+  color: $cfg-muted !important;
 }
 
 .lineas__btn-texto,
@@ -87,24 +125,41 @@
 .lineas__item {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+  min-width: 0;
   padding: 14px;
   border: 1px solid $cfg-line;
   border-radius: 11px;
-  background: $cfg-tint;
+  background: var(--ds-surface);
 
-  &.is-off { background: var(--ds-surface); opacity: .85; }
+  &.is-off { background: $cfg-tint; opacity: .85; }
 }
 
 .lineas__fila {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.lineas__numero-icono {
+  flex: 0 0 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: $cfg-ok-soft;
+  color: $cfg-ok;
+  font-size: 18px;
+
+  i { color: inherit; }
+  .is-off & { background: $cfg-chip-bg; color: $cfg-muted; }
 }
 
 .lineas__identidad {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -123,37 +178,59 @@
   color: $cfg-body !important;
 }
 
-.lineas__marcas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.lineas__estado,
-.lineas__marca {
+.lineas__estado {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   padding: 3px 10px;
   border-radius: 20px;
-  font-size: 11.5px !important;
-  font-weight: 700;
+  font-size: 12px !important;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .4px !important;
   white-space: nowrap;
 }
 
 .lineas__estado--ok { background: $cfg-ok-soft; color: $cfg-ok !important; }
 .lineas__estado--off { background: $cfg-err-soft; color: $cfg-err !important; }
 
-.lineas__marca {
-  background: $cfg-chip-bg;
-  border: 1px solid $cfg-chip-border;
-  color: $cfg-body !important;
+// Datos secundarios en una línea, en gris.
+.lineas__datos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  margin: 0;
+  padding-left: 48px;
 }
 
-.lineas__dato { margin: 0; }
-
-.lineas__dato-texto {
-  font-size: 12px !important;
+.lineas__dato-texto,
+.lineas__dato-sep,
+.lineas__dato-etiqueta {
+  font-size: 12.5px !important;
   color: $cfg-muted !important;
+}
+
+.lineas__dato-valor {
+  font-size: 12.5px !important;
+  color: $cfg-body !important;
+  overflow-wrap: anywhere;
+}
+
+.lineas__mas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.lineas__edicion {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 11px;
+  background: $cfg-tint;
 }
 
 .lineas__campos {
@@ -173,7 +250,7 @@
 }
 
 .lineas .cfg-label {
-  font-size: 10.5px !important;
+  font-size: 12px !important;
   color: $cfg-muted !important;
 }
 
@@ -265,15 +342,19 @@
 .lineas__acciones {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
   margin-left: auto;
-
-  .cfg-btn { min-height: 36px; }
 }
 
-@media (max-width: 480px) {
-  .lineas__acciones { width: 100%; margin-left: 0; }
-  .lineas__acciones .cfg-btn { flex: 1 1 auto; }
+@media (max-width: 575.98px) {
+  .lineas__cabeza-acciones,
+  .lineas__cabeza-acciones .cfg-btn { width: 100%; }
+  .lineas__datos { padding-left: 0; }
+  .lineas__acciones,
+  .lineas__mas { width: 100%; margin-left: 0; }
+  .lineas__acciones .cfg-btn,
+  .lineas__mas .cfg-btn { flex: 1 1 auto; }
 }
 
 // ── D-704: conectar directo con Meta, «Reintentar» y plantillas ──────────────
@@ -412,7 +493,7 @@
 
 .lineas__plantillas-titulo {
   margin: 0;
-  font-size: 10.5px !important;
+  font-size: 12px !important;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;

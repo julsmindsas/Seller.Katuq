@@ -1,6 +1,13 @@
+    <!-- Una fila: avatar, nombre y debajo, en letra pequeña, la red social -->
     <header class="mb-chat__head">
-      <span class="mb-chat__nombre">{{ tituloContacto }}</span>
-      <span class="mb-chat__canal">{{ canalLabel }}</span>
+      <span class="mb-chat__avatar" aria-hidden="true">
+        <ng-container *ngIf="inicialesContacto; else avatarIcono">{{ inicialesContacto }}</ng-container>
+        <ng-template #avatarIcono><i class="fa fa-user"></i></ng-template>
+      </span>
+      <span class="mb-chat__textos">
+        <span class="mb-chat__nombre" [attr.title]="tituloContacto">{{ tituloContacto }}</span>
+        <span class="mb-chat__canal">{{ canalLabel }}</span>
+      </span>
     </header>
 
     <!-- [D-725] Quién atiende el chat (solo con la bandeja única) -->

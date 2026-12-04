@@ -96,6 +96,9 @@ export class MessagingLinesComponent implements OnInit, OnDestroy {
   /** Línea con una operación en curso (guardar, bot o desconectar). */
   ocupada: string | null = null;
   ediciones: Record<string, EdicionLinea> = {};
+  /** Estado de la vista: tarjetas con «Editar» abierto y con «Más» abierto (solo presentación). */
+  editando: Record<string, boolean> = {};
+  masAbierto: Record<string, boolean> = {};
 
   private ventana: Window | null = null;
   private vigilaVentana?: Subscription;
@@ -602,6 +605,24 @@ export class MessagingLinesComponent implements OnInit, OnDestroy {
   }
 
   // ─── Presentación ──────────────────────────────────────────────────────
+
+  /** Números conectados, para el estado de arriba. */
+  get conectados(): number {
+    return this.lineas.filter((l) => l.status === 'connected').length;
+  }
+
+  /** La edición se ve si la persona la abrió o si quedaron cambios sin guardar. */
+  edicionVisible(linea: MessagingLine): boolean {
+    return !!this.editando[linea.id] || this.hayCambios(linea);
+  }
+
+  alternarEdicion(linea: MessagingLine): void {
+    this.editando[linea.id] = !this.edicionVisible(linea);
+  }
+
+  alternarMas(linea: MessagingLine): void {
+    this.masAbierto[linea.id] = !this.masAbierto[linea.id];
+  }
 
   tipoConexion(linea: MessagingLine): string {
     return linea.connectionType === 'coexistence'

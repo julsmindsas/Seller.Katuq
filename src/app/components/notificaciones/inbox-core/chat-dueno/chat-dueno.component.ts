@@ -11,6 +11,9 @@ import {
 import { ColaBasica, DuenoChat, MiembroEquipo } from '../../../../shared/services/messaging/messaging.models';
 import { equipoConNombres, nombreDeAsesor } from './nombre-asesor';
 
+/** Contador para ids únicos de la ayuda de cada franja (accesibilidad). */
+let contadorFranjas = 0;
+
 /**
  * Franja de "quién atiende" el chat (D-437). Solo presentación: emite Tomar,
  * Soltar y Pasar y el buzón del canal llama al servidor, que es quien decide.
@@ -57,6 +60,9 @@ export class ChatDuenoComponent implements OnChanges {
   @Output() pasar = new EventEmitter<any>();
   /** Ticket 1671: se abrió «Pasar» (quien aloja puede traer el estado y la carga del equipo). */
   @Output() abrioPasar = new EventEmitter<void>();
+
+  /** Id del texto de ayuda (aria-describedby), único por franja. Solo vista. */
+  readonly idMotivo = `dueno-motivo-${++contadorFranjas}`;
 
   modoPasar = false;
   destino: string[] = [];
@@ -131,6 +137,18 @@ export class ChatDuenoComponent implements OnChanges {
   get titulo(): string {
     if (!this.dueno) return 'notificaciones.owner.unassigned';
     return this.esMio ? 'notificaciones.owner.mine' : 'notificaciones.owner.other';
+  }
+
+  /** Texto del chip de estado: «Sin asignar», «Atiende: Ana» o «Lo atiendes tú». Solo vista. */
+  get tituloChip(): string {
+    return this.esMio ? 'notificaciones.owner.mineChip' : this.titulo;
+  }
+
+  /** Ayuda de una línea que se ve solo en pantallas anchas; el texto completo va en `motivo` (title y lector). */
+  get ayudaCorta(): string {
+    if (!this.dueno) return 'notificaciones.owner.takeHintShort';
+    if (this.esMio) return '';
+    return 'notificaciones.owner.onlyOwnerShort';
   }
 
   /** Por qué no se puede escribir, o qué hacer para que nadie más responda. */

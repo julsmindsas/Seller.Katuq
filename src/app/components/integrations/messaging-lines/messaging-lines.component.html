@@ -1,13 +1,21 @@
-<section class="cfg-card lineas" *ngIf="habilitada">
+<section class="cfg-card lineas" *ngIf="habilitada" aria-labelledby="lineas-titulo">
+  <!-- Estado arriba y la acción principal -->
   <header class="lineas__cabeza">
+    <span class="lineas__icono" [class.is-ok]="!cargando && !errorCarga && conectados > 0" aria-hidden="true">
+      <i class="fa fa-whatsapp"></i>
+    </span>
     <div class="lineas__textos">
-      <span class="cfg-eyebrow">{{ 'integrations.messagingLines.variosNumeros' | translate }}</span>
-      <h4 class="lineas__titulo">{{ 'integrations.messagingLines.numerosDeWhatsappDelComercio' | translate }}</h4>
-      <p class="cfg-sub">
-        {{ 'integrations.messagingLines.conectaElNumeroDeCada' | translate }}
+      <h2 class="lineas__titulo" id="lineas-titulo">
+        <ng-container *ngIf="cargando || errorCarga">{{ 'integrations.whatsappConsola.numerosTitulo' | translate }}</ng-container>
+        <ng-container *ngIf="!cargando && !errorCarga && conectados === 0">{{ 'integrations.waIntegracion.sinConectar' | translate }}</ng-container>
+        <ng-container *ngIf="!cargando && !errorCarga && conectados === 1">{{ 'integrations.waIntegracion.conectadoUno' | translate }}</ng-container>
+        <ng-container *ngIf="!cargando && !errorCarga && conectados > 1">{{ 'integrations.waIntegracion.conectadoVarios' | translate:{ n: conectados } }}</ng-container>
+      </h2>
+      <p class="lineas__sub">
+        {{ (conectados > 0 ? 'integrations.waIntegracion.subConectado' : 'integrations.waIntegracion.subSinConectar') | translate }}
       </p>
     </div>
-    <div class="cfg-acciones" *ngIf="puedeAdministrar">
+    <div class="lineas__cabeza-acciones" *ngIf="puedeAdministrar">
       <button type="button" class="cfg-btn" (click)="conectar()" [disabled]="conectando || cargando">
         <i class="fa" [ngClass]="conectando ? 'fa-spinner fa-spin' : 'fa-plus'" aria-hidden="true"></i>
         <span class="lineas__btn-texto">{{ conectando ? ('integrations.messagingLines.conectando' | translate) : ('integrations.messagingLines.conectarNumero' | translate) }}</span>
@@ -18,7 +26,7 @@
   <!-- D-704: cómo conectar el número directo con Meta -->
   <div class="lineas__modos" *ngIf="eligiendoModo && puedeAdministrar" role="group" [attr.aria-label]="'integrations.messagingLines.metaElegirTitulo' | translate">
     <div class="lineas__modos-cabeza">
-      <h5 class="lineas__modos-titulo">{{ 'integrations.messagingLines.metaElegirTitulo' | translate }}</h5>
+      <h3 class="lineas__modos-titulo">{{ 'integrations.messagingLines.metaElegirTitulo' | translate }}</h3>
       <p class="lineas__modos-sub">{{ 'integrations.messagingLines.metaElegirSub' | translate }}</p>
     </div>
     <div class="lineas__modos-opciones">
@@ -46,7 +54,7 @@
         <span class="lineas__modos-espera-texto">{{ 'integrations.messagingLines.metaAbriendo' | translate }}</span>
       </span>
       <button type="button" class="cfg-btn cfg-btn--sec" (click)="cancelarModo()" [disabled]="conectando">
-        {{ 'comun.cancelar' | translate }}
+        <span class="lineas__btn-texto">{{ 'comun.cancelar' | translate }}</span>
       </button>
     </div>
   </div>
@@ -57,58 +65,64 @@
     <span class="lineas__aviso-texto">{{ aviso.texto }}</span>
   </p>
 
-  <p class="cfg-aviso" *ngIf="!cargando && !errorCarga && !puedeAdministrar && lineas.length > 0">
+  <p class="lineas__nota" *ngIf="!cargando && !errorCarga && !puedeAdministrar">
     <i class="fa fa-info-circle" aria-hidden="true"></i>
-    <span class="lineas__aviso-texto">{{ 'integrations.messagingLines.soloUnAdministradorPuedeConectar' | translate }}</span>
+    <span class="lineas__nota-texto">
+      {{ (lineas.length > 0 ? 'integrations.messagingLines.soloUnAdministradorPuedeConectar' : 'integrations.messagingLines.cuandoUnAdministradorConecteUn') | translate }}
+    </span>
   </p>
 
-  <div class="lineas__cargando" *ngIf="cargando">
+  <div class="lineas__cargando" *ngIf="cargando" role="status">
     <i class="fa fa-spinner fa-spin" aria-hidden="true"></i>
     <span class="lineas__cargando-texto">{{ 'integrations.messagingLines.cargandoNumeros' | translate }}</span>
   </div>
 
-  <div class="cfg-aviso cfg-aviso--error lineas__error" *ngIf="errorCarga && !cargando">
+  <div class="cfg-aviso cfg-aviso--error lineas__error" *ngIf="errorCarga && !cargando" role="alert">
     <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
     <span class="lineas__aviso-texto">{{ errorCarga }}</span>
-    <button type="button" class="cfg-btn cfg-btn--sec" (click)="cargar()">{{ 'integrations.facturacionHub.reintentar' | translate }}</button>
+    <button type="button" class="cfg-btn cfg-btn--sec" (click)="cargar()">
+      <span class="lineas__btn-texto">{{ 'integrations.facturacionHub.reintentar' | translate }}</span>
+    </button>
   </div>
 
-  <div class="cfg-vacio" *ngIf="!cargando && !errorCarga && lineas.length === 0">
-    <span class="cfg-vacio__icono"><i class="fa fa-whatsapp" aria-hidden="true"></i></span>
-    <h5 class="cfg-vacio__titulo">{{ 'integrations.messagingLines.aunNoHayNumerosConectados' | translate }}</h5>
-    <p class="cfg-vacio__texto" *ngIf="puedeAdministrar">
-      {{ 'integrations.messagingLines.pulsaConectarNumeroEInicia' | translate }}
-    </p>
-    <p class="cfg-vacio__texto" *ngIf="!puedeAdministrar">
-      {{ 'integrations.messagingLines.cuandoUnAdministradorConecteUn' | translate }}
-    </p>
-  </div>
-
+  <!-- Un número = una tarjeta: qué es y su estado; lo demás detrás de «Editar» y «Más» -->
   <ul class="lineas__lista" *ngIf="!cargando && !errorCarga && lineas.length > 0">
     <li class="lineas__item" *ngFor="let linea of lineas; trackBy: trackLinea"
         [class.is-off]="linea.status !== 'connected'">
       <div class="lineas__fila">
+        <span class="lineas__numero-icono" aria-hidden="true"><i class="fa fa-whatsapp"></i></span>
         <div class="lineas__identidad">
           <span class="lineas__nombre">{{ linea.displayName || linea.verifiedName || ('integrations.messagingLines.numeroSinNombre' | translate) }}</span>
           <span class="lineas__tel">{{ linea.displayPhone }}</span>
         </div>
-        <div class="lineas__marcas">
-          <span class="lineas__estado"
-                *ngIf="linea.status !== 'connected' || !linea.setup || linea.setup === 'completo'"
-                [class.lineas__estado--ok]="linea.status === 'connected'"
-                [class.lineas__estado--off]="linea.status !== 'connected'">
-            {{ linea.status === 'connected' ? ('integrations.integrationsList.conectado2' | translate) : ('integrations.messagingLines.desconectado' | translate) }}
-          </span>
-          <span class="lineas__estado lineas__estado--pendiente"
-                *ngIf="linea.status === 'connected' && linea.setup && linea.setup !== 'completo'">
-            {{ (linea.setup === 'por_reconectar' ? 'integrations.messagingLines.estadoPorReconectar' : 'integrations.messagingLines.estadoPorTerminar') | translate }}
-          </span>
-          <span class="lineas__marca">{{ tipoConexion(linea) }}</span>
-          <span class="lineas__marca" *ngIf="metaDirecto.habilitada || esDirectaMeta(linea)">
-            {{ (esDirectaMeta(linea) ? 'integrations.messagingLines.marcaMeta' : 'integrations.messagingLines.marcaKapso') | translate }}
-          </span>
-        </div>
+        <span class="lineas__estado"
+              *ngIf="linea.status !== 'connected' || !linea.setup || linea.setup === 'completo'"
+              [class.lineas__estado--ok]="linea.status === 'connected'"
+              [class.lineas__estado--off]="linea.status !== 'connected'">
+          {{ linea.status === 'connected' ? ('integrations.integrationsList.conectado2' | translate) : ('integrations.messagingLines.desconectado' | translate) }}
+        </span>
+        <span class="lineas__estado lineas__estado--pendiente"
+              *ngIf="linea.status === 'connected' && linea.setup && linea.setup !== 'completo'">
+          {{ (linea.setup === 'por_reconectar' ? 'integrations.messagingLines.estadoPorReconectar' : 'integrations.messagingLines.estadoPorTerminar') | translate }}
+        </span>
       </div>
+
+      <!-- Datos secundarios: dónde se usa, por dónde está conectado, desde cuándo y quién lo atiende -->
+      <p class="lineas__datos">
+        <span class="lineas__dato-texto">{{ tipoConexion(linea) }}</span>
+        <ng-container *ngIf="metaDirecto.habilitada || esDirectaMeta(linea)">
+          <span class="lineas__dato-sep" aria-hidden="true">·</span>
+          <span class="lineas__dato-texto">{{ (esDirectaMeta(linea) ? 'integrations.messagingLines.marcaMeta' : 'integrations.messagingLines.marcaKapso') | translate }}</span>
+        </ng-container>
+        <ng-container *ngIf="fechaConexion(linea)">
+          <span class="lineas__dato-sep" aria-hidden="true">·</span>
+          <span class="lineas__dato-texto">{{ 'integrations.messagingLines.conectadoEl' | translate:{linea: (fechaConexion(linea))} }}</span>
+        </ng-container>
+      </p>
+      <p class="lineas__datos">
+        <span class="lineas__dato-etiqueta">{{ 'integrations.messagingLines.vendedores' | translate }}:</span>
+        <span class="lineas__dato-valor">{{ nombresVendedores(linea) }}</span>
+      </p>
 
       <div class="cfg-aviso cfg-aviso--error lineas__pendiente"
            *ngIf="linea.status === 'connected' && linea.setup && linea.setup !== 'completo'">
@@ -121,39 +135,8 @@
         </button>
       </div>
 
-      <p class="lineas__dato" *ngIf="fechaConexion(linea)">
-        <span class="lineas__dato-texto">{{ 'integrations.messagingLines.conectadoEl' | translate:{linea: (fechaConexion(linea))} }}</span>
-      </p>
-
-      <!-- Edición (familia Administrador, número conectado) -->
-      <div class="lineas__campos" *ngIf="puedeAdministrar && linea.status === 'connected' && ediciones[linea.id] as ed">
-        <label class="lineas__campo">
-          <span class="cfg-label">{{ 'integrations.messagingLines.nombreDelNumero' | translate }}</span>
-          <input type="text" class="lineas__input" [(ngModel)]="ed.nombre" maxlength="60"
-                 [disabled]="ocupada === linea.id" [placeholder]="'integrations.messagingLines.ejWhatsappDeAna' | translate" />
-        </label>
-        <div class="lineas__campo">
-          <span class="cfg-label">{{ 'integrations.messagingLines.vendedoresQueLoAtienden' | translate }}</span>
-          <app-selector-equipo
-            [equipo]="equipo"
-            [multiple]="true"
-            [emails]="ed.vendedores"
-            (emailsChange)="ed.vendedores = $event"
-            [disabled]="ocupada === linea.id"
-            [placeholder]="'integrations.messagingLines.eligeLosVendedores' | translate"
-          ></app-selector-equipo>
-        </div>
-      </div>
-
-      <!-- Lectura -->
-      <div class="lineas__campos" *ngIf="!puedeAdministrar || linea.status !== 'connected'">
-        <div class="lineas__campo">
-          <span class="cfg-label">{{ 'integrations.messagingLines.vendedores' | translate }}</span>
-          <span class="lineas__valor">{{ nombresVendedores(linea) }}</span>
-        </div>
-      </div>
-
       <div class="lineas__pie">
+        <!-- Opttia en este número -->
         <div class="lineas__bot">
           <button type="button" role="switch" class="lineas__interruptor"
                   *ngIf="puedeAdministrar && linea.status === 'connected'"
@@ -175,29 +158,68 @@
         </div>
 
         <div class="lineas__acciones" *ngIf="puedeAdministrar && linea.status === 'connected'">
-          <ng-container *ngIf="hayCambios(linea)">
-            <button type="button" class="cfg-btn cfg-btn--sec" (click)="descartar(linea)" [disabled]="ocupada === linea.id">
-              {{ 'integrations.messagingLines.descartar' | translate }}
-            </button>
-            <button type="button" class="cfg-btn" (click)="guardar(linea)" [disabled]="ocupada === linea.id">
-              <i class="fa" [ngClass]="ocupada === linea.id ? 'fa-spinner fa-spin' : 'fa-check'" aria-hidden="true"></i>
-              <span class="lineas__btn-texto">{{ 'integrations.integrations.guardarCambios' | translate }}</span>
-            </button>
-          </ng-container>
-          <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="esDirectaMeta(linea)"
-                  (click)="alternarPlantillas(linea)" [attr.aria-expanded]="panel(linea).abierto">
-            <i class="fa fa-file-text-o" aria-hidden="true"></i>
-            <span class="lineas__btn-texto">{{ (panel(linea).abierto ? 'integrations.messagingLines.ocultarPlantillas' : 'integrations.messagingLines.verPlantillas') | translate }}</span>
+          <button type="button" class="cfg-btn cfg-btn--sec" (click)="alternarEdicion(linea)"
+                  [attr.aria-expanded]="edicionVisible(linea)" [attr.aria-controls]="'lineas-edicion-' + linea.id">
+            <i class="fa fa-pencil" aria-hidden="true"></i>
+            <span class="lineas__btn-texto">{{ 'comun.editar' | translate }}</span>
           </button>
-          <button type="button" class="cfg-btn cfg-btn--peligro" (click)="desconectar(linea)" [disabled]="ocupada === linea.id">
-            {{ 'integrations.messagingLines.desconectar' | translate }}
+          <button type="button" class="cfg-btn cfg-btn--sec" (click)="alternarMas(linea)"
+                  [attr.aria-expanded]="!!masAbierto[linea.id]" [attr.aria-controls]="'lineas-mas-' + linea.id">
+            <span class="lineas__btn-texto">{{ 'integrations.waIntegracion.mas' | translate }}</span>
+            <i class="fa" [ngClass]="masAbierto[linea.id] ? 'fa-chevron-up' : 'fa-chevron-down'" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- «Más»: lo que se usa poco -->
+      <div class="lineas__mas" [id]="'lineas-mas-' + linea.id"
+           *ngIf="puedeAdministrar && linea.status === 'connected' && masAbierto[linea.id]">
+        <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="esDirectaMeta(linea)"
+                (click)="alternarPlantillas(linea)" [attr.aria-expanded]="panel(linea).abierto">
+          <i class="fa fa-file-text-o" aria-hidden="true"></i>
+          <span class="lineas__btn-texto">{{ (panel(linea).abierto ? 'integrations.messagingLines.ocultarPlantillas' : 'integrations.messagingLines.verPlantillas') | translate }}</span>
+        </button>
+        <button type="button" class="cfg-btn cfg-btn--peligro" (click)="desconectar(linea)" [disabled]="ocupada === linea.id">
+          <i class="fa fa-unlink" aria-hidden="true"></i>
+          <span class="lineas__btn-texto">{{ 'integrations.messagingLines.desconectar' | translate }}</span>
+        </button>
+      </div>
+
+      <!-- Edición (familia Administrador, número conectado). Si hay cambios sin guardar, sigue a la vista. -->
+      <div class="lineas__edicion" [id]="'lineas-edicion-' + linea.id"
+           *ngIf="puedeAdministrar && linea.status === 'connected' && edicionVisible(linea) && ediciones[linea.id] as ed">
+        <div class="lineas__campos">
+          <label class="lineas__campo">
+            <span class="cfg-label">{{ 'integrations.messagingLines.nombreDelNumero' | translate }}</span>
+            <input type="text" class="lineas__input" [(ngModel)]="ed.nombre" maxlength="60"
+                   [disabled]="ocupada === linea.id" [placeholder]="'integrations.messagingLines.ejWhatsappDeAna' | translate" />
+          </label>
+          <div class="lineas__campo">
+            <span class="cfg-label">{{ 'integrations.messagingLines.vendedoresQueLoAtienden' | translate }}</span>
+            <app-selector-equipo
+              [equipo]="equipo"
+              [multiple]="true"
+              [emails]="ed.vendedores"
+              (emailsChange)="ed.vendedores = $event"
+              [disabled]="ocupada === linea.id"
+              [placeholder]="'integrations.messagingLines.eligeLosVendedores' | translate"
+            ></app-selector-equipo>
+          </div>
+        </div>
+        <div class="lineas__acciones" *ngIf="hayCambios(linea)">
+          <button type="button" class="cfg-btn cfg-btn--sec" (click)="descartar(linea)" [disabled]="ocupada === linea.id">
+            <span class="lineas__btn-texto">{{ 'integrations.messagingLines.descartar' | translate }}</span>
+          </button>
+          <button type="button" class="cfg-btn" (click)="guardar(linea)" [disabled]="ocupada === linea.id">
+            <i class="fa" [ngClass]="ocupada === linea.id ? 'fa-spinner fa-spin' : 'fa-check'" aria-hidden="true"></i>
+            <span class="lineas__btn-texto">{{ 'integrations.integrations.guardarCambios' | translate }}</span>
           </button>
         </div>
       </div>
 
       <!-- D-704: plantillas de la cuenta de WhatsApp de esta línea -->
       <div class="lineas__plantillas" *ngIf="esDirectaMeta(linea) && panel(linea).abierto">
-        <h6 class="lineas__plantillas-titulo">{{ 'integrations.messagingLines.plantillasTitulo' | translate }}</h6>
+        <h4 class="lineas__plantillas-titulo">{{ 'integrations.messagingLines.plantillasTitulo' | translate }}</h4>
 
         <div class="lineas__cargando" *ngIf="panel(linea).cargando">
           <i class="fa fa-spinner fa-spin" aria-hidden="true"></i>

@@ -120,6 +120,56 @@ export class BandejaEquipoComponent implements OnChanges {
   /** El usuario tocó el formulario: el refresco automático no le pisa lo escrito. */
   sucio = false;
 
+  // ── Configuración por secciones (rediseño 4-dic): una sección a la vez, con su menú ──
+  private static readonly SECCIONES: ReadonlyArray<{ id: string; icono: string; soloAdmin: boolean }> = [
+    { id: 'equipo', icono: 'pi pi-users', soloAdmin: true },
+    { id: 'colas', icono: 'pi pi-sitemap', soloAdmin: false },
+    { id: 'reparto', icono: 'pi pi-share-alt', soloAdmin: true },
+    { id: 'cierre', icono: 'pi pi-check-circle', soloAdmin: true },
+    { id: 'etiquetas', icono: 'pi pi-tags', soloAdmin: true },
+    { id: 'rapidos', icono: 'pi pi-bolt', soloAdmin: true },
+  ];
+  /** Sección que eligió el usuario; `null` = ninguna todavía (en el celular se ve el menú). */
+  seccion: string | null = null;
+
+  /** Secciones que este usuario puede ver: quien no administra solo ve las colas. */
+  get secciones(): ReadonlyArray<{ id: string; icono: string; soloAdmin: boolean }> {
+    return BandejaEquipoComponent.SECCIONES.filter((s) => this.esAdmin || !s.soloAdmin);
+  }
+
+  /** Sección a la vista: la elegida o, si no hay o ya no se puede ver, la primera. */
+  get seccionActiva(): string {
+    const lista = this.secciones;
+    return lista.some((s) => s.id === this.seccion) ? (this.seccion as string) : lista[0].id;
+  }
+
+  abrirSeccion(id: string): void {
+    this.seccion = id;
+  }
+
+  volverAlMenu(): void {
+    this.seccion = null;
+  }
+
+  /** Dato corto de cada sección en el menú (cuántos hay); vacío si no aplica. */
+  datoDeSeccion(id: string): string {
+    switch (id) {
+      case 'equipo': {
+        const marcados = (this.asesoresConfig?.personas || []).filter((x) => !!x.marca).length;
+        return this.asesoresConfig ? String(marcados) : '';
+      }
+      case 'colas': return String(this.colas.length);
+      case 'cierre': return String(this.motivosCierre.length);
+      case 'etiquetas': return String(this.etiquetasCat.length);
+      case 'rapidos': return String(this.rapidos.length);
+      default: return '';
+    }
+  }
+
+  trackSeccion(_: number, s: { id: string }): string {
+    return s.id;
+  }
+
   filasCola: FilaCola[] = [];
   /** Cola en edición: `null` cerrado, `{}` vacío para una nueva. */
   editando: ColaAtencion | null = null;

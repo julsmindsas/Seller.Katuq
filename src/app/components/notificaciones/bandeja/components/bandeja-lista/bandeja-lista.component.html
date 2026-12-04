@@ -1,76 +1,57 @@
 <div class="bj-lista">
   <header class="bj-lista__cabeza">
-    <div class="bj-buscar">
-      <i class="fa fa-search bj-buscar__icono" aria-hidden="true"></i>
-      <input
-        type="search"
-        class="bj-buscar__campo"
-        [placeholder]="'notificaciones.bandeja2.buscarPlaceholder' | translate"
-        [attr.aria-label]="'notificaciones.bandeja2.buscarPlaceholder' | translate"
-        [ngModel]="filtro.busqueda"
-        (ngModelChange)="buscar($event)"
-      />
+    <!-- Rediseño 4-dic: buscar y «Filtros» en la misma fila -->
+    <div class="bj-arriba">
+      <div class="bj-buscar">
+        <i class="fa fa-search bj-buscar__icono" aria-hidden="true"></i>
+        <input
+          type="search"
+          class="bj-buscar__campo"
+          [placeholder]="'notificaciones.bandeja2.buscarPlaceholder' | translate"
+          [attr.aria-label]="'notificaciones.bandeja2.buscarPlaceholder' | translate"
+          [ngModel]="filtro.busqueda"
+          (ngModelChange)="buscar($event)"
+        />
+      </div>
+      <!-- Asesor, etiqueta, cola y número: juntos en un bloque que se abre y se cierra -->
+      <button
+        type="button"
+        class="bj-filtro bj-filtro--mas bj-arriba__filtros"
+        *ngIf="mostrarBotonFiltros"
+        [class.is-activo]="filtrosAbiertos || filtrosActivos > 0"
+        [attr.aria-expanded]="filtrosAbiertos"
+        [attr.aria-controls]="filtrosAbiertos ? 'bj-selectores' : null"
+        (click)="alternarFiltros()"
+      >
+        <i class="fa fa-sliders" aria-hidden="true"></i>
+        <span class="bj-filtro__texto">{{ 'notificaciones.bandeja2.filtros' | translate }}</span>
+        <span class="bj-filtro__cuenta" *ngIf="filtrosActivos > 0" aria-hidden="true">{{ filtrosActivos }}</span>
+        <span class="bj-solo-lector" *ngIf="filtrosActivos > 0">{{ 'notificaciones.bandeja2.filtrosActivosAria' | translate: { n: filtrosActivos } }}</span>
+        <i class="fa bj-filtro__flecha" [class.fa-angle-down]="!filtrosAbiertos" [class.fa-angle-up]="filtrosAbiertos" aria-hidden="true"></i>
+      </button>
     </div>
     <!-- El contenedor del aviso queda siempre: así el lector de pantalla oye «Buscando…» cuando aparece el texto -->
     <p class="bj-buscar__estado" role="status" [class.bj-buscar__estado--vacio]="!(buscandoServidor && filtro.busqueda)">
       <span class="bj-buscar__estado-texto" *ngIf="buscandoServidor && filtro.busqueda">{{ 'notificaciones.bandeja2.buscandoServidor' | translate }}</span>
     </p>
 
-    <!-- Canal: solo los que el usuario puede ver y están conectados -->
-    <div
-      class="bj-filtros bj-filtros--fila"
-      *ngIf="mostrarCanales"
-      role="group"
-      [attr.aria-label]="'notificaciones.bandeja.channelsAria' | translate"
-    >
-      <button
-        type="button"
-        class="bj-filtro"
-        [class.is-activo]="!filtro.canal"
-        [attr.aria-pressed]="!filtro.canal"
-        (click)="elegirCanal(null)"
-      >
-        {{ 'notificaciones.bandeja.allChannels' | translate }}
-      </button>
-      <button
-        type="button"
-        class="bj-filtro"
-        *ngFor="let canal of canalesDisponibles"
-        [class.is-activo]="filtro.canal === canal"
-        [attr.aria-pressed]="filtro.canal === canal"
-        (click)="elegirCanal(canal)"
-      >
-        {{ canalLabel(canal) }}
-      </button>
-      <!-- Ticket 1660: un canal sin conectar se ofrece para conectarlo en Canales de atención -->
-      <a
-        class="bj-filtro bj-filtro--conectar"
-        *ngFor="let canal of canalesSinConectar"
-        [routerLink]="rutaConectar"
-        [title]="'notificaciones.comunicaciones.conectarTitle' | translate: { canal: canalLabel(canal) }"
-      >
-        <i class="fa fa-plus" aria-hidden="true"></i>
-        <span class="bj-filtro__texto">{{ 'notificaciones.comunicaciones.conectar' | translate: { canal: canalLabel(canal) } }}</span>
-      </a>
-    </div>
-
     <!-- Abiertos / Cerrados (D-728): nunca se mezclan -->
     <div
-      class="bj-filtros"
+      class="bj-estados"
       *ngIf="mostrarEstado"
       role="group"
       [attr.aria-label]="'notificaciones.bandeja.estadoChat.aria' | translate"
     >
       <button
         type="button"
-        class="bj-filtro"
+        class="bj-estados__tab"
         [class.is-activo]="filtro.estado === 'abiertos'"
         [attr.aria-pressed]="filtro.estado === 'abiertos'"
         (click)="elegirEstado('abiertos')"
       >{{ 'notificaciones.bandeja.estadoChat.abiertos' | translate }}</button>
       <button
         type="button"
-        class="bj-filtro"
+        class="bj-estados__tab"
         [class.is-activo]="filtro.estado === 'cerrados'"
         [attr.aria-pressed]="filtro.estado === 'cerrados'"
         (click)="elegirEstado('cerrados')"
@@ -140,7 +121,20 @@
       </div>
     </div>
 
-    <div class="bj-filtros">
+    <!-- Rediseño 4-dic: una sola fila con el canal (lista), «Sin responder» y «Míos» -->
+    <div class="bj-filtros bj-filtros--rapidos">
+      <label class="bj-canal" *ngIf="mostrarCanales" [class.is-activo]="!!filtro.canal">
+        <span class="bj-solo-lector">{{ 'notificaciones.bandeja.channelsAria' | translate }}</span>
+        <select
+          class="bj-canal__campo"
+          [ngModel]="filtro.canal || ''"
+          (ngModelChange)="elegirCanal($event || null)"
+        >
+          <option value="">{{ 'notificaciones.bandeja.canalTodos' | translate }}</option>
+          <option *ngFor="let canal of canalesDisponibles" [value]="canal">{{ canalLabel(canal) }}</option>
+        </select>
+        <i class="fa fa-angle-down bj-canal__flecha" aria-hidden="true"></i>
+      </label>
       <button
         type="button"
         class="bj-filtro"
@@ -167,22 +161,16 @@
       >
         {{ 'notificaciones.bandeja.mine' | translate }}
       </button>
-      <!-- Asesor, etiqueta, cola y número: juntos en un bloque que se abre y se cierra -->
-      <button
-        type="button"
-        class="bj-filtro bj-filtro--mas"
-        *ngIf="mostrarBotonFiltros"
-        [class.is-activo]="filtrosAbiertos || filtrosActivos > 0"
-        [attr.aria-expanded]="filtrosAbiertos"
-        [attr.aria-controls]="filtrosAbiertos ? 'bj-selectores' : null"
-        (click)="alternarFiltros()"
+      <!-- Ticket 1660: un canal sin conectar se ofrece para conectarlo en Canales de atención -->
+      <a
+        class="bj-filtro bj-filtro--conectar"
+        *ngFor="let canal of canalesSinConectar"
+        [routerLink]="rutaConectar"
+        [title]="'notificaciones.comunicaciones.conectarTitle' | translate: { canal: canalLabel(canal) }"
       >
-        <i class="fa fa-sliders" aria-hidden="true"></i>
-        <span class="bj-filtro__texto">{{ 'notificaciones.bandeja2.filtros' | translate }}</span>
-        <span class="bj-filtro__cuenta" *ngIf="filtrosActivos > 0" aria-hidden="true">{{ filtrosActivos }}</span>
-        <span class="bj-solo-lector" *ngIf="filtrosActivos > 0">{{ 'notificaciones.bandeja2.filtrosActivosAria' | translate: { n: filtrosActivos } }}</span>
-        <i class="fa bj-filtro__flecha" [class.fa-angle-down]="!filtrosAbiertos" [class.fa-angle-up]="filtrosAbiertos" aria-hidden="true"></i>
-      </button>
+        <i class="fa fa-plus" aria-hidden="true"></i>
+        <span class="bj-filtro__texto">{{ 'notificaciones.comunicaciones.conectar' | translate: { canal: canalLabel(canal) } }}</span>
+      </a>
     </div>
 
     <!-- Filtros puestos dentro de «Filtros» (también los recordados al volver): siempre a la vista, con su ✕ -->

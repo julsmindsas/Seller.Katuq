@@ -1,16 +1,23 @@
-<div class="dueno-franja" [class.dueno-franja--mio]="esMio" [class.dueno-franja--ajeno]="dueno && !esMio">
+<div class="dueno-franja" [class.dueno-franja--mio]="esMio" [class.dueno-franja--ajeno]="dueno && !esMio"
+     [class.dueno-franja--libre]="!dueno">
   <div class="dueno-franja__fila">
-    <div class="dueno-franja__info">
-      <span class="dueno-franja__icono" aria-hidden="true"><i class="fa fa-user-circle-o"></i></span>
-      <div class="dueno-franja__textos">
-        <span class="dueno-franja__titulo">{{ titulo | translate: { nombre: nombreDueno } }}</span>
-        <span class="dueno-franja__motivo" *ngIf="motivo" [attr.title]="motivo | translate: { nombre: nombreDueno }">{{ motivo | translate: { nombre: nombreDueno } }}</span>
-      </div>
+    <!-- Estado en un chip; el porqué completo queda en el title y para el lector de pantalla -->
+    <div class="dueno-franja__info" [attr.title]="motivo ? (motivo | translate: { nombre: nombreDueno }) : null">
+      <span class="dueno-franja__chip" [attr.aria-describedby]="motivo ? idMotivo : null">
+        <span class="dueno-franja__icono" aria-hidden="true">
+          <i class="fa" [ngClass]="dueno ? 'fa-user-circle-o' : 'fa-inbox'"></i>
+        </span>
+        <span class="dueno-franja__titulo">{{ tituloChip | translate: { nombre: nombreDueno } }}</span>
+      </span>
+      <!-- Pantallas anchas: una línea corta de ayuda (el texto completo va en el title y en el lector) -->
+      <span class="dueno-franja__ayuda" *ngIf="ayudaCorta" aria-hidden="true">{{ ayudaCorta | translate: { nombre: nombreDueno } }}</span>
+      <span class="dueno-franja__motivo" *ngIf="motivo" [id]="idMotivo">{{ motivo | translate: { nombre: nombreDueno } }}</span>
     </div>
 
     <div class="dueno-franja__acciones">
       <button type="button" class="dueno-franja__btn" *ngIf="!dueno"
-              (click)="tomar.emit()" [disabled]="ocupado">
+              (click)="tomar.emit()" [disabled]="ocupado"
+              [attr.aria-describedby]="motivo ? idMotivo : null">
         {{ 'notificaciones.owner.take' | translate }}
       </button>
       <button type="button" class="dueno-franja__btn dueno-franja__btn--sec" *ngIf="dueno && (esMio || coordinador)"
@@ -19,11 +26,13 @@
       </button>
       <button type="button" class="dueno-franja__btn dueno-franja__btn--sec" *ngIf="mostrarPasar && !modoPasar"
               (click)="abrirPasar()" [disabled]="ocupado">
+        <i class="fa fa-share" aria-hidden="true"></i>
         {{ 'notificaciones.owner.pass' | translate }}
       </button>
     </div>
   </div>
 
+  <!-- «Pasar» abierto: a quién, nota opcional y los dos botones juntos al final -->
   <div class="dueno-franja__pasar" *ngIf="modoPasar">
     <!-- [D-727] Persona o cola: solo con nota (bandeja única) y colas activas -->
     <div class="dueno-franja__tipo" *ngIf="puedeCola" role="group" [attr.aria-label]="'notificaciones.owner.passToType' | translate">
@@ -57,11 +66,13 @@
            [(ngModel)]="nota" [disabled]="ocupado"
            [attr.aria-label]="'notificaciones.owner.passNote' | translate"
            [placeholder]="'notificaciones.owner.passNote' | translate" />
-    <button type="button" class="dueno-franja__btn" (click)="confirmarPasar()" [disabled]="!puedeConfirmar">
-      {{ 'notificaciones.owner.passChat' | translate }}
-    </button>
-    <button type="button" class="dueno-franja__btn dueno-franja__btn--sec" (click)="cancelarPasar()">
-      {{ 'comun.cancelar' | translate }}
-    </button>
+    <div class="dueno-franja__pasar-acciones">
+      <button type="button" class="dueno-franja__btn dueno-franja__btn--sec" (click)="cancelarPasar()">
+        {{ 'comun.cancelar' | translate }}
+      </button>
+      <button type="button" class="dueno-franja__btn" (click)="confirmarPasar()" [disabled]="!puedeConfirmar">
+        {{ 'notificaciones.owner.passChat' | translate }}
+      </button>
+    </div>
   </div>
 </div>

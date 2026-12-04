@@ -1,72 +1,66 @@
 <div class="wa-kapso">
   <!-- Loading -->
-  <div class="wa-kapso__loading" *ngIf="loading">
-    <i class="fa fa-spinner fa-spin"></i>
-    <span>{{ 'integrations.whatsappKapsoConfig.cargandoConfiguracionDeWhatsapp' | translate }}</span>
+  <div class="wa-kapso__loading" *ngIf="loading" role="status">
+    <i class="fa fa-spinner fa-spin" aria-hidden="true"></i>
+    <span class="wa-kapso__loading-texto">{{ 'integrations.whatsappKapsoConfig.cargandoConfiguracionDeWhatsapp' | translate }}</span>
   </div>
 
   <!-- Load error -->
-  <div class="wa-kapso__error" *ngIf="loadError && !loading">
-    <i class="fa fa-exclamation-triangle"></i>
-    <div>
-      <p class="mb-1"><strong>{{ 'integrations.whatsappKapsoConfig.noPudimosCargarLaConfiguracion' | translate }}</strong></p>
-      <p class="mb-2">{{ loadError }}</p>
-      <button type="button" class="btn wa-kapso__test-btn" (click)="loadConfig()">
-        <i class="fa fa-refresh me-1"></i> {{ 'integrations.facturacionHub.reintentar' | translate }}
+  <div class="wa-kapso__error" *ngIf="loadError && !loading" role="alert">
+    <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+    <div class="wa-kapso__error-textos">
+      <strong class="wa-kapso__error-titulo">{{ 'integrations.whatsappKapsoConfig.noPudimosCargarLaConfiguracion' | translate }}</strong>
+      <span class="wa-kapso__error-texto">{{ loadError }}</span>
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="loadConfig()">
+        <i class="fa fa-refresh" aria-hidden="true"></i> {{ 'integrations.facturacionHub.reintentar' | translate }}
       </button>
     </div>
   </div>
 
-  <!-- Card principal -->
-  <div class="wa-kapso__card" *ngIf="!consola && !loading && !loadError && form">
-    <!-- Header -->
-    <div class="wa-kapso__card-header">
-      <div class="wa-kapso__title">
-        <i class="fa fa-whatsapp wa-kapso__title-icon"></i>
-        <div>
-          <h3>{{ 'integrations.whatsappKapsoConfig.whatsappBusiness' | translate }}</h3>
-          <p class="wa-kapso__subtitle">
-            {{ 'integrations.whatsappKapsoConfig.notificacionesAutomaticasATusClientes' | translate }}
+  <!-- ============================================================ -->
+  <!-- Un solo camino: 1) tus números y su estado, 2) los avisos de   -->
+  <!-- pedidos, 3) Opttia, 4) «Avanzado» cerrado. Solo presentación:  -->
+  <!-- los mismos servicios, eventos, campos y validaciones de antes. -->
+  <!-- ============================================================ -->
+  <div class="cfg-pagina wa-int" *ngIf="!loading">
+
+    <!-- 1. Tus números (con la bandera de varios números, la lista de siempre) -->
+    <app-messaging-lines *ngIf="caminoConectar === 'lineas'"></app-messaging-lines>
+
+    <section class="cfg-card wa-int__numeros" *ngIf="caminoConectar !== 'lineas' && (consola || (form && !loadError))"
+             aria-labelledby="wa-int-numeros-titulo">
+      <header class="wa-int__estado">
+        <span class="wa-int__estado-icono" [class.is-ok]="(conectadosVisibles || 0) > 0" aria-hidden="true">
+          <i class="fa fa-whatsapp"></i>
+        </span>
+        <div class="wa-int__estado-textos">
+          <h2 class="wa-int__estado-titulo" id="wa-int-numeros-titulo">
+            <ng-container *ngIf="conectadosVisibles === null">{{ 'integrations.whatsappConsola.numerosTitulo' | translate }}</ng-container>
+            <ng-container *ngIf="conectadosVisibles === 0">{{ 'integrations.waIntegracion.sinConectar' | translate }}</ng-container>
+            <ng-container *ngIf="conectadosVisibles === 1">{{ 'integrations.waIntegracion.conectadoUno' | translate }}</ng-container>
+            <ng-container *ngIf="(conectadosVisibles || 0) > 1">{{ 'integrations.waIntegracion.conectadoVarios' | translate:{ n: conectadosVisibles } }}</ng-container>
+          </h2>
+          <p class="wa-int__estado-sub">
+            {{ ((conectadosVisibles || 0) > 0
+                ? 'integrations.waIntegracion.subConectado'
+                : (caminoConectar === 'kapso' ? 'integrations.waIntegracion.subSinConectarCompartido' : 'integrations.waIntegracion.subSinConectar')) | translate }}
           </p>
         </div>
-      </div>
-      <span [class]="statusClass">{{ statusLabel }}</span>
-    </div>
-
-    <ng-container *ngTemplateOutlet="formularioKapso"></ng-container>
-  </div>
-
-  <!-- ============================================================ -->
-  <!-- [D-707] Pantalla nueva (bandera whatsappConsola): solo presentación; -->
-  <!-- los mismos servicios, eventos y validaciones que la vista de siempre. -->
-  <!-- ============================================================ -->
-  <div class="cfg-pagina wa-int" *ngIf="consola && !loading && !loadError && form">
-    <header class="cfg-cabeza">
-      <div class="cfg-cabeza__textos">
-        <span class="cfg-eyebrow">{{ 'integrations.whatsappConsola.eyebrow' | translate }}</span>
-        <h1 class="cfg-titulo">{{ 'integrations.whatsappKapsoConfig.whatsappBusiness' | translate }}</h1>
-        <p class="cfg-sub">{{ 'integrations.whatsappConsola.subtitulo' | translate }}</p>
-      </div>
-      <div class="cfg-acciones">
-        <span class="cfg-pill" [ngClass]="'cfg-pill--' + estadoPill.variante">{{ estadoPill.clave | translate }}</span>
-        <button type="button" class="cfg-btn" (click)="abrirConsola()">
-          <i class="fa fa-sliders" aria-hidden="true"></i>
-          {{ 'integrations.whatsappConsola.abrirConsola' | translate }}
-        </button>
-      </div>
-    </header>
-
-    <!-- Resumen de números -->
-    <section class="cfg-card wa-int__numeros">
-      <header class="wa-int__fila">
-        <div class="wa-int__textos">
-          <h2 class="wa-int__titulo">{{ 'integrations.whatsappConsola.numerosTitulo' | translate }}</h2>
-          <p class="cfg-sub">{{ 'integrations.whatsappConsola.numerosSub' | translate }}</p>
-        </div>
-        <div class="cfg-acciones" *ngIf="puedeAdministrar && metaDirecto.habilitada">
-          <button type="button" class="cfg-btn cfg-btn--sec" (click)="conectarNumero()" [disabled]="asistenteAbierto">
+        <div class="wa-int__estado-acciones">
+          <!-- Conexión directa con Meta: el asistente de tres pasos -->
+          <button type="button" class="cfg-btn" *ngIf="caminoConectar === 'asistente' && puedeAdministrar"
+                  (click)="conectarNumero()" [disabled]="asistenteAbierto">
             <i class="fa fa-plus" aria-hidden="true"></i>
-            {{ 'integrations.messagingLines.conectarNumero' | translate }}
+            <span class="wa-int__btn-texto">{{ 'integrations.messagingLines.conectarNumero' | translate }}</span>
+          </button>
+          <!-- Sin conexión directa: el camino de siempre (la clave y el identificador del número) -->
+          <button type="button" *ngIf="caminoConectar === 'kapso' && form && !loadError && !(consola && cargandoLineas)"
+                  [class]="numeroVerificado ? 'cfg-btn cfg-btn--sec' : 'cfg-btn'"
+                  (click)="alternarConexion()" [attr.aria-expanded]="conexionAbierta" aria-controls="wa-int-conexion">
+            <i class="fa" [ngClass]="conexionAbierta ? 'fa-times' : (numeroVerificado ? 'fa-pencil' : 'fa-plus')" aria-hidden="true"></i>
+            <span class="wa-int__btn-texto">
+              {{ (conexionAbierta ? 'comun.cerrar' : (numeroVerificado ? 'integrations.waIntegracion.cambiarConexion' : 'integrations.messagingLines.conectarNumero')) | translate }}
+            </span>
           </button>
         </div>
       </header>
@@ -78,345 +72,257 @@
         (terminado)="alTerminarAsistente($event)"
       ></app-asistente-conectar>
 
-      <div class="wa-int__cargando" *ngIf="cargandoLineas" role="status">
-        <i class="fa fa-spinner fa-spin" aria-hidden="true"></i>
-        <span class="wa-int__cargando-texto">{{ 'integrations.messagingLines.cargandoNumeros' | translate }}</span>
+      <!-- El camino de siempre, abierto con «Conectar número» -->
+      <div id="wa-int-conexion" class="wa-int__conexion" *ngIf="caminoConectar === 'kapso' && conexionAbierta && form && !loadError">
+        <ng-container *ngTemplateOutlet="credencialesKapso"></ng-container>
       </div>
 
-      <div class="cfg-aviso cfg-aviso--warn" *ngIf="errorLineas && !cargandoLineas" role="status">
-        <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
-        <span class="wa-int__aviso-texto">{{ 'integrations.whatsappConsola.numerosError' | translate }}</span>
-        <button type="button" class="cfg-btn cfg-btn--sec" (click)="cargarLineas()">{{ 'integrations.facturacionHub.reintentar' | translate }}</button>
-      </div>
+      <!-- Consola: los números del comercio -->
+      <ng-container *ngIf="consola">
+        <div class="wa-int__cargando" *ngIf="cargandoLineas" role="status">
+          <i class="fa fa-spinner fa-spin" aria-hidden="true"></i>
+          <span class="wa-int__cargando-texto">{{ 'integrations.messagingLines.cargandoNumeros' | translate }}</span>
+        </div>
 
-      <div class="cfg-vacio" *ngIf="!cargandoLineas && !errorLineas && lineas.length === 0">
-        <span class="cfg-vacio__icono"><i class="fa fa-whatsapp" aria-hidden="true"></i></span>
-        <h3 class="cfg-vacio__titulo">{{ 'integrations.messagingLines.aunNoHayNumerosConectados' | translate }}</h3>
-        <p class="cfg-vacio__texto">{{ 'integrations.whatsappConsola.numerosVacio' | translate }}</p>
-      </div>
+        <div class="cfg-aviso cfg-aviso--warn" *ngIf="errorLineas && !cargandoLineas" role="status">
+          <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+          <span class="wa-int__aviso-texto">{{ 'integrations.whatsappConsola.numerosError' | translate }}</span>
+          <button type="button" class="cfg-btn cfg-btn--sec" (click)="cargarLineas()">{{ 'integrations.facturacionHub.reintentar' | translate }}</button>
+        </div>
 
-      <ul class="wa-int__lista" *ngIf="!cargandoLineas && lineas.length > 0">
-        <li class="wa-int__numero" *ngFor="let l of lineas">
-          <div class="wa-int__identidad">
-            <strong class="wa-int__nombre">{{ l.displayName || l.verifiedName || ('integrations.messagingLines.numeroSinNombre' | translate) }}</strong>
-            <span class="wa-int__tel">{{ l.displayPhone }}</span>
-          </div>
-          <div class="wa-int__marcas">
+        <p class="wa-int__nota" *ngIf="!cargandoLineas && !errorLineas && lineas.length === 0 && !puedeAdministrar">
+          <span class="wa-int__nota-texto">{{ 'integrations.messagingLines.cuandoUnAdministradorConecteUn' | translate }}</span>
+        </p>
+
+        <ul class="wa-int__lista" *ngIf="!cargandoLineas && lineas.length > 0">
+          <li class="wa-int__numero" *ngFor="let l of lineas">
+            <span class="wa-int__numero-icono" aria-hidden="true"><i class="fa fa-whatsapp"></i></span>
+            <div class="wa-int__identidad">
+              <span class="wa-int__nombre">{{ l.displayName || l.verifiedName || ('integrations.messagingLines.numeroSinNombre' | translate) }}</span>
+              <span class="wa-int__tel">
+                {{ l.displayPhone }}<ng-container *ngIf="l.displayPhone"> · </ng-container>{{ (esDirectaMeta(l) ? 'integrations.messagingLines.marcaMeta' : 'integrations.messagingLines.marcaKapso') | translate }}
+              </span>
+            </div>
             <span class="cfg-pill" [ngClass]="l.status === 'connected' ? 'cfg-pill--ok' : 'cfg-pill--error'">
               {{ (l.status === 'connected' ? 'integrations.integrationsList.conectado2' : 'integrations.messagingLines.desconectado') | translate }}
             </span>
-            <span class="cfg-pill cfg-pill--neutro">
-              {{ (esDirectaMeta(l) ? 'integrations.messagingLines.marcaMeta' : 'integrations.messagingLines.marcaKapso') | translate }}
-            </span>
+          </li>
+        </ul>
+
+        <div class="wa-int__pie">
+          <button type="button" class="cfg-btn cfg-btn--sec" (click)="abrirConsola()">
+            <i class="fa fa-sliders" aria-hidden="true"></i>
+            <span class="wa-int__btn-texto">{{ 'integrations.waIntegracion.administrar' | translate }}</span>
+          </button>
+          <span class="wa-int__pie-texto">{{ 'integrations.waIntegracion.administrarAyuda' | translate }}</span>
+        </div>
+      </ng-container>
+
+      <!-- Sin varios números: el número conectado con la clave y el identificador -->
+      <ul class="wa-int__lista" *ngIf="!consola && numeroVerificado">
+        <li class="wa-int__numero">
+          <span class="wa-int__numero-icono" aria-hidden="true"><i class="fa fa-whatsapp"></i></span>
+          <div class="wa-int__identidad">
+            <span class="wa-int__nombre">{{ numeroVerificadoLabel }}</span>
+            <span class="wa-int__tel">{{ ultimoEntranteLabel }} · {{ 'integrations.messagingLines.marcaKapso' | translate }}</span>
           </div>
+          <span class="cfg-pill cfg-pill--ok">{{ 'integrations.integrationsList.conectado2' | translate }}</span>
         </li>
       </ul>
     </section>
 
-    <!-- Bot de pedidos: sin cambios de comportamiento -->
-    <app-whatsapp-bot-config></app-whatsapp-bot-config>
+    <!-- 2. Avisos de pedidos -->
+    <form *ngIf="form && !loadError" [formGroup]="form" (ngSubmit)="saveConfig()"
+          class="cfg-card wa-int__seccion" aria-labelledby="wa-int-avisos-titulo">
+      <header class="wa-int__cabeza">
+        <div class="wa-int__cabeza-textos">
+          <h2 class="wa-int__titulo" id="wa-int-avisos-titulo">{{ 'integrations.waIntegracion.avisosTitulo' | translate }}</h2>
+          <p class="wa-int__sub">{{ 'integrations.waIntegracion.avisosSub' | translate }}</p>
+        </div>
+        <span class="cfg-pill" [ngClass]="'cfg-pill--' + estadoPill.variante">{{ estadoPill.clave | translate }}</span>
+      </header>
 
-    <!-- Avanzado: la conexión por Kapso con los campos de siempre -->
-    <section class="cfg-card wa-int__avanzado">
-      <button type="button" class="wa-int__avanzado-boton" (click)="toggleAvanzado()"
-              [attr.aria-expanded]="avanzadoAbierto" aria-controls="wa-int-avanzado">
-        <span class="wa-int__avanzado-textos">
-          <span class="wa-int__titulo">{{ 'integrations.whatsappConsola.avanzadoTitulo' | translate }}</span>
-          <span class="wa-int__avanzado-sub">{{ 'integrations.whatsappConsola.avanzadoSub' | translate }}</span>
-        </span>
-        <i class="fa" [ngClass]="avanzadoAbierto ? 'fa-chevron-up' : 'fa-chevron-down'" aria-hidden="true"></i>
-      </button>
-      <div id="wa-int-avanzado" class="wa-int__avanzado-cuerpo" *ngIf="avanzadoAbierto">
-        <ng-container *ngTemplateOutlet="formularioKapso"></ng-container>
-      </div>
-    </section>
-  </div>
-
-  <!-- Bot de pedidos: tarjeta independiente con su propia carga/guardado -->
-  <app-whatsapp-bot-config *ngIf="!consola && !loading"></app-whatsapp-bot-config>
-
-  <!-- Varios números del comercio (D-437): solo se pinta con la bandera whatsappMultiNumero -->
-  <app-messaging-lines *ngIf="!consola && !loading"></app-messaging-lines>
-
-  <!-- El formulario de siempre (los mismos campos, servicios y validaciones), usado por la vista actual y por «Avanzado» -->
-  <ng-template #formularioKapso>
-    <form [formGroup]="form" (ngSubmit)="saveConfig()" class="wa-kapso__form">
-      <!-- ============================================================ -->
-      <!-- Sección: Estado                                              -->
-      <!-- ============================================================ -->
-      <section class="wa-kapso__section">
-        <header class="wa-kapso__section-header">
-          <h4><i class="fa fa-power-off"></i> {{ 'integrations.integrations.estado' | translate }}</h4>
-          <p>{{ 'integrations.whatsappKapsoConfig.activaLosAvisosDePedidos' | translate }}</p>
-        </header>
-
-        <div class="wa-kapso__row wa-kapso__row--toggle">
-          <label class="wa-kapso__toggle">
-            <input type="checkbox" formControlName="enabled" />
-            <span class="wa-kapso__toggle-slider"></span>
-          </label>
-          <div class="wa-kapso__toggle-text">
-            <strong>{{ 'integrations.whatsappKapsoConfig.whatsappHabilitado' | translate }}</strong>
-            <small>{{ 'integrations.whatsappKapsoConfig.activaloParaQueKatuqAvise' | translate }}</small>
-          </div>
-
-          <button
-            type="button"
-            class="btn wa-kapso__test-btn"
-            (click)="sendTest()"
-            [disabled]="!canSendTest || testing"
-            *ngIf="optInAccepted"
-          >
-            <i class="fa" [ngClass]="testing ? 'fa-spinner fa-spin' : 'fa-paper-plane'"></i>
-            {{ testing ? ('integrations.whatsappKapsoConfig.enviando' | translate) : ('integrations.whatsappKapsoConfig.probarEnvio' | translate) }}
+      <!-- Términos: hay que aceptarlos antes de encender los avisos -->
+      <div class="wa-int__terminos" *ngIf="!optInAccepted">
+        <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+        <div class="wa-int__terminos-textos">
+          <strong class="wa-int__terminos-titulo">{{ 'integrations.whatsappKapsoConfig.aceptaLosTerminosParaActivar' | translate }}</strong>
+          <span class="wa-int__terminos-texto">{{ 'integrations.whatsappKapsoConfig.alAceptarAutorizasAKatuq' | translate }}</span>
+          <button type="button" class="cfg-btn" (click)="acceptOptIn()" [disabled]="acceptingOptIn">
+            <i class="fa" [ngClass]="acceptingOptIn ? 'fa-spinner fa-spin' : 'fa-check'" aria-hidden="true"></i>
+            <span class="wa-int__btn-texto">{{ acceptingOptIn ? ('integrations.whatsappKapsoConfig.registrando' | translate) : ('integrations.whatsappKapsoConfig.aceptoLosTerminos' | translate) }}</span>
           </button>
         </div>
-      </section>
+      </div>
 
-      <!-- ============================================================ -->
-      <!-- Sección: Opt-in (TyC)                                        -->
-      <!-- ============================================================ -->
-      <section class="wa-kapso__section wa-kapso__optin-banner" *ngIf="!optInAccepted">
-        <div class="wa-kapso__optin-banner-content">
-          <i class="fa fa-exclamation-triangle"></i>
-          <div>
-            <strong>{{ 'integrations.whatsappKapsoConfig.aceptaLosTerminosParaActivar' | translate }}</strong>
-            <p class="mb-2">
-              {{ 'integrations.whatsappKapsoConfig.alAceptarAutorizasAKatuq' | translate }}
-            </p>
-            <button
-              type="button"
-              class="btn wa-kapso__save-btn"
-              (click)="acceptOptIn()"
-              [disabled]="acceptingOptIn"
-            >
-              <i class="fa" [ngClass]="acceptingOptIn ? 'fa-spinner fa-spin' : 'fa-check'"></i>
-              {{ acceptingOptIn ? ('integrations.whatsappKapsoConfig.registrando' | translate) : ('integrations.whatsappKapsoConfig.aceptoLosTerminos' | translate) }}
-            </button>
-          </div>
-        </div>
-      </section>
+      <div class="wa-int__interruptor">
+        <label class="wa-kapso__toggle">
+          <input type="checkbox" formControlName="enabled" [attr.aria-label]="'integrations.waIntegracion.avisosInterruptor' | translate" />
+          <span class="wa-kapso__toggle-slider"></span>
+        </label>
+        <span class="wa-int__interruptor-texto">{{ 'integrations.waIntegracion.avisosInterruptor' | translate }}</span>
+        <button type="button" class="cfg-btn cfg-btn--sec wa-int__probar" (click)="sendTest()"
+                [disabled]="!canSendTest || testing" *ngIf="optInAccepted">
+          <i class="fa" [ngClass]="testing ? 'fa-spinner fa-spin' : 'fa-paper-plane'" aria-hidden="true"></i>
+          <span class="wa-int__btn-texto">{{ testing ? ('integrations.whatsappKapsoConfig.enviando' | translate) : ('integrations.whatsappKapsoConfig.probarEnvio' | translate) }}</span>
+        </button>
+      </div>
 
-      <!-- ============================================================ -->
-      <!-- Sección: Identidad                                           -->
-      <!-- ============================================================ -->
-      <section class="wa-kapso__section">
-        <header class="wa-kapso__section-header">
-          <h4><i class="fa fa-id-badge"></i> {{ 'integrations.whatsappKapsoConfig.identidad' | translate }}</h4>
-          <p>{{ 'integrations.whatsappKapsoConfig.queNombreVeranTusClientes' | translate }}</p>
-        </header>
-
-        <div class="wa-kapso__field">
-          <label for="wa-commercial-name">{{ 'integrations.whatsappKapsoConfig.nombreComercial' | translate }}</label>
-          <input
-            type="text"
-            id="wa-commercial-name"
-            class="form-control"
-            formControlName="commercialName"
-            [placeholder]="commercialNamePlaceholder"
-            autocomplete="off"
-          />
-          <small class="wa-kapso__hint">
-            {{ 'integrations.whatsappKapsoConfig.siLoDejasVacioUsamos' | translate }}
-            <strong>{{ currentCompanyName || '—' }}</strong>
-          </small>
-        </div>
-
-        <div class="wa-kapso__field wa-kapso__field--checkbox">
-          <label class="wa-kapso__checkbox">
-            <input type="checkbox" formControlName="commercialNameOverride" />
-            <span>{{ 'integrations.whatsappKapsoConfig.usarEsteNombreEnVez' | translate }}</span>
-          </label>
-        </div>
-      </section>
-
-      <!-- ============================================================ -->
-      <!-- Sección: Tipos de notificación                               -->
-      <!-- ============================================================ -->
-      <section class="wa-kapso__section">
-        <header class="wa-kapso__section-header">
-          <h4><i class="fa fa-bell"></i> {{ 'integrations.whatsappKapsoConfig.tiposDeNotificacionHabilitados' | translate }}</h4>
-          <p>{{ 'integrations.whatsappKapsoConfig.eventosEnLosQueSe' | translate }}</p>
-        </header>
-
+      <div class="wa-int__grupo">
+        <span class="wa-int__grupo-titulo">{{ 'integrations.waIntegracion.cuandoAvisar' | translate }}</span>
         <div class="wa-kapso__notif-grid" formGroupName="enabledNotificationTypes">
-          <label
-            *ngFor="let opt of notificationTypeOptions"
-            class="wa-kapso__notif-item"
-          >
+          <label *ngFor="let opt of notificationTypeOptions" class="wa-kapso__notif-item">
             <input type="checkbox" [formControlName]="opt.id" />
-            <div class="wa-kapso__notif-text">
-              <strong>{{ opt.label }}</strong>
-              <small>{{ opt.description }}</small>
-            </div>
+            <span class="wa-kapso__notif-text">
+              <span class="wa-kapso__notif-nombre">{{ opt.label }}</span>
+              <span class="wa-kapso__notif-desc">{{ opt.description }}</span>
+            </span>
           </label>
         </div>
-      </section>
+      </div>
 
-      <!-- ============================================================ -->
-      <!-- Sección: Auto-respuesta                                      -->
-      <!-- ============================================================ -->
-      <section class="wa-kapso__section" formGroupName="autoRespond">
-        <header class="wa-kapso__section-header">
-          <h4><i class="fa fa-reply"></i> {{ 'integrations.whatsappKapsoConfig.autoRespuesta' | translate }}</h4>
-          <p>{{ 'integrations.whatsappKapsoConfig.mensajeAutomaticoCuandoUnCliente' | translate }}</p>
-        </header>
-
-        <div class="wa-kapso__row wa-kapso__row--toggle">
-          <label class="wa-kapso__toggle">
-            <input type="checkbox" formControlName="enabled" />
-            <span class="wa-kapso__toggle-slider"></span>
-          </label>
-          <div class="wa-kapso__toggle-text">
-            <strong>{{ 'integrations.whatsappKapsoConfig.activarAutoRespuesta' | translate }}</strong>
-            <small>{{ 'integrations.whatsappKapsoConfig.respondeConUnMensajePredefinido' | translate }}</small>
-          </div>
-        </div>
-
-        <div class="wa-kapso__field">
-          <label for="wa-autorespond-message">{{ 'integrations.whatsappKapsoConfig.mensaje' | translate }}</label>
-          <textarea
-            id="wa-autorespond-message"
-            class="form-control"
-            rows="3"
-            formControlName="message"
-            [placeholder]="'integrations.whatsappKapsoConfig.graciasPorEscribirANombrecomercio' | translate"
-          ></textarea>
-          <small class="wa-kapso__hint">
-            {{ 'integrations.whatsappKapsoConfig.puedesUsarLasPalabras' | translate }}
-            <code>{{ ('integrations.whatsappKapsoConfig.nombrecomercio' | translate) }}</code> {{ 'integrations.whatsappKapsoConfig.y' | translate }}
-            <code>{{ ('integrations.whatsappKapsoConfig.contacto' | translate) }}</code>.
-          </small>
-        </div>
-
-        <div class="wa-kapso__field">
-          <label for="wa-autorespond-contact">{{ 'integrations.whatsappKapsoConfig.contactoParaEscalar' | translate }}</label>
-          <input
-            type="text"
-            id="wa-autorespond-contact"
-            class="form-control"
-            formControlName="contact"
-            [placeholder]="'integrations.whatsappKapsoConfig.ej573001234567' | translate"
-            autocomplete="off"
-          />
-        </div>
-
-        <div class="wa-kapso__preview" *ngIf="form.get('autoRespond.enabled')?.value">
-          <span class="wa-kapso__preview-label">{{ 'integrations.whatsappKapsoConfig.vistaPrevia' | translate }}</span>
-          <p>{{ autoRespondPreview }}</p>
-        </div>
-      </section>
-
-      <!-- ============================================================ -->
-      <!-- Sección: Tu número de WhatsApp (conexión guiada, fase 2)     -->
-      <!-- ============================================================ -->
-      <section class="wa-kapso__section wa-kapso__conexion">
-        <header class="wa-kapso__section-header">
-          <div>
-            <h4><i class="fa fa-phone"></i> {{ 'integrations.whatsappKapsoConfig.tuNumeroDeWhatsapp' | translate }}</h4>
-            <p>
-              {{ 'integrations.whatsappKapsoConfig.conectaElNumeroPropioDe' | translate }}
-            </p>
-          </div>
-        </header>
-
-        <!-- Estado de la conexión -->
-        <div class="wa-kapso__conexion-estado" *ngIf="numeroVerificado">
-          <span class="wa-kapso__conexion-chip is-ok">
-            <i class="fa fa-check-circle"></i> {{ 'integrations.whatsappKapsoConfig.numeroConectado' | translate }}
-          </span>
-          <strong>{{ numeroVerificadoLabel }}</strong>
-          <small>{{ ultimoEntranteLabel }}</small>
-        </div>
-        <div class="wa-kapso__conexion-estado" *ngIf="!numeroVerificado">
-          <span class="wa-kapso__conexion-chip is-pending">
-            <i class="fa fa-plug"></i> {{ 'integrations.whatsappKapsoConfig.sinConectar' | translate }}
-          </span>
-          <small>
-            {{ 'integrations.whatsappKapsoConfig.necesitasLaClaveYEl' | translate }}
-          </small>
-        </div>
-
-        <div formGroupName="ownCredentials">
-          <div class="wa-kapso__field">
-            <label for="wa-own-apikey">{{ 'integrations.whatsappKapsoConfig.1ClaveDeTuCuenta' | translate }}</label>
-            <input
-              type="password"
-              id="wa-own-apikey"
-              class="form-control"
-              formControlName="apiKey"
-              [placeholder]="hasStoredApiKey ? ('integrations.whatsappKapsoConfig.yaEstaGuardadaPegaUna' | translate) : ('integrations.whatsappKapsoConfig.pegaAquiLaClaveQue' | translate)"
-              autocomplete="new-password"
-            />
-            <small class="wa-kapso__hint" *ngIf="hasStoredApiKey">
-              {{ 'integrations.whatsappKapsoConfig.yaHayUnaClaveGuardada' | translate }}
-            </small>
-          </div>
-
-          <div class="wa-kapso__field">
-            <label for="wa-own-phone">{{ 'integrations.whatsappKapsoConfig.2IdentificadorDelNumero' | translate }}</label>
-            <input
-              type="text"
-              id="wa-own-phone"
-              class="form-control"
-              formControlName="phoneNumberId"
-              [placeholder]="'integrations.whatsappKapsoConfig.ej123456789012345' | translate"
-              autocomplete="off"
-            />
-            <small class="wa-kapso__hint">
-              {{ 'integrations.whatsappKapsoConfig.apareceEnTuPanelDe' | translate }}
-            </small>
-          </div>
-
-          <div class="wa-kapso__field wa-kapso__field--advanced">
-            <label for="wa-own-baseurl">{{ 'integrations.whatsappKapsoConfig.direccionDelServicioSoloSi' | translate }}</label>
-            <input
-              type="text"
-              id="wa-own-baseurl"
-              class="form-control"
-              formControlName="baseUrl"
-              [placeholder]="'integrations.whatsappKapsoConfig.normalmenteSeDejaVacio' | translate"
-              autocomplete="off"
-            />
-          </div>
-
-          <div class="wa-kapso__conexion-acciones">
-            <button
-              type="button"
-              class="btn wa-kapso__verify-btn"
-              [disabled]="verifying || !puedeProbarConexion"
-              (click)="probarConexion()"
-            >
-              <i class="fa" [ngClass]="verifying ? 'fa-spinner fa-spin' : 'fa-plug'"></i>
-              {{ verifying ? ('integrations.whatsappKapsoConfig.verificando' | translate) : ('integrations.whatsappKapsoConfig.3ProbarConexion' | translate) }}
-            </button>
-            <button
-              type="button"
-              class="btn wa-kapso__test-btn"
-              [disabled]="!numeroVerificado || testing"
-              (click)="sendTest()"
-              [title]="'integrations.whatsappKapsoConfig.enviaUnMensajeDePrueba' | translate"
-            >
-              <i class="fa" [ngClass]="testing ? 'fa-spinner fa-spin' : 'fa-paper-plane'"></i>
-              {{ testing ? ('integrations.whatsappKapsoConfig.enviando2' | translate) : ('integrations.whatsappKapsoConfig.4EnviarmeUnaPrueba' | translate) }}
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============================================================ -->
-      <!-- Footer                                                        -->
-      <!-- ============================================================ -->
-      <div class="wa-kapso__footer">
-        <button
-          type="submit"
-          class="btn wa-kapso__save-btn"
-          [disabled]="saving || form.invalid"
-        >
-          <i class="fa" [ngClass]="saving ? 'fa-spinner fa-spin' : 'fa-save'"></i>
-          {{ saving ? ('integrations.integrationModal.guardando' | translate) : ('integrations.whatsappKapsoConfig.guardarConfiguracion' | translate) }}
+      <div class="wa-int__guardar">
+        <button type="submit" class="cfg-btn" [disabled]="saving || form.invalid">
+          <i class="fa" [ngClass]="saving ? 'fa-spinner fa-spin' : 'fa-check'" aria-hidden="true"></i>
+          <span class="wa-int__btn-texto">{{ saving ? ('integrations.integrationModal.guardando' | translate) : ('integrations.integrations.guardarCambios' | translate) }}</span>
         </button>
       </div>
     </form>
+
+    <!-- 3. Opttia (bot de pedidos): sin cambios de comportamiento -->
+    <app-whatsapp-bot-config></app-whatsapp-bot-config>
+
+    <!-- 4. Avanzado: lo poco usado y lo técnico, cerrado al entrar -->
+    <section class="cfg-card wa-int__avanzado" *ngIf="form && !loadError">
+      <button type="button" class="wa-int__avanzado-boton" (click)="toggleAvanzado()"
+              [attr.aria-expanded]="avanzadoAbierto" aria-controls="wa-int-avanzado">
+        <span class="wa-int__avanzado-textos">
+          <span class="wa-int__avanzado-titulo">{{ 'integrations.waIntegracion.avanzadoTitulo' | translate }}</span>
+          <span class="wa-int__avanzado-sub">{{ 'integrations.waIntegracion.avanzadoSub' | translate }}</span>
+        </span>
+        <i class="fa" [ngClass]="avanzadoAbierto ? 'fa-chevron-up' : 'fa-chevron-down'" aria-hidden="true"></i>
+      </button>
+
+      <form id="wa-int-avanzado" class="wa-int__avanzado-cuerpo" *ngIf="avanzadoAbierto"
+            [formGroup]="form" (ngSubmit)="saveConfig()">
+        <!-- Nombre en los mensajes -->
+        <div class="wa-int__bloque">
+          <h3 class="wa-int__bloque-titulo">{{ 'integrations.whatsappKapsoConfig.identidad' | translate }}</h3>
+          <div class="wa-kapso__field">
+            <label for="wa-commercial-name">{{ 'integrations.whatsappKapsoConfig.nombreComercial' | translate }}</label>
+            <input type="text" id="wa-commercial-name" class="form-control" formControlName="commercialName"
+                   [placeholder]="commercialNamePlaceholder" autocomplete="off" />
+            <small class="wa-kapso__hint">
+              {{ 'integrations.whatsappKapsoConfig.siLoDejasVacioUsamos' | translate }}
+              <strong>{{ currentCompanyName || '—' }}</strong>
+            </small>
+          </div>
+          <label class="wa-kapso__checkbox">
+            <input type="checkbox" formControlName="commercialNameOverride" />
+            <span class="wa-kapso__checkbox-texto">{{ 'integrations.whatsappKapsoConfig.usarEsteNombreEnVez' | translate }}</span>
+          </label>
+        </div>
+
+        <!-- Respuesta automática -->
+        <div class="wa-int__bloque" formGroupName="autoRespond">
+          <h3 class="wa-int__bloque-titulo">{{ 'integrations.whatsappKapsoConfig.autoRespuesta' | translate }}</h3>
+          <div class="wa-int__interruptor">
+            <label class="wa-kapso__toggle">
+              <input type="checkbox" formControlName="enabled" [attr.aria-label]="'integrations.whatsappKapsoConfig.activarAutoRespuesta' | translate" />
+              <span class="wa-kapso__toggle-slider"></span>
+            </label>
+            <span class="wa-int__interruptor-texto">{{ 'integrations.whatsappKapsoConfig.activarAutoRespuesta' | translate }}</span>
+          </div>
+
+          <div class="wa-kapso__field">
+            <label for="wa-autorespond-message">{{ 'integrations.whatsappKapsoConfig.mensaje' | translate }}</label>
+            <textarea id="wa-autorespond-message" class="form-control" rows="3" formControlName="message"
+                      [placeholder]="'integrations.whatsappKapsoConfig.graciasPorEscribirANombrecomercio' | translate"></textarea>
+            <small class="wa-kapso__hint">
+              {{ 'integrations.whatsappKapsoConfig.puedesUsarLasPalabras' | translate }}
+              <code>{{ ('integrations.whatsappKapsoConfig.nombrecomercio' | translate) }}</code> {{ 'integrations.whatsappKapsoConfig.y' | translate }}
+              <code>{{ ('integrations.whatsappKapsoConfig.contacto' | translate) }}</code>.
+            </small>
+          </div>
+
+          <div class="wa-kapso__field">
+            <label for="wa-autorespond-contact">{{ 'integrations.whatsappKapsoConfig.contactoParaEscalar' | translate }}</label>
+            <input type="text" id="wa-autorespond-contact" class="form-control" formControlName="contact"
+                   [placeholder]="'integrations.whatsappKapsoConfig.ej573001234567' | translate" autocomplete="off" />
+          </div>
+
+          <div class="wa-kapso__preview" *ngIf="form.get('autoRespond.enabled')?.value">
+            <span class="wa-kapso__preview-label">{{ 'integrations.whatsappKapsoConfig.vistaPrevia' | translate }}</span>
+            <p class="wa-kapso__preview-texto">{{ autoRespondPreview }}</p>
+          </div>
+        </div>
+
+        <!-- Datos técnicos de la conexión del número -->
+        <div class="wa-int__bloque">
+          <h3 class="wa-int__bloque-titulo">{{ 'integrations.waIntegracion.conexionTecnica' | translate }}</h3>
+          <ng-container *ngIf="caminoConectar !== 'kapso'">
+            <ng-container *ngTemplateOutlet="credencialesKapso"></ng-container>
+          </ng-container>
+          <div class="wa-kapso__field" formGroupName="ownCredentials">
+            <label for="wa-own-baseurl">{{ 'integrations.whatsappKapsoConfig.direccionDelServicioSoloSi' | translate }}</label>
+            <input type="text" id="wa-own-baseurl" class="form-control" formControlName="baseUrl"
+                   [placeholder]="'integrations.whatsappKapsoConfig.normalmenteSeDejaVacio' | translate" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="wa-int__guardar">
+          <button type="submit" class="cfg-btn" [disabled]="saving || form.invalid">
+            <i class="fa" [ngClass]="saving ? 'fa-spinner fa-spin' : 'fa-check'" aria-hidden="true"></i>
+            <span class="wa-int__btn-texto">{{ saving ? ('integrations.integrationModal.guardando' | translate) : ('integrations.integrations.guardarCambios' | translate) }}</span>
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- La clave y el identificador del número (los mismos campos y acciones de siempre). Se pinta en «Tus números»
+       cuando es el camino para conectar, o dentro de «Avanzado» cuando el número se conecta de otra forma. -->
+  <ng-template #credencialesKapso>
+    <div class="wa-int__credenciales" [formGroup]="form">
+      <div class="wa-kapso__conexion-estado">
+        <span class="wa-kapso__conexion-chip" [class.is-ok]="numeroVerificado" [class.is-pending]="!numeroVerificado">
+          <i class="fa" [ngClass]="numeroVerificado ? 'fa-check-circle' : 'fa-plug'" aria-hidden="true"></i>
+          {{ (numeroVerificado ? 'integrations.whatsappKapsoConfig.numeroConectado' : 'integrations.whatsappKapsoConfig.sinConectar') | translate }}
+        </span>
+        <strong class="wa-kapso__conexion-numero" *ngIf="numeroVerificado">{{ numeroVerificadoLabel }}</strong>
+        <span class="wa-kapso__conexion-texto">
+          {{ numeroVerificado ? ultimoEntranteLabel : ('integrations.waIntegracion.conexionAyuda' | translate) }}
+        </span>
+      </div>
+
+      <div formGroupName="ownCredentials" class="wa-int__credenciales-campos">
+        <div class="wa-kapso__field">
+          <label for="wa-own-apikey">{{ 'integrations.whatsappKapsoConfig.1ClaveDeTuCuenta' | translate }}</label>
+          <input type="password" id="wa-own-apikey" class="form-control" formControlName="apiKey"
+                 [placeholder]="hasStoredApiKey ? ('integrations.whatsappKapsoConfig.yaEstaGuardadaPegaUna' | translate) : ('integrations.whatsappKapsoConfig.pegaAquiLaClaveQue' | translate)"
+                 autocomplete="new-password" />
+          <small class="wa-kapso__hint" *ngIf="hasStoredApiKey">{{ 'integrations.whatsappKapsoConfig.yaHayUnaClaveGuardada' | translate }}</small>
+        </div>
+
+        <div class="wa-kapso__field">
+          <label for="wa-own-phone">{{ 'integrations.whatsappKapsoConfig.2IdentificadorDelNumero' | translate }}</label>
+          <input type="text" id="wa-own-phone" class="form-control" formControlName="phoneNumberId"
+                 [placeholder]="'integrations.whatsappKapsoConfig.ej123456789012345' | translate" autocomplete="off" />
+          <small class="wa-kapso__hint">{{ 'integrations.whatsappKapsoConfig.apareceEnTuPanelDe' | translate }}</small>
+        </div>
+      </div>
+
+      <div class="wa-kapso__conexion-acciones">
+        <button type="button" class="cfg-btn" [disabled]="verifying || !puedeProbarConexion" (click)="probarConexion()">
+          <i class="fa" [ngClass]="verifying ? 'fa-spinner fa-spin' : 'fa-plug'" aria-hidden="true"></i>
+          <span class="wa-int__btn-texto">{{ verifying ? ('integrations.whatsappKapsoConfig.verificando' | translate) : ('integrations.whatsappKapsoConfig.3ProbarConexion' | translate) }}</span>
+        </button>
+        <button type="button" class="cfg-btn cfg-btn--sec" [disabled]="!numeroVerificado || testing" (click)="sendTest()"
+                [title]="'integrations.whatsappKapsoConfig.enviaUnMensajeDePrueba' | translate">
+          <i class="fa" [ngClass]="testing ? 'fa-spinner fa-spin' : 'fa-paper-plane'" aria-hidden="true"></i>
+          <span class="wa-int__btn-texto">{{ testing ? ('integrations.whatsappKapsoConfig.enviando2' | translate) : ('integrations.whatsappKapsoConfig.4EnviarmeUnaPrueba' | translate) }}</span>
+        </button>
+      </div>
+    </div>
   </ng-template>
 </div>

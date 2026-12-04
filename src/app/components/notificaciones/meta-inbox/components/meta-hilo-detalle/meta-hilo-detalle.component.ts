@@ -34,6 +34,7 @@ import {
 
 import { ChatRapidosComponent } from '../../../inbox-core/chat-rapidos/chat-rapidos.component';
 import { mapaDeEquipo, nombreConMapa } from '../../../inbox-core/chat-dueno/nombre-asesor';
+import { inicialesDe } from '../../../inbox-core/iniciales';
 import {
   ItemFeed,
   MensajeEnFeed,
@@ -907,6 +908,11 @@ export class MetaHiloDetalleComponent implements OnChanges, OnDestroy, AfterView
       (this.hilo?.contactoNombre || '').trim() ||
       this.translate.instant('notificaciones.meta.contactOf', { canal: this.canalLabel })
     );
+  }
+
+  /** Iniciales del avatar de la cabeza; vacío = la vista pone el ícono de persona. Solo vista. */
+  get inicialesContacto(): string {
+    return inicialesDe(this.hilo?.contactoNombre);
   }
 
   get puedeEnviar(): boolean {

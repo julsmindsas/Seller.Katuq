@@ -62,6 +62,12 @@ export class WhatsappKapsoConfigComponent implements OnInit, OnDestroy {
   errorLineas = false;
   asistenteAbierto = false;
 
+  // ── Vista de un solo camino (solo presentación) ──
+  /** Bandera de varios números (D-437): con ella, la lista de números es `<app-messaging-lines>`. */
+  readonly multiNumero: boolean;
+  /** «Conectar número» por el camino de siempre (clave e identificador): muestra esos campos en «Tus números». */
+  conexionAbierta = false;
+
   readonly notificationTypeOptions: NotificationTypeOption[] = [
     {
       id: 'ORDER_CREATED',
@@ -109,6 +115,7 @@ export class WhatsappKapsoConfigComponent implements OnInit, OnDestroy {
     private modal: NgbModal
   ) {
     this.consola = consolaWhatsappActiva(features);
+    this.multiNumero = features.isEnabled('whatsappMultiNumero');
     this.puedeAdministrar = puedeAdministrarNumeros();
   }
 
@@ -188,6 +195,31 @@ export class WhatsappKapsoConfigComponent implements OnInit, OnDestroy {
 
   toggleAvanzado(): void {
     this.avanzadoAbierto = !this.avanzadoAbierto;
+  }
+
+  alternarConexion(): void {
+    this.conexionAbierta = !this.conexionAbierta;
+  }
+
+  /**
+   * Cómo se conecta un número desde esta pantalla (solo decide qué se muestra):
+   * - `asistente`: consola con la conexión directa con Meta → el asistente de tres pasos;
+   * - `lineas`: varios números sin consola → la lista de siempre (`<app-messaging-lines>`), con su «Conectar número»;
+   * - `kapso`: el camino de siempre, con la clave y el identificador del número.
+   */
+  get caminoConectar(): 'asistente' | 'lineas' | 'kapso' {
+    if (this.consola) return this.metaDirecto.habilitada ? 'asistente' : 'kapso';
+    return this.multiNumero ? 'lineas' : 'kapso';
+  }
+
+  /** Números conectados para el estado de arriba; `null` mientras no se sabe (cargando o con error). */
+  get conectadosVisibles(): number | null {
+    if (this.consola) {
+      if (this.cargandoLineas || this.errorLineas) return null;
+      return this.lineasConectadas.length;
+    }
+    if (!this.form || this.loadError) return null;
+    return this.numeroVerificado ? 1 : 0;
   }
 
   /** Estado del canal para la pantalla nueva, con clave de traducción y color. */

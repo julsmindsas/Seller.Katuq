@@ -15,38 +15,44 @@
       <ng-template #iconoPersona><i class="fa fa-user"></i></ng-template>
     </div>
 
+    <!-- Una fila: nombre arriba y, debajo en letra pequeña, teléfono · número del comercio -->
     <div class="thread-detail__header-info">
       <h3 class="thread-detail__name" [attr.title]="headerName">
         {{ headerName }}
       </h3>
-      <p class="thread-detail__phone" *ngIf="telefonoCabecera">
-        {{ telefonoCabecera }}
-      </p>
-      <app-linea-chip [linea]="chat?.line"></app-linea-chip>
+      <div class="thread-detail__sub" *ngIf="telefonoCabecera || chat?.line">
+        <p class="thread-detail__phone" *ngIf="telefonoCabecera">
+          {{ telefonoCabecera }}
+        </p>
+        <span class="thread-detail__sep" *ngIf="telefonoCabecera && chat?.line" aria-hidden="true">·</span>
+        <app-linea-chip [linea]="chat?.line" [compacta]="true"></app-linea-chip>
+      </div>
     </div>
 
     <!-- Quién atiende: pill del bot + acción (solo si nadie del equipo tomó el chat) -->
-    <div class="thread-detail__bot-pill" *ngIf="botAtiende">
-      <span class="thread-detail__bot-dot" aria-hidden="true"></span>
-      <span class="thread-detail__bot-pill-texto">{{ 'notificaciones.whatsapp.detail.botPill' | translate }}</span>
+    <div class="thread-detail__bot" *ngIf="botAtiende">
+      <div class="thread-detail__bot-pill" [attr.title]="'notificaciones.whatsapp.detail.botPill' | translate">
+        <span class="thread-detail__bot-dot" aria-hidden="true"></span>
+        <span class="thread-detail__bot-pill-texto">{{ 'notificaciones.whatsapp.detail.botPill' | translate }}</span>
+      </div>
+      <button
+        type="button"
+        class="thread-detail__bot-take"
+        (click)="tomarConversacion()"
+        [disabled]="botActionBusy"
+      >
+        {{ 'notificaciones.whatsapp.detail.takeConversation' | translate }}
+      </button>
     </div>
-    <button
-      *ngIf="botAtiende"
-      type="button"
-      class="thread-detail__bot-take"
-      (click)="tomarConversacion()"
-      [disabled]="botActionBusy"
-    >
-      {{ 'notificaciones.whatsapp.detail.takeConversation' | translate }}
-    </button>
 
     <div class="thread-detail__header-actions">
       <button
         type="button"
-        class="thread-detail__action-btn"
+        class="thread-detail__action-btn thread-detail__action-btn--icono"
         (click)="markAsRead()"
         [disabled]="!phoneHash"
         [title]="'notificaciones.whatsapp.detail.markRead' | translate"
+        [attr.aria-label]="'notificaciones.whatsapp.detail.markRead' | translate"
       >
         <i class="fa fa-check" aria-hidden="true"></i>
       </button>

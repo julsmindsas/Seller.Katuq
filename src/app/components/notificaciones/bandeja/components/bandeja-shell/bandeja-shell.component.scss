@@ -455,13 +455,14 @@ $bj-ficha-al-lado: 1600px;
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
+  justify-content: flex-start;
+  gap: 2px;
   flex-shrink: 0;
   box-sizing: border-box;
   height: $panel-barra-alto;
   min-width: 0;
-  padding: 8px 10px;
+  padding: 6px 8px;
+  background: $cfg-tint;
   border-bottom: 1px solid $cfg-line;
 
   // Chat sin hilo propio y sin otros chats que mostrar: la barra no ocupa lugar.
@@ -562,5 +563,28 @@ $bj-paneles: '.rel-bloque', '.cx-bloque', '.et-bloque', '.ay-bloque', '.bj-notas
 
       > .bj__lista { display: none; }
     }
+  }
+}
+
+// Rediseño 4-dic: en celular y tableta el encabezado de Chats también es una sola franja (título, estado y
+// engranaje), sin la etiqueta ni la descripción: la lista de chats empieza mucho más arriba.
+@media (max-width: 1023px) {
+  .bj.bj--chats {
+    gap: 10px;
+
+    > .cfg-cabeza {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px 10px 16px;
+    }
+
+    > .cfg-cabeza .cfg-cabeza__textos { flex: 1 1 auto; flex-direction: row; align-items: center; gap: 10px; min-width: 0; }
+    > .cfg-cabeza .cfg-eyebrow,
+    > .cfg-cabeza .cfg-sub { display: none; }
+    > .cfg-cabeza .cfg-titulo { font-size: 18px !important; }
+    > .cfg-cabeza .cfg-acciones { flex: 0 0 auto; margin: 0; }
   }
 }

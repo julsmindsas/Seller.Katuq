@@ -1,127 +1,124 @@
-// Franja de dueño del chat (D-437). Plana, pares color fuerte / fondo suave.
-// Ninguna clase lleva "p-" y cada span tiene color y tamaño propios.
-$ink: #211F3A;
-$body: #5b5878;
-$muted: #8f8bab;
-$accent: #5F3FE0;
-$accent-hover: #4a2fc0;
-$accent-2: #7C5CFF;
-$accent-soft: #efe9ff;
-$line: #ececf4;
-$tint: #faf9fe;
-$ok: #1E874B;
-$ok-soft: #E6F7EE;
-$warn: #D9820A;
-$warn-soft: #FFF1DF;
+// Franja de dueño del chat (D-437). Plana: un chip de estado a la izquierda y Tomar / Pasar a la derecha.
+// Ninguna clase lleva "p-" y cada span tiene color y tamaño propios (trampas de CSS global, AGENTS.md).
+@import '../../../../shared/styles/config-pagina';
+
+// Tintas de texto pequeño sobre fondo suave: --ds-warn y --ds-ok no llegan a 4.5:1 a 12 px.
+$tinta-aviso: #b45309;
+$tinta-ok: #176b3a;
 
 :host { display: block; }
 
-// Compacta (Daniel, «chat más visible»): quién atiende y su motivo en una línea, con las acciones al lado.
 .dueno-franja {
   display: flex;
+  position: relative;
   flex-direction: column;
-  gap: 8px;
-  padding: 6px 14px;
-  background: $tint;
-  border-bottom: 1px solid $line;
-  color: $ink;
+  gap: 10px;
+  padding: 6px 16px;
+  background: var(--ds-surface);
+  border-bottom: 1px solid $cfg-line;
+  color: $cfg-ink;
 
-  span, button { letter-spacing: normal; }
+  span, button, a, p { letter-spacing: normal; }
 }
-
-.dueno-franja--mio { background: $ok-soft; }
-.dueno-franja--ajeno { background: $warn-soft; }
 
 .dueno-franja__fila {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px 10px;
+  gap: 12px;
+  min-height: 36px;
 }
 
 .dueno-franja__info {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  flex: 1 1 auto;
   min-width: 0;
-  flex: 1 1 240px;
+}
+
+// Chip de estado: «Sin asignar» en ámbar suave, «Atiende: Ana» neutro, «Lo atiendes tú» en verde suave.
+.dueno-franja__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 0 11px 0 8px;
+  border: 1px solid $cfg-chip-border;
+  border-radius: 20px;
+  background: $cfg-chip-bg;
+  color: $cfg-ink;
+
+  .dueno-franja--libre & { background: $cfg-warn-soft; border-color: transparent; }
+  .dueno-franja--mio & { background: $cfg-ok-soft; border-color: transparent; }
 }
 
 .dueno-franja__icono {
-  display: grid;
+  display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
-  border-radius: 9px;
-  background: var(--ds-surface);
-  color: $accent !important;
-  font-size: 16px !important;
+  color: $cfg-body !important;
+  font-size: 14px !important;
 
-  .dueno-franja--mio & { color: $ok !important; }
-  .dueno-franja--ajeno & { color: $warn !important; }
-}
+  i { color: inherit; font-size: inherit; }
 
-.dueno-franja__textos {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 8px;
-  min-width: 0;
+  .dueno-franja--libre & { color: $tinta-aviso !important; }
+  .dueno-franja--mio & { color: $tinta-ok !important; }
 }
 
 .dueno-franja__titulo {
-  font-size: 13px !important;
-  font-weight: 800;
-  color: $ink !important;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12.5px !important;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: $cfg-ink !important;
+
+  .dueno-franja--libre & { color: $tinta-aviso !important; }
+  .dueno-franja--mio & { color: $tinta-ok !important; }
 }
 
-.dueno-franja__motivo {
+// Ayuda corta: una línea, solo en pantallas anchas.
+.dueno-franja__ayuda {
+  display: none;
+  min-width: 0;
+  overflow: hidden;
   font-size: 12px !important;
-  line-height: 1.35;
-  color: $body !important;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: $cfg-muted !important;
 }
 
-// Computador: el motivo va en la misma línea del título y, si no cabe, se corta con «…» (el texto completo
-// queda en el title). Así la franja nunca pasa de una línea y no le quita alto a los mensajes.
-@media (min-width: 601px) {
-  .dueno-franja__textos { flex-wrap: nowrap; }
-
-  .dueno-franja__titulo { flex: 0 0 auto; white-space: nowrap; }
-
-  .dueno-franja__motivo {
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
+@media (min-width: 1200px) {
+  .dueno-franja__ayuda { display: block; }
 }
 
-// Celular: quién atiende y Tomar / Pasar en la misma fila; el motivo en dos líneas como mucho.
-@media (max-width: 600px) {
-  .dueno-franja { padding: 6px 10px; }
-
-  .dueno-franja__fila { flex-wrap: nowrap; }
-
-  .dueno-franja__info { flex: 1 1 0; }
-
-  .dueno-franja__textos { flex-direction: column; align-items: flex-start; }
-
-  .dueno-franja__motivo {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-
-  .dueno-franja__acciones { flex-wrap: nowrap; flex: 0 0 auto; }
+// El porqué completo: solo para el lector de pantalla (también va en el title de la franja).
+.dueno-franja__motivo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+  font-size: 12px !important;
+  color: $cfg-body !important;
 }
 
 .dueno-franja__acciones {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 8px;
 }
 
 .dueno-franja__btn {
@@ -129,37 +126,45 @@ $warn-soft: #FFF1DF;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 32px;
-  padding: 0 12px;
-  border: 1px solid $accent;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid $cfg-accent;
   border-radius: 11px;
-  background: $accent;
-  color: #fff !important;
-  font-size: 12.5px !important;
+  background: $cfg-accent;
+  color: var(--ds-on-accent, #fff) !important;
+  font-size: 13px !important;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
   transition: background .15s ease, border-color .15s ease;
 
-  &:hover:not(:disabled) { background: $accent-hover; border-color: $accent-hover; }
-  &:disabled { background: #d8d4ea; border-color: #d8d4ea; cursor: not-allowed; }
-  &:focus-visible { outline: 3px solid $accent-2 !important; outline-offset: 2px; }
+  i { color: inherit; font-size: 12px; }
+
+  &:hover:not(:disabled) { background: $cfg-accent-hover; border-color: $cfg-accent-hover; }
+  &:disabled { opacity: .5; cursor: not-allowed; }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
 }
 
 .dueno-franja__btn--sec {
   background: var(--ds-surface);
   border-color: var(--ds-line-strong);
-  color: $body !important;
+  color: $cfg-body !important;
 
-  &:hover:not(:disabled) { background: $accent-soft; border-color: #d9cffb; color: $accent !important; }
-  &:disabled { background: var(--ds-surface); color: $muted !important; }
+  &:hover:not(:disabled) { background: $cfg-accent-soft; border-color: $cfg-accent-soft; color: $cfg-accent-ink !important; }
 }
 
+// «Pasar» abierto: un bloque claro debajo, con los botones juntos al final.
 .dueno-franja__pasar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  margin-bottom: 6px;
+  padding: 10px;
+  border: 1px solid $cfg-line;
+  border-radius: 11px;
+  background: $cfg-tint;
 }
 
 .dueno-franja__selector {
@@ -169,16 +174,24 @@ $warn-soft: #FFF1DF;
 
 .dueno-franja__nota {
   flex: 1 1 100%;
-  min-height: 32px;
+  min-width: 0;
+  min-height: 36px;
   padding: 0 10px;
   border: 1px solid var(--ds-line-strong);
   border-radius: 11px;
   background: var(--ds-surface);
-  color: var(--ds-ink) !important;
-  font-size: 12.5px !important;
+  color: $cfg-ink !important;
+  font-size: 13px !important;
   letter-spacing: normal;
 
-  &:focus-visible { outline: 3px solid $accent-2 !important; outline-offset: 2px; }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+}
+
+.dueno-franja__pasar-acciones {
+  display: flex;
+  justify-content: flex-end;
+  flex: 1 1 100%;
+  gap: 8px;
 }
 
 // [D-727] Persona o cola
@@ -190,30 +203,49 @@ $warn-soft: #FFF1DF;
 
 .dueno-franja__tipo-op {
   appearance: none;
-  min-height: 30px;
+  min-height: 32px;
   padding: 0 12px;
   border: 1px solid var(--ds-line-strong);
   border-radius: 11px;
   background: var(--ds-surface);
-  color: $body !important;
+  color: $cfg-body !important;
   font-size: 12.5px !important;
   font-weight: 700;
+  letter-spacing: normal;
   cursor: pointer;
 
-  &.is-activo { background: $accent-soft; border-color: #d9cffb; color: $accent !important; }
-  &:focus-visible { outline: 3px solid $accent-2 !important; outline-offset: 2px; }
+  &.is-activo { background: $cfg-accent-soft; border-color: $cfg-accent-soft; color: $cfg-accent-ink !important; }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
 }
 
 .dueno-franja__cola {
   width: 100%;
-  min-height: 32px;
+  min-height: 36px;
   padding: 0 10px;
   border: 1px solid var(--ds-line-strong);
   border-radius: 11px;
   background: var(--ds-surface);
-  color: var(--ds-ink) !important;
-  font-size: 12.5px !important;
+  color: $cfg-ink !important;
+  font-size: 13px !important;
   letter-spacing: normal;
 
-  &:focus-visible { outline: 3px solid $accent-2 !important; outline-offset: 2px; }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+}
+
+// Celular: chip y botones en la misma fila, botones de 40 px; el chip se corta con «…» antes que montarse.
+@media (max-width: 600px) {
+  .dueno-franja { padding: 6px 10px; }
+
+  .dueno-franja__fila { gap: 8px; min-height: 40px; }
+
+  .dueno-franja__acciones { gap: 6px; }
+
+  .dueno-franja__btn,
+  .dueno-franja__tipo-op,
+  .dueno-franja__nota,
+  .dueno-franja__cola { min-height: 40px; }
+
+  .dueno-franja__btn { padding: 0 12px; }
+
+  .dueno-franja__pasar-acciones .dueno-franja__btn { flex: 1 1 0; }
 }

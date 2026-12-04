@@ -583,3 +583,85 @@ $canal-tiktok-fondo: #eef0f3;
   color: inherit;
   font-size: 12px;
 }
+
+// ── Cabecera de la lista (rediseño 4-dic): menos botones a la vista y cada uno con un papel claro ──
+// Fila 1: buscar + «Filtros». Fila 2: Abiertos / Cerrados como pestañas. Fila 3: canal, «Sin responder» y «Míos».
+.bj-arriba {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+
+  .bj-buscar { flex: 1 1 auto; min-width: 0; }
+  &__filtros { flex: 0 0 auto; min-height: 40px; border-radius: 10px; }
+  // En listas angostas el botón queda solo con el ícono (y la cuenta); el nombre lo dice el lector de pantalla.
+  @media (max-width: 420px) {
+    &__filtros .bj-filtro__texto, &__filtros .bj-filtro__flecha { display: none; }
+  }
+}
+
+.bj-estados {
+  display: flex;
+  gap: 4px;
+  margin: 0 -2px;
+  border-bottom: 1px solid $cfg-line;
+
+  &__tab {
+    flex: 1 1 0;
+    min-height: 38px;
+    padding: 0 10px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    background: transparent;
+    color: $cfg-muted;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color .12s ease, border-color .12s ease;
+
+    &:hover { color: $cfg-accent-ink; }
+    &.is-activo { border-bottom-color: $cfg-accent-ink; color: $cfg-accent-ink; }
+  }
+}
+
+.bj-filtros--rapidos { align-items: center; }
+
+// Canal: una lista en forma de chip, en vez de una fila de botones que se salía de la pantalla.
+.bj-canal {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+
+  &__campo {
+    height: 32px;
+    min-height: 32px;
+    width: 150px;
+    max-width: 100%;
+    margin: 0;
+    padding: 0 26px 0 12px;
+    box-shadow: none;
+    outline-offset: 2px;
+    text-overflow: ellipsis;
+    border: 1px solid $cfg-chip-border;
+    border-radius: 20px;
+    background: $cfg-chip-bg;
+    color: $cfg-body;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  &.is-activo &__campo { background: $cfg-accent-soft; border-color: #d9cffb; color: $cfg-accent-ink; }
+  &__flecha {
+    position: absolute;
+    right: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: $cfg-muted;
+    font-size: 13px !important;
+    pointer-events: none;
+  }
+}
