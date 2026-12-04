@@ -1,18 +1,73 @@
 {
-  "version": "2026.12.04.3 - 4 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-04T16:24:23.994Z",
+  "version": "2026.12.04.4 - 4 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-04T21:38:34.801Z",
   "notas": [
     {
-      "fecha": "2026-12-04T16:11:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En la ficha del cliente dentro del chat, «Ver ficha del cliente» ya abre la ficha de esa persona en Clientes, y al tocar un pedido ves su detalle ahí mismo (productos, pago, entrega y dirección) sin salir del chat, con un botón para abrirlo en Pedidos.",
+      "fecha": "2026-12-04T17:50:00Z",
+      "tipo": "MEJORA",
+      "texto": "En la Bandeja, al pasar un chat ves si cada persona está disponible y cuántos chats tiene abiertos; en Cerrados puedes filtrar por motivo, fecha y quién cerró; el chat que abres desde Informes queda resaltado en la lista, y Opttia te muestra cuántos usos te quedan este mes.",
       "modulos": [
-        "comunicaciones/bandeja",
-        "notificaciones/whatsapp/inbox"
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-04T18:05:00Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora puedes marcar quién atiende chats y quién supervisa (Integraciones › Canales de atención): solo esas personas salen en el reparto, en «Pasar», en Supervisión, en los informes y en los avisos. Si no marcas a nadie, todo sigue como antes.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-04T20:30:00Z",
+      "tipo": "MEJORA",
+      "texto": "La Bandeja y su configuración quedaron más sencillas: menos botones a la vista, filtros más claros y la configuración separada por secciones (equipo, colas, reparto, cierre, etiquetas y respuestas rápidas). La pantalla de WhatsApp en Integraciones también quedó más ordenada.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-04T21:24:52Z",
+      "tipo": "NUEVO",
+      "texto": "Tu página ahora les dice a ChatGPT, Claude, Perplexity y Gemini que pueden leerla y recomendarla. Si prefieres que no, lo apagas en el editor del sitio, en «Asistentes de inteligencia artificial».",
+      "modulos": [
+        "sitios"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-04T21:24:52Z",
+      "tipo": "NUEVO",
+      "texto": "Tu página ahora les dice a ChatGPT, Claude, Perplexity y Gemini que pueden leerla y recomendarla. Si prefieres que no, lo apagas en el editor del sitio, en «Asistentes de inteligencia artificial».",
+      "modulos": [
+        "sitios"
+      ]
+    },
+    {
+      "fecha": "2026-12-04T20:30:00Z",
+      "tipo": "MEJORA",
+      "texto": "La Bandeja y su configuración quedaron más sencillas: menos botones a la vista, filtros más claros y la configuración separada por secciones (equipo, colas, reparto, cierre, etiquetas y respuestas rápidas). La pantalla de WhatsApp en Integraciones también quedó más ordenada.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-04T18:05:00Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora puedes marcar quién atiende chats y quién supervisa (Integraciones › Canales de atención): solo esas personas salen en el reparto, en «Pasar», en Supervisión, en los informes y en los avisos. Si no marcas a nadie, todo sigue como antes.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-04T17:50:00Z",
+      "tipo": "MEJORA",
+      "texto": "En la Bandeja, al pasar un chat ves si cada persona está disponible y cuántos chats tiene abiertos; en Cerrados puedes filtrar por motivo, fecha y quién cerró; el chat que abres desde Informes queda resaltado en la lista, y Opttia te muestra cuántos usos te quedan este mes.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
     {
       "fecha": "2026-12-04T16:11:00Z",
       "tipo": "CORRIGE",
@@ -462,41 +517,8 @@
       "modulos": [
         "notificaciones/whatsapp/inbox"
       ]
-    },
-    {
-      "fecha": "2026-11-27T23:16:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Si un chat de WhatsApp no carga, ahora te lo decimos y no puedes escribir hasta que cargue, para que nunca le escribas a un cliente viendo el chat de otro.",
-      "modulos": [
-        "notificaciones/whatsapp/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-11-27T23:16:00Z",
-      "tipo": "MEJORA",
-      "texto": "Pasadas 24 horas sin que el cliente escriba, ahora puedes enviarle una plantilla desde el mismo chat, sin volver a escribir su número.",
-      "modulos": [
-        "notificaciones/whatsapp/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-11-27T23:16:00Z",
-      "tipo": "MEJORA",
-      "texto": "Los chats de Instagram, Facebook y TikTok abren en el último mensaje, muestran la hora y ya no se borran si se cae el internet un momento. Vincular el contacto con su cliente ahora sí funciona.",
-      "modulos": [
-        "notificaciones/instagram/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-11-27T23:16:00Z",
-      "tipo": "MEJORA",
-      "texto": "Las plantillas y los envíos masivos de WhatsApp ya no salen si no hay saldo, ni le llegan a quien pidió no recibir mensajes. Solo un administrador puede sacar a un cliente de «no contactar».",
-      "modulos": [
-        "notificaciones/whatsapp/inbox",
-        "marketing/campanas"
-      ]
     }
   ],
-  "commit": "86e968102e378fae2e18ce7f00e9205186d09791",
+  "commit": "63a020854f98e0f575a1e09ddae2c56b4ebc377c",
   "cambiosSinCommit": 0
 }

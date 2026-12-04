@@ -15061,3 +15061,5 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Ya existía y cumple el ticket:** sitemap, canonical, `indexable` por página, verificación de Search Console por etiqueta, Product/Offer, FAQPage, Organization/LocalBusiness con NIT y redes, BreadcrumbList y `llms.txt`.
 - **Falta de E3:** bloque de respuesta directa (E3.5), preguntas propuestas por Opttia (E3.6), hechos citables y fechados (E3.7), schema `Service`, validar el schema antes de publicar, `noindex` por defecto en landings con vigencia, lectura de Search Console (E3.4) y la medición de visibilidad en IA (E3.10), que pide decisión de costo.
 - **Pruebas:** 5 comprobaciones locales; 72 pruebas de sitios pasan y 9 ya fallaban antes del cambio. Build de producción del Seller sin errores.
+
+- **Publicado (4-dic-2026, 21:38 UTC):** D-757, D-758 y D-759 en Seller 2026.12.04.4; servidor `49261872` en producción (katuq-api en línea).
