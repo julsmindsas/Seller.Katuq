@@ -15088,3 +15088,10 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Pendiente de decisión de Daniel:** enviar la «Respuesta automática» de Integraciones › WhatsApp (hoy se guarda y ningún camino la envía) y los mensajes de la cola cuando el número tiene bot.
 - **Pendiente técnico:** un índice para la consulta de chats cerrados por la persona, si la colección de hilos crece.
 - **Publicado (5-dic-2026, 00:20 UTC):** D-760 en Seller 2026.12.04.5; servidor `0b5a6421` en producción (katuq-api en línea).
+
+### 2026-12-04 — D-761: la Bandeja, los varios números y la consola de WhatsApp quedan encendidos para todos (CONV)
+
+- **Decisión (Daniel, 4-dic):** encender para todos los comercios las banderas `bandejaUnica`, `whatsappMultiNumero` y `whatsappConsola`. Antes las tenían 3 o 4 comercios; ahora las 141.
+- **Cómo:** con la misma escritura de `set-company-feature.js`, simulación primero (sin fallas) y foto previa de las banderas de cada comercio guardada fuera de git para poder devolver. Solo se escribió `featureFlags.<bandera>`.
+- **Antes de encender** se revisó qué le cambia a un comercio que nunca las tuvo: sin colas ni reparto configurados no hay reparto ni cierre automático ni mensajes al cliente; cambia el menú de Chats a «Bandeja» y aparecen los avisos de chats en la campana. El bot de Opttia sigue igual.
+- **Pendiente:** `whatsappMetaDirecto` sigue en 3 comercios, a la espera de confirmar con Daniel el estado de la aprobación de Meta. Los comercios nuevos aún nacen sin estas banderas: falta retirarlas del código (que valgan encendidas siempre) en un cambio aparte. Quien tenga sesión abierta ve el cambio al volver a entrar.
