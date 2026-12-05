@@ -15087,3 +15087,4 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Pruebas:** mensajería 88/88, bot de Opttia y envíos 25/25, canal en vivo 15/15, `tests/mensajes` 139/139. La revisión final no encontró nada que impida publicar.
 - **Pendiente de decisión de Daniel:** enviar la «Respuesta automática» de Integraciones › WhatsApp (hoy se guarda y ningún camino la envía) y los mensajes de la cola cuando el número tiene bot.
 - **Pendiente técnico:** un índice para la consulta de chats cerrados por la persona, si la colección de hilos crece.
+- **Publicado (5-dic-2026, 00:20 UTC):** D-760 en Seller 2026.12.04.5; servidor `0b5a6421` en producción (katuq-api en línea).

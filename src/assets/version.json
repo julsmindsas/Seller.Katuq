@@ -1,41 +1,25 @@
 {
-  "version": "2026.12.04.4 - 4 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-04T21:38:34.801Z",
+  "version": "2026.12.04.5 - 4 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-05T00:20:13.041Z",
   "notas": [
     {
-      "fecha": "2026-12-04T17:50:00Z",
-      "tipo": "MEJORA",
-      "texto": "En la Bandeja, al pasar un chat ves si cada persona está disponible y cuántos chats tiene abiertos; en Cerrados puedes filtrar por motivo, fecha y quién cerró; el chat que abres desde Informes queda resaltado en la lista, y Opttia te muestra cuántos usos te quedan este mes.",
+      "fecha": "2026-12-04T22:35:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Opttia ahora contesta siempre que esté encendido en el número, y si no puede atender (por horario o porque está apagado) el chat le llega a tu equipo con su aviso. También quedaron más estrictos los permisos de la Bandeja: solo quien tiene la pantalla de Mensajes puede abrir, tomar o cerrar chats.",
       "modulos": [
         "comunicaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-12-04T18:05:00Z",
-      "tipo": "NUEVO",
-      "texto": "Ahora puedes marcar quién atiende chats y quién supervisa (Integraciones › Canales de atención): solo esas personas salen en el reparto, en «Pasar», en Supervisión, en los informes y en los avisos. Si no marcas a nadie, todo sigue como antes.",
-      "modulos": [
-        "comunicaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-12-04T20:30:00Z",
-      "tipo": "MEJORA",
-      "texto": "La Bandeja y su configuración quedaron más sencillas: menos botones a la vista, filtros más claros y la configuración separada por secciones (equipo, colas, reparto, cierre, etiquetas y respuestas rápidas). La pantalla de WhatsApp en Integraciones también quedó más ordenada.",
-      "modulos": [
-        "comunicaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-12-04T21:24:52Z",
-      "tipo": "NUEVO",
-      "texto": "Tu página ahora les dice a ChatGPT, Claude, Perplexity y Gemini que pueden leerla y recomendarla. Si prefieres que no, lo apagas en el editor del sitio, en «Asistentes de inteligencia artificial».",
-      "modulos": [
-        "sitios"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-04T22:35:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Opttia ahora contesta siempre que esté encendido en el número, y si no puede atender (por horario o porque está apagado) el chat le llega a tu equipo con su aviso. También quedaron más estrictos los permisos de la Bandeja: solo quien tiene la pantalla de Mensajes puede abrir, tomar o cerrar chats.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
     {
       "fecha": "2026-12-04T21:24:52Z",
       "tipo": "NUEVO",
@@ -509,16 +493,8 @@
       "fecha": "2026-11-30T16:30:00Z",
       "tipo": "MEJORA",
       "texto": "Opttia ahora recuerda de qué venías hablando: puedes seguir con «¿y ayer?» sin repetir la pregunta. Además te sugiere preguntas según la pantalla donde estés."
-    },
-    {
-      "fecha": "2026-11-27T23:16:00Z",
-      "tipo": "MEJORA",
-      "texto": "En el buzón de WhatsApp la lista ahora muestra lo último que se dijo en cada chat, el buscador encuentra con o sin tildes y los errores salen en palabras claras.",
-      "modulos": [
-        "notificaciones/whatsapp/inbox"
-      ]
     }
   ],
-  "commit": "63a020854f98e0f575a1e09ddae2c56b4ebc377c",
+  "commit": "60e76a8325f2a0361c2ca2fddabed91d339bf3b1",
   "cambiosSinCommit": 0
 }
