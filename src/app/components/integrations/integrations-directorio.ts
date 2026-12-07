@@ -108,7 +108,8 @@ export const DIRECTORIO_INTEGRACIONES: GrupoDirectorio[] = [
       { id: 'addi', nombre: 'Addi', queHace: 'Tus clientes pagan a cuotas con Addi en tu tienda en línea.', estado: 'conectable', categoria: C.PAYMENT, fuente: 'config', bandera: 'storeInstallmentPayments' },
       { id: 'sistecredito', nombre: 'Sistecrédito', queHace: 'Tus clientes pagan a cuotas con Sistecrédito en tu tienda en línea.', estado: 'conectable', categoria: C.PAYMENT, fuente: 'config', bandera: 'storeInstallmentPayments' },
       // D-801: Bold, con las llaves del comercio. Sin logo hasta revisar su kit de marca.
-      { id: 'bold', nombre: 'Bold', queHace: 'Cobra con un link de pago: tarjeta, PSE, Nequi y Bancolombia.', estado: 'conectable', categoria: C.PAYMENT, fuente: 'config', bandera: 'paymentGatewayBold' },
+      // Desde el 7-dic-2026 (Daniel) la tarjeta le sale a todas las empresas, sin bandera.
+      { id: 'bold', nombre: 'Bold', queHace: 'Cobra con un link de pago: tarjeta, PSE, Nequi y Bancolombia.', estado: 'conectable', categoria: C.PAYMENT, fuente: 'config' },
       { id: 'epayco', nombre: 'ePayco', queHace: 'Cobra con tarjeta, PSE y efectivo.', estado: 'pronto', categoria: C.PAYMENT, fuente: 'ninguna', logo: L + 'epayco.svg' },
       { id: 'mercadopago', nombre: 'Mercado Pago', queHace: 'Cobra con tu cuenta de Mercado Pago.', estado: 'pronto', categoria: C.PAYMENT, fuente: 'ninguna', logo: L + 'mercadopago.svg' },
     ],

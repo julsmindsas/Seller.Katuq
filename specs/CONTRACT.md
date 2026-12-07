@@ -15110,3 +15110,10 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Medido en la copia de datos:** el conteo tarda 42 ms con 10.469 pedidos entregados; no pide índice nuevo. Hoy ninguna de las 6 empresas con sitio publicado llega a los mínimos, así que al encenderlo no verían nada todavía.
 - **Pruebas:** 10 comprobaciones locales; 72 pruebas de sitios pasan y las mismas 9 ya fallaban; el refresco corrió contra la copia sin sitios encendidos. Build de producción del Seller sin errores. No se ha visto en una página real.
 - **Falta de E3:** bloque de respuesta directa (E3.5), preguntas propuestas por Opttia (E3.6), schema `Service`, validar el schema antes de publicar, `noindex` por defecto en landings con vigencia, lectura de Search Console (E3.4) y la medición de visibilidad en IA (E3.10).
+
+### 7-dic-2026 — La tarjeta de Bold en Integraciones le sale a todas las empresas (aws-claude-1)
+
+- **Pedido de Daniel (7-dic):** «habilita la tarjeta de bold en integraciones para armar la integración»; preguntado en cuál empresa, respondió «Todas las empresas».
+- **Hecho, sin publicar:** la tarjeta y el formulario de Bold ya no piden la bandera `paymentGatewayBold` (`integrations-directorio.ts`, `BANDERA_DE_PROVEEDOR` de `integrations.component.ts`). Ajusta D-801, que la ofrecía solo con la bandera.
+- **Lo que sigue con la bandera:** el botón «Link de Bold» de Pedidos y su ruta `POST /v1/orders/:orderId/bold/nuevo-link`. Cobrar con Bold no depende de la bandera: pide la integración activa y la forma de pago «Bold». Queda por decidir con Daniel si la bandera se retira del todo.
+- **Pruebas:** build de producción del Seller sin errores.

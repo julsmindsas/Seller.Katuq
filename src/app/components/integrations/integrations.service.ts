@@ -1634,7 +1634,7 @@ export class IntegrationsService {
           logo: "",
           active: true,
         },
-        // D-801: Bold. Sin logo; el formulario lo esconde con la bandera paymentGatewayBold apagada.
+        // D-801: Bold. Sin logo. Desde el 7-dic-2026 se ofrece a todas las empresas.
         {
           id: "bold",
           name: "Bold",

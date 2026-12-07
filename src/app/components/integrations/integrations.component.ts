@@ -69,8 +69,6 @@ const NOMBRES_CAMPO: { [campo: string]: string } = {
 const BANDERA_DE_PROVEEDOR: { [proveedor: string]: CompanyFeatureFlag } = {
   addi: 'storeInstallmentPayments',
   sistecredito: 'storeInstallmentPayments',
-  // D-801: Bold se ofrece solo a los comercios con la pasarela encendida.
-  bold: 'paymentGatewayBold',
 };
 
 // El catálogo DIAN asigna este mismo rango a software propio en habilitación.
