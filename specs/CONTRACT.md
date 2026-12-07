@@ -15135,3 +15135,5 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Qué lo sigue limitando:** el botón solo sale en pedidos cobrados con Bold y sin pagar, y el servidor solo crea el link si la empresa tiene su integración de Bold activa. Ajusta D-801 y D-807.
 - **Dato sobrante:** ALMARA FELICIDAD conserva `featureFlags.paymentGatewayBold` en su documento; ya nadie lo lee y no se tocó.
 - **Pruebas:** `node tests/companies/companyFeatureFlags.test.js` (42 ok) y `tsc --noEmit` del Seller sin errores.
+
+- **Publicado (7-dic-2026, 20:21 UTC; Daniel: «si»):** Seller 2026.12.07.3 y servidor `bf2cc16a` en producción (katuq-api en línea, sin errores al arrancar). No se probó sacando un link real.
