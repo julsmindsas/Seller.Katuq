@@ -4287,6 +4287,19 @@
             </label>
             <small>Encendido, tu negocio puede aparecer cuando alguien les pregunta dónde comprar. Google y los demás buscadores entran siempre. El cambio aplica al publicar.</small>
           </div>
+          <!-- Ticket 1397: datos reales del comercio que calcula Katuq (pedidos entregados y calificación). -->
+          <div class="campo">
+            <label class="casilla">
+              <input type="checkbox" [ngModel]="contenido.seo.hechos === true"
+                     (ngModelChange)="contenido.seo.hechos = $event; marcarSucio()"
+                     name="katuq-seo-datos-reales" />
+              Mostrar en mi página cuántos pedidos he entregado y mi calificación
+            </label>
+            <small>Katuq los calcula cada día con tus pedidos y las opiniones de tus compradores; no se pueden escribir a mano. Salen encima del pie, con su fecha, desde 50 pedidos entregados o 5 opiniones publicadas. El cambio aplica al publicar.</small>
+            <small *ngIf="contenido.seo.hechos === true && sitio?.hechos as h">
+              Último cálculo ({{ h.fecha }}): {{ h.pedidosEntregados | number }} pedidos entregados y {{ h.calificacion?.total || 0 }} opiniones publicadas.
+            </small>
+          </div>
         </div>
 
         <div class="grupo">

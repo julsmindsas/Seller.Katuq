@@ -358,8 +358,11 @@ export interface ContenidoSitio {
   /** Páginas además del inicio. Vacío en un sitio de una sola página. */
   paginas?: PaginaSitio[];
   tema: TemaSitio;
-  /** `bloquearIA` (ticket 1397): los asistentes de IA no leen la página (robots.txt y llms.txt). */
-  seo: { titulo: string; descripcion: string; imagen: string; favicon?: string; bloquearIA?: boolean };
+  /**
+   * `bloquearIA` (ticket 1397): los asistentes de IA no leen la página (robots.txt y llms.txt).
+   * `hechos` (ticket 1397): la página muestra los pedidos entregados y la calificación que calcula Katuq.
+   */
+  seo: { titulo: string; descripcion: string; imagen: string; favicon?: string; bloquearIA?: boolean; hechos?: boolean };
   tienda: TiendaSitio;
   analitica: AnaliticaSitio;
   /** Ticket 1245: redirecciones 301 desde la página anterior (rutas del sitio). */
@@ -379,6 +382,8 @@ export interface Sitio {
   vistasCount: number;
   leadsCount: number;
   pedidosCount: number;
+  /** Ticket 1397: datos citables que calcula el backend una vez al día (solo lectura). */
+  hechos?: { pedidosEntregados: number; calificacion?: { promedio: number; total: number }; fecha: string };
   fechaCreacion: string;
   origen?: string;
   plantillaId?: string;
