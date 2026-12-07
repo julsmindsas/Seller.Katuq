@@ -15168,3 +15168,5 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Filtro «Sin responder»:** el botón sí filtraba, pero encendido casi no cambiaba de color y, con todos los chats sin responder, la lista quedaba igual. Ahora encendido es morado (solo presentación).
 - **Pruebas:** `tests/messaging/correrTodas.js` (10/10), 18 pruebas de los módulos tocados y una prueba local de punta a punta.
 
+
+- **Publicado (7-dic-2026, 23:00 UTC; Daniel: «si»):** servidor `4504d8c7` y Seller con el filtro morado en producción (katuq-api en línea). Falta la prueba con un mensaje real y reprocesar los 7 guardados.

@@ -1,17 +1,25 @@
 {
-  "version": "2026.12.07.4 - 7 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-07T21:53:32.278Z",
+  "version": "2026.12.07.5 - 7 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-07T23:26:26.768Z",
   "notas": [
     {
-      "fecha": "2026-12-07T21:29:00Z",
-      "tipo": "MEJORA",
-      "texto": "Encender Opttia en WhatsApp ahora es un solo paso: en Canales de atención, enciende el interruptor de tu número y Opttia empieza a contestarles a tus clientes de una vez.",
+      "fecha": "2026-12-07T22:56:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Ya llegan a la Bandeja los mensajes de las personas que te escriben por WhatsApp con nombre de usuario, sin mostrar su número, y les puedes responder. Además, los filtros de la lista se ven en morado cuando están encendidos.",
       "modulos": [
-        "integrations"
+        "comunicaciones/bandeja"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-07T22:56:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Ya llegan a la Bandeja los mensajes de las personas que te escriben por WhatsApp con nombre de usuario, sin mostrar su número, y les puedes responder. Además, los filtros de la lista se ven en morado cuando están encendidos.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
     {
       "fecha": "2026-12-07T21:29:00Z",
       "tipo": "MEJORA",
@@ -488,16 +496,8 @@
         "notificaciones/bandeja",
         "notificaciones/whatsapp/inbox"
       ]
-    },
-    {
-      "fecha": "2026-11-30T16:47:00Z",
-      "tipo": "MEJORA",
-      "texto": "El buscador de Comunicaciones encuentra un chat de WhatsApp por cualquier palabra de la conversación, no solo por el último mensaje.",
-      "modulos": [
-        "notificaciones/bandeja"
-      ]
     }
   ],
-  "commit": "b09d7233167e244de3e7235326c39ff7879364b7",
+  "commit": "904ee00612cd1200322dd6e3855d21fab939d7a4",
   "cambiosSinCommit": 0
 }
