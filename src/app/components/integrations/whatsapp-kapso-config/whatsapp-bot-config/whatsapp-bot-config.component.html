@@ -45,14 +45,20 @@
     *ngIf="!loading && !loadError"
   >
     <!-- Aviso: exige número propio -->
-    <div class="wa-bot__hint" *ngIf="!puedeActivarse">
+    <div class="wa-bot__hint" *ngIf="!puedeActivarse && !seEnciendeEnNumero">
       <i class="fa fa-info-circle"></i>
       {{ 'integrations.whatsappBotConfig.paraPrenderElBotEl' | translate }}
       <strong>{{ 'integrations.whatsappBotConfig.propioNumeroDeWhatsapp' | translate }}</strong> {{ 'integrations.whatsappBotConfig.conectadoSeccionCredencialesPropiasDe' | translate }}
     </div>
 
+    <!-- Un solo interruptor: con número en Canales de atención, Opttia se enciende allí -->
+    <div class="wa-bot__hint" *ngIf="seEnciendeEnNumero">
+      <i class="fa fa-info-circle"></i>
+      {{ 'integrations.whatsappBotConfig.seEnciendeEnElNumero' | translate }}
+    </div>
+
     <!-- Interruptor principal -->
-    <div class="wa-bot__row wa-bot__row--toggle">
+    <div class="wa-bot__row wa-bot__row--toggle" *ngIf="!seEnciendeEnNumero">
       <label class="wa-bot__toggle">
         <input
           type="checkbox"

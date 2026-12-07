@@ -5415,6 +5415,7 @@
     "integrations.whatsappBotConfig.paraPrenderElBotEl": "Um Opttia einzuschalten, braucht das Geschäft seine",
     "integrations.whatsappBotConfig.propioNumeroDeWhatsapp": "eigene WhatsApp-Nummer",
     "integrations.whatsappBotConfig.conectadoSeccionCredencialesPropiasDe": "verbunden. Wenn Sie sie unter «Servicekanäle» verbunden haben, schalten Sie zuerst Opttia für diese Nummer ein und kommen Sie hierher zurück. Wenn Sie eigene Zugangsdaten nutzen, testen Sie sie im Abschnitt weiter oben. Mit der gemeinsamen Nummer erreicht dieselbe Nachricht mehrere Unternehmen, und Opttia würde doppelt antworten.",
+    "integrations.whatsappBotConfig.seEnciendeEnElNumero": "Opttia wird unter «Servicekanäle» mit dem Schalter Ihrer Nummer ein- und ausgeschaltet. Nach dem Einschalten antwortet sie Ihren Kunden sofort. Hier ändern Sie nur die Einstellungen.",
     "integrations.whatsappBotConfig.botDePedidosEncendido": "Opttia nimmt Bestellungen an",
     "integrations.whatsappBotConfig.elBotRespondeLosMensajes": "Opttia beantwortet die eingehenden Nachrichten dieses Geschäfts. Das Ausschalten wirkt sofort.",
     "integrations.whatsappBotConfig.modoSombra": "Schattenmodus",

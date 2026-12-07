@@ -277,5 +277,5 @@
   {"fecha": "2026-12-07T15:40:07Z", "tipo": "NUEVO", "modulos": ["sitios"], "texto": "Tu página puede mostrar cuántos pedidos has entregado y la calificación de tus compradores, con su fecha. Katuq los calcula solo cada día; lo enciendes en el editor del sitio, en «Asistentes de inteligencia artificial»."},
   {"fecha": "2026-12-07T16:26:24Z", "tipo": "NUEVO", "modulos": ["integrations"], "texto": "Ahora puedes conectar Bold en Integraciones con las llaves de tu cuenta, para cobrar con su link de pago: tarjeta, PSE, Nequi y Bancolombia."},
   {"fecha": "2026-12-07T19:36:31Z", "tipo": "NUEVO", "modulos": ["ventas"], "texto": "En Pedidos, si el link de Bold de un pedido venció sin pagarse, ahora puedes sacar uno nuevo con el botón «Link de Bold» y reenviárselo a tu cliente."},
-  {"fecha": "2026-12-07T21:29:00Z", "tipo": "CORRIGE", "modulos": ["integrations"], "texto": "Si conectaste tu número de WhatsApp en Canales de atención y ya encendiste Opttia en ese número, ahora sí puedes prender «Opttia atiende los pedidos» en la pantalla de WhatsApp. El aviso de esa pantalla te dice el orden."}
+  {"fecha": "2026-12-07T21:29:00Z", "tipo": "MEJORA", "modulos": ["integrations"], "texto": "Encender Opttia en WhatsApp ahora es un solo paso: en Canales de atención, enciende el interruptor de tu número y Opttia empieza a contestarles a tus clientes de una vez."}
 ]

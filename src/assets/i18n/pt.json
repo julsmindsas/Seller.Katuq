@@ -5583,6 +5583,7 @@
   "integrations.whatsappBotConfig.paraPrenderElBotEl": "Para ligar a Opttia, o comércio precisa ter seu",
   "integrations.whatsappBotConfig.propioNumeroDeWhatsapp": "próprio número de WhatsApp",
   "integrations.whatsappBotConfig.conectadoSeccionCredencialesPropiasDe": "conectado. Se você o conectou em «Canais de atendimento», ligue primeiro a Opttia nesse número e volte aqui. Se usa credenciais próprias, teste-as na seção acima. Com o número compartilhado, uma mesma mensagem chega a várias empresas e a Opttia responderia em duplicidade.",
+  "integrations.whatsappBotConfig.seEnciendeEnElNumero": "A Opttia é ligada e desligada em «Canais de atendimento», com o interruptor do seu número. Ao ligar, ela responde na hora aos seus clientes. Aqui você só altera os ajustes.",
   "integrations.whatsappBotConfig.botDePedidosEncendido": "A Opttia atende os pedidos",
   "integrations.whatsappBotConfig.elBotRespondeLosMensajes": "A Opttia responde as mensagens recebidas deste comércio. Desligar tem efeito imediato.",
   "integrations.whatsappBotConfig.modoSombra": "Modo sombra",

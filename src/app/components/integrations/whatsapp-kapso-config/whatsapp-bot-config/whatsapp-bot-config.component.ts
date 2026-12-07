@@ -34,6 +34,8 @@ export class WhatsappBotConfigComponent implements OnInit, OnDestroy {
   loadError: string | null = null;
   /** Del servidor: solo con número propio conectado se puede prender. */
   puedeActivarse = false;
+  /** Del servidor: el comercio tiene un número en Canales de atención; Opttia se enciende allí, no aquí. */
+  seEnciendeEnNumero = false;
 
   readonly dias = [
     { valor: 1, etiqueta: 'L' },
@@ -92,6 +94,7 @@ export class WhatsappBotConfigComponent implements OnInit, OnDestroy {
             return;
           }
           this.puedeActivarse = !!bot.puedeActivarse;
+          this.seEnciendeEnNumero = !!bot.seEnciendeEnNumero;
           this.form.patchValue(
             {
               enabled: !!bot.enabled,
@@ -160,7 +163,10 @@ export class WhatsappBotConfigComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: (bot) => {
-          if (bot) this.puedeActivarse = !!bot.puedeActivarse;
+          if (bot) {
+            this.puedeActivarse = !!bot.puedeActivarse;
+            this.seEnciendeEnNumero = !!bot.seEnciendeEnNumero;
+          }
           this.form.patchValue({ topeTurnos: tope }, { emitEvent: false });
           this.toastr.success(
             raw.enabled

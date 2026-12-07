@@ -559,7 +559,7 @@ export class MessagingLinesComponent implements OnInit, OnDestroy {
           this.ocupada = null;
           this.ponerLinea(line);
           this.toastr.success(exito);
-          // Encender Opttia en el número no enciende el bot del comercio: el servidor avisa si está apagado o en prueba.
+          // Encender Opttia en el número enciende también el del comercio; el servidor avisa solo si no pudo.
           if (advertencia) this.toastr.warning(advertencia);
           this.cdr.markForCheck();
         },

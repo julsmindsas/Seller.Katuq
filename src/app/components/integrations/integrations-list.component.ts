@@ -1052,6 +1052,7 @@ export class IntegrationsListComponent implements OnInit, OnDestroy {
       return wa.numeroPropio ? `Con tu número ${wa.numeroPropio}` : "Con el número de Katuq";
     }
     if (entrada.fuente === "whatsapp_bot" && estado === "sin" && wa?.bot && !wa.bot.puedeActivarse) {
+      if (wa.bot.seEnciendeEnNumero) return "Enciéndelo en Canales de atención, con el interruptor de tu número.";
       return "Primero conecta tu propio número en WhatsApp Business.";
     }
     if (entrada.fuente === "whatsapp_bot" && estado === "prueba") {

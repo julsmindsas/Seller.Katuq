@@ -87,6 +87,8 @@ export interface WhatsappBotConfig {
   horarioHasta: string;
   horarioDias: number[];
   puedeActivarse: boolean;
+  /** El comercio tiene un número en Canales de atención: Opttia se enciende allí. */
+  seEnciendeEnNumero?: boolean;
 }
 
 /**

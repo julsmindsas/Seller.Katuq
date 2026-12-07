@@ -15146,3 +15146,12 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **No cambia:** cómo contesta Opttia ni la regla del número compartido. Siguen siendo dos interruptores (el del número y el del comercio); unirlos queda como idea.
 - **Pruebas:** la regla con 4 casos (sin número, número con Opttia, Kapso verificado y sin verificar). No se probó en pantalla.
 
+### 7-dic-2026 — Opttia en WhatsApp: un solo interruptor, el del número (aws-claude-1)
+
+- **Decisión de Daniel (7-dic):** prender Opttia era complicado (interruptor del número, interruptor del comercio y modo de prueba, en dos pantallas). Aprobó dejar uno solo. Reemplaza lo del 4-dic («encender Opttia en un número no enciende el bot del comercio»).
+- **Cómo queda:** encender Opttia en un número, en Canales de atención, enciende también el bot del comercio y le quita el modo de prueba: contesta de una vez. Apagarlo en el número lo detiene; la configuración del comercio no se toca. Sigue habiendo un solo número con Opttia por comercio.
+- **Pantalla de WhatsApp:** si el comercio tiene un número en Canales de atención, ya no muestra el interruptor; dice dónde se enciende y deja los ajustes (horario, bienvenida, modo de prueba). El comercio sin número en Canales de atención la ve como antes.
+- **Comercios actuales:** no se encendió nada; cada uno queda como estaba hasta que mueva su interruptor.
+- **Hecho, sin publicar:** backend `linesService.encenderBotDelComercio` (usa `upsert`, con sus validaciones) y la vista `bot.seEnciendeEnNumero`; Seller: pantalla del bot, tarjeta de Integraciones y textos en 4 idiomas.
+- **Pruebas:** `tests/messaging/lines.test.js` (12) y `botLinea.test.js` (5) pasan; prueba local del interruptor único (3 casos); `tsc --noEmit` del Seller sin errores. No se probó en pantalla ni con un mensaje real.
+
