@@ -15155,3 +15155,5 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Hecho, sin publicar:** backend `linesService.encenderBotDelComercio` (usa `upsert`, con sus validaciones) y la vista `bot.seEnciendeEnNumero`; Seller: pantalla del bot, tarjeta de Integraciones y textos en 4 idiomas.
 - **Pruebas:** `tests/messaging/lines.test.js` (12) y `botLinea.test.js` (5) pasan; prueba local del interruptor único (3 casos); `tsc --noEmit` del Seller sin errores. No se probó en pantalla ni con un mensaje real.
 
+
+- **Publicado (7-dic-2026, 21:53 UTC; Daniel: «si»):** Seller 2026.12.07.4 y servidor `0491a75e` en producción (katuq-api en línea, sin errores al arrancar). No se probó en pantalla ni con un mensaje real.
