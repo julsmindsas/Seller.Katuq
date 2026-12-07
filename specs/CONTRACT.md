@@ -15117,3 +15117,11 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Hecho, sin publicar:** la tarjeta y el formulario de Bold ya no piden la bandera `paymentGatewayBold` (`integrations-directorio.ts`, `BANDERA_DE_PROVEEDOR` de `integrations.component.ts`). Ajusta D-801, que la ofrecía solo con la bandera.
 - **Lo que sigue con la bandera:** el botón «Link de Bold» de Pedidos y su ruta `POST /v1/orders/:orderId/bold/nuevo-link`. Cobrar con Bold no depende de la bandera: pide la integración activa y la forma de pago «Bold». Queda por decidir con Daniel si la bandera se retira del todo.
 - **Pruebas:** build de producción del Seller sin errores.
+
+### 2026-12-07 — D-718 (seguimiento): promociones de DistriSex retiradas en OH MY STORE; NPS encendido
+
+- **Aviso de DistriSex (7-dic):** su catálogo ya no trae sus promociones propias («Pague 2 lleve 3», «Promo…»). Si se piden, el API las rechaza como producto no disponible.
+- **En OH MY STORE había 19:** el API las da como inexistentes, Katuq ya las tenía en cero por el flow de existencias y ningún pedido desde el 1-dic las incluye.
+- **Hecho con el sí de Daniel:** las 19 quedan apagadas en Katuq (`exposicion.activo` y `activar` en false, sin borrar) y las 4 que estaban en Shopify, archivadas. El catálogo de cada noche no las vuelve a crear porque ya no vienen, y no toca la exposición de un producto que ya existe.
+- **NPS (4-dic, pedido por Daniel):** bandera `npsModulo` encendida en OH MY STORE con `scripts/set-company-feature.js` (simulación primero). La tienda aún no tiene encuestas creadas.
+- **Sigue pendiente:** el primer pedido real enviado a DistriSex (ORE-002436 se canceló sin celular ni cédula) y la decisión sobre publicar solos los productos que reciben existencias.
