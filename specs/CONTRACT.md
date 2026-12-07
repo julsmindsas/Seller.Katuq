@@ -15157,3 +15157,14 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 
 
 - **Publicado (7-dic-2026, 21:53 UTC; Daniel: «si»):** Seller 2026.12.07.4 y servidor `0491a75e` en producción (katuq-api en línea, sin errores al arrancar). No se probó en pantalla ni con un mensaje real.
+
+### 7-dic-2026 — WhatsApp: mensajes de quien escribe sin compartir su teléfono; filtro «Sin responder» (aws-claude-1)
+
+- **Reporte de Daniel (7-dic):** «escribieron y no llegó». No fue intermitencia: el servidor recibió todos los avisos con 200, también durante las publicaciones.
+- **Causa:** WhatsApp permite nombre de usuario. Esos mensajes llegan sin teléfono, solo con un identificador del usuario, y Katuq los descartaba (`sin_contacto`). Fueron 7 el 7-dic en una línea de Meta directo; quedaron guardados en `integrationRawEvents`.
+- **Hecho, sin publicar (backend `services/whatsappPhoneHash.js` y 10 archivos más):** el identificador viaja en el lugar del teléfono, sin alterarlo, y el chat se muestra como «Sin número ···1234». Para responder se envía con `recipient` en vez de `to`. No se usa como celular del cliente en cotización, pedido ni cita, ni crea prospecto. Los teléfonos no cambian.
+- **Límites:** sin teléfono el chat no se enlaza con la ficha del cliente ni sus pedidos. Si una persona escribía con teléfono y luego lo oculta, le nace un chat aparte. El número compartido de Katuq (webhook viejo) y el historial de la app no se tocaron.
+- **Pendiente:** reprocesar los 7 mensajes guardados (escritura en producción, con el sí de Daniel) y probar con un mensaje real.
+- **Filtro «Sin responder»:** el botón sí filtraba, pero encendido casi no cambiaba de color y, con todos los chats sin responder, la lista quedaba igual. Ahora encendido es morado (solo presentación).
+- **Pruebas:** `tests/messaging/correrTodas.js` (10/10), 18 pruebas de los módulos tocados y una prueba local de punta a punta.
+
