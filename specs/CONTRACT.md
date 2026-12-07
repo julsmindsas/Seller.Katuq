@@ -15169,4 +15169,4 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Pruebas:** `tests/messaging/correrTodas.js` (10/10), 18 pruebas de los módulos tocados y una prueba local de punta a punta.
 
 
-- **Publicado (7-dic-2026, 23:00 UTC; Daniel: «si»):** servidor `4504d8c7` y Seller con el filtro morado en producción (katuq-api en línea). Falta la prueba con un mensaje real y reprocesar los 7 guardados.
+- **Publicado (7-dic-2026; Daniel: «si»):** servidor `4504d8c7` (23:00 UTC) y Seller 2026.12.07.5 (23:26 UTC) con el filtro morado en producción (katuq-api en línea). Falta la prueba con un mensaje real y reprocesar los 7 guardados.
