@@ -2556,7 +2556,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** D-807: pedido cobrado con Bold y todavía sin pagar (ni cancelado). */
   puedeNuevoLinkBold(pedido: any): boolean {
-    if (this.isFromProduction || !pedido?._id || !this.companyFeatures.isEnabled("paymentGatewayBold")) return false;
+    if (this.isFromProduction || !pedido?._id) return false;
     if (pedido.pagoInformation?.provider !== "bold") return false;
     return !["Aprobado", "Pagado", "Cancelado", "Precancelado"].includes(pedido.estadoPago);
   }

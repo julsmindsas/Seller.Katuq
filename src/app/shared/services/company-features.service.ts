@@ -133,9 +133,6 @@ export const COMPANY_FEATURE_FLAGS = [
   // Pago a cuotas en la tienda en línea con Addi y Sistecrédito (D-517, ticket 1233): cada comercio
   // con su convenio y sus credenciales. Dueño: Daniel. Se retira el 2027-04-30.
   'storeInstallmentPayments',
-  // Pasarela de pago Bold (D-801): conectar las llaves de Bold en Integraciones y, después, cobrar
-  // con su link. Dueño: Daniel. Se retira el 2027-05-31.
-  'paymentGatewayBold',
   // Devoluciones a mano de pagos de pasarela (D-802): «Pago por devolver» y «Marcar como devuelto».
   // Dueño: Daniel. Se retira el 2027-05-31.
   'paymentRefundTracking',

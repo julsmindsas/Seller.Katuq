@@ -15127,3 +15127,11 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Sigue pendiente:** el primer pedido real enviado a DistriSex (ORE-002436 se canceló sin celular ni cédula) y la decisión sobre publicar solos los productos que reciben existencias.
 
 - **Publicado (7-dic-2026, 17:37 UTC; Daniel: «si todo» y «si» al servidor con el cambio de la otra sesión):** Seller 2026.12.07.2 con la tarjeta de Bold para todas las empresas y la casilla de datos reales del comercio (KLAN-E3.7). Servidor `f1429d24` en producción (katuq-api en línea, sin errores al arrancar); el pull trajo también D-740 «Mensajes en las apps» (inerte: `config/feature_flags.fichaChats` apagado y sus índices sin crear) y el arreglo de NPS del ticket 1697. La sesión de Firebase de claude-dev había vencido y Daniel la renovó.
+
+### 7-dic-2026 — Se retira la bandera `paymentGatewayBold`: Bold queda completo para todas las empresas (aws-claude-1)
+
+- **Decisión de Daniel (7-dic):** «si» a quitar también la restricción del botón «Link de Bold» de Pedidos.
+- **Hecho, sin publicar:** la ruta `POST /v1/orders/:orderId/bold/nuevo-link` ya no pide la bandera (sigue con sesión y empresa del token) y el botón de Pedidos tampoco. La bandera sale de los dos catálogos (backend y Seller): quedan 94. Backend `bf2cc16a`.
+- **Qué lo sigue limitando:** el botón solo sale en pedidos cobrados con Bold y sin pagar, y el servidor solo crea el link si la empresa tiene su integración de Bold activa. Ajusta D-801 y D-807.
+- **Dato sobrante:** ALMARA FELICIDAD conserva `featureFlags.paymentGatewayBold` en su documento; ya nadie lo lee y no se tocó.
+- **Pruebas:** `node tests/companies/companyFeatureFlags.test.js` (42 ok) y `tsc --noEmit` del Seller sin errores.
