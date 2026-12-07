@@ -1,17 +1,57 @@
 {
-  "version": "2026.12.04.5 - 4 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-05T00:20:13.041Z",
+  "version": "2026.12.07.2 - 7 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-07T17:37:26.027Z",
   "notas": [
     {
-      "fecha": "2026-12-04T22:35:00Z",
+      "fecha": "2026-12-06T03:30:00Z",
       "tipo": "CORRIGE",
-      "texto": "Opttia ahora contesta siempre que esté encendido en el número, y si no puede atender (por horario o porque está apagado) el chat le llega a tu equipo con su aviso. También quedaron más estrictos los permisos de la Bandeja: solo quien tiene la pantalla de Mensajes puede abrir, tomar o cerrar chats.",
+      "texto": "En los resultados de NPS, la tasa de respuesta ya cuenta las encuestas que se envían después de la entrega, y una respuesta ya no cambia de fecha si el cliente vuelve a abrir el enlace. En la encuesta, la escala dice «0 = Nada probable» y «10 = Muy probable».",
       "modulos": [
-        "comunicaciones/bandeja"
+        "nps/resultados"
+      ]
+    },
+    {
+      "fecha": "2026-12-07T15:40:07Z",
+      "tipo": "NUEVO",
+      "texto": "Tu página puede mostrar cuántos pedidos has entregado y la calificación de tus compradores, con su fecha. Katuq los calcula solo cada día; lo enciendes en el editor del sitio, en «Asistentes de inteligencia artificial».",
+      "modulos": [
+        "sitios"
+      ]
+    },
+    {
+      "fecha": "2026-12-07T16:26:24Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora puedes conectar Bold en Integraciones con las llaves de tu cuenta, para cobrar con su link de pago: tarjeta, PSE, Nequi y Bancolombia.",
+      "modulos": [
+        "integrations"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-07T16:26:24Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora puedes conectar Bold en Integraciones con las llaves de tu cuenta, para cobrar con su link de pago: tarjeta, PSE, Nequi y Bancolombia.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-07T15:40:07Z",
+      "tipo": "NUEVO",
+      "texto": "Tu página puede mostrar cuántos pedidos has entregado y la calificación de tus compradores, con su fecha. Katuq los calcula solo cada día; lo enciendes en el editor del sitio, en «Asistentes de inteligencia artificial».",
+      "modulos": [
+        "sitios"
+      ]
+    },
+    {
+      "fecha": "2026-12-06T03:30:00Z",
+      "tipo": "CORRIGE",
+      "texto": "En los resultados de NPS, la tasa de respuesta ya cuenta las encuestas que se envían después de la entrega, y una respuesta ya no cambia de fecha si el cliente vuelve a abrir el enlace. En la encuesta, la escala dice «0 = Nada probable» y «10 = Muy probable».",
+      "modulos": [
+        "nps/resultados"
+      ]
+    },
     {
       "fecha": "2026-12-04T22:35:00Z",
       "tipo": "CORRIGE",
@@ -472,29 +512,8 @@
       "modulos": [
         "notificaciones/bandeja"
       ]
-    },
-    {
-      "fecha": "2026-11-30T16:47:00Z",
-      "tipo": "MEJORA",
-      "texto": "Si tienes un filtro puesto (asesor, cola, etiqueta o número), lo ves arriba de la lista y lo quitas con la ✕.",
-      "modulos": [
-        "notificaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T16:47:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En un chat que atiende otra persona, «Usar» de Opttia te avisa que primero debes pasarte el chat; y «Confirmar cierre» se activa solo cuando eliges el motivo.",
-      "modulos": [
-        "notificaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T16:30:00Z",
-      "tipo": "MEJORA",
-      "texto": "Opttia ahora recuerda de qué venías hablando: puedes seguir con «¿y ayer?» sin repetir la pregunta. Además te sugiere preguntas según la pantalla donde estés."
     }
   ],
-  "commit": "60e76a8325f2a0361c2ca2fddabed91d339bf3b1",
+  "commit": "9d6baf269d3df4c67113b49b14ec1d1ec29a6fb2",
   "cambiosSinCommit": 0
 }
