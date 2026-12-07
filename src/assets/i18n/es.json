@@ -5414,7 +5414,7 @@
   "integrations.whatsappBotConfig.cargandoBotDePedidos": "Cargando Opttia…",
   "integrations.whatsappBotConfig.paraPrenderElBotEl": "Para prender Opttia, el comercio necesita su",
   "integrations.whatsappBotConfig.propioNumeroDeWhatsapp": "propio número de WhatsApp",
-  "integrations.whatsappBotConfig.conectadoSeccionCredencialesPropiasDe": "conectado (sección \"Credenciales propias\" de arriba). Con el número compartido, un mismo mensaje llega a varias empresas y Opttia contestaría duplicado.",
+  "integrations.whatsappBotConfig.conectadoSeccionCredencialesPropiasDe": "conectado. Si lo conectaste en «Canales de atención», enciende primero Opttia en ese número y vuelve aquí. Si usas credenciales propias, pruébalas en la sección de arriba. Con el número compartido, un mismo mensaje llega a varias empresas y Opttia contestaría duplicado.",
   "integrations.whatsappBotConfig.botDePedidosEncendido": "Opttia atiende los pedidos",
   "integrations.whatsappBotConfig.elBotRespondeLosMensajes": "Opttia responde los mensajes entrantes de este comercio. Apagarlo surte efecto de inmediato.",
   "integrations.whatsappBotConfig.modoSombra": "Modo sombra",

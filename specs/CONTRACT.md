@@ -15137,3 +15137,12 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Pruebas:** `node tests/companies/companyFeatureFlags.test.js` (42 ok) y `tsc --noEmit` del Seller sin errores.
 
 - **Publicado (7-dic-2026, 20:21 UTC; Daniel: «si»):** Seller 2026.12.07.3 y servidor `bf2cc16a` en producción (katuq-api en línea, sin errores al arrancar). No se probó sacando un link real.
+
+### 7-dic-2026 — Ticket 1699: el interruptor «Opttia atiende los pedidos» salía bloqueado con número de Meta directo (aws-claude-1)
+
+- **Reporte (CAFE ESCOBAR, 7-dic):** en Integraciones › WhatsApp no dejaba prender «Opttia atiende los pedidos».
+- **Causa:** la pantalla solo dejaba prenderlo con credenciales propias de Kapso verificadas. Guardar ya aceptaba un número conectado en Canales de atención con Opttia encendido, pero la pantalla no lo sabía. El comercio tiene su número por Meta directo, conectado, con Opttia apagado en el número.
+- **Hecho, sin publicar:** la pantalla usa la misma regla que guardar (backend `fdd25046`, `routers/whatsapp.js`) y el aviso dice el orden: primero encender Opttia en el número, en Canales de atención, y luego este interruptor.
+- **No cambia:** cómo contesta Opttia ni la regla del número compartido. Siguen siendo dos interruptores (el del número y el del comercio); unirlos queda como idea.
+- **Pruebas:** la regla con 4 casos (sin número, número con Opttia, Kapso verificado y sin verificar). No se probó en pantalla.
+

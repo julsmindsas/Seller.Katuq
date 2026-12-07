@@ -5594,7 +5594,7 @@
   "integrations.whatsappBotConfig.cargandoBotDePedidos": "Loading Opttia…",
   "integrations.whatsappBotConfig.paraPrenderElBotEl": "To turn on Opttia, the business needs its",
   "integrations.whatsappBotConfig.propioNumeroDeWhatsapp": "own WhatsApp number",
-  "integrations.whatsappBotConfig.conectadoSeccionCredencialesPropiasDe": "connected (\"Own credentials\" section above). With the shared number, the same message reaches several companies and Opttia would answer twice.",
+  "integrations.whatsappBotConfig.conectadoSeccionCredencialesPropiasDe": "connected. If you connected it in “Service channels”, first turn on Opttia on that number and come back here. If you use your own credentials, test them in the section above. With the shared number, the same message reaches several companies and Opttia would answer twice.",
   "integrations.whatsappBotConfig.botDePedidosEncendido": "Opttia handles orders",
   "integrations.whatsappBotConfig.elBotRespondeLosMensajes": "Opttia answers this business's incoming messages. Turning it off takes effect immediately.",
   "integrations.whatsappBotConfig.modoSombra": "Shadow mode",
