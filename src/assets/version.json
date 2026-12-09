@@ -1,8 +1,25 @@
 {
-  "version": "2026.12.09.2 - 9 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-09T13:23:27.518Z",
-  "notas": [],
+  "version": "2026.12.09.3 - 9 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-09T15:13:14.629Z",
+  "notas": [
+    {
+      "fecha": "2026-12-09T15:12:41Z",
+      "tipo": "CORRIGE",
+      "texto": "En los conteos de inventario, si la aplicación de diferencias queda a medias, volver a intentarlo ya no repite los ajustes que sí entraron: solo aplica los que faltan.",
+      "modulos": [
+        "inventario/conteos"
+      ]
+    }
+  ],
   "recientes": [
+    {
+      "fecha": "2026-12-09T15:12:41Z",
+      "tipo": "CORRIGE",
+      "texto": "En los conteos de inventario, si la aplicación de diferencias queda a medias, volver a intentarlo ya no repite los ajustes que sí entraron: solo aplica los que faltan.",
+      "modulos": [
+        "inventario/conteos"
+      ]
+    },
     {
       "fecha": "2026-12-09T12:25:00Z",
       "tipo": "CORRIGE",
@@ -478,16 +495,8 @@
         "notificaciones/bandeja",
         "notificaciones/whatsapp/inbox"
       ]
-    },
-    {
-      "fecha": "2026-11-30T16:47:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En Comunicaciones › WhatsApp ya ves y descargas los archivos que te mandan tus clientes.",
-      "modulos": [
-        "notificaciones/whatsapp/inbox"
-      ]
     }
   ],
-  "commit": "a966ea358ece99b99549cb19d91b96c2b4ab7cff",
+  "commit": "1920b1152ffcacefedddaff4a6d78e87827e83be",
   "cambiosSinCommit": 0
 }
