@@ -15177,3 +15177,11 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Provisional (Daniel: «has uno provisional en aws»):** la misma versión 2026.12.07.5 se sirve desde el servidor de producción en `https://back.katuq.com/seller/`. Probado: abre el inicio de sesión sin peticiones fallidas; no se probó entrar con una cuenta.
 - **Lo que sigue caído:** todo enlace que apunte a `julsmind-katuq.web.app` (los que ya se enviaron a clientes).
 - **Pendiente de Daniel:** subir el plan o reactivar la facturación en la consola de Firebase y renovar la sesión de Firebase de claude-dev. Al volver, se retira el bloque provisional del servidor web (hay copia de la configuración anterior) y la carpeta provisional. Mientras dure, cada publicación del Seller hay que copiarla también allí.
+
+### 2026-12-09 — D-815: los archivos nuevos se guardan en AWS; los viejos siguen en Google hasta migrarlos
+
+- **Por qué:** el 9-dic el almacenamiento y el Hosting de Google dejaron de responder para Katuq y ninguna subida funcionaba. Daniel: «Primero haz que las nuevas se guarden en aws y después migramos las viejas».
+- **Qué cambia (primera entrega):** las subidas que pasan por el servidor (imágenes de productos y de páginas, videos de producto) se guardan en un almacén privado de AWS y se sirven por una dirección pública propia del almacén. Las rutas de los archivos son las mismas de antes, para que migrar las viejas sea copiar. El borrado busca primero en el almacén nuevo y luego en el viejo.
+- **Notas del pedido:** los adjuntos ya no suben directo desde el navegador; pasan por el servidor. Si la subida falla, la ventana se cierra y explica (antes se quedaba en «Subiendo archivos…»). Fuera del catálogo, el nombre guardado lleva un tramo al azar.
+- **Falta:** pasar por el servidor las demás pantallas que aún suben directo desde el navegador (pagos manuales, evidencia de empacado, tesorería, cartera, soporte, perfil, adiciones, empresa) y los puntos del servidor que escriben en el almacenamiento viejo (fotos mejoradas, comprobantes, DIAN, adjuntos de soporte); migrar los archivos viejos; un dominio propio para el almacén.
+- **Código:** servidor `8fcd0abd`. Pruebas: archivos por empresa 11/11 y prueba real contra el almacén con archivos de prueba borrados al final; Seller compila y `tests/mensajes` 139/139.

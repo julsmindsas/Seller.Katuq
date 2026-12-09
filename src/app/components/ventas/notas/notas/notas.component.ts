@@ -15,7 +15,8 @@ import { Notas, Pedido } from "../../modelo/pedido";
 import { NgbModal } from "@ng-bootstrap/ng-bootstrap";
 import Swal from "sweetalert2";
 import { DomSanitizer, SafeUrl } from "@angular/platform-browser";
-import { AngularFireStorage } from '@angular/fire/compat/storage';
+import { ImagenService } from '../../../../shared/utils/image.service';
+import { AlmacenNotas } from './almacen-notas';
 import { finalize } from 'rxjs/operators';
 
 @Component({
@@ -65,8 +66,26 @@ export class NotasComponent implements OnInit, AfterContentInit, OnChanges {
     private modalService: NgbModal,
     private cdr: ChangeDetectorRef,
     private sanitizer: DomSanitizer,
-    private storage: AngularFireStorage,
-  ) { }
+    private imagenes: ImagenService,
+  ) {
+    // 9-dic-2026: los adjuntos suben por el servidor (ya no directo al Storage de Google).
+    this.storage = new AlmacenNotas(this.imagenes, (mensaje) => this.avisarSubidaFallida(mensaje));
+  }
+
+  private readonly storage: AlmacenNotas;
+
+  /** La subida falló: se cierra la ventana de progreso, se suelta el estado «subiendo» y se explica. */
+  private avisarSubidaFallida(mensaje: string): void {
+    Object.keys(this.isUploading).forEach((k) => (this.isUploading[k] = false));
+    Swal.close();
+    Swal.fire({
+      icon: 'error',
+      title: 'No se pudo subir el archivo',
+      text: `${mensaje} La nota no se guardó: vuelve a intentarlo.`,
+      confirmButtonText: 'Entendido',
+    });
+    this.cdr.detectChanges();
+  }
 
   ngAfterContentInit(): void {
     // En modo edición, asegurar que el formulario se inicialice SIEMPRE
@@ -798,7 +817,7 @@ export class NotasComponent implements OnInit, AfterContentInit, OnChanges {
           <div class="progress mb-3">
             <div class="progress-bar" role="progressbar" style="width: 0%" id="upload-progress-notas"></div>
           </div>
-          <p>Subiendo ${totalArchivos} archivo(s) a Firebase Storage</p>
+          <p>Subiendo ${totalArchivos} archivo(s)</p>
         </div>
       `,
       showConfirmButton: false,
@@ -1023,7 +1042,7 @@ export class NotasComponent implements OnInit, AfterContentInit, OnChanges {
           <div class="progress mb-3">
             <div class="progress-bar" role="progressbar" style="width: 0%" id="upload-progress-despacho"></div>
           </div>
-          <p>Subiendo ${totalArchivos} archivo(s) a Firebase Storage</p>
+          <p>Subiendo ${totalArchivos} archivo(s)</p>
         </div>
       `,
       showConfirmButton: false,
@@ -1204,7 +1223,7 @@ export class NotasComponent implements OnInit, AfterContentInit, OnChanges {
           <div class="progress mb-3">
             <div class="progress-bar" role="progressbar" style="width: 0%" id="upload-progress-entrega"></div>
           </div>
-          <p>Subiendo ${totalArchivos} archivo(s) a Firebase Storage</p>
+          <p>Subiendo ${totalArchivos} archivo(s)</p>
         </div>
       `,
       showConfirmButton: false,
@@ -1385,7 +1404,7 @@ export class NotasComponent implements OnInit, AfterContentInit, OnChanges {
           <div class="progress mb-3">
             <div class="progress-bar" role="progressbar" style="width: 0%" id="upload-progress-facturacion"></div>
           </div>
-          <p>Subiendo ${totalArchivos} archivo(s) a Firebase Storage</p>
+          <p>Subiendo ${totalArchivos} archivo(s)</p>
         </div>
       `,
       showConfirmButton: false,
@@ -1966,7 +1985,7 @@ export class NotasComponent implements OnInit, AfterContentInit, OnChanges {
           <div class="progress mb-3">
             <div class="progress-bar" role="progressbar" style="width: 0%" id="upload-progress"></div>
           </div>
-          <p>Subiendo ${totalFiles} archivo(s) a Firebase Storage</p>
+          <p>Subiendo ${totalFiles} archivo(s)</p>
         </div>
       `,
       showConfirmButton: false,
@@ -2020,7 +2039,7 @@ export class NotasComponent implements OnInit, AfterContentInit, OnChanges {
               Swal.fire({
                 icon: 'success',
                 title: 'Archivos subidos exitosamente',
-                text: `Se subieron ${totalFiles} archivo(s) a Firebase Storage`,
+                text: `Se subieron ${totalFiles} archivo(s)`,
                 timer: 2000,
                 showConfirmButton: false
               });
@@ -2288,7 +2307,7 @@ export class NotasComponent implements OnInit, AfterContentInit, OnChanges {
           <div class="progress mb-3">
             <div class="progress-bar" role="progressbar" style="width: 0%" id="upload-progress-${tipo}"></div>
           </div>
-          <p>Subiendo ${archivosSeleccionados.length} archivo(s) a Firebase Storage</p>
+          <p>Subiendo ${archivosSeleccionados.length} archivo(s)</p>
         </div>
       `,
       showConfirmButton: false,
@@ -2352,7 +2371,7 @@ export class NotasComponent implements OnInit, AfterContentInit, OnChanges {
               Swal.fire({
                 icon: 'success',
                 title: 'Archivos subidos exitosamente',
-                text: `Se subieron ${archivosSubidos} archivo(s) a Firebase Storage`,
+                text: `Se subieron ${archivosSubidos} archivo(s)`,
                 timer: 2000,
                 showConfirmButton: false
               });
