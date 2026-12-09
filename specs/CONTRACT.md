@@ -15170,3 +15170,10 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 
 
 - **Publicado (7-dic-2026; Daniel: «si»):** servidor `4504d8c7` (23:00 UTC) y Seller 2026.12.07.5 (23:26 UTC) con el filtro morado en producción (katuq-api en línea). Falta la prueba con un mensaje real y reprocesar los 7 guardados.
+
+### 9-dic-2026: Seller provisional mientras Firebase Hosting está bloqueado (aws-claude-1)
+
+- **Qué pasó:** Firebase Hosting dejó de servir el Seller con «Bandwidth Quota Exceeded» (cuota mensual de tráfico). El servidor, las fotos y la base siguieron arriba. No fue un cambio de código.
+- **Provisional (Daniel: «has uno provisional en aws»):** la misma versión 2026.12.07.5 se sirve desde el servidor de producción en `https://back.katuq.com/seller/`. Probado: abre el inicio de sesión sin peticiones fallidas; no se probó entrar con una cuenta.
+- **Lo que sigue caído:** todo enlace que apunte a `julsmind-katuq.web.app` (los que ya se enviaron a clientes).
+- **Pendiente de Daniel:** subir el plan o reactivar la facturación en la consola de Firebase y renovar la sesión de Firebase de claude-dev. Al volver, se retira el bloque provisional del servidor web (hay copia de la configuración anterior) y la carpeta provisional. Mientras dure, cada publicación del Seller hay que copiarla también allí.
