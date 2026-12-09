@@ -1,7 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { AngularFireStorage } from '@angular/fire/compat/storage';
+import { AlmacenServidorService } from 'src/app/shared/services/almacen-servidor.service';
 import { TranslateService } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
@@ -101,7 +101,7 @@ export class CarteraAccionModalComponent implements OnInit {
     private carteraService: CarteraService,
     private treasury: TreasuryService,
     private maestro: MaestroService,
-    private storage: AngularFireStorage,
+    private storage: AlmacenServidorService,
     private translate: TranslateService,
   ) {}
 
@@ -607,7 +607,7 @@ export class CarteraAccionModalComponent implements OnInit {
 
   private subirArchivo(file: File, nroPedido: string): Promise<string> {
     const path = `comprobatensPago/${nroPedido}/${Date.now()}_${file.name}`;
-    const ref = this.storage.ref(path);
-    return this.storage.upload(path, file).then(() => ref.getDownloadURL().toPromise());
+    // La dirección es la que devuelve el servidor (el nombre final lo decide él).
+    return Promise.resolve(this.storage.upload(path, file)).then((guardado) => guardado.url);
   }
 }
