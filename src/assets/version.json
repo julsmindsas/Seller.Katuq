@@ -1,16 +1,7 @@
 {
-  "version": "2026.12.09.1 - 9 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-09T13:06:15.476Z",
-  "notas": [
-    {
-      "fecha": "2026-12-09T12:25:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Las fotos que adjuntas en las notas del pedido vuelven a subir. Si una foto no se puede guardar, ahora te avisa en vez de quedarse en «Subiendo archivos…».",
-      "modulos": [
-        "ventas"
-      ]
-    }
-  ],
+  "version": "2026.12.09.2 - 9 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-09T13:23:27.518Z",
+  "notas": [],
   "recientes": [
     {
       "fecha": "2026-12-09T12:25:00Z",
@@ -497,6 +488,6 @@
       ]
     }
   ],
-  "commit": "982673c6263baddd19a269b47d18bbeb2c9dc472",
+  "commit": "a966ea358ece99b99549cb19d91b96c2b4ab7cff",
   "cambiosSinCommit": 0
 }
