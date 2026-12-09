@@ -63,8 +63,8 @@ export class MisTicketsComponent implements OnInit, OnDestroy {
   private currentUser: any = null;
   private avisoTimer: any = null;
 
-  // El servidor recibe hasta 15 MB por archivo (/v1/media/upload); falta una subida firmada para 50 MB (D-815).
-  readonly MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024;
+  // Hasta 15 MB sube por el servidor; de ahí a 50 MB, con dirección firmada (AlmacenServidorService, D-815).
+  readonly MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
   readonly DOC_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv', 'zip', 'rar'];
   // Ticket 1068: audios de WhatsApp (.ogg/.opus) y otros formatos de audio.
   // Windows a veces no reporta el MIME de .opus/.ogg, por eso también se mira la extensión.
@@ -493,7 +493,7 @@ export class MisTicketsComponent implements OnInit, OnDestroy {
         continue;
       }
       if (file.size > this.MAX_FILE_SIZE_BYTES) {
-        rechazados.push(`${file.name} (supera 15MB)`);
+        rechazados.push(`${file.name} (supera 50MB)`);
         continue;
       }
 

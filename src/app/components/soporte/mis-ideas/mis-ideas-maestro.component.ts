@@ -52,8 +52,8 @@ export class MisIdeasMaestroComponent implements OnInit, OnDestroy {
   private currentUser: any = null;
   private avisoTimer: any = null;
 
-  // El servidor recibe hasta 15 MB por archivo (/v1/media/upload); falta una subida firmada para 50 MB (D-815).
-  readonly MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024;
+  // Hasta 15 MB sube por el servidor; de ahí a 50 MB, con dirección firmada (AlmacenServidorService, D-815).
+  readonly MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
   readonly DOC_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv', 'zip', 'rar'];
   readonly AUDIO_EXTENSIONS = ['ogg', 'opus', 'oga', 'mp3', 'm4a', 'wav', 'aac'];
   readonly VIDEO_EXTENSIONS = ['mp4', 'mov', 'webm'];
@@ -398,7 +398,7 @@ export class MisIdeasMaestroComponent implements OnInit, OnDestroy {
         continue;
       }
       if (file.size > this.MAX_FILE_SIZE_BYTES) {
-        rechazados.push(`${file.name} (supera 15MB)`);
+        rechazados.push(`${file.name} (supera 50MB)`);
         continue;
       }
 

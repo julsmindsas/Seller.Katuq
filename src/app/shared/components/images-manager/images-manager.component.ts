@@ -50,7 +50,8 @@ export class ImagesManagerComponent {
   }
 
   private startUpload(file: File): void {
-    const filePath = `files/${new Date().getTime()}_${file.name}`;
+    // Carpeta donde el servidor admite los documentos de marca (PDF, texto, Office) además de imágenes.
+    const filePath = `Conocimiento/${new Date().getTime()}_${file.name}`;
     const task = this.storage.upload(filePath, file);
     const uploadFile: UploadFile = { file, task, progress: 0, url: null };
 
@@ -61,6 +62,8 @@ export class ImagesManagerComponent {
         }
       },
       error: (error) => {
+        // El que falló sale de la lista: si se queda, el avance total nunca llega a 100.
+        this.files = this.files.filter((f) => f !== uploadFile);
         Swal.fire(this.translate.instant('comun.error'), this.translate.instant('asistentes.imagesManager.errorAlSubirArchivo', { archivo: file.name, mensaje: this.storage.mensajeDe(error) }), 'error');
       },
     });
@@ -84,13 +87,13 @@ export class ImagesManagerComponent {
   private monitorOverallProgress(): void {
     const updateProgress = () => {
       const totalProgress = this.files.reduce((sum, file) => sum + file.progress, 0);
-      this.overallProgress = totalProgress / this.files.length;
+      this.overallProgress = this.files.length ? totalProgress / this.files.length : 0;
     };
 
     const interval = setInterval(() => {
       updateProgress();
 
-      if (this.files.every(file => file.progress === 100)) {
+      if (!this.files.length || this.files.every(file => file.progress === 100)) {
         clearInterval(interval);
       }
     }, 500);

@@ -366,7 +366,7 @@ export class AdicionesComponent implements OnInit, OnDestroy {
       
       const uploadTask = this.storage.upload(path, file.img);
       
-      uploadTask.then(async snapshot => {
+      Promise.resolve(uploadTask).then(async snapshot => {
         // Actualizar progreso
         completedUploads++;
         const progressPercent = baseProgress * completedUploads;
@@ -394,7 +394,7 @@ export class AdicionesComponent implements OnInit, OnDestroy {
           // Obtener URLs de todas las imágenes subidas
           this.getDownloadURLsAndSave();
         }
-      }, error => {
+      }).catch(error => {
         console.error('Error al subir imagen:', error);
         completedUploads++;
         this.flag.push('error');

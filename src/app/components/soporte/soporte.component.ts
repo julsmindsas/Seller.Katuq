@@ -26,9 +26,8 @@ export class SoporteComponent implements OnInit {
   // así el orden y la eliminación son siempre consistentes
   archivos: { file: File; tipo: 'imagen' | 'video' | 'audio' | 'documento'; url: string }[] = [];
   clasOpen = false;
-  // El servidor recibe hasta 15 MB por archivo (/v1/media/upload). Para llegar a 50 MB hace falta una subida
-  // firmada de soporte que todavía no existe (D-815): hasta entonces el tope real es 15 MB.
-  readonly MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024;
+  // Hasta 15 MB sube por el servidor; de ahí a 50 MB, con dirección firmada (AlmacenServidorService, D-815).
+  readonly MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
   readonly DOC_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv', 'zip', 'rar'];
   // Ticket 1068: audios de WhatsApp (.ogg/.opus) y otros formatos de audio.
   // Windows a veces no reporta el MIME de .opus/.ogg, por eso también se mira la extensión.
@@ -293,7 +292,7 @@ export class SoporteComponent implements OnInit {
         continue;
       }
       if (file.size > this.MAX_FILE_SIZE_BYTES) {
-        rechazados.push(`${file.name} (supera 15MB)`);
+        rechazados.push(`${file.name} (supera 50MB)`);
         continue;
       }
 

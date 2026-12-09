@@ -34,6 +34,21 @@ export interface TareaDeSubida extends PromiseLike<ArchivoGuardado> {
  *  - Un fallo llega como error (observable o promesa): la pantalla debe cerrar su «Subiendo…» y avisar.
  *  - El servidor acepta máximo 15 MB y solo los tipos de cada carpeta; su mensaje viene en `mensajeDe`.
  */
+/** Tipo del archivo cuando el navegador no lo reporta (pasa con .rar, .opus, .csv… sobre todo en Windows). */
+const TIPO_POR_EXTENSION: Record<string, string> = {
+  pdf: 'application/pdf', txt: 'text/plain', csv: 'text/csv',
+  doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  zip: 'application/zip', rar: 'application/vnd.rar',
+  ogg: 'audio/ogg', opus: 'audio/ogg', oga: 'audio/ogg', mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', aac: 'audio/aac',
+  mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm',
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif',
+};
+/** Por /v1/media/upload caben 15 MB; lo mayor va con dirección firmada, solo en estas carpetas (hasta 50 MB). */
+const TOPE_DIRECTO_BYTES = 15 * 1024 * 1024;
+const CARPETAS_GRANDES = ['tickets', 'ideas'];
+
 @Injectable({ providedIn: 'root' })
 export class AlmacenServidorService {
   /** ruta pedida por la pantalla → archivo guardado (solo durante la vida de la página). */
@@ -48,10 +63,29 @@ export class AlmacenServidorService {
     const corte = ruta.lastIndexOf('/');
     const carpeta = corte > 0 ? ruta.slice(0, corte) : 'files';
     const nombre = corte >= 0 ? ruta.slice(corte + 1) : ruta;
-    const comoFile = archivo instanceof File ? archivo : new File([archivo], nombre, { type: archivo.type });
+    const extension = (nombre.split('.').pop() || '').toLowerCase();
+    const sinTipo = !archivo.type || archivo.type === 'application/octet-stream';
+    const tipo = sinTipo ? (TIPO_POR_EXTENSION[extension] || archivo.type) : archivo.type;
+    const comoFile = archivo instanceof File && tipo === archivo.type ? archivo : new File([archivo], nombre, { type: tipo });
+    const grande = comoFile.size > TOPE_DIRECTO_BYTES && CARPETAS_GRANDES.includes(carpeta.split('/')[0]);
 
     const promesa = new Promise<ArchivoGuardado>((resolver, rechazar) => {
       let guardado: ArchivoGuardado | null = null;
+      if (grande) {
+        this.imagenes.subirArchivoGrande(comoFile, nombre, carpeta, (p) => avance.next(Math.min(p, 99))).then((listo) => {
+          this.guardados.set(ruta, listo);
+          avance.next(100);
+          avance.complete();
+          fin.next(listo);
+          fin.complete();
+          resolver(listo);
+        }, (error) => {
+          avance.error(error);
+          fin.error(error);
+          rechazar(error);
+        });
+        return;
+      }
       this.imagenes.subirImagenConProgreso(comoFile, nombre, carpeta).subscribe({
         next: (evento) => {
           const porcentaje = ImagenService.porcentaje(evento);
@@ -117,7 +151,9 @@ export class AlmacenServidorService {
   /** Mensaje para la persona a partir del error de una subida. */
   mensajeDe(error: any): string {
     const delServidor = error && error.error && typeof error.error.error === 'string' ? error.error.error : '';
-    return delServidor || 'No pudimos subir el archivo. Revisa tu conexión e intenta de nuevo.';
+    if (delServidor) return delServidor;
+    if (error instanceof Error && error.message) return error.message;
+    return 'No pudimos subir el archivo. Revisa tu conexión e intenta de nuevo.';
   }
 
   /** Emite `true` si se borró (o el archivo viejo se conservó); `false` si el almacén no lo dejó borrar. */
