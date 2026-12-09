@@ -350,6 +350,12 @@ export class ConteosComponent implements OnInit {
     }
 
     this.guardando = false;
+    // Ticket 1701: se vuelve a leer el conteo para que un reintento solo lleve
+    // lo que falta; lo ya ajustado no se aplica otra vez.
+    this.inventarioService.obtenerConteo(this.sesion.id).subscribe({
+      next: (sesion) => (this.sesion = sesion),
+      error: () => {},
+    });
     Swal.fire({
       icon: 'warning',
       title: 'Quedó a medias',
