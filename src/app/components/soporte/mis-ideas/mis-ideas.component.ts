@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { AngularFireStorage } from '@angular/fire/compat/storage';
+import { AlmacenServidorService } from '../../../shared/services/almacen-servidor.service';
+import Swal from 'sweetalert2';
 import { ServiciosService } from '../../../shared/services/servicios.service';
-import { finalize } from 'rxjs/operators';
 import { esIdea } from './idea-estado';
 import { CompanyFeaturesService } from '../../../shared/services/company-features.service';
 import type { CompanyFeatureFlag } from '../../../shared/services/company-features.service';
@@ -34,7 +34,7 @@ export class MisIdeasComponent implements OnInit {
 
   constructor(
     private ticketService: ServiciosService,
-    private storage: AngularFireStorage,
+    private almacen: AlmacenServidorService,
     private features: CompanyFeaturesService
   ) {}
 
@@ -177,7 +177,16 @@ export class MisIdeasComponent implements OnInit {
         celular: '0000',
       };
 
-      const adjuntosUrls = await this.subirImagenesAFirebase();
+      let adjuntosUrls: string[];
+      try {
+        adjuntosUrls = await this.subirImagenesAFirebase();
+      } catch (error) {
+        // Si la subida falla, la pantalla no se queda en «cargando»: avisa y deja reintentar
+        this.isLoading = false;
+        console.error('Error subiendo los archivos de la idea:', error);
+        Swal.fire({ icon: 'error', text: this.almacen.mensajeDe(error) });
+        return;
+      }
 
       const newCommentObj = {
         id: maxId + 1,
@@ -224,24 +233,10 @@ export class MisIdeasComponent implements OnInit {
     return urls;
   }
 
-  subirImagenFirebase(file: File, fileName: string): Promise<string> {
-    const ref = this.storage.ref(`ideas/${fileName}`);
-    const task = this.storage.upload(`ideas/${fileName}`, file);
-
-    return new Promise((resolve, reject) => {
-      task.snapshotChanges()
-        .pipe(
-          finalize(() => {
-            ref.getDownloadURL().subscribe({
-              next: (url) => resolve(url),
-              error: (err) => reject(err),
-            });
-          })
-        )
-        .subscribe({
-          error: (error) => reject(error),
-        });
-    });
+  // Sube por el servidor (almacén nuevo, D-815); la dirección que se guarda es la que él devuelve
+  async subirImagenFirebase(file: File, fileName: string): Promise<string> {
+    const guardado = await this.almacen.upload(`ideas/${fileName}`, file);
+    return guardado.url;
   }
 
   onFileSelected(event: any) {

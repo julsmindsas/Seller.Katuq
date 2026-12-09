@@ -1,7 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { AngularFireStorage } from '@angular/fire/compat/storage';
+import { AlmacenServidorService } from '../../../shared/services/almacen-servidor.service';
 import { TranslateService } from '@ngx-translate/core';
-import { finalize } from 'rxjs/operators';
 import Swal from 'sweetalert2';
 import { SecurityService } from '../../../shared/services/security/security.service';
 import { ServiciosService } from '../../../shared/services/servicios.service';
@@ -53,7 +52,8 @@ export class MisIdeasMaestroComponent implements OnInit, OnDestroy {
   private currentUser: any = null;
   private avisoTimer: any = null;
 
-  readonly MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
+  // El servidor recibe hasta 15 MB por archivo (/v1/media/upload); falta una subida firmada para 50 MB (D-815).
+  readonly MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024;
   readonly DOC_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv', 'zip', 'rar'];
   readonly AUDIO_EXTENSIONS = ['ogg', 'opus', 'oga', 'mp3', 'm4a', 'wav', 'aac'];
   readonly VIDEO_EXTENSIONS = ['mp4', 'mov', 'webm'];
@@ -74,7 +74,7 @@ export class MisIdeasMaestroComponent implements OnInit, OnDestroy {
     private ticketService: ServiciosService,
     private misIdeas: MisIdeasService,
     private securityService: SecurityService,
-    private storage: AngularFireStorage,
+    private almacen: AlmacenServidorService,
     private translate: TranslateService
   ) {}
 
@@ -398,7 +398,7 @@ export class MisIdeasMaestroComponent implements OnInit, OnDestroy {
         continue;
       }
       if (file.size > this.MAX_FILE_SIZE_BYTES) {
-        rechazados.push(`${file.name} (supera 50MB)`);
+        rechazados.push(`${file.name} (supera 15MB)`);
         continue;
       }
 
@@ -519,30 +519,37 @@ export class MisIdeasMaestroComponent implements OnInit, OnDestroy {
   private subirArchivos(): Promise<string[]> {
     return Promise.all(
       this.archivos.map((archivo, index) => {
-        const nombreSeguro = String(archivo.file.name || 'adjunto').replace(/[^\w.\-]+/g, '_');
-        return this.subirArchivo(archivo.file, `idea_${Date.now()}_${index + 1}_${nombreSeguro}`);
+        return this.subirArchivo(archivo.file, `ideas/idea_${Date.now()}_${index + 1}_${this.nombreSeguroDe(archivo.file)}`);
       })
     );
   }
 
-  private subirArchivo(file: File, fileName: string): Promise<string> {
-    const ref = this.storage.ref(`ideas/${fileName}`);
-    const extension = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : '';
-    const contentType = file.type || this.MIME_POR_EXTENSION[extension] || undefined;
-    const task = this.storage.upload(`ideas/${fileName}`, file, { contentType });
+  /** Nombre corto y seguro: el servidor recorta lo que pase de 180 caracteres y no debe perderse la extensión. */
+  private nombreSeguroDe(file: File): string {
+    const limpio = String(file.name || 'adjunto').replace(/[^\w.\-]+/g, '_');
+    const punto = limpio.lastIndexOf('.');
+    const ext = punto > 0 ? limpio.slice(punto) : '';
+    return `${(punto > 0 ? limpio.slice(0, punto) : limpio).slice(0, 100)}${ext.slice(0, 12)}`;
+  }
 
-    return new Promise((resolve, reject) => {
-      task.snapshotChanges()
-        .pipe(
-          finalize(() => {
-            ref.getDownloadURL().subscribe({
-              next: (url) => resolve(url),
-              error: (err) => reject(err)
-            });
-          })
-        )
-        .subscribe({ error: (error) => reject(error) });
-    });
+  private extensionDe(file: File): string {
+    return file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : '';
+  }
+
+  /**
+   * Sube el archivo por el servidor (almacén nuevo, D-815) y devuelve la dirección que él entrega.
+   * El tipo real se conserva: si el navegador no lo reporta (.opus/.ogg en Windows) o lo da como video
+   * siendo audio, se deduce por la extensión para que el audio y el video se reproduzcan.
+   */
+  private async subirArchivo(file: File, ruta: string): Promise<string> {
+    const extension = this.extensionDe(file);
+    const delNavegador = file.type || '';
+    const deLaExtension = this.MIME_POR_EXTENSION[extension] || '';
+    const esAudioPorExtension = this.AUDIO_EXTENSIONS.includes(extension);
+    const contentType = !delNavegador || (esAudioPorExtension && !delNavegador.startsWith('audio/')) ? (deLaExtension || delNavegador) : delNavegador;
+    const archivo = contentType && contentType !== file.type ? new File([file], file.name, { type: contentType }) : file;
+    const guardado = await this.almacen.upload(ruta, archivo);
+    return guardado.url;
   }
 
   private saveChanges(idea: any): Promise<any> {

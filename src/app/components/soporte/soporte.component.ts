@@ -4,8 +4,7 @@ import { Router } from '@angular/router';
 import { SecurityService } from '../../shared/services/security/security.service';
 import { TicketsSoporteService } from '../../shared/services/soporte/tickets-soporte.service';
 import Swal from 'sweetalert2';
-import { AngularFireStorage } from '@angular/fire/compat/storage';
-import { finalize } from 'rxjs/operators';
+import { AlmacenServidorService } from '../../shared/services/almacen-servidor.service';
 import { CATEGORIAS_TICKET, CATEGORIA_POR_DEFECTO, subcategoriasDe } from '../../shared/data/clasificacion-tickets';
 
 import { TranslateService } from '@ngx-translate/core';
@@ -27,8 +26,9 @@ export class SoporteComponent implements OnInit {
   // así el orden y la eliminación son siempre consistentes
   archivos: { file: File; tipo: 'imagen' | 'video' | 'audio' | 'documento'; url: string }[] = [];
   clasOpen = false;
-  // Límite prometido en la interfaz ("Máximo 50MB por archivo")
-  readonly MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
+  // El servidor recibe hasta 15 MB por archivo (/v1/media/upload). Para llegar a 50 MB hace falta una subida
+  // firmada de soporte que todavía no existe (D-815): hasta entonces el tope real es 15 MB.
+  readonly MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024;
   readonly DOC_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv', 'zip', 'rar'];
   // Ticket 1068: audios de WhatsApp (.ogg/.opus) y otros formatos de audio.
   // Windows a veces no reporta el MIME de .opus/.ogg, por eso también se mira la extensión.
@@ -90,7 +90,7 @@ export class SoporteComponent implements OnInit {
     private router: Router,
     private securityService: SecurityService,
     private ticketsSoporte: TicketsSoporteService,
-    private storage: AngularFireStorage,
+    private almacen: AlmacenServidorService,
     private translate: TranslateService
   ) {
     // Get currently logged in user
@@ -293,7 +293,7 @@ export class SoporteComponent implements OnInit {
         continue;
       }
       if (file.size > this.MAX_FILE_SIZE_BYTES) {
-        rechazados.push(`${file.name} (supera 50MB)`);
+        rechazados.push(`${file.name} (supera 15MB)`);
         continue;
       }
 
@@ -521,8 +521,7 @@ export class SoporteComponent implements OnInit {
 
     for (const file of this.selectedFiles) {
       if (file instanceof File) {
-        const nombreSeguro = file.name.replace(/[^\w.\-]+/g, '_');
-        const url = await this.subirArchivoFirebase(file, `tickets/${Date.now()}_${nombreSeguro}`);
+        const url = await this.subirArchivo(file, `tickets/${Date.now()}_${this.nombreSeguroDe(file)}`);
         urls.push(url);
       }
     }
@@ -530,25 +529,28 @@ export class SoporteComponent implements OnInit {
     return urls;
   }
 
-  subirArchivoFirebase(file: File, fileName: string): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const fileRef = this.storage.ref(fileName);
-      // Ticket 1068: si el navegador no reporta el MIME (.opus/.ogg en Windows), se deduce
-      // por la extensión para que el audio/video se reproduzca bien desde Storage
-      const contentType = file.type || this.MIME_POR_EXTENSION[this.extensionDe(file)] || undefined;
-      const task = this.storage.upload(fileName, file, { contentType });
+  /** Nombre corto y seguro: el servidor recorta lo que pase de 180 caracteres y no debe perderse la extensión. */
+  private nombreSeguroDe(file: File): string {
+    const limpio = String(file.name || 'adjunto').replace(/[^\w.\-]+/g, '_');
+    const punto = limpio.lastIndexOf('.');
+    const ext = punto > 0 ? limpio.slice(punto) : '';
+    return `${(punto > 0 ? limpio.slice(0, punto) : limpio).slice(0, 100)}${ext.slice(0, 12)}`;
+  }
 
-      task.snapshotChanges().pipe(
-        finalize(() => {
-          fileRef.getDownloadURL().subscribe({
-            next: (url) => resolve(url),
-            error: (error) => reject(error)
-          });
-        })
-      ).subscribe({
-        error: (error) => reject(error)
-      });
-    });
+  /**
+   * Sube el archivo por el servidor (almacén nuevo, D-815) y devuelve la dirección que él entrega.
+   * El tipo real se conserva: si el navegador no lo reporta (.opus/.ogg en Windows) o lo da como video
+   * siendo audio, se deduce por la extensión para que el audio y el video se reproduzcan.
+   */
+  private async subirArchivo(file: File, ruta: string): Promise<string> {
+    const extension = this.extensionDe(file);
+    const delNavegador = file.type || '';
+    const deLaExtension = this.MIME_POR_EXTENSION[extension] || '';
+    const esAudioPorExtension = this.AUDIO_EXTENSIONS.includes(extension);
+    const contentType = !delNavegador || (esAudioPorExtension && !delNavegador.startsWith('audio/')) ? (deLaExtension || delNavegador) : delNavegador;
+    const archivo = contentType && contentType !== file.type ? new File([file], file.name, { type: contentType }) : file;
+    const guardado = await this.almacen.upload(ruta, archivo);
+    return guardado.url;
   }
 
   async onSubmit() {
@@ -645,7 +647,9 @@ export class SoporteComponent implements OnInit {
       });
     } catch (error) {
       this.isSubmitting = false;
-      Swal.fire(this.translate.instant('comun.error'), this.translate.instant('soporte.soporte.ocurrioUnErrorAlProcesar'), 'error');
+      // Si falló la subida de un archivo, el servidor dice por qué (tipo no permitido, tamaño…)
+      const detalle = error?.error?.error;
+      Swal.fire(this.translate.instant('comun.error'), typeof detalle === 'string' && detalle ? detalle : this.translate.instant('soporte.soporte.ocurrioUnErrorAlProcesar'), 'error');
       console.error('Error al procesar el ticket:', error);
     }
   }
