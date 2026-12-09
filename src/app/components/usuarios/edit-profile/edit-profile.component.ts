@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
-import { AngularFireStorage } from '@angular/fire/compat/storage';
+import { AlmacenServidorService } from '../../../shared/services/almacen-servidor.service';
 import Swal from 'sweetalert2';
 import { NgbModalConfig, NgbModal, ModalDismissReasons } from '@ng-bootstrap/ng-bootstrap';
 import { Router } from '@angular/router';
@@ -56,7 +56,7 @@ export class EditProfileComponent implements OnInit, OnDestroy {
   UserLogged: any;
 
   constructor(private fb: FormBuilder,
-    private storage: AngularFireStorage,
+    private storage: AlmacenServidorService,
     private service: MaestroService,
     private utils: UtilsService,
     private router: Router,
@@ -97,10 +97,11 @@ export class EditProfileComponent implements OnInit, OnDestroy {
   async uploadImage() {
 
     this.file = this.subirfoto.nativeElement.files[0];
-    var referencia = this.storage.storage.ref('Perfil/' + `${this.namestorage}` + '/' + `${this.file.name}`);
+    if (!this.file) return;
 
-    var uploadImg = referencia.put(this.file).then((res: any) => {
-      referencia.getDownloadURL().then((data: any) => {
+    this.storage.upload('Perfil/' + `${this.namestorage}` + '/' + `${this.file.name}`, this.file).then((guardado) => {
+      {
+        const data = guardado.url;
 
         const item = {
           "identificacion": this.UserLogged.nit,
@@ -138,6 +139,13 @@ export class EditProfileComponent implements OnInit, OnDestroy {
           }
 
         });
+      }
+    }, (error: any) => {
+      Swal.fire({
+        icon: "error",
+        title: this.translate.instant('usuarios.editProfile.photoErrorTitle'),
+        text: this.storage.mensajeDe(error),
+        showConfirmButton: true
       });
     });
   }

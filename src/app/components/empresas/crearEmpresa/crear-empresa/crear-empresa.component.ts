@@ -6,7 +6,7 @@ import { InfoPaises } from '../../../../../Mock/pais-estado-ciudad'
 import { InfoIndicativos } from '../../../../../Mock/indicativosPais'
 import { finalize, take } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AngularFireStorage } from '@angular/fire/compat/storage';
+import { AlmacenServidorService } from '../../../../shared/services/almacen-servidor.service';
 import { DataStoreService } from '../../../../shared/services/dataStoreService';
 import { DaneCodesService } from '../../../../shared/services/dane-codes.service';
 import { CompaniesService } from '../../../../services/companies.service';
@@ -248,7 +248,7 @@ export class CrearEmpresaComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private storage: AngularFireStorage,
+    private storage: AlmacenServidorService,
     private service: MaestroService,
     private inforPaises: InfoPaises,
     private infoIndicativo: InfoIndicativos,
@@ -856,17 +856,16 @@ export class CrearEmpresaComponent implements OnInit {
           let folderPath = '';
           // Para los campos de imagen de email se utiliza la misma carpeta
           if (type === 'logo') {
-            folderPath = `/Empresas/${nombreEmpresa}/Imagenes/Logo/`;
+            folderPath = `Empresas/${nombreEmpresa}/Imagenes/Logo/`;
           } else if (type === 'banner') {
-            folderPath = `/Empresas/${nombreEmpresa}/Imagenes/Banner/`;
+            folderPath = `Empresas/${nombreEmpresa}/Imagenes/Banner/`;
           } else if (type === 'imageEmail.encabezado' || type === 'imageEmail.piepagina') {
-            folderPath = `/Empresas/${nombreEmpresa}/Imagenes/Email/`;
+            folderPath = `Empresas/${nombreEmpresa}/Imagenes/Email/`;
           } else {
-            folderPath = `/Empresas/${nombreEmpresa}/Imagenes/Otros/`;
+            folderPath = `Empresas/${nombreEmpresa}/Imagenes/Otros/`;
           }
 
           const filePath = `${folderPath}${new Date().getTime()}_${file.name}`;
-          const fileRef = this.storage.ref(filePath);
           const task = this.storage.upload(filePath, file);
           // Abrir modal con progress bar usando SweetAlert2
           Swal.fire({
@@ -898,29 +897,33 @@ export class CrearEmpresaComponent implements OnInit {
           });
 
           // Al finalizar la subida, se obtiene la URL y se actualiza el control del formulario
-          task.snapshotChanges().pipe(
-            finalize(() => {
-              fileRef.getDownloadURL().subscribe(url => {
-                if (url) {
-                  // Si el control es anidado (contiene punto)
-                  if (type.includes('.')) {
-                    const [groupName, controlName] = type.split('.');
-                    const group = this.f.get(groupName) as FormGroup;
-                    group.patchValue({ [controlName]: url });
-                  } else {
-                    this.f.patchValue({ [type]: url });
-                  }
-                  // Cerrar el modal de carga y mostrar mensaje de éxito
-                  Swal.close();
-                  Swal.fire({
-                    icon: 'success',
-                    title: this.translate.instant('comun.exito'),
-                    text: this.translate.instant('empresas.crearEmpresa.imagenSubidaCorrectamente')
-                  });
-                }
+          task.then((guardado) => {
+            const url = guardado.url;
+            if (url) {
+              // Si el control es anidado (contiene punto)
+              if (type.includes('.')) {
+                const [groupName, controlName] = type.split('.');
+                const group = this.f.get(groupName) as FormGroup;
+                group.patchValue({ [controlName]: url });
+              } else {
+                this.f.patchValue({ [type]: url });
+              }
+              // Cerrar el modal de carga y mostrar mensaje de éxito
+              Swal.close();
+              Swal.fire({
+                icon: 'success',
+                title: this.translate.instant('comun.exito'),
+                text: this.translate.instant('empresas.crearEmpresa.imagenSubidaCorrectamente')
               });
-            })
-          ).subscribe();
+            }
+          }, (error: any) => {
+            Swal.close();
+            Swal.fire({
+              icon: 'error',
+              title: this.translate.instant('comun.error'),
+              text: this.storage.mensajeDe(error)
+            });
+          });
         }
       }
     });

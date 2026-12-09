@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { AngularFireStorage } from '@angular/fire/compat/storage';
+import { AlmacenServidorService } from '../../../shared/services/almacen-servidor.service';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
@@ -46,7 +46,7 @@ export class AdicionesComponent implements OnInit, OnDestroy {
     private formBuilder: FormBuilder, 
     private service: MaestroService,
     public activeModal: NgbActiveModal, 
-    public storage: AngularFireStorage, 
+    public storage: AlmacenServidorService, 
     private router: Router, 
     private imageService: ImagenService
   ) {}
@@ -379,6 +379,9 @@ export class AdicionesComponent implements OnInit, OnDestroy {
         this.filesPaths.push({
           name: filename,
           pathName: path,
+          // Lo que devolvió el servidor: la dirección y la ruta real para borrar después.
+          urlGuardada: snapshot.url,
+          pathGuardado: snapshot.path,
           tipo: file.tipo
         });
         
@@ -391,7 +394,7 @@ export class AdicionesComponent implements OnInit, OnDestroy {
           // Obtener URLs de todas las imágenes subidas
           this.getDownloadURLsAndSave();
         }
-      }).catch(error => {
+      }, error => {
         console.error('Error al subir imagen:', error);
         completedUploads++;
         this.flag.push('error');
@@ -433,7 +436,7 @@ export class AdicionesComponent implements OnInit, OnDestroy {
           const media = {
             urls: url,
             nombreImagen: img.name,
-            path: img.pathName,
+            path: img.pathGuardado || img.pathName,
             tipo: img.tipo
           };
           

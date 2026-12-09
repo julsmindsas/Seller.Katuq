@@ -6,7 +6,6 @@ import { NgbActiveModal, NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-boot
 import { ProductDetailsComponent } from './product-details/product-details.component';
 import Swal from 'sweetalert2';
 import { ImagenService } from '../../shared/utils/image.service';
-import { AngularFireStorage } from '@angular/fire/compat/storage';
 import { LazyLoadEvent } from 'primeng/api';
 import * as XLSX from 'xlsx';
 import { UtilsService } from '../../shared/services/utils.service';
@@ -468,7 +467,6 @@ export class ProductosComponent implements OnInit, OnDestroy {
   constructor(
     private service: MaestroService,
     private imageService: ImagenService,
-    private storage: AngularFireStorage,
     private router: Router,
     private route: ActivatedRoute,
     private modalService: NgbModal,

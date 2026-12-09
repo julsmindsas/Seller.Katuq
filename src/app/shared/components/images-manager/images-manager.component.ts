@@ -1,11 +1,11 @@
 import { Component, Output, EventEmitter, Input } from '@angular/core';
-import { AngularFireStorage, AngularFireUploadTask } from '@angular/fire/compat/storage';
+import { AlmacenServidorService, TareaDeSubida } from '../../services/almacen-servidor.service';
 import Swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
 
 interface UploadFile {
   file: File;
-  task: AngularFireUploadTask;
+  task: TareaDeSubida;
   progress: number;
   url: string | null;
 }
@@ -23,7 +23,7 @@ export class ImagesManagerComponent {
   @Input() initialFiles: { name: string; url: string }[] = []; // Archivos iniciales
   @Output() fileDeleted = new EventEmitter<string>();
 
-  constructor(private storage: AngularFireStorage, private translate: TranslateService) { }
+  constructor(private storage: AlmacenServidorService, private translate: TranslateService) { }
 
   uploadFiles(event: Event): void {
     const target = event.target as HTMLInputElement;
@@ -61,15 +61,15 @@ export class ImagesManagerComponent {
         }
       },
       error: (error) => {
-        Swal.fire(this.translate.instant('comun.error'), this.translate.instant('asistentes.imagesManager.errorAlSubirArchivo', { archivo: file.name, mensaje: error.message }), 'error');
+        Swal.fire(this.translate.instant('comun.error'), this.translate.instant('asistentes.imagesManager.errorAlSubirArchivo', { archivo: file.name, mensaje: this.storage.mensajeDe(error) }), 'error');
       },
     });
 
-    task.then(async () => {
-      uploadFile.url = await this.storage.ref(filePath).getDownloadURL().toPromise();
+    task.then((guardado) => {
+      uploadFile.url = guardado.url;
       Swal.fire(this.translate.instant('comun.exito'), this.translate.instant('asistentes.imagesManager.archivoSubido', { archivo: file.name }), 'success');
       this.emitUrls();
-    });
+    }, () => undefined);
 
     this.files.push(uploadFile);
   }
