@@ -1,12 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { catchError, map, shareReplay } from 'rxjs/operators';
-import { AngularFireStorage } from '@angular/fire/compat/storage';
+import { AlmacenServidorService } from '../almacen-servidor.service';
 import { BaseService } from '../base.service';
 import { CompanyFeaturesService } from '../company-features.service';
 import { DevolucionPagoVista } from '../../utils/devolucion-pago';
 
-/** D-811: comprobante de la devolución ya subido a Storage. */
+/** D-811: comprobante de la devolución ya subido al almacén. */
 export interface ComprobanteDevolucion {
   url: string;
   nombre?: string;
@@ -91,7 +91,7 @@ export interface TableroDevoluciones {
 @Injectable({ providedIn: 'root' })
 export class DevolucionPagoService extends BaseService {
   private features = inject(CompanyFeaturesService);
-  private storage = inject(AngularFireStorage);
+  private storage = inject(AlmacenServidorService);
   private desde$?: Observable<string | null>;
   private desdeCargado: string | null = null;
 
@@ -133,26 +133,23 @@ export class DevolucionPagoService extends BaseService {
 
   /**
    * D-811: sube el comprobante a la misma carpeta de los comprobantes de pago y devuelve su dirección
-   * y huella SHA-256. El servidor solo acepta direcciones de Storage dentro de esa carpeta.
+   * y huella SHA-256. El servidor solo acepta direcciones del almacén (nuevo o de Google) dentro de esa carpeta.
    */
   async subirComprobante(nroPedido: string, archivo: File): Promise<ComprobanteDevolucion> {
     const limpio = (archivo.name || 'comprobante').replace(/[^\w.\-]+/g, '_').slice(-80);
     const carpeta = String(nroPedido || 'sin-pedido').replace(/[^\w\-]+/g, '_');
     const ruta = `comprobatensPago/${carpeta}/devolucion_${Date.now()}_${limpio}`;
-    // Si Storage no responde, la librería reintenta hasta 10 minutos sin avisar: a los 60 s se cancela
-    // y la ventana muestra el error en vez de quedarse cargando.
+    // Si el servidor no responde, a los 60 s se corta la espera y la ventana muestra el error en vez de
+    // quedarse cargando. La dirección es la que devuelve el servidor (el nombre final lo decide él).
     const subida = this.storage.upload(ruta, archivo, { contentType: archivo.type });
     let reloj: any;
     const limite = new Promise<never>((_, rechazar) => {
-      reloj = setTimeout(() => {
-        subida.cancel();
-        rechazar(new Error('TIEMPO_AGOTADO'));
-      }, 60000);
+      reloj = setTimeout(() => rechazar(new Error('TIEMPO_AGOTADO')), 60000);
     });
     let url: string;
     try {
-      const tarea = await Promise.race([subida.then((s) => s), limite]);
-      url = await tarea.ref.getDownloadURL();
+      const guardado = await Promise.race([subida.then((g) => g), limite]);
+      url = guardado.url;
     } finally {
       clearTimeout(reloj);
     }
