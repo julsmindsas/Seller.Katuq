@@ -1,8 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { AngularFireStorage } from '@angular/fire/compat/storage';
-import { finalize } from 'rxjs/operators';
+import { AlmacenServidorService } from 'src/app/shared/services/almacen-servidor.service';
 import { ToastrService } from 'ngx-toastr';
 import Swal from 'sweetalert2';
 
@@ -59,7 +58,7 @@ export class RegistrarPagoComponent implements OnInit {
   constructor(
     public activeModal: NgbActiveModal,
     private fb: FormBuilder,
-    private storage: AngularFireStorage,
+    private storage: AlmacenServidorService,
     private maestro: MaestroService,
     private treasury: TreasuryService,
     private toastr: ToastrService,
@@ -432,21 +431,8 @@ export class RegistrarPagoComponent implements OnInit {
   }
 
   private subirArchivo(file: File): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const path = `comprobatensPago/${this.pedido?.nroPedido}/${Date.now()}_${file.name}`;
-      const ref = this.storage.ref(path);
-      const task = this.storage.upload(path, file);
-      task
-        .snapshotChanges()
-        .pipe(
-          finalize(() => {
-            ref.getDownloadURL().subscribe(
-              (url) => resolve(url),
-              (err) => reject(err),
-            );
-          }),
-        )
-        .subscribe({ error: (e) => reject(e) });
-    });
+    const path = `comprobatensPago/${this.pedido?.nroPedido}/${Date.now()}_${file.name}`;
+    // La dirección es la que devuelve el servidor; un fallo rechaza la promesa y quien llama lo avisa.
+    return Promise.resolve(this.storage.upload(path, file)).then((guardado) => guardado.url);
   }
 }
