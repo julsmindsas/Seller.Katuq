@@ -9,8 +9,7 @@ import {
 import { NgbModal } from "@ng-bootstrap/ng-bootstrap";
 import { MaestroService } from "src/app/shared/services/maestros/maestro.service";
 import Swal from "sweetalert2";
-import { AngularFireStorage } from "@angular/fire/compat/storage";
-import { finalize } from "rxjs/operators";
+import { AlmacenServidorService } from "src/app/shared/services/almacen-servidor.service";
 import { EstadoPago, Pago, Pedido } from "../modelo/pedido";
 import { User } from "src/app/shared/services/firebase/auth.service";
 import { UserLite } from "src/app/shared/models/User/UserLite";
@@ -40,7 +39,7 @@ export class AsentarpagomanualComponent implements OnInit {
 
   constructor(
     private formasPagoService: MaestroService,
-    private storage: AngularFireStorage,
+    private storage: AlmacenServidorService,
     private modalService: NgbModal,
     private ventasService: VentasService,
     private treasuryService: TreasuryService,
@@ -354,14 +353,10 @@ export class AsentarpagomanualComponent implements OnInit {
         const fileRef = this.storage.ref(filePath);
         const task = this.storage.upload(filePath, this.selectedFile);
 
-        task
-          .snapshotChanges()
-          .pipe(
-            finalize(() => {
-              fileRef.getDownloadURL().subscribe((url) => crearYAplicarTransaccion(url));
-            }),
-          )
-          .subscribe();
+        task.snapshotChanges().subscribe({
+          error: (error) => this.falloSubida(error),
+          complete: () => fileRef.getDownloadURL().subscribe((url) => crearYAplicarTransaccion(url)),
+        });
       } else {
         // Permitir registrar pago sin archivo
         crearYAplicarTransaccion("");
@@ -493,20 +488,19 @@ export class AsentarpagomanualComponent implements OnInit {
         const fileRef = this.storage.ref(filePath);
         const task = this.storage.upload(filePath, this.selectedFile);
 
-        task
-          .snapshotChanges()
-          .pipe(
-            finalize(() => {
-              fileRef
-                .getDownloadURL()
-                .subscribe((url) => enviarATesoreria(url, hash));
-            }),
-          )
-          .subscribe();
+        task.snapshotChanges().subscribe({
+          error: (error) => this.falloSubida(error),
+          complete: () => fileRef.getDownloadURL().subscribe((url) => enviarATesoreria(url, hash)),
+        });
       });
     } else {
       enviarATesoreria("", "");
     }
+  }
+
+  /** La subida falló: se cierra el «Subiendo…» y se avisa (antes la pantalla se quedaba colgada). */
+  private falloSubida(error: any): void {
+    Swal.fire({ icon: "error", title: "No se pudo subir el archivo", text: this.storage.mensajeDe(error) });
   }
 
   /**
