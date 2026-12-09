@@ -9,7 +9,7 @@ import {
 } from "rxjs/operators";
 import { ToastrService } from "ngx-toastr";
 import Swal from "sweetalert2";
-import { AngularFireStorage } from "@angular/fire/compat/storage";
+import { AlmacenServidorService } from "../../../shared/services/almacen-servidor.service";
 import { NgbModal } from "@ng-bootstrap/ng-bootstrap";
 import { MaestroService } from "../../../shared/services/maestros/maestro.service";
 import { VentasService } from "../../../shared/services/ventas/ventas.service";
@@ -161,7 +161,7 @@ export class CotizacionEditorComponent implements OnInit, OnDestroy {
     private toastr: ToastrService,
     private convertService: CotizacionConvertService,
     private cdr: ChangeDetectorRef,
-    private storage: AngularFireStorage,
+    private storage: AlmacenServidorService,
     private inventario: InventarioService
   ) {}
 
@@ -328,8 +328,8 @@ export class CotizacionEditorComponent implements OnInit, OnDestroy {
     const ruta = `cotizaciones-anexos/${empresa}/${Date.now()}_${limpio}`;
     const nombre = file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim() || "Condiciones comerciales";
     this.subiendoAnexo = true;
-    this.storage.upload(ruta, file, { contentType: "application/pdf" })
-      .then(() => firstValueFrom(this.storage.ref(ruta).getDownloadURL()))
+    Promise.resolve(this.storage.upload(ruta, file, { contentType: "application/pdf" }))
+      .then((guardado) => guardado.url)
       .then((url: string) => {
         const anexo = { url, nombre };
         this.subs.push(this.service.updateConfig({ anexo }).subscribe({
@@ -351,9 +351,9 @@ export class CotizacionEditorComponent implements OnInit, OnDestroy {
           },
         }));
       })
-      .catch(() => {
+      .catch((e) => {
         this.subiendoAnexo = false;
-        this.toastr.error("No se pudo subir el PDF. Intenta de nuevo.");
+        this.toastr.error(this.storage.mensajeDe(e) || "No se pudo subir el PDF. Intenta de nuevo.");
       });
   }
 

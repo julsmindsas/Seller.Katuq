@@ -1,7 +1,7 @@
 import { AfterContentChecked, AfterContentInit, Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild, ElementRef } from '@angular/core';
 import { NgbModal, ModalDismissReasons } from '@ng-bootstrap/ng-bootstrap';
 import { Producto } from '../../../../shared/models/productos/Producto';
-import { AngularFireStorage } from '@angular/fire/compat/storage';
+import { AlmacenServidorService } from '../../../../shared/services/almacen-servidor.service';
 import { CarouselLibConfig, Image } from '@ks89/angular-modal-gallery';
 import { MaestroService } from '../../../../shared/services/maestros/maestro.service';
 import { Form, FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
@@ -107,7 +107,7 @@ export class POSConfProductToCartComponent implements OnInit, AfterContentChecke
   formasEntregaProducto: any;
   libConfigCarouselFixed: CarouselLibConfig;
 
-  constructor(private storage: AngularFireStorage, private toastrService: ToastrService, private modalService: NgbModal, private carsingleton: CartSingletonService, private maestroService: MaestroService, private fb: FormBuilder,
+  constructor(private storage: AlmacenServidorService, private toastrService: ToastrService, private modalService: NgbModal, private carsingleton: CartSingletonService, private maestroService: MaestroService, private fb: FormBuilder,
     private pedidoUtilService: POSPedidosUtilService, private notificacionService: NotificationService,
     private ventasService: VentasService) {
 
@@ -877,11 +877,10 @@ export class POSConfProductToCartComponent implements OnInit, AfterContentChecke
             const file = this.selectedFiles[index];
             const filePath = `almara/configuracionProducto/${this.producto.crearProducto.titulo.replace(/\s+/g, '')}/preferencia/${file.name}`;
 
-            const fileRef = this.storage.ref(filePath);
-            const task = this.storage.upload(filePath, file);
-            task.snapshotChanges().pipe(
-              finalize(() => {
-                fileRef.getDownloadURL().subscribe((url) => {
+            Promise.resolve(this.storage.upload(filePath, file))
+              .then((guardado) => {
+                {
+                  const url = guardado.url;
 
                   item.value.children.data = {
                     imagen: url,
@@ -913,9 +912,15 @@ export class POSConfProductToCartComponent implements OnInit, AfterContentChecke
                   } else {
                     this.productPreference.push(preference);
                   }
-                })
+                }
               })
-            ).subscribe();
+              .catch((error) => {
+                Swal.fire({
+                  icon: 'error',
+                  title: 'Error',
+                  text: this.storage.mensajeDe(error),
+                });
+              });
             return;
           }
         }

@@ -17,7 +17,7 @@ import {
   Producto,
   ProductoCarrito,
 } from "../../../../shared/models/productos/Producto";
-import { AngularFireStorage } from "@angular/fire/compat/storage";
+import { AlmacenServidorService } from "../../../../shared/services/almacen-servidor.service";
 import { CarouselLibConfig, Image } from "@ks89/angular-modal-gallery";
 import {
   IMAGEN_PRODUCTO_POR_DEFECTO,
@@ -232,7 +232,7 @@ export class ConfProductToCartComponent
   customFieldsForms: { [grupoId: string]: FormGroup } = {};
 
   constructor(
-    private storage: AngularFireStorage,
+    private storage: AlmacenServidorService,
     private toastrService: ToastrService,
     private modalService: NgbModal,
     private carsingleton: CartSingletonService,
@@ -2249,7 +2249,6 @@ export class ConfProductToCartComponent
     const fileName = `${timestamp}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
     
     const filePath = `${company?.nomComercial || 'katuq'}/configuracionProducto/${this.producto?.crearProducto?.titulo?.replace(/\s+/g, "") || 'producto'}/preferencia/${fileName}`;
-    const fileRef = this.storage.ref(filePath);
     const task = this.storage.upload(filePath, file);
 
     Swal.fire({
@@ -2262,10 +2261,11 @@ export class ConfProductToCartComponent
       },
     });
 
-    task.snapshotChanges().pipe(
-      finalize(() => {
-        fileRef.getDownloadURL().subscribe({
-          next: (url) => {
+    Promise.resolve(task)
+      .then((guardado) => {
+        {
+          {
+            const url = guardado.url;
             const grupoTituloImg = this.tituloPreferenciaDe(item);
 
             // Eliminar entradas previas para evitar duplicados al subir imagen
@@ -2291,27 +2291,17 @@ export class ConfProductToCartComponent
 
             this.updateProductPreference(item, selectedValue);
             Swal.close();
-          },
-          error: (error) => {
-            console.error('Error al obtener URL de descarga:', error);
-            Swal.fire({
-              icon: "error",
-              title: "Error",
-              text: "Error al subir el archivo. Por favor intente nuevamente.",
-            });
           }
-        });
+        }
       })
-    ).subscribe({
-      error: (error) => {
+      .catch((error) => {
         console.error('Error en la subida del archivo:', error);
         Swal.fire({
           icon: "error",
           title: "Error",
-          text: "Error al subir el archivo. Por favor intente nuevamente.",
+          text: this.storage.mensajeDe(error),
         });
-      }
-    });
+      });
   }
 
   /**

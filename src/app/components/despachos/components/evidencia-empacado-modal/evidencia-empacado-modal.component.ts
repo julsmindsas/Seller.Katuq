@@ -1,14 +1,15 @@
 import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
-import { AngularFireStorage, AngularFireUploadTask } from '@angular/fire/compat/storage';
+import { AlmacenServidorService, TareaDeSubida } from '../../../../shared/services/almacen-servidor.service';
 import { Pedido } from '../../../ventas/modelo/pedido';
 import { VentasService } from '../../../../shared/services/ventas/ventas.service';
 import { ImagenService } from '../../../../shared/utils/image.service';
 import Swal from 'sweetalert2';
+import { firstValueFrom } from 'rxjs';
 
 interface UploadFile {
   file: File;
-  task: AngularFireUploadTask | null;
+  task: TareaDeSubida | null;
   progress: number;
   url: string | null;
   preview: string | null;
@@ -43,7 +44,7 @@ export class EvidenciaEmpacadoModalComponent implements OnInit {
   constructor(
     public ref: DynamicDialogRef,
     public config: DynamicDialogConfig,
-    private storage: AngularFireStorage,
+    private storage: AlmacenServidorService,
     private ventasService: VentasService,
     private imageService: ImagenService
   ) { }
@@ -231,9 +232,8 @@ export class EvidenciaEmpacadoModalComponent implements OnInit {
       showCloseButton: true
     }).then(async (result) => {
       if (result.isConfirmed) {
-        const path = this.getPathFromUrl(url);
-
-        if (!path) {
+        // Se manda la dirección completa: el servidor sabe si es del almacén nuevo o del de Google.
+        if (!url) {
           Swal.fire({
             icon: 'error',
             title: 'Error',
@@ -256,8 +256,11 @@ export class EvidenciaEmpacadoModalComponent implements OnInit {
 
         try {
           // Eliminar de Firebase Storage
-          console.log('🗑️ Eliminando imagen de Storage:', path);
-          this.imageService.eliminarImagen(path);
+          console.log('🗑️ Eliminando imagen de Storage');
+          const borrada = await firstValueFrom(this.storage.refFromURL(url).delete());
+          if (!borrada) {
+            throw new Error('El almacén no dejó borrar la foto.');
+          }
 
           // Eliminar del array local
           this.existingPhotos.splice(index, 1);
@@ -423,8 +426,8 @@ export class EvidenciaEmpacadoModalComponent implements OnInit {
     });
 
     // Esperar a que termine la subida y obtener URL
-    await task;
-    uploadFile.url = await this.storage.ref(filePath).getDownloadURL().toPromise();
+    const guardado = await task;
+    uploadFile.url = guardado.url;
   }
 
   private updateOverallProgress(): void {
