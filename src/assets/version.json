@@ -1,17 +1,25 @@
 {
-  "version": "2026.12.07.5 - 7 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-07T23:26:26.768Z",
+  "version": "2026.12.09.1 - 9 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-09T13:06:15.476Z",
   "notas": [
     {
-      "fecha": "2026-12-07T22:56:00Z",
+      "fecha": "2026-12-09T12:25:00Z",
       "tipo": "CORRIGE",
-      "texto": "Ya llegan a la Bandeja los mensajes de las personas que te escriben por WhatsApp con nombre de usuario, sin mostrar su número, y les puedes responder. Además, los filtros de la lista se ven en morado cuando están encendidos.",
+      "texto": "Las fotos que adjuntas en las notas del pedido vuelven a subir. Si una foto no se puede guardar, ahora te avisa en vez de quedarse en «Subiendo archivos…».",
       "modulos": [
-        "comunicaciones/bandeja"
+        "ventas"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-09T12:25:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Las fotos que adjuntas en las notas del pedido vuelven a subir. Si una foto no se puede guardar, ahora te avisa en vez de quedarse en «Subiendo archivos…».",
+      "modulos": [
+        "ventas"
+      ]
+    },
     {
       "fecha": "2026-12-07T22:56:00Z",
       "tipo": "CORRIGE",
@@ -487,17 +495,8 @@
       "modulos": [
         "notificaciones/whatsapp/inbox"
       ]
-    },
-    {
-      "fecha": "2026-11-30T16:47:00Z",
-      "tipo": "MEJORA",
-      "texto": "Si eliges un archivo que WhatsApp no acepta, como un ZIP, Katuq te avisa enseguida y te dice qué tipos sí puedes enviar.",
-      "modulos": [
-        "notificaciones/bandeja",
-        "notificaciones/whatsapp/inbox"
-      ]
     }
   ],
-  "commit": "904ee00612cd1200322dd6e3855d21fab939d7a4",
+  "commit": "982673c6263baddd19a269b47d18bbeb2c9dc472",
   "cambiosSinCommit": 0
 }
