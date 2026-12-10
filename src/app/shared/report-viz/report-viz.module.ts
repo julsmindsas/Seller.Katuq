@@ -1,10 +1,12 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { NgbPopoverModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgxEchartsModule } from 'ngx-echarts';
 import { VizKpiComponent } from './viz-kpi.component';
 import { VizTableComponent } from './viz-table.component';
 import { VizChartComponent } from './viz-chart.component';
+import { InfoMetricaComponent } from './info-metrica.component';
 
 /**
  * Widgets que dibujan un `ReportResult` del motor de reportes (KPI, tabla/pivote y
@@ -15,11 +17,12 @@ import { VizChartComponent } from './viz-chart.component';
   imports: [
     CommonModule,
     FormsModule,
+    NgbPopoverModule,
     NgxEchartsModule.forRoot({
       echarts: () => import('echarts'),
     }),
   ],
-  declarations: [VizKpiComponent, VizTableComponent, VizChartComponent],
-  exports: [VizKpiComponent, VizTableComponent, VizChartComponent],
+  declarations: [VizKpiComponent, VizTableComponent, VizChartComponent, InfoMetricaComponent],
+  exports: [VizKpiComponent, VizTableComponent, VizChartComponent, InfoMetricaComponent],
 })
 export class ReportVizModule {}

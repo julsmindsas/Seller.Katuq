@@ -1,8 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { catchError, shareReplay } from 'rxjs/operators';
 import { BaseService } from '../base.service';
 import {
+  DiccionarioMetricas,
   ReportSpec,
   ReportResult,
   SavedReport,
@@ -11,6 +13,9 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class ReportsService extends BaseService {
+  /** El diccionario son datos fijos del backend: se pide una vez por sesión. */
+  private metricas$?: Observable<DiccionarioMetricas | null>;
+
   constructor(http: HttpClient) {
     super(http);
   }
@@ -23,6 +28,25 @@ export class ReportsService extends BaseService {
    *  Solo retorna data si la empresa tiene integración worldoffice activa. */
   getSellersWO(): Observable<Array<{ id: number; nombre: string }>> {
     return this.get<Array<{ id: number; nombre: string }>>('/v1/reports/sellers/wo');
+  }
+
+  /**
+   * Diccionario de métricas (D-551, ticket 1346): la definición de cada cifra que se
+   * muestra en el (i). Si falla, devuelve `null` (no se pinta ningún (i)) y el próximo
+   * llamado vuelve a intentar.
+   */
+  getMetricas(): Observable<DiccionarioMetricas | null> {
+    if (!this.metricas$) {
+      // Sin el cargador de pantalla completa: se pide de fondo, junto al resultado.
+      this.metricas$ = this.getSinLoader<DiccionarioMetricas>('/v1/reports/metricas').pipe(
+        catchError(() => {
+          this.metricas$ = undefined;
+          return of(null);
+        }),
+        shareReplay(1),
+      );
+    }
+    return this.metricas$;
   }
 
   runQuery(spec: ReportSpec): Observable<ReportResult> {

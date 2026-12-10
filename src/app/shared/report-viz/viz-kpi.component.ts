@@ -6,7 +6,10 @@ import { ReportColumn, ReportResult } from '../../components/dashboard/model/rep
   template: `
     <div class="kpi-grid">
       <div *ngFor="let kpi of kpis" class="kpi-card">
-        <span class="kpi-label">{{ kpi.label }}</span>
+        <div class="kpi-cabeza">
+          <span class="kpi-label">{{ kpi.label }}</span>
+          <app-info-metrica [result]="result" [columna]="kpi.col"></app-info-metrica>
+        </div>
         <span class="kpi-value">{{ kpi.value }}</span>
       </div>
       <div *ngIf="kpis.length === 0" class="kpi-empty">Sin datos</div>
@@ -27,6 +30,12 @@ import { ReportColumn, ReportResult } from '../../components/dashboard/model/rep
         display: flex;
         flex-direction: column;
         gap: 6px;
+      }
+      .kpi-cabeza {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        min-width: 0;
       }
       .kpi-label {
         font-size: 12px;
@@ -49,11 +58,14 @@ import { ReportColumn, ReportResult } from '../../components/dashboard/model/rep
 })
 export class VizKpiComponent {
   private _result: ReportResult | null = null;
-  kpis: { label: string; value: string }[] = [];
+  kpis: { label: string; value: string; col: ReportColumn }[] = [];
 
   @Input() set result(r: ReportResult | null) {
     this._result = r;
     this.compute();
+  }
+  get result(): ReportResult | null {
+    return this._result;
   }
 
   private compute(): void {
@@ -66,6 +78,7 @@ export class VizKpiComponent {
     this.kpis = measureCols.map((col) => ({
       label: col.label,
       value: this.format(row[col.field], col),
+      col,
     }));
   }
 

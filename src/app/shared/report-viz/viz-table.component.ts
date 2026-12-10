@@ -80,6 +80,7 @@ interface FilterOption {
           <tr>
             <th *ngFor="let c of result.columns" (click)="toggleSort(c.field)" class="th-sortable">
               {{ c.label }}
+              <app-info-metrica [result]="result" [columna]="c"></app-info-metrica>
               <i class="fa sort-icon" [class.fa-arrow-up]="sortField===c.field && sortDir==='asc'" [class.fa-arrow-down]="sortField===c.field && sortDir==='desc'" [class.fa-sort]="sortField!==c.field"></i>
             </th>
           </tr>
@@ -173,7 +174,11 @@ interface FilterOption {
           <!-- Fila extra con labels de measures (solo si hay 2+ measures) -->
           <tr *ngIf="pivotShowsMeasureHeader">
             <th *ngFor="let d of pivotData.rowDims" class="pivot-row-header">{{ d.label }}</th>
-            <th *ngFor="let leaf of pivotData.leaves" class="pivot-measure-header">{{ leaf.measureLabel }}</th>
+            <th *ngFor="let leaf of pivotData.leaves" class="pivot-measure-header">
+              {{ leaf.measureLabel }}
+              <!-- El (i) una sola vez por medida: en el primer grupo de columnas. -->
+              <app-info-metrica *ngIf="leaf.pathKey === pivotData.leaves[0].pathKey" [result]="result" [columna]="leaf.measureCol"></app-info-metrica>
+            </th>
           </tr>
         </thead>
         <tbody>

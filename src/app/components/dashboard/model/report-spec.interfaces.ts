@@ -127,7 +127,28 @@ export interface ReportResult {
     truncated: boolean;
     sourceUsed: string;
     durationMs: number;
+    /**
+     * D-551: versión de la definición única de venta con la que se calculó la cifra
+     * (`ventas-v1`). Llega solo si la empresa tiene `reportsOfficialMetrics` y la fuente
+     * aplica la regla; si no, `null` o ausente (cifra calculada como siempre).
+     */
+    reglaVersion?: string | null;
   };
+}
+
+/** Una definición del diccionario de métricas (`GET /v1/reports/metricas`, D-551). */
+export interface MetricaDefinicion {
+  id: string;
+  nombre: string;
+  frase: string;
+  incluye: string[];
+  excluye: string[];
+}
+
+/** Respuesta de `GET /v1/reports/metricas`. */
+export interface DiccionarioMetricas {
+  reglaVersion: string;
+  metricas: MetricaDefinicion[];
 }
 
 export interface SavedReport {
