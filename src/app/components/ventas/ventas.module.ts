@@ -103,6 +103,8 @@ import { EditarIvaLineaPedidoComponent } from "./editar-iva-linea-pedido/editar-
 
 import { ImagenProductoPipe } from '../../shared/pipes/imagen-producto.pipe';
 import { VisorImagenModule } from '../../shared/components/visor-imagen/visor-imagen.module';
+// Ticket 1455: «Historial de pagos» en el detalle del pedido (solo el módulo pequeño, no todo Tesorería).
+import { LineaTiempoPagoModule } from '../tesoreria/components/linea-tiempo-pago/linea-tiempo-pago.module';
 @NgModule({
   imports: [
     ModuloIaComponent,
@@ -151,6 +153,7 @@ import { VisorImagenModule } from '../../shared/components/visor-imagen/visor-im
     ImportModalModule,
     CatalogoSharedModule,
     ClientesSharedModule,
+    LineaTiempoPagoModule,
   ],
   declarations: [
     Pedido3dComponent,

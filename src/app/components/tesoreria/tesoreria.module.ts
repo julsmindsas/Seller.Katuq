@@ -26,7 +26,8 @@ import { RegistrarPagoComponent } from './components/registrar-pago/registrar-pa
 import { AjustesComprobanteComponent } from './components/ajustes-comprobante/ajustes-comprobante.component';
 import { AjusteAlPesoComponent } from './components/ajuste-al-peso/ajuste-al-peso.component';
 import { CambiarEstadoPagoComponent } from './components/cambiar-estado-pago/cambiar-estado-pago.component';
-import { LineaTiempoPagoComponent, HistorialPagoModalComponent } from './components/linea-tiempo-pago/linea-tiempo-pago.component';
+// Ticket 1455: la línea de tiempo vive en su módulo pequeño (también la usa el detalle del pedido de Ventas).
+import { LineaTiempoPagoModule } from './components/linea-tiempo-pago/linea-tiempo-pago.module';
 
 /**
  * Spec 013 — Tesorería MVP. Módulo lazy del área de tesorería.
@@ -44,8 +45,6 @@ import { LineaTiempoPagoComponent, HistorialPagoModalComponent } from './compone
     AjustesComprobanteComponent,
     AjusteAlPesoComponent,
     CambiarEstadoPagoComponent,
-    LineaTiempoPagoComponent,
-    HistorialPagoModalComponent,
   ],
   imports: [
     CommonModule,
@@ -57,6 +56,7 @@ import { LineaTiempoPagoComponent, HistorialPagoModalComponent } from './compone
     TabViewModule,
     TooltipModule,
     AngularFireStorageModule,
+    LineaTiempoPagoModule,
   ],
 })
 export class TesoreriaModule {}

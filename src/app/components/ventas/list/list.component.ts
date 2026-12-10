@@ -55,6 +55,8 @@ import { DevolucionPagoVista, devolucionPagoDe, puedeMarcarDevolucion } from "..
 import { abrirMarcarDevuelto } from "../../../shared/utils/devolucion-pago-dialogo";
 import { abrirAvisosPago } from "../../../shared/utils/avisos-pago-dialogo";
 import { resumenCampana } from "../../../shared/utils/origen-campana";
+import { abrirHistorialPago } from "../../tesoreria/components/linea-tiempo-pago/linea-tiempo-pago.component";
+import { esFamiliaAdministrador, normalizarRol } from "../../../shared/utils/roles";
 // Ticket 1618 (openspec descuento-linea-edicion-pedido): mismo saneo 0-100 que usa el carrito
 // de Venta asistida (`carrito.component.ts::onDescLineaChange`) y el POS.
 import { sanearDescuento } from "../../../shared/utils/pos-linea-precio";
@@ -631,6 +633,15 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
         label: 'Avisos de pago',
         icon: 'pi pi-bell',
         command: () => this.verAvisosPago(this.selectedMenuPedido)
+      });
+    }
+
+    // Ticket 1455: línea de tiempo de los pagos del pedido (Tesorería; bandera motivoRechazoPago).
+    if (this.puedeVerHistorialPagos()) {
+      items.push({
+        label: 'Historial de pagos',
+        icon: 'pi pi-history',
+        command: () => this.verHistorialPagos(this.selectedMenuPedido)
       });
     }
 
@@ -2554,6 +2565,22 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
   verAvisosPago(pedido: any): void {
     if (!pedido?._id || !this.puedeVerAvisosPago()) return;
     abrirAvisosPago(this.devolucionPago, pedido);
+  }
+
+  /**
+   * Ticket 1455: «Historial de pagos» del pedido (quién subió cada pago, quién lo aprobó o rechazó y por qué, y qué
+   * cambió después). Con la bandera `motivoRechazoPago` y solo para los roles de Tesorería, espejo de `TREASURY_ROLES`
+   * del servidor, que vuelve a exigirlos (`GET /v1/treasury/orders/:orderId/payments-audit`).
+   */
+  puedeVerHistorialPagos(): boolean {
+    if (this.isFromProduction || !this.companyFeatures.isEnabled("motivoRechazoPago")) return false;
+    const rol = this.UserLogged?.rol;
+    return ["tesorero", "tesoreria"].includes(normalizarRol(rol)) || esFamiliaAdministrador(rol);
+  }
+
+  verHistorialPagos(pedido: any): void {
+    if (!pedido?._id || !this.puedeVerHistorialPagos()) return;
+    abrirHistorialPago(this.modalService, { orderId: String(pedido._id) });
   }
 
   /** D-807: pedido cobrado con Bold y todavía sin pagar (ni cancelado). */

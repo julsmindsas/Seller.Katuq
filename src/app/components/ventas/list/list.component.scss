@@ -5536,6 +5536,7 @@ $pd-chip-border: var(--ds-control-border);
   &__footer {
     flex: none;
     display: flex;
+    flex-wrap: wrap; // Ticket 1455: con «Avisos de pago», «Historial de pagos» y «Link de Bold» los botones bajan de línea en vez de salirse
     gap: 10px;
     padding: 14px 20px;
     border-top: 1px solid var(--ds-line-soft);
