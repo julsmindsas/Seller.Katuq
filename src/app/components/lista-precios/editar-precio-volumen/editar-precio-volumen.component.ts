@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { MaestroService } from 'src/app/shared/services/maestros/maestro.service';
 import { Producto } from 'src/app/shared/models/productos/Producto';
+import { confirmarEscalasNoMasBaratas } from 'src/app/shared/utils/escalas-volumen';
 
 @Component({
   selector: 'app-editar-precio-volumen',
@@ -172,7 +173,7 @@ export class EditarPrecioVolumenComponent implements OnInit {
     this.preciosVolumen.removeAt(index);
   }
 
-  guardar() {
+  async guardar() {
     // Validar que todos los precios de volumen tengan valores
     let preciosValidos = true;
     for (let i = 0; i < this.preciosVolumen.length; i++) {
@@ -188,8 +189,6 @@ export class EditarPrecioVolumenComponent implements OnInit {
       return;
     }
 
-    this.guardando = true;
-
     // Construir el array de precios por volumen
     const preciosVolumenData = this.preciosVolumen.controls.map((item, index) => {
       return {
@@ -201,6 +200,13 @@ export class EditarPrecioVolumenComponent implements OnInit {
         valorUnitarioPorVolumenConIVA: item.get('valorUnitarioPorVolumenConIVA').value || 0
       };
     });
+
+    // Ticket 1407: aviso si una escala no es más barata que el precio unitario (no bloquea).
+    if (!(await confirmarEscalasNoMasBaratas(preciosVolumenData, this.producto?.precio?.precioUnitarioSinIva))) {
+      return;
+    }
+
+    this.guardando = true;
 
     // Actualizar el objeto precio del producto
     const precioActualizado = {

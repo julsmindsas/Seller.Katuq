@@ -75,6 +75,7 @@ import {
 } from "../../../shared/services/productos/photo-quality";
 import { CdkDragDrop, moveItemInArray } from "@angular/cdk/drag-drop";
 import { duracionDeVideo, MAX_VIDEOS_PRODUCTO, NOMBRE_PROVEEDOR, reconocerVideo, TIPOS_VIDEO_ARCHIVO, VideoProducto } from "../../../shared/utils/videos-producto";
+import { confirmarEscalasNoMasBaratas } from "../../../shared/utils/escalas-volumen";
 // D-495: pestaña «Especificaciones» (bandera categoryAttributes).
 import { EspecificacionesProductoComponent, ResultadoEspecificaciones } from "./especificaciones-producto/especificaciones-producto.component";
 import {
@@ -2007,6 +2008,15 @@ export class CrearProductosComponent implements OnInit, OnChanges, OnDestroy {
     return !!r.isConfirmed;
   }
 
+  /**
+   * Ticket 1407: aviso (no bloqueo) si una escala de precio por volumen queda igual o por
+   * encima del precio unitario sin IVA. `getRawValue` incluye la fila base deshabilitada.
+   */
+  private confirmarEscalasVolumen(): Promise<boolean> {
+    const filas = (this.precio.get("preciosVolumen") as FormArray).getRawValue();
+    return confirmarEscalasNoMasBaratas(filas, this.precio.get("precioUnitarioSinIva")?.value);
+  }
+
   private validarReferenciaUnica(): Promise<boolean> {
     const tipoRef = this.identificacion.get('tipoReferencia')?.value;
     // Referencias automáticas ('propio') son únicas por diseño — no validar
@@ -2093,6 +2103,12 @@ export class CrearProductosComponent implements OnInit, OnChanges, OnDestroy {
 
     if (!(await this.confirmarSiHayMismoNombre())) {
       this.saving = false;
+      return;
+    }
+
+    if (!(await this.confirmarEscalasVolumen())) {
+      this.saving = false;
+      this.irATab('Precio');
       return;
     }
 
@@ -2251,6 +2267,12 @@ export class CrearProductosComponent implements OnInit, OnChanges, OnDestroy {
 
     if (!(await this.confirmarSiHayMismoNombre())) {
       this.saving = false;
+      return;
+    }
+
+    if (!(await this.confirmarEscalasVolumen())) {
+      this.saving = false;
+      this.irATab('Precio');
       return;
     }
 
