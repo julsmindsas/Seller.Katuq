@@ -1,4 +1,4 @@
-import { AsesorMarcado, MarcaAsesor, PersonaAsesores } from '../../../../../shared/services/messaging/messaging.models';
+import { AsesorMarcado, ColaAtencion, MarcaAsesor, PersonaAsesores } from '../../../../../shared/services/messaging/messaging.models';
 import { nombreDeCorreo } from '../../../inbox-core/chat-dueno/nombre-asesor';
 
 /** Tope de personas marcadas (igual que el servidor). */
@@ -54,4 +54,35 @@ export function cuentaMarcas(filas: FilaAsesor[]): { asesores: number; superviso
 export function conMarca(filas: FilaAsesor[], email: string, marca: string): FilaAsesor[] {
   const valor: MarcaFila = marca === 'asesor' || marca === 'supervisor' ? marca : '';
   return filas.map((f) => (f.email === email ? { ...f, marca: valor } : f));
+}
+
+/** Una cola en la que está una persona (solo lectura en la tarjeta). */
+export interface ColaDePersona {
+  nombre: string;
+  activa: boolean;
+}
+
+/**
+ * Correo → colas donde la persona es asesora (ticket 1662), sacado de las colas que ya trae la pantalla
+ * (`GET /atencion/colas`). Activas primero y luego por nombre. Sin colas, mapa vacío. Pura.
+ */
+export function colasPorPersona(colas: Array<Partial<ColaAtencion>> | null | undefined): Map<string, ColaDePersona[]> {
+  const mapa = new Map<string, ColaDePersona[]>();
+  for (const c of colas || []) {
+    const nombre = String((c && c.nombre) || '').trim();
+    if (!c || !nombre || !Array.isArray(c.asesores)) continue;
+    const vistos = new Set<string>();
+    for (const a of c.asesores) {
+      const email = String(a || '').trim().toLowerCase();
+      if (!email || vistos.has(email)) continue;
+      vistos.add(email);
+      const lista = mapa.get(email) || [];
+      lista.push({ nombre, activa: c.activa === true });
+      mapa.set(email, lista);
+    }
+  }
+  for (const lista of mapa.values()) {
+    lista.sort((x, y) => Number(y.activa) - Number(x.activa) || x.nombre.localeCompare(y.nombre, 'es', { sensitivity: 'base' }));
+  }
+  return mapa;
 }

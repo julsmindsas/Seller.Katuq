@@ -11429,6 +11429,8 @@
   "notificaciones.bandeja.asesores.vacioTexto": "Créalos en Usuarios y vuelve aquí.",
   "notificaciones.bandeja.asesores.maximo": "Puedes marcar hasta {{max}} personas.",
   "notificaciones.bandeja.asesores.errorGuardar": "No se pudo guardar. Intenta de nuevo.",
+  "notificaciones.bandeja.asesores.colas": "Colas",
+  "notificaciones.bandeja.asesores.colaInactiva": "{{nombre}} (inactiva)",
   "notificaciones.bandeja.catalogos.etiquetas.agregar": "Agregar etiqueta",
   "notificaciones.bandeja.catalogos.etiquetas.ayuda": "Sirven para clasificar los chats. Cada chat puede llevar hasta 5. Hasta {{max}} etiquetas.",
   "notificaciones.bandeja.catalogos.etiquetas.campo": "Nombre de la etiqueta {{n}}",

@@ -11429,6 +11429,8 @@
   "notificaciones.bandeja.asesores.vacioTexto": "Legen Sie sie unter Benutzer an und kommen Sie hierher zurück.",
   "notificaciones.bandeja.asesores.maximo": "Sie können bis zu {{max}} Personen markieren.",
   "notificaciones.bandeja.asesores.errorGuardar": "Speichern fehlgeschlagen. Versuchen Sie es erneut.",
+  "notificaciones.bandeja.asesores.colas": "Warteschlangen",
+  "notificaciones.bandeja.asesores.colaInactiva": "{{nombre}} (inaktiv)",
   "notificaciones.bandeja.catalogos.etiquetas.agregar": "Label hinzufügen",
   "notificaciones.bandeja.catalogos.etiquetas.ayuda": "Sie dienen zum Einordnen der Chats. Jeder Chat kann bis zu 5 haben. Bis zu {{max}} Labels.",
   "notificaciones.bandeja.catalogos.etiquetas.campo": "Name von Label {{n}}",

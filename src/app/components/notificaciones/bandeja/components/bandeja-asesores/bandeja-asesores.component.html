@@ -37,6 +37,13 @@
             </span>
             <span class="as-dato">{{ f.email }}</span>
           </span>
+          <!-- Ticket 1662: en qué colas está (solo lectura; se cambia en cada cola) -->
+          <span class="as-colas" *ngIf="colasDe.get(f.email)?.length">
+            <span class="as-colas__etiqueta">{{ 'notificaciones.bandeja.asesores.colas' | translate }}</span>
+            <span class="as-cola" [class.as-cola--inactiva]="!c.activa" *ngFor="let c of colasDe.get(f.email); trackBy: trackCola">
+              {{ c.activa ? c.nombre : ('notificaciones.bandeja.asesores.colaInactiva' | translate: { nombre: c.nombre }) }}
+            </span>
+          </span>
         </div>
         <select
           class="ca-caja as-marca"

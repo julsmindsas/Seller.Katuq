@@ -11609,6 +11609,8 @@
   "notificaciones.bandeja.asesores.vacioTexto": "Create them in Users and come back here.",
   "notificaciones.bandeja.asesores.maximo": "You can mark up to {{max}} people.",
   "notificaciones.bandeja.asesores.errorGuardar": "It could not be saved. Try again.",
+  "notificaciones.bandeja.asesores.colas": "Queues",
+  "notificaciones.bandeja.asesores.colaInactiva": "{{nombre}} (inactive)",
   "notificaciones.bandeja.catalogos.etiquetas.agregar": "Add label",
   "notificaciones.bandeja.catalogos.etiquetas.ayuda": "They help classify chats. Each chat can have up to 5. Up to {{max}} labels.",
   "notificaciones.bandeja.catalogos.etiquetas.campo": "Name of label {{n}}",

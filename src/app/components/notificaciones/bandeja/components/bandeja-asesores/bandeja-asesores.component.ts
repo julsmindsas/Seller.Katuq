@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 
-import { AsesorMarcado, AsesoresAtencion } from '../../../../../shared/services/messaging/messaging.models';
+import { AsesorMarcado, AsesoresAtencion, ColaAtencion } from '../../../../../shared/services/messaging/messaging.models';
 import {
+  ColaDePersona,
   FilaAsesor,
   MAX_ASESORES,
   asesoresParaGuardar,
   conMarca,
+  colasPorPersona,
   cuentaMarcas,
   filasDeAsesores,
 } from './bandeja-asesores.util';
@@ -32,6 +34,8 @@ export class BandejaAsesoresComponent implements OnChanges {
   @Input() guardadoOk = false;
   /** Mensaje del servidor al fallar el guardado; vacío = sin error. */
   @Input() errorServidor = '';
+  /** Las colas que ya trae la pantalla: solo para mostrar en cuáles está cada persona (se editan en cada cola). */
+  @Input() colas: Array<Partial<ColaAtencion>> = [];
 
   @Output() guardar = new EventEmitter<AsesorMarcado[]>();
   @Output() reintentar = new EventEmitter<void>();
@@ -40,8 +44,11 @@ export class BandejaAsesoresComponent implements OnChanges {
 
   filas: FilaAsesor[] = [];
   sucio = false;
+  /** Correo → colas donde es asesora. Vacío si el comercio no tiene colas. */
+  colasDe = new Map<string, ColaDePersona[]>();
 
   ngOnChanges(cambios: SimpleChanges): void {
+    if (cambios['colas']) this.colasDe = colasPorPersona(this.colas);
     if (cambios['guardadoOk'] && this.guardadoOk) this.sucio = false;
     if ((cambios['datos'] || cambios['guardadoOk']) && !this.sucio) {
       this.filas = filasDeAsesores(this.datos?.personas);
@@ -73,5 +80,9 @@ export class BandejaAsesoresComponent implements OnChanges {
 
   trackFila(_: number, f: FilaAsesor): string {
     return f.email;
+  }
+
+  trackCola(_: number, c: ColaDePersona): string {
+    return c.nombre;
   }
 }

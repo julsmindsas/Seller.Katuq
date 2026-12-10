@@ -197,6 +197,7 @@
           <app-bandeja-asesores
             *ngIf="esAdmin && modo === 'ajustes'"
             [datos]="asesoresConfig"
+            [colas]="colas"
             [cargando]="asesoresCargando"
             [error]="asesoresError"
             [guardando]="guardandoAsesores"
