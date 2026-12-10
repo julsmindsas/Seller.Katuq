@@ -32,7 +32,7 @@ function consultaArticulos(f: FiltrosArticulos): string {
 /** Un error de dominio del servidor: `code` y, si hay, los datos de clientes encontrados. */
 export interface ErrorAyuda {
   status?: number;
-  error?: { code?: string; error?: string; hallazgos?: HallazgoDato[] };
+  error?: { code?: string; error?: string; hallazgos?: HallazgoDato[]; tipos?: string[] };
 }
 
 /**
@@ -83,6 +83,14 @@ export class CentroAyudaService extends BaseService {
 
   adminCrear(datos: CambiosArticulo): Observable<{ success: boolean; data: ArticuloAdmin }> {
     return this.post('/v1/help-center/admin/articles', datos);
+  }
+
+  /**
+   * Borrador desde un ticket resuelto (fase 4, ticket 1438): Opttia lo redacta con el texto anonimizado. Si ya había
+   * un artículo de ese ticket devuelve ese (`existente`). 422 DATOS_DE_CLIENTES trae solo los `tipos` encontrados.
+   */
+  adminDesdeTicket(nroTicket: number): Observable<{ success: boolean; data: ArticuloAdmin; existente: boolean }> {
+    return this.post('/v1/help-center/admin/articles/from-ticket', { nroTicket });
   }
 
   /** Editar un publicado lo devuelve a borrador (`vuelveABorrador`): hay que aprobarlo de nuevo. */

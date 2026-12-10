@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ToastrService } from 'ngx-toastr';
 import Swal from 'sweetalert2';
@@ -38,6 +38,7 @@ export class ArticulosAdminComponent implements OnInit, OnDestroy {
   cargando = false;
   error: string | null = null;
   ocupado: string | null = null;
+  creandoDesdeTicket = false;
 
   private readonly destroy$ = new Subject<void>();
 
@@ -45,6 +46,8 @@ export class ArticulosAdminComponent implements OnInit, OnDestroy {
     private readonly ayuda: CentroAyudaService,
     private readonly toastr: ToastrService,
     private readonly translate: TranslateService,
+    private readonly router: Router,
+    private readonly route: ActivatedRoute,
   ) {}
 
   ngOnInit(): void {
@@ -98,6 +101,42 @@ export class ArticulosAdminComponent implements OnInit, OnDestroy {
         this.ocupado = null;
         const hallazgos = e?.error?.hallazgos;
         const detalle = hallazgos?.length ? `\n${hallazgos.map((h) => `${h.tipo}: ${h.dato}`).join('\n')}` : '';
+        Swal.fire({ icon: 'error', title: t('centroAyuda.noSePudo'), text: mensajeError(e, t('centroAyuda.errorGuardar')) + detalle });
+      },
+    });
+  }
+
+  /**
+   * Pide el número de un ticket resuelto y abre en el editor el borrador que redacta Opttia (fase 4, ticket 1438).
+   * Si ese ticket ya tenía artículo, abre ese. Nada se publica: el borrador lo revisa y publica una persona.
+   */
+  async desdeTicket(): Promise<void> {
+    if (this.creandoDesdeTicket) return;
+    const t = (k: string, p?: object) => this.translate.instant(k, p);
+    const pedido = await Swal.fire({
+      title: t('centroAyuda.desdeTicket.titulo'),
+      text: t('centroAyuda.desdeTicket.texto'),
+      input: 'text',
+      inputLabel: t('centroAyuda.desdeTicket.numero'),
+      inputAttributes: { inputmode: 'numeric', autocomplete: 'off', maxlength: '9' },
+      showCancelButton: true,
+      confirmButtonText: t('centroAyuda.desdeTicket.crear'),
+      cancelButtonText: t('comun.cancelar'),
+      inputValidator: (valor: string) => (/^\s*[1-9]\d{0,8}\s*$/.test(valor || '') ? null : t('centroAyuda.desdeTicket.numeroInvalido')),
+    });
+    if (!pedido.isConfirmed) return;
+    const nro = Number(String(pedido.value).trim());
+    this.creandoDesdeTicket = true;
+    this.ayuda.adminDesdeTicket(nro).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (r) => {
+        this.creandoDesdeTicket = false;
+        this.toastr.success(t(r.existente ? 'centroAyuda.desdeTicket.yaExistia' : 'centroAyuda.desdeTicket.creado', { nro }));
+        this.router.navigate([r.data.id], { relativeTo: this.route });
+      },
+      error: (e: ErrorAyuda) => {
+        this.creandoDesdeTicket = false;
+        const tipos = e?.error?.tipos;
+        const detalle = tipos?.length ? `\n${this.translate.instant('centroAyuda.desdeTicket.tiposEncontrados', { tipos: tipos.join(', ') })}` : '';
         Swal.fire({ icon: 'error', title: t('centroAyuda.noSePudo'), text: mensajeError(e, t('centroAyuda.errorGuardar')) + detalle });
       },
     });

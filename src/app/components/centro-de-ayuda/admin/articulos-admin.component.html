@@ -10,6 +10,10 @@
         <i class="pi pi-book" aria-hidden="true"></i>
         <span>{{ 'centroAyuda.admin.verCentro' | translate }}</span>
       </a>
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="desdeTicket()" [disabled]="creandoDesdeTicket">
+        <i class="pi" [ngClass]="creandoDesdeTicket ? 'pi-spin pi-spinner' : 'pi-ticket'" aria-hidden="true"></i>
+        <span>{{ (creandoDesdeTicket ? 'centroAyuda.desdeTicket.creando' : 'centroAyuda.desdeTicket.boton') | translate }}</span>
+      </button>
       <a class="cfg-btn" routerLink="nuevo">
         <i class="pi pi-plus" aria-hidden="true"></i>
         <span>{{ 'centroAyuda.admin.nuevo' | translate }}</span>
