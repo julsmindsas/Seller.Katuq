@@ -2,7 +2,6 @@ import { Component, Input, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { AngularFireStorage } from '@angular/fire/compat/storage';
-import { finalize } from 'rxjs/operators';
 import { ToastrService } from 'ngx-toastr';
 import Swal from 'sweetalert2';
 
@@ -13,6 +12,15 @@ import {
   LecturaComprobanteResponse,
   ComprobanteConfigVista,
 } from '../../../../shared/services/treasury/treasury.models';
+import {
+  CONFIANZA_MINIMA_LECTURA,
+  aplicarLecturaAlFormulario,
+  datosDelComprobante,
+  esImagenLegible,
+  limpiarAutollenados,
+  origenDeCampo,
+  subirComprobante,
+} from '../../../../shared/services/treasury/comprobante-lectura';
 
 import { TranslateService } from '@ngx-translate/core';
 /**
@@ -54,7 +62,7 @@ export class RegistrarPagoComponent implements OnInit {
   /** Campos que dejó la lectura y que la persona no ha tocado: si cambia o quita el archivo, se limpian. */
   private autollenados = new Set<string>();
   /** Confianza por debajo de la cual el campo se marca «Revisar». */
-  readonly confianzaMinima = 0.6;
+  readonly confianzaMinima = CONFIANZA_MINIMA_LECTURA;
 
   constructor(
     public activeModal: NgbActiveModal,
@@ -147,31 +155,8 @@ export class RegistrarPagoComponent implements OnInit {
    * lectura no estaba segura. Solo informa; quien marca «editado a mano» de verdad es el servidor.
    */
   origenCampo(campo: 'banco' | 'valor' | 'fecha' | 'hora' | 'referencia' | 'cuentaDestinoUltimos4'): '' | 'ia' | 'editado' | 'revisar' {
-    const l = this.lectura;
-    if (!this.comprobantePrimero || !l || l.modo !== 'ia' || !l.campos) return '';
-    const leido = l.campos[campo];
-    if (leido === null || leido === undefined) return '';
-    const actual = this.valorActual(campo);
-    const igual = campo === 'valor' ? Math.abs(Number(actual) - Number(leido)) < 0.5 : this.normalizar(actual) === this.normalizar(leido);
-    if (!igual) return 'editado';
-    return (l.confianza?.[campo] ?? 0) < this.confianzaMinima ? 'revisar' : 'ia';
-  }
-
-  private valorActual(campo: string): any {
-    const f = this.form;
-    switch (campo) {
-      case 'banco': return f.get('banco')?.value;
-      case 'valor': return f.get('valor')?.value;
-      case 'fecha': return f.get('fecha')?.value;
-      case 'hora': return f.get('hora')?.value;
-      case 'referencia': return f.get('numeroComprobante')?.value;
-      case 'cuentaDestinoUltimos4': return f.get('cuentaUltimos4')?.value;
-      default: return '';
-    }
-  }
-
-  private normalizar(v: any): string {
-    return String(v ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!this.comprobantePrimero) return '';
+    return origenDeCampo(this.lectura, campo, this.form, this.confianzaMinima);
   }
 
   get faltaPorPagar(): number {
@@ -248,8 +233,7 @@ export class RegistrarPagoComponent implements OnInit {
   }
 
   private leerComprobante(file: File, url: string): void {
-    const esImagen = /^image\/(jpeg|png|webp)$/.test(file.type);
-    if (!esImagen) {
+    if (!esImagenLegible(file)) {
       this.mensajeLectura = this.translate.instant('tesoreria.registrarPago.lecturaSoloImagenes');
       return;
     }
@@ -280,31 +264,12 @@ export class RegistrarPagoComponent implements OnInit {
    * la persona ya escribió mientras la lectura tardaba.
    */
   private aplicarLectura(r: LecturaComprobanteResponse): void {
-    const c = r.campos!;
-    const patch: Record<string, any> = {};
-    if (c.valor != null) patch['valor'] = c.valor;
-    if (c.fecha) patch['fecha'] = c.fecha;
-    if (c.hora) patch['hora'] = c.hora;
-    if (c.banco) patch['banco'] = c.banco;
-    if (c.referencia) patch['numeroComprobante'] = c.referencia;
-    if (c.cuentaDestinoUltimos4) patch['cuentaUltimos4'] = c.cuentaDestinoUltimos4;
-    for (const nombre of Object.keys(patch)) {
-      const ctrl = this.form.get(nombre);
-      if (!ctrl || ctrl.dirty) continue;
-      ctrl.setValue(patch[nombre]);
-      this.autollenados.add(nombre);
-    }
+    aplicarLecturaAlFormulario(this.form, r, this.autollenados);
   }
 
   /** Al quitar o cambiar el archivo, lo que dejó su lectura y nadie tocó se borra: no queda un dato de otro comprobante. */
   private limpiarAutollenados(): void {
-    if (!this.form) return;
-    for (const nombre of this.autollenados) {
-      const ctrl = this.form.get(nombre);
-      if (!ctrl || ctrl.dirty) continue;
-      ctrl.setValue(nombre === 'fecha' ? new Date().toISOString().split('T')[0] : '');
-    }
-    this.autollenados.clear();
+    limpiarAutollenados(this.form, this.autollenados);
   }
 
   // ── Registro ───────────────────────────────────────────────────────────────
@@ -399,14 +364,7 @@ export class RegistrarPagoComponent implements OnInit {
 
   /** Datos del comprobante que la persona confirmó (el servidor compara con la lectura firmada). */
   private datosDelComprobante(): { banco?: string; hora?: string; cuentaDestino?: { ultimos4: string } } {
-    const banco = (this.form.get('banco')?.value || '').toString().trim();
-    const hora = (this.form.get('hora')?.value || '').toString().trim();
-    const u4 = (this.form.get('cuentaUltimos4')?.value || '').toString().trim();
-    return {
-      ...(banco ? { banco } : {}),
-      ...(hora ? { hora } : {}),
-      ...(/^\d{4}$/.test(u4) ? { cuentaDestino: { ultimos4: u4 } } : {}),
-    };
+    return datosDelComprobante(this.form);
   }
 
   /** SHA-256 hex del archivo (best-effort; si falla devuelve ""). */
@@ -432,21 +390,6 @@ export class RegistrarPagoComponent implements OnInit {
   }
 
   private subirArchivo(file: File): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const path = `comprobatensPago/${this.pedido?.nroPedido}/${Date.now()}_${file.name}`;
-      const ref = this.storage.ref(path);
-      const task = this.storage.upload(path, file);
-      task
-        .snapshotChanges()
-        .pipe(
-          finalize(() => {
-            ref.getDownloadURL().subscribe(
-              (url) => resolve(url),
-              (err) => reject(err),
-            );
-          }),
-        )
-        .subscribe({ error: (e) => reject(e) });
-    });
+    return subirComprobante(this.storage, this.pedido?.nroPedido, file);
   }
 }

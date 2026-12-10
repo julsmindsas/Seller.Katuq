@@ -473,6 +473,62 @@
   }
 }
 
+// ── Ticket 1705 (bandera comprobantePrimero): comprobante primero ──────────
+// Nombres de clase sin la secuencia "p-" (trampa global de [class*="p-"]); el texto va en div/small, no en span.
+.lectura-titulo {
+  color: $cfg-ink;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.lectura-ayuda {
+  margin: 0 0 10px;
+  color: $cfg-muted;
+  font-size: 13px;
+  letter-spacing: normal;
+}
+
+.lectura-estado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: $cfg-info-soft;
+  color: $cfg-info;
+  font-size: 13px;
+  font-weight: 600;
+
+  &.lectura-estado--ok { background: $cfg-ok-soft; color: $cfg-ok; }
+  &.lectura-estado--aviso { background: $cfg-warn-soft; color: $cfg-warn; }
+}
+
+small.lectura-nota {
+  display: block;
+  margin-top: 4px;
+  color: $cfg-muted;
+  font-size: 12px;
+}
+
+small.campo-origen {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px !important;
+  font-weight: 800;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+
+  &.campo-origen--ia { background: $cfg-accent-soft; color: $cfg-accent; }
+  &.campo-origen--editado { background: $cfg-warn-soft; color: $cfg-warn; }
+  &.campo-origen--revisar { background: $cfg-err-soft; color: $cfg-err; }
+}
+
 // Acciones del formulario
 .form-actions {
   display: flex;

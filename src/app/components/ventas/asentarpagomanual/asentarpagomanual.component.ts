@@ -16,7 +16,21 @@ import { User } from "src/app/shared/services/firebase/auth.service";
 import { UserLite } from "src/app/shared/models/User/UserLite";
 import { VentasService } from "src/app/shared/services/ventas/ventas.service";
 import { TreasuryService } from "src/app/shared/services/treasury/treasury.service";
-import { SubmitPaymentPayload } from "src/app/shared/services/treasury/treasury.models";
+import {
+  LecturaComprobanteResponse,
+  SubmitPaymentPayload,
+} from "src/app/shared/services/treasury/treasury.models";
+import {
+  CampoLectura,
+  OrigenCampo,
+  aplicarLecturaAlFormulario,
+  datosDelComprobante,
+  esImagenLegible,
+  limpiarAutollenados,
+  origenDeCampo,
+  subirComprobante,
+} from "src/app/shared/services/treasury/comprobante-lectura";
+import { TranslateService } from "@ngx-translate/core";
 
 @Component({
   selector: "app-asentarpagomanual",
@@ -38,19 +52,38 @@ export class AsentarpagomanualComponent implements OnInit {
   readonly tooltipPagoTesoreria =
     "Con tesorería activa, la gestión de pagos se hace desde el módulo Tesorería";
 
+  // ── Ticket 1705 (bandera `comprobantePrimero`, D-662 propuesta) ──────────────
+  // Solo con Tesorería activa y la bandera encendida: el comprobante va primero, se sube al elegirlo y el servidor
+  // lo lee y SUGIERE los datos. Con la bandera apagada esta pantalla funciona como siempre.
+  comprobantePrimero = false;
+  /** Comprobante ya subido a Storage (se sube al elegirlo, no al registrar). */
+  archivoUrlSubido = "";
+  subiendoArchivo = false;
+  leyendo = false;
+  lectura: LecturaComprobanteResponse | null = null;
+  mensajeLectura = "";
+  /** Campos que dejó la lectura y que la persona no ha tocado: si cambia o quita el archivo, se limpian. */
+  private autollenados = new Set<string>();
+
   constructor(
     private formasPagoService: MaestroService,
     private storage: AngularFireStorage,
     private modalService: NgbModal,
     private ventasService: VentasService,
     private treasuryService: TreasuryService,
+    private translate: TranslateService,
   ) {}
 
   ngOnInit(): void {
     // Spec 013 — consulta el flag de tesorería (cacheado en el servicio, un solo GET por sesión).
     // En error se asume OFF: comportamiento legacy, nunca se bloquea el registro de pagos.
     this.treasuryService.getConfig().subscribe({
-      next: (cfg) => (this.treasuryEnabled = cfg?.treasuryEnabled === true),
+      next: (cfg) => {
+        this.treasuryEnabled = cfg?.treasuryEnabled === true;
+        // Ticket 1705: la lectura es de Tesorería; sin Tesorería activa el formulario queda como siempre.
+        this.comprobantePrimero = this.treasuryEnabled && cfg?.comprobantePrimero === true;
+        this.agregarCamposDelComprobante();
+      },
       error: () => (this.treasuryEnabled = false),
     });
 
@@ -77,6 +110,7 @@ export class AsentarpagomanualComponent implements OnInit {
       archivo: new FormControl(""),
       notas: new FormControl(""),
     });
+    this.agregarCamposDelComprobante();
     this.transaccionForm.get("valor").valueChanges.subscribe((value) => {
       this.validateMaxValue(value);
     });
@@ -108,6 +142,10 @@ export class AsentarpagomanualComponent implements OnInit {
   onFileChange(event) {
     const file = event.target.files[0];
     if (file) {
+      if (this.comprobantePrimero) {
+        this.elegirArchivo(file);
+        return;
+      }
       this.selectedFile = file;
     }
   }
@@ -131,11 +169,92 @@ export class AsentarpagomanualComponent implements OnInit {
 
     const files = event.dataTransfer?.files;
     if (files && files.length > 0) {
+      if (this.comprobantePrimero) {
+        this.elegirArchivo(files[0]);
+        return;
+      }
       this.selectedFile = files[0];
     }
   }
 
+  // ── Ticket 1705: comprobante primero ──────────────────────────────────────────
+
+  /** Banco, hora y cuenta que recibió: solo existen en el formulario con la bandera encendida. */
+  private agregarCamposDelComprobante(): void {
+    const f = this.transaccionForm;
+    if (!this.comprobantePrimero || !f || f.get("banco")) return;
+    f.addControl("banco", new FormControl(""));
+    f.addControl("hora", new FormControl(""));
+    f.addControl("cuentaUltimos4", new FormControl("", Validators.pattern(/^\d{4}$/)));
+  }
+
+  /** Insignia «Leído / Editado / Revisar» de un campo. Solo informa; quien decide qué quedó editado es el servidor. */
+  origenCampo(campo: CampoLectura): OrigenCampo {
+    if (!this.comprobantePrimero) return "";
+    return origenDeCampo(this.lectura, campo, this.transaccionForm);
+  }
+
+  private reiniciarLectura(): void {
+    limpiarAutollenados(this.transaccionForm, this.autollenados);
+    this.archivoUrlSubido = "";
+    this.lectura = null;
+    this.mensajeLectura = "";
+    this.leyendo = false;
+    this.subiendoArchivo = false;
+  }
+
+  /**
+   * Sube el comprobante enseguida y pide la lectura. Si algo falla, el formulario sigue a mano y el pago se registra
+   * igual (si no alcanzó a subirse, se sube al registrar, como siempre).
+   */
+  private elegirArchivo(file: File): void {
+    this.selectedFile = file;
+    this.reiniciarLectura();
+    this.subiendoArchivo = true;
+    subirComprobante(this.storage, this.pedido.nroPedido, file)
+      .then((url) => {
+        if (this.selectedFile !== file) return; // se eligió otro archivo mientras tanto
+        this.archivoUrlSubido = url;
+        this.subiendoArchivo = false;
+        this.leerComprobante(file, url);
+      })
+      .catch(() => {
+        if (this.selectedFile !== file) return;
+        this.subiendoArchivo = false;
+        this.mensajeLectura = this.translate.instant("tesoreria.registrarPago.noSePudoSubirElComprobante");
+      });
+  }
+
+  private leerComprobante(file: File, url: string): void {
+    if (!esImagenLegible(file)) {
+      this.mensajeLectura = this.translate.instant("tesoreria.registrarPago.lecturaSoloImagenes");
+      return;
+    }
+    this.leyendo = true;
+    const orderId = this.pedido._id || (this.pedido as any).id || "";
+    this.treasuryService.readReceipt(orderId, url).subscribe({
+      next: (r) => {
+        if (this.selectedFile !== file) return;
+        this.leyendo = false;
+        this.lectura = r;
+        if (r?.modo === "ia" && r.campos) {
+          aplicarLecturaAlFormulario(this.transaccionForm, r, this.autollenados);
+          this.mensajeLectura = this.translate.instant("tesoreria.registrarPago.lecturaLista");
+        } else {
+          this.mensajeLectura = r?.message || this.translate.instant("tesoreria.registrarPago.lecturaManual");
+        }
+      },
+      error: () => {
+        if (this.selectedFile !== file) return;
+        this.leyendo = false;
+        this.lectura = null;
+        this.mensajeLectura = this.translate.instant("tesoreria.registrarPago.lecturaManual");
+      },
+    });
+  }
+
   removeFile() {
+    this.reiniciarLectura();
     this.selectedFile = null;
     const fileInput = document.getElementById("archivo") as HTMLInputElement;
     if (fileInput) {
@@ -156,6 +275,7 @@ export class AsentarpagomanualComponent implements OnInit {
   cancelar() {
     this.transaccionForm.reset();
     this.selectedFile = null;
+    this.reiniciarLectura();
     this.valorExcedido = false;
     // Reinicializar fecha con la actual
     this.transaccionForm
@@ -382,6 +502,8 @@ export class AsentarpagomanualComponent implements OnInit {
    * es el que responde el SERVIDOR (aquí no se recalcula nada).
    */
   private registrarTransaccionTesoreria(): void {
+    // Ticket 1705: no se registra mientras el comprobante se sube o se lee.
+    if (this.comprobantePrimero && (this.subiendoArchivo || this.leyendo)) return;
     const valorNuevoPago =
       parseFloat(String(this.transaccionForm.get("valor")?.value)) || 0;
     const formaPagoSeleccionada = this.transaccionForm.get("formaPago")?.value;
@@ -398,8 +520,9 @@ export class AsentarpagomanualComponent implements OnInit {
         pago: {
           valor: valorNuevoPago,
           formaPago: formaPagoNombre,
-          numeroComprobante:
-            this.transaccionForm.get("numeroComprobante")?.value,
+          numeroComprobante: this.comprobantePrimero
+            ? String(this.transaccionForm.get("numeroComprobante")?.value || "").trim()
+            : this.transaccionForm.get("numeroComprobante")?.value,
           fechaTransaccion: new Date().toISOString(),
           archivo: archivoUrl || "",
           archivoEvidencia: "",
@@ -409,7 +532,13 @@ export class AsentarpagomanualComponent implements OnInit {
           usuarioRegistro: (
             JSON.parse(localStorage.getItem("user")) as UserLite
           ).name,
+          // Ticket 1705: datos del comprobante que la persona confirmó (igual que «Registrar pago» de Tesorería).
+          ...(this.comprobantePrimero ? datosDelComprobante(this.transaccionForm) : {}),
         },
+        // Ticket 1705: la lectura firmada; el servidor la verifica y decide qué quedó «editado a mano».
+        ...(this.comprobantePrimero
+          ? { comprobante: { lecturaToken: this.lectura?.lecturaToken || "" } }
+          : {}),
       };
 
       Swal.fire({
@@ -452,10 +581,14 @@ export class AsentarpagomanualComponent implements OnInit {
             );
           }
 
+          // Ticket 1705: si el comprobante tiene algo raro, se le dice a quien lo registró (el pago ya quedó).
+          const avisos = this.comprobantePrimero
+            ? (resp?.comprobanteAvisos || []).map((a) => a?.motivo).filter(Boolean)
+            : [];
           Swal.fire({
             icon: "success",
             title: "Pago registrado",
-            text: "El pago quedó en revisión de tesorería.",
+            text: ["El pago quedó en revisión de tesorería.", ...avisos].join(" "),
             confirmButtonColor: "#5F3FE0",
             confirmButtonText: "Aceptar",
           }).then(() => {
@@ -476,7 +609,11 @@ export class AsentarpagomanualComponent implements OnInit {
       });
     };
 
-    if (this.selectedFile) {
+    if (this.comprobantePrimero && this.selectedFile && this.archivoUrlSubido) {
+      // Ticket 1705: ya se subió al elegirlo; la huella la calcula el servidor del archivo guardado. Si no alcanzó a
+      // subirse, sigue el camino de siempre (lo sube ahora).
+      enviarATesoreria(this.archivoUrlSubido, "");
+    } else if (this.selectedFile) {
       Swal.fire({
         title: "Subiendo archivo...",
         text: "Por favor espere...",

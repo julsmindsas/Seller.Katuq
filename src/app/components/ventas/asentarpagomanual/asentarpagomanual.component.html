@@ -122,12 +122,30 @@
 
         <form [formGroup]="transaccionForm" class="modern-form">
           <div class="form-grid">
+            <!-- Ticket 1705 (bandera comprobantePrimero): paso 1, el comprobante; Katuq lo lee y sugiere los datos -->
+            <div class="form-group full-width" *ngIf="comprobantePrimero">
+              <div class="lectura-titulo">{{ 'tesoreria.registrarPago.paso1Titulo' | translate }}</div>
+              <p class="lectura-ayuda">{{ 'tesoreria.registrarPago.paso1Ayuda' | translate }}</p>
+              <ng-container *ngTemplateOutlet="zonaArchivo"></ng-container>
+              <div class="lectura-estado" *ngIf="subiendoArchivo || leyendo" role="status">
+                <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+                {{ (subiendoArchivo ? 'tesoreria.registrarPago.subiendoComprobante' : 'tesoreria.registrarPago.leyendo') | translate }}
+              </div>
+              <div class="lectura-estado lectura-estado--ok" *ngIf="!subiendoArchivo && !leyendo && lectura?.modo === 'ia'" role="status">
+                <i class="pi pi-check-circle" aria-hidden="true"></i> {{ mensajeLectura }}
+              </div>
+              <div class="lectura-estado lectura-estado--aviso" *ngIf="!subiendoArchivo && !leyendo && mensajeLectura && lectura?.modo !== 'ia'" role="status">
+                <i class="pi pi-info-circle" aria-hidden="true"></i> {{ mensajeLectura }}
+              </div>
+            </div>
+
             <!-- Fecha -->
             <div class="form-group">
               <label class="form-label" for="fecha">
                 <i class="pi pi-calendar"></i>
                 {{ 'Fecha de la transacción' | translate }}
                 <span class="required">*</span>
+                <ng-container *ngTemplateOutlet="insignia; context: { origen: origenCampo('fecha') }"></ng-container>
               </label>
               <input type="date" 
                      id="fecha" 
@@ -168,6 +186,7 @@
                 <i class="pi pi-dollar"></i>
                 {{ 'Valor' | translate }}
                 <span class="required">*</span>
+                <ng-container *ngTemplateOutlet="insignia; context: { origen: origenCampo('valor') }"></ng-container>
               </label>
               <div class="input-group">
                 <span class="input-group-text">$</span>
@@ -201,6 +220,7 @@
                 <i class="pi pi-file-o"></i>
                 {{ 'Número de comprobante' | translate }}
                 <span class="required">*</span>
+                <ng-container *ngTemplateOutlet="insignia; context: { origen: origenCampo('referencia') }"></ng-container>
               </label>
               <input type="text" 
                      id="numeroComprobante" 
@@ -214,35 +234,45 @@
               </div>
             </div>
 
-            <!-- Archivo -->
-            <div class="form-group full-width">
+            <!-- Ticket 1705: banco, hora y cuenta que recibió (solo con la bandera; los llena la lectura) -->
+            <ng-container *ngIf="comprobantePrimero">
+              <div class="form-group">
+                <label class="form-label" for="banco">
+                  <i class="pi pi-building"></i>
+                  {{ 'tesoreria.registrarPago.banco' | translate }}
+                  <ng-container *ngTemplateOutlet="insignia; context: { origen: origenCampo('banco') }"></ng-container>
+                </label>
+                <input type="text" id="banco" formControlName="banco" class="form-control" maxlength="40" autocomplete="off">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="hora">
+                  <i class="pi pi-clock"></i>
+                  {{ 'tesoreria.registrarPago.hora' | translate }}
+                  <ng-container *ngTemplateOutlet="insignia; context: { origen: origenCampo('hora') }"></ng-container>
+                </label>
+                <input type="time" id="hora" formControlName="hora" class="form-control">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cuentaUltimos4">
+                  <i class="pi pi-credit-card"></i>
+                  {{ 'tesoreria.registrarPago.cuentaDestino' | translate }}
+                  <ng-container *ngTemplateOutlet="insignia; context: { origen: origenCampo('cuentaDestinoUltimos4') }"></ng-container>
+                </label>
+                <input type="text" id="cuentaUltimos4" formControlName="cuentaUltimos4" class="form-control" inputmode="numeric"
+                       maxlength="4" autocomplete="off"
+                       [class.is-invalid]="transaccionForm.get('cuentaUltimos4')?.touched && transaccionForm.get('cuentaUltimos4')?.errors"
+                       [placeholder]="'tesoreria.registrarPago.cuentaDestinoEjemplo' | translate">
+                <small class="lectura-nota">{{ 'tesoreria.registrarPago.cuentaDestinoAyuda' | translate }}</small>
+              </div>
+            </ng-container>
+
+            <!-- Archivo (con la bandera comprobantePrimero va arriba, ticket 1705) -->
+            <div class="form-group full-width" *ngIf="!comprobantePrimero">
               <label class="form-label" for="archivo">
                 <i class="pi pi-upload"></i>
                 {{ 'Agregar archivo (opcional)' | translate }}
               </label>
-              <div class="file-upload-area" 
-                   [class.has-file]="selectedFile"
-                   (dragover)="onDragOver($event)"
-                   (dragleave)="onDragLeave($event)"
-                   (drop)="onDrop($event)">
-                <input type="file" 
-                       id="archivo" 
-                       class="file-input" 
-                       (change)="onFileChange($event)"
-                       accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
-                <div class="upload-content" *ngIf="!selectedFile">
-                  <i class="pi pi-cloud-upload upload-icon"></i>
-                  <p class="upload-text">{{ 'Arrastra un archivo aquí o haz clic para seleccionar' | translate }}</p>
-                  <small class="upload-hint">{{ 'Formatos permitidos: PDF, JPG, PNG, DOC' | translate }}</small>
-                </div>
-                <div class="file-selected" *ngIf="selectedFile">
-                  <i class="pi pi-file"></i>
-                  <span class="file-name">{{selectedFile.name}}</span>
-                  <button type="button" class="btn-remove-file" (click)="removeFile()">
-                    <i class="pi pi-times"></i>
-                  </button>
-                </div>
-              </div>
+              <ng-container *ngTemplateOutlet="zonaArchivo"></ng-container>
             </div>
 
             <!-- Notas -->
@@ -269,7 +299,7 @@
             <button type="submit" 
                     class="cfg-btn"
                     (click)="registrarTransaccion()"
-                    [disabled]="!transaccionForm.valid || valorExcedido">
+                    [disabled]="!transaccionForm.valid || valorExcedido || subiendoArchivo || leyendo">
               <i class="pi pi-check"></i>
               {{ 'Registrar transacción' | translate }}
             </button>
@@ -279,3 +309,38 @@
     </p-tabPanel>
   </p-tabView>
 </div>
+
+<!-- Zona para soltar o elegir el comprobante (arriba con la bandera comprobantePrimero, ticket 1705; abajo si no) -->
+<ng-template #zonaArchivo>
+  <div class="file-upload-area" 
+       [class.has-file]="selectedFile"
+       (dragover)="onDragOver($event)"
+       (dragleave)="onDragLeave($event)"
+       (drop)="onDrop($event)">
+    <input type="file" 
+           id="archivo" 
+           class="file-input" 
+           (change)="onFileChange($event)"
+           [attr.aria-label]="comprobantePrimero ? ('tesoreria.registrarPago.paso1Titulo' | translate) : null"
+           [accept]="comprobantePrimero ? '.pdf,.jpg,.jpeg,.png,.webp' : '.pdf,.jpg,.jpeg,.png,.doc,.docx'">
+    <div class="upload-content" *ngIf="!selectedFile">
+      <i class="pi pi-cloud-upload upload-icon"></i>
+      <p class="upload-text">{{ 'Arrastra un archivo aquí o haz clic para seleccionar' | translate }}</p>
+      <small class="upload-hint">{{ (comprobantePrimero ? 'tesoreria.registrarPago.fotoOCapturaJpgPng' : 'Formatos permitidos: PDF, JPG, PNG, DOC') | translate }}</small>
+    </div>
+    <div class="file-selected" *ngIf="selectedFile">
+      <i class="pi pi-file"></i>
+      <span class="file-name">{{selectedFile.name}}</span>
+      <button type="button" class="btn-remove-file" (click)="removeFile()">
+        <i class="pi pi-times"></i>
+      </button>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Insignia de un campo (ticket 1705): Leído / Editado / Revisar. Solo informa; el servidor decide qué quedó editado -->
+<ng-template #insignia let-origen="origen">
+  <small class="campo-origen campo-origen--ia" *ngIf="origen === 'ia'">{{ 'tesoreria.registrarPago.insigniaLeido' | translate }}</small>
+  <small class="campo-origen campo-origen--editado" *ngIf="origen === 'editado'">{{ 'tesoreria.registrarPago.insigniaEditado' | translate }}</small>
+  <small class="campo-origen campo-origen--revisar" *ngIf="origen === 'revisar'">{{ 'tesoreria.registrarPago.insigniaRevisar' | translate }}</small>
+</ng-template>
