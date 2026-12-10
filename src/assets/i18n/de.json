@@ -1513,6 +1513,8 @@
     "notificaciones.bandeja.allChannels": "Alle",
     "notificaciones.bandeja.searchPlaceholder": "Nach Namen suchen",
     "notificaciones.bandeja.mine": "Meine",
+    "notificaciones.bandeja.nuevos.titulo": "Neu",
+    "notificaciones.bandeja.nuevos.ayuda": "Offene, nicht zugewiesene Chats der letzten 30 Tage, auch die, die Opttia betreut",
     "notificaciones.bandeja.handledBy": "Betreut von {{nombre}}",
     "notificaciones.bandeja.unreadAria": "{{n}} ungelesen",
     "notificaciones.bandeja.showMore": "Weitere Chats anzeigen",

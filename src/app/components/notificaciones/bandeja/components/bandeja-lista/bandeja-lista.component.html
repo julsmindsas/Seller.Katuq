@@ -161,6 +161,24 @@
       >
         {{ 'notificaciones.bandeja.mine' | translate }}
       </button>
+      <!-- Ticket 1663: «Nuevos», chats abiertos sin asignar (cuenta lo cargado: con más páginas lleva «+») -->
+      <button
+        type="button"
+        class="bj-filtro"
+        *ngIf="mostrarNuevos"
+        [class.is-activo]="filtro.nuevos"
+        [attr.aria-pressed]="filtro.nuevos"
+        [attr.title]="'notificaciones.bandeja.nuevos.ayuda' | translate"
+        (click)="alternarNuevos()"
+      >
+        {{ 'notificaciones.bandeja.nuevos.titulo' | translate }}
+        <span
+          class="bj-filtro__cuenta"
+          *ngIf="nuevosTexto"
+          [attr.title]="puedeHaberMas ? ('notificaciones.bandeja2.cuentaCargados' | translate) : null"
+        >{{ nuevosTexto }}</span>
+        <span class="bj-solo-lector" *ngIf="nuevosTexto && puedeHaberMas">{{ 'notificaciones.bandeja2.cuentaCargados' | translate }}</span>
+      </button>
       <!-- Ticket 1660: un canal sin conectar se ofrece para conectarlo en Canales de atención -->
       <a
         class="bj-filtro bj-filtro--conectar"

@@ -77,6 +77,11 @@ export interface FiltroBandeja {
   sinResponder: boolean;
   /** Chats cuyo dueño es el usuario. */
   mios: boolean;
+  /**
+   * Ticket 1663: vista «Nuevos», chats abiertos sin asignar con algún mensaje en los últimos días (ver `esNuevo`).
+   * Solo cuenta en «Abiertos».
+   */
+  nuevos: boolean;
   /** Búsqueda por nombre. */
   busqueda: string;
   /** Solo quien coordina: correo del asesor, 'sin-asignar' o null (todos). */
@@ -105,6 +110,7 @@ export const FILTRO_BANDEJA_VACIO: FiltroBandeja = {
   lineId: null,
   sinResponder: false,
   mios: false,
+  nuevos: false,
   busqueda: "",
   asesor: null,
   colaId: null,

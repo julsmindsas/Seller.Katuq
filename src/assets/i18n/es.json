@@ -1513,6 +1513,8 @@
   "notificaciones.bandeja.allChannels": "Todos",
   "notificaciones.bandeja.searchPlaceholder": "Buscar por nombre",
   "notificaciones.bandeja.mine": "Míos",
+  "notificaciones.bandeja.nuevos.titulo": "Nuevos",
+  "notificaciones.bandeja.nuevos.ayuda": "Chats abiertos sin asignar de los últimos 30 días, también los que atiende Opttia",
   "notificaciones.bandeja.handledBy": "Atiende {{nombre}}",
   "notificaciones.bandeja.unreadAria": "{{n}} sin leer",
   "notificaciones.bandeja.showMore": "Ver más chats",

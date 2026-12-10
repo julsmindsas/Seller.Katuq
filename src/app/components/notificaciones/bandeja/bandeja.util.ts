@@ -65,6 +65,24 @@ export function esSinResponder(c: ConversacionResumen, ahoraMs: number = Date.no
   return Math.max(...fechas) >= ahoraMs - VENTANA_SIN_RESPONDER_DIAS * 24 * 60 * 60 * 1000;
 }
 
+/** Chat sin dueño. Sin threadId (número compartido de Katuq) no se puede asignar: no cuenta como «sin asignar». */
+export function esSinAsignar(c: ConversacionResumen): boolean {
+  return !!c.threadId && !(c.dueno?.email || "").trim();
+}
+
+/**
+ * Ticket 1663, vista «Nuevos»: chat abierto, sin asignar y con algún mensaje en los últimos
+ * `VENTANA_SIN_RESPONDER_DIAS` días, igual que «Sin asignar» de Equipo. Si no se sabe la fecha, cuenta.
+ * Incluye los chats sin dueño que atiende Opttia: la fila no dice si el bot los atiende (eso vive en la sesión del
+ * bot, no en el hilo), así que «En bot» no se puede separar desde aquí.
+ */
+export function esNuevo(c: ConversacionResumen, ahoraMs: number = Date.now()): boolean {
+  if (c.cerrado || !esSinAsignar(c)) return false;
+  const fechas = [Date.parse(c.ultimoEn || ""), Date.parse(c.sinResponderDesde || "")].filter((n) => Number.isFinite(n));
+  if (!fechas.length) return true;
+  return Math.max(...fechas) >= ahoraMs - VENTANA_SIN_RESPONDER_DIAS * 24 * 60 * 60 * 1000;
+}
+
 /**
  * Cifra de «Sin responder» de la lista (ticket 1670), igual a lo que muestra el filtro. El servidor cuenta los
  * hilos de atención que tienen `sinResponderDesde`; esas filas llegan con el dato (texto o null) y salen solo de su
@@ -331,11 +349,12 @@ export function filtrar(
     if (filtro.lineId && c.lineId !== filtro.lineId) return false;
     if (filtro.sinResponder && !esSinResponder(c)) return false;
     if (filtro.mios && (!yo || (c.dueno?.email || "").trim().toLowerCase() !== yo)) return false;
+    // Ticket 1663: «Nuevos» solo existe en «Abiertos».
+    if (filtro.nuevos && filtro.estado === "abiertos" && !esNuevo(c)) return false;
     if (filtro.asesor) {
       const dueno = (c.dueno?.email || "").trim().toLowerCase();
       if (filtro.asesor === ASESOR_SIN_ASIGNAR) {
-        // Sin threadId (número compartido) no se puede asignar: no cuenta como «sin asignar».
-        if (dueno || !c.threadId) return false;
+        if (!esSinAsignar(c)) return false;
       } else if (dueno !== filtro.asesor.trim().toLowerCase()) {
         return false;
       }

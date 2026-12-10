@@ -32,14 +32,14 @@ import {
   FiltroBandeja,
 } from "../../bandeja.models";
 import { MarcaEtiqueta, marcasDe } from "../../bandeja.catalogos";
-import { colaIdDe, contarSinResponder, filtrar, mezclar, normalizarTexto, telefonoDe } from "../../bandeja.util";
+import { colaIdDe, contarSinResponder, esNuevo, filtrar, mezclar, normalizarTexto, telefonoDe } from "../../bandeja.util";
 
 /**
  * Lo que la lista recuerda al volver (de un pedido, por ejemplo): sus filtros locales. La búsqueda no va: puede
  * ser el número o el nombre de un cliente, y lo guardado solo lleva claves internas.
  */
 export type FiltroListaGuardado = Partial<
-  Pick<FiltroBandeja, "canal" | "lineId" | "sinResponder" | "mios" | "estado" | "etiqueta">
+  Pick<FiltroBandeja, "canal" | "lineId" | "sinResponder" | "mios" | "nuevos" | "estado" | "etiqueta">
 >;
 
 /** Una fila ya lista para pintar: se arma una vez por cambio de datos o de filtro, no en cada ciclo. */
@@ -101,7 +101,7 @@ export interface ChipFiltro {
  * distintivo de canal, el número de WhatsApp si hay varios, el dueño y los no leídos. Solo presenta y
  * filtra lo que le pasan: no llama a ningún servicio. Quien la aloja carga los datos y abre el chat.
  *
- * Filtros: canal, número, «Sin responder», «Míos» y búsqueda por nombre. Todos locales, sobre lo cargado.
+ * Filtros: canal, número, «Sin responder», «Míos», «Nuevos» y búsqueda por nombre. Todos locales, sobre lo cargado.
  */
 @Component({
   selector: "app-bandeja-lista",
@@ -199,6 +199,8 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
   puedeHaberMas = false;
   /** La cifra de «Sin responder» puede quedarse corta (lleva «+»). */
   sinResponderMas = false;
+  /** Ticket 1663: cifra de «Nuevos» (sale de lo cargado: con más páginas por traer dice «3+»); vacío = 0. */
+  nuevosTexto = "";
   /** Cuántos de asesor, etiqueta, cola y número están puestos (cifra del botón «Filtros»). */
   filtrosActivos = 0;
   filtrosAbiertos = false;
@@ -262,6 +264,11 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
   /** «Míos» solo existe donde hay dueños de chat; si ya está activo se deja para poder apagarlo. */
   get mostrarMios(): boolean {
     return this.atencion || this.hayDuenos || this.filtro.mios;
+  }
+
+  /** Ticket 1663: «Nuevos» existe con la atención multiagente (hay dueños de chat) y solo en «Abiertos». */
+  get mostrarNuevos(): boolean {
+    return this.atencion && this.filtro.estado === "abiertos";
   }
 
   get mostrarAsesor(): boolean {
@@ -337,8 +344,15 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     this.cambiarFiltro({ sinResponder: !this.filtro.sinResponder });
   }
 
+  /** «Míos» y «Nuevos» se excluyen (un chat con dueño no está sin asignar): encender uno apaga el otro. */
   alternarMios(): void {
-    this.cambiarFiltro({ mios: !this.filtro.mios });
+    const mios = !this.filtro.mios;
+    this.cambiarFiltro(mios ? { mios, nuevos: false } : { mios });
+  }
+
+  alternarNuevos(): void {
+    const nuevos = !this.filtro.nuevos;
+    this.cambiarFiltro(nuevos ? { nuevos, mios: false } : { nuevos });
   }
 
   buscar(texto: string): void {
@@ -378,6 +392,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
       lineId: f.lineId,
       sinResponder: f.sinResponder,
       mios: f.mios,
+      nuevos: f.nuevos,
       estado: f.estado,
       etiqueta: f.etiqueta,
     });
@@ -406,6 +421,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     const pendiente: FiltroListaGuardado = {};
     if (typeof r.sinResponder === "boolean") listo.sinResponder = r.sinResponder;
     if (typeof r.mios === "boolean") listo.mios = r.mios;
+    if (typeof r.nuevos === "boolean") listo.nuevos = r.nuevos;
     if (r.canal) {
       if (this.canalesDisponibles.includes(r.canal)) listo.canal = r.canal;
       else pendiente.canal = r.canal;
@@ -466,6 +482,10 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     // El «+» solo cuando una parte de la cifra sale de lo cargado y quedan páginas sin traer.
     this.sinResponderMas = this.puedeHaberMas && (this.sinResponderServidor === null || cuenta.locales > 0);
     this.sinResponderTexto = this.sinResponderCount > 0 ? `${this.sinResponderCount}${this.sinResponderMas ? "+" : ""}` : "";
+    // Ticket 1663: «Nuevos» se cuenta de lo cargado, con «+» si quedan páginas por traer.
+    const ahoraMs = Date.now();
+    const nuevosCount = todas.filter((c) => esNuevo(c, ahoraMs)).length;
+    this.nuevosTexto = nuevosCount > 0 ? `${nuevosCount}${this.puedeHaberMas ? "+" : ""}` : "";
     this.chipsFiltro = this.armarChips();
     this.armarOpcionesCierre(todas);
     const f = this.filtro;

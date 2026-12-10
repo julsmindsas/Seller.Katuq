@@ -1693,6 +1693,8 @@
   "notificaciones.bandeja.allChannels": "All",
   "notificaciones.bandeja.searchPlaceholder": "Search by name",
   "notificaciones.bandeja.mine": "Mine",
+  "notificaciones.bandeja.nuevos.titulo": "New",
+  "notificaciones.bandeja.nuevos.ayuda": "Open unassigned chats from the last 30 days, including those Opttia is handling",
   "notificaciones.bandeja.handledBy": "Handled by {{nombre}}",
   "notificaciones.bandeja.unreadAria": "{{n}} unread",
   "notificaciones.bandeja.showMore": "Show more chats",

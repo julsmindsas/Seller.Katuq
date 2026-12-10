@@ -1681,6 +1681,8 @@
   "notificaciones.bandeja.allChannels": "Todos",
   "notificaciones.bandeja.searchPlaceholder": "Buscar por nome",
   "notificaciones.bandeja.mine": "Meus",
+  "notificaciones.bandeja.nuevos.titulo": "Novos",
+  "notificaciones.bandeja.nuevos.ayuda": "Conversas abertas sem atribuição dos últimos 30 dias, incluindo as que a Opttia atende",
   "notificaciones.bandeja.handledBy": "Atendido por {{nombre}}",
   "notificaciones.bandeja.unreadAria": "{{n}} não lidas",
   "notificaciones.bandeja.showMore": "Ver mais chats",
