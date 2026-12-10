@@ -168,6 +168,22 @@
         {{ 'notificaciones.comunicaciones.ajustes.soloAdmin' | translate }}
       </p>
 
+      <!-- Ticket 1661: puesta en marcha guiada; sale mientras falte algún paso obligatorio -->
+      <app-bandeja-puesta-marcha
+        [esAdmin]="esAdmin"
+        [asesores]="asesoresConfig"
+        [colas]="colas"
+        [ajustes]="r.ajustes || null"
+        [motivosCierre]="motivosCierre"
+        [etiquetas]="etiquetasCat"
+        [rapidos]="rapidos"
+        [guardandoCat]="guardandoCat"
+        [errorCatClave]="errorCatClave"
+        [errorCatMensaje]="errorCatMensaje"
+        (irSeccion)="irASeccion($event)"
+        (cargarSugeridas)="cargarSugeridas.emit($event)"
+      ></app-bandeja-puesta-marcha>
+
       <div class="eq-aj" [class.eq-aj--abierta]="!!seccion" [class.eq-aj--sola]="secciones.length < 2">
         <nav class="eq-aj__nav" *ngIf="secciones.length > 1" [attr.aria-label]="'notificaciones.bandeja.ajustesNav.aria' | translate">
           <button
@@ -191,7 +207,7 @@
           </button>
         </nav>
 
-        <div class="eq-aj__contenido">
+        <div class="eq-aj__contenido" id="eq-aj-contenido">
           <button type="button" class="eq-aj__volver" *ngIf="secciones.length > 1" (click)="volverAlMenu()">
             <i class="fa fa-angle-left" aria-hidden="true"></i>
             <span class="eq-aj__volver-texto">{{ 'notificaciones.bandeja.ajustesNav.volver' | translate }}</span>

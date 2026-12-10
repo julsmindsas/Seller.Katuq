@@ -1,0 +1,83 @@
+<section class="arr-card" *ngIf="!avance.completa" aria-labelledby="arr-titulo">
+  <div class="arr-cabeza">
+    <div class="arr-textos">
+      <span class="arr-eyebrow">{{ 'notificaciones.bandeja.puestaMarcha.eyebrow' | translate }}</span>
+      <h2 class="arr-titulo" id="arr-titulo">{{ 'notificaciones.bandeja.puestaMarcha.titulo' | translate }}</h2>
+      <span class="arr-sub">{{ 'notificaciones.bandeja.puestaMarcha.sub' | translate }}</span>
+    </div>
+    <button type="button" class="arr-btn arr-btn--sec" [attr.aria-expanded]="!plegada" aria-controls="arr-lista" (click)="alternar()">
+      {{ (plegada ? 'notificaciones.bandeja.puestaMarcha.ver' : 'notificaciones.bandeja.puestaMarcha.ocultar') | translate }}
+    </button>
+  </div>
+
+  <div class="arr-avance">
+    <span class="arr-avance__texto">{{ 'notificaciones.bandeja.puestaMarcha.avance' | translate: { hechos: avance.hechos, total: avance.total } }}</span>
+    <div
+      class="arr-barra"
+      role="progressbar"
+      aria-valuemin="0"
+      [attr.aria-valuemax]="avance.total"
+      [attr.aria-valuenow]="avance.hechos"
+      [attr.aria-label]="'notificaciones.bandeja.puestaMarcha.avanceAria' | translate"
+    >
+      <span class="arr-barra__relleno" [style.width.%]="porcentaje"></span>
+    </div>
+  </div>
+
+  <span class="arr-aviso" *ngIf="!esAdmin">{{ 'notificaciones.bandeja.puestaMarcha.soloAdmin' | translate }}</span>
+
+  <ol class="arr-lista" id="arr-lista" *ngIf="!plegada">
+    <li
+      class="arr-paso"
+      *ngFor="let p of avance.pasos; let i = index; trackBy: trackPaso"
+      [class.arr-paso--hecho]="p.estado === 'hecho'"
+    >
+      <span class="arr-paso__icono" [class.arr-paso__icono--hecho]="p.estado === 'hecho'" aria-hidden="true">
+        <i class="pi pi-check" *ngIf="p.estado === 'hecho'"></i>
+        <span class="arr-paso__num" *ngIf="p.estado !== 'hecho'">{{ i + 1 }}</span>
+      </span>
+
+      <span class="arr-paso__textos">
+        <span class="arr-paso__titulo">{{ textosPaso[p.id].titulo | translate }}</span>
+        <span class="arr-paso__desc">{{ textosPaso[p.id].desc | translate }}</span>
+        <span class="arr-etiquetas">
+          <span class="arr-estado" [ngClass]="'arr-estado--' + p.estado">
+            {{ textosEstado[p.estado] | translate }}
+          </span>
+          <span class="arr-estado arr-estado--costo" *ngIf="p.opcional">{{ 'notificaciones.bandeja.puestaMarcha.opcional' | translate }}</span>
+        </span>
+
+        <!-- Confirmación de las sugeridas: en línea, sin ventanas -->
+        <span class="arr-confirma" role="group" *ngIf="confirmando === p.id">
+          <span class="arr-confirma__texto">
+            {{ (p.id === 'rapidos' ? 'notificaciones.bandeja.puestaMarcha.sugeridas.confirmarRapidos' : 'notificaciones.bandeja.puestaMarcha.sugeridas.confirmarEtiquetas') | translate: { nombres: nombresEtiquetas } }}
+          </span>
+          <span class="arr-confirma__botones">
+            <button type="button" class="arr-btn" [disabled]="ocupado" (click)="confirmar()">
+              {{ 'notificaciones.bandeja.puestaMarcha.sugeridas.si' | translate }}
+            </button>
+            <button type="button" class="arr-btn arr-btn--sec" (click)="cancelar()">
+              {{ 'notificaciones.bandeja.puestaMarcha.sugeridas.no' | translate }}
+            </button>
+          </span>
+        </span>
+        <span class="arr-error" role="alert" *ngIf="errorDe(p.id) as err">{{ err }}</span>
+      </span>
+
+      <span class="arr-paso__acciones">
+        <button
+          type="button"
+          class="arr-btn"
+          *ngIf="p.estado !== 'hecho' && puedeSugerir(p.id) && confirmando !== p.id"
+          [disabled]="ocupado"
+          (click)="pedirConfirmacion(p.id)"
+        >
+          {{ (ocupado && guardandoCat === p.id ? 'notificaciones.bandeja.puestaMarcha.sugeridas.cargando' : 'notificaciones.bandeja.puestaMarcha.sugeridas.cargar') | translate }}
+        </button>
+        <button type="button" class="arr-btn arr-btn--sec" *ngIf="puedeIr(p)" (click)="ir(p)">
+          {{ (p.estado === 'hecho' ? 'notificaciones.bandeja.puestaMarcha.revisar' : 'notificaciones.bandeja.puestaMarcha.ir') | translate }}
+        </button>
+      </span>
+    </li>
+  </ol>
+</section>

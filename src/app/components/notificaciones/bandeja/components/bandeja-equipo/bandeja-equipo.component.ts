@@ -114,6 +114,8 @@ export class BandejaEquipoComponent implements OnChanges {
   /** Ticket 1662: la lista de personas marcadas para guardar. */
   @Output() guardarAsesores = new EventEmitter<AsesorMarcado[]>();
   @Output() reintentarAsesores = new EventEmitter<void>();
+  /** Ticket 1661: sugeridas confirmadas en la puesta en marcha (quien aloja revisa que la lista siga vacía). */
+  @Output() cargarSugeridas = new EventEmitter<{ clave: 'rapidos' | 'etiquetas'; parcial: Partial<CatalogosAtencion> }>();
 
   readonly minutosMax = 240;
   readonly sinAsignar = ASESOR_SIN_ASIGNAR;
@@ -151,6 +153,16 @@ export class BandejaEquipoComponent implements OnChanges {
 
   volverAlMenu(): void {
     this.seccion = null;
+  }
+
+  /** Ticket 1661: un paso de la puesta en marcha abre su sección y la trae a la vista (en el celular queda abajo). */
+  irASeccion(id: string): void {
+    if (!this.secciones.some((s) => s.id === id)) return;
+    this.abrirSeccion(id);
+    if (typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') return;
+    window.requestAnimationFrame(() =>
+      document.getElementById('eq-aj-contenido')?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
+    );
   }
 
   /** Dato corto de cada sección en el menú (cuántos hay); vacío si no aplica. */

@@ -896,7 +896,8 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
     }
     // Al entrar a la configuración se trae el catálogo al día (lo escrito en una tarjeta no se pisa: ver `sucio`).
     if ((vista === "equipo" || vista === "ajustes") && this.esAdmin) this.cargarCatalogos();
-    if (vista === "ajustes" && this.esAdmin) this.cargarAsesores();
+    // Ticket 1661: la puesta en marcha también le muestra a quien supervisa si ya hay asesores marcados.
+    if (vista === "ajustes") this.cargarAsesores();
   }
 
   /** Pestañas con flechas, Inicio y Fin (patrón de pestañas): mueven la elegida y el foco. */
@@ -1276,6 +1277,41 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
       });
   }
 
+  /**
+   * Ticket 1661: «Cargar sugeridas» de la puesta en marcha (solo el administrador). Antes de guardar se vuelve a
+   * leer el catálogo: si la lista ya no está vacía (otra persona u otra pestaña la llenó) no se guarda nada y se
+   * muestra lo que hay. Así nunca se pisa lo que el comercio ya tenía.
+   */
+  cargarSugeridas(clave: "rapidos" | "etiquetas", parcial: Partial<CatalogosAtencion>): void {
+    if (!this.esAdmin || this.guardandoCat) return;
+    const nuevos = clave === "rapidos" ? parcial.rapidos : parcial.etiquetas;
+    if (!Array.isArray(nuevos) || !nuevos.length) return;
+    this.guardandoCat = clave;
+    this.okCat = "";
+    this.errorCatClave = "";
+    this.errorCatMensaje = "";
+    this.atencionSrv
+      .catalogos()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (actual) => {
+          this.guardandoCat = "";
+          const yaTiene = clave === "rapidos" ? actual.rapidos.length > 0 : actual.etiquetas.length > 0;
+          if (yaTiene) {
+            this.catalogosFirma = JSON.stringify(actual);
+            this.aplicarCatalogos(actual);
+            return;
+          }
+          this.guardarCatalogos(clave, clave === "rapidos" ? { rapidos: nuevos as RespuestaRapida[] } : { etiquetas: nuevos as EtiquetaChat[] });
+        },
+        error: (err) => {
+          this.guardandoCat = "";
+          this.errorCatClave = clave;
+          this.errorCatMensaje = this.mensajeDe(err, "notificaciones.bandeja.puestaMarcha.sugeridas.error");
+        },
+      });
+  }
+
   /** El mensaje del servidor (422 en español) o el texto general. */
   private mensajeDe(err: any, claveGeneral: string): string {
     const m = err?.error?.message;
@@ -1502,9 +1538,12 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
       });
   }
 
-  /** Ticket 1662: todo el equipo con su marca, para la tarjeta «Quién atiende chats». Solo el administrador. */
+  /**
+   * Ticket 1662: todo el equipo con su marca, para la tarjeta «Quién atiende chats» (solo el administrador la ve).
+   * Ticket 1661: también quien coordina, para el paso 1 de la puesta en marcha (el servidor lo permite: GET coordina).
+   */
   cargarAsesores(): void {
-    if (!this.atencion || !this.esAdmin || this.asesoresCargando) return;
+    if (!this.atencion || !this.coordina || this.asesoresCargando) return;
     this.asesoresCargando = true;
     this.asesoresError = false;
     this.atencionSrv

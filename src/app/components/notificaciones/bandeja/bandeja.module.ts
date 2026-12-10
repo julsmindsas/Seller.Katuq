@@ -18,6 +18,7 @@ import { BandejaInformesComponent } from "./components/bandeja-informes/bandeja-
 import { BandejaRelacionadosComponent } from "./components/bandeja-relacionados/bandeja-relacionados.component";
 import { BandejaRapidosComponent } from "./components/bandeja-rapidos/bandeja-rapidos.component";
 import { BandejaAsesoresComponent } from "./components/bandeja-asesores/bandeja-asesores.component";
+import { BandejaPuestaMarchaComponent } from "./components/bandeja-puesta-marcha/bandeja-puesta-marcha.component";
 
 /**
  * Bandeja única (conv-bandeja-unica): todos los canales en una sola lista. Módulo lazy y pequeño: reutiliza
@@ -36,6 +37,7 @@ import { BandejaAsesoresComponent } from "./components/bandeja-asesores/bandeja-
     BandejaEtiquetasComponent,
     BandejaRapidosComponent,
     BandejaAsesoresComponent,
+    BandejaPuestaMarchaComponent,
     BandejaInformesComponent,
     BandejaRelacionadosComponent,
   ],
