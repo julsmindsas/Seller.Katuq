@@ -75,6 +75,22 @@
           <label class="ct-label" for="asunto">{{ 'soporte.soporte.asunto' | translate }}</label>
           <input id="asunto" type="text" formControlName="asunto" class="ct-input" [class.is-ok]="asuntoOk"
             [placeholder]="'soporte.soporte.ejElTotalDelTicket' | translate" />
+          <!-- Ticket 1440: artículos del centro de ayuda según el asunto; solo enlaces, no frenan el envío. -->
+          <div class="ct-ayuda-zona" aria-live="polite">
+            <div class="ct-ayuda" *ngIf="sugerenciasAyuda.length">
+              <span class="ct-ayuda-titulo">{{ 'soporte.soporte.antesDeEnviarloQuizasTeSirva' | translate }}</span>
+              <ul class="ct-ayuda-lista">
+                <li *ngFor="let a of sugerenciasAyuda; trackBy: porIdAyuda">
+                  <a class="ct-ayuda-enlace" [routerLink]="['/centro-de-ayuda/articulo', a.id]" target="_blank" rel="noopener">
+                    <i class="fa fa-book" aria-hidden="true"></i>
+                    <span class="ct-ayuda-texto">{{ a.title }}</span>
+                    <span class="ct-ayuda-oculto">{{ 'soporte.soporte.seAbreEnOtraPestana' | translate }}</span>
+                    <i class="fa fa-external-link" aria-hidden="true"></i>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
 
         <div class="ct-field">

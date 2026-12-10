@@ -126,6 +126,51 @@
   .support-link:hover { background: var(--menu-soft); color: var(--menu-accent); }
   .support-icon { flex: 0 0 34px; height: 34px; display: grid; place-items: center; color: var(--menu-muted); background: var(--menu-soft); border: 1px solid var(--menu-line); border-radius: 10px; font-size: 16px; }
   .support-copy { flex: 1; min-width: 0; strong { display: block; color: var(--menu-ink); font-size: 12px; font-weight: 600; } small { display: block; margin-top: 3px; color: var(--menu-muted); font-size: 12px; line-height: 1.5; } }
+
+  // Centro de ayuda (ticket 1440). Plano, con los colores del panel. Todo span lleva color y tamaño propios
+  // (el tema global pinta de azul los span creados por *ngIf) y ninguna clase lleva «p-».
+  .ayuda-bloque { display: flex; flex-direction: column; gap: 6px; padding: 0 2px; }
+  .ayuda-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; color: inherit; font-size: 12px; }
+  .ayuda-buscador {
+    display: flex; align-items: center; gap: 8px; margin: 0; min-height: 40px; padding: 0 12px;
+    color: var(--menu-muted); background: var(--menu-bg); border: 1px solid var(--menu-line); border-radius: 11px;
+    transition: border-color .18s ease;
+    i { font-size: 13px; }
+    input {
+      flex: 1; min-width: 0; height: 38px; padding: 0; color: var(--menu-ink); background: transparent;
+      border: 0; outline: 0; box-shadow: none; font-family: inherit; font-size: 13px; letter-spacing: normal;
+      &::placeholder { color: var(--menu-muted); opacity: 1; }
+    }
+    &:focus-within { border-color: var(--menu-accent); box-shadow: 0 0 0 3px var(--menu-tint); }
+  }
+  .ayuda-estado:empty { display: none; }
+  .ayuda-nota { display: block; padding: 2px 4px; color: var(--menu-muted); font-size: 12px; line-height: 1.45; letter-spacing: normal; }
+  .ayuda-subtitulo { display: block; margin: 6px 4px 0; color: var(--menu-muted); font-size: 11px; font-weight: 650; line-height: 1.4; letter-spacing: .8px; text-transform: uppercase; }
+  .ayuda-lista { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .ayuda-item {
+    display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 9px 10px;
+    color: var(--menu-muted); background: transparent; border: 0; border-radius: 11px; transition: background .18s ease;
+    > i { flex: 0 0 auto; margin-top: 2px; color: var(--menu-accent); font-size: 13px; }
+    &:hover { background: var(--menu-soft); }
+    &:hover .ayuda-item__titulo { color: var(--menu-accent); }
+  }
+  .ayuda-item__copia { display: block; flex: 1; min-width: 0; color: var(--menu-ink); font-size: 12px; }
+  .ayuda-item__titulo { display: block; color: var(--menu-ink); font-size: 12px; font-weight: 600; line-height: 1.45; letter-spacing: normal; overflow-wrap: anywhere; }
+  .ayuda-item__texto {
+    display: -webkit-box; margin-top: 2px; overflow: hidden; color: var(--menu-muted); font-size: 12px; line-height: 1.45;
+    letter-spacing: normal; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere;
+  }
+  .ayuda-ver-todo {
+    display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin: 2px 0 0; padding: 7px 10px;
+    color: var(--menu-accent); background: transparent; border: 0; border-radius: 11px; font-size: 12px; font-weight: 650;
+    i { font-size: 10px; transition: transform .18s ease; }
+    &:hover { background: var(--menu-tint); }
+    &:hover i { transform: translateX(3px); }
+  }
+  .ayuda-ver-todo__texto { color: var(--menu-accent); font-size: 12px; font-weight: 650; letter-spacing: normal; }
+  // El reset global quita el outline de todo botón con !important: se devuelve el foco visible.
+  .ayuda-item:focus-visible, .ayuda-ver-todo:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+
   .opttia-menu-footer { display: flex; justify-content: space-between; align-items: center; padding: 13px 22px; border-top: 1px solid var(--menu-line); color: var(--menu-muted); font-size: 12px; }
   .menu-brand { color: var(--menu-ink); font-size: 12px; font-weight: 750; letter-spacing: -.4px; }
 
@@ -219,5 +264,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .opttia-launcher .opttia-menu { animation: none; }
-  .opttia-launcher button, .opttia-launcher .feature-action i { transition: none; }
+  .opttia-launcher button, .opttia-launcher .feature-action i, .opttia-launcher .ayuda-ver-todo i,
+  .opttia-launcher .ayuda-buscador { transition: none; }
 }

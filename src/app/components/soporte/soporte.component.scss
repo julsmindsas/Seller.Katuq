@@ -336,6 +336,50 @@ select.ct-input { cursor: pointer; font-size: 13.5px; }
   &.is-ok { color: $ok; }
 }
 
+/* Ticket 1440: artículos sugeridos bajo el asunto. Plano; todo span con color y tamaño propios; sin clases con «p-». */
+.ct-ayuda {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: #F4F1FF;
+  border: 1px solid #E4DCFF;
+  border-radius: 11px;
+}
+
+.ct-ayuda-titulo {
+  display: block;
+  margin-bottom: 4px;
+  color: $texto2;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: normal;
+}
+
+.ct-ayuda-lista { margin: 0; padding: 0; list-style: none; }
+
+.ct-ayuda-enlace {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 2px;
+  color: $acento;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-decoration: none;
+  border-radius: 8px;
+
+  i { flex: 0 0 auto; font-size: 12px; }
+  &:hover .ct-ayuda-texto { text-decoration: underline; }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+}
+
+.ct-ayuda-texto { flex: 1; min-width: 0; color: $acento; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+
+.ct-ayuda-oculto {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  color: inherit; font-size: 12px;
+}
+
 /* ===== 3. Evidencia ===== */
 .ct-drop {
   width: 100%;

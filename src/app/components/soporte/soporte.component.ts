@@ -1,12 +1,16 @@
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { SecurityService } from '../../shared/services/security/security.service';
 import { TicketsSoporteService } from '../../shared/services/soporte/tickets-soporte.service';
 import Swal from 'sweetalert2';
 import { AngularFireStorage } from '@angular/fire/compat/storage';
-import { finalize } from 'rxjs/operators';
+import { Subscription, of } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, finalize, map, switchMap } from 'rxjs/operators';
 import { CATEGORIAS_TICKET, CATEGORIA_POR_DEFECTO, subcategoriasDe } from '../../shared/data/clasificacion-tickets';
+import { CompanyFeaturesService } from '../../shared/services/company-features.service';
+import { CentroAyudaService } from '../centro-de-ayuda/centro-ayuda.service';
+import { ArticuloAyuda } from '../centro-de-ayuda/centro-ayuda.models';
 
 import { TranslateService } from '@ngx-translate/core';
 @Component({
@@ -14,7 +18,7 @@ import { TranslateService } from '@ngx-translate/core';
   templateUrl: './soporte.component.html',
   styleUrls: ['./soporte.component.scss']
 })
-export class SoporteComponent implements OnInit {
+export class SoporteComponent implements OnInit, OnDestroy {
   @ViewChild('fileInput') fileInput!: ElementRef;
   
   ticketForm: FormGroup;
@@ -85,13 +89,20 @@ export class SoporteComponent implements OnInit {
   selectedPreviewImage: string = ''; // Added for image preview modal
   selectedPreviewVideo: any = { url: '', type: '' }; // Added for video preview modal
 
+  // Ticket 1440 (D-628, fase 2): artículos del centro de ayuda que podrían resolver lo que escribe en el asunto.
+  // Solo enlaces; no cambian la validación ni el envío del ticket.
+  sugerenciasAyuda: ArticuloAyuda[] = [];
+  private sugerenciasAyudaSub?: Subscription;
+
   constructor(
     private fb: FormBuilder,
     private router: Router,
     private securityService: SecurityService,
     private ticketsSoporte: TicketsSoporteService,
     private storage: AngularFireStorage,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private features: CompanyFeaturesService,
+    private centroAyuda: CentroAyudaService
   ) {
     // Get currently logged in user
     this.currentUser = this.getCurrentUser();
@@ -182,6 +193,40 @@ export class SoporteComponent implements OnInit {
     this.ticketForm.get('categoria')?.valueChanges.subscribe((selectedCategory) => {
       this.onCategoryChange(selectedCategory);
     });
+
+    this.sugerirArticulosDeAyuda();
+  }
+
+  ngOnDestroy(): void {
+    this.sugerenciasAyudaSub?.unsubscribe();
+  }
+
+  /**
+   * Con la bandera `centroDeAyuda`, busca hasta 3 artículos con lo que va escribiendo en el asunto (3 letras o más,
+   * con espera al escribir). Si el servidor falla o responde 403, no muestra nada y deja de buscar.
+   */
+  private sugerirArticulosDeAyuda(): void {
+    const asunto = this.ticketForm.get('asunto');
+    if (!asunto || !this.features.isEnabled('centroDeAyuda')) return;
+    let disponible = true;
+    this.sugerenciasAyudaSub = asunto.valueChanges.pipe(
+      map((v) => String(v || '').trim()),
+      debounceTime(500),
+      distinctUntilChanged(),
+      switchMap((q) => !disponible || q.length < 3
+        ? of([] as ArticuloAyuda[])
+        : this.centroAyuda.articulosDeFondo({ q, limit: 3 }).pipe(
+          map((r) => (Array.isArray(r?.data) ? r.data.slice(0, 3) : [])),
+          catchError(() => {
+            disponible = false;
+            return of([] as ArticuloAyuda[]);
+          }),
+        )),
+    ).subscribe((lista) => (this.sugerenciasAyuda = lista));
+  }
+
+  porIdAyuda(_: number, a: ArticuloAyuda): string {
+    return a.id;
   }
 
   // Calculate form completion percentage

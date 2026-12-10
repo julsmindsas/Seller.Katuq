@@ -9,7 +9,16 @@ import { VoiceAgentService, VoiceAgentConfig, VisualStep } from '../../services/
 import { ToolAdapter, TOOL_ADAPTER } from '../../services/tools/tool-adapter';
 import { SubscriptionService } from '../../services/subscription.service';
 import { OpttiaChatService } from '../../services/opttia-chat.service';
-import { Subscription } from 'rxjs';
+import { Subject, Subscription, of } from 'rxjs';
+import { catchError, debounceTime, map, switchMap } from 'rxjs/operators';
+import { CompanyFeaturesService } from '../../services/company-features.service';
+import { NavService } from '../../services/nav.service';
+import { CentroAyudaService } from '../../../components/centro-de-ayuda/centro-ayuda.service';
+import { ArticuloAyuda } from '../../../components/centro-de-ayuda/centro-ayuda.models';
+import { articulosParaPantalla, moduloDeRuta } from '../../../components/centro-de-ayuda/ayuda-para-pantalla';
+
+/** Letras mínimas para buscar (el servidor responde 400 con menos). */
+const AYUDA_MIN_LETRAS = 3;
 
 @Component({
   selector: 'app-floating-button',
@@ -54,6 +63,20 @@ export class FloatingButtonComponent implements OnInit, OnDestroy {
   private openRequestSub?: Subscription;
   private menuToggleSub?: Subscription;
 
+  // Centro de ayuda en el panel (D-628, fase 2, ticket 1440). Solo con la bandera `centroDeAyuda`; si el
+  // servidor falla o responde 403, el bloque se oculta y el resto del panel sigue igual.
+  public ayudaVisible = false;
+  public ayudaTexto = '';
+  public ayudaResultados: ArticuloAyuda[] = [];
+  /** Hay una búsqueda en camino para el texto actual. */
+  public ayudaBuscando = false;
+  /** Ya llegó la respuesta para el texto actual (para decir «no encontramos» solo después de buscar). */
+  public ayudaBuscado = false;
+  public ayudaPantalla: ArticuloAyuda[] = [];
+  private ayudaListadoSub?: Subscription;
+  private ayudaBusquedaSub?: Subscription;
+  private readonly ayudaBusca$ = new Subject<string>();
+
   constructor(
     public authService: AuthService,
     private elementRef: ElementRef,
@@ -64,7 +87,10 @@ export class FloatingButtonComponent implements OnInit, OnDestroy {
     @Inject(TOOL_ADAPTER) private toolAdapter: ToolAdapter,
     private voiceAgentService: VoiceAgentService,
     private subscriptionService: SubscriptionService,
-    private opttiaChat: OpttiaChatService
+    private opttiaChat: OpttiaChatService,
+    private features: CompanyFeaturesService,
+    private centroAyuda: CentroAyudaService,
+    private nav: NavService
   ) {
     this.useModelBig = environment.useModelBig;
 
@@ -143,6 +169,25 @@ export class FloatingButtonComponent implements OnInit, OnDestroy {
     this.opttiaChat.setLauncherDisponible(true);
     this.menuToggleSub = this.opttiaChat.menuToggleRequested$.subscribe(() => this.toggleOptionsPanel());
 
+    // Buscador del centro de ayuda: espera a que la persona deje de escribir y descarta respuestas viejas.
+    this.ayudaBusquedaSub = this.ayudaBusca$.pipe(
+      debounceTime(350),
+      switchMap((q) => q.length < AYUDA_MIN_LETRAS
+        ? of({ q, lista: null as ArticuloAyuda[] | null })
+        : this.centroAyuda.articulosDeFondo({ q, limit: 5 }).pipe(
+          map((r) => ({ q, lista: Array.isArray(r?.data) ? r.data : [] })),
+          catchError(() => {
+            this.ocultarAyuda();
+            return of({ q, lista: null as ArticuloAyuda[] | null });
+          }),
+        )),
+    ).subscribe(({ q, lista }) => {
+      if (q !== this.ayudaTexto.trim()) return;
+      this.ayudaBuscando = false;
+      this.ayudaResultados = lista || [];
+      this.ayudaBuscado = lista !== null;
+    });
+
     // Una pantalla pidió abrir Opttia con una pregunta ya escrita (D-401).
     this.openRequestSub = this.opttiaChat.openRequested$.subscribe(() => {
       this.selectedMode = 'opttia';
@@ -176,7 +221,8 @@ export class FloatingButtonComponent implements OnInit, OnDestroy {
 
     // Simplemente alternar el panel de opciones
     this.optionsPanelVisible = !this.optionsPanelVisible;
-    
+    if (this.optionsPanelVisible) this.prepararAyuda();
+
     // Si cerramos el panel, cerrar también el chat si está abierto
     if (!this.optionsPanelVisible && this.chatFormVisible) {
       this.chatFormVisible = false;
@@ -839,11 +885,61 @@ export class FloatingButtonComponent implements OnInit, OnDestroy {
   }
 
   // Método público para navegación desde el template
-  public navigateTo(route: string, event: MouseEvent): void {
+  public navigateTo(route: string | string[], event: MouseEvent): void {
     event.stopPropagation();
-    this.router.navigate([route]);
+    this.router.navigate(Array.isArray(route) ? route : [route]);
     this.optionsPanelVisible = false;
     this.saveState();
+  }
+
+  // ── Centro de ayuda en el panel (ticket 1440) ────────────────────────
+
+  get ayudaBusquedaActiva(): boolean {
+    return this.ayudaTexto.trim().length >= AYUDA_MIN_LETRAS;
+  }
+
+  /**
+   * Al abrir el panel (no en cada navegación): con la bandera, pide el listado una vez y elige hasta 3
+   * artículos para la pantalla actual con sus `routes` o, si ninguno la nombra, con el módulo del menú.
+   */
+  private prepararAyuda(): void {
+    this.ayudaListadoSub?.unsubscribe();
+    this.ayudaTexto = '';
+    this.ayudaResultados = [];
+    this.ayudaBuscando = false;
+    this.ayudaBuscado = false;
+    this.ayudaPantalla = [];
+    // Corta una búsqueda que haya quedado en camino desde la apertura anterior.
+    this.ayudaBusca$.next('');
+    this.ayudaVisible = this.features.isEnabled('centroDeAyuda');
+    if (!this.ayudaVisible) return;
+    const url = this.router.url;
+    this.ayudaListadoSub = this.centroAyuda.articulosDeFondo().subscribe({
+      next: (r) => {
+        this.ayudaPantalla = articulosParaPantalla(url, r?.data, moduloDeRuta(url, this.nav.ALLMENUITEMS), 3);
+      },
+      error: () => this.ocultarAyuda(),
+    });
+  }
+
+  private ocultarAyuda(): void {
+    this.ayudaVisible = false;
+    this.ayudaBuscando = false;
+    this.ayudaResultados = [];
+    this.ayudaPantalla = [];
+  }
+
+  alEscribirAyuda(valor: string): void {
+    this.ayudaTexto = String(valor || '');
+    const q = this.ayudaTexto.trim();
+    this.ayudaBuscando = q.length >= AYUDA_MIN_LETRAS;
+    this.ayudaBuscado = false;
+    if (!this.ayudaBuscando) this.ayudaResultados = [];
+    this.ayudaBusca$.next(q);
+  }
+
+  porIdAyuda(_: number, a: ArticuloAyuda): string {
+    return a.id;
   }
 
   // Método para manejar errores del agente de voz
@@ -863,6 +959,8 @@ export class FloatingButtonComponent implements OnInit, OnDestroy {
     this.opttiaChat.setLauncherDisponible(false);
     this.menuToggleSub?.unsubscribe();
     this.openRequestSub?.unsubscribe();
+    this.ayudaListadoSub?.unsubscribe();
+    this.ayudaBusquedaSub?.unsubscribe();
     // Detener sesión de voz si está activa
     if (this.voiceAgentService.isSessionActive()) {
       this.voiceAgentService.stopVoiceSession();

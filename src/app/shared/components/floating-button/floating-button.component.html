@@ -43,6 +43,56 @@
         <i class="fa fa-external-link" aria-hidden="true"></i>
       </a>
 
+      <!-- Centro de ayuda (D-628, fase 2, ticket 1440): solo con la bandera centroDeAyuda; si falla, no se muestra. -->
+      <ng-container *ngIf="ayudaVisible">
+        <h3 class="menu-section-title" id="opttia-ayuda-titulo">{{ 'asistentes.floatingButton.centroDeAyuda' | translate }}</h3>
+        <section class="ayuda-bloque" aria-labelledby="opttia-ayuda-titulo">
+          <label class="ayuda-buscador">
+            <span class="ayuda-oculto">{{ 'asistentes.floatingButton.buscarEnElCentroDeAyuda' | translate }}</span>
+            <i class="fa fa-search" aria-hidden="true"></i>
+            <input type="search" [value]="ayudaTexto" (input)="alEscribirAyuda($any($event.target).value)"
+              maxlength="200" autocomplete="off" [placeholder]="'asistentes.floatingButton.comoHagoPara' | translate">
+          </label>
+          <div class="ayuda-estado" aria-live="polite">
+            <span class="ayuda-nota" *ngIf="ayudaTexto.trim().length > 0 && !ayudaBusquedaActiva">{{ 'asistentes.floatingButton.escribeAlMenos3Letras' | translate }}</span>
+            <span class="ayuda-nota" *ngIf="ayudaBusquedaActiva && ayudaBuscando">{{ 'asistentes.floatingButton.buscandoArticulos' | translate }}</span>
+            <span class="ayuda-nota" *ngIf="ayudaBusquedaActiva && !ayudaBuscando && ayudaBuscado && !ayudaResultados.length">{{ 'asistentes.floatingButton.noEncontramosArticulos' | translate }}</span>
+          </div>
+
+          <ul class="ayuda-lista" *ngIf="ayudaBusquedaActiva && !ayudaBuscando && ayudaResultados.length"
+            [attr.aria-label]="'asistentes.floatingButton.articulosEncontrados' | translate">
+            <li *ngFor="let a of ayudaResultados; trackBy: porIdAyuda">
+              <button type="button" class="ayuda-item" (click)="navigateTo(['/centro-de-ayuda/articulo', a.id], $event)">
+                <i class="fa fa-book" aria-hidden="true"></i>
+                <span class="ayuda-item__copia">
+                  <span class="ayuda-item__titulo">{{ a.title }}</span>
+                  <span class="ayuda-item__texto" *ngIf="a.summary">{{ a.summary }}</span>
+                </span>
+              </button>
+            </li>
+          </ul>
+
+          <ng-container *ngIf="!ayudaBusquedaActiva && ayudaPantalla.length">
+            <span class="ayuda-subtitulo" id="opttia-ayuda-pantalla">{{ 'asistentes.floatingButton.ayudaParaEstaPantalla' | translate }}</span>
+            <ul class="ayuda-lista" aria-labelledby="opttia-ayuda-pantalla">
+              <li *ngFor="let a of ayudaPantalla; trackBy: porIdAyuda">
+                <button type="button" class="ayuda-item" (click)="navigateTo(['/centro-de-ayuda/articulo', a.id], $event)">
+                  <i class="fa fa-book" aria-hidden="true"></i>
+                  <span class="ayuda-item__copia">
+                    <span class="ayuda-item__titulo">{{ a.title }}</span>
+                  </span>
+                </button>
+              </li>
+            </ul>
+          </ng-container>
+
+          <button type="button" class="ayuda-ver-todo" (click)="navigateTo('/centro-de-ayuda', $event)">
+            <span class="ayuda-ver-todo__texto">{{ 'asistentes.floatingButton.verTodoElCentroDeAyuda' | translate }}</span>
+            <i class="fa fa-arrow-right" aria-hidden="true"></i>
+          </button>
+        </section>
+      </ng-container>
+
       <!-- K.A.I. Chat, Voz y Live Audio están deprecados y no se ofrecen en este menú. -->
       <h3 class="menu-section-title">{{ 'asistentes.floatingButton.soporteYSeguimiento' | translate }}</h3>
       <nav class="support-links" [attr.aria-label]="'asistentes.floatingButton.soporteDeKatuq' | translate">
