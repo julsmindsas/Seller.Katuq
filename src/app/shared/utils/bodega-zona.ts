@@ -53,3 +53,20 @@ export function bodegaParaLinea(item: any, activa: any, zona: any[]): { idBodega
   };
   return resultado(elegirEntre(false) || elegirEntre(true) || activa);
 }
+
+/**
+ * Ticket 1703: bodega de una línea que se agrega al EDITAR un pedido. Es la que el
+ * vendedor tiene escogida en «Agregar producto», siempre que no sea la del pedido y
+ * esté en su misma zona (la regla del servidor, D-539). `{}` = sale de la del pedido.
+ */
+export function bodegaDeLineaAlEditar(
+  elegida: any,
+  idBodegaPedido: string,
+  bodegas: any[],
+): { idBodega?: string; bodegaNombre?: string } {
+  if (!elegida?.idBodega || !idBodegaPedido || elegida.idBodega === idBodegaPedido) return {};
+  const delPedido = (bodegas || []).find((b) => b?.idBodega === idBodegaPedido);
+  const zona = zonaDeBodega(delPedido);
+  if (!zona || zonaDeBodega(elegida) !== zona) return {};
+  return { idBodega: elegida.idBodega, bodegaNombre: elegida.nombre || elegida.idBodega };
+}
