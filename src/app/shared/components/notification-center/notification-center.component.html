@@ -106,6 +106,12 @@
       <button class="btn-text" (click)="togglePreferences()">{{ 'comun.cerrar' | translate }}</button>
     </div>
     <div class="preferences-content">
+      <div class="nc-avisos-navegador" *ngIf="permisoAvisosNavegador === 'default'">
+        <p class="nc-avisos-texto">{{ 'shell.notificationCenter.browserAlertsHelp' | translate }}</p>
+        <button type="button" class="nc-avisos-btn" (click)="activarAvisosNavegador()">
+          <i class="fa fa-bell" aria-hidden="true"></i> {{ 'shell.notificationCenter.browserAlertsEnable' | translate }}
+        </button>
+      </div>
       <p class="text-muted mb-3">{{ 'shell.notificationCenter.preferencesHelp' | translate }}</p>
       <div class="preference-item" *ngFor="let pref of typePreferences">
         <label class="preference-toggle">

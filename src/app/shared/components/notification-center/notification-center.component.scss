@@ -382,6 +382,40 @@
   }
 }
 
+// Ticket 1674: activar los avisos del sistema para los chats (solo con el permiso sin decidir).
+.nc-avisos-navegador {
+  background: #f4f1ff;
+  border: 1px solid #e4defc;
+  border-radius: 11px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.nc-avisos-texto {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: normal;
+  color: #211F3A;
+}
+
+.nc-avisos-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  border-radius: 11px;
+  background: #5F3FE0;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 14px;
+  cursor: pointer;
+
+  &:hover { background: #4f32c9; }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+}
+
 .text-muted {
   color: #8f8bab;
   font-size: 14px;

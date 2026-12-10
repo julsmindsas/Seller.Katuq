@@ -1050,6 +1050,8 @@
     "shell.notificationCenter.noUnread": "Keine ungelesenen Benachrichtigungen",
     "shell.notificationCenter.clearAll": "Alle löschen",
     "shell.notificationCenter.preferencesHelp": "Wählen Sie, welche Benachrichtigungen Sie erhalten möchten:",
+    "shell.notificationCenter.browserAlertsEnable": "Browser-Hinweise aktivieren",
+    "shell.notificationCenter.browserAlertsHelp": "Erhalte einen Hinweis auf deinem Computer, wenn dir ein Kunde schreibt, auch wenn Katuq in einem anderen Tab geöffnet ist.",
     "shell.notificationCenter.clearConfirm": "Möchten Sie wirklich alle Benachrichtigungen löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
     "shell.notificationCenter.deleteAll": "Alle entfernen",
     "shell.notificationCenter.searchPlaceholder": "Benachrichtigungen suchen…",

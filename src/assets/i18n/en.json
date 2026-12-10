@@ -1230,6 +1230,8 @@
   "shell.notificationCenter.noUnread": "There are no unread notifications",
   "shell.notificationCenter.clearAll": "Clear all",
   "shell.notificationCenter.preferencesHelp": "Choose which notifications you want to receive:",
+  "shell.notificationCenter.browserAlertsEnable": "Turn on browser alerts",
+  "shell.notificationCenter.browserAlertsHelp": "Get an alert on your computer when a customer writes to you, even if Katuq is in another tab.",
   "shell.notificationCenter.clearConfirm": "Are you sure you want to delete all notifications? This action cannot be undone.",
   "shell.notificationCenter.deleteAll": "Delete all",
   "shell.notificationCenter.searchPlaceholder": "Search notifications…",

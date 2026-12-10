@@ -94,6 +94,9 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
   /** Ticket 1178: sonido de notificaciones. Misma llave que usa el sidebar al sonar. */
   public soundEnabled: boolean = localStorage.getItem('notificationSound') !== 'false';
 
+  /** Ticket 1674: permiso de los avisos del sistema (se lee al abrir Preferencias). */
+  public permisoAvisosNavegador: string = 'sin-soporte';
+
   // Referencias para cleanup
   private destroy$ = new Subject<void>();
   private searchSubject = new Subject<string>();
@@ -732,6 +735,17 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
    */
   public togglePreferences(): void {
     this.showPreferences = !this.showPreferences;
+    // Los avisos de chats solo existen con la bandeja única (D-755): sin ella no se ofrece el permiso.
+    if (this.showPreferences) {
+      this.permisoAvisosNavegador = this.features.isEnabled('bandejaUnica')
+        ? this.notificationManager.permisoAvisosNavegador()
+        : 'sin-soporte';
+    }
+  }
+
+  /** Ticket 1674: activa los avisos del sistema para los chats; el permiso se pide solo con este clic. */
+  public async activarAvisosNavegador(): Promise<void> {
+    this.permisoAvisosNavegador = await this.notificationManager.pedirPermisoAvisosNavegador();
   }
 
   /** Ticket 1178: activa o silencia el sonido de las notificaciones nuevas. */

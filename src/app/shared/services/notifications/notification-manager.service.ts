@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, NgZone } from '@angular/core';
 import { BehaviorSubject, Observable, Subject, Subscription, fromEvent, merge } from 'rxjs';
 import { filter, debounceTime, distinctUntilChanged, map } from 'rxjs/operators';
 import { AngularFireDatabase } from '@angular/fire/compat/database';
@@ -67,7 +67,8 @@ export class NotificationManagerService {
     private preferencesService: NotificationPreferencesService,
     private authService: AuthService,
     private securityService: SecurityService,
-    private router: Router
+    private router: Router,
+    private ngZone: NgZone
   ) {
     this.initializeService();
     this.setupOnlineDetection();
@@ -592,13 +593,66 @@ export class NotificationManagerService {
 
     if (esChat) {
       this.sonarAvisoChat();
-      const destino = notification.actionUrl;
-      if (destino && destino.startsWith('/') && toast?.onTap) {
-        toast.onTap.subscribe(() => {
-          if (notification.id) this.markAsRead(notification.id);
-          this.router.navigateByUrl(destino);
-        });
-      }
+      const abrirChat = this.abrirChatDelAviso(notification);
+      if (abrirChat && toast?.onTap) toast.onTap.subscribe(abrirChat);
+      this.avisoDelNavegador(notification, title, message, abrirChat);
+    }
+  }
+
+  /** Lo que hace tocar el aviso de un chat: lo marca leído y abre ese chat. Null si no trae una ruta interna. */
+  private abrirChatDelAviso(notification: KatuqNotification): (() => void) | null {
+    const destino = notification.actionUrl;
+    if (!destino || !destino.startsWith('/')) return null;
+    return () => {
+      if (notification.id) this.markAsRead(notification.id);
+      this.router.navigateByUrl(destino);
+    };
+  }
+
+  /** Permiso del navegador para sus avisos: 'granted', 'denied', 'default' o 'sin-soporte'. */
+  public permisoAvisosNavegador(): NotificationPermission | 'sin-soporte' {
+    try {
+      return typeof Notification === 'undefined' ? 'sin-soporte' : Notification.permission;
+    } catch (_) {
+      return 'sin-soporte';
+    }
+  }
+
+  /** Pide el permiso de los avisos del navegador. Solo se llama desde un clic de la persona, nunca al cargar. */
+  public async pedirPermisoAvisosNavegador(): Promise<NotificationPermission | 'sin-soporte'> {
+    if (this.permisoAvisosNavegador() !== 'default') return this.permisoAvisosNavegador();
+    try {
+      await Notification.requestPermission();
+    } catch (_) {
+      // el navegador no lo deja pedir: queda como estaba
+    }
+    return this.permisoAvisosNavegador();
+  }
+
+  /**
+   * Ticket 1674 (punto 5): si Katuq está en una pestaña de fondo, el aviso de chat sale también como aviso
+   * del sistema, con el mismo título y texto de la campana (sin datos del cliente). Uno por chat (`tag`):
+   * otro aviso del mismo chat reemplaza al anterior. Si el navegador no lo soporta o falla, queda la campana.
+   */
+  private avisoDelNavegador(notification: KatuqNotification, title: string, message: string, abrirChat: (() => void) | null): void {
+    try {
+      if (!document.hidden || this.permisoAvisosNavegador() !== 'granted') return;
+      let chat: string | null = null;
+      try {
+        chat = new URL(notification.actionUrl || '', window.location.origin).searchParams.get('chat');
+      } catch (_) { /* sin chat en la ruta */ }
+      const aviso = new Notification(title, {
+        body: message,
+        tag: `katuq-chat-${chat || notification.id || notification.type}`,
+        icon: 'assets/icons/icon-192x192.png'
+      });
+      aviso.onclick = () => this.ngZone.run(() => {
+        try { window.focus(); } catch (_) { /* nada */ }
+        aviso.close();
+        if (abrirChat) abrirChat();
+      });
+    } catch (_) {
+      // sin aviso del sistema (por ejemplo, en Android el navegador solo lo permite con service worker)
     }
   }
 
@@ -615,6 +669,8 @@ export class NotificationManagerService {
    */
   private sonarAvisoChat(): void {
     try {
+      // El botón de silenciar de la campana (ticket 1178) también calla el sonido de los chats.
+      if (localStorage.getItem('notificationSound') === 'false') return;
       const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext;
       if (!Ctx) return;
       if (!this.audioAviso) this.audioAviso = new Ctx();

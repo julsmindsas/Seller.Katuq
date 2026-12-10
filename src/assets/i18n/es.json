@@ -1050,6 +1050,8 @@
   "shell.notificationCenter.noUnread": "No hay notificaciones sin leer",
   "shell.notificationCenter.clearAll": "Limpiar todas",
   "shell.notificationCenter.preferencesHelp": "Elige qué notificaciones quieres recibir:",
+  "shell.notificationCenter.browserAlertsEnable": "Activar avisos del navegador",
+  "shell.notificationCenter.browserAlertsHelp": "Recibe un aviso en tu computador cuando un cliente te escriba, aunque Katuq esté en otra pestaña.",
   "shell.notificationCenter.clearConfirm": "¿Estás seguro de que quieres eliminar todas las notificaciones? Esta acción no se puede deshacer.",
   "shell.notificationCenter.deleteAll": "Eliminar todas",
   "shell.notificationCenter.searchPlaceholder": "Buscar notificaciones…",
