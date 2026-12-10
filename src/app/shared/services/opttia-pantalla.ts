@@ -159,6 +159,18 @@ export function sugerenciasDeOpttia(ruta: string, tieneHerramienta: (nombre: str
     .map(s => s.text);
 }
 
+/**
+ * «¿Cómo funciona esto?» (ticket 1439): la pregunta que se envía por el chat para que Opttia explique la pantalla
+ * abierta con el centro de ayuda. Nombra la pantalla (zona y ruta, sin parámetros) para que la búsqueda dé con el
+ * artículo; sin pantalla conocida pregunta por Katuq en general.
+ */
+export function preguntaComoFunciona(ruta: string): string {
+  const pantalla = pantallaParaOpttia(ruta);
+  const cual = !pantalla ? '' : pantalla.titulo ? ` «${pantalla.titulo}» (${pantalla.ruta})` : ` ${pantalla.ruta}`;
+  const que = cual ? `la pantalla${cual} de Katuq` : 'Katuq';
+  return `¿Cómo funciona ${que}? Explícamelo con el centro de ayuda y cita el artículo.`;
+}
+
 const MAX_MENSAJES_CONTEXTO = 6;
 const MAX_LETRAS_CONTEXTO = 500;
 

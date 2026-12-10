@@ -18,7 +18,7 @@ import {
   OpttiaChatService,
   OpttiaInterrupt
 } from '../../services/opttia-chat.service';
-import { sugerenciasDeOpttia } from '../../services/opttia-pantalla';
+import { preguntaComoFunciona, sugerenciasDeOpttia } from '../../services/opttia-pantalla';
 import {
   fechaCorta, formatearPesos, OpttiaTarjetaPedido, OpttiaTarjetaProducto, rutaDePedido, rutaDeProducto
 } from '../../services/opttia-tarjetas';
@@ -166,6 +166,15 @@ export class OpttiaChatComponent implements OnInit, OnDestroy, AfterViewChecked 
   completeSupportReport(): void {
     this.replyingToSupport = true;
     this.draft = '';
+  }
+
+  /** «¿Cómo funciona esto?» (ticket 1439): solo si a esta persona le llegó el centro de ayuda (bandera e interruptor los decide el servidor). */
+  get canExplainScreen(): boolean {
+    return this.opttia.hasTool('search_help_center');
+  }
+
+  explainScreen(): void {
+    this.useSuggestion(preguntaComoFunciona(window.location.pathname));
   }
 
   useSuggestion(suggestion: string): void {

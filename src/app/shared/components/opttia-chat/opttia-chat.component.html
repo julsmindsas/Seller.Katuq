@@ -77,6 +77,9 @@
     </article>
 
     <div class="suggestions" *ngIf="messages.length === 1 && !isSending">
+      <button type="button" *ngIf="canExplainScreen" [disabled]="!opttia.canSend" (click)="explainScreen()">
+        <i class="fa fa-question-circle" aria-hidden="true"></i> {{ 'asistentes.opttiaChat.comoFuncionaEsto' | translate }}
+      </button>
       <button type="button" *ngFor="let suggestion of suggestions" [disabled]="!opttia.canSend" (click)="useSuggestion(suggestion)">
         {{ suggestion }}
       </button>
