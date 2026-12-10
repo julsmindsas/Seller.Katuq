@@ -80,6 +80,8 @@ export class BandejaEquipoComponent implements OnChanges {
   // ─── Catálogos de la fase E (D-728): campos estables de quien aloja; solo el administrador los edita ───
   @Input() motivosCierre: string[] = [];
   @Input() cierreAutoHoras = 0;
+  /** Mensaje al cerrar general del comercio (ticket 1305). */
+  @Input() mensajeCierre = '';
   @Input() etiquetasCat: EtiquetaChat[] = [];
   @Input() rapidos: RespuestaRapida[] = [];
   /** Tarjeta que está guardando ('motivos' | 'etiquetas' | 'rapidos'); vacío = ninguna. */

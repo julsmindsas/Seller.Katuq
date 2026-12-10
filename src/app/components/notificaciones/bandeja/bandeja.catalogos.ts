@@ -5,6 +5,8 @@ export const MAX_MOTIVOS = 20;
 export const MIN_MOTIVO = 2;
 export const MAX_MOTIVO = 40;
 export const MAX_CIERRE_AUTO_HORAS = 720;
+/** Mensaje al cerrar general del comercio (ticket 1305): mismo tope que el de la cola. */
+export const MAX_MENSAJE_CIERRE = 500;
 export const MAX_ETIQUETAS_CATALOGO = 30;
 export const MIN_ETIQUETA = 2;
 export const MAX_ETIQUETA = 30;

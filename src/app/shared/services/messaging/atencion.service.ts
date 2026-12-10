@@ -208,6 +208,7 @@ export class AtencionService extends BaseService {
         cierreAutoHoras: Number(res?.cierreAutoHoras) || 0,
         etiquetas: res?.etiquetas || [],
         rapidos: res?.rapidos || [],
+        mensajeCierre: res?.mensajeCierre || '',
       })),
     );
   }
@@ -220,6 +221,7 @@ export class AtencionService extends BaseService {
         cierreAutoHoras: Number(res?.cierreAutoHoras) || 0,
         etiquetas: res?.etiquetas || [],
         rapidos: res?.rapidos || [],
+        mensajeCierre: res?.mensajeCierre || '',
       })),
     );
   }

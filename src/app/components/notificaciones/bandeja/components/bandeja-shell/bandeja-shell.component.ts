@@ -191,6 +191,8 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
   /** Catálogos del comercio. Se cargan una vez (y al guardar); la firma evita recrearlos sin cambios. */
   motivosCierre: string[] = [];
   cierreAutoHoras = 0;
+  /** Mensaje al cerrar general del comercio (ticket 1305); vacío = no se envía. */
+  mensajeCierreGeneral = "";
   etiquetasCat: EtiquetaChat[] = [];
   rapidos: RespuestaRapida[] = [];
   miNombre = "";
@@ -1354,6 +1356,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
   private aplicarCatalogos(c: CatalogosAtencion): void {
     this.motivosCierre = c.motivosCierre;
     this.cierreAutoHoras = c.cierreAutoHoras;
+    this.mensajeCierreGeneral = c.mensajeCierre;
     this.etiquetasCat = c.etiquetas;
     this.rapidos = c.rapidos;
   }

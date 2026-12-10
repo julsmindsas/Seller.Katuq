@@ -381,13 +381,15 @@ export interface RespuestaRapida {
   texto: string;
 }
 
-/** `GET /atencion/catalogos`: siempre los cuatro, con los valores por defecto del servidor. */
+/** `GET /atencion/catalogos`: siempre todos, con los valores por defecto del servidor. */
 export interface CatalogosAtencion {
   motivosCierre: string[];
   /** 0 = apagado; entero de 1 a 720 = horas sin que el cliente escriba. */
   cierreAutoHoras: number;
   etiquetas: EtiquetaChat[];
   rapidos: RespuestaRapida[];
+  /** Mensaje al cerrar general del comercio (ticket 1305); el de la cola lo reemplaza. Vacío = no se envía. */
+  mensajeCierre: string;
 }
 
 /** Respuesta de cerrar, reabrir y etiquetar un chat. */

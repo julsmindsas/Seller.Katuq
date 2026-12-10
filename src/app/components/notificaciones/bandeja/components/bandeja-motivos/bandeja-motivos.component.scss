@@ -1,1 +1,4 @@
 @import '../catalogo-comun';
+
+// Ticket 1305: el mensaje al cerrar usa todo el ancho de la tarjeta.
+.ca-campo--ancho { max-width: none; }

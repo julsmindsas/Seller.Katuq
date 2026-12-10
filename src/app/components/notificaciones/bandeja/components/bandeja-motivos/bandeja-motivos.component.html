@@ -52,8 +52,24 @@
       <span class="ca-campo__ayuda">{{ 'notificaciones.bandeja.catalogos.motivos.horasAyuda' | translate: { max: maxHoras } }}</span>
     </label>
 
+    <!-- Ticket 1305: mensaje al cerrar general; sale aunque no haya colas y el de la cola lo reemplaza -->
+    <label class="ca-campo ca-campo--ancho">
+      <span class="ca-campo__etiqueta">{{ 'notificaciones.bandeja.catalogos.motivos.mensaje' | translate }}</span>
+      <textarea
+        class="ca-caja ca-caja--area"
+        name="mensajeCierre"
+        rows="3"
+        [attr.maxlength]="maxMensaje"
+        [ngModel]="mensaje"
+        (ngModelChange)="cambiarMensaje($event)"
+        [placeholder]="'notificaciones.bandeja.catalogos.motivos.mensajeEjemplo' | translate"
+      ></textarea>
+      <span class="ca-cuenta">{{ mensaje.length }} / {{ maxMensaje }}</span>
+      <span class="ca-campo__ayuda">{{ 'notificaciones.bandeja.catalogos.motivos.mensajeAviso' | translate }}</span>
+    </label>
+
     <ul class="ca-errores" role="alert" *ngIf="intentado && errores.length">
-      <li class="ca-errores__item" *ngFor="let e of errores">{{ e | translate: { min: 2, max: maxMotivo, horas: maxHoras } }}</li>
+      <li class="ca-errores__item" *ngFor="let e of errores">{{ e | translate: { min: 2, max: maxMotivo, horas: maxHoras, letras: maxMensaje } }}</li>
     </ul>
     <p class="ca-errores ca-errores--servidor" role="alert" *ngIf="errorServidor">{{ errorServidor }}</p>
 

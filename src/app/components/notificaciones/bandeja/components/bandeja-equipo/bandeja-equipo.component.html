@@ -270,6 +270,7 @@
             *ngIf="esAdmin && modo === 'ajustes'"
             [motivos]="motivosCierre"
             [horas]="cierreAutoHoras"
+            [mensajeCierre]="mensajeCierre"
             [guardando]="guardandoCat === 'motivos'"
             [guardadoOk]="okCat === 'motivos'"
             [errorServidor]="errorCatClave === 'motivos' ? errorCatMensaje : ''"
