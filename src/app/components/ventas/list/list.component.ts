@@ -49,6 +49,7 @@ import { UserLogged } from "../../../shared/models/User/UserLogged";
 import { UserLite } from "../../../shared/models/User/UserLite";
 import { ClienteFactura, clienteDeFactura, facturaPorErrorAConsumidorFinal } from "../../../shared/utils/cliente-factura";
 import { escaparHtml } from "../../../shared/utils/escapar-html";
+import { bodegaDeLineaAlEditar } from "../../../shared/utils/bodega-zona";
 import { DevolucionPagoService } from "../../../shared/services/ventas/devolucion-pago.service";
 import { DevolucionPagoVista, devolucionPagoDe, puedeMarcarDevolucion } from "../../../shared/utils/devolucion-pago";
 import { abrirMarcarDevuelto } from "../../../shared/utils/devolucion-pago-dialogo";
@@ -8723,6 +8724,14 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
               configuracionResult.producto.identificacion?.referencia ||
               configuracionResult.producto.crearProducto?.cd
             ) {
+              // Ticket 1703: la bodega escogida en «Agregar producto» queda en la línea (D-539);
+              // antes no se guardaba y la línea se descontaba de la bodega del pedido.
+              if (this.companyFeatures.isEnabled("multiBodegaMismaZona")) {
+                Object.assign(
+                  configuracionResult,
+                  bodegaDeLineaAlEditar(this.selectedWarehouse, order.bodegaId, this.bodegas),
+                );
+              }
               order.carrito.push(configuracionResult);
               console.log(
                 "✅ Producto agregado a recompra:",
