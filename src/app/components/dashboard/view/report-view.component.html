@@ -50,13 +50,16 @@
 
       <span class="spacer"></span>
 
-      <button type="button" class="cfg-btn cfg-btn--sec rb-btn" (click)="exportExcel()" [disabled]="!result || exporting" [title]="'dashboard.common.exportExcel' | translate">
+      <span *ngIf="motivoSinExportar && !running" class="aviso-exportar" role="note">
+        <i class="fa fa-info-circle" aria-hidden="true"></i> {{ motivoSinExportar | translate }}
+      </span>
+      <button type="button" class="cfg-btn cfg-btn--sec rb-btn" (click)="exportExcel()" [disabled]="!!motivoSinExportar || exporting" [title]="motivoSinExportar ? (motivoSinExportar | translate) : ('dashboard.common.exportExcel' | translate)">
         <i class="fa fa-file-excel-o"></i> Excel
       </button>
-      <button type="button" class="cfg-btn cfg-btn--sec rb-btn" (click)="exportPng()" [disabled]="!result || exporting" [title]="'dashboard.common.exportPng' | translate">
+      <button type="button" class="cfg-btn cfg-btn--sec rb-btn" (click)="exportPng()" [disabled]="!!motivoSinExportar || exporting" [title]="motivoSinExportar ? (motivoSinExportar | translate) : ('dashboard.common.exportPng' | translate)">
         <i class="fa fa-file-image-o"></i> PNG
       </button>
-      <button type="button" class="cfg-btn cfg-btn--sec rb-btn" (click)="exportPdf()" [disabled]="!result || exporting" [title]="'dashboard.common.exportPdf' | translate">
+      <button type="button" class="cfg-btn cfg-btn--sec rb-btn" (click)="exportPdf()" [disabled]="!!motivoSinExportar || exporting" [title]="motivoSinExportar ? (motivoSinExportar | translate) : ('dashboard.common.exportPdf' | translate)">
         <i class="fa fa-file-pdf-o"></i> PDF
       </button>
       <button type="button" class="cfg-btn rb-btn" (click)="goEdit()" [title]="'dashboard.view.editReport' | translate">

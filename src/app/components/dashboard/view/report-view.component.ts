@@ -6,6 +6,7 @@ import Swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
 import { traducirCatalogo } from '../model/catalog-i18n';
 import { CorteConsulta, leerCorteConsulta, segundosDesde } from '../model/consulta-corte';
+import { ExtensionDeExporte, nombreDeArchivo } from '../model/nombre-archivo';
 
 import { ReportsService } from '../../../shared/services/dashboard/reports.service';
 import { findDimension, findMeasure, findSource } from '../model/source-catalog';
@@ -197,6 +198,16 @@ export class ReportViewComponent implements OnInit, OnDestroy {
 
   // ─── Exports ──────────────────────────────────────────────────
 
+  /** Clave del texto que explica por qué no se puede exportar (ticket 1345); null si se puede. */
+  get motivoSinExportar(): string | null {
+    return this.result?.rows?.length ? null : 'dashboard.common.exportNoData';
+  }
+
+  /** «Ventas-por-producto_may-2026.xlsx»: el mismo nombre base para los tres exportes (D-551 7.10). */
+  private nombreArchivo(extension: ExtensionDeExporte): string {
+    return nombreDeArchivo(this.reportName, { desde: this.dateFrom, hasta: this.dateTo }, extension);
+  }
+
   async exportPng(): Promise<void> {
     if (!this.result || this.exporting) return;
     this.exporting = true;
@@ -207,7 +218,7 @@ export class ReportViewComponent implements OnInit, OnDestroy {
       canvas.toBlob((blob) => {
         if (!blob) return;
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `${this.reportName}.png`; a.click();
+        const a = document.createElement('a'); a.href = url; a.download = this.nombreArchivo('png'); a.click();
         URL.revokeObjectURL(url);
       }, 'image/png');
     } catch (err) {
@@ -347,7 +358,7 @@ export class ReportViewComponent implements OnInit, OnDestroy {
         pdf.setPage(p); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5); pdf.setTextColor(148, 163, 184);
         pdf.text(`${p} / ${totalPages}`, W - M, H - 7, { align: 'right' });
       }
-      pdf.save(`${this.reportName}.pdf`);
+      pdf.save(this.nombreArchivo('pdf'));
     } catch (err) {
       Swal.fire(this.translate.instant('dashboard.common.errorTitle'), this.translate.instant('dashboard.common.exportPdfError'), 'error');
     } finally { Swal.close(); this.exporting = false; }
@@ -445,7 +456,7 @@ export class ReportViewComponent implements OnInit, OnDestroy {
       const buffer = await wb.xlsx.writeBuffer();
       const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `${this.reportName}.xlsx`; a.click();
+      const a = document.createElement('a'); a.href = url; a.download = this.nombreArchivo('xlsx'); a.click();
       URL.revokeObjectURL(url);
     } catch (err) {
       Swal.fire(this.translate.instant('dashboard.common.errorTitle'), this.translate.instant('dashboard.common.exportExcelError'), 'error');

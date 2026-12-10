@@ -80,6 +80,19 @@
   flex: 1;
 }
 
+// Por qué no se puede exportar todavía (ticket 1345). Color y tamaño propios: el span lo crea *ngIf
+// y la regla global `span.ng-star-inserted` lo pintaría de azul.
+.builder-toolbar .aviso-exportar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ds-muted);
+  font-size: 12px;
+  line-height: 1.3;
+
+  i { color: inherit; font-size: 13px; }
+}
+
 // Botones del canon (cfg-btn) en tamaño compacto para la barra de herramientas.
 .rb-btn {
   min-height: 32px;

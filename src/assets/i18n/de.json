@@ -1996,6 +1996,8 @@
     "dashboard.common.exportPdfError": "Das PDF konnte nicht exportiert werden.",
     "dashboard.common.generatingExcel": "Excel wird erstellt…",
     "dashboard.common.exportExcelError": "Die Excel-Datei konnte nicht exportiert werden.",
+    "dashboard.common.exportNeedsRun": "Führen Sie den Bericht aus, um ihn exportieren zu können.",
+    "dashboard.common.exportNoData": "Es gibt keine Daten zum Exportieren. Ändern Sie den Zeitraum oder die Filter.",
     "dashboard.common.attention": "Achtung",
     "dashboard.view.notFound": "Bericht nicht gefunden.",
     "dashboard.view.loading": "Bericht wird geladen…",

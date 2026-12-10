@@ -2176,6 +2176,8 @@
   "dashboard.common.exportPdfError": "The PDF could not be exported.",
   "dashboard.common.generatingExcel": "Generating Excel…",
   "dashboard.common.exportExcelError": "The Excel file could not be exported.",
+  "dashboard.common.exportNeedsRun": "Run the report to be able to export it.",
+  "dashboard.common.exportNoData": "There is no data to export. Change the dates or the filters.",
   "dashboard.common.attention": "Attention",
   "dashboard.view.notFound": "Report not found.",
   "dashboard.view.loading": "Loading report…",

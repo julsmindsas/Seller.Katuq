@@ -8,6 +8,7 @@ import Swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
 import { traducirCatalogo } from '../model/catalog-i18n';
 import { CorteConsulta, leerCorteConsulta, segundosDesde } from '../model/consulta-corte';
+import { ExtensionDeExporte, nombreDeArchivo } from '../model/nombre-archivo';
 
 import { ReportsService } from '../../../shared/services/dashboard/reports.service';
 import { SOURCE_CATALOG, findDimension, findMeasure, findSource } from '../model/source-catalog';
@@ -105,6 +106,8 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
   running = false;
   saving = false;
   exporting = false;
+  /** Período con el que se ejecutó el resultado en pantalla (nombre de los exportes, ticket 1345). */
+  private periodoDelResultado: { desde: string; hasta: string } | null = null;
   publishing = false;
   errorMsg: string | null = null;
   /** D-551 6.8 (ticket 1348): la consulta pasó el tope de 30 s y el backend respondió 408. */
@@ -432,6 +435,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
     this.cancelar$.next();
     this.running = true;
     this.iniciarReloj();
+    this.periodoDelResultado = { desde: this.dateFrom, hasta: this.dateTo };
     console.log('[ReportBuilder] Calling runQuery...');
     this.reportsService
       .runQuery(spec)
@@ -825,6 +829,20 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
       });
   }
 
+  /** Clave del texto que explica por qué no se puede exportar (ticket 1345); null si se puede. */
+  get motivoSinExportar(): string | null {
+    if (!this.result) return 'dashboard.common.exportNeedsRun';
+    return this.result.rows?.length ? null : 'dashboard.common.exportNoData';
+  }
+
+  /**
+   * «Ventas-por-producto_may-2026.xlsx»: el mismo nombre base para los tres exportes (D-551 7.10). Usa el
+   * período con el que se ejecutó el resultado, no el que quedó en las fechas después de ejecutar.
+   */
+  private nombreArchivo(extension: ExtensionDeExporte): string {
+    return nombreDeArchivo(this.reportName, this.periodoDelResultado, extension);
+  }
+
   async exportExcel(): Promise<void> {
     if (!this.result || this.exporting) return;
     this.exporting = true;
@@ -984,7 +1002,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${this.reportName}.xlsx`;
+      a.download = this.nombreArchivo('xlsx');
       a.click();
       URL.revokeObjectURL(url);
     } catch (err) {
@@ -1046,7 +1064,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `${this.reportName}.png`;
+        a.download = this.nombreArchivo('png');
         a.click();
         URL.revokeObjectURL(url);
       }, 'image/png');
@@ -1273,7 +1291,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
         pdf.text(`${p} / ${totalPages}`, W - M, H - 7, { align: 'right' });
       }
 
-      pdf.save(`${this.reportName}.pdf`);
+      pdf.save(this.nombreArchivo('pdf'));
     } catch (err) {
       console.error('[ReportBuilder] Error exportPdf:', err);
       Swal.fire(this.translate.instant('dashboard.common.errorTitle'), this.translate.instant('dashboard.common.exportPdfError'), 'error');

@@ -37,7 +37,7 @@ export const MODOS_COMPARACION: ReadonlyArray<{ id: ModoComparacion; label: stri
 
 const OFFSET_BOGOTA_MS = 5 * 60 * 60 * 1000;
 const MS_DIA = 24 * 60 * 60 * 1000;
-const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+export const MESES: ReadonlyArray<string> = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 const dos = (n: number) => String(n).padStart(2, '0');
 const aMs = (dia: string) => Date.parse(`${dia}T00:00:00Z`);
