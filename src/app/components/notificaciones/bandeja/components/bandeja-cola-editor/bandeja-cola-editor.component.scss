@@ -141,6 +141,25 @@
   &__cerrado { color: $cfg-muted; font-size: 12.5px; }
 }
 
+// Ticket 1694: las franjas de un día van una debajo de otra; en celular cada una se acomoda sola.
+.ce-franjas { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex: 1 1 260px; min-width: 0; }
+
+.ce-franja { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+
+.ce-mini {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--ds-line-strong);
+  border-radius: 11px;
+  background: var(--ds-surface);
+  color: $cfg-body;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  &:hover { background: $cfg-tint; color: $cfg-accent-ink; }
+  &--agregar { border-color: #d9cffb; color: $cfg-accent-ink; }
+}
+
 .ce-hora {
   display: flex;
   align-items: center;

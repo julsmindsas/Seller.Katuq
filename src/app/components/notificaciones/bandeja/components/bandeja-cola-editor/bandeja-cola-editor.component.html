@@ -91,19 +91,34 @@
     <div class="ce-dias" *ngIf="m.horario.activo">
       <div class="ce-dia" *ngFor="let d of dias; trackBy: trackDia" [class.is-cerrado]="!d.abierto">
         <label class="ce-dia__nombre">
-          <input type="checkbox" class="ce-check__caja" [name]="'dia-' + d.n" [checked]="d.abierto" (change)="cambiarDia(d, 'abierto', $any($event.target).checked)" />
+          <input type="checkbox" class="ce-check__caja" [name]="'dia-' + d.n" [checked]="d.abierto" (change)="cambiarDia(d, $any($event.target).checked)" />
           <span class="ce-dia__texto">{{ 'notificaciones.bandeja.colas.dia.' + d.clave | translate }}</span>
         </label>
-        <ng-container *ngIf="d.abierto">
-          <label class="ce-hora">
-            <span class="ce-hora__etiqueta">{{ 'notificaciones.bandeja.colas.editor.abre' | translate }}</span>
-            <input type="time" class="ce-campo__caja ce-hora__caja" [name]="'abre-' + d.n" [value]="d.abre" (input)="cambiarDia(d, 'abre', $any($event.target).value)" />
-          </label>
-          <label class="ce-hora">
-            <span class="ce-hora__etiqueta">{{ 'notificaciones.bandeja.colas.editor.cierra' | translate }}</span>
-            <input type="time" class="ce-campo__caja ce-hora__caja" [name]="'cierra-' + d.n" [value]="d.cierra" (input)="cambiarDia(d, 'cierra', $any($event.target).value)" />
-          </label>
-        </ng-container>
+        <!-- Ticket 1694: hasta 3 franjas por día (por ejemplo, 7:00 a 12:00 y 14:00 a 19:00) -->
+        <div class="ce-franjas" *ngIf="d.abierto">
+          <div class="ce-franja" *ngFor="let f of d.franjas; let i = index; trackBy: trackFranja">
+            <label class="ce-hora">
+              <span class="ce-hora__etiqueta">{{ 'notificaciones.bandeja.colas.editor.abre' | translate }}</span>
+              <input type="time" class="ce-campo__caja ce-hora__caja" [name]="'abre-' + d.n + '-' + i" [value]="f.abre" (input)="cambiarFranja(d, i, 'abre', $any($event.target).value)" />
+            </label>
+            <label class="ce-hora">
+              <span class="ce-hora__etiqueta">{{ 'notificaciones.bandeja.colas.editor.cierra' | translate }}</span>
+              <input type="time" class="ce-campo__caja ce-hora__caja" [name]="'cierra-' + d.n + '-' + i" [value]="f.cierra" (input)="cambiarFranja(d, i, 'cierra', $any($event.target).value)" />
+            </label>
+            <button
+              type="button"
+              class="ce-mini"
+              *ngIf="d.franjas.length > 1"
+              (click)="quitarFranja(d, i)"
+            >{{ 'notificaciones.bandeja.colas.editor.quitarFranja' | translate }}</button>
+          </div>
+          <button
+            type="button"
+            class="ce-mini ce-mini--agregar"
+            *ngIf="d.franjas.length < maxFranjas"
+            (click)="agregarFranja(d)"
+          >+ {{ 'notificaciones.bandeja.colas.editor.agregarFranja' | translate }}</button>
+        </div>
         <span class="ce-dia__cerrado" *ngIf="!d.abierto">{{ 'notificaciones.bandeja.colas.editor.cerrado' | translate }}</span>
       </div>
     </div>

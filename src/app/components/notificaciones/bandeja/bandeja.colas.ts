@@ -11,12 +11,20 @@ export const MAX_NOMBRE_COLA = 60;
 export const MAX_MENSAJE_FUERA = 500;
 /** Fase E (D-728): bienvenida y cierre tienen el mismo tope. */
 export const MAX_MENSAJE_COLA = 500;
+/** Franjas de horario por día (ticket 1694): el mismo tope del servidor. */
+export const MAX_FRANJAS_DIA = 3;
 
 const DIAS = ["0", "1", "2", "3", "4", "5", "6"];
 
+/** Franjas de un día como lista: acepta un objeto (la forma de siempre), una lista o nada. */
+export function franjasDelDia(valor: FranjaCola | FranjaCola[] | null | undefined): FranjaCola[] {
+  if (!valor) return [];
+  return Array.isArray(valor) ? valor : [valor];
+}
+
 /** Horario sin franjas: los siete días cerrados. */
 export function horarioVacio(): HorarioCola {
-  const dias: Record<string, FranjaCola | null> = {};
+  const dias: Record<string, FranjaCola | FranjaCola[] | null> = {};
   for (const n of DIAS) dias[n] = null;
   return { activo: false, dias };
 }

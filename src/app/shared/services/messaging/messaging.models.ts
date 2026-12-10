@@ -288,10 +288,13 @@ export interface FranjaCola {
   cierra: string;
 }
 
-/** Horario de una cola: claves "0" (domingo) a "6"; `null` = cerrado ese día. */
+/**
+ * Horario de una cola: claves "0" (domingo) a "6"; `null` = cerrado ese día. Un día tiene una franja
+ * (objeto, la forma de siempre) o hasta 3 sin cruzarse (lista; ticket 1694).
+ */
 export interface HorarioCola {
   activo: boolean;
-  dias: Record<string, FranjaCola | null>;
+  dias: Record<string, FranjaCola | FranjaCola[] | null>;
 }
 
 /** Lo mínimo de una cola: lo que recibe quien no coordina. */
