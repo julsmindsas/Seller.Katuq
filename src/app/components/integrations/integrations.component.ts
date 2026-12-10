@@ -1979,6 +1979,7 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
     if (this.integrationForm.invalid) {
       this.integrationForm.markAllAsTouched();
       if (this.selectedIntegrationType === 'dian') this.dianStepError = 'Revisa los campos marcados antes de guardar la configuración.';
+      else this.avisarCamposPorCorregir();
       return;
     }
     // D-518 (error 6): Addi y Sistecrédito solo se guardan después de una prueba exitosa.
@@ -2105,6 +2106,35 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
     });
   }
   
+  /**
+   * Ticket 1704: el botón de guardar siempre responde. Si falta un dato, dice
+   * cuál y lleva hasta él, en vez de quedarse apagado sin explicar por qué.
+   */
+  private avisarCamposPorCorregir(): void {
+    const raiz: HTMLElement | null = document.querySelector('form.integration-form');
+    const nombres: string[] = [];
+    let primero: HTMLElement | null = null;
+    for (const clave of Object.keys(this.integrationForm.controls)) {
+      if (!this.integrationForm.controls[clave].invalid) continue;
+      const campo = raiz?.querySelector<HTMLElement>(`[formcontrolname="${clave}"]`) || null;
+      if (campo && !primero) primero = campo;
+      let caja: HTMLElement | null = campo;
+      let etiqueta = '';
+      for (let i = 0; caja && i < 4 && !etiqueta; i++) {
+        caja = caja.parentElement;
+        etiqueta = (caja?.querySelector('label')?.textContent || '').replace(/[*:]/g, '').replace(/\s+/g, ' ').trim();
+      }
+      if (etiqueta && !nombres.includes(etiqueta)) nombres.push(etiqueta);
+    }
+    this.errorGuardado = nombres.length
+      ? `Para guardar falta completar o corregir: ${this.unirNombres(nombres)}.`
+      : 'Para guardar, revisa los campos marcados en rojo.';
+    if (primero) {
+      primero.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      primero.focus({ preventScroll: true });
+    }
+  }
+
   testConnection(): void {
     if (this.integrationForm.invalid) {
       this.integrationForm.markAllAsTouched();

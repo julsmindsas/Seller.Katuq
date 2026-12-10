@@ -3460,7 +3460,7 @@
             <button type="button" class="kx-b kx-b--suave" *ngIf="!dianDirectMode" (click)="cancel()">{{ 'comun.cancelar' | translate }}</button>
             <button type="button" class="kx-b kx-b--suave" *ngIf="dianDirectMode" (click)="exitDianSetup()"><i class="fa fa-arrow-left"></i> {{ 'integrations.integrations.volverAFacturacion' | translate }}</button>
             <button type="submit" class="kx-b kx-b--guardar" *ngIf="selectedIntegrationType !== 'dian' || dianStep === 4"
-                    [disabled]="isSaving || isLoadingEdit || cuotasSinProbar || (selectedIntegrationType === 'dian' ? !!dianLoadError : integrationForm.invalid)">
+                    [disabled]="isSaving || isLoadingEdit || (selectedIntegrationType === 'dian' && !!dianLoadError)">
               <i class="fa" [ngClass]="(isSaving || isLoadingEdit) ? 'fa-spinner fa-spin' : 'fa-check'"></i>
               {{ isLoadingEdit ? ('integrations.integrations.cargandoDatos' | translate) : isSaving ? ('integrations.facturacionHub.guardando' | translate) : (selectedIntegrationType === 'dian' ? ('integrations.integrations.guardarYContinuar' | translate) : (editingIntegrationId ? ('integrations.integrations.guardarCambios' | translate) : ('integrations.integrations.guardarYConectar' | translate))) }}
             </button>
