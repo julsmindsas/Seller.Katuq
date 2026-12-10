@@ -276,6 +276,8 @@ export interface ContactProfile {
   clienteNombre?: string;
   /** Id de la ficha en `clients` (abre la ficha en Clientes). */
   clienteId?: string | null;
+  /** Ticket 1664: etiquetas de contacto de la ficha en Clientes; ausente con un servidor anterior. */
+  etiquetas?: string[];
   profileName?: string;
   isClienteRegistrado: boolean;
   lead?: ContactProfileLead | null;

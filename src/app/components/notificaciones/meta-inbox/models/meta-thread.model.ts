@@ -172,7 +172,8 @@ export interface MetaPerfilContacto {
   vinculado: boolean;
   /** `manual` hoy; `sugerido_ia` cuando exista la sugerencia automática. */
   origenVinculo: string | null;
-  cliente: { id: string; nombre: string | null } | null;
+  /** `etiquetas`: las de contacto de su ficha en Clientes (ticket 1664); ausente con un servidor anterior. */
+  cliente: { id: string; nombre: string | null; etiquetas?: string[] } | null;
   lead: MetaLead | null;
   pedidos: MetaPedido[];
 }

@@ -1794,6 +1794,7 @@
   "notificaciones.whatsapp.contact.registered": "Cliente registrado",
   "notificaciones.whatsapp.contact.withOrders": "Cliente con pedidos",
   "notificaciones.whatsapp.contact.unverified": "No verificado",
+  "notificaciones.whatsapp.contact.customerTags": "Etiquetas del cliente",
   "notificaciones.whatsapp.contact.thisCustomer": "Este cliente",
   "notificaciones.whatsapp.contact.soldTotal": "Le has vendido",
   "notificaciones.whatsapp.contact.ordersCount": "Pedidos hechos",

@@ -14,6 +14,7 @@ import { ChatRapidosComponent } from './chat-rapidos/chat-rapidos.component';
 import { ChatNotasComponent } from './chat-notas/chat-notas.component';
 import { ChipLineaComponent } from './chip-linea/chip-linea.component';
 import { ChatPedidoComponent } from './chat-pedido/chat-pedido.component';
+import { ChatEtiquetasClienteComponent } from './chat-etiquetas-cliente/chat-etiquetas-cliente.component';
 
 /**
  * Piezas de presentación compartidas por los buzones (D-437), sin depender del
@@ -32,6 +33,7 @@ import { ChatPedidoComponent } from './chat-pedido/chat-pedido.component';
     ChatRapidosComponent,
     ChatAyudaComponent,
     ChatPedidoComponent,
+    ChatEtiquetasClienteComponent,
   ],
   exports: [
     ChatDuenoComponent,
@@ -42,6 +44,7 @@ import { ChatPedidoComponent } from './chat-pedido/chat-pedido.component';
     ChatRapidosComponent,
     ChatAyudaComponent,
     ChatPedidoComponent,
+    ChatEtiquetasClienteComponent,
   ],
 })
 export class InboxCoreModule {}

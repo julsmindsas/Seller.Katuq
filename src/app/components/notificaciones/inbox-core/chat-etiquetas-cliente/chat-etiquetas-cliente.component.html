@@ -1,0 +1,7 @@
+<ul class="ec-lista" *ngIf="marcas.length > 0" [attr.aria-label]="'notificaciones.whatsapp.contact.customerTags' | translate">
+  <li class="ec-item" *ngFor="let m of marcas; trackBy: trackMarca">
+    <span class="et-marca" [ngClass]="'et-marca--' + m.color" [attr.title]="m.nombre">
+      <span class="et-marca__texto">{{ m.nombre }}</span>
+    </span>
+  </li>
+</ul>

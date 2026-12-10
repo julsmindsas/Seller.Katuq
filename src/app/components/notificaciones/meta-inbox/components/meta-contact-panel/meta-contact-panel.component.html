@@ -72,6 +72,12 @@
         </a>
       </div>
 
+      <!-- Ticket 1664: etiquetas de contacto de la ficha en Clientes (solo lectura) -->
+      <div class="mp__bloque" *ngIf="perfil.cliente?.etiquetas?.length">
+        <span class="mp__etiqueta">{{ 'notificaciones.whatsapp.contact.customerTags' | translate }}</span>
+        <app-chat-etiquetas-cliente [etiquetas]="perfil.cliente?.etiquetas"></app-chat-etiquetas-cliente>
+      </div>
+
       <div class="mp__bloque" *ngIf="perfil.lead">
         <span class="mp__etiqueta">{{ 'notificaciones.meta.opportunity' | translate }}</span>
         <span class="mp__lead">{{ perfil.lead.name }}</span>

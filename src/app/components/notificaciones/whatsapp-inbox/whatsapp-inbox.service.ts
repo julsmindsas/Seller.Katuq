@@ -186,6 +186,8 @@ export class WhatsappInboxService extends BaseService {
         phoneMasked: p?.phoneMasked || "",
         clienteNombre: p?.clienteNombre || undefined,
         clienteId: typeof p?.clienteId === 'string' && p.clienteId ? p.clienteId : null,
+        // Ticket 1664: etiquetas de contacto de la ficha (el panel las pinta con el catálogo de Clientes).
+        etiquetas: Array.isArray(p?.etiquetas) ? p.etiquetas.filter((e: unknown) => typeof e === 'string') : [],
         profileName: p?.profileName || undefined,
         isClienteRegistrado: !!p?.isClienteRegistrado,
         hasOrderHistory: !!p?.hasOrderHistory,

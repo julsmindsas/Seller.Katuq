@@ -1,0 +1,23 @@
+// Etiquetas de contacto del cliente en la ficha del chat (ticket 1664). Misma marca plana de las etiquetas
+// del chat (D-728): fondo suave y texto fuerte por color, claro y oscuro por tokens, sin gradientes.
+// Ningún nombre de clase lleva «p-» (trampa de CSS global) y cada span trae color y tamaño propios.
+@import '../etiqueta-marca';
+
+:host { display: block; }
+
+@include etiqueta-marca('et-marca');
+
+.ec-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ec-item {
+  display: inline-flex;
+  max-width: 100%;
+  margin: 0;
+}

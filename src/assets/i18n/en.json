@@ -1974,6 +1974,7 @@
   "notificaciones.whatsapp.contact.registered": "Registered customer",
   "notificaciones.whatsapp.contact.withOrders": "Customer with orders",
   "notificaciones.whatsapp.contact.unverified": "Not verified",
+  "notificaciones.whatsapp.contact.customerTags": "Customer tags",
   "notificaciones.whatsapp.contact.thisCustomer": "This customer",
   "notificaciones.whatsapp.contact.soldTotal": "You have sold them",
   "notificaciones.whatsapp.contact.ordersCount": "Orders placed",
