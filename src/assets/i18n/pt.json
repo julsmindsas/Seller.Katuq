@@ -12188,5 +12188,9 @@
   "integrations.waIntegracion.mas": "Mais",
   "notificaciones.owner.mineChip": "Você está atendendo",
   "notificaciones.owner.takeHintShort": "Assuma para que ninguém mais responda.",
-  "notificaciones.owner.onlyOwnerShort": "Só {{nombre}} pode escrever aqui."
+  "notificaciones.owner.onlyOwnerShort": "Só {{nombre}} pode escrever aqui.",
+  "welcome.listoParaVender.titulo": "O mínimo para vender",
+  "welcome.listoParaVender.avance": "{{listos}} de {{total}} prontos ({{porcentaje}}%)",
+  "welcome.listoParaVender.listo": "Pronto",
+  "welcome.listoParaVender.configurar": "Configurar"
 }

@@ -48,6 +48,27 @@
                 <button type="button" class="btn onboarding-later" (click)="dismissOnboarding()">Ahora no</button>
             </div>
         </div>
+        <!-- Ticket 1620: lo mínimo para vender, según el servidor. Si la consulta falla no se muestra. -->
+        <div class="ob-lista-vender" *ngIf="pasosParaVender.length">
+            <div class="ob-avance">
+                <span class="ob-avance-titulo" id="ob-avance-titulo">{{ 'welcome.listoParaVender.titulo' | translate }}</span>
+                <span class="ob-avance-cifra">{{ 'welcome.listoParaVender.avance' | translate: { listos: pasosListos, total: pasosParaVender.length, porcentaje: porcentajeListo } }}</span>
+            </div>
+            <div class="ob-barra" role="progressbar" aria-labelledby="ob-avance-titulo"
+                 aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="porcentajeListo">
+                <div class="ob-barra-relleno" [style.width.%]="porcentajeListo"></div>
+            </div>
+            <ul class="ob-items">
+                <li *ngFor="let paso of pasosParaVender" class="ob-item" [class.ob-item--listo]="paso.listo">
+                    <i class="fa ob-item-icono" [class.fa-check-circle]="paso.listo" [class.fa-circle-o]="!paso.listo" aria-hidden="true"></i>
+                    <span class="ob-item-texto">{{ paso.etiqueta | translate }}</span>
+                    <span *ngIf="paso.listo" class="ob-item-estado">{{ 'welcome.listoParaVender.listo' | translate }}</span>
+                    <a *ngIf="!paso.listo" class="ob-item-enlace" [routerLink]="paso.ruta">
+                        {{ 'welcome.listoParaVender.configurar' | translate }} <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+            </ul>
+        </div>
     </div>
 </div>
 

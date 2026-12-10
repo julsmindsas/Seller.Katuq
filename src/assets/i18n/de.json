@@ -12020,5 +12020,9 @@
   "integrations.waIntegracion.mas": "Mehr",
   "notificaciones.owner.mineChip": "Du betreust ihn",
   "notificaciones.owner.takeHintShort": "Übernimm ihn, damit niemand sonst antwortet.",
-  "notificaciones.owner.onlyOwnerShort": "Nur {{nombre}} kann hier schreiben."
+  "notificaciones.owner.onlyOwnerShort": "Nur {{nombre}} kann hier schreiben.",
+  "welcome.listoParaVender.titulo": "Das Minimum zum Verkaufen",
+  "welcome.listoParaVender.avance": "{{listos}} von {{total}} erledigt ({{porcentaje}} %)",
+  "welcome.listoParaVender.listo": "Erledigt",
+  "welcome.listoParaVender.configurar": "Einrichten"
 }

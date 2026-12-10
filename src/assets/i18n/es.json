@@ -12020,5 +12020,9 @@
   "integrations.waIntegracion.mas": "Más",
   "notificaciones.owner.mineChip": "Lo atiendes tú",
   "notificaciones.owner.takeHintShort": "Tómalo para que nadie más le responda.",
-  "notificaciones.owner.onlyOwnerShort": "Solo {{nombre}} puede escribir aquí."
+  "notificaciones.owner.onlyOwnerShort": "Solo {{nombre}} puede escribir aquí.",
+  "welcome.listoParaVender.titulo": "Lo mínimo para vender",
+  "welcome.listoParaVender.avance": "{{listos}} de {{total}} listos ({{porcentaje}} %)",
+  "welcome.listoParaVender.listo": "Listo",
+  "welcome.listoParaVender.configurar": "Configurar"
 }

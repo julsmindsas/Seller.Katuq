@@ -8,6 +8,14 @@ import { InventarioService } from '../shared/services/inventarios/inventario.ser
 import { CrmService } from '../components/crm/services/crm.service';
 import { VentasService } from '../shared/services/ventas/ventas.service';
 import { SubscriptionService } from '../shared/services/subscription.service';
+import { OnboardingReadiness, OnboardingService } from '../components/onboarding/services/onboarding.service';
+
+/** Un requisito mínimo para vender, tal como lo calcula el servidor (GET /v1/onboarding/readiness). */
+interface PasoParaVender {
+  etiqueta: string;
+  listo: boolean;
+  ruta: string;
+}
 
 @Component({
   selector: 'app-welcome',
@@ -59,6 +67,10 @@ export class WelcomeComponent implements OnInit, OnDestroy {
   private isFreemiumPlan = false;
   private freeUsageLoaded = false;
 
+  // Ticket 1620: lo mínimo para vender dentro del aviso de configuración.
+  // Vacío mientras carga o si el servidor falla: el aviso queda como antes.
+  pasosParaVender: PasoParaVender[] = [];
+
   constructor(
     private securityService: SecurityService,
     private analyticsService: AnalyticsService,
@@ -67,7 +79,8 @@ export class WelcomeComponent implements OnInit, OnDestroy {
     private crmService: CrmService,
     private ventasService: VentasService,
     private loaderService: LoaderService,
-    private subscriptionService: SubscriptionService
+    private subscriptionService: SubscriptionService,
+    private onboardingService: OnboardingService
   ) {}
 
   ngOnInit() {
@@ -98,6 +111,10 @@ export class WelcomeComponent implements OnInit, OnDestroy {
       this.isAdminRole &&
       localStorage.getItem('showOnboardingBanner') === 'true' &&
       sessionStorage.getItem('onboarding_banner_dismissed') !== 'true';
+
+    if (this.showOnboardingBanner) {
+      this.cargarPasosParaVender();
+    }
 
     if (this.isAdminRole) {
       this.subscriptionService.loadSubscriptionStatus().subscribe({
@@ -223,6 +240,45 @@ export class WelcomeComponent implements OnInit, OnDestroy {
     // Ocultarlo es una decisión de esta sesión, no equivale a completar el
     // onboarding. El acceso reaparece al volver a ingresar hasta finalizarlo.
     sessionStorage.setItem('onboarding_banner_dismissed', 'true');
+  }
+
+  get pasosListos(): number {
+    return this.pasosParaVender.filter((paso) => paso.listo).length;
+  }
+
+  get porcentajeListo(): number {
+    const total = this.pasosParaVender.length;
+    return total ? Math.round((this.pasosListos / total) * 100) : 0;
+  }
+
+  /**
+   * Lo mínimo para vender, según el servidor (el mismo cálculo que cierra el
+   * asistente de configuración). Solo informa: no bloquea ninguna pantalla.
+   * Existencias y entrega cuentan solo si el servidor dice que este negocio
+   * las necesita. Cada pendiente lleva a la pantalla que el asistente ya usa;
+   * la numeración no tiene pantalla propia, la deja lista el asistente.
+   */
+  private async cargarPasosParaVender(): Promise<void> {
+    let readiness: OnboardingReadiness;
+    try {
+      readiness = await this.onboardingService.getReadiness();
+    } catch {
+      return;
+    }
+    const checks = readiness.checks || {};
+    const pasos: PasoParaVender[] = [
+      { etiqueta: 'onboarding.onboardingWizard.readyNegocio', listo: readiness.company_ready, ruta: '/empresas' },
+      { etiqueta: 'onboarding.onboardingWizard.readyProducto', listo: readiness.product_ready, ruta: '/productos' },
+    ];
+    if (checks['requires_inventory'] === true) {
+      pasos.push({ etiqueta: 'onboarding.onboardingWizard.readyExistencias', listo: readiness.inventory_ready === true, ruta: '/inventario/inventario-catalogo' });
+    }
+    pasos.push({ etiqueta: 'onboarding.onboardingWizard.readyCobro', listo: readiness.payment_ready, ruta: '/extras/formasPago' });
+    if (checks['requires_delivery'] === true) {
+      pasos.push({ etiqueta: 'onboarding.onboardingWizard.readyEntrega', listo: readiness.delivery_ready === true, ruta: '/formasEntrega' });
+    }
+    pasos.push({ etiqueta: 'onboarding.onboardingWizard.readyNumeracion', listo: readiness.sequences_ready, ruta: '/onboarding' });
+    this.pasosParaVender = pasos;
   }
 
   private updateFreeStartCenter(): void {

@@ -12200,5 +12200,9 @@
   "integrations.waIntegracion.mas": "More",
   "notificaciones.owner.mineChip": "You're handling it",
   "notificaciones.owner.takeHintShort": "Take it so no one else replies.",
-  "notificaciones.owner.onlyOwnerShort": "Only {{nombre}} can write here."
+  "notificaciones.owner.onlyOwnerShort": "Only {{nombre}} can write here.",
+  "welcome.listoParaVender.titulo": "The basics to start selling",
+  "welcome.listoParaVender.avance": "{{listos}} of {{total}} done ({{porcentaje}}%)",
+  "welcome.listoParaVender.listo": "Done",
+  "welcome.listoParaVender.configurar": "Set up"
 }

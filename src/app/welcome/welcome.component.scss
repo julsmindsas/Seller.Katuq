@@ -235,6 +235,123 @@ $w-info-soft: #E7F1FF;
   }
 }
 
+// Ticket 1620: lo mínimo para vender (plano, sin gradientes). Ninguna clase lleva "p-"
+// (regla global [class*="p-"]) y cada span trae su color y tamaño (span.ng-star-inserted).
+.ob-lista-vender {
+  padding: 0 16px 16px;
+}
+
+.ob-avance {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding-top: 12px;
+  border-top: 1px solid $w-line;
+}
+
+.ob-avance-titulo {
+  color: $w-muted;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ob-avance-cifra {
+  color: $w-ink;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.ob-barra {
+  height: 6px;
+  margin: 8px 0 12px;
+  border-radius: 999px;
+  background: $w-tile;
+  overflow: hidden;
+}
+
+.ob-barra-relleno {
+  height: 100%;
+  border-radius: 999px;
+  background: $w-accent;
+  transition: width 0.3s ease;
+
+  @media (prefers-reduced-motion: reduce) { transition: none; }
+}
+
+.ob-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ob-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid $w-line;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.ob-item-icono {
+  flex: 0 0 18px;
+  color: $w-faint;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.ob-item-texto {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: $w-ink;
+  font-size: 0.82rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ob-item-estado {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: $w-ok;
+  background: $w-ok-soft;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.ob-item-enlace {
+  flex: 0 0 auto;
+  color: $w-accent;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover,
+  &:focus-visible { color: $w-accent-hover; text-decoration: underline; }
+}
+
+.ob-item--listo {
+  background: $w-tile;
+
+  .ob-item-icono { color: $w-ok; }
+  .ob-item-texto { color: $w-body; font-weight: 500; }
+}
+
+@media (max-width: 575.98px) {
+  .ob-items { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 767.98px) {
   .onboarding-banner-body {
     align-items: flex-start;
