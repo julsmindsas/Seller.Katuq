@@ -54,6 +54,7 @@ import { DevolucionPagoService } from "../../../shared/services/ventas/devolucio
 import { DevolucionPagoVista, devolucionPagoDe, puedeMarcarDevolucion } from "../../../shared/utils/devolucion-pago";
 import { abrirMarcarDevuelto } from "../../../shared/utils/devolucion-pago-dialogo";
 import { abrirAvisosPago } from "../../../shared/utils/avisos-pago-dialogo";
+import { resumenCampana } from "../../../shared/utils/origen-campana";
 // Ticket 1618 (openspec descuento-linea-edicion-pedido): mismo saneo 0-100 que usa el carrito
 // de Venta asistida (`carrito.component.ts::onDescLineaChange`) y el POS.
 import { sanearDescuento } from "../../../shared/utils/pos-linea-precio";
@@ -6135,6 +6136,21 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       const reemplazada = aMs(f?.reemplazadaEn);
       return f?.invoiceNumber != null && f.invoiceNumber !== '' && !Number.isNaN(reemplazada) && reemplazada >= creado;
     });
+  }
+
+  /**
+   * Ticket 1399 (KLAN-E2.1): «Vino de» del pedido de un sitio, desde el `campana` que el servidor
+   * ya guarda al crearlo. Vacío si no lo trae. Solo fuente, campaña y anuncio: nunca los
+   * identificadores de clic ni la URL de referencia.
+   */
+  vinoDe(pedido: any): string {
+    const o = resumenCampana(pedido?.campana);
+    if (!o) return "";
+    return [
+      o.fuente,
+      o.campana ? `${this.translate.instant("ventas.origenCampana.campana")} ${o.campana}` : "",
+      o.anuncio ? `${this.translate.instant("ventas.origenCampana.anuncio")} ${o.anuncio}` : "",
+    ].filter(Boolean).join(" · ");
   }
 
   /**

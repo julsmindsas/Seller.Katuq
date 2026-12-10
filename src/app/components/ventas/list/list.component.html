@@ -580,6 +580,8 @@
                                                             <div class="pedido-datos__item"><span class="pedido-datos__k">{{ 'Transportador' | translate }}</span><span class="pedido-datos__v">{{ pedidoDetalle.transportador || '—' }}</span></div>
                                                             <div class="pedido-datos__item"><span class="pedido-datos__k">{{ 'Despachado' | translate }}</span><span class="pedido-datos__v">{{ pedidoDetalle.fechaYHorarioDespachado ? (pedidoDetalle.fechaYHorarioDespachado | date:'dd/MM/yyyy HH:mm') : '—' }}</span></div>
                                                             <div class="pedido-datos__item"><span class="pedido-datos__k">{{ 'Última impresión' | translate }}</span><span class="pedido-datos__v">{{ pedidoDetalle.ultimaImpresion ? (pedidoDetalle.ultimaImpresion | date:'dd/MM/yyyy HH:mm') : '—' }}</span></div>
+                                                            <!-- Ticket 1399 (KLAN-E2.1): de qué anuncio o campaña vino el pedido del sitio -->
+                                                            <div class="pedido-datos__item pedido-datos__item--ancho" *ngIf="vinoDe(pedidoDetalle) as vino"><span class="pedido-datos__k">{{ 'ventas.origenCampana.vinoDe' | translate }}</span><span class="pedido-datos__v pedido-datos__v--envuelve">{{ vino }}</span></div>
                                                         </div>
 
                                                         <!-- productos -->

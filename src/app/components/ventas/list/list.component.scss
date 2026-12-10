@@ -5881,6 +5881,8 @@ $pd-chip-border: var(--ds-control-border);
     border-radius: 9px;
     min-width: 0;
   }
+  // Ticket 1399: «Vino de» ocupa las dos columnas y se lee completo (sin cortar con «…»).
+  &__item--ancho { grid-column: 1 / -1; }
   &__k {
     font-size: 9.5px;
     font-weight: 700;
@@ -5897,6 +5899,10 @@ $pd-chip-border: var(--ds-control-border);
     white-space: nowrap;
     a { color: var(--ds-info); i { font-size: 11px; } }
     .is-muted { color: #b7b3cf; }
+  }
+  &__v--envuelve {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 @media (max-width: 991px) {

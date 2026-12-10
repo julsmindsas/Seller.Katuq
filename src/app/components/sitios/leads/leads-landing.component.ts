@@ -2,6 +2,7 @@ import { Component, OnInit } from "@angular/core";
 import { ToastrService } from "ngx-toastr";
 import { TranslateService } from "@ngx-translate/core";
 import { normalizarRol, esFamiliaAdministrador } from "../../../shared/utils/roles";
+import { resumenCampana } from "../../../shared/utils/origen-campana";
 import { ESTADOS_LEAD, EstadoLead, LeadLanding, LeadsLandingService, PersonaDelEquipo } from "./leads-landing.service";
 
 /**
@@ -154,8 +155,9 @@ export class LeadsLandingComponent implements OnInit {
     return Number.isNaN(t) ? "" : new Date(t).toLocaleDateString(this.translate.currentLang || "es", { day: "numeric", month: "short", year: "numeric" });
   }
 
+  /** Fuente y campaña; la misma lectura del origen que usa el detalle del pedido (ticket 1399). */
   campana(l: LeadLanding): string {
-    const c = l.campana;
-    return c ? [c.utm_source, c.utm_campaign].filter(Boolean).join(" · ") : "";
+    const o = resumenCampana(l.campana);
+    return o ? [o.fuente, o.campana].filter(Boolean).join(" · ") : "";
   }
 }

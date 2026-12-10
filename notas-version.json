@@ -335,5 +335,6 @@
   {"fecha":"2026-12-11T00:49:26Z","tipo":"MEJORA","modulos":["flows"],"texto":"En modo oscuro, Automatizaciones se ve mejor en la lista, las plantillas y el historial de ejecuciones."},
   {"fecha":"2026-12-11T00:49:27Z","tipo":"MEJORA","texto":"En modo oscuro, la pantalla Mis ideas se ve mejor: sus tarjetas, filtros y textos siguen el tema oscuro."},
   {"fecha": "2026-12-11T01:10:43Z", "tipo": "MEJORA", "modulos": ["comunicaciones/bandeja", "integrations/canales-de-atencion"], "texto": "En las respuestas rápidas de los chats ahora puedes escribir {comercio} y se cambia por el nombre de tu negocio al insertarla, igual que {cliente} y {asesor}."},
-  {"fecha": "2026-12-10T23:15:00Z", "tipo": "MEJORA", "modulos": ["ventas/pedidos"], "texto": "Cuando refacturas un pedido con SIIGO o World Office, en su detalle ahora ves qué factura reemplazó la nueva y en qué fecha."}
+  {"fecha": "2026-12-10T23:15:00Z", "tipo": "MEJORA", "modulos": ["ventas/pedidos"], "texto": "Cuando refacturas un pedido con SIIGO o World Office, en su detalle ahora ves qué factura reemplazó la nueva y en qué fecha."},
+  {"fecha": "2026-12-10T21:34:00Z", "tipo": "MEJORA", "modulos": ["ventas/pedidos"], "texto": "Al abrir un pedido que llegó por tu sitio web ves de qué publicidad vino: la fuente (por ejemplo Meta o Google), la campaña y el anuncio."}
 ]
