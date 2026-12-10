@@ -277,6 +277,16 @@ export class WhatsappKapsoConfigComponent implements OnInit, OnDestroy {
     return !!this.currentConfig?.ownCredentials?.verifiedAt;
   }
 
+  /**
+   * Ticket 1669 (solo presentación): el número del comercio está conectado en Canales de atención, pero no por
+   * la clave de Kapso. Ese número atiende los chats; los avisos de pedidos siguen saliendo por el número de Katuq,
+   * así que aquí no se dice «Sin conectar» ni se pide la clave. No cambia qué se guarda ni por dónde se envía.
+   */
+  get numeroEnCanales(): boolean {
+    if (this.numeroVerificado) return false;
+    return this.lineasConectadas.length > 0 || this.currentConfig?.lineaEnCanales === true;
+  }
+
   get numeroVerificadoLabel(): string {
     const oc = this.currentConfig?.ownCredentials;
     if (!oc?.verifiedAt) return '';

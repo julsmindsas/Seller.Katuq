@@ -61,6 +61,11 @@ export interface WhatsappIntegrationConfig {
   ownCredentials: WhatsappOwnCredentials;
   /** Salud de la conexión (fecha del último mensaje entrante recibido). */
   conexion?: { ultimoInboundAt?: string | null };
+  /**
+   * Solo lectura: hay un número conectado en Canales de atención (`bot.seEnciendeEnNumero` de esta misma
+   * respuesta). Ese número atiende los chats; los avisos de pedidos no salen por él.
+   */
+  lineaEnCanales?: boolean;
 }
 
 /**
@@ -161,6 +166,7 @@ export class WhatsappIntegrationConfigService extends BaseService {
         nombreVerificado: cfg.ownCredentials?.nombreVerificado ?? null,
       },
       conexion: { ultimoInboundAt: cfg.conexion?.ultimoInboundAt ?? null },
+      lineaEnCanales: cfg.bot?.seEnciendeEnNumero === true,
     };
   }
 

@@ -42,7 +42,7 @@
           </h2>
           <p class="wa-int__estado-sub">
             {{ ((conectadosVisibles || 0) > 0
-                ? 'integrations.waIntegracion.subConectado'
+                ? (numeroEnCanales ? 'integrations.waIntegracion.subConectadoAvisosKatuq' : 'integrations.waIntegracion.subConectado')
                 : (caminoConectar === 'kapso' ? 'integrations.waIntegracion.subSinConectarCompartido' : 'integrations.waIntegracion.subSinConectar')) | translate }}
           </p>
         </div>
@@ -260,10 +260,18 @@
         <!-- Datos técnicos de la conexión del número -->
         <div class="wa-int__bloque">
           <h3 class="wa-int__bloque-titulo">{{ 'integrations.waIntegracion.conexionTecnica' | translate }}</h3>
-          <ng-container *ngIf="caminoConectar !== 'kapso'">
+          <!-- Ticket 1669: el número ya está en Canales de atención; no se dice «Sin conectar» ni se pide la clave -->
+          <div class="wa-kapso__conexion-estado" *ngIf="numeroEnCanales">
+            <span class="wa-kapso__conexion-chip is-ok">
+              <i class="fa fa-check-circle" aria-hidden="true"></i>
+              {{ 'integrations.waIntegracion.numeroEnCanales' | translate }}
+            </span>
+            <span class="wa-kapso__conexion-texto">{{ 'integrations.waIntegracion.numeroEnCanalesAyuda' | translate }}</span>
+          </div>
+          <ng-container *ngIf="caminoConectar !== 'kapso' && !numeroEnCanales">
             <ng-container *ngTemplateOutlet="credencialesKapso"></ng-container>
           </ng-container>
-          <div class="wa-kapso__field" formGroupName="ownCredentials">
+          <div class="wa-kapso__field" formGroupName="ownCredentials" *ngIf="!numeroEnCanales">
             <label for="wa-own-baseurl">{{ 'integrations.whatsappKapsoConfig.direccionDelServicioSoloSi' | translate }}</label>
             <input type="text" id="wa-own-baseurl" class="form-control" formControlName="baseUrl"
                    [placeholder]="'integrations.whatsappKapsoConfig.normalmenteSeDejaVacio' | translate" autocomplete="off" />
