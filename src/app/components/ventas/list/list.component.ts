@@ -6119,6 +6119,25 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
+   * Ticket 1275 (D-407): facturas que REFACTURAR reemplazó en este pedido, para ver la cadena
+   * factura anterior → factura actual. «Duplicar pedido» copiaba este historial al pedido nuevo,
+   * así que solo se muestran las reemplazadas después de crear el pedido.
+   */
+  facturasReemplazadasDelPedido(pedido: any): { invoiceNumber?: any; provider?: string; reemplazadaEn?: string }[] {
+    const lista = Array.isArray(pedido?.facturasReemplazadas) ? pedido.facturasReemplazadas : [];
+    const aMs = (v: any): number => {
+      const s = v?._seconds ?? v?.seconds;
+      return s != null ? Number(s) * 1000 : (v ? new Date(v).getTime() : NaN);
+    };
+    const creado = aMs(pedido?.fechaCreacion);
+    if (!lista.length || Number.isNaN(creado)) return [];
+    return lista.filter((f: any) => {
+      const reemplazada = aMs(f?.reemplazadaEn);
+      return f?.invoiceNumber != null && f.invoiceNumber !== '' && !Number.isNaN(reemplazada) && reemplazada >= creado;
+    });
+  }
+
+  /**
    * D-361: abre otra parte de un pedido de tienda repartido por bodega. En la
    * vista dividida la muestra en el panel; en la tabla la deja como resultado
    * de búsqueda, igual que buscarla por su número.

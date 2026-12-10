@@ -558,6 +558,10 @@
                                                                     <small *ngFor="let fa of pedidoDetalle.facturasAnuladas" class="is-muted d-block">
                                                                         Anulada: {{ fa.invoiceNumber }} · NC {{ fa.notaCredito }}
                                                                     </small>
+                                                                    <!-- Ticket 1275 (D-407): facturas que esta reemplazó al refacturar -->
+                                                                    <small *ngFor="let fr of facturasReemplazadasDelPedido(pedidoDetalle)" class="is-muted d-block">
+                                                                        Reemplazó a la factura {{ fr.invoiceNumber }} · {{ fr.reemplazadaEn | date:'dd/MM/yyyy' }}
+                                                                    </small>
                                                                     <!-- Ticket 1651 (D-723): copias por correo de la factura de SIIGO -->
                                                                     <ng-container *ngIf="$any(pedidoDetalle).facturacionElectronica?.copiasCorreo as cc">
                                                                         <small *ngIf="cc.enviado" class="is-muted d-block">{{ 'ventas.pedidoFacturacion.copiasEnviadas' | translate:{ correos: cc.para?.join(', ') } }}</small>
