@@ -15201,3 +15201,10 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Causa:** el conteo comparaba lo contado contra el saldo del día en que se creó la sesión. Las ventas y traslados posteriores descuadraban el ajuste: un traslado del 4-dic se sumó otra vez y dos productos pedían descontar más de lo que había.
 - **Arreglo:** al guardar un conteo, cada línea cuyo conteo cambia toma como esperado el saldo de ese momento. Servidor `25290662`, publicado el 10-dic-2026. Pruebas: `cycleCountService` 14/14 y pruebas locales del esperado y del reintento. El Seller no cambia; su nota de versión sale en la próxima publicación.
 - **Datos (Daniel: «aprobado»):** en ALMACEN BOMBAS, BOD-002, el Codo EB3-130 pasó de 13 a 8 y la Bomba F-21U de 5 a 4, con movimiento «Corrección ticket 1701…». El conteo quedó cerrado como aplicado. Los demás productos distintos a lo contado tienen ventas reales o ajustes manuales del comercio; se le explicó cada uno en el ticket.
+
+### 2026-12-10 — D-718 (seguimiento): productos creados a mano con un SKU de DistriSex ya se despachan — PUBLICADO: backend 91dd41c6
+
+- **Falla (ORE-002564, Daniel):** «El producto CT-JTR-DRAVEN no es del catálogo de DistriSex» al despachar. La tienda creó a mano, antes de la integración, 69 productos con la referencia exacta de un SKU de DistriSex (solo Shopify, sin proveedor). El catálogo no se los apropia y el armado del pedido solo aceptaba productos con `integrations.distrisex`. Frenados: ORE-002483, ORE-002529 y ORE-002564.
+- **Arreglo:** antes de armar el pedido se le pregunta a DistriSex (`/stock` por SKU, una consulta por pedido) por las referencias de los productos hechos a mano. Las confirmadas salen con su referencia como SKU. Los de Cereza u otro proveedor siguen rechazados. Si DistriSex no responde, queda el aviso de antes.
+- **Pruebas:** locales (D-566), 7 casos nuevos y la suite de DistriSex completa. Simulación en producción sin enviar: los tres pedidos quedan listos, con existencias. Publicado con el «si» de Daniel; la tienda reintenta el despacho.
+- **Primer pedido real:** ORE-002533 salió a DistriSex (107871) y allá figura completado.
