@@ -571,7 +571,13 @@
               </span>
               <ng-template #queuedIcon><i class="pi pi-spin pi-spinner fe-accent" [title]="'facturacionElectronica.facturacionElectronica.procesando' | translate"></i></ng-template>
             </td>
-            <td class="fe-mono fe-mono--strong">{{ order.nroPedido || orderId(order) }}</td>
+            <td class="fe-mono fe-mono--strong">
+              <!-- Ticket 1277: el número abre el pedido, como en la columna Origen (ticket 1276). -->
+              <button type="button" class="fe-link" *ngIf="order.nroPedido; else sinNumero" (click)="abrirPedido(order.nroPedido)" [title]="'facturacionElectronica.facturacionElectronica.abrirElPedido' | translate">
+                {{ order.nroPedido }} <i class="pi pi-external-link"></i>
+              </button>
+              <ng-template #sinNumero>{{ orderId(order) }}</ng-template>
+            </td>
             <td>
               <div class="fe-client">
                 <span class="fe-avatar" [style.background]="avatarColor(orderCustomer(order))">{{ initial(orderCustomer(order)) }}</span>

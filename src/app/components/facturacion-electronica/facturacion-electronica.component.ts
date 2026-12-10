@@ -428,7 +428,11 @@ export class FacturacionElectronicaComponent implements OnInit, OnDestroy {
 
   /** Ticket 1276: abre el pedido de la factura en la lista de pedidos. */
   verPedido(document: DianDocument): void {
-    const numero = document.pedido?.numero;
+    this.abrirPedido(document.pedido?.numero);
+  }
+
+  /** Ticket 1277: «Desde pedidos» también abre el pedido antes de facturarlo. */
+  abrirPedido(numero?: string | null): void {
     if (numero) this.router.navigate(['/ventas/pedidos'], { queryParams: { nroPedido: numero } });
   }
 
