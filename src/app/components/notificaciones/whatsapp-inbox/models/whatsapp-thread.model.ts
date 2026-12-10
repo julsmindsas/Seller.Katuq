@@ -273,6 +273,8 @@ export interface ContactProfileRatingDraft {
 export interface ContactProfile {
   phoneHash: string;
   phoneMasked: string;
+  /** Final del identificador de usuario de Meta guardado con el chat («···1234»); null si no hay (ticket 1671). */
+  identificadorMeta?: string | null;
   clienteNombre?: string;
   /** Id de la ficha en `clients` (abre la ficha en Clientes). */
   clienteId?: string | null;

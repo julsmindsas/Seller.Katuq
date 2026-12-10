@@ -1796,6 +1796,7 @@
     "notificaciones.whatsapp.contact.loading": "Kontakt wird geladen…",
     "notificaciones.whatsapp.contact.registered": "Registrierter Kunde",
     "notificaciones.whatsapp.contact.withOrders": "Kunde mit Bestellungen",
+    "notificaciones.whatsapp.contact.metaUserId": "Meta-Nutzer-ID {{fin}}",
     "notificaciones.whatsapp.contact.unverified": "Nicht verifiziert",
     "notificaciones.whatsapp.contact.customerTags": "Kundenetiketten",
     "notificaciones.whatsapp.contact.thisCustomer": "Dieser Kunde",

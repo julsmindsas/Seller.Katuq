@@ -12,6 +12,7 @@
       <div class="contact-panel__identity-info">
         <h4 class="contact-panel__name">{{ displayName }}</h4>
         <p class="contact-panel__phone" *ngIf="profile.phoneMasked && profile.phoneMasked !== displayName">{{ profile.phoneMasked }}</p>
+        <p class="contact-panel__phone" *ngIf="profile.identificadorMeta">{{ 'notificaciones.whatsapp.contact.metaUserId' | translate: { fin: profile.identificadorMeta } }}</p>
         <span
           class="contact-panel__chip"
           [class.is-verified]="profile.isClienteRegistrado"

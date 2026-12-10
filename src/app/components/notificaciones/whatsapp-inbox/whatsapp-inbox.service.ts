@@ -184,6 +184,7 @@ export class WhatsappInboxService extends BaseService {
         phoneHash: p?.phoneHash || phoneHash,
         // Sin número, vacío: la cabecera usa el de la fila o «Contacto», nunca signos de pregunta.
         phoneMasked: p?.phoneMasked || "",
+        identificadorMeta: typeof p?.identificadorMeta === 'string' && p.identificadorMeta ? p.identificadorMeta : null,
         clienteNombre: p?.clienteNombre || undefined,
         clienteId: typeof p?.clienteId === 'string' && p.clienteId ? p.clienteId : null,
         // Ticket 1664: etiquetas de contacto de la ficha (el panel las pinta con el catálogo de Clientes).
