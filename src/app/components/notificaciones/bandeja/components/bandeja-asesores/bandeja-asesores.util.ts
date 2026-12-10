@@ -4,6 +4,10 @@ import { nombreDeCorreo } from '../../../inbox-core/chat-dueno/nombre-asesor';
 /** Tope de personas marcadas (igual que el servidor). */
 export const MAX_ASESORES = 300;
 
+/** Rango de «Máx. conversaciones» (igual que el servidor). Vacío = sin tope. */
+export const TOPE_MIN = 1;
+export const TOPE_MAX = 100;
+
 /** '' = no atiende chats. */
 export type MarcaFila = '' | MarcaAsesor;
 
@@ -15,6 +19,8 @@ export interface FilaAsesor {
   sinNombre: boolean;
   rolKatuq: string;
   marca: MarcaFila;
+  /** «Máx. conversaciones» tal como está en la caja: '' = sin tope. */
+  tope: string;
 }
 
 /** Filas de la tarjeta, en el orden del servidor. Pura. */
@@ -30,13 +36,41 @@ export function filasDeAsesores(personas: PersonaAsesores[] | null | undefined):
         sinNombre,
         rolKatuq: String(p.rolKatuq || '').trim(),
         marca: p.marca === 'asesor' || p.marca === 'supervisor' ? p.marca : '',
+        tope: Number.isInteger(p.maxChats) && (p.maxChats as number) >= TOPE_MIN ? String(p.maxChats) : '',
       };
     });
 }
 
-/** Lo que se manda al servidor: solo las personas marcadas. Vacío = todos cuentan como equipo de chats. */
+/** «Máx. conversaciones» de la caja: null = sin tope (vacío), NaN = no vale (fuera de rango o no entero). Pura. */
+export function topeDeTexto(texto: string | null | undefined): number | null {
+  const t = String(texto ?? '').trim();
+  if (!t) return null;
+  if (!/^\d+$/.test(t)) return NaN;
+  const n = Number(t);
+  return n >= TOPE_MIN && n <= TOPE_MAX ? n : NaN;
+}
+
+/** ¿Alguna persona marcada tiene un tope que no vale? */
+export function hayTopeInvalido(filas: FilaAsesor[]): boolean {
+  return filas.some((f) => !!f.marca && Number.isNaN(topeDeTexto(f.tope) as number));
+}
+
+/** Lo que se manda al servidor: solo las personas marcadas, con su tope si tienen. Vacío = todos cuentan como equipo de chats. */
 export function asesoresParaGuardar(filas: FilaAsesor[]): AsesorMarcado[] {
-  return filas.filter((f) => f.marca === 'asesor' || f.marca === 'supervisor').map((f) => ({ email: f.email, rol: f.marca as MarcaAsesor }));
+  return filas
+    .filter((f) => f.marca === 'asesor' || f.marca === 'supervisor')
+    .map((f) => {
+      const tope = topeDeTexto(f.tope);
+      const fila: AsesorMarcado = { email: f.email, rol: f.marca as MarcaAsesor };
+      if (tope !== null && !Number.isNaN(tope)) fila.maxChats = tope;
+      return fila;
+    });
+}
+
+/** Cambia el tope de una persona sin tocar las demás (filas nuevas: OnPush). */
+export function conTope(filas: FilaAsesor[], email: string, texto: string): FilaAsesor[] {
+  const valor = String(texto ?? '').trim();
+  return filas.map((f) => (f.email === email ? { ...f, tope: valor } : f));
 }
 
 /** Cuántos asesores y supervisores hay marcados. */

@@ -114,6 +114,31 @@
   max-width: 100%;
 }
 
+// «Máx. conversaciones» (ticket 1662): caja corta junto a la marca.
+.as-tope {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+}
+
+.as-tope__etiqueta {
+  color: $cfg-muted;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.as-tope__caja {
+  flex: 0 0 auto;
+  width: 120px;
+
+  &--mala { border-color: $cfg-err; }
+}
+
 .as-estado {
   display: flex;
   flex-direction: column;
@@ -127,6 +152,8 @@
 
 @media (max-width: 480px) {
   .as-marca { flex: 1 1 100%; }
+  .as-tope { flex: 1 1 100%; }
+  .as-tope__caja { width: 100%; }
 }
 
 .as-form { display: flex; flex-direction: column; gap: 12px; min-width: 0; }

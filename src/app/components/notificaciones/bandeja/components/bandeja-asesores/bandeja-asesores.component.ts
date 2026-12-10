@@ -5,11 +5,16 @@ import {
   ColaDePersona,
   FilaAsesor,
   MAX_ASESORES,
+  TOPE_MAX,
+  TOPE_MIN,
   asesoresParaGuardar,
   conMarca,
+  conTope,
   colasPorPersona,
   cuentaMarcas,
   filasDeAsesores,
+  hayTopeInvalido,
+  topeDeTexto,
 } from './bandeja-asesores.util';
 
 /**
@@ -41,6 +46,8 @@ export class BandejaAsesoresComponent implements OnChanges {
   @Output() reintentar = new EventEmitter<void>();
 
   readonly maxAsesores = MAX_ASESORES;
+  readonly topeMin = TOPE_MIN;
+  readonly topeMax = TOPE_MAX;
 
   filas: FilaAsesor[] = [];
   sucio = false;
@@ -68,13 +75,28 @@ export class BandejaAsesoresComponent implements OnChanges {
     return this.marcados > this.maxAsesores;
   }
 
+  /** Alguna persona marcada tiene un «Máx. conversaciones» que no vale: no se puede guardar. */
+  get topeInvalido(): boolean {
+    return hayTopeInvalido(this.filas);
+  }
+
+  /** ¿El tope de esta fila no vale? (para marcar la caja) */
+  topeMalo(f: FilaAsesor): boolean {
+    return !!f.marca && Number.isNaN(topeDeTexto(f.tope) as number);
+  }
+
   cambiarMarca(f: FilaAsesor, marca: string): void {
     this.filas = conMarca(this.filas, f.email, marca);
     this.sucio = true;
   }
 
+  cambiarTope(f: FilaAsesor, texto: string | number | null): void {
+    this.filas = conTope(this.filas, f.email, texto === null || texto === undefined ? '' : String(texto));
+    this.sucio = true;
+  }
+
   enviar(): void {
-    if (!this.sucio || this.guardando || this.demasiados) return;
+    if (!this.sucio || this.guardando || this.demasiados || this.topeInvalido) return;
     this.guardar.emit(asesoresParaGuardar(this.filas));
   }
 

@@ -56,16 +56,39 @@
           <option value="asesor">{{ 'notificaciones.bandeja.asesores.opciones.asesor' | translate }}</option>
           <option value="supervisor">{{ 'notificaciones.bandeja.asesores.opciones.supervisor' | translate }}</option>
         </select>
+        <!-- Ticket 1662: «Máx. conversaciones» (solo quien atiende chats); vacío = sin tope -->
+        <label class="as-tope" *ngIf="f.marca">
+          <span class="as-tope__etiqueta">{{ 'notificaciones.bandeja.asesores.tope' | translate }}</span>
+          <input
+            type="number"
+            inputmode="numeric"
+            class="ca-caja as-tope__caja"
+            [class.as-tope__caja--mala]="topeMalo(f)"
+            [name]="'tope-' + f.email"
+            [min]="topeMin"
+            [max]="topeMax"
+            step="1"
+            [placeholder]="'notificaciones.bandeja.asesores.sinTope' | translate"
+            [attr.aria-label]="'notificaciones.bandeja.asesores.topeDe' | translate: { nombre: f.nombre }"
+            [attr.aria-invalid]="topeMalo(f)"
+            [ngModel]="f.tope"
+            (ngModelChange)="cambiarTope(f, $event)"
+          />
+        </label>
       </li>
     </ul>
 
+    <p class="ca-ayuda">{{ 'notificaciones.bandeja.asesores.topeAyuda' | translate }}</p>
+    <p class="ca-errores ca-errores--servidor" role="alert" *ngIf="topeInvalido">
+      {{ 'notificaciones.bandeja.asesores.topeInvalido' | translate: { min: topeMin, max: topeMax } }}
+    </p>
     <p class="ca-errores ca-errores--servidor" role="alert" *ngIf="demasiados">
       {{ 'notificaciones.bandeja.asesores.maximo' | translate: { max: maxAsesores } }}
     </p>
     <p class="ca-errores ca-errores--servidor" role="alert" *ngIf="errorServidor">{{ errorServidor }}</p>
 
     <div class="ca-pie">
-      <button type="submit" class="ca-btn" [disabled]="!sucio || guardando || demasiados">
+      <button type="submit" class="ca-btn" [disabled]="!sucio || guardando || demasiados || topeInvalido">
         {{ (guardando ? 'notificaciones.bandeja.equipo.ajustes.guardando' : 'notificaciones.bandeja.equipo.ajustes.guardar') | translate }}
       </button>
       <span class="ca-ok" role="status" *ngIf="guardadoOk && !sucio">{{ 'notificaciones.bandeja.equipo.ajustes.guardado' | translate }}</span>

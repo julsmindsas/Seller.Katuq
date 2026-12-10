@@ -82,7 +82,12 @@
                 {{ (a.estado === 'ausente' ? 'notificaciones.bandeja.estado.ausente' : 'notificaciones.bandeja.estado.disponible') | translate }}
               </span>
             </td>
-            <td class="eq-tabla__td eq-tabla__td--num">{{ a.chats }}</td>
+            <td
+              class="eq-tabla__td eq-tabla__td--num"
+              [attr.title]="a.maxChats ? ('notificaciones.bandeja.equipo.cargaTope' | translate: { chats: a.chats, max: a.maxChats }) : null"
+            >
+              {{ a.chats }}<span class="eq-tope" [class.eq-tope--lleno]="a.chats >= (a.maxChats || 0)" *ngIf="a.maxChats"> / {{ a.maxChats }}</span>
+            </td>
             <td class="eq-tabla__td eq-tabla__td--num" [class.eq-tabla__td--alerta]="a.sinResponder > 0">{{ a.sinResponder }}</td>
           </tr>
         </tbody>

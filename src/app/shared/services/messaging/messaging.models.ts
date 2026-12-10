@@ -191,6 +191,8 @@ export interface PersonaAsesores {
   rolKatuq: string;
   /** null = no atiende chats. */
   marca: MarcaAsesor | null;
+  /** «Máx. conversaciones»: chats abiertos a la vez que le reparte el sistema. null o ausente = sin tope. */
+  maxChats?: number | null;
 }
 
 /** Ticket 1662: `GET`/`PUT /atencion/asesores`. `configurado` = la lista marca al menos a una persona del equipo. */
@@ -203,6 +205,8 @@ export interface AsesoresAtencion {
 export interface AsesorMarcado {
   email: string;
   rol: MarcaAsesor;
+  /** «Máx. conversaciones» (1 a 100). Ausente = sin tope. */
+  maxChats?: number;
 }
 
 /** Una fila de carga por asesor en la vista Equipo. */
@@ -216,6 +220,8 @@ export interface CargaAsesor {
   enEquipo?: boolean;
   /** Coordina: no se cuenta como asesor disponible. */
   coordina?: boolean;
+  /** «Máx. conversaciones» de la persona; ausente = sin tope. */
+  maxChats?: number;
 }
 
 /** `GET /atencion/cuentas` (ticket 1670): «Sin responder» con las reglas de Equipo y lo que la persona ve. */

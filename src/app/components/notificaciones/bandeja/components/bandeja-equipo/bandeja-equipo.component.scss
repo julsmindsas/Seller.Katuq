@@ -139,6 +139,15 @@
   }
 }
 
+// Ticket 1662: el tope de «Máx. conversaciones» junto a la carga («3 / 5»).
+.eq-tope {
+  color: $cfg-muted;
+  font-size: 12px;
+  font-weight: 600;
+
+  &--lleno { color: $cfg-warn; font-weight: 700; }
+}
+
 .eq-fila {
   cursor: pointer;
   transition: background .12s ease;
