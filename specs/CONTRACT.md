@@ -15195,3 +15195,9 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Queda del comercio:** 2 productos del conteo siguen sin ajustar porque el sistema tiene menos unidades de las que el conteo pide descontar; se ajustan a mano.
 - **Publicado (9-dic-2026, 15:13 UTC):** servidor `5d8a9f1c` y Seller 2026.12.09.3, en la dirección normal y en el Seller provisional.
 - **Otros del día:** Firebase volvió a responder hacia las 13:25 UTC, después de que Daniel puso al día la cuenta de Google; el Seller provisional se retiró a las 15:20 UTC con el sí de Daniel (configuración del servidor web restaurada desde la copia y carpeta borrada). Se eliminó el comercio de prueba «arte punch» (registro con correo desechable e intento de pago fallido): empresa, usuario, rol y producto de ejemplo.
+
+### 10-dic-2026: ticket 1701, causa de fondo del conteo (aws-claude-1)
+
+- **Causa:** el conteo comparaba lo contado contra el saldo del día en que se creó la sesión. Las ventas y traslados posteriores descuadraban el ajuste: un traslado del 4-dic se sumó otra vez y dos productos pedían descontar más de lo que había.
+- **Arreglo:** al guardar un conteo, cada línea cuyo conteo cambia toma como esperado el saldo de ese momento. Servidor `25290662`, publicado el 10-dic-2026. Pruebas: `cycleCountService` 14/14 y pruebas locales del esperado y del reintento. El Seller no cambia; su nota de versión sale en la próxima publicación.
+- **Datos (Daniel: «aprobado»):** en ALMACEN BOMBAS, BOD-002, el Codo EB3-130 pasó de 13 a 8 y la Bomba F-21U de 5 a 4, con movimiento «Corrección ticket 1701…». El conteo quedó cerrado como aplicado. Los demás productos distintos a lo contado tienen ventas reales o ajustes manuales del comercio; se le explicó cada uno en el ticket.
