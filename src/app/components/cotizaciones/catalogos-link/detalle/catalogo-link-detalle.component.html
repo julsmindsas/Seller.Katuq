@@ -126,6 +126,10 @@
               <a class="cfg-btn cfg-btn--sec" [href]="link" target="_blank" rel="noopener">
                 <i class="fa fa-external-link"></i><span>Ver</span>
               </a>
+              <button class="cfg-btn cfg-btn--sec" type="button" [disabled]="descargandoQr" (click)="descargarQr()"
+                      title="Imagen para imprimir en la vitrina, el empaque o la mesa. Lleva al mismo link.">
+                <i class="fa fa-qrcode" aria-hidden="true"></i><span>{{ descargandoQr ? "Generando…" : "Descargar QR" }}</span>
+              </button>
             </div>
           </ng-container>
           <ng-template #sinLink>

@@ -24,6 +24,18 @@ export function armarLink(token: string | null | undefined, origen: string): str
   return `${origen.replace(/\/+$/, "")}/cat/${token}`;
 }
 
+/** Nombre del PNG del QR (ticket 1390): el del catálogo sin tildes ni símbolos, o el token si no tiene nombre. */
+export function nombreArchivoQr(nombre: string | null | undefined, token?: string | null): string {
+  const base = (nombre || "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .slice(0, 60)
+    .replace(/^-+|-+$/g, "");
+  return `qr-catalogo-${base || token || "link"}.png`;
+}
+
 /**
  * El vencimiento se elige como día (`yyyy-mm-dd`) y vence al terminar ese día en la hora
  * local: si se guardara la medianoche, el catálogo se apagaría justo al empezar el día elegido.

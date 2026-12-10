@@ -14,6 +14,7 @@ import {
   diaLocal,
   estadoCatalogo,
   finDelDia,
+  nombreArchivoQr,
 } from "../catalogo-link.reglas";
 import { mensajeDeError } from "../catalogo-link.errores";
 import { imagenDeProducto, urlImagenAbsoluta, IMAGEN_PRODUCTO_POR_DEFECTO } from "../../../../shared/utils/imagen-producto";
@@ -41,6 +42,7 @@ export class CatalogoLinkDetalleComponent implements OnInit, OnDestroy {
   guardando = false;
   generandoLink = false;
   cambiandoEstado = false;
+  descargandoQr = false;
 
   // Formulario
   nombre = "";
@@ -171,6 +173,30 @@ export class CatalogoLinkDetalleComponent implements OnInit, OnDestroy {
     document.body.removeChild(campo);
     if (ok) avisar();
     else this.toastr.warning("No pudimos copiar solos. Selecciona el link y cópialo a mano.");
+  }
+
+  /**
+   * Ticket 1390 (E2.4): el QR del mismo link de «Copiar», en PNG, para la vitrina, el empaque o la
+   * mesa. Se genera en el navegador, igual que el de encuestas y sitios: no llama al backend.
+   */
+  async descargarQr(): Promise<void> {
+    const link = this.link;
+    if (!link || this.descargandoQr) return;
+    this.descargandoQr = true;
+    try {
+      const QRCode = await import("qrcode");
+      const datos = await QRCode.toDataURL(link, {
+        width: 720, margin: 2, errorCorrectionLevel: "M", color: { dark: "#211F3A", light: "#FFFFFF" },
+      });
+      const a = document.createElement("a");
+      a.href = datos;
+      a.download = nombreArchivoQr(this.catalogo?.nombre, this.catalogo?.publicToken);
+      a.click();
+    } catch {
+      this.toastr.error("No pudimos generar el QR. Intenta de nuevo.");
+    } finally {
+      this.descargandoQr = false;
+    }
   }
 
   get linkWhatsapp(): string {
