@@ -55,6 +55,26 @@
       <span>{{ item.label | translate }}</span>
       <app-feather-icons [icon]="'chevron-right'" class="chevron"></app-feather-icons>
     </a>
+
+    <!-- Lleva Katuq en tu celular (ticket 1525): QR y enlace a la App Store -->
+    <button type="button" class="menu-item movil-boton" (click)="alternarAppMovil()"
+            [attr.aria-expanded]="mostrarAppMovil" aria-controls="movil-panel">
+      <div class="item-icon">
+        <app-feather-icons [icon]="'smartphone'"></app-feather-icons>
+      </div>
+      <span>{{ 'shell.account.menu.mobileApp' | translate }}</span>
+      <app-feather-icons [icon]="'chevron-down'" class="movil-chevron"
+                         [class.movil-chevron--abierto]="mostrarAppMovil"></app-feather-icons>
+    </button>
+    <div *ngIf="mostrarAppMovil" class="movil-panel" id="movil-panel">
+      <img *ngIf="qrAppMovil" [src]="qrAppMovil" class="movil-qr" width="140" height="140"
+           [alt]="'shell.account.mobileApp.qrAlt' | translate">
+      <p class="movil-texto">{{ 'shell.account.mobileApp.scan' | translate }}</p>
+      <a class="movil-enlace" [href]="enlaceAppStore" target="_blank" rel="noopener noreferrer">
+        <app-feather-icons [icon]="'external-link'"></app-feather-icons>
+        <span class="movil-enlace-texto">{{ 'shell.account.mobileApp.store' | translate }}</span>
+      </a>
+    </div>
   </div>
 
   <!-- Divider -->

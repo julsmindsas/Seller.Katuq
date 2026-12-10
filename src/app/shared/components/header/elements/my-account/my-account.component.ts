@@ -56,6 +56,11 @@ export class MyAccountComponent implements OnInit {
     }
   ];
 
+  // «Lleva Katuq en tu celular» (ticket 1525). Solo iOS: no hay ficha de Google Play publicada.
+  readonly enlaceAppStore = 'https://apps.apple.com/co/app/katuq/id6816179479';
+  mostrarAppMovil = false;
+  qrAppMovil: string | null = null;
+
   // Only authorized items will be shown
   authorizedMenuItems: MenuItem[] = [];
 
@@ -102,6 +107,21 @@ export class MyAccountComponent implements OnInit {
   logOut() {
     this.authService.SignOut()
   };
+
+  // Abre o cierra el QR de la app. El QR se genera una sola vez en el navegador (librería qrcode,
+  // la misma de las encuestas y del editor de sitios); si falla, queda el enlace.
+  async alternarAppMovil() {
+    this.mostrarAppMovil = !this.mostrarAppMovil;
+    if (!this.mostrarAppMovil || this.qrAppMovil) return;
+    try {
+      const QRCode = await import('qrcode');
+      this.qrAppMovil = await QRCode.toDataURL(this.enlaceAppStore, {
+        width: 280, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#211F3A', light: '#FFFFFF' },
+      });
+    } catch {
+      this.qrAppMovil = null;
+    }
+  }
 
   // For Mobile Device
   toggleAccount() {

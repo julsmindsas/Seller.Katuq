@@ -317,10 +317,121 @@
 }
 
 // =============================================
+// LLEVA KATUQ EN TU CELULAR (ticket 1525)
+// Regla de diseño Katuq: plano, acento #5F3FE0, ninguna clase con «p-».
+// =============================================
+.movil-boton {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+
+  &:focus-visible {
+    outline: 3px solid #7C5CFF !important;
+    outline-offset: 1px;
+  }
+
+  .movil-chevron {
+    display: inline-flex;
+    transition: transform 0.15s ease;
+
+    ::ng-deep svg {
+      width: 14px;
+      height: 14px;
+      color: #5F3FE0;
+    }
+  }
+
+  .movil-chevron--abierto {
+    transform: rotate(180deg);
+  }
+}
+
+.movil-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 4px 8px;
+  padding: 14px 12px;
+  background: #f7f5ff;
+  border: 1px solid #ece8f7;
+  border-radius: 11px;
+  text-align: center;
+
+  .movil-qr {
+    width: 140px;
+    height: 140px;
+    padding: 6px;
+    background: #fff;
+    border: 1px solid #ece8f7;
+    border-radius: 11px;
+  }
+
+  .movil-texto {
+    margin: 0;
+    max-width: 230px;
+    font-size: 12px;
+    line-height: 1.45;
+    letter-spacing: normal;
+    color: #5b5872;
+  }
+
+  .movil-enlace {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 11px;
+    background: #5F3FE0;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: normal;
+    text-decoration: none;
+
+    &:hover {
+      background: #4f32c9;
+      color: #fff;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #7C5CFF !important;
+      outline-offset: 2px;
+    }
+
+    ::ng-deep svg {
+      width: 14px;
+      height: 14px;
+      color: #fff;
+    }
+
+    .movil-enlace-texto {
+      color: #fff;
+      font-size: 12px;
+    }
+  }
+}
+
+// =============================================
 // DARK MODE - Usando :host-context para Angular
 // =============================================
 :host-context(body.dark-only),
 :host-context(.dark-only) {
+  .movil-panel {
+    background: rgba(164, 139, 255, 0.08);
+    border-color: rgba(164, 139, 255, 0.25);
+
+    .movil-texto {
+      color: #c9c5da;
+    }
+  }
+
+  .movil-boton .movil-chevron ::ng-deep svg {
+    color: #a48bff;
+  }
+
   .avatar-wrapper {
     .avatar-img,
     .avatar-placeholder {
