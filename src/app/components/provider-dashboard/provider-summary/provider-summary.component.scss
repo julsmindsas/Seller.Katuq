@@ -1,18 +1,8 @@
 // Resumen del proveedor: tema canónico Katuq (D-131). Chips planos tintados, sin acento lateral.
-$pv-accent: #5F3FE0;
-$pv-accent-soft: #efe9ff;
-$pv-ink: #211F3A;
-$pv-body: #5b5878;
-$pv-muted: #8f8bab;
-$pv-line: #ececf4;
-$pv-line-soft: #f1f0f7;
-$pv-tint: #faf9fe;
-$pv-ok: #1E874B;
-$pv-ok-soft: #E6F7EE;
+// Modo oscuro (D-502, ticket 1180): colores en var(--ds-*) con el mismo valor claro que los $pv-* de antes.
+// Solo quedan en Sass los dos que entran en rgba(): una función de Sass no acepta var().
 $pv-warn: #D9820A;
-$pv-warn-soft: #FFF1DF;
 $pv-err: #D64545;
-$pv-err-soft: #FDECEC;
 
 .summary-wrapper {
   p, span, a, button { letter-spacing: normal; }
@@ -20,7 +10,7 @@ $pv-err-soft: #FDECEC;
   .section-title {
     font-size: 10.5px;
     font-weight: 800;
-    color: $pv-muted;
+    color: var(--ds-muted);
     text-transform: uppercase;
     letter-spacing: .5px;
     margin: 20px 0 10px 0;
@@ -38,7 +28,7 @@ $pv-err-soft: #FDECEC;
   }
 
   .kpi-card {
-    background: $pv-tint;
+    background: var(--ds-surface-2);
     border: 1px solid #eeecf7;
     border-radius: 11px;
     padding: 12px 14px;
@@ -50,7 +40,7 @@ $pv-err-soft: #FDECEC;
     .kpi-label {
       font-size: 10.5px;
       font-weight: 800;
-      color: $pv-muted;
+      color: var(--ds-muted);
       text-transform: uppercase;
       letter-spacing: .5px;
       margin-bottom: 4px;
@@ -59,22 +49,22 @@ $pv-err-soft: #FDECEC;
     .kpi-value {
       font-size: 20px;
       font-weight: 800;
-      color: $pv-accent;
+      color: var(--ds-accent-ink);
       line-height: 1.2;
       margin-bottom: 4px;
     }
 
     .kpi-hint {
       font-size: 12px;
-      color: $pv-muted;
+      color: var(--ds-muted);
     }
 
     // Variantes: par fuerte / fondo suave
-    &.alert     { background: $pv-warn-soft; border-color: rgba($pv-warn, .2); .kpi-value { color: $pv-warn; } }
-    &.danger    { background: $pv-err-soft; border-color: rgba($pv-err, .2); .kpi-value { color: $pv-err; } }
-    &.info      { background: $pv-accent-soft; border-color: #ddd3fb; }
-    &.success   { .kpi-value { color: $pv-ok; } }
-    &.highlight { background: $pv-accent-soft; border-color: #ddd3fb; }
+    &.alert     { background: var(--ds-warn-soft); border-color: rgba($pv-warn, .2); .kpi-value { color: var(--ds-warn); } }
+    &.danger    { background: var(--ds-err-soft); border-color: rgba($pv-err, .2); .kpi-value { color: var(--ds-err); } }
+    &.info      { background: var(--ds-accent-soft); border-color: #ddd3fb; }
+    &.success   { .kpi-value { color: var(--ds-ok); } }
+    &.highlight { background: var(--ds-accent-soft); border-color: #ddd3fb; }
   }
 
   .activity-grid {
@@ -84,8 +74,8 @@ $pv-err-soft: #FDECEC;
   }
 
   .activity-item {
-    background: #fff;
-    border: 1px solid $pv-line;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-line);
     border-radius: 11px;
     padding: 12px 14px;
     min-width: 0;
@@ -93,7 +83,7 @@ $pv-err-soft: #FDECEC;
     .activity-label {
       font-size: 10.5px;
       font-weight: 800;
-      color: $pv-muted;
+      color: var(--ds-muted);
       text-transform: uppercase;
       letter-spacing: .5px;
       margin-bottom: 4px;
@@ -102,18 +92,18 @@ $pv-err-soft: #FDECEC;
     .activity-value {
       font-size: 16px;
       font-weight: 800;
-      color: $pv-ink;
+      color: var(--ds-ink);
       margin-bottom: 4px;
     }
 
     .activity-detail {
       font-size: 12.5px;
-      color: $pv-body;
+      color: var(--ds-body);
 
-      .muted { color: $pv-muted !important; font-style: italic; font-size: 12px; }
+      .muted { color: var(--ds-muted) !important; font-style: italic; font-size: 12px; }
     }
 
-    .muted { color: $pv-muted; font-style: italic; }
+    .muted { color: var(--ds-muted); font-style: italic; }
   }
 
   .actions-row {
@@ -123,17 +113,17 @@ $pv-err-soft: #FDECEC;
     gap: 8px;
     margin-top: 20px;
     padding-top: 16px;
-    border-top: 1px solid $pv-line-soft;
+    border-top: 1px solid var(--ds-line-soft);
 
     ::ng-deep .p-button.p-button-text {
       min-height: 40px;
       border-radius: 11px;
-      background: #fff;
-      border: 1px solid #e4e2ef;
-      color: $pv-body;
+      background: var(--ds-surface);
+      border: 1px solid var(--ds-line-strong);
+      color: var(--ds-body);
       font-weight: 700;
 
-      &:enabled:hover { background: $pv-tint; border-color: #d9cffb; color: $pv-accent; }
+      &:enabled:hover { background: var(--ds-surface-2); border-color: #d9cffb; color: var(--ds-accent-ink); }
     }
 
     .link-btn {
@@ -143,23 +133,23 @@ $pv-err-soft: #FDECEC;
       min-height: 40px;
       padding: 0 14px;
       border-radius: 11px;
-      color: $pv-accent;
+      color: var(--ds-accent-ink);
       font-weight: 700;
       text-decoration: none;
       font-size: 13.5px;
 
-      &:hover { background: $pv-accent-soft; }
+      &:hover { background: var(--ds-accent-soft); }
       i { font-size: 13px; }
     }
   }
 
   .state-msg {
-    background: #fff;
-    border: 1px solid $pv-line;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-line);
     border-radius: 16px;
     padding: 32px 16px;
     text-align: center;
-    color: $pv-body;
+    color: var(--ds-body);
 
     i {
       font-size: 22px;
@@ -169,8 +159,8 @@ $pv-err-soft: #FDECEC;
 
     &.error {
       border-color: #f3c9c9;
-      background: $pv-err-soft;
-      color: $pv-err;
+      background: var(--ds-err-soft);
+      color: var(--ds-err);
     }
   }
 

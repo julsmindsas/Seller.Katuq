@@ -1,20 +1,6 @@
 // Tabla de pedidos con problemas: tema canónico Katuq (D-131). Plano, sin acento lateral.
-$pv-accent: #5F3FE0;
-$pv-accent-hover: #4a2fc0;
-$pv-accent-2: #7C5CFF;
-$pv-accent-soft: #efe9ff;
-$pv-ink: #211F3A;
-$pv-body: #5b5878;
-$pv-muted: #8f8bab;
-$pv-line: #ececf4;
-$pv-line-soft: #f1f0f7;
-$pv-tint: #faf9fe;
-$pv-chip-bg: #f5f4fa;
-$pv-chip-border: #e9e7f3;
-$pv-ok: #1E874B;
-$pv-warn: #D9820A;
-$pv-err: #D64545;
-$pv-err-soft: #FDECEC;
+// Modo oscuro (D-502, ticket 1180): colores en var(--ds-*) con el mismo valor claro que los $pv-* de antes.
+// El acento va en --ds-accent como relleno y en --ds-accent-ink como texto o borde.
 
 .issues-wrapper {
   p, span, small, label, button { letter-spacing: normal; }
@@ -26,7 +12,7 @@ $pv-err-soft: #FDECEC;
     margin-bottom: 16px;
 
     .kpi {
-      background: $pv-tint;
+      background: var(--ds-surface-2);
       border: 1px solid #eeecf7;
       border-radius: 11px;
       padding: 12px 14px;
@@ -34,15 +20,15 @@ $pv-err-soft: #FDECEC;
       min-width: 0;
 
       &.highlight {
-        background: $pv-accent-soft;
+        background: var(--ds-accent-soft);
         border-color: #ddd3fb;
       }
-      &.total { background: #fff; border-color: #ddd3fb; }
+      &.total { background: var(--ds-surface); border-color: #ddd3fb; }
 
       .kpi-label {
         font-size: 10.5px;
         font-weight: 800;
-        color: $pv-muted;
+        color: var(--ds-muted);
         text-transform: uppercase;
         letter-spacing: .5px;
         margin-bottom: 4px;
@@ -50,12 +36,12 @@ $pv-err-soft: #FDECEC;
       .kpi-value {
         font-size: 20px;
         font-weight: 800;
-        color: $pv-accent;
+        color: var(--ds-accent-ink);
         line-height: 1.2;
 
-        &.warning { color: $pv-warn; }
-        &.danger  { color: $pv-err; }
-        &.info    { color: $pv-accent; }
+        &.warning { color: var(--ds-warn); }
+        &.danger  { color: var(--ds-err); }
+        &.info    { color: var(--ds-accent-ink); }
       }
     }
   }
@@ -72,30 +58,30 @@ $pv-err-soft: #FDECEC;
     ::ng-deep .p-dropdown,
     ::ng-deep .p-inputtext {
       min-height: 40px;
-      background: $pv-chip-bg;
-      border: 1px solid $pv-chip-border;
+      background: var(--ds-chip-bg);
+      border: 1px solid var(--ds-control-border);
       border-radius: 10px;
-      color: $pv-ink;
+      color: var(--ds-ink);
     }
 
     ::ng-deep .p-dropdown .p-dropdown-label { background: transparent; border: 0; min-height: 0; }
 
     ::ng-deep .p-dropdown:not(.p-disabled).p-focus,
     ::ng-deep .p-inputtext:enabled:focus {
-      background: #fff;
-      border-color: $pv-accent-2;
+      background: var(--ds-surface);
+      border-color: var(--ds-focus);
       box-shadow: 0 0 0 3px rgba(124, 92, 255, .15);
     }
 
     ::ng-deep .p-button.p-button-text {
       min-height: 40px;
       border-radius: 11px;
-      background: #fff;
-      border: 1px solid #e4e2ef;
-      color: $pv-body;
+      background: var(--ds-surface);
+      border: 1px solid var(--ds-line-strong);
+      color: var(--ds-body);
       font-weight: 700;
 
-      &:enabled:hover { background: $pv-tint; border-color: #d9cffb; color: $pv-accent; }
+      &:enabled:hover { background: var(--ds-surface-2); border-color: #d9cffb; color: var(--ds-accent-ink); }
     }
 
     .search-input {
@@ -109,7 +95,7 @@ $pv-err-soft: #FDECEC;
         left: 12px;
         top: 50%;
         transform: translateY(-50%);
-        color: $pv-muted;
+        color: var(--ds-muted);
         font-size: 13px;
       }
       input {
@@ -120,12 +106,12 @@ $pv-err-soft: #FDECEC;
   }
 
   .state-msg {
-    background: #fff;
-    border: 1px solid $pv-line;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-line);
     border-radius: 16px;
     padding: 32px 16px;
     text-align: center;
-    color: $pv-body;
+    color: var(--ds-body);
     font-size: 13.5px;
 
     i {
@@ -134,64 +120,64 @@ $pv-err-soft: #FDECEC;
       vertical-align: middle;
     }
 
-    p { margin: 8px 0 0; color: $pv-body; }
+    p { margin: 8px 0 0; color: var(--ds-body); }
 
-    &.error { border-color: #f3c9c9; background: $pv-err-soft; color: $pv-err; }
-    &.empty i { color: $pv-ok; }
+    &.error { border-color: #f3c9c9; background: var(--ds-err-soft); color: var(--ds-err); }
+    &.empty i { color: var(--ds-ok); }
   }
 
   .loading-skeletons {
-    background: #fff;
-    border: 1px solid $pv-line;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-line);
     border-radius: 16px;
     padding: 16px;
   }
 
   ::ng-deep .provider-issues-table {
-    background: #fff;
-    border: 1px solid $pv-line;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-line);
     border-radius: 11px;
     overflow: hidden;
 
     .p-datatable-wrapper { overflow-x: auto; }
 
     th {
-      background: $pv-tint !important;
-      color: $pv-muted !important;
+      background: var(--ds-surface-2) !important;
+      color: var(--ds-muted) !important;
       font-weight: 800 !important;
       font-size: 10.5px !important;
       letter-spacing: .5px;
       text-transform: uppercase;
-      border-color: $pv-line-soft !important;
+      border-color: var(--ds-line-soft) !important;
     }
 
-    td { color: $pv-ink; border-color: $pv-line-soft !important; font-size: 13px; }
+    td { color: var(--ds-ink); border-color: var(--ds-line-soft) !important; font-size: 13px; }
 
     .p-tag { border-radius: 20px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; }
 
     .cell-nopedido {
-      div { font-weight: 700; color: $pv-ink; }
+      div { font-weight: 700; color: var(--ds-ink); }
       small { display: block; font-size: 11.5px; }
     }
 
     .badge-soft {
       display: inline-block;
       padding: 3px 10px;
-      background: $pv-chip-bg;
-      border: 1px solid $pv-chip-border;
+      background: var(--ds-chip-bg);
+      border: 1px solid var(--ds-control-border);
       border-radius: 20px;
       font-size: 11.5px;
       font-weight: 700;
-      color: $pv-body !important;
+      color: var(--ds-body) !important;
     }
 
     .cell-detalle {
       max-width: 320px;
 
-      span { color: $pv-body; font-size: 12.5px; }
+      span { color: var(--ds-body); font-size: 12.5px; }
 
       .error-text {
-        color: $pv-err !important;
+        color: var(--ds-err) !important;
         font-size: 12.5px;
         i { margin-right: 4px; }
         span { color: inherit; }
@@ -203,17 +189,17 @@ $pv-err-soft: #FDECEC;
 
       .p-button {
         border-radius: 11px;
-        background: #fff;
-        border: 1px solid #e4e2ef;
-        color: $pv-body;
+        background: var(--ds-surface);
+        border: 1px solid var(--ds-line-strong);
+        color: var(--ds-body);
         font-weight: 700;
 
-        &:enabled:hover { background: $pv-tint; border-color: #d9cffb; color: $pv-accent; }
+        &:enabled:hover { background: var(--ds-surface-2); border-color: #d9cffb; color: var(--ds-accent-ink); }
       }
     }
 
-    .muted { color: $pv-muted !important; font-size: 12px; }
+    .muted { color: var(--ds-muted) !important; font-size: 12px; }
 
-    .p-paginator .p-paginator-page.p-highlight { background: $pv-accent; border-color: $pv-accent; color: #fff; }
+    .p-paginator .p-paginator-page.p-highlight { background: var(--ds-accent); border-color: var(--ds-accent); color: var(--ds-on-accent); }
   }
 }
