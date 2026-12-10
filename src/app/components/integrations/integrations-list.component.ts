@@ -377,8 +377,11 @@ export class IntegrationsListComponent implements OnInit, OnDestroy {
 
     modalRef.result.then(
       (result) => {
-        if (result === "saved") {
-          this.uiHelper.showSuccess("Integración guardada correctamente");
+        // Ticket 1704: el formulario cierra con "saved" o con "success" según la
+        // respuesta del servidor. Con "success" la tarjeta se quedaba en «Sin
+        // conectar» hasta recargar la página, aunque la conexión sí se guardaba.
+        if (result === "saved" || result === "success") {
+          if (result === "saved") this.uiHelper.showSuccess("Integración guardada correctamente");
           this.refreshData(true); // Force refresh después de guardar
         }
         this.cargarEstadosExternos();

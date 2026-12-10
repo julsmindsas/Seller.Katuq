@@ -53,7 +53,7 @@
   <!-- Tabla lazy server-side -->
   <p-table #dt [value]="orders" dataKey="_id" [lazy]="true" (onLazyLoad)="loadData($event)"
            [loading]="loading" [paginator]="true" [rows]="pageSize" [totalRecords]="totalRecords"
-           [rowsPerPageOptions]="[10,25,50]" [showCurrentPageReport]="true"
+           [rowsPerPageOptions]="[10,25,50,100]" paginatorDropdownAppendTo="body" [showCurrentPageReport]="true"
            [currentPageReportTemplate]="'tesoreria.tablaPagosPedidos.mostrandoFirstALastDe' | translate"
            [scrollable]="true" scrollHeight="calc(100vh - 430px)"
            styleClass="tk-table">

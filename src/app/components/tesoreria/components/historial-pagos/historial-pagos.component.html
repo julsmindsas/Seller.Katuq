@@ -59,7 +59,7 @@
 
   <p-table #dt [value]="items" dataKey="id" [lazy]="true" (onLazyLoad)="loadData($event)"
            [loading]="loading" [paginator]="true" [rows]="pageSize" [totalRecords]="totalRecords"
-           [rowsPerPageOptions]="[10,25,50]" [showCurrentPageReport]="true"
+           [rowsPerPageOptions]="[10,25,50,100]" paginatorDropdownAppendTo="body" [showCurrentPageReport]="true"
            [currentPageReportTemplate]="'tesoreria.historialPagos.mostrandoFirstALastDe' | translate"
            [scrollable]="true" scrollHeight="calc(100vh - 400px)"
            styleClass="tk-table">
