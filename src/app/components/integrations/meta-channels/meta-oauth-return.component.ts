@@ -12,6 +12,25 @@ export const CANAL_RETORNO_OAUTH = 'katuq_meta_oauth';
 export const CLAVE_STATE_TIKTOK = 'katuq_tiktok_state';
 
 /**
+ * Por qué volvió el diálogo de Meta sin código, en una lista cerrada (ticket 1700). Nunca viaja ni se muestra el
+ * texto que manda Meta: solo uno de estos dos valores, que la pestaña de Katuq traduce a su propio aviso.
+ */
+export type MotivoSinCodigoMeta = 'cancelado' | 'rechazado';
+
+/**
+ * Lee los parámetros de error con que Meta devuelve el diálogo sin código. La persona canceló si Meta dice
+ * `error_reason=user_denied` o `error_code=4201` («User canceled the Dialog flow»); cualquier otro error es un
+ * rechazo de Meta. Sin parámetros de error no se sabe: null.
+ */
+export function motivoSinCodigoMeta(parametros: { get(clave: string): string | null }): MotivoSinCodigoMeta | null {
+  const razon = parametros.get('error_reason');
+  const codigoError = parametros.get('error_code');
+  if (razon === 'user_denied' || codigoError === '4201') return 'cancelado';
+  if (parametros.get('error') || razon || codigoError) return 'rechazado';
+  return null;
+}
+
+/**
  * Página de retorno del diálogo de Meta (y, con `state=tiktok`, de TikTok, D-709).
  *
  * Vive en una ventana emergente: toma el código de autorización de la URL, se
@@ -53,8 +72,10 @@ export class MetaOauthReturnComponent implements OnInit {
     this.mensaje = `Conectando con ${red}…`;
 
     if (window.opener) {
+      // Solo el regreso de Meta lleva `motivo`; el de TikTok sigue igual (D-709).
+      const motivo = red === 'Meta' && !code ? motivoSinCodigoMeta(parametros) : null;
       window.opener.postMessage(
-        { tipo: 'meta_oauth', code: code || null, error: error || null, state: state || null },
+        { tipo: 'meta_oauth', code: code || null, error: error || null, state: state || null, ...(motivo ? { motivo } : {}) },
         window.location.origin,
       );
       this.mensaje = code

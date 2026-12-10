@@ -8,7 +8,7 @@ import { environment } from 'src/environments/environment';
 import { CompanyFeaturesService } from 'src/app/shared/services/company-features.service';
 import { esFamiliaAdministrador } from 'src/app/shared/utils/roles';
 import { MetaInboxService } from '../../notificaciones/meta-inbox/meta-inbox.service';
-import { CANAL_RETORNO_OAUTH, CLAVE_STATE_TIKTOK } from './meta-oauth-return.component';
+import { CANAL_RETORNO_OAUTH, CLAVE_STATE_TIKTOK, MotivoSinCodigoMeta } from './meta-oauth-return.component';
 import {
   MetaCanal,
   MetaConexion,
@@ -348,7 +348,7 @@ export class MetaChannelsComponent implements OnInit, OnDestroy {
           this.aviso =
             canal === 'tiktok'
               ? this.translate.instant('integrations.metaChannels.tiktokNoCompletada')
-              : 'No se completó la conexión con Meta. Puedes intentarlo de nuevo.';
+              : this.textoSinCodigoMeta(canal, datos.motivo);
           return;
         }
         if (canal === 'tiktok') {
@@ -380,6 +380,26 @@ export class MetaChannelsComponent implements OnInit, OnDestroy {
       this.canalRetorno = new BroadcastChannel(CANAL_RETORNO_OAUTH);
       this.canalRetorno.onmessage = (e: MessageEvent) => alRecibir(e.data);
     }
+  }
+
+  /**
+   * Aviso cuando el diálogo de Meta vuelve sin código (ticket 1700): distingue si la persona canceló o si Meta
+   * rechazó la conexión, y dice qué hacer. El motivo solo se acepta de la lista cerrada; cualquier otro valor
+   * deja el aviso de siempre.
+   */
+  private textoSinCodigoMeta(canal: MetaCanal, motivo: unknown): string {
+    const conocido: MotivoSinCodigoMeta | null = motivo === 'cancelado' || motivo === 'rechazado' ? motivo : null;
+    if (conocido === 'cancelado') {
+      return canal === 'instagram'
+        ? 'Cancelaste la conexión en la ventana de Meta. Cuando quieras, pulsa «Conectar» y sigue los pasos hasta el final: elige tu página de Facebook y tu cuenta de Instagram y acepta los permisos.'
+        : 'Cancelaste la conexión en la ventana de Meta. Cuando quieras, pulsa «Conectar» y sigue los pasos hasta el final: elige tu página y acepta los permisos.';
+    }
+    if (conocido === 'rechazado') {
+      return canal === 'instagram'
+        ? 'Meta no aprobó la conexión. Entra con la cuenta de Facebook que administra tu página, revisa que tu Instagram sea una cuenta profesional vinculada a esa página e inténtalo de nuevo. Si sigue igual, escríbele a soporte.'
+        : 'Meta no aprobó la conexión. Entra con la cuenta de Facebook que administra tu página e inténtalo de nuevo. Si sigue igual, escríbele a soporte.';
+    }
+    return 'No se completó la conexión con Meta. Puedes intentarlo de nuevo.';
   }
 
   /** Cambia el código de TikTok por la conexión. Una cuenta no apta vuelve con su mensaje, que se muestra tal cual. */
