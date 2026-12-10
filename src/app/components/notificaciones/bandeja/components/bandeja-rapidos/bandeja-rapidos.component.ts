@@ -19,7 +19,7 @@ export function normalizarComando(valor: string): string {
 
 /**
  * Tarjeta «Respuestas rápidas» de la pestaña Equipo (D-728, solo administrador): comando y texto de cada una,
- * con ayuda de las variables {cliente} y {asesor}. Mismo patrón que las demás tarjetas de catálogo.
+ * con ayuda de las variables {cliente}, {asesor} y {comercio} (ticket 1403). Mismo patrón que las demás tarjetas de catálogo.
  */
 @Component({
   selector: 'app-bandeja-rapidos',

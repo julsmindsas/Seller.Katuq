@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 
 import { RespuestaRapida } from '../../../../shared/services/messaging/messaging.models';
+import { SecurityService } from '../../../../shared/services/security/security.service';
 
 /** Una opción de la lista: el comando y un resumen del texto. */
 export interface OpcionRapida {
@@ -17,8 +18,8 @@ let siguienteLista = 0;
 /**
  * Respuestas rápidas con comando (D-728). Se coloca dentro del formulario del cuadro de escribir, justo
  * encima del campo. Cuando lo escrito empieza con «/» y es solo un comando a medias (sin espacios), abre
- * la lista filtrada; flechas, Enter, Tab o clic insertan el texto (reemplaza el comando) con `{cliente}` y
- * `{asesor}` ya resueltos. Nunca envía: solo emite el texto nuevo del cuadro. Quien lo aloja pasa las teclas
+ * la lista filtrada; flechas, Enter, Tab o clic insertan el texto (reemplaza el comando) con `{cliente}`,
+ * `{asesor}` y `{comercio}` (ticket 1403) ya resueltos. Nunca envía: solo emite el texto nuevo del cuadro. Quien lo aloja pasa las teclas
  * del campo a `alTecla` y respeta lo que devuelve.
  */
 @Component({
@@ -51,7 +52,7 @@ export class ChatRapidosComponent implements OnChanges {
   /** Texto con el que se cerró la lista a mano (Esc): no se reabre hasta que cambie. */
   private cerradaPara: string | null = null;
 
-  constructor(private cdr: ChangeDetectorRef) {}
+  constructor(private cdr: ChangeDetectorRef, private security: SecurityService) {}
 
   ngOnChanges(): void {
     this.recalcular();
@@ -113,7 +114,10 @@ export class ChatRapidosComponent implements OnChanges {
     this.elegir.emit(this.resolver(o.texto));
   }
 
-  /** `{cliente}` y `{asesor}`; sin nombre se quita la variable y se acomodan los espacios. */
+  /**
+   * `{cliente}`, `{asesor}` y `{comercio}` (nombre comercial de la empresa de la sesión, ticket 1403); sin
+   * nombre se quita la variable y se acomodan los espacios.
+   */
   private resolver(texto: string): string {
     const poner = (t: string, variable: RegExp, valor: string): string => {
       const v = (valor || '').trim();
@@ -122,6 +126,7 @@ export class ChatRapidosComponent implements OnChanges {
     };
     let r = poner(texto || '', /\{cliente\}/gi, this.cliente);
     r = poner(r, /\{asesor\}/gi, this.asesor);
+    r = poner(r, /\{comercio\}/gi, this.security.getCompanyInformationLogged()?.nombreComercio || '');
     return r;
   }
 

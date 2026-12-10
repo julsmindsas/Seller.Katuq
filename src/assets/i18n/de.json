@@ -11542,6 +11542,7 @@
   "notificaciones.bandeja.catalogos.rapidos.ayuda": "Wer den Chat betreut, tippt «/» ins Chatfeld und wählt eine aus. Der Text wird eingefügt, ohne gesendet zu werden. Bis zu {{max}}.",
   "notificaciones.bandeja.catalogos.rapidos.variables": "Sie können {cliente} (Name des Kontakts) und {asesor} (Ihr Name) verwenden. Ist der Name des Kontakts unbekannt, wird er entfernt.",
   "notificaciones.bandeja.automaticos.variables": "Sie können {cliente} (Name des Kontakts), {asesor} (Name des Beraters) und {comercio} (Name Ihres Geschäfts) verwenden. Ist ein Name unbekannt, wird er entfernt.",
+  "notificaciones.bandeja.catalogos.rapidos.variables": "Sie können {cliente} (Name des Kontakts), {asesor} (Ihr Name) und {comercio} (Name Ihres Geschäfts) verwenden. Ist der Name des Kontakts unbekannt, wird er entfernt.",
   "notificaciones.bandeja.catalogos.rapidos.comando": "Befehl der Antwort {{n}}",
   "notificaciones.bandeja.catalogos.rapidos.comandoEjemplo": "/zahlung",
   "notificaciones.bandeja.catalogos.rapidos.texto": "Text der Antwort {{n}}",

@@ -11710,6 +11710,7 @@
   "notificaciones.bandeja.catalogos.rapidos.ayuda": "Quem atende digita «/» na caixa do chat e escolhe uma. O texto é inserido sem ser enviado. Até {{max}}.",
   "notificaciones.bandeja.catalogos.rapidos.variables": "Você pode usar {cliente} (nome do contato) e {asesor} (seu nome). Se o nome do contato não for conhecido, é removido.",
   "notificaciones.bandeja.automaticos.variables": "Você pode usar {cliente} (nome do contato), {asesor} (nome do atendente) e {comercio} (nome do seu comércio). Se um nome não for conhecido, é removido.",
+  "notificaciones.bandeja.catalogos.rapidos.variables": "Você pode usar {cliente} (nome do contato), {asesor} (seu nome) e {comercio} (nome do seu negócio). Se o nome do contato não for conhecido, é removido.",
   "notificaciones.bandeja.catalogos.rapidos.comando": "Comando da resposta {{n}}",
   "notificaciones.bandeja.catalogos.rapidos.comandoEjemplo": "/pagamentos",
   "notificaciones.bandeja.catalogos.rapidos.texto": "Texto da resposta {{n}}",

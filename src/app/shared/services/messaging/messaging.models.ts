@@ -379,7 +379,7 @@ export interface EtiquetaChat {
   color: ColorEtiqueta;
 }
 
-/** Respuesta rápida: `comando` como `/pagos`; `{cliente}` y `{asesor}` se resuelven al insertarla. */
+/** Respuesta rápida: `comando` como `/pagos`; `{cliente}`, `{asesor}` y `{comercio}` se resuelven al insertarla. */
 export interface RespuestaRapida {
   id?: string;
   comando: string;
