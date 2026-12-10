@@ -5,7 +5,7 @@ import { ToastrService } from "ngx-toastr";
 import Swal from "sweetalert2";
 import { environment } from "../../../../environments/environment";
 import { BloqueSitio } from "../../sitio-render/sitio-render.component";
-import { BorradorGuardado, CategoriaSitio, ContenidoSitio, CorreosTienda, CuponSitio, EstadoProveedorCuotas, OpttiaDelSitio, PaginaSitio, PromocionSitio, PropuestaDiseno, ProveedorCuotas, PermisosSitio, ProgramacionFallida, ProveedorReglasCuotas, ReglasCuotasRespuesta, ResenaSitio, Sitio, SitiosService, SolicitudTipoCliente, TemporadaComercial, TextoCorreo, TiendaSitio, VentaConfig } from "../sitios.service";
+import { BorradorGuardado, CategoriaSitio, ComparacionVersion, ContenidoSitio, CorreosTienda, CuponSitio, EstadoProveedorCuotas, OpttiaDelSitio, PaginaSitio, PromocionSitio, PropuestaDiseno, ProveedorCuotas, PermisosSitio, ProgramacionFallida, ProveedorReglasCuotas, ReglasCuotasRespuesta, ResenaSitio, Sitio, SitiosService, SolicitudTipoCliente, TemporadaComercial, TextoCorreo, TiendaSitio, VentaConfig } from "../sitios.service";
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from "@angular/platform-browser";
 import { SitioRenderComponent } from "../../sitio-render/sitio-render.component";
 import { BodegaService } from "../../../shared/services/bodegas/bodega.service";
@@ -2625,8 +2625,42 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
         this.rolesPublicar = (res && res.rolesPublicar) || [];
         this.borradoresGuardados = (res && res.borradores) || [];
         this.programacionFallida = (res && res.ultimaProgramacionFallida) || null;
+        this.comparacionDe = null;
+        this.comparacion = null;
       },
       error: () => { this.versionesCargadas = true; },
+    });
+  }
+
+  // ── Ticket 1253 (F5-29·4): «Ver qué cambió» de una versión del historial (una abierta a la vez; solo lectura) ──
+  comparacionDe: string | null = null;
+  comparacion: ComparacionVersion | null = null;
+  comparando = false;
+  comparacionFallida = false;
+
+  verCambiosVersion(v: { id: string }): void {
+    if (!this.id) return;
+    if (this.comparacionDe === v.id) {
+      this.comparacionDe = null;
+      this.comparacion = null;
+      return;
+    }
+    this.comparacionDe = v.id;
+    this.comparacion = null;
+    this.comparando = true;
+    this.comparacionFallida = false;
+    this.service.compararVersion(this.id, v.id).subscribe({
+      next: (res) => {
+        if (this.comparacionDe !== v.id) return; // se abrió otra mientras tanto
+        this.comparando = false;
+        this.comparacion = (res && res.data) || null;
+        this.comparacionFallida = !this.comparacion;
+      },
+      error: () => {
+        if (this.comparacionDe !== v.id) return;
+        this.comparando = false;
+        this.comparacionFallida = true;
+      },
     });
   }
 

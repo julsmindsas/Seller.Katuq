@@ -4346,14 +4346,42 @@
           <h3>Historial de versiones</h3>
           <button type="button" class="boton-secundario" *ngIf="!versionesCargadas" (click)="cargarVersiones()">Ver versiones publicadas</button>
           <p class="nota nota--simple" *ngIf="versionesCargadas && !versiones.length">Todavía no hay versiones guardadas: se guardan desde la próxima publicación.</p>
-          <div class="version" *ngFor="let v of versiones; let i = index">
-            <div class="version__datos">
-              <strong>{{ v.publicadaEn | date: 'dd/MM/yyyy HH:mm' }}</strong>
-              <small>{{ v.motivo }} · {{ v.por || 'sin autor' }} · {{ v.secciones }} secciones</small>
+          <ng-container *ngFor="let v of versiones; let i = index">
+            <div class="version">
+              <div class="version__datos">
+                <strong>{{ v.publicadaEn | date: 'dd/MM/yyyy HH:mm' }}</strong>
+                <small>{{ v.motivo }} · {{ v.por || 'sin autor' }} · {{ v.secciones }} secciones</small>
+              </div>
+              <div class="version__acciones">
+                <!-- Ticket 1253 (F5-29·4): qué cambiaría al restaurarla, en palabras (solo lectura) -->
+                <button type="button" class="enlace-sutil" *ngIf="i > 0" (click)="verCambiosVersion(v)"
+                        [attr.aria-expanded]="comparacionDe === v.id">{{ comparacionDe === v.id ? 'Ocultar cambios' : 'Ver qué cambió' }}</button>
+                <button type="button" class="enlace-sutil" *ngIf="i > 0 && puedePublicarVersiones" (click)="restaurarVersion(v)">Restaurar</button>
+                <small class="version__actual" *ngIf="i === 0">Publicada ahora</small>
+              </div>
             </div>
-            <button type="button" class="enlace-sutil" *ngIf="i > 0 && puedePublicarVersiones" (click)="restaurarVersion(v)">Restaurar</button>
-            <small class="version__actual" *ngIf="i === 0">Publicada ahora</small>
-          </div>
+            <div class="version__cambios" *ngIf="comparacionDe === v.id" role="status">
+              <small *ngIf="comparando">Comparando con lo publicado…</small>
+              <small *ngIf="comparacionFallida">No pudimos comparar esta versión. Inténtalo de nuevo en un momento.</small>
+              <ng-container *ngIf="comparacion as c">
+                <small *ngIf="c.iguales">Esta versión es igual a lo que está {{ c.contra === 'publicado' ? 'publicado' : 'en tu borrador' }}.</small>
+                <ng-container *ngIf="!c.iguales">
+                  <small>Si la restauras, esto cambia frente a {{ c.contra === 'publicado' ? 'lo publicado hoy' : 'tu borrador (la página no está publicada)' }}:</small>
+                  <ul *ngIf="c.generales.length">
+                    <li *ngFor="let t of c.generales">{{ t }}</li>
+                  </ul>
+                  <ng-container *ngFor="let pg of c.paginas">
+                    <h4 class="version__titulo">{{ pg.nombre }}</h4>
+                    <ul>
+                      <li *ngFor="let t of pg.cambios">{{ t }}</li>
+                      <li *ngIf="pg.mas">y {{ pg.mas }} cambios más en esta página</li>
+                    </ul>
+                  </ng-container>
+                </ng-container>
+                <small>{{ c.nota }}.</small>
+              </ng-container>
+            </div>
+          </ng-container>
           <!-- D-518 (F5-29·6): lo que había sin publicar antes de restaurar -->
           <ng-container *ngIf="borradoresGuardados.length">
             <h4 class="version__titulo">Borradores guardados antes de restaurar</h4>

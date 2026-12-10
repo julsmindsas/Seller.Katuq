@@ -3163,6 +3163,19 @@ small.aviso { display: block; }
     text-transform: uppercase;
     color: var(--kb-muted);
   }
+  // Ticket 1253 (F5-29·4): «Ver qué cambió» y su lista, con los mismos tokens del panel.
+  &__acciones { display: flex; align-items: center; gap: 10px; flex: none; }
+  &__cambios {
+    display: grid;
+    gap: 4px;
+    padding: 8px 0 10px;
+    border-bottom: 1px solid var(--kb-line-2);
+
+    small { font-size: 11.5px; color: var(--kb-muted); letter-spacing: normal; }
+    ul { margin: 0; padding-left: 18px; }
+    li { font-size: 12.5px; color: var(--kb-ink); letter-spacing: normal; overflow-wrap: anywhere; }
+    .version__titulo { margin-top: 6px; }
+  }
 }
 
 // Guía para asistentes de IA: el texto lo leen los asistentes (no se ve); la persona solo ve el botón de copiarla.

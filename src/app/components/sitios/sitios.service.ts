@@ -444,6 +444,18 @@ export interface PermisosSitio {
   esAdministrador: boolean;
 }
 
+/** Ticket 1253 (F5-29·4): qué cambiaría en la página pública al restaurar una versión, en palabras. */
+export interface ComparacionVersion {
+  id: string;
+  publicadaEn: string;
+  /** Contra qué se comparó: lo publicado hoy o, si el sitio no está publicado, el borrador. */
+  contra: 'publicado' | 'borrador';
+  iguales: boolean;
+  nota: string;
+  generales: string[];
+  paginas: { ruta: string; nombre: string; estado: 'cambiada' | 'nueva' | 'quitada'; cambios: string[]; mas: number }[];
+}
+
 export interface RespuestaVersiones {
   success: boolean;
   message?: string;
@@ -910,6 +922,11 @@ export class SitiosService extends BaseService {
   /** Ticket 1253: historial de versiones publicadas, publicación programada y quién publica. */
   versiones(id: string): Observable<RespuestaVersiones> {
     return this.get<RespuestaVersiones>(`/v1/sites/${encodeURIComponent(id)}/versiones`);
+  }
+
+  /** Ticket 1253 (F5-29·4): qué cambiaría al restaurar esa versión, frente a lo publicado. Solo lectura. */
+  compararVersion(id: string, vid: string): Observable<Respuesta<ComparacionVersion>> {
+    return this.get<Respuesta<ComparacionVersion>>(`/v1/sites/${encodeURIComponent(id)}/versiones/${encodeURIComponent(vid)}/comparar`);
   }
 
   /** D-518 (F5-29·6): devuelve al borrador uno guardado antes de restaurar (no publica). */
