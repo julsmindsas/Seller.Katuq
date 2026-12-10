@@ -405,6 +405,23 @@ export interface FiltrosInformeAtencion {
   pagina?: number;
 }
 
+/**
+ * Demoras de una hora del día o de un día de la semana (ticket 1668): chats nuevos creados en esa hora o día
+ * (hora de Colombia) y su primera respuesta. Va por hora y día, no por asesor: el chat no guarda quién respondió.
+ */
+export interface DemoraInforme {
+  /** 0-23 en `porHora`. */
+  hora?: number;
+  /** 1 = lunes … 7 = domingo en `porDia`. */
+  dia?: number;
+  chats: number;
+  conPrimeraRespuesta: number;
+  /** Mediana en segundos; null si ningún chat de esa hora o día la tiene. */
+  primeraRespuestaSeg: number | null;
+  /** % (0-100, hacia abajo) dentro del objetivo; null sin objetivo o sin medidas. */
+  dentroObjetivoPct: number | null;
+}
+
 /** Una fila de cifras por canal, cola o asesor. */
 export interface CifraInforme {
   clave: string;
@@ -438,6 +455,8 @@ export interface ResumenInforme {
   /** Mediana en segundos; null si ningún chat la tiene. */
   primeraRespuestaSeg: number | null;
   conPrimeraRespuesta: number;
+  /** Demoras por hora y por día de la semana (ticket 1668); solo horas y días con chats. El servidor anterior no lo manda. */
+  demoras?: { porHora: DemoraInforme[]; porDia: DemoraInforme[] };
   // Cifras que el servidor aún no manda: la pantalla las muestra solo si llegan (nunca se inventan).
   /** Clientes que escribieron por primera vez en el rango. */
   clientesNuevos?: number;

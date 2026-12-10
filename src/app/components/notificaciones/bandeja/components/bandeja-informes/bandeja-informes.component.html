@@ -233,6 +233,61 @@
         </section>
       </div>
 
+      <!-- Demoras por hora del día y día de la semana (ticket 1668): solo si el servidor las manda -->
+      <div class="inf-tablas" *ngIf="demorasHora.length || demorasDia.length">
+        <section class="inf-card" *ngIf="demorasHora.length">
+          <h2 class="inf-titulo">{{ 'notificaciones.bandeja.informes.demorasHora' | translate }}</h2>
+          <div class="inf-scroll">
+            <table class="inf-tabla">
+              <thead><tr>
+                <th scope="col" class="inf-th">{{ 'notificaciones.bandeja.informes.colHora' | translate }}</th>
+                <th scope="col" class="inf-th inf-th--num">{{ 'notificaciones.bandeja.informes.colCreados' | translate }}</th>
+                <th scope="col" class="inf-th inf-th--num">{{ 'notificaciones.bandeja.informes.colPrimera' | translate }}</th>
+                <th scope="col" class="inf-th inf-th--num" *ngIf="opcional(inf.resumen.objetivoSeg) !== null">{{ 'notificaciones.bandeja.informes.colDentroObjetivo' | translate }}</th>
+              </tr></thead>
+              <tbody>
+                <tr *ngFor="let f of demorasHora; trackBy: trackIdx">
+                  <td class="inf-td">
+                    <span class="inf-barra__nombre">{{ f.textoHora }}</span>
+                    <span class="inf-barra" aria-hidden="true"><span class="inf-barra__relleno" [style.width.%]="f.pct"></span></span>
+                  </td>
+                  <td class="inf-td inf-td--num">{{ f.chats }}</td>
+                  <td class="inf-td inf-td--num inf-td--nowrap">{{ seg(f.primeraRespuestaSeg) }}</td>
+                  <td class="inf-td inf-td--num inf-td--pct" *ngIf="opcional(inf.resumen.objetivoSeg) !== null">{{ opcional(f.dentroObjetivoPct) !== null ? ('notificaciones.informes2.pct' | translate: { n: f.dentroObjetivoPct }) : '—' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="inf-nota">{{ 'notificaciones.bandeja.informes.notaDemoras' | translate }}</p>
+        </section>
+
+        <section class="inf-card" *ngIf="demorasDia.length">
+          <h2 class="inf-titulo">{{ 'notificaciones.bandeja.informes.demorasDia' | translate }}</h2>
+          <div class="inf-scroll">
+            <table class="inf-tabla">
+              <thead><tr>
+                <th scope="col" class="inf-th">{{ 'notificaciones.bandeja.informes.colDia' | translate }}</th>
+                <th scope="col" class="inf-th inf-th--num">{{ 'notificaciones.bandeja.informes.colCreados' | translate }}</th>
+                <th scope="col" class="inf-th inf-th--num">{{ 'notificaciones.bandeja.informes.colPrimera' | translate }}</th>
+                <th scope="col" class="inf-th inf-th--num" *ngIf="opcional(inf.resumen.objetivoSeg) !== null">{{ 'notificaciones.bandeja.informes.colDentroObjetivo' | translate }}</th>
+              </tr></thead>
+              <tbody>
+                <tr *ngFor="let f of demorasDia; trackBy: trackIdx">
+                  <td class="inf-td">
+                    <span class="inf-barra__nombre">{{ f.claveDia | translate }}</span>
+                    <span class="inf-barra" aria-hidden="true"><span class="inf-barra__relleno" [style.width.%]="f.pct"></span></span>
+                  </td>
+                  <td class="inf-td inf-td--num">{{ f.chats }}</td>
+                  <td class="inf-td inf-td--num inf-td--nowrap">{{ seg(f.primeraRespuestaSeg) }}</td>
+                  <td class="inf-td inf-td--num inf-td--pct" *ngIf="opcional(inf.resumen.objetivoSeg) !== null">{{ opcional(f.dentroObjetivoPct) !== null ? ('notificaciones.informes2.pct' | translate: { n: f.dentroObjetivoPct }) : '—' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="inf-nota" *ngIf="opcional(inf.resumen.objetivoSeg) !== null">{{ 'notificaciones.bandeja.informes.notaDemorasObjetivo' | translate: { t: seg(inf.resumen.objetivoSeg) } }}</p>
+        </section>
+      </div>
+
       <!-- Auditoría -->
       <section class="inf-card">
         <div class="inf-cabeza">

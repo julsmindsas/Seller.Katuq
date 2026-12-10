@@ -28,6 +28,8 @@ import {
   descargarCsv,
   diasDelRango,
   fechaCorta,
+  FilaDemora,
+  filasDemora,
   FILAS_POR_PAGINA,
   hoyColombia,
   MAX_DIAS_INFORME,
@@ -117,6 +119,10 @@ export class BandejaInformesComponent implements OnChanges {
   /** El informe trae todas las filas: páginas y descarga se resuelven en el navegador. */
   completo = false;
 
+  /** Demoras por hora del día y por día de la semana (ticket 1668); vacías si el servidor no las manda. */
+  demorasHora: FilaDemora[] = [];
+  demorasDia: FilaDemora[] = [];
+
   constructor(private translate: TranslateService) {
     this.rangoPorDefecto();
   }
@@ -148,7 +154,11 @@ export class BandejaInformesComponent implements OnChanges {
   ngOnChanges(cambios: SimpleChanges): void {
     if (cambios["asesores"]) this.mapaAsesores = mapaDeEquipo(this.asesores);
     if (cambios["lineas"]) this.nombresLinea = new Map((this.lineas || []).map((l) => [l.id, l.nombre]));
-    if (cambios["informe"]) this.armarVista();
+    if (cambios["informe"]) {
+      this.armarVista();
+      this.demorasHora = filasDemora(this.informe?.resumen?.demoras?.porHora);
+      this.demorasDia = filasDemora(this.informe?.resumen?.demoras?.porDia);
+    }
     if (cambios["informe"] && this.informe && this.pedidos) {
       // Llegó el informe de los filtros pedidos: ahora sí son los de la pantalla (páginas y descarga).
       this.aplicados = this.pedidos;

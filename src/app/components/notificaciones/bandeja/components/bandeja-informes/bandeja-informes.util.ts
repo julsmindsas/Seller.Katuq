@@ -1,5 +1,6 @@
 import {
   CifraInforme,
+  DemoraInforme,
   FilaInforme,
   ResumenInforme,
   TotalInforme,
@@ -244,4 +245,39 @@ export function descargarCsv(texto: string, nombre: string): void {
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Días de la semana del servidor (1 = lunes … 7 = domingo) con las claves que ya usa el editor de colas. */
+const CLAVE_DIA = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+
+/** Una fila de demoras lista para pintar (ticket 1668). */
+export interface FilaDemora extends DemoraInforme {
+  /** «08:00 – 08:59» en `porHora`; vacío en `porDia`. */
+  textoHora: string;
+  /** Clave de i18n del día en `porDia`; vacía en `porHora`. */
+  claveDia: string;
+  /** Ancho de la barra (0-100): la mediana de la fila frente a la más alta de la tabla. */
+  pct: number;
+}
+
+/**
+ * Filas de «Demoras por hora» o «por día» (ticket 1668). Lo que no sea una fila válida se descarta; el
+ * servidor anterior no manda `demoras` y la lista queda vacía (la sección no sale).
+ */
+export function filasDemora(lista: DemoraInforme[] | null | undefined): FilaDemora[] {
+  const horaValida = (h: unknown) => Number.isInteger(h) && (h as number) >= 0 && (h as number) <= 23;
+  const diaValido = (d: unknown) => Number.isInteger(d) && (d as number) >= 1 && (d as number) <= 7;
+  const filas = (Array.isArray(lista) ? lista : []).filter(
+    (f) => !!f && numeroOpcional(f.chats) !== null && (horaValida(f.hora) || diaValido(f.dia)),
+  );
+  const mayor = filas.reduce((m, f) => Math.max(m, numeroOpcional(f.primeraRespuestaSeg) ?? 0), 0);
+  return filas.map((f) => {
+    const mediana = numeroOpcional(f.primeraRespuestaSeg);
+    return {
+      ...f,
+      textoHora: horaValida(f.hora) ? `${dosDig(f.hora as number)}:00 – ${dosDig(f.hora as number)}:59` : "",
+      claveDia: !horaValida(f.hora) && diaValido(f.dia) ? `notificaciones.bandeja.colas.dia.${CLAVE_DIA[(f.dia as number) - 1]}` : "",
+      pct: mayor > 0 && mediana !== null ? Math.round((mediana * 100) / mayor) : 0,
+    };
+  });
 }
