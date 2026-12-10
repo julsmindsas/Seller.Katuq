@@ -1,17 +1,105 @@
 {
-  "version": "2026.12.09.3 - 9 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-09T15:13:14.629Z",
+  "version": "2026.12.10.1 - 10 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-10T17:54:54.284Z",
   "notas": [
     {
-      "fecha": "2026-12-09T15:12:41Z",
+      "fecha": "2026-12-09T17:30:00Z",
       "tipo": "CORRIGE",
-      "texto": "En los conteos de inventario, si la aplicación de diferencias queda a medias, volver a intentarlo ya no repite los ajustes que sí entraron: solo aplica los que faltan.",
+      "texto": "En Integraciones, el instructivo para conectar Katuq desde tu IA ya se puede bajar con el mouse hasta el final, y el botón Cerrar queda siempre a la vista.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T17:22:25Z",
+      "tipo": "CORRIGE",
+      "texto": "Los conteos de inventario ahora comparan lo contado contra lo que el sistema tiene en el momento en que anotas la cantidad, no contra lo que había al crear el conteo. Así las ventas y traslados de esos días ya no descuadran el ajuste.",
       "modulos": [
         "inventario/conteos"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T17:47:55Z",
+      "tipo": "CORRIGE",
+      "texto": "En Integraciones, al guardar una conexión nueva (por ejemplo Bold) la tarjeta ya cambia a «Conectado» de una vez. Antes seguía en «Sin conectar» hasta recargar la página, aunque sí había quedado guardada.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T17:47:56Z",
+      "tipo": "CORRIGE",
+      "texto": "En Tesorería, el selector de cuántos registros ver por página ya muestra todas sus opciones sin cortarse, y ahora puedes ver hasta 100 por página.",
+      "modulos": [
+        "tesoreria"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T17:53:03Z",
+      "tipo": "MEJORA",
+      "texto": "Al conectar una integración, el botón de guardar ahora siempre responde: si falta un dato te dice cuál y te lleva hasta él, y si falta probar la conexión te lo avisa ahí mismo.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T17:56:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Al editar un pedido, el producto que agregas sale de la bodega que escogiste en «Agregar producto», y Katuq te avisa si en esa bodega no hay unidades suficientes, igual que al crear el pedido.",
+      "modulos": [
+        "ventas/pedidos"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-10T17:56:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Al editar un pedido, el producto que agregas sale de la bodega que escogiste en «Agregar producto», y Katuq te avisa si en esa bodega no hay unidades suficientes, igual que al crear el pedido.",
+      "modulos": [
+        "ventas/pedidos"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T17:53:03Z",
+      "tipo": "MEJORA",
+      "texto": "Al conectar una integración, el botón de guardar ahora siempre responde: si falta un dato te dice cuál y te lleva hasta él, y si falta probar la conexión te lo avisa ahí mismo.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T17:47:56Z",
+      "tipo": "CORRIGE",
+      "texto": "En Tesorería, el selector de cuántos registros ver por página ya muestra todas sus opciones sin cortarse, y ahora puedes ver hasta 100 por página.",
+      "modulos": [
+        "tesoreria"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T17:47:55Z",
+      "tipo": "CORRIGE",
+      "texto": "En Integraciones, al guardar una conexión nueva (por ejemplo Bold) la tarjeta ya cambia a «Conectado» de una vez. Antes seguía en «Sin conectar» hasta recargar la página, aunque sí había quedado guardada.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T17:22:25Z",
+      "tipo": "CORRIGE",
+      "texto": "Los conteos de inventario ahora comparan lo contado contra lo que el sistema tiene en el momento en que anotas la cantidad, no contra lo que había al crear el conteo. Así las ventas y traslados de esos días ya no descuadran el ajuste.",
+      "modulos": [
+        "inventario/conteos"
+      ]
+    },
+    {
+      "fecha": "2026-12-09T17:30:00Z",
+      "tipo": "CORRIGE",
+      "texto": "En Integraciones, el instructivo para conectar Katuq desde tu IA ya se puede bajar con el mouse hasta el final, y el botón Cerrar queda siempre a la vista.",
+      "modulos": [
+        "integrations"
+      ]
+    },
     {
       "fecha": "2026-12-09T15:12:41Z",
       "tipo": "CORRIGE",
@@ -441,62 +529,8 @@
       "modulos": [
         "sitios"
       ]
-    },
-    {
-      "fecha": "2026-11-30T16:55:09Z",
-      "tipo": "MEJORA",
-      "texto": "El filtro «Sin responder» muestra los mismos chats que cuenta Equipo: los que tienen mensajes de los últimos 30 días.",
-      "modulos": [
-        "notificaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T16:52:23Z",
-      "tipo": "MEJORA",
-      "texto": "En el celular y la tablet, la venta asistida muestra el total y el botón «Comprar y pagar» siempre abajo, y en la tablet el carrito queda al lado del catálogo.",
-      "modulos": [
-        "ventas/venta-asistida"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T16:47:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Los enlaces de los mensajes ya se pueden abrir, y la negrita, la cursiva y el tachado se ven como en WhatsApp.",
-      "modulos": [
-        "notificaciones/bandeja",
-        "notificaciones/whatsapp/inbox",
-        "notificaciones/instagram/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T16:47:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Los videos largos que te mandan tus clientes ya se abren en el chat.",
-      "modulos": [
-        "notificaciones/bandeja",
-        "notificaciones/whatsapp/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T16:47:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Debajo de cada archivo ya no sale texto entre corchetes como [imagen], y ves el nombre completo del archivo.",
-      "modulos": [
-        "notificaciones/bandeja",
-        "notificaciones/whatsapp/inbox",
-        "notificaciones/instagram/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T16:47:00Z",
-      "tipo": "MEJORA",
-      "texto": "Si un cliente te manda una encuesta u otro mensaje que Katuq todavía no puede mostrar, el chat te lo dice y te pide abrirlo en el celular.",
-      "modulos": [
-        "notificaciones/bandeja",
-        "notificaciones/whatsapp/inbox"
-      ]
     }
   ],
-  "commit": "1920b1152ffcacefedddaff4a6d78e87827e83be",
+  "commit": "d291727e05b1a51a37baaeab7e0376adc9292d26",
   "cambiosSinCommit": 0
 }
