@@ -33,6 +33,7 @@ import {
   DateGranularity,
 } from '../model/report-spec.interfaces';
 import { aggLabel, granularityLabel, vizLabel } from '../model/report-labels';
+import { NOMBRE_POR_OMISION, faltaNombre, nombreAutomatico } from '../model/nombre-automatico';
 
 interface FieldRef {
   id: string;
@@ -55,7 +56,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
 
   catalog: SourceDef[] = SOURCE_CATALOG;
   source: SourceDef | null = null;
-  reportName = 'Nuevo reporte';
+  reportName = NOMBRE_POR_OMISION;
   reportId: string | null = null;
 
   rows: FieldRef[] = [];
@@ -734,6 +735,46 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
       return;
     }
     this.saving = true;
+    this.conNombre(() => this.guardar(spec));
+  }
+
+  /**
+   * Si la persona no le escribió nombre (vacío, o un reporte nuevo que sigue en «Nuevo reporte»), le pone
+   * uno que lo describe («Total pedido por mes · 2026») sin repetir los de su lista; luego sigue. Solo
+   * cambia el valor de `name`: lo que se manda al guardar tiene la misma forma de siempre.
+   */
+  private conNombre(siguiente: () => void): void {
+    if (!faltaNombre(this.reportName, !this.reportId)) {
+      siguiente();
+      return;
+    }
+    this.reportsService
+      .list()
+      .pipe(takeUntil(this.destroy$), catchError(() => of([] as SavedReport[])))
+      .subscribe((lista) => {
+        const existentes = (lista || []).filter((r) => r.id !== this.reportId).map((r) => r.name);
+        this.reportName = nombreAutomatico(
+          {
+            fuente: this.source?.label,
+            medidas: this.values.map((v) => ({ label: v.label, agg: v.agg })),
+            agrupacion: [...this.rows, ...this.cols].map((f) => ({
+              label: f.label,
+              granularity: f.dataType === 'date' ? f.granularity : undefined,
+            })),
+            desde: this.dateFrom,
+            hasta: this.dateTo,
+          },
+          existentes
+        );
+        siguiente();
+      });
+  }
+
+  private guardar(spec: ReportSpec): void {
+    if (!this.source) {
+      this.saving = false;
+      return;
+    }
     const userStr = localStorage.getItem('user');
     let ownerEmail = '';
     let ownerCompany = '';
@@ -1295,6 +1336,11 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
     this.isPublic = true;
     const spec = this.buildSpec();
     if (!spec) { this.publishing = false; return; }
+    this.conNombre(() => this.publicar(spec));
+  }
+
+  private publicar(spec: ReportSpec): void {
+    if (!this.source) { this.publishing = false; return; }
     const userStr = localStorage.getItem('user');
     let ownerEmail = '';
     let ownerCompany = '';
