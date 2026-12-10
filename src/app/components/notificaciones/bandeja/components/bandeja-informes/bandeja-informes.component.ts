@@ -32,6 +32,7 @@ import {
   hoyColombia,
   MAX_DIAS_INFORME,
   numeroOpcional,
+  objetivoPorCola,
   sumarDias,
   textoMinutos,
   textoSegundos,
@@ -102,6 +103,8 @@ export class BandejaInformesComponent implements OnChanges {
   /** Motivos y etiquetas con su porcentaje (se arman al llegar el informe, no en cada pintado). */
   motivos: TotalConPorcentaje[] = [];
   etiquetas: TotalConPorcentaje[] = [];
+  /** La tabla «por cola» lleva la columna «A tiempo» (hay objetivo y el servidor manda sus cifras). */
+  objetivoCola = false;
 
   /**
    * Auditoría a la vista. Si el informe llegó completo (`pagina` 0, hasta 5000 filas), las páginas se
@@ -314,6 +317,7 @@ export class BandejaInformesComponent implements OnChanges {
     const inf = this.informe;
     this.motivos = conPorcentaje(inf?.resumen?.porMotivo);
     this.etiquetas = conPorcentaje(inf?.resumen?.porEtiqueta);
+    this.objetivoCola = objetivoPorCola(inf?.resumen);
     if (!inf) {
       this.completo = false;
       this.filasVista = [];

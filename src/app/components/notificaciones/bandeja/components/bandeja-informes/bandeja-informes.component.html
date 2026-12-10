@@ -148,16 +148,19 @@
                 <th scope="col" class="inf-th">{{ 'notificaciones.bandeja.informes.colCola' | translate }}</th>
                 <th scope="col" class="inf-th inf-th--num">{{ 'notificaciones.bandeja.informes.colCreados' | translate }}</th>
                 <th scope="col" class="inf-th inf-th--num">{{ 'notificaciones.bandeja.informes.colCerrados' | translate }}</th>
+                <th scope="col" class="inf-th inf-th--num" *ngIf="objetivoCola">{{ 'notificaciones.informes2.colATiempo' | translate }}</th>
               </tr></thead>
               <tbody>
                 <tr *ngFor="let f of inf.resumen.porCola; trackBy: trackIdx">
                   <td class="inf-td">{{ claveNombre('cola', f) ? (claveNombre('cola', f)! | translate) : f.nombre }}</td>
                   <td class="inf-td inf-td--num">{{ f.creados }}</td>
                   <td class="inf-td inf-td--num">{{ f.cerrados }}</td>
+                  <td class="inf-td inf-td--num" *ngIf="objetivoCola">{{ opcional(f.dentroObjetivoPct) !== null ? ('notificaciones.informes2.pctDe' | translate: { pct: f.dentroObjetivoPct, n: f.conPrimeraRespuesta }) : '—' }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
+          <p class="inf-nota" *ngIf="objetivoCola">{{ 'notificaciones.informes2.notaATiempo' | translate: { t: seg(inf.resumen.objetivoSeg) } }}</p>
         </section>
 
         <section class="inf-card">

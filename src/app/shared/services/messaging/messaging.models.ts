@@ -410,6 +410,17 @@ export interface CifraInforme {
   cerrados: number;
 }
 
+/**
+ * Una fila de «por cola». Las dos cifras del objetivo llegan solo del servidor nuevo (ticket 1695): sin ellas
+ * la columna no sale. Van por cola y no por asesor: el chat no guarda quién dio la primera respuesta.
+ */
+export interface CifraColaInforme extends CifraInforme {
+  /** Primeras respuestas medidas en los chats nuevos de la cola. */
+  conPrimeraRespuesta?: number;
+  /** % (0-100, hacia abajo) de esas respuestas dentro del objetivo; null sin objetivo o sin medidas. */
+  dentroObjetivoPct?: number | null;
+}
+
 /** Una fila de «por motivo» o «por etiqueta». */
 export interface TotalInforme {
   nombre: string;
@@ -440,7 +451,7 @@ export interface ResumenInforme {
   /** Las mismas cifras del periodo anterior de igual largo, para la tendencia. */
   anterior?: { creados?: number; cerrados?: number; primeraRespuestaSeg?: number | null };
   porCanal: CifraInforme[];
-  porCola: CifraInforme[];
+  porCola: CifraColaInforme[];
   porAsesor: CifraInforme[];
   porMotivo: TotalInforme[];
   porEtiqueta: TotalInforme[];

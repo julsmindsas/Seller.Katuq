@@ -89,6 +89,15 @@ export function numeroOpcional(v: unknown): number | null {
   return typeof v === "number" && isFinite(v) ? v : null;
 }
 
+/**
+ * La tabla «por cola» lleva la columna del objetivo (ticket 1695): solo si el comercio tiene objetivo y el
+ * servidor manda las cifras por cola (el servidor anterior no las manda y la tabla queda como antes).
+ */
+export function objetivoPorCola(r: ResumenInforme | null | undefined): boolean {
+  if (!r || numeroOpcional(r.objetivoSeg) === null) return false;
+  return (r.porCola || []).some((f) => numeroOpcional(f.conPrimeraRespuesta) !== null);
+}
+
 /** Una celda de CSV con separador `;`: comillas dobles escapadas y sin fórmulas (=, +, -, @). */
 export function celdaCsv(valor: unknown): string {
   let t = valor === null || valor === undefined ? "" : String(valor);
@@ -208,7 +217,16 @@ export function construirCsvResumen(r: ResumenInforme, t: TextosCsvResumen): str
   const nombreCola = (f: CifraInforme) => (f.clave === "" ? t.sinCola : f.nombre);
   const nombreAsesor = (f: CifraInforme) => (f.clave === "" ? t.sinAsignar : f.clave === "sistema" ? t.sistema : f.nombre);
   bloque(t.porCanal, [t.colCanal, t.colCreados, t.colCerrados], (r.porCanal || []).map((f) => [t.nombreCanal(f.clave), f.creados, f.cerrados]));
-  bloque(t.porCola, [t.colCola, t.colCreados, t.colCerrados], (r.porCola || []).map((f) => [nombreCola(f), f.creados, f.cerrados]));
+  if (objetivoPorCola(r)) {
+    // Mismos nombres de columna que las cifras globales del objetivo.
+    bloque(
+      t.porCola,
+      [t.colCola, t.colCreados, t.colCerrados, t.conPrimeraRespuesta, t.opcionales.dentroObjetivoPct],
+      (r.porCola || []).map((f) => [nombreCola(f), f.creados, f.cerrados, numeroOpcional(f.conPrimeraRespuesta) ?? "", numeroOpcional(f.dentroObjetivoPct) ?? ""])
+    );
+  } else {
+    bloque(t.porCola, [t.colCola, t.colCreados, t.colCerrados], (r.porCola || []).map((f) => [nombreCola(f), f.creados, f.cerrados]));
+  }
   bloque(t.porAsesor, [t.colAsesor, t.colCreados, t.colCerrados], (r.porAsesor || []).map((f) => [nombreAsesor(f), f.creados, f.cerrados]));
   bloque(t.porMotivo, [t.colMotivo, t.colTotal, t.colPct], conPorcentaje(r.porMotivo).map((f) => [f.nombre, f.total, f.pct]));
   bloque(t.porEtiqueta, [t.colEtiqueta, t.colTotal, t.colPctEtiquetas], conPorcentaje(r.porEtiqueta).map((f) => [f.nombre, f.total, f.pct]));
