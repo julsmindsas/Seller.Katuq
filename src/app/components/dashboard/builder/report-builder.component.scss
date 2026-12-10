@@ -381,6 +381,71 @@ select:focus-visible { outline: 3px solid var(--ds-focus) !important; outline-of
   }
 }
 
+// D-551 6.8 (ticket 1348): tiempo que lleva la consulta y botón para cancelarla.
+.result-empty .corriendo-tiempo {
+  margin-top: 6px;
+  font-size: 13px;
+  letter-spacing: normal;
+  color: var(--ds-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.result-empty .corriendo-cancelar {
+  margin-top: 16px;
+
+  i {
+    font-size: 13px;
+    margin: 0;
+    color: inherit;
+  }
+}
+
+// Tope de 30 s: aviso en par fuerte / fondo suave (no es un fallo, es una consulta muy grande).
+.result-error.result-corte {
+  background: var(--ds-warn-soft);
+  color: var(--ds-ink);
+
+  i { color: var(--ds-warn); }
+
+  .corte-titulo {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ds-ink);
+  }
+
+  .corte-texto {
+    margin-top: 6px;
+    font-size: 13px;
+    letter-spacing: normal;
+    color: var(--ds-ink-2);
+  }
+
+  .corte-sugerencias {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .corte-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--ds-muted);
+  }
+
+  .corte-chip {
+    padding: 2px 10px;
+    border-radius: 11px;
+    border: 1px solid var(--ds-line-strong);
+    background: var(--ds-surface);
+    font-size: 12px;
+    color: var(--ds-ink);
+  }
+}
+
 .viz-options {
   display: grid;
   grid-template-columns: 1fr 1fr;

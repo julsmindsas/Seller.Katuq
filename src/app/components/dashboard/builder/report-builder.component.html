@@ -185,14 +185,27 @@
           <i class="fa fa-exclamation-triangle me-1"></i>{{ errorMsg | translate }}
         </div>
 
-        <div *ngIf="!result && !running && !errorMsg" class="result-empty">
+        <div *ngIf="corte && !running" class="result-error result-corte" role="alert">
+          <i class="fa fa-clock-o me-1"></i><strong class="corte-titulo">{{ 'dashboard.consulta.muyGrandeTitulo' | translate }}</strong>
+          <p class="corte-texto">{{ corte.mensaje || ('dashboard.consulta.muyGrandeTexto' | translate) }}</p>
+          <div *ngIf="corte.sugerencias.length" class="corte-sugerencias">
+            <span class="corte-label">{{ 'dashboard.consulta.acotaCon' | translate }}</span>
+            <span *ngFor="let s of corte.sugerencias" class="corte-chip">{{ s }}</span>
+          </div>
+        </div>
+
+        <div *ngIf="!result && !running && !errorMsg && !corte" class="result-empty">
           <i class="fa fa-area-chart"></i>
           <p>Arrastra los datos que quieres agrupar y medir. Después haz clic en <strong>Ejecutar</strong>.</p> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
         </div>
 
-        <div *ngIf="running" class="result-empty">
+        <div *ngIf="running" class="result-empty" aria-live="polite">
           <i class="fa fa-spinner fa-spin fa-3x"></i>
           <p>{{ 'dashboard.builder.calculating' | translate }}</p>
+          <p class="corriendo-tiempo">{{ 'dashboard.consulta.lleva' | translate: { segundos: segundosCorriendo } }}</p>
+          <button type="button" class="cfg-btn cfg-btn--sec rb-btn corriendo-cancelar" (click)="cancelarConsulta()">
+            <i class="fa fa-times me-1"></i>{{ 'comun.cancelar' | translate }}
+          </button>
         </div>
 
         <ng-container *ngIf="result && !running">

@@ -1,10 +1,11 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subject, of } from 'rxjs';
+import { Subject, Subscription, interval, of } from 'rxjs';
 import { catchError, finalize, takeUntil } from 'rxjs/operators';
 import Swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
 import { traducirCatalogo } from '../model/catalog-i18n';
+import { CorteConsulta, leerCorteConsulta, segundosDesde } from '../model/consulta-corte';
 
 import { ReportsService } from '../../../shared/services/dashboard/reports.service';
 import { findDimension, findMeasure, findSource } from '../model/source-catalog';
@@ -40,6 +41,14 @@ export class ReportViewComponent implements OnInit, OnDestroy {
   exporting = false;
   errorMsg: string | null = null;
   notFound = false;
+  /** D-551 6.8 (ticket 1348): la consulta pasó el tope de 30 s y el backend respondió 408. */
+  corte: CorteConsulta | null = null;
+  /** La persona canceló la consulta: se ofrece calcular de nuevo. */
+  cancelada = false;
+  /** Segundos que lleva la consulta en curso. */
+  segundosCorriendo = 0;
+  private cancelar$ = new Subject<void>();
+  private reloj: Subscription | null = null;
 
   savedReport: SavedReport | null = null;
 
@@ -67,6 +76,7 @@ export class ReportViewComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.detenerReloj();
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -104,21 +114,64 @@ export class ReportViewComponent implements OnInit, OnDestroy {
       });
   }
 
+  /**
+   * D-551 6.8 (ticket 1348): «Cancelar» mientras calcula. Suelta la petición (el navegador cierra la
+   * conexión y el backend deja de leer); el resultado anterior, si lo hay, queda como estaba.
+   */
+  cancelarConsulta(): void {
+    this.cancelar$.next();
+  }
+
+  /** Vuelve a correr el reporte después de cancelar o de un corte por tiempo. */
+  calcularDeNuevo(): void {
+    if (this.savedReport && !this.running) this.runQuery(this.savedReport);
+  }
+
+  private iniciarReloj(): void {
+    this.detenerReloj();
+    const inicio = Date.now();
+    this.segundosCorriendo = 0;
+    this.reloj = interval(1000).subscribe(() => (this.segundosCorriendo = segundosDesde(inicio, Date.now())));
+  }
+
+  private detenerReloj(): void {
+    this.reloj?.unsubscribe();
+    this.reloj = null;
+  }
+
   private runQuery(r: SavedReport): void {
     const spec = this.buildSpec(r);
     if (!spec) { this.running = false; return; }
 
+    this.cancelar$.next();
+    this.errorMsg = null;
+    this.corte = null;
+    this.cancelada = false;
+    this.running = true;
+    this.iniciarReloj();
+    let respondio = false;
     this.reportsService
       .runQuery(spec)
       .pipe(
+        takeUntil(this.cancelar$),
         takeUntil(this.destroy$),
         catchError((err) => {
-          this.errorMsg = err?.error?.error || err?.message || 'dashboard.common.queryError';
+          // D-551 6.8: el tope de 30 s llega como 408 con un mensaje y sugerencias; se muestran tal cual.
+          this.corte = leerCorteConsulta(err);
+          if (!this.corte) {
+            this.errorMsg = err?.error?.error || err?.message || 'dashboard.common.queryError';
+          }
           return of(null);
         }),
-        finalize(() => (this.running = false)),
+        finalize(() => {
+          this.running = false;
+          this.detenerReloj();
+          // Sin respuesta ni error: la persona canceló (o salió de la pantalla).
+          if (!respondio && !this.corte && !this.errorMsg) this.cancelada = true;
+        }),
       )
       .subscribe((res) => {
+        respondio = true;
         // Aplicar medidas calculadas del SavedReport (definidas en el builder, persisted en spec).
         if (res && r.spec.calculated && r.spec.calculated.length > 0) {
           applyCalculatedMeasures(res, r.spec.calculated);

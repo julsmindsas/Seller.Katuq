@@ -10,9 +10,15 @@
   </div>
 
   <!-- Loading initial -->
-  <div *ngIf="!notFound && running && !result" class="view-state">
+  <div *ngIf="!notFound && running && !result" class="view-state" aria-live="polite">
     <i class="fa fa-spinner fa-spin fa-2x"></i>
     <p>{{ 'dashboard.view.loading' | translate }}</p>
+    <ng-container *ngIf="savedReport">
+      <p class="corriendo-tiempo">{{ 'dashboard.consulta.lleva' | translate: { segundos: segundosCorriendo } }}</p>
+      <button type="button" class="cfg-btn cfg-btn--sec rb-btn" (click)="cancelarConsulta()">
+        <i class="fa fa-times me-1"></i>{{ 'comun.cancelar' | translate }}
+      </button>
+    </ng-container>
   </div>
 
   <!-- Main view -->
@@ -65,8 +71,28 @@
         <i class="fa fa-exclamation-triangle me-1"></i>{{ errorMsg | translate }}
       </div>
 
+      <div *ngIf="corte && !running" class="view-error view-corte" role="alert">
+        <i class="fa fa-clock-o me-1"></i><strong class="corte-titulo">{{ 'dashboard.consulta.muyGrandeTitulo' | translate }}</strong>
+        <p class="corte-texto">{{ corte.mensaje || ('dashboard.consulta.muyGrandeTexto' | translate) }}</p>
+        <div *ngIf="corte.sugerencias.length" class="corte-sugerencias">
+          <span class="corte-label">{{ 'dashboard.consulta.acotaCon' | translate }}</span>
+          <span *ngFor="let s of corte.sugerencias" class="corte-chip">{{ s }}</span>
+        </div>
+      </div>
+
+      <div *ngIf="cancelada && !running" class="view-cancelada">
+        <span class="cancelada-texto">{{ 'dashboard.consulta.cancelada' | translate }}</span>
+        <button type="button" class="cfg-btn cfg-btn--sec rb-btn" (click)="calcularDeNuevo()">
+          <i class="fa fa-refresh me-1"></i>{{ 'dashboard.consulta.calcularDeNuevo' | translate }}
+        </button>
+      </div>
+
       <div *ngIf="running && result" class="view-refreshing">
         <i class="fa fa-spinner fa-spin me-1"></i> {{ 'dashboard.view.refreshing' | translate }}
+        <span class="corriendo-tiempo">{{ 'dashboard.consulta.lleva' | translate: { segundos: segundosCorriendo } }}</span>
+        <button type="button" class="cfg-btn cfg-btn--sec rb-btn" (click)="cancelarConsulta()">
+          <i class="fa fa-times me-1"></i>{{ 'comun.cancelar' | translate }}
+        </button>
       </div>
 
       <section class="viz-area" #vizContainer *ngIf="result && !running">

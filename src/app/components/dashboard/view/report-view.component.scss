@@ -146,6 +146,91 @@ button:focus-visible { outline: 3px solid var(--ds-focus) !important; outline-of
   padding: 4px 0;
 }
 
+// D-551 6.8 (ticket 1348): tiempo de la consulta, «Cancelar», corte por tiempo y consulta cancelada.
+.corriendo-tiempo {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: normal;
+  color: var(--ds-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.view-state .rb-btn i,
+.view-refreshing .rb-btn i,
+.view-cancelada .rb-btn i {
+  font-size: 13px;
+  color: inherit;
+}
+
+.view-refreshing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.view-error.view-corte {
+  background: var(--ds-warn-soft);
+  color: var(--ds-ink);
+  padding: 16px;
+
+  i { color: var(--ds-warn); }
+
+  .corte-titulo {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ds-ink);
+  }
+
+  .corte-texto {
+    margin: 6px 0 0;
+    font-size: 13px;
+    letter-spacing: normal;
+    color: var(--ds-ink-2);
+  }
+
+  .corte-sugerencias {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .corte-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--ds-muted);
+  }
+
+  .corte-chip {
+    padding: 2px 10px;
+    border-radius: 11px;
+    border: 1px solid var(--ds-line-strong);
+    background: var(--ds-surface);
+    font-size: 12px;
+    color: var(--ds-ink);
+  }
+}
+
+.view-cancelada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 11px;
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-line);
+
+  .cancelada-texto {
+    font-size: 13px;
+    color: var(--ds-ink-2);
+  }
+}
+
 .view-meta .meta-sep { color: #c9c6dc; }
 .view-meta .meta-info { color: var(--ds-accent-ink); }
 

@@ -2,11 +2,12 @@ import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/co
 import { ActivatedRoute, Router } from '@angular/router';
 import { VizTableComponent } from '../../../shared/report-viz/viz-table.component';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Subject, of } from 'rxjs';
+import { Subject, Subscription, interval, of } from 'rxjs';
 import { catchError, finalize, takeUntil } from 'rxjs/operators';
 import Swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
 import { traducirCatalogo } from '../model/catalog-i18n';
+import { CorteConsulta, leerCorteConsulta, segundosDesde } from '../model/consulta-corte';
 
 import { ReportsService } from '../../../shared/services/dashboard/reports.service';
 import { SOURCE_CATALOG, findDimension, findMeasure, findSource } from '../model/source-catalog';
@@ -105,6 +106,13 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
   exporting = false;
   publishing = false;
   errorMsg: string | null = null;
+  /** D-551 6.8 (ticket 1348): la consulta pasó el tope de 30 s y el backend respondió 408. */
+  corte: CorteConsulta | null = null;
+  /** Segundos que lleva la consulta en curso (se muestran mientras calcula). */
+  segundosCorriendo = 0;
+  /** Corta la consulta en curso: al cancelar, el navegador cierra la conexión y el backend deja de leer. */
+  private cancelar$ = new Subject<void>();
+  private reloj: Subscription | null = null;
 
   /** Contenedor de la visualización (table + chart + kpi). Capturable a imagen/PDF. */
   @ViewChild('vizContainer', { read: ElementRef }) vizContainer?: ElementRef<HTMLElement>;
@@ -231,6 +239,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.detenerReloj();
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -411,24 +420,36 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
 
   run(): void {
     this.errorMsg = null;
+    this.corte = null;
     const spec = this.buildSpec();
     console.log('[ReportBuilder] spec:', spec);
     if (!spec) {
       console.warn('[ReportBuilder] buildSpec() returned null');
       return;
     }
+    // Una consulta nueva corta la anterior (y su comparativo), para que no llegue tarde y pise esta.
+    this.cancelar$.next();
     this.running = true;
+    this.iniciarReloj();
     console.log('[ReportBuilder] Calling runQuery...');
     this.reportsService
       .runQuery(spec)
       .pipe(
+        takeUntil(this.cancelar$),
         takeUntil(this.destroy$),
         catchError((err) => {
           console.error('[ReportBuilder] Query error:', err);
-          this.errorMsg = err?.error?.error || err?.error?.message || err?.message || 'dashboard.common.queryError';
+          // D-551 6.8: el tope de 30 s llega como 408 con un mensaje y sugerencias; se muestran tal cual.
+          this.corte = leerCorteConsulta(err);
+          if (!this.corte) {
+            this.errorMsg = err?.error?.error || err?.error?.message || err?.message || 'dashboard.common.queryError';
+          }
           return of(null);
         }),
-        finalize(() => (this.running = false))
+        finalize(() => {
+          this.running = false;
+          this.detenerReloj();
+        })
       )
       .subscribe((res) => {
         console.log('[ReportBuilder] Query result:', res);
@@ -445,6 +466,26 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
           this.runComparePeriod(spec);
         }
       });
+  }
+
+  /**
+   * D-551 6.8 (ticket 1348): «Cancelar» mientras calcula. Suelta la petición (el navegador cierra la
+   * conexión y el backend deja de leer) y deja en pantalla el resultado anterior, sin tocarlo.
+   */
+  cancelarConsulta(): void {
+    this.cancelar$.next();
+  }
+
+  private iniciarReloj(): void {
+    this.detenerReloj();
+    const inicio = Date.now();
+    this.segundosCorriendo = 0;
+    this.reloj = interval(1000).subscribe(() => (this.segundosCorriendo = segundosDesde(inicio, Date.now())));
+  }
+
+  private detenerReloj(): void {
+    this.reloj?.unsubscribe();
+    this.reloj = null;
   }
 
   // ─── Medidas calculadas ─────────────────────────────────────────────
@@ -638,7 +679,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
 
     this.reportsService
       .runQuery(compareSpec)
-      .pipe(takeUntil(this.destroy$), catchError(() => of(null)))
+      .pipe(takeUntil(this.cancelar$), takeUntil(this.destroy$), catchError(() => of(null)))
       .subscribe((compareRes) => {
         if (!compareRes || !this.result) return;
         this.mergeCompareResult(compareRes, prev.label);
