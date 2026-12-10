@@ -1046,9 +1046,11 @@ export class IntegrationsListComponent implements OnInit, OnDestroy {
       return `Con ${this.resumenFacturacion.providerName}`;
     }
     const wa = this.resumenWhatsapp;
-    if (entrada.fuente === "whatsapp" && estado === "ok" && !wa?.activo && this.numerosWhatsapp.length > 0) {
+    // Ticket 1301: primero los números propios conectados (Kapso o directo con Meta), luego el número
+    // propio de la configuración y solo sin ninguno de los dos, el número de Katuq.
+    if (entrada.fuente === "whatsapp" && estado === "ok" && this.numerosWhatsapp.length > 0) {
       return this.numerosWhatsapp.length === 1
-        ? `Con tu número ${this.numerosWhatsapp[0]}`
+        ? `Con tu número ${this.numerosWhatsapp[0]}`.trim()
         : `Con ${this.numerosWhatsapp.length} números`;
     }
     if (entrada.fuente === "whatsapp" && estado === "ok" && wa) {

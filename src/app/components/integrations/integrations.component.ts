@@ -2196,6 +2196,8 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
   /** Título del modal sin jerga. */
   get tituloModal(): string {
     const nombre = this.plataformaElegida?.name || this.selectedIntegrationName || 'la integración';
+    // WhatsApp abre la misma ventana esté o no conectado: «Conectar…» confundía a quien ya tiene su número (ticket 1301).
+    if (this.isWhatsappKapso) return 'WhatsApp Business';
     if (this.editingIntegrationId) return nombre;
     if (this.abiertoConProveedor) return `Conectar ${nombre}`;
     return 'Conectar una integración';
@@ -2203,6 +2205,8 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
 
   get subtituloModal(): string {
     const nombre = this.plataformaElegida?.name || 'el servicio';
+    // WhatsApp se conecta con «Conectar número» (sin pegar claves); lo técnico queda en «Avanzado» (ticket 1301).
+    if (this.isWhatsappKapso) return 'Conecta tus números y elige qué avisos reciben tus clientes.';
     if (this.editingIntegrationId) return 'Revisa o cambia los datos de esta conexión.';
     if (this.abiertoConProveedor) return `Pega los datos que te da ${nombre}. Te decimos dónde encontrarlos.`;
     return this.showOnlyForm ? 'Paso 2 de 2 · pega los datos de conexión' : 'Paso 1 de 2 · elige qué quieres conectar';

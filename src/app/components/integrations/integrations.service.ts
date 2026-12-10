@@ -1783,7 +1783,7 @@ export class IntegrationsService {
           id: "whatsapp_kapso",
           name: "WhatsApp Business",
           description:
-            "Notificaciones transaccionales por WhatsApp Business (Kapso). Avisos automáticos a tus clientes sobre pedidos, pagos y despachos.",
+            "Tus números de WhatsApp Business en Katuq. Avisos automáticos a tus clientes sobre pedidos, pagos y despachos.",
           logo: "assets/images/logos/whatsapp.svg",
           active: true,
         },
