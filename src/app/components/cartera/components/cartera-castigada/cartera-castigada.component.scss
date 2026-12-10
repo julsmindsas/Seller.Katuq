@@ -19,6 +19,9 @@
 .cc-nombre { font-size: 15px; font-weight: 800; color: #211f3a; }
 .cc-doc { margin-top: 2px; font-size: 12px; color: #6b6890; }
 .cc-cliente-total { font-size: 18px; font-weight: 800; color: #5f3fe0; font-variant-numeric: tabular-nums; }
+// Ticket 1463: lo que deben hoy, junto al saldo del castigo (que no cambia).
+.cc-cliente-totales { text-align: right; }
+.cc-cliente-hoy { margin-top: 2px; font-size: 12px; color: #6b6890; font-variant-numeric: tabular-nums; }
 
 .cc-tabla-caja { overflow-x: auto; }
 .cc-tabla {
@@ -30,6 +33,8 @@
 }
 .cc-der { text-align: right !important; white-space: nowrap; }
 .cc-fuerte { font-weight: 700; }
+.cc-bajo { color: #1e874b !important; font-weight: 700; }
+.cc-sin-dato { color: #6b6890; text-decoration: none; cursor: help; }
 .cc-motivo { min-width: 180px; }
 .cc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 

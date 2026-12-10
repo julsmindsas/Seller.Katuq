@@ -336,7 +336,10 @@ export interface EventoCobro {
 export interface CastigoPedido {
   orderId: string;
   nroPedido: string;
+  /** Saldo el día del castigo (no cambia). */
   saldo: number;
+  /** Ticket 1463: lo que el pedido debe hoy (0 si se pagó o anuló después; null si no se encontró). */
+  saldoHoy?: number | null;
   motivo: string;
   fecha: string;
   por: string;
@@ -347,13 +350,18 @@ export interface CarteraCastigadaCliente {
   documento: string;
   nombre: string;
   total: number;
+  /** Ticket 1463: suma de `saldoHoy` del cliente. */
+  totalHoy?: number;
   pedidos: CastigoPedido[];
 }
 
 /** Respuesta de GET /cartera/castigada. */
 export interface CarteraCastigadaResponse {
   success: boolean;
+  /** Saldo al castigar (histórico). */
   total: number;
+  /** Ticket 1463: lo que esos pedidos deben hoy. */
+  totalHoy?: number;
   pedidos: number;
   clientes: CarteraCastigadaCliente[];
 }

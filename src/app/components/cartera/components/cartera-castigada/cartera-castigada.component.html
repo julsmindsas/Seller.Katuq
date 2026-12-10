@@ -13,6 +13,7 @@
       <div class="cc-resumen-etq">{{ 'cartera.castigada.total' | translate }}</div>
       <div class="cc-resumen-val">{{ data.total | copMoneda }}</div>
       <div class="cc-resumen-sub">{{ 'cartera.castigada.resumenPedidos' | translate:{ n: data.pedidos, c: data.clientes.length } }}</div>
+      <div class="cc-resumen-sub" *ngIf="data.totalHoy != null">{{ 'cartera.castigada.resumenHoy' | translate:{ v: (data.totalHoy | copMoneda) } }}</div>
     </div>
 
     <div class="cc-vacio" *ngIf="!data.clientes.length">
@@ -27,7 +28,10 @@
           <div class="cc-nombre">{{ c.nombre || '—' }}</div>
           <div class="cc-doc">{{ c.documento }}</div>
         </div>
-        <div class="cc-cliente-total">{{ c.total | copMoneda }}</div>
+        <div class="cc-cliente-totales">
+          <div class="cc-cliente-total">{{ c.total | copMoneda }}</div>
+          <div class="cc-cliente-hoy" *ngIf="c.totalHoy != null">{{ 'cartera.castigada.resumenHoy' | translate:{ v: (c.totalHoy | copMoneda) } }}</div>
+        </div>
       </div>
       <div class="cc-tabla-caja">
         <table class="cc-tabla">
@@ -35,6 +39,7 @@
             <tr>
               <th>{{ 'cartera.carteraClientes.pedido' | translate }}</th>
               <th class="cc-der">{{ 'cartera.castigada.saldoCastigado' | translate }}</th>
+              <th class="cc-der">{{ 'cartera.castigada.saldoHoy' | translate }}</th>
               <th>{{ 'cartera.castigada.motivo' | translate }}</th>
               <th>{{ 'cartera.castigada.fecha' | translate }}</th>
               <th>{{ 'cartera.castigada.por' | translate }}</th>
@@ -45,6 +50,10 @@
             <tr *ngFor="let p of c.pedidos; trackBy: trackByPedido">
               <td class="cc-fuerte">{{ p.nroPedido || '—' }}</td>
               <td class="cc-der cc-fuerte">{{ p.saldo | copMoneda }}</td>
+              <td class="cc-der" [class.cc-bajo]="p.saldoHoy != null && p.saldoHoy < p.saldo">
+                <ng-container *ngIf="p.saldoHoy != null; else sinDatoHoy">{{ p.saldoHoy | copMoneda }}</ng-container>
+                <ng-template #sinDatoHoy><abbr class="cc-sin-dato" [title]="'cartera.castigada.sinDatoHoy' | translate">—</abbr></ng-template>
+              </td>
               <td class="cc-motivo">{{ p.motivo }}</td>
               <td>{{ p.fecha | date:'dd/MM/yyyy' }}</td>
               <td>{{ p.por }}</td>
