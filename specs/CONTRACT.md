@@ -15208,3 +15208,10 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Arreglo:** antes de armar el pedido se le pregunta a DistriSex (`/stock` por SKU, una consulta por pedido) por las referencias de los productos hechos a mano. Las confirmadas salen con su referencia como SKU. Los de Cereza u otro proveedor siguen rechazados. Si DistriSex no responde, queda el aviso de antes.
 - **Pruebas:** locales (D-566), 7 casos nuevos y la suite de DistriSex completa. Simulación en producción sin enviar: los tres pedidos quedan listos, con existencias. Publicado con el «si» de Daniel; la tienda reintenta el despacho.
 - **Primer pedido real:** ORE-002533 salió a DistriSex (107871) y allá figura completado.
+
+### 10-dic-2026: tickets 1704 (Bold no quedaba «Conectado») y 1706 (selector de Tesorería) (aws-claude-1)
+
+- **1704 (CAFE ESCOBAR):** la conexión de Bold sí se guardaba; la tarjeta seguía en «Sin conectar» porque el formulario cierra con «success» y la lista solo se refrescaba con «saved». Además el botón de guardar quedaba apagado sin explicar cuando faltaba un dato o la prueba. Ahora la lista se refresca en ambos casos y el botón siempre responde: nombra el dato que falta y lleva hasta él, o avisa que falta probar. Aplica a todas las integraciones de ese formulario; DIAN no cambia. Seller `50620b75` y `093eebe1`.
+- **1706 (ALMARA FELICIDAD):** el panel del selector de filas de Tesorería y del historial de pagos quedaba cortado por la tabla. Ahora se abre sobre la página y ofrece 10, 25, 50 y 100 (tope del servidor). «Todos» no se incluyó.
+- **Pruebas:** en el Seller local contra la copia de desarrollo, con el guardado respondido en el navegador: Bold vacío, lleno sin probar y flujo completo; selector a 1440 y 390 px sin scroll horizontal.
+- **Publicado (10-dic-2026):** Seller 2026.12.10.1 (release `d7f38673`, publicado por aws-claude-2 junto con el ticket 1703). La sesión de Firebase de claude-dev venció ese día y Daniel la renovó.
