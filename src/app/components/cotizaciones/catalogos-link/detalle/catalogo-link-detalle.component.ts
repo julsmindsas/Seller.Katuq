@@ -11,6 +11,7 @@ import {
   armarLink,
   cambiosCatalogo,
   catalogoVencido,
+  datosParaDuplicar,
   diaLocal,
   estadoCatalogo,
   finDelDia,
@@ -43,6 +44,7 @@ export class CatalogoLinkDetalleComponent implements OnInit, OnDestroy {
   generandoLink = false;
   cambiandoEstado = false;
   descargandoQr = false;
+  duplicando = false;
 
   // Formulario
   nombre = "";
@@ -403,6 +405,48 @@ export class CatalogoLinkDetalleComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.guardando = false;
         this.toastr.error(mensajeDeError(err, "No pudimos guardar los cambios. Intenta de nuevo."));
+      },
+    });
+  }
+
+  // ── Duplicar (ticket 1395, E7.5) ───────────────────────────────────────────
+
+  /**
+   * Crea una copia del catálogo guardado con el mismo `crear` de «Nuevo catálogo»: sin link, sin
+   * vistas ni pedidos, a nombre de quien la crea. Con cambios sin guardar no se duplica, para no
+   * copiar algo distinto de lo que se ve en pantalla.
+   */
+  async duplicar(): Promise<void> {
+    if (!this.catalogo || this.esNuevo || this.duplicando) return;
+    if (this.hayCambios) {
+      this.toastr.warning("Guarda o descarta los cambios antes de duplicar el catálogo.");
+      return;
+    }
+    const datos = datosParaDuplicar(this.catalogo);
+    const r = await Swal.fire({
+      title: "¿Duplicar este catálogo?",
+      text:
+        `Se crea «${datos.nombre}» con los mismos ${datos.productoIds?.length || 0} productos, sin link y a tu nombre. ` +
+        "El catálogo original y su link no cambian.",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Sí, duplicar",
+      cancelButtonText: "Cancelar",
+      confirmButtonColor: "#5F3FE0",
+      reverseButtons: true,
+    });
+    if (!r.isConfirmed) return;
+
+    this.duplicando = true;
+    this.service.crear(datos).subscribe({
+      next: (res) => {
+        this.duplicando = false;
+        this.toastr.success("Copia creada. Cambia lo que necesites y genera su link para compartirla.");
+        this.router.navigate(["/cotizaciones/catalogos", res.data.id]);
+      },
+      error: (err) => {
+        this.duplicando = false;
+        this.toastr.error(mensajeDeError(err, "No pudimos duplicar el catálogo. Intenta de nuevo."));
       },
     });
   }

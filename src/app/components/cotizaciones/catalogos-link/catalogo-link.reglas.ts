@@ -56,6 +56,25 @@ export function diaLocal(iso: string | null | undefined): string {
   return `${f.getFullYear()}-${dd(f.getMonth() + 1)}-${dd(f.getDate())}`;
 }
 
+/** Mismo tope del campo «Nombre» del formulario. */
+const LARGO_NOMBRE = 120;
+const SUFIJO_COPIA = " (copia)";
+
+/**
+ * Datos para duplicar un catálogo guardado por el mismo `POST /v1/catalogos/create` de siempre
+ * (ticket 1395, E7.5): nombre con «(copia)», descripción, productos y vencimiento solo si sigue
+ * vigente. No se copian el link, las vistas ni los pedidos recibidos: la copia nace sin link.
+ */
+export function datosParaDuplicar(cat: CatalogoLink, ahora = new Date()): DatosCatalogo {
+  const base = (cat.nombre || "").trim().slice(0, LARGO_NOMBRE - SUFIJO_COPIA.length).trim();
+  return {
+    nombre: `${base}${SUFIJO_COPIA}`,
+    descripcion: (cat.descripcion || "").trim(),
+    fechaVencimiento: cat.fechaVencimiento && !catalogoVencido(cat, ahora) ? cat.fechaVencimiento : null,
+    productoIds: [...(cat.productoIds || [])],
+  };
+}
+
 /**
  * Solo lo que cambió: el backend actualiza lo que llega, así que mandar el formulario entero
  * podría pisar una edición hecha desde la app mientras esta pantalla estaba abierta.

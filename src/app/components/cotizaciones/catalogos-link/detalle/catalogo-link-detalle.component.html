@@ -16,6 +16,11 @@
       <button class="cfg-btn cfg-btn--sec" type="button" (click)="volver()">
         <i class="fa fa-arrow-left"></i><span>Volver</span>
       </button>
+      <!-- Ticket 1395 (E7.5): copia del catálogo guardado, sin link ni contadores -->
+      <button *ngIf="catalogo && !esNuevo" class="cfg-btn cfg-btn--sec" type="button"
+              [disabled]="duplicando" (click)="duplicar()">
+        <i class="fa fa-clone"></i><span>{{ duplicando ? "Duplicando…" : "Duplicar" }}</span>
+      </button>
       <!-- TX-37 · 7.12: «Uniformar fotos» con los productos del catálogo guardado (bandera productPhotoUniform) -->
       <button *ngIf="fotosUniformesActiva && hayProductosParaUniformar" class="cfg-btn cfg-btn--sec" type="button"
               (click)="abrirFotosUniformes()">
