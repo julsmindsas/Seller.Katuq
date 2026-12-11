@@ -73,3 +73,9 @@ $acento: #5f3fe0;
 .cw__estado { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; background: #f1eefb; color: $muted;
   &--ok { background: #e3f6ec; color: #13774f; }
 }
+
+// Modo oscuro (ticket 1180): textos apagados y bordes que no tienen token con su mismo valor claro.
+:host-context(body.dark-only) {
+  .cw__sub, .cw__vacio, .cw__vacio-card, .cw__kpi-label, .cw__kpi-nota, .cw__card-titulo, .cw__muted, .cw__nota, .cw__card th { color: var(--ds-body); }
+  .cw__btn, .cw__kpi, .cw__card, .cw__card th { border-color: var(--ds-line-strong); }
+}

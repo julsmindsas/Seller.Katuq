@@ -157,3 +157,6 @@
     letter-spacing: normal;
   }
 }
+
+// Modo oscuro (ticket 1180): el título del aviso no tiene token con su valor claro; en oscuro usa el par de alerta.
+:host-context(body.dark-only) .mc__alerta-titulo { color: var(--ds-warn); }
