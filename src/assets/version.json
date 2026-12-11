@@ -1,18 +1,25 @@
 {
-  "version": "2026.12.11.2 - 11 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-11T18:09:32.519Z",
+  "version": "2026.12.11.3 - 11 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-11T19:37:43.884Z",
   "notas": [
     {
-      "fecha": "2026-12-11T18:09:04Z",
-      "tipo": "NUEVO",
-      "texto": "Ahora puedes pedirle a Opttia en el chat que pase un pedido a Empacado, Para despachar, En despacho o Despachado: te muestra el cambio y solo se hace cuando tocas Aprobar.",
+      "fecha": "2026-12-11T19:30:29Z",
+      "tipo": "CORRIGE",
+      "texto": "En Traslados entre bodegas, el buscador ya encuentra cualquier referencia con existencias en la bodega origen, aunque la bodega tenga muchos productos.",
       "modulos": [
-        "ventas/pedidos",
-        "despachos"
+        "inventario/traslados"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-11T19:30:29Z",
+      "tipo": "CORRIGE",
+      "texto": "En Traslados entre bodegas, el buscador ya encuentra cualquier referencia con existencias en la bodega origen, aunque la bodega tenga muchos productos.",
+      "modulos": [
+        "inventario/traslados"
+      ]
+    },
     {
       "fecha": "2026-12-11T18:09:04Z",
       "tipo": "NUEVO",
@@ -484,16 +491,8 @@
       "modulos": [
         "integrations"
       ]
-    },
-    {
-      "fecha": "2026-12-10T17:22:25Z",
-      "tipo": "CORRIGE",
-      "texto": "Los conteos de inventario ahora comparan lo contado contra lo que el sistema tiene en el momento en que anotas la cantidad, no contra lo que había al crear el conteo. Así las ventas y traslados de esos días ya no descuadran el ajuste.",
-      "modulos": [
-        "inventario/conteos"
-      ]
     }
   ],
-  "commit": "339c0d89ad2e5c3069e83f95af0d3b189a8b7ce7",
+  "commit": "bbdcd2a83676c375d09e8cb38f7be2ae023d8384",
   "cambiosSinCommit": 0
 }
