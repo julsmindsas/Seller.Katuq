@@ -9,6 +9,7 @@ import { traducirCatalogo } from '../model/catalog-i18n';
 import { ReportResult, SavedReport, SourceDef, VizType } from '../model/report-spec.interfaces';
 import { REPORT_PRESETS, ReportPreset } from './preset-reports';
 import { sourceLabel, vizLabel } from '../model/report-labels';
+import { CompanyFeaturesService } from '../../../shared/services/company-features.service';
 
 @Component({
   selector: 'app-dashboard-home',
@@ -38,7 +39,17 @@ export class DashboardHomeComponent implements OnInit, OnDestroy {
   readonly sourceLabel = sourceLabel;
   readonly vizLabel = vizLabel;
 
-  constructor(private reportsService: ReportsService, private router: Router, private translate: TranslateService) {}
+  /** D-551 D8 (ticket 1346): «Datos por revisar» solo se ofrece con `reportsOfficialMetrics` encendida. */
+  readonly porRevisarDisponible: boolean;
+
+  constructor(
+    private reportsService: ReportsService,
+    private router: Router,
+    private translate: TranslateService,
+    features: CompanyFeaturesService,
+  ) {
+    this.porRevisarDisponible = features.isEnabled('reportsOfficialMetrics');
+  }
 
   cat(texto: string | undefined | null): string {
     return traducirCatalogo(this.translate, texto);
@@ -124,6 +135,10 @@ export class DashboardHomeComponent implements OnInit, OnDestroy {
 
   newReport(): void {
     this.router.navigate(['/dashboards/builder']);
+  }
+
+  openPorRevisar(): void {
+    this.router.navigate(['/dashboards/por-revisar']);
   }
 
   openClassic(): void {

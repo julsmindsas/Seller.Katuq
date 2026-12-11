@@ -1,0 +1,83 @@
+@import '../../../shared/styles/config-pagina';
+@include config-pagina;
+
+// «Datos por revisar» (D-551 D8, ticket 1346). Base cfg-pagina (D-400): plano, sin gradientes.
+// Todo span con texto lleva color y tamaño propios (regla global span.ng-star-inserted).
+
+.cfg-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  min-width: 0;
+}
+
+.campo {
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--ds-control-border);
+  border-radius: 11px;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-size: 13px;
+  max-width: 100%;
+
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 1px; }
+}
+
+.estado,
+.truncada {
+  align-items: center;
+
+  i { color: inherit; font-size: 15px; }
+}
+
+.aviso-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.aviso-titulo { color: inherit; font-size: 13.5px; font-weight: 800; }
+.aviso-texto { color: inherit; font-size: 13.5px; line-height: 1.5; letter-spacing: normal; }
+
+.resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.resumen-total { color: var(--ds-ink); font-size: 15px; font-weight: 800; }
+.resumen-dato {
+  color: var(--ds-muted);
+  font-size: 12px;
+
+  i { color: inherit; font-size: inherit; }
+}
+
+.truncada { margin-bottom: 12px; }
+
+:host ::ng-deep .cfg-card .p-datatable {
+  .num { text-align: right; white-space: nowrap; }
+  .pedido { font-weight: 700; color: var(--ds-ink); white-space: nowrap; }
+}
+
+@media (max-width: 575.98px) {
+  .filtro { flex: 1 1 140px; }
+  .filtros .cfg-btn { width: 100%; justify-content: center; }
+}

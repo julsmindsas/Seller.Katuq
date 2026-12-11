@@ -1,10 +1,11 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { catchError, shareReplay } from 'rxjs/operators';
 import { BaseService } from '../base.service';
 import {
   DiccionarioMetricas,
+  PorRevisarRespuesta,
   ReportSpec,
   ReportResult,
   SavedReport,
@@ -47,6 +48,17 @@ export class ReportsService extends BaseService {
       );
     }
     return this.metricas$;
+  }
+
+  /**
+   * «Datos por revisar» (D-551 D8, ticket 1346): pedidos del período que cuentan como venta pero
+   * traen valores raros. Solo con `reportsOfficialMetrics` encendida (apagada, el backend responde
+   * 403): quien llama revisa la bandera antes. La empresa sale del JWT; aquí no se manda.
+   * Sin el cargador global: la pantalla muestra su propio «Calculando…».
+   */
+  getPorRevisar(desde: string, hasta: string, base: 'entrega' | 'creacion' = 'entrega'): Observable<PorRevisarRespuesta> {
+    const params = new HttpParams().set('desde', desde).set('hasta', hasta).set('base', base);
+    return this.getSinLoader<PorRevisarRespuesta>(`/v1/reports/por-revisar?${params.toString()}`);
   }
 
   runQuery(spec: ReportSpec): Observable<ReportResult> {

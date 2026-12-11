@@ -156,6 +156,31 @@ export interface DiccionarioMetricas {
   metricas: MetricaDefinicion[];
 }
 
+/** Un pedido de «Datos por revisar» (`GET /v1/reports/por-revisar`, D-551 D8). */
+export interface PorRevisarFila {
+  /** Número del pedido (o su id si no tiene número). */
+  pedido: string | number;
+  /** Total guardado del pedido; null si no es un número. */
+  valorGuardado: number | null;
+  /** Cuánto se aparta (por ejemplo, lo pagado de más); null si el motivo no tiene diferencia. */
+  diferencia: number | null;
+  /** Por qué está en la lista, en palabras del backend. */
+  motivo: string;
+}
+
+/** Respuesta de `GET /v1/reports/por-revisar?desde&hasta&base`. */
+export interface PorRevisarRespuesta {
+  periodo: { desde: string; hasta: string; base: 'entrega' | 'creacion' };
+  reglaVersion: string;
+  calculadoAt: string;
+  registrosLeidos: number;
+  /** Cuántos pedidos del período están por revisar (puede ser más que `lista`). */
+  total: number;
+  lista: PorRevisarFila[];
+  /** `true` si `lista` trae solo los primeros (tope del backend). */
+  truncada: boolean;
+}
+
 export interface SavedReport {
   id?: string;
   name: string;

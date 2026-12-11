@@ -10,6 +10,9 @@
       <button type="button" class="cfg-btn cfg-btn--sec" (click)="openClassic()" title="Resumen de ventas, despachos, inventario, producción y finanzas en una sola pantalla">
         <i class="fa fa-tachometer"></i> Panel de control <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
       </button>
+      <button *ngIf="porRevisarDisponible" type="button" class="cfg-btn cfg-btn--sec" (click)="openPorRevisar()">
+        <i class="fa fa-search" aria-hidden="true"></i> {{ 'dashboard.porRevisar.titulo' | translate }}
+      </button>
       <button type="button" class="cfg-btn" (click)="newReport()">
         <i class="fa fa-plus"></i> {{ 'dashboard.home.newReport' | translate }}
       </button>

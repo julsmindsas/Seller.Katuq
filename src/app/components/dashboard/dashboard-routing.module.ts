@@ -5,6 +5,7 @@ import { LegacyDashboardComponent } from './legacy-dashboard.component';
 import { DashboardHomeComponent } from './home/dashboard-home.component';
 import { ReportBuilderComponent } from './builder/report-builder.component';
 import { ReportViewComponent } from './view/report-view.component';
+import { PorRevisarComponent } from './por-revisar/por-revisar.component';
 
 const routes: Routes = [
   { path: '', component: DashboardHomeComponent },
@@ -12,6 +13,8 @@ const routes: Routes = [
   { path: 'builder', component: ReportBuilderComponent },
   { path: 'builder/:id', component: ReportBuilderComponent },
   { path: 'view/:id', component: ReportViewComponent },
+  // D-551 D8 (ticket 1346): solo con reportsOfficialMetrics; la pantalla revisa la bandera antes de llamar.
+  { path: 'por-revisar', component: PorRevisarComponent },
 ];
 
 @NgModule({

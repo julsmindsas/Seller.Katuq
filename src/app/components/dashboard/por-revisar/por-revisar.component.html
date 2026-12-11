@@ -1,0 +1,113 @@
+<div class="cfg-pagina">
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">{{ 'dashboard.porRevisar.eyebrow' | translate }}</span>
+      <h1 class="cfg-titulo">{{ 'dashboard.porRevisar.titulo' | translate }}</h1>
+      <p class="cfg-sub">{{ 'dashboard.porRevisar.sub' | translate }}</p>
+    </div>
+    <div class="cfg-acciones">
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="volver()">
+        <i class="fa fa-arrow-left" aria-hidden="true"></i> {{ 'dashboard.common.back' | translate }}
+      </button>
+    </div>
+  </header>
+
+  <!-- Con la bandera apagada no se llama al backend. -->
+  <section *ngIf="!disponible" class="cfg-card">
+    <div class="cfg-vacio">
+      <span class="cfg-vacio__icono"><i class="fa fa-lock" aria-hidden="true"></i></span>
+      <h2 class="cfg-vacio__titulo">{{ 'dashboard.porRevisar.noDisponibleTitulo' | translate }}</h2>
+      <p class="cfg-vacio__texto">{{ 'dashboard.porRevisar.noDisponibleTexto' | translate }}</p>
+    </div>
+  </section>
+
+  <ng-container *ngIf="disponible">
+    <section class="cfg-card filtros">
+      <label class="filtro">
+        <span class="cfg-label">{{ 'dashboard.porRevisar.periodo' | translate }}</span>
+        <select class="campo" [ngModel]="preset" (ngModelChange)="cambiarPreset($event)" [disabled]="cargando">
+          <option *ngFor="let o of opciones" [ngValue]="o.id">{{ o.clave | translate }}</option>
+        </select>
+      </label>
+      <ng-container *ngIf="preset === 'personalizado'">
+        <label class="filtro">
+          <span class="cfg-label">{{ 'dashboard.builder.from' | translate }}</span>
+          <input type="date" class="campo" [(ngModel)]="desde" [disabled]="cargando" />
+        </label>
+        <label class="filtro">
+          <span class="cfg-label">{{ 'dashboard.builder.to' | translate }}</span>
+          <input type="date" class="campo" [(ngModel)]="hasta" [disabled]="cargando" />
+        </label>
+        <button type="button" class="cfg-btn" (click)="consultar()" [disabled]="cargando">
+          <i class="fa fa-search" aria-hidden="true"></i> {{ 'dashboard.porRevisar.ver' | translate }}
+        </button>
+      </ng-container>
+    </section>
+
+    <div *ngIf="cargando" class="cfg-aviso estado" aria-live="polite">
+      <i class="fa fa-spinner fa-spin" aria-hidden="true"></i>
+      <span class="aviso-texto">{{ 'dashboard.porRevisar.calculando' | translate }}</span>
+    </div>
+
+    <div *ngIf="error && !cargando" class="cfg-aviso cfg-aviso--error estado" role="alert">
+      <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+      <span class="aviso-texto">{{ error | translate }}</span>
+    </div>
+
+    <div *ngIf="corte && !cargando" class="cfg-aviso cfg-aviso--warn estado" role="alert">
+      <i class="fa fa-clock-o" aria-hidden="true"></i>
+      <div class="aviso-cuerpo">
+        <strong class="aviso-titulo">{{ 'dashboard.consulta.muyGrandeTitulo' | translate }}</strong>
+        <span class="aviso-texto">{{ corte.mensaje || ('dashboard.consulta.muyGrandeTexto' | translate) }}</span>
+      </div>
+    </div>
+
+    <section *ngIf="respuesta && !cargando" class="cfg-card">
+      <div class="resumen">
+        <span class="resumen-total">{{ 'dashboard.porRevisar.total' | translate: { total: respuesta.total } }}</span>
+        <span *ngIf="periodoMostrado" class="resumen-dato">
+          <i class="fa fa-calendar me-1" aria-hidden="true"></i>{{ 'dashboard.common.dateRange' | translate: { from: periodoMostrado.desde, to: periodoMostrado.hasta } }}
+        </span>
+        <span *ngIf="horaDatos as hora" class="resumen-dato" [title]="'dashboard.horaDatos.ayuda' | translate">
+          <i class="fa fa-clock-o me-1" aria-hidden="true"></i>{{ 'dashboard.horaDatos.texto' | translate: hora }}
+        </span>
+      </div>
+
+      <p *ngIf="respuesta.truncada" class="cfg-aviso cfg-aviso--warn truncada">
+        <i class="fa fa-info-circle" aria-hidden="true"></i>
+        <span class="aviso-texto">{{ 'dashboard.porRevisar.truncada' | translate: { mostrados: respuesta.lista.length, total: respuesta.total } }}</span>
+      </p>
+
+      <div *ngIf="respuesta.lista.length === 0" class="cfg-vacio">
+        <span class="cfg-vacio__icono"><i class="fa fa-check-circle" aria-hidden="true"></i></span>
+        <h2 class="cfg-vacio__titulo">{{ 'dashboard.porRevisar.vacioTitulo' | translate }}</h2>
+        <p class="cfg-vacio__texto">{{ 'dashboard.porRevisar.vacioTexto' | translate }}</p>
+      </div>
+
+      <p-table
+        *ngIf="respuesta.lista.length > 0"
+        [value]="respuesta.lista"
+        responsiveLayout="scroll"
+        [paginator]="respuesta.lista.length > 50"
+        [rows]="50">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>{{ 'dashboard.porRevisar.colPedido' | translate }}</th>
+            <th class="num">{{ 'dashboard.porRevisar.colValor' | translate }}</th>
+            <th class="num">{{ 'dashboard.porRevisar.colDiferencia' | translate }}</th>
+            <th>{{ 'dashboard.porRevisar.colMotivo' | translate }}</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-fila>
+          <tr>
+            <td class="pedido">{{ fila.pedido }}</td>
+            <td class="num">{{ valor(fila.valorGuardado) }}</td>
+            <td class="num">{{ valor(fila.diferencia) }}</td>
+            <!-- El motivo llega del backend en español, igual que las definiciones del (i). -->
+            <td>{{ fila.motivo }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </section>
+  </ng-container>
+</div>
