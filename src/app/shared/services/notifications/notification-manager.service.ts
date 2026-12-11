@@ -503,6 +503,7 @@ export class NotificationManagerService {
       'chat_sin_responder': NotificationType.CHAT_SIN_RESPONDER,
       'chat_mencion': NotificationType.CHAT_MENCION,
       'chat_mensaje_nuevo': NotificationType.CHAT_MENSAJE_NUEVO,
+      'chat_asignado': NotificationType.CHAT_ASIGNADO,
 
       // Salud de un número de WhatsApp (ticket 1301)
       'linea_salud': NotificationType.LINEA_SALUD
@@ -536,7 +537,8 @@ export class NotificationManagerService {
       'chat_sin_responder': 'Chat sin responder',
       'chat_mencion': 'Te mencionaron en un chat',
       'chat_mensaje_nuevo': 'Mensaje nuevo en un chat',
-      'linea_salud': 'Problema con tu número de WhatsApp'
+      'linea_salud': 'Problema con tu número de WhatsApp',
+      'chat_asignado': 'Te pasaron un chat'
     };
     
     return typeNames[notification.type] || 'Notificación';
@@ -634,13 +636,14 @@ export class NotificationManagerService {
   }
 
   /**
-   * Ticket 1674 (punto 5): si Katuq está en una pestaña de fondo, el aviso de chat sale también como aviso
-   * del sistema, con el mismo título y texto de la campana (sin datos del cliente). Uno por chat (`tag`):
-   * otro aviso del mismo chat reemplaza al anterior. Si el navegador no lo soporta o falla, queda la campana.
+   * Ticket 1674 (punto 5): si Katuq está en una pestaña de fondo o la ventana no tiene el foco (la persona está
+   * en otro programa), el aviso de chat sale también como aviso del sistema, con el mismo título y texto de la
+   * campana (sin datos del cliente). Uno por chat (`tag`): otro aviso del mismo chat reemplaza al anterior. Si el
+   * navegador no lo soporta o falla, queda la campana.
    */
   private avisoDelNavegador(notification: KatuqNotification, title: string, message: string, abrirChat: (() => void) | null): void {
     try {
-      if (!document.hidden || this.permisoAvisosNavegador() !== 'granted') return;
+      if (!(document.hidden || !document.hasFocus()) || this.permisoAvisosNavegador() !== 'granted') return;
       let chat: string | null = null;
       try {
         chat = new URL(notification.actionUrl || '', window.location.origin).searchParams.get('chat');
@@ -663,7 +666,8 @@ export class NotificationManagerService {
   private static readonly TIPOS_CHAT = new Set<NotificationType>([
     NotificationType.CHAT_MENSAJE_NUEVO,
     NotificationType.CHAT_SIN_RESPONDER,
-    NotificationType.CHAT_MENCION
+    NotificationType.CHAT_MENCION,
+    NotificationType.CHAT_ASIGNADO
   ]);
   private audioAviso: any = null;
 

@@ -850,6 +850,23 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
       }
     },
     persistInNotificationCenter: true
+  },
+
+  // Ticket 1674: el backend lo escribe para el nuevo dueño cuando otra persona le asigna o le pasa un chat
+  [NotificationType.CHAT_ASIGNADO]: {
+    type: NotificationType.CHAT_ASIGNADO,
+    channels: [NotificationChannel.IN_APP, NotificationChannel.FIREBASE_REALTIME],
+    priority: NotificationPriority.NORMAL,
+    targetRoles: [UserRole.ADMIN, UserRole.SELLER],
+    templates: {
+      [NotificationChannel.IN_APP]: {
+        title: 'Te pasaron un chat',
+        message: 'Un compañero te pasó un chat.',
+        actionText: 'Abrir chat',
+        actionUrl: '/comunicaciones/bandeja'
+      }
+    },
+    persistInNotificationCenter: true
   }
 };
 

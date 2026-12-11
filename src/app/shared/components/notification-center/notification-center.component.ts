@@ -572,6 +572,7 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
       [NotificationType.CHAT_SIN_RESPONDER]: 'fa-clock-o',
       [NotificationType.CHAT_MENCION]: 'fa-at',
       [NotificationType.CHAT_MENSAJE_NUEVO]: 'fa-comments-o',
+      [NotificationType.CHAT_ASIGNADO]: 'fa-exchange',
 
       // Salud de un número de WhatsApp (ticket 1301)
       [NotificationType.LINEA_SALUD]: 'fa-exclamation-triangle'
@@ -718,7 +719,8 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
       [NotificationType.CHAT_SIN_RESPONDER]: 'shell.notificationCenter.types.chatSinResponder',
       [NotificationType.CHAT_MENCION]: 'shell.notificationCenter.types.chatMencion',
       [NotificationType.CHAT_MENSAJE_NUEVO]: 'shell.notificationCenter.types.chatMensajeNuevo',
-      [NotificationType.LINEA_SALUD]: 'shell.notificationCenter.types.lineaSalud'
+      [NotificationType.LINEA_SALUD]: 'shell.notificationCenter.types.lineaSalud',
+      [NotificationType.CHAT_ASIGNADO]: 'shell.notificationCenter.types.chatAsignado'
     };
 
     return nameMap[type] || type;

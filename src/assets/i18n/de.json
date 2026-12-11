@@ -1039,6 +1039,7 @@
     "shell.notificationCenter.types.chatMencion": "Sie wurden in einem Chat erwähnt",
     "shell.notificationCenter.types.chatMensajeNuevo": "Neue Nachricht in einem Chat",
     "shell.notificationCenter.types.lineaSalud": "Problem mit deiner WhatsApp-Nummer",
+    "shell.notificationCenter.types.chatAsignado": "Ihnen wurde ein Chat übergeben",
     "shell.notificationCenter.prefs.outOfStock": "Produkt ausverkauft",
     "shell.notificationCenter.prefs.npsDetractor": "Unzufriedener Kunde (NPS)",
     "shell.notificationCenter.title": "Benachrichtigungen",
