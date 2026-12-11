@@ -218,6 +218,16 @@ button:focus-visible { outline: 3px solid var(--ds-focus) !important; outline-of
     color: var(--ds-muted);
   }
 
+  // Ticket 1348: «Calcular de nuevo» también después del corte por tiempo.
+  .corte-reintentar {
+    margin-top: 12px;
+
+    i {
+      font-size: 13px;
+      color: inherit;
+    }
+  }
+
   .corte-chip {
     padding: 2px 10px;
     border-radius: 11px;

@@ -81,6 +81,9 @@
           <span class="corte-label">{{ 'dashboard.consulta.acotaCon' | translate }}</span>
           <span *ngFor="let s of corte.sugerencias" class="corte-chip">{{ s }}</span>
         </div>
+        <button type="button" class="cfg-btn cfg-btn--sec rb-btn corte-reintentar" (click)="calcularDeNuevo()">
+          <i class="fa fa-refresh me-1"></i>{{ 'dashboard.consulta.calcularDeNuevo' | translate }}
+        </button>
       </div>
 
       <div *ngIf="cancelada && !running" class="view-cancelada">

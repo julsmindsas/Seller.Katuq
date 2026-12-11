@@ -1,11 +1,24 @@
 import { Component, Input } from '@angular/core';
 import { ReportColumn, ReportResult } from '../../components/dashboard/model/report-spec.interfaces';
+import {
+  FILAS_POR_PAGINA,
+  GrupoVisible,
+  MAX_COLUMNAS_PIVOT,
+  acotarColumnas,
+  filasAMostrar,
+  gruposAMostrar,
+} from './viz-table-limites';
+
+/** Clave interna de la columna «Otros» (no choca con valores reales). */
+const OTROS_KEY = '\u0000otros';
 
 interface PivotHeaderCell {
   label: string;
   colspan: number;
   /** Clave del nivel anterior + este valor — usado para construir el key del cell. */
   pathKey: string;
+  /** Columna «Otros» de la tabla dinámica acotada (D-551 6.8). */
+  esOtros?: boolean;
 }
 
 interface PivotMeasureLeaf {
@@ -59,7 +72,8 @@ interface FilterOption {
 @Component({
   selector: 'app-viz-table',
   template: `
-    <div class="table-wrap" *ngIf="!pivotData && result">
+    <ng-container *ngIf="!pivotData && result">
+    <div class="table-wrap">
       <div class="table-toolbar">
         <span class="rows-count">{{ filteredRows.length }} / {{ result.rows.length }} filas</span>
         <div class="toolbar-actions">
@@ -108,7 +122,7 @@ interface FilterOption {
           </tr>
         </thead>
         <tbody *ngIf="!groupByField">
-          <tr *ngFor="let row of filteredRows">
+          <tr *ngFor="let row of filasVisibles">
             <td *ngFor="let c of result.columns">{{ format(row[c.field], c) }}</td>
           </tr>
           <tr *ngIf="filteredRows.length===0">
@@ -116,12 +130,12 @@ interface FilterOption {
           </tr>
         </tbody>
         <tbody *ngIf="groupByField">
-          <ng-container *ngFor="let group of groupedView()">
+          <ng-container *ngFor="let group of gruposVisibles">
             <tr class="group-header">
               <td [attr.colspan]="result.columns.length">
                 <i class="fa fa-folder-open me-1"></i>
                 <strong>{{ format(group.key, getColumnDef(groupByField)) }}</strong>
-                <span class="group-count">({{ group.rows.length }} {{ group.rows.length === 1 ? 'fila' : 'filas' }})</span>
+                <span class="group-count">({{ group.totalFilas }} {{ group.totalFilas === 1 ? 'fila' : 'filas' }})</span>
               </td>
             </tr>
             <tr *ngFor="let row of group.rows">
@@ -155,8 +169,19 @@ interface FilterOption {
         </tfoot>
       </table>
     </div>
+    <div class="mas-filas" *ngIf="filasPintadas < filteredRows.length">
+      <span class="mas-filas-texto">{{ 'dashboard.tabla.mostrando' | translate: { visibles: miles(filasPintadas), total: miles(filteredRows.length) } }}</span>
+      <button type="button" class="btn-mas" (click)="verMas()">{{ 'dashboard.tabla.verMas' | translate }}</button>
+    </div>
+    </ng-container>
 
-    <div class="table-wrap" *ngIf="pivotData">
+    <ng-container *ngIf="pivotData">
+    <div class="aviso-columnas" *ngIf="pivotColumnasTotal > 0" role="status">
+      <i class="fa fa-info-circle" aria-hidden="true"></i>
+      <span class="aviso-columnas-texto">{{ 'dashboard.tabla.columnasAcotadas' | translate: { total: miles(pivotColumnasTotal), visibles: maxColumnasPivot - 1 } }}</span>
+      <button type="button" class="btn-mas" (click)="verTodasLasColumnas()">{{ 'dashboard.tabla.verTodas' | translate }}</button>
+    </div>
+    <div class="table-wrap">
       <table class="data-table pivot-table">
         <thead>
           <!-- Niveles de headers anidados (uno por col-dim) -->
@@ -177,6 +202,8 @@ interface FilterOption {
               Total
               <app-info-metrica *ngIf="pivotData.measures.length === 1" [result]="result" [columna]="pivotData.measures[0]"></app-info-metrica>
             </th>
+            <th *ngFor="let h of hRow" [attr.colspan]="h.colspan" class="pivot-col-header">{{ h.esOtros ? ('dashboard.tabla.otros' | translate) : h.label }}</th>
+            <th *ngIf="lvl === 0 && showTotals" [attr.rowspan]="pivotData.headerRows.length + (pivotShowsMeasureHeader ? 1 : 0)" class="pivot-total-header">Total</th>
           </tr>
           <!-- Fila extra con labels de measures (solo si hay 2+ measures) -->
           <tr *ngIf="pivotShowsMeasureHeader">
@@ -189,7 +216,7 @@ interface FilterOption {
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of pivotData.rows">
+          <tr *ngFor="let row of pivotFilasVisibles">
             <td *ngFor="let v of row.rowVals; let i = index" class="pivot-row-label">{{ format(v, pivotData.rowDims[i]) }}</td>
             <td *ngFor="let leaf of pivotData.leaves" class="pivot-cell measure-col">
               {{ format(pivotCell(row, leaf), leaf.measureCol) }}
@@ -222,6 +249,11 @@ interface FilterOption {
         </tfoot>
       </table>
     </div>
+    <div class="mas-filas" *ngIf="pivotFilasVisibles.length < pivotData.rows.length">
+      <span class="mas-filas-texto">{{ 'dashboard.tabla.mostrando' | translate: { visibles: miles(pivotFilasVisibles.length), total: miles(pivotData.rows.length) } }}</span>
+      <button type="button" class="btn-mas" (click)="verMas()">{{ 'dashboard.tabla.verMas' | translate }}</button>
+    </div>
+    </ng-container>
   `,
   styles: [
     `
@@ -446,6 +478,57 @@ interface FilterOption {
         color: #78350f !important;
         font-weight: 700;
       }
+
+      /* D-551 6.8 (ticket 1348): «Ver más» filas y aviso de columnas agrupadas en «Otros». */
+      .mas-filas,
+      .aviso-columnas {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        padding: 10px 12px;
+        font-size: 13px;
+        letter-spacing: normal;
+      }
+      .mas-filas {
+        justify-content: space-between;
+      }
+      .mas-filas-texto {
+        font-size: 13px;
+        color: var(--ds-ink-2);
+        font-variant-numeric: tabular-nums;
+      }
+      .aviso-columnas {
+        margin-bottom: 8px;
+        border-radius: 11px;
+        background: var(--ds-info-soft);
+      }
+      .aviso-columnas i {
+        color: var(--ds-info);
+      }
+      .aviso-columnas-texto {
+        flex: 1 1 220px;
+        font-size: 13px;
+        color: var(--ds-ink);
+      }
+      .btn-mas {
+        background: var(--ds-surface);
+        color: var(--ds-accent);
+        border: 1px solid var(--ds-control-border);
+        border-radius: 11px;
+        padding: 6px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .btn-mas:hover {
+        border-color: var(--ds-accent);
+      }
+      .btn-mas:focus-visible {
+        outline: 3px solid #7C5CFF !important;
+        outline-offset: 2px;
+      }
     `,
   ],
 })
@@ -457,7 +540,22 @@ export class VizTableComponent {
 
   filterState: Record<string, ColumnFilterState> = {};
   filterOptions: Record<string, FilterOption[]> = {};
+  /** Todas las filas con filtros y orden: la usan los totales y la exportación. No se recorta. */
   filteredRows: Record<string, unknown>[] = [];
+
+  /** D-551 6.8 (ticket 1348): cuántas filas se pintan; vuelve a 500 con cada resultado, filtro, orden o agrupación. */
+  filasLimite = FILAS_POR_PAGINA;
+  filasVisibles: Record<string, unknown>[] = [];
+  gruposVisibles: GrupoVisible<Record<string, unknown>>[] = [];
+  /** Filas pintadas en la tabla plana o agrupada. */
+  filasPintadas = 0;
+  pivotFilasVisibles: PivotData['rows'] = [];
+  readonly maxColumnasPivot = MAX_COLUMNAS_PIVOT;
+  /** Columnas de comparación que trae el resultado cuando se acotaron a 29 + «Otros»; 0 si no se acotó. */
+  pivotColumnasTotal = 0;
+  /** La persona pidió ver todas las columnas de la tabla dinámica (vuelve a false con cada resultado). */
+  private pivotSinTope = false;
+
   sortField: string | null = null;
   sortDir: 'asc' | 'desc' = 'asc';
 
@@ -485,6 +583,7 @@ export class VizTableComponent {
 
   @Input() set result(r: ReportResult | null) {
     this._result = r;
+    this.pivotSinTope = false;
     this.resetFilters();
     this.sortField = null;
     this.applyFilters();
@@ -496,8 +595,10 @@ export class VizTableComponent {
   }
 
   applyFilters(): void {
+    this.filasLimite = FILAS_POR_PAGINA;
     if (!this._result) {
       this.filteredRows = [];
+      this.actualizarVista();
       return;
     }
     const colMap = new Map(this._result.columns.map((c) => [c.field, c]));
@@ -562,6 +663,39 @@ export class VizTableComponent {
       });
     }
     this.filteredRows = rows;
+    this.actualizarVista();
+  }
+
+  /** «Ver más»: pinta otras 500 filas. No cambia filtros, totales ni exportación. */
+  verMas(): void {
+    this.filasLimite += FILAS_POR_PAGINA;
+    this.actualizarVista();
+  }
+
+  /** Quita el tope de 30 columnas de la tabla dinámica para este resultado. */
+  verTodasLasColumnas(): void {
+    this.pivotSinTope = true;
+    this.compute();
+  }
+
+  /** Número con separador de miles colombiano, para los textos de la tabla. */
+  miles(n: number): string {
+    return new Intl.NumberFormat('es-CO').format(n);
+  }
+
+  /** Recalcula solo lo que se pinta (tabla plana, agrupada y filas de la dinámica). */
+  private actualizarVista(): void {
+    if (this.groupByField) {
+      const { grupos, filas } = gruposAMostrar(this.groupedView(), this.filasLimite);
+      this.gruposVisibles = grupos;
+      this.filasVisibles = [];
+      this.filasPintadas = filas;
+    } else {
+      this.gruposVisibles = [];
+      this.filasVisibles = filasAMostrar(this.filteredRows, this.filasLimite);
+      this.filasPintadas = this.filasVisibles.length;
+    }
+    this.pivotFilasVisibles = this.pivotData ? filasAMostrar(this.pivotData.rows, this.filasLimite) : [];
   }
 
   toggleSort(field: string): void {
@@ -608,6 +742,8 @@ export class VizTableComponent {
 
   setGroupBy(field: string | null): void {
     this.groupByField = field || null;
+    this.filasLimite = FILAS_POR_PAGINA;
+    this.actualizarVista();
   }
 
   /** Lookup de col-def por field, para el formato del header de grupo. */
@@ -664,6 +800,12 @@ export class VizTableComponent {
    *   3. Si no se cumple ninguna → pivotData=null (renderiza tabla plana).
    */
   private compute(): void {
+    this.pivotColumnasTotal = 0;
+    this.calcularPivot();
+    this.pivotFilasVisibles = this.pivotData ? filasAMostrar(this.pivotData.rows, this.filasLimite) : [];
+  }
+
+  private calcularPivot(): void {
     if (!this._result || this._result.rows.length === 0) {
       this.pivotData = null;
       return;
@@ -725,7 +867,7 @@ export class VizTableComponent {
     }
 
     // 1. Extraer combinaciones únicas de col-values, ordenadas.
-    const colCombos: string[][] = [];
+    let colCombos: string[][] = [];
     const seenCombos = new Set<string>();
     for (const row of this._result.rows) {
       const vals = colDims.map((d) => String(row[d.field] ?? ''));
@@ -748,49 +890,7 @@ export class VizTableComponent {
       return 0;
     });
 
-    // 2. Construir headerRows (matriz de celdas con colspan) — niveles top-down
-    //    según colDims. Si hay 2+ measures, agregamos una fila final con labels
-    //    de measures bajo cada combo.
-    const measuresPerCombo = measures.length;
-    const headerRows: PivotHeaderCell[][] = [];
-    for (let lvl = 0; lvl < colDims.length; lvl++) {
-      const row: PivotHeaderCell[] = [];
-      let i = 0;
-      while (i < colCombos.length) {
-        const labelVal = colCombos[i][lvl];
-        const pathKey = colCombos[i].slice(0, lvl + 1).join('||');
-        // Agrupa combos contiguos con mismo valor en niveles 0..lvl.
-        let span = 1;
-        while (
-          i + span < colCombos.length &&
-          colCombos[i + span].slice(0, lvl + 1).join('||') === pathKey
-        ) {
-          span++;
-        }
-        row.push({
-          label: this.formatColLabel(labelVal, colDims[lvl]),
-          colspan: span * measuresPerCombo,
-          pathKey,
-        });
-        i += span;
-      }
-      headerRows.push(row);
-    }
-
-    // 3. Construir leaves: una columna por (combo × measure).
-    const leaves: PivotMeasureLeaf[] = [];
-    for (const combo of colCombos) {
-      const pathKey = combo.join('||');
-      for (const m of measures) {
-        leaves.push({
-          pathKey,
-          measureCol: m,
-          measureLabel: m.label,
-        });
-      }
-    }
-
-    // 4. Agrupar filas por combinación de row-dim values y poblar cells.
+    // 2. Agrupar filas por combinación de row-dim values y poblar cells.
     const grouped = new Map<
       string,
       { rowVals: unknown[]; cells: Record<string, unknown>; rowTotal: Record<string, number> }
@@ -818,7 +918,7 @@ export class VizTableComponent {
       }
     }
 
-    // 5. Calcular totales por columna y total general.
+    // 3. Calcular totales por columna y total general.
     const colTotals: Record<string, number> = {};
     const grandTotal: Record<string, number> = {};
     for (const m of measures) grandTotal[m.field] = 0;
@@ -833,6 +933,79 @@ export class VizTableComponent {
         }
         colTotals[cellKey(comboKey, m.field)] = sum;
         grandTotal[m.field] += sum;
+      }
+    }
+
+    // 4. D-551 6.8 (ticket 1348): con más de 30 columnas (un solo nivel de «Comparar por»)
+    //    se ven las 29 de mayor total (primera medida) y una «Otros» con la suma del resto.
+    //    Los totales de fila y el total general no cambian: ya se sumaron con todas.
+    if (!this.pivotSinTope && colDims.length === 1) {
+      const comboKeys = colCombos.map((c) => c.join('||'));
+      const acotadas = acotarColumnas(comboKeys.map((k) => colTotals[cellKey(k, measures[0].field)]));
+      if (acotadas) {
+        const otrosKeys = acotadas.otros.map((i) => comboKeys[i]);
+        for (const m of measures) {
+          let totalOtros = 0;
+          for (const k of otrosKeys) totalOtros += colTotals[cellKey(k, m.field)];
+          colTotals[cellKey(OTROS_KEY, m.field)] = totalOtros;
+          for (const entry of grouped.values()) {
+            let suma = 0;
+            let hay = false;
+            for (const k of otrosKeys) {
+              const v = entry.cells[cellKey(k, m.field)];
+              const n = Number(v);
+              if (v === undefined || v === null || v === '' || !Number.isFinite(n)) continue;
+              suma += n;
+              hay = true;
+            }
+            if (hay) entry.cells[cellKey(OTROS_KEY, m.field)] = suma;
+          }
+        }
+        this.pivotColumnasTotal = colCombos.length;
+        colCombos = [...acotadas.visibles.map((i) => colCombos[i]), [OTROS_KEY]];
+      }
+    }
+
+    // 5. Construir headerRows (matriz de celdas con colspan) — niveles top-down
+    //    según colDims. Si hay 2+ measures, agregamos una fila final con labels
+    //    de measures bajo cada combo.
+    const measuresPerCombo = measures.length;
+    const headerRows: PivotHeaderCell[][] = [];
+    for (let lvl = 0; lvl < colDims.length; lvl++) {
+      const row: PivotHeaderCell[] = [];
+      let i = 0;
+      while (i < colCombos.length) {
+        const labelVal = colCombos[i][lvl];
+        const pathKey = colCombos[i].slice(0, lvl + 1).join('||');
+        // Agrupa combos contiguos con mismo valor en niveles 0..lvl.
+        let span = 1;
+        while (
+          i + span < colCombos.length &&
+          colCombos[i + span].slice(0, lvl + 1).join('||') === pathKey
+        ) {
+          span++;
+        }
+        row.push({
+          label: labelVal === OTROS_KEY ? '' : this.formatColLabel(labelVal, colDims[lvl]),
+          colspan: span * measuresPerCombo,
+          pathKey,
+          esOtros: labelVal === OTROS_KEY,
+        });
+        i += span;
+      }
+      headerRows.push(row);
+    }
+
+    // 6. Construir leaves: una columna por (combo × measure).
+    const leaves: PivotMeasureLeaf[] = [];
+    for (const combo of colCombos) {
+      const pathKey = combo.join('||');
+      for (const m of measures) {
+        leaves.push({
+          pathKey,
+          measureCol: m,
+          measureLabel: m.label,
+        });
       }
     }
 

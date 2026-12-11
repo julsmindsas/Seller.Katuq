@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgbPopoverModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgxEchartsModule } from 'ngx-echarts';
+import { TranslateModule } from '@ngx-translate/core';
 import { VizKpiComponent } from './viz-kpi.component';
 import { VizTableComponent } from './viz-table.component';
 import { VizChartComponent } from './viz-chart.component';
@@ -19,6 +20,7 @@ import { CantidadBarrasComponent } from './cantidad-barras.component';
     CommonModule,
     FormsModule,
     NgbPopoverModule,
+    TranslateModule,
     NgxEchartsModule.forRoot({
       echarts: () => import('echarts'),
     }),
