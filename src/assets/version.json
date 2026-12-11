@@ -1,51 +1,442 @@
 {
-  "version": "2026.12.10.1 - 10 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-10T17:54:54.284Z",
+  "version": "2026.12.11.1 - 11 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-11T17:02:55.539Z",
   "notas": [
-    {
-      "fecha": "2026-12-09T17:30:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En Integraciones, el instructivo para conectar Katuq desde tu IA ya se puede bajar con el mouse hasta el final, y el botón Cerrar queda siempre a la vista.",
-      "modulos": [
-        "integrations"
-      ]
-    },
-    {
-      "fecha": "2026-12-10T17:22:25Z",
-      "tipo": "CORRIGE",
-      "texto": "Los conteos de inventario ahora comparan lo contado contra lo que el sistema tiene en el momento en que anotas la cantidad, no contra lo que había al crear el conteo. Así las ventas y traslados de esos días ya no descuadran el ajuste.",
-      "modulos": [
-        "inventario/conteos"
-      ]
-    },
-    {
-      "fecha": "2026-12-10T17:47:55Z",
-      "tipo": "CORRIGE",
-      "texto": "En Integraciones, al guardar una conexión nueva (por ejemplo Bold) la tarjeta ya cambia a «Conectado» de una vez. Antes seguía en «Sin conectar» hasta recargar la página, aunque sí había quedado guardada.",
-      "modulos": [
-        "integrations"
-      ]
-    },
-    {
-      "fecha": "2026-12-10T17:47:56Z",
-      "tipo": "CORRIGE",
-      "texto": "En Tesorería, el selector de cuántos registros ver por página ya muestra todas sus opciones sin cortarse, y ahora puedes ver hasta 100 por página.",
-      "modulos": [
-        "tesoreria"
-      ]
-    },
-    {
-      "fecha": "2026-12-10T17:53:03Z",
-      "tipo": "MEJORA",
-      "texto": "Al conectar una integración, el botón de guardar ahora siempre responde: si falta un dato te dice cuál y te lleva hasta él, y si falta probar la conexión te lo avisa ahí mismo.",
-      "modulos": [
-        "integrations"
-      ]
-    },
     {
       "fecha": "2026-12-10T17:56:00Z",
       "tipo": "CORRIGE",
       "texto": "Al editar un pedido, el producto que agregas sale de la bodega que escogiste en «Agregar producto», y Katuq te avisa si en esa bodega no hay unidades suficientes, igual que al crear el pedido.",
+      "modulos": [
+        "ventas/pedidos"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T20:31:56Z",
+      "tipo": "MEJORA",
+      "texto": "En Reportes, mientras se calcula un reporte ves cuántos segundos lleva y puedes cancelarlo sin perder lo que tenías en pantalla. Si un reporte es demasiado grande, ahora te dice cómo acotarlo (un período más corto, un filtro o menos columnas) en vez de quedarse cargando.",
+      "modulos": [
+        "dashboards"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T20:37:13Z",
+      "tipo": "MEJORA",
+      "texto": "Si guardas un reporte sin escribirle nombre, Katuq le pone uno que dice qué muestra, por ejemplo «Total pedido por mes · 2026», y ya no quedan varios llamados «Nuevo reporte».",
+      "modulos": [
+        "dashboards"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T21:06:08Z",
+      "tipo": "MEJORA",
+      "texto": "Ahora encuentras el Centro de ayuda en el menú de Opttia: buscas cómo hacer algo sin salir de la pantalla en la que estás y te sugiere artículos de esa pantalla. Y al escribir el asunto de un ticket de soporte, te muestra artículos que te pueden servir antes de enviarlo.",
+      "modulos": [
+        "centro-de-ayuda"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T21:30:00Z",
+      "tipo": "NUEVO",
+      "texto": "En el menú de tu perfil, arriba a la derecha, está «Lleva Katuq en tu celular»: escanea el código con tu iPhone o iPad y descarga la app de Katuq."
+    },
+    {
+      "fecha": "2026-12-10T22:01:19Z",
+      "tipo": "CORRIGE",
+      "texto": "En Integraciones, la tarjeta de WhatsApp Business ya muestra tu número conectado en vez de «el número de Katuq».",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:03:08Z",
+      "tipo": "MEJORA",
+      "texto": "Al conectar Instagram o Facebook, si la conexión no se completa ahora te decimos si la cancelaste o si Meta no la aprobó, y qué hacer para intentarlo de nuevo.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:12:00Z",
+      "tipo": "MEJORA",
+      "texto": "En Informes de atención, la tabla por cola ahora te dice qué parte de los chats nuevos de cada cola recibió la primera respuesta a tiempo, según el tiempo que tienes en «Avisar si un chat espera». También sale en la descarga del resumen.",
+      "modulos": [
+        "comunicaciones/informes"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:16:49Z",
+      "tipo": "MEJORA",
+      "texto": "En las colas de la Bandeja ahora puedes poner hasta tres horarios en un mismo día, por ejemplo de 7:00 a 12:00 y de 14:00 a 19:00, con el botón «Agregar franja». Las colas que ya tenías siguen con el mismo horario.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:22:27Z",
+      "tipo": "MEJORA",
+      "texto": "Ahora el aviso de un cliente que te escribe también te puede salir en el computador aunque Katuq esté en otra pestaña. Actívalo en la campana, en Preferencias, con «Activar avisos del navegador»; al tocar el aviso se abre ese chat.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:22:27Z",
+      "tipo": "CORRIGE",
+      "texto": "El botón de silenciar de la campana ahora también calla el sonido de los avisos de chats.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:30:00Z",
+      "tipo": "MEJORA",
+      "texto": "En Informes de atención ahora ves a qué horas del día y en qué días de la semana se demora más la primera respuesta a los clientes, con cuántos chats llegaron en cada franja.",
+      "modulos": [
+        "comunicaciones/informes"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:42:23Z",
+      "tipo": "NUEVO",
+      "texto": "En la ficha del cliente dentro del chat ahora ves las etiquetas que le pusiste en Clientes (por ejemplo «Cliente VIP» o «Proveedor»), con sus mismos colores.",
+      "modulos": [
+        "comunicaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:44:46Z",
+      "tipo": "NUEVO",
+      "texto": "En la Bandeja, el botón «Nuevos» te muestra de una vez los chats abiertos que todavía no tienen asesor, con cuántos hay.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:52:56Z",
+      "tipo": "MEJORA",
+      "texto": "En Canales de atención, en «Quién atiende chats» ahora ves en qué colas está cada persona, sin tener que abrir cada cola.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:55:53Z",
+      "tipo": "NUEVO",
+      "texto": "En Canales de atención, en «Quién atiende chats» ahora puedes ponerle a cada asesor un máximo de conversaciones abiertas a la vez. Cuando llega a ese número, los chats nuevos se le reparten a otra persona; si lo dejas vacío, no tiene tope.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T20:41:51Z",
+      "tipo": "MEJORA",
+      "texto": "Los reportes que exportas a Excel, PDF o imagen ahora salen con un nombre que dice qué son y de qué período, por ejemplo «Ventas-por-producto_may-2026». Y si todavía no se pueden exportar, te dice por qué.",
+      "modulos": [
+        "dashboards"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T20:55:35Z",
+      "tipo": "MEJORA",
+      "texto": "En modo oscuro, el panel de cada integración (pedidos con problemas y resumen) ya no muestra recuadros blancos: se ve oscuro como el resto de la pantalla.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T21:30:52Z",
+      "tipo": "NUEVO",
+      "texto": "En el editor de tu sitio, en Ajustes → «Historial de versiones», ahora puedes tocar «Ver qué cambió» en una versión anterior y ver, página por página, qué cambiaría si la restauras, antes de hacerlo.",
+      "modulos": [
+        "sitios"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T21:37:51Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora puedes descargar el código QR de tu catálogo por link, junto a Copiar y WhatsApp, para imprimirlo en tu vitrina, empaques o volantes. Lleva al mismo link.",
+      "modulos": [
+        "cotizaciones/catalogos"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:36:45Z",
+      "tipo": "CORRIGE",
+      "texto": "En Integraciones › WhatsApp, si tu número ya está conectado en Canales de atención, ya no te sale «Sin conectar» ni te pide una clave: te dice que está conectado y que los avisos de pedidos siguen saliendo por el número de Katuq.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T21:16:28Z",
+      "tipo": "MEJORA",
+      "texto": "Mientras terminas de configurar tu negocio, el Inicio te muestra qué te falta para empezar a vender, cuánto llevas y te lleva directo a la pantalla de cada cosa."
+    },
+    {
+      "fecha": "2026-12-10T22:36:07Z",
+      "tipo": "MEJORA",
+      "texto": "En la ficha del cliente dentro del chat de WhatsApp ahora ves el final de su identificador de WhatsApp («Identificador de Meta ···1234») cuando WhatsApp lo envía junto con su número, para reconocerlo si más adelante te escribe sin mostrar su número.",
+      "modulos": [
+        "comunicaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:10:00Z",
+      "tipo": "NUEVO",
+      "texto": "En la Bandeja, en la configuración de cierre, ahora puedes escribir un mensaje al cerrar para todo tu negocio: se le envía al cliente cuando cierras su chat, aunque no tengas colas. Si una cola tiene su propio mensaje, sale el de la cola; si lo dejas vacío, no se envía nada.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T23:14:41Z",
+      "tipo": "MEJORA",
+      "texto": "En Facturación electrónica, en «Desde pedidos», ahora puedes tocar el número de un pedido para abrirlo y revisarlo antes de facturarlo.",
+      "modulos": [
+        "facturacion-electronica"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T21:50:00Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora puedes duplicar un catálogo por link con el botón «Duplicar»: la copia sale con los mismos productos y lista para cambiarle lo que necesites y compartirla con un link nuevo.",
+      "modulos": [
+        "cotizaciones/catalogos"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T00:47:00Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora te avisamos en la campana si Meta baja a roja la calidad de uno de tus números de WhatsApp o restringe tu cuenta. Si tenías envíos masivos en curso por ese número, los pausamos hasta que tú los reanudes; al tocar el aviso ves tus números.",
+      "modulos": [
+        "integrations/canales-de-atencion",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:44:12Z",
+      "tipo": "MEJORA",
+      "texto": "En la Bandeja, cada chat que espera tu respuesta ahora dice cuánto lleva esperando el cliente («Esperando 12 min») y se pone en rojo cuando pasa el tiempo de respuesta que tu negocio tiene configurado.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T00:54:21Z",
+      "tipo": "MEJORA",
+      "texto": "Ahora puedes saludar por su nombre en los mensajes de bienvenida y de cierre: escribe {cliente}, {asesor} o {comercio} y se cambian por el nombre del cliente, del asesor y de tu negocio. Si no se conoce un nombre, se quita.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:03:28Z",
+      "tipo": "MEJORA",
+      "texto": "Los gráficos de tus reportes ahora usan los colores de Katuq, muestran los valores en pesos ($41.400, $1,2 M) y las fechas en español, ordenan las barras de mayor a menor con las 10 primeras y «Otros» (puedes ver 20 o todas) y las tortas dicen el porcentaje de cada parte. El Excel sale con el nombre de tu negocio, el período, la fecha y una fila de totales, con los filtros de Excel ya activados.",
+      "modulos": [
+        "dashboards"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:07:36Z",
+      "tipo": "MEJORA",
+      "texto": "Al armar un reporte ahora eliges las fechas con un clic: Hoy, Ayer, Esta semana, Este mes, Mes anterior, Últimos 30 días o Este año. Y puedes compararlo con el período anterior o con el mismo período del año pasado.",
+      "modulos": [
+        "dashboards"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:42:39Z",
+      "tipo": "MEJORA",
+      "texto": "En Cotizaciones, las que toma Opttia por WhatsApp ahora aparecen con el nombre Opttia, también en el filtro de comerciales, la comparativa y el Excel.",
+      "modulos": [
+        "cotizaciones"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T21:09:09Z",
+      "tipo": "NUEVO",
+      "texto": "En el chat de Opttia ahora tienes el botón «¿Cómo funciona esto?»: Opttia te explica la pantalla en la que estás con el Centro de ayuda, y los artículos que te cite se abren sin salir de Katuq.",
+      "modulos": [
+        "centro-de-ayuda"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:21:36Z",
+      "tipo": "MEJORA",
+      "texto": "En los artículos del centro de ayuda ahora ves un índice para saltar a cada parte, otros artículos del mismo tema y la pregunta «¿Te sirvió?». Si no te sirvió, puedes contactar a soporte con el nombre del artículo ya escrito en tu solicitud.",
+      "modulos": [
+        "centro-de-ayuda"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:44:12Z",
+      "tipo": "MEJORA",
+      "texto": "En la orden de venta de un pedido ahora puedes tocar «Compartir» para enviar el PDF desde el celular por WhatsApp, correo o la aplicación que prefieras; si el pedido tiene fecha de entrega, también sale en el documento.",
+      "modulos": [
+        "ventas/pedidos",
+        "produccion/dashboard"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:47:59Z",
+      "tipo": "MEJORA",
+      "texto": "En Envíos, al abrir el detalle de una entrega rechazada ahora ves el motivo que dejó el mensajero.",
+      "modulos": [
+        "despachos"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:57:01Z",
+      "tipo": "NUEVO",
+      "texto": "En Canales de atención › Atención ahora ves una guía con los pasos para dejar lista la atención de tus chats y cuántos llevas. Cada paso te lleva a donde se configura, y puedes cargar respuestas rápidas y etiquetas sugeridas con un clic.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:32:56Z",
+      "tipo": "MEJORA",
+      "texto": "Ahora puedes poner y quitar las etiquetas de Clientes (por ejemplo «Cliente VIP» o «Proveedor») desde la ficha del cliente dentro del chat, con el botón «Editar», sin salir de la conversación.",
+      "modulos": [
+        "comunicaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:31:41Z",
+      "tipo": "MEJORA",
+      "texto": "En Informes de atención, la tabla por asesor ahora te muestra cuánto se demora la primera respuesta en los chats de cada asesor y qué parte llegó a tiempo, según el tiempo que tienes en «Avisar si un chat espera». También sale en la descarga del resumen.",
+      "modulos": [
+        "comunicaciones/informes"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:46:59Z",
+      "tipo": "CORRIGE",
+      "texto": "El aviso de un video que WhatsApp no acepta ya te dice qué hacer: convertirlo a MP4 y enviarlo de nuevo.",
+      "modulos": [
+        "comunicaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:39:19Z",
+      "tipo": "MEJORA",
+      "texto": "Al conectar Instagram o Facebook, ahora te decimos si falta vincular tu Instagram profesional a tu página o compartir la página en la ventana de Meta, y el botón vuelve a quedar disponible si cierras esa ventana sin terminar.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:10:03Z",
+      "tipo": "MEJORA",
+      "texto": "En Reportes, las tablas largas ya no se pegan: se ven las primeras 500 filas y con «Ver más» traes las siguientes, mientras los totales y el Excel siguen con todo. Si una tabla dinámica tiene más de 30 columnas, ves las 29 más grandes y el resto junto en «Otros», con un botón para verlas todas.",
+      "modulos": [
+        "dashboards"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:01:13Z",
+      "tipo": "MEJORA",
+      "texto": "Al abrir un reporte ahora ves a qué hora se calcularon sus datos, en hora de Colombia, y con «Actualizar» lo vuelves a calcular con los datos de ese momento.",
+      "modulos": [
+        "dashboards"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:26:04Z",
+      "tipo": "MEJORA",
+      "texto": "En la Bandeja ahora tienes «En curso», con los chats abiertos que ya atiende un asesor, y «Espera +15 min», con los clientes que llevan más de 15 minutos esperando respuesta, cada uno con cuántos hay. Además, cada chat sin responder te dice hace cuánto espera.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:15:05Z",
+      "tipo": "NUEVO",
+      "texto": "En la Bandeja, el botón «Ventana por vencer» te muestra los chats a los que les quedan pocas horas para responder sin plantilla en WhatsApp, Instagram y Facebook, con cuántos hay. Así alcanzas a contestarles antes de que se cierre la conversación.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:38:41Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora la campana te avisa cuando un compañero te pasa un chat; al tocar el aviso se abre ese chat.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T00:49:24Z",
+      "tipo": "MEJORA",
+      "texto": "En modo oscuro, el panel de Shopify y la conexión de canales de Meta se ven mejor: sus tarjetas, tablas y textos siguen el tema oscuro.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T00:49:25Z",
+      "tipo": "MEJORA",
+      "texto": "En modo oscuro, Mi Empresa y sus opciones de producción y dropshipping se ven mejor: sus tarjetas y textos siguen el tema oscuro.",
+      "modulos": [
+        "empresas"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T00:49:26Z",
+      "tipo": "MEJORA",
+      "texto": "En modo oscuro, Automatizaciones se ve mejor en la lista, las plantillas y el historial de ejecuciones.",
+      "modulos": [
+        "flows"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T00:49:27Z",
+      "tipo": "MEJORA",
+      "texto": "En modo oscuro, la pantalla Mis ideas se ve mejor: sus tarjetas, filtros y textos siguen el tema oscuro."
+    },
+    {
+      "fecha": "2026-12-11T01:10:43Z",
+      "tipo": "MEJORA",
+      "texto": "En las respuestas rápidas de los chats ahora puedes escribir {comercio} y se cambia por el nombre de tu negocio al insertarla, igual que {cliente} y {asesor}.",
+      "modulos": [
+        "comunicaciones/bandeja",
+        "integrations/canales-de-atencion"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T23:15:00Z",
+      "tipo": "MEJORA",
+      "texto": "Cuando refacturas un pedido con SIIGO o World Office, en su detalle ahora ves qué factura reemplazó la nueva y en qué fecha.",
+      "modulos": [
+        "ventas/pedidos"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T21:34:00Z",
+      "tipo": "MEJORA",
+      "texto": "Al abrir un pedido que llegó por tu sitio web ves de qué publicidad vino: la fuente (por ejemplo Meta o Google), la campaña y el anuncio.",
+      "modulos": [
+        "ventas/pedidos"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T20:25:00Z",
+      "tipo": "MEJORA",
+      "texto": "Al guardar los precios por volumen, Katuq te avisa si alguna escala quedó igual o más cara que el precio unitario, para que la revises. Puedes guardar de todas formas.",
+      "modulos": [
+        "productos",
+        "lista-precios/lista-precios"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T20:25:30Z",
+      "tipo": "MEJORA",
+      "texto": "En Pedidos, quien maneja Tesorería ahora puede abrir «Historial de pagos» desde el detalle del pedido y ver quién subió cada pago, quién lo aprobó o rechazó, por qué y qué cambió después.",
       "modulos": [
         "ventas/pedidos"
       ]
@@ -53,6 +444,437 @@
   ],
   "recientes": [
     {
+      "fecha": "2026-12-11T01:47:59Z",
+      "tipo": "MEJORA",
+      "texto": "En Envíos, al abrir el detalle de una entrega rechazada ahora ves el motivo que dejó el mensajero.",
+      "modulos": [
+        "despachos"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:46:59Z",
+      "tipo": "CORRIGE",
+      "texto": "El aviso de un video que WhatsApp no acepta ya te dice qué hacer: convertirlo a MP4 y enviarlo de nuevo.",
+      "modulos": [
+        "comunicaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:44:12Z",
+      "tipo": "MEJORA",
+      "texto": "En la Bandeja, cada chat que espera tu respuesta ahora dice cuánto lleva esperando el cliente («Esperando 12 min») y se pone en rojo cuando pasa el tiempo de respuesta que tu negocio tiene configurado.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:44:12Z",
+      "tipo": "MEJORA",
+      "texto": "En la orden de venta de un pedido ahora puedes tocar «Compartir» para enviar el PDF desde el celular por WhatsApp, correo o la aplicación que prefieras; si el pedido tiene fecha de entrega, también sale en el documento.",
+      "modulos": [
+        "ventas/pedidos",
+        "produccion/dashboard"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:42:39Z",
+      "tipo": "MEJORA",
+      "texto": "En Cotizaciones, las que toma Opttia por WhatsApp ahora aparecen con el nombre Opttia, también en el filtro de comerciales, la comparativa y el Excel.",
+      "modulos": [
+        "cotizaciones"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:39:19Z",
+      "tipo": "MEJORA",
+      "texto": "Al conectar Instagram o Facebook, ahora te decimos si falta vincular tu Instagram profesional a tu página o compartir la página en la ventana de Meta, y el botón vuelve a quedar disponible si cierras esa ventana sin terminar.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:38:41Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora la campana te avisa cuando un compañero te pasa un chat; al tocar el aviso se abre ese chat.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:32:56Z",
+      "tipo": "MEJORA",
+      "texto": "Ahora puedes poner y quitar las etiquetas de Clientes (por ejemplo «Cliente VIP» o «Proveedor») desde la ficha del cliente dentro del chat, con el botón «Editar», sin salir de la conversación.",
+      "modulos": [
+        "comunicaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:31:41Z",
+      "tipo": "MEJORA",
+      "texto": "En Informes de atención, la tabla por asesor ahora te muestra cuánto se demora la primera respuesta en los chats de cada asesor y qué parte llegó a tiempo, según el tiempo que tienes en «Avisar si un chat espera». También sale en la descarga del resumen.",
+      "modulos": [
+        "comunicaciones/informes"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:26:04Z",
+      "tipo": "MEJORA",
+      "texto": "En la Bandeja ahora tienes «En curso», con los chats abiertos que ya atiende un asesor, y «Espera +15 min», con los clientes que llevan más de 15 minutos esperando respuesta, cada uno con cuántos hay. Además, cada chat sin responder te dice hace cuánto espera.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:21:36Z",
+      "tipo": "MEJORA",
+      "texto": "En los artículos del centro de ayuda ahora ves un índice para saltar a cada parte, otros artículos del mismo tema y la pregunta «¿Te sirvió?». Si no te sirvió, puedes contactar a soporte con el nombre del artículo ya escrito en tu solicitud.",
+      "modulos": [
+        "centro-de-ayuda"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:15:05Z",
+      "tipo": "NUEVO",
+      "texto": "En la Bandeja, el botón «Ventana por vencer» te muestra los chats a los que les quedan pocas horas para responder sin plantilla en WhatsApp, Instagram y Facebook, con cuántos hay. Así alcanzas a contestarles antes de que se cierre la conversación.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:10:43Z",
+      "tipo": "MEJORA",
+      "texto": "En las respuestas rápidas de los chats ahora puedes escribir {comercio} y se cambia por el nombre de tu negocio al insertarla, igual que {cliente} y {asesor}.",
+      "modulos": [
+        "comunicaciones/bandeja",
+        "integrations/canales-de-atencion"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:10:03Z",
+      "tipo": "MEJORA",
+      "texto": "En Reportes, las tablas largas ya no se pegan: se ven las primeras 500 filas y con «Ver más» traes las siguientes, mientras los totales y el Excel siguen con todo. Si una tabla dinámica tiene más de 30 columnas, ves las 29 más grandes y el resto junto en «Otros», con un botón para verlas todas.",
+      "modulos": [
+        "dashboards"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:07:36Z",
+      "tipo": "MEJORA",
+      "texto": "Al armar un reporte ahora eliges las fechas con un clic: Hoy, Ayer, Esta semana, Este mes, Mes anterior, Últimos 30 días o Este año. Y puedes compararlo con el período anterior o con el mismo período del año pasado.",
+      "modulos": [
+        "dashboards"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:03:28Z",
+      "tipo": "MEJORA",
+      "texto": "Los gráficos de tus reportes ahora usan los colores de Katuq, muestran los valores en pesos ($41.400, $1,2 M) y las fechas en español, ordenan las barras de mayor a menor con las 10 primeras y «Otros» (puedes ver 20 o todas) y las tortas dicen el porcentaje de cada parte. El Excel sale con el nombre de tu negocio, el período, la fecha y una fila de totales, con los filtros de Excel ya activados.",
+      "modulos": [
+        "dashboards"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T01:01:13Z",
+      "tipo": "MEJORA",
+      "texto": "Al abrir un reporte ahora ves a qué hora se calcularon sus datos, en hora de Colombia, y con «Actualizar» lo vuelves a calcular con los datos de ese momento.",
+      "modulos": [
+        "dashboards"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T00:54:21Z",
+      "tipo": "MEJORA",
+      "texto": "Ahora puedes saludar por su nombre en los mensajes de bienvenida y de cierre: escribe {cliente}, {asesor} o {comercio} y se cambian por el nombre del cliente, del asesor y de tu negocio. Si no se conoce un nombre, se quita.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T00:49:27Z",
+      "tipo": "MEJORA",
+      "texto": "En modo oscuro, la pantalla Mis ideas se ve mejor: sus tarjetas, filtros y textos siguen el tema oscuro."
+    },
+    {
+      "fecha": "2026-12-11T00:49:26Z",
+      "tipo": "MEJORA",
+      "texto": "En modo oscuro, Automatizaciones se ve mejor en la lista, las plantillas y el historial de ejecuciones.",
+      "modulos": [
+        "flows"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T00:49:25Z",
+      "tipo": "MEJORA",
+      "texto": "En modo oscuro, Mi Empresa y sus opciones de producción y dropshipping se ven mejor: sus tarjetas y textos siguen el tema oscuro.",
+      "modulos": [
+        "empresas"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T00:49:24Z",
+      "tipo": "MEJORA",
+      "texto": "En modo oscuro, el panel de Shopify y la conexión de canales de Meta se ven mejor: sus tarjetas, tablas y textos siguen el tema oscuro.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T00:47:00Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora te avisamos en la campana si Meta baja a roja la calidad de uno de tus números de WhatsApp o restringe tu cuenta. Si tenías envíos masivos en curso por ese número, los pausamos hasta que tú los reanudes; al tocar el aviso ves tus números.",
+      "modulos": [
+        "integrations/canales-de-atencion",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T23:15:00Z",
+      "tipo": "MEJORA",
+      "texto": "Cuando refacturas un pedido con SIIGO o World Office, en su detalle ahora ves qué factura reemplazó la nueva y en qué fecha.",
+      "modulos": [
+        "ventas/pedidos"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T23:14:41Z",
+      "tipo": "MEJORA",
+      "texto": "En Facturación electrónica, en «Desde pedidos», ahora puedes tocar el número de un pedido para abrirlo y revisarlo antes de facturarlo.",
+      "modulos": [
+        "facturacion-electronica"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:57:01Z",
+      "tipo": "NUEVO",
+      "texto": "En Canales de atención › Atención ahora ves una guía con los pasos para dejar lista la atención de tus chats y cuántos llevas. Cada paso te lleva a donde se configura, y puedes cargar respuestas rápidas y etiquetas sugeridas con un clic.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:55:53Z",
+      "tipo": "NUEVO",
+      "texto": "En Canales de atención, en «Quién atiende chats» ahora puedes ponerle a cada asesor un máximo de conversaciones abiertas a la vez. Cuando llega a ese número, los chats nuevos se le reparten a otra persona; si lo dejas vacío, no tiene tope.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:52:56Z",
+      "tipo": "MEJORA",
+      "texto": "En Canales de atención, en «Quién atiende chats» ahora ves en qué colas está cada persona, sin tener que abrir cada cola.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:44:46Z",
+      "tipo": "NUEVO",
+      "texto": "En la Bandeja, el botón «Nuevos» te muestra de una vez los chats abiertos que todavía no tienen asesor, con cuántos hay.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:42:23Z",
+      "tipo": "NUEVO",
+      "texto": "En la ficha del cliente dentro del chat ahora ves las etiquetas que le pusiste en Clientes (por ejemplo «Cliente VIP» o «Proveedor»), con sus mismos colores.",
+      "modulos": [
+        "comunicaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:36:45Z",
+      "tipo": "CORRIGE",
+      "texto": "En Integraciones › WhatsApp, si tu número ya está conectado en Canales de atención, ya no te sale «Sin conectar» ni te pide una clave: te dice que está conectado y que los avisos de pedidos siguen saliendo por el número de Katuq.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:36:07Z",
+      "tipo": "MEJORA",
+      "texto": "En la ficha del cliente dentro del chat de WhatsApp ahora ves el final de su identificador de WhatsApp («Identificador de Meta ···1234») cuando WhatsApp lo envía junto con su número, para reconocerlo si más adelante te escribe sin mostrar su número.",
+      "modulos": [
+        "comunicaciones/bandeja",
+        "notificaciones/whatsapp/inbox"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:30:00Z",
+      "tipo": "MEJORA",
+      "texto": "En Informes de atención ahora ves a qué horas del día y en qué días de la semana se demora más la primera respuesta a los clientes, con cuántos chats llegaron en cada franja.",
+      "modulos": [
+        "comunicaciones/informes"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:22:27Z",
+      "tipo": "MEJORA",
+      "texto": "Ahora el aviso de un cliente que te escribe también te puede salir en el computador aunque Katuq esté en otra pestaña. Actívalo en la campana, en Preferencias, con «Activar avisos del navegador»; al tocar el aviso se abre ese chat.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:22:27Z",
+      "tipo": "CORRIGE",
+      "texto": "El botón de silenciar de la campana ahora también calla el sonido de los avisos de chats.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:16:49Z",
+      "tipo": "MEJORA",
+      "texto": "En las colas de la Bandeja ahora puedes poner hasta tres horarios en un mismo día, por ejemplo de 7:00 a 12:00 y de 14:00 a 19:00, con el botón «Agregar franja». Las colas que ya tenías siguen con el mismo horario.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:12:00Z",
+      "tipo": "MEJORA",
+      "texto": "En Informes de atención, la tabla por cola ahora te dice qué parte de los chats nuevos de cada cola recibió la primera respuesta a tiempo, según el tiempo que tienes en «Avisar si un chat espera». También sale en la descarga del resumen.",
+      "modulos": [
+        "comunicaciones/informes"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:10:00Z",
+      "tipo": "NUEVO",
+      "texto": "En la Bandeja, en la configuración de cierre, ahora puedes escribir un mensaje al cerrar para todo tu negocio: se le envía al cliente cuando cierras su chat, aunque no tengas colas. Si una cola tiene su propio mensaje, sale el de la cola; si lo dejas vacío, no se envía nada.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:03:08Z",
+      "tipo": "MEJORA",
+      "texto": "Al conectar Instagram o Facebook, si la conexión no se completa ahora te decimos si la cancelaste o si Meta no la aprobó, y qué hacer para intentarlo de nuevo.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T22:01:19Z",
+      "tipo": "CORRIGE",
+      "texto": "En Integraciones, la tarjeta de WhatsApp Business ya muestra tu número conectado en vez de «el número de Katuq».",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T21:50:00Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora puedes duplicar un catálogo por link con el botón «Duplicar»: la copia sale con los mismos productos y lista para cambiarle lo que necesites y compartirla con un link nuevo.",
+      "modulos": [
+        "cotizaciones/catalogos"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T21:37:51Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora puedes descargar el código QR de tu catálogo por link, junto a Copiar y WhatsApp, para imprimirlo en tu vitrina, empaques o volantes. Lleva al mismo link.",
+      "modulos": [
+        "cotizaciones/catalogos"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T21:34:00Z",
+      "tipo": "MEJORA",
+      "texto": "Al abrir un pedido que llegó por tu sitio web ves de qué publicidad vino: la fuente (por ejemplo Meta o Google), la campaña y el anuncio.",
+      "modulos": [
+        "ventas/pedidos"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T21:30:52Z",
+      "tipo": "NUEVO",
+      "texto": "En el editor de tu sitio, en Ajustes → «Historial de versiones», ahora puedes tocar «Ver qué cambió» en una versión anterior y ver, página por página, qué cambiaría si la restauras, antes de hacerlo.",
+      "modulos": [
+        "sitios"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T21:30:00Z",
+      "tipo": "NUEVO",
+      "texto": "En el menú de tu perfil, arriba a la derecha, está «Lleva Katuq en tu celular»: escanea el código con tu iPhone o iPad y descarga la app de Katuq."
+    },
+    {
+      "fecha": "2026-12-10T21:16:28Z",
+      "tipo": "MEJORA",
+      "texto": "Mientras terminas de configurar tu negocio, el Inicio te muestra qué te falta para empezar a vender, cuánto llevas y te lleva directo a la pantalla de cada cosa."
+    },
+    {
+      "fecha": "2026-12-10T21:09:09Z",
+      "tipo": "NUEVO",
+      "texto": "En el chat de Opttia ahora tienes el botón «¿Cómo funciona esto?»: Opttia te explica la pantalla en la que estás con el Centro de ayuda, y los artículos que te cite se abren sin salir de Katuq.",
+      "modulos": [
+        "centro-de-ayuda"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T21:06:08Z",
+      "tipo": "MEJORA",
+      "texto": "Ahora encuentras el Centro de ayuda en el menú de Opttia: buscas cómo hacer algo sin salir de la pantalla en la que estás y te sugiere artículos de esa pantalla. Y al escribir el asunto de un ticket de soporte, te muestra artículos que te pueden servir antes de enviarlo.",
+      "modulos": [
+        "centro-de-ayuda"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T20:55:35Z",
+      "tipo": "MEJORA",
+      "texto": "En modo oscuro, el panel de cada integración (pedidos con problemas y resumen) ya no muestra recuadros blancos: se ve oscuro como el resto de la pantalla.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T20:41:51Z",
+      "tipo": "MEJORA",
+      "texto": "Los reportes que exportas a Excel, PDF o imagen ahora salen con un nombre que dice qué son y de qué período, por ejemplo «Ventas-por-producto_may-2026». Y si todavía no se pueden exportar, te dice por qué.",
+      "modulos": [
+        "dashboards"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T20:37:13Z",
+      "tipo": "MEJORA",
+      "texto": "Si guardas un reporte sin escribirle nombre, Katuq le pone uno que dice qué muestra, por ejemplo «Total pedido por mes · 2026», y ya no quedan varios llamados «Nuevo reporte».",
+      "modulos": [
+        "dashboards"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T20:31:56Z",
+      "tipo": "MEJORA",
+      "texto": "En Reportes, mientras se calcula un reporte ves cuántos segundos lleva y puedes cancelarlo sin perder lo que tenías en pantalla. Si un reporte es demasiado grande, ahora te dice cómo acotarlo (un período más corto, un filtro o menos columnas) en vez de quedarse cargando.",
+      "modulos": [
+        "dashboards"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T20:25:30Z",
+      "tipo": "MEJORA",
+      "texto": "En Pedidos, quien maneja Tesorería ahora puede abrir «Historial de pagos» desde el detalle del pedido y ver quién subió cada pago, quién lo aprobó o rechazó, por qué y qué cambió después.",
+      "modulos": [
+        "ventas/pedidos"
+      ]
+    },
+    {
+      "fecha": "2026-12-10T20:25:00Z",
+      "tipo": "MEJORA",
+      "texto": "Al guardar los precios por volumen, Katuq te avisa si alguna escala quedó igual o más cara que el precio unitario, para que la revises. Puedes guardar de todas formas.",
+      "modulos": [
+        "productos",
+        "lista-precios/lista-precios"
+      ]
+    },
+    {
       "fecha": "2026-12-10T17:56:00Z",
       "tipo": "CORRIGE",
       "texto": "Al editar un pedido, el producto que agregas sale de la bodega que escogiste en «Agregar producto», y Katuq te avisa si en esa bodega no hay unidades suficientes, igual que al crear el pedido.",
@@ -99,438 +921,8 @@
       "modulos": [
         "integrations"
       ]
-    },
-    {
-      "fecha": "2026-12-09T15:12:41Z",
-      "tipo": "CORRIGE",
-      "texto": "En los conteos de inventario, si la aplicación de diferencias queda a medias, volver a intentarlo ya no repite los ajustes que sí entraron: solo aplica los que faltan.",
-      "modulos": [
-        "inventario/conteos"
-      ]
-    },
-    {
-      "fecha": "2026-12-09T12:25:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Las fotos que adjuntas en las notas del pedido vuelven a subir. Si una foto no se puede guardar, ahora te avisa en vez de quedarse en «Subiendo archivos…».",
-      "modulos": [
-        "ventas"
-      ]
-    },
-    {
-      "fecha": "2026-12-07T22:56:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Ya llegan a la Bandeja los mensajes de las personas que te escriben por WhatsApp con nombre de usuario, sin mostrar su número, y les puedes responder. Además, los filtros de la lista se ven en morado cuando están encendidos.",
-      "modulos": [
-        "comunicaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-12-07T21:29:00Z",
-      "tipo": "MEJORA",
-      "texto": "Encender Opttia en WhatsApp ahora es un solo paso: en Canales de atención, enciende el interruptor de tu número y Opttia empieza a contestarles a tus clientes de una vez.",
-      "modulos": [
-        "integrations"
-      ]
-    },
-    {
-      "fecha": "2026-12-07T19:36:31Z",
-      "tipo": "NUEVO",
-      "texto": "En Pedidos, si el link de Bold de un pedido venció sin pagarse, ahora puedes sacar uno nuevo con el botón «Link de Bold» y reenviárselo a tu cliente.",
-      "modulos": [
-        "ventas"
-      ]
-    },
-    {
-      "fecha": "2026-12-07T16:26:24Z",
-      "tipo": "NUEVO",
-      "texto": "Ahora puedes conectar Bold en Integraciones con las llaves de tu cuenta, para cobrar con su link de pago: tarjeta, PSE, Nequi y Bancolombia.",
-      "modulos": [
-        "integrations"
-      ]
-    },
-    {
-      "fecha": "2026-12-07T15:40:07Z",
-      "tipo": "NUEVO",
-      "texto": "Tu página puede mostrar cuántos pedidos has entregado y la calificación de tus compradores, con su fecha. Katuq los calcula solo cada día; lo enciendes en el editor del sitio, en «Asistentes de inteligencia artificial».",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-12-06T03:30:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En los resultados de NPS, la tasa de respuesta ya cuenta las encuestas que se envían después de la entrega, y una respuesta ya no cambia de fecha si el cliente vuelve a abrir el enlace. En la encuesta, la escala dice «0 = Nada probable» y «10 = Muy probable».",
-      "modulos": [
-        "nps/resultados"
-      ]
-    },
-    {
-      "fecha": "2026-12-04T22:35:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Opttia ahora contesta siempre que esté encendido en el número, y si no puede atender (por horario o porque está apagado) el chat le llega a tu equipo con su aviso. También quedaron más estrictos los permisos de la Bandeja: solo quien tiene la pantalla de Mensajes puede abrir, tomar o cerrar chats.",
-      "modulos": [
-        "comunicaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-12-04T21:24:52Z",
-      "tipo": "NUEVO",
-      "texto": "Tu página ahora les dice a ChatGPT, Claude, Perplexity y Gemini que pueden leerla y recomendarla. Si prefieres que no, lo apagas en el editor del sitio, en «Asistentes de inteligencia artificial».",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-12-04T20:30:00Z",
-      "tipo": "MEJORA",
-      "texto": "La Bandeja y su configuración quedaron más sencillas: menos botones a la vista, filtros más claros y la configuración separada por secciones (equipo, colas, reparto, cierre, etiquetas y respuestas rápidas). La pantalla de WhatsApp en Integraciones también quedó más ordenada.",
-      "modulos": [
-        "comunicaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-12-04T18:05:00Z",
-      "tipo": "NUEVO",
-      "texto": "Ahora puedes marcar quién atiende chats y quién supervisa (Integraciones › Canales de atención): solo esas personas salen en el reparto, en «Pasar», en Supervisión, en los informes y en los avisos. Si no marcas a nadie, todo sigue como antes.",
-      "modulos": [
-        "comunicaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-12-04T17:50:00Z",
-      "tipo": "MEJORA",
-      "texto": "En la Bandeja, al pasar un chat ves si cada persona está disponible y cuántos chats tiene abiertos; en Cerrados puedes filtrar por motivo, fecha y quién cerró; el chat que abres desde Informes queda resaltado en la lista, y Opttia te muestra cuántos usos te quedan este mes.",
-      "modulos": [
-        "comunicaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-12-04T16:11:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En la ficha del cliente dentro del chat, «Ver ficha del cliente» ya abre la ficha de esa persona en Clientes, y al tocar un pedido ves su detalle ahí mismo (productos, pago, entrega y dirección) sin salir del chat, con un botón para abrirlo en Pedidos.",
-      "modulos": [
-        "comunicaciones/bandeja",
-        "notificaciones/whatsapp/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-12-04T15:30:00Z",
-      "tipo": "NUEVO",
-      "texto": "Cuando un cliente te escribe, te llega un aviso con sonido en la campana, estés en la pantalla que estés de Katuq. Si el chat no tiene asesor, el aviso les llega a los asesores disponibles. Al tocarlo se abre ese chat.",
-      "modulos": [
-        "comunicaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T23:20:01Z",
-      "tipo": "CORRIGE",
-      "texto": "En el chat de WhatsApp, «Ver ficha del cliente» ahora abre Clientes ya buscando a esa persona, en vez de la lista completa.",
-      "modulos": [
-        "comunicaciones/bandeja",
-        "notificaciones/whatsapp/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T23:16:27Z",
-      "tipo": "NUEVO",
-      "texto": "En Pedidos, el botón «Pago por devolver» te muestra de una vez los pedidos cancelados a los que les debes devolver un pago de pasarela.",
-      "modulos": [
-        "ventas"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T23:16:26Z",
-      "tipo": "CORRIGE",
-      "texto": "Al confirmar una venta, todos los íconos de la pantalla vuelven a verse (entrega, dirección, facturación, notas y pago seguro).",
-      "modulos": [
-        "ventas"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T23:16:25Z",
-      "tipo": "MEJORA",
-      "texto": "Al marcar como devuelto un pago, ahora adjuntas el comprobante de la devolución, y queda a la mano en Tesorería para cualquier reclamo.",
-      "modulos": [
-        "tesoreria"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T23:16:24Z",
-      "tipo": "NUEVO",
-      "texto": "La campana te avisa cuando un pago de un pedido cancelado lleva varios días sin devolverse al cliente, y te lleva directo a Devoluciones.",
-      "modulos": [
-        "tesoreria"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T23:16:23Z",
-      "tipo": "MEJORA",
-      "texto": "Cuando marcas como devuelto un pago que llegó a un pedido cancelado, su alerta en Tesorería se cierra sola.",
-      "modulos": [
-        "tesoreria"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T23:16:22Z",
-      "tipo": "CORRIGE",
-      "texto": "Al vender, cada forma de pago vuelve a mostrar su ícono (antes salían cuadros vacíos).",
-      "modulos": [
-        "ventas"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T23:16:21Z",
-      "tipo": "NUEVO",
-      "texto": "Si cobras con Bold, desde el pedido puedes copiar su link de pago o sacar uno nuevo cuando el anterior venció, y Tesorería te avisa si un cliente pagó dos veces, pagó un pedido cancelado o Bold anuló una venta.",
-      "modulos": [
-        "ventas",
-        "tesoreria"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T23:16:20Z",
-      "tipo": "MEJORA",
-      "texto": "Si al vender le das «Comprar y pagar» y falta algo (cliente, envío o facturación), ahora te dice qué falta y te lleva a llenarlo.",
-      "modulos": [
-        "ventas"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T22:50:00Z",
-      "tipo": "MEJORA",
-      "texto": "El chat abierto en la Bandeja ahora tiene más espacio para los mensajes: el encabezado de la pantalla y la franja de quién atiende ocupan una sola línea.",
-      "modulos": [
-        "comunicaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T17:00:00Z",
-      "tipo": "NUEVO",
-      "texto": "En Pedidos, «Exportar» te deja escoger: el listado de pedidos con formato (moneda, fechas, filtros y documentos como texto) o un informe de ventas del periodo con resumen, ventas por semana, día, canal, asesor, ciudad, forma de pago y más, con gráficos.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T16:00:00Z",
-      "tipo": "MEJORA",
-      "texto": "Tus chats quedaron juntos en el menú «Chats»: Bandeja, Supervisión, Pedidos Opttia e Informes de atención. Lo que configura tus chats (canales, Opttia, plantillas, colas y reglas) ahora está en Integraciones › Canales de atención. Los enlaces de antes siguen funcionando."
-    },
-    {
-      "fecha": "2026-12-03T15:40:00Z",
-      "tipo": "MEJORA",
-      "texto": "Al revisar una factura electrónica ahora ves el IVA separado por tarifa, con la base de cada una, y Katuq te avisa si la factura no cobra IVA. La tarjeta «IVA generado» te dice cuántas facturas del período salieron sin IVA.",
-      "modulos": [
-        "facturacion-electronica"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T14:00:00Z",
-      "tipo": "NUEVO",
-      "texto": "En los chats de WhatsApp, el clip ahora tiene menú: envía documentos, fotos y videos, una foto con la cámara, audios, tu ubicación o un contacto. Puedes mandar hasta 10 archivos de una vez y poner emojis con el botón de la carita.",
-      "modulos": [
-        "notificaciones/bandeja",
-        "notificaciones/whatsapp/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-12-03T14:00:00Z",
-      "tipo": "MEJORA",
-      "texto": "Ahora ves la primera página y el número de páginas de los PDF, la portada y duración de los videos, y escuchas las notas de voz a 1x, 1.5x o 2x. Al abrir una foto pasas a la siguiente sin cerrarla.",
-      "modulos": [
-        "notificaciones/bandeja",
-        "notificaciones/whatsapp/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-12-02T17:30:00Z",
-      "tipo": "MEJORA",
-      "texto": "En la portada con carrusel de tu sitio ahora puedes poner tu logo sobre el texto de cada foto. Con la altura «Banner» y una etiqueta en cada foto, el indicador sale como barras junto a la etiqueta.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-12-02T16:30:00Z",
-      "tipo": "MEJORA",
-      "texto": "En un conteo de bodega puedes filtrar los productos por marca, categoría y subcategoría para organizar el conteo. Lo que guardes sigue siendo de todo el conteo.",
-      "modulos": [
-        "inventario/conteos"
-      ]
-    },
-    {
-      "fecha": "2026-12-02T15:50:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Al editar un pedido, los productos que agregas salen con la lista de precios del cliente del pedido (por ejemplo, precio de mayorista), y el subtotal y el saldo cuadran con la factura.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
-    },
-    {
-      "fecha": "2026-12-02T15:50:00Z",
-      "tipo": "NUEVO",
-      "texto": "En Tesorería, la lista de pagos muestra quién registró cada pago, al lado del vendedor del pedido.",
-      "modulos": [
-        "tesoreria"
-      ]
-    },
-    {
-      "fecha": "2026-12-02T14:48:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En Facturación de un pedido, «Eliminar» y «Editar» un dato de facturación ya guardan el cambio en la ficha del cliente.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
-    },
-    {
-      "fecha": "2026-12-01T00:19:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En Facturación de un pedido, «Nuevos Datos» ya guarda: si el pedido llegó de tu página con un dato que no es un documento, escribe la cédula o el NIT correcto y Katuq te ofrece usarlo en el pedido para que lo factures.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T20:00:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Al convertir una cotización con descuento global en pedido, el carrito muestra ese descuento y lo resta del total, para que no lo vuelvas a aplicar. Si no va, lo quitas con la ×.",
-      "modulos": [
-        "ventas/venta-asistida",
-        "cotizaciones"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T19:50:00Z",
-      "tipo": "MEJORA",
-      "texto": "En producción, el botón de procesos de cada artículo sigue a la vista después de terminarlo, para que consultes lo producido en cada pedido sin salir del tablero.",
-      "modulos": [
-        "produccion/dashboard"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T19:48:09Z",
-      "tipo": "CORRIGE",
-      "texto": "En los chats de WhatsApp ya puedes ver los mensajes anteriores con «Ver mensajes anteriores».",
-      "modulos": [
-        "notificaciones/bandeja",
-        "notificaciones/whatsapp/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T19:48:09Z",
-      "tipo": "CORRIGE",
-      "texto": "En Comunicaciones › WhatsApp ya puedes adjuntar fotos y archivos y grabar notas de voz, también desde el celular.",
-      "modulos": [
-        "notificaciones/whatsapp/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T19:48:09Z",
-      "tipo": "MEJORA",
-      "texto": "Comunicaciones ahora es para atender a tus clientes: tienes el botón «Nuevo chat» y las campañas quedan en Marketing › Campañas.",
-      "modulos": [
-        "notificaciones/whatsapp/inbox",
-        "notificaciones/instagram/inbox",
-        "notificaciones/facebook/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T19:48:09Z",
-      "tipo": "MEJORA",
-      "texto": "El chat abierto se ve más grande, y las etiquetas, notas, Opttia y los otros chats del cliente se abren al lado, sin tapar los mensajes.",
-      "modulos": [
-        "notificaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T19:45:00Z",
-      "tipo": "NUEVO",
-      "texto": "Al cotizar ves cuántas unidades hay de cada producto y, al pasar el mouse, cuántas tiene cada bodega, como en la venta asistida.",
-      "modulos": [
-        "cotizaciones"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T19:40:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En producción, un pedido con el mismo producto en varias líneas (por ejemplo, dos cajas con distinta tarjeta) muestra todas las piezas y se puede aprobar cuando terminas cada una.",
-      "modulos": [
-        "produccion/dashboard"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T19:20:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Si tu cliente tiene varias sedes en SIIGO con el mismo NIT, la factura sale con la dirección de la sede de la ciudad del pedido, y en la vista previa ves cuál es y puedes cambiarla.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T18:40:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Al convertir una cotización en pedido ya no te pide registrar un cliente que ya existe. Si ese cliente quedó en dos fichas, te lo avisamos para que las unas en Clientes.",
-      "modulos": [
-        "cotizaciones",
-        "crm"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T18:40:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En Existencias, buscar por nombre o referencia es mucho más rápido, y si la búsqueda no carga te lo decimos con un botón para reintentar, en vez de mostrar que no hay productos.",
-      "modulos": [
-        "inventario/inventario-catalogo"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T18:40:00Z",
-      "tipo": "CORRIGE",
-      "texto": "El Excel del historial de movimientos ya trae el nombre de cada producto.",
-      "modulos": [
-        "inventario/historial-movimientos"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T18:40:00Z",
-      "tipo": "NUEVO",
-      "texto": "En el historial de movimientos, la columna «Saldo» te muestra cuántas unidades quedaron en la bodega después de cada movimiento. También sale en el Excel.",
-      "modulos": [
-        "inventario/historial-movimientos"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T18:10:00Z",
-      "tipo": "NUEVO",
-      "texto": "Cuando Opttia te nombra productos o pedidos, ahora los ves como tarjetas con foto, precio o estado, y un botón para abrirlos."
-    },
-    {
-      "fecha": "2026-11-30T17:04:30Z",
-      "tipo": "NUEVO",
-      "texto": "Ahora puedes preguntarle a Opttia por la garantía o la ficha de un producto, tus medios de pago, cuánto cobras de envío, tus datos de contacto y lo que dice tu sitio web."
-    },
-    {
-      "fecha": "2026-11-30T16:57:23Z",
-      "tipo": "NUEVO",
-      "texto": "Nuevo Centro de ayuda: artículos paso a paso para vender, facturar, manejar el inventario, cobrar la cartera y más. Lo encuentras en el menú y Opttia también lo usa para responderte.",
-      "modulos": [
-        "centro-de-ayuda"
-      ]
-    },
-    {
-      "fecha": "2026-11-30T16:57:23Z",
-      "tipo": "MEJORA",
-      "texto": "En Mis Ideas ahora ves en qué va cada idea que nos mandas: recibida, en evaluación, planeada, en desarrollo o hecha. También puedes apoyar las ideas de tu equipo con «A mí también me sirve»."
-    },
-    {
-      "fecha": "2026-11-30T16:57:23Z",
-      "tipo": "NUEVO",
-      "texto": "Tus páginas de venta (landings) ahora tienen dirección corta, piden la autorización de datos al cliente y los interesados te llegan a «Leads landing», donde puedes asignarlos a alguien de tu equipo.",
-      "modulos": [
-        "sitios"
-      ]
     }
   ],
-  "commit": "d291727e05b1a51a37baaeab7e0376adc9292d26",
+  "commit": "b53e7fa624c5b8b5bd2fabbef7f54c4d4905a399",
   "cambiosSinCommit": 0
 }
