@@ -1,0 +1,41 @@
+<article class="oac-card" aria-label="Cambio de estado de un pedido" aria-live="polite" [attr.aria-busy]="view.status === 'submitting'"> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+  <div class="oac-eyebrow"><i class="pi pi-check-square" aria-hidden="true"></i> Cambio de pedido</div> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+  <h3 class="oac-title">{{ heading }}</h3>
+
+  <ng-container *ngIf="showDetails">
+    <p class="oac-resumen">{{ view.display.resumen }}</p>
+    <ul class="oac-list" *ngIf="canAct || view.status === 'submitting'">
+      <li *ngFor="let efecto of view.display.efectos">{{ efecto }}</li>
+    </ul>
+    <p class="oac-warn" *ngFor="let aviso of view.display.advertencias">{{ aviso }}</p>
+  </ng-container>
+
+  <p class="oac-notice" *ngIf="view.status === 'review' || view.status === 'retry'">Todavía no se hizo nada. El cambio se aplica solo cuando toques Aprobar.</p> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+  <p class="oac-notice" *ngIf="view.status === 'done'">Listo. El cambio quedó guardado y se ve en el historial del pedido.</p> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+  <p class="oac-notice" *ngIf="view.status === 'already'">No se aplicó de nuevo: el pedido ya estaba así.</p> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+  <p class="oac-notice" *ngIf="view.status === 'cancelled'">No se cambió nada en el pedido.</p> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+  <p class="oac-notice" *ngIf="view.status === 'expired'">No se cambió nada. Pídele a Opttia que prepare el cambio otra vez.</p> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+  <p class="oac-notice" *ngIf="view.status === 'revoked'">Tu acceso o sesión cambió. No se cambió nada. Vuelve a pedírselo a Opttia cuando entres de nuevo.</p> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+  <p class="oac-notice" *ngIf="view.message">{{ view.message }}</p>
+  <p class="oac-notice" *ngIf="view.status === 'failed'">Puedes pedirle a Opttia que lo prepare otra vez, o cambiarlo desde Pedidos.</p> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+
+  <div class="oac-field" *ngIf="canAct && view.display.motivoEtiqueta">
+    <label class="oac-label" for="oac-motivo">{{ view.display.motivoEtiqueta }}</label>
+    <input id="oac-motivo" class="oac-input" type="text" name="oacMotivo" autocomplete="off"
+      [(ngModel)]="reason" [maxLength]="view.display.motivoMax" [disabled]="blocked">
+  </div>
+
+  <p class="oac-expiry" *ngIf="canAct">
+    Puedes aprobar hasta las <time [attr.datetime]="view.expiresAt">{{ view.expiresAt | date:'HH:mm' }}</time>. <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+  </p>
+
+  <div class="oac-actions">
+    <button type="button" class="oac-main" *ngIf="canAct || view.status === 'submitting'"
+      [disabled]="blocked || view.status === 'submitting'" (click)="approve()">
+      {{ view.status === 'submitting' ? 'Aplicando…' : (view.status === 'review' ? 'Aprobar' : 'Volver a intentar') }} <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+    </button>
+    <button type="button" class="oac-second" *ngIf="canAct" [disabled]="blocked" (click)="cancelRequested.emit()">Cancelar</button> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+    <a class="oac-second" *ngIf="view.status === 'done' || view.status === 'already' || view.status === 'uncertain' || view.status === 'failed'"
+      [routerLink]="['/ventas/pedidos']">Ver pedidos</a> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+  </div>
+</article>

@@ -12,6 +12,7 @@ import {
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { OpttiaApprovalView } from '../../services/opttia-approval.types';
 import { OpttiaSupportView } from '../../services/opttia-support.types';
 import {
   OpttiaChatMessage,
@@ -39,6 +40,7 @@ export class OpttiaChatComponent implements OnInit, OnDestroy, AfterViewChecked 
   errorMessage: string | null = null;
   hasConsent = false;
   supportView: OpttiaSupportView | null = null;
+  approvalView: OpttiaApprovalView | null = null;
   replyingToSupport = false;
 
   get suggestions(): string[] {
@@ -100,6 +102,11 @@ export class OpttiaChatComponent implements OnInit, OnDestroy, AfterViewChecked 
         this.shouldScroll = true;
         this.cdr.markForCheck();
       });
+    this.opttia.approval$.pipe(takeUntil(this.destroy$)).subscribe(view => {
+      this.approvalView = view;
+      this.shouldScroll = true;
+      this.cdr.markForCheck();
+    });
     this.opttia.support$.pipe(takeUntil(this.destroy$)).subscribe(view => {
       this.supportView = view;
       if (!view || view.status !== 'draft') this.replyingToSupport = false;

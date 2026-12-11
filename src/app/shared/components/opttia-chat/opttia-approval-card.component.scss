@@ -1,0 +1,43 @@
+$oac-accent: #5F3FE0;
+$oac-ink: #211F3A;
+$oac-muted: #8f8bab;
+$oac-line: #ececf4;
+
+:host { display: block; min-width: 0; margin: 12px 0 16px; }
+.oac-card {
+  min-width: 0; padding: 16px; color: $oac-ink; background: #fff;
+  border: 1px solid $oac-line; border-radius: 16px; box-shadow: 0 1px 3px rgba(30,20,80,.04);
+  overflow-wrap: anywhere; font-size: 12.5px; line-height: 1.5;
+  p, a, li, label { letter-spacing: normal; }
+}
+.oac-eyebrow, .oac-label {
+  display: flex; align-items: center; gap: 6px;
+  color: $oac-muted; font-size: 12px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase;
+}
+.oac-title { margin: 6px 0 12px; color: $oac-ink; font-size: 16px !important; font-weight: 800; }
+.oac-resumen {
+  margin: 0 0 12px; padding: 12px; color: $oac-ink; font-size: 14px; font-weight: 700;
+  background: #faf9fe; border: 1px solid $oac-line; border-radius: 11px;
+}
+.oac-list { padding-left: 18px; margin: 0 0 12px; li { margin: 2px 0; color: $oac-ink; font-size: 12.5px; } }
+.oac-warn { margin: 0 0 12px; padding: 10px; color: #8A5A00; background: #FFF4DB; border-radius: 11px; }
+.oac-notice { margin: 12px 0; padding: 10px; color: $oac-ink; background: #f3f1fb; border-radius: 11px; }
+.oac-field { margin: 12px 0; }
+.oac-input {
+  display: block; width: 100%; min-height: 40px; margin-top: 6px; padding: 8px 10px; color: $oac-ink; font-size: 12.5px;
+  background: #fff; border: 1px solid $oac-line; border-radius: 11px;
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+}
+.oac-expiry { margin: 8px 0; color: $oac-muted; font-size: 12px; }
+.oac-actions {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;
+  button, a { min-height: 40px; padding: 8px 12px; border-radius: 11px; font-size: 12px; font-weight: 700; text-align: center; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  button:focus-visible, a:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+}
+.oac-main { color: #fff; background: $oac-accent; border: 1px solid $oac-accent; }
+.oac-second { color: $oac-ink; background: #fff; border: 1px solid $oac-line; text-decoration: none; }
+@media (max-width: 420px) {
+  .oac-card { padding: 13px; }
+  .oac-actions { button, a { flex: 1 1 auto; } }
+}
