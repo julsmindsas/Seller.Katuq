@@ -11653,7 +11653,7 @@
   "notificaciones.wa2.adjuntos.errores.textoLargo": "El texto que acompaña el archivo es muy largo (máximo 1024 caracteres).",
   "notificaciones.wa2.adjuntos.errores.tipo": "WhatsApp no acepta este tipo de archivo. Envía una foto JPG o PNG, un PDF, un documento de Word, Excel o PowerPoint, un video MP4 o un audio.",
   "notificaciones.wa2.adjuntos.errores.vacio": "El archivo está vacío o no se pudo leer. Adjúntalo de nuevo.",
-  "notificaciones.wa2.adjuntos.errores.videoComoDocumento": "WhatsApp no acepta este video. Envíalo como MP4 o compártelo como documento.",
+  "notificaciones.wa2.adjuntos.errores.videoComoDocumento": "WhatsApp no acepta este video. Conviértelo a MP4 y envíalo de nuevo.",
   "notificaciones.wa2.adjuntos.errores.vozNoValida": "No pudimos preparar la nota en este navegador. Actualízalo o envía un archivo de audio.",
   "notificaciones.wa2.adjuntos.falloOtroChat": "No se envió el archivo que dejaste subiendo en otro chat. Ábrelo para reintentar.",
   "notificaciones.wa2.adjuntos.noDisponible": "Este archivo no está disponible.",

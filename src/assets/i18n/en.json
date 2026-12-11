@@ -11833,7 +11833,7 @@
   "notificaciones.wa2.adjuntos.errores.textoLargo": "The caption is too long (maximum 1024 characters).",
   "notificaciones.wa2.adjuntos.errores.tipo": "WhatsApp doesn't accept this file type. Send a JPG or PNG photo, a PDF, a Word, Excel or PowerPoint document, an MP4 video or an audio file.",
   "notificaciones.wa2.adjuntos.errores.vacio": "The file is empty or couldn't be read. Attach it again.",
-  "notificaciones.wa2.adjuntos.errores.videoComoDocumento": "WhatsApp doesn't accept this video. Send it as MP4 or share it as a document.",
+  "notificaciones.wa2.adjuntos.errores.videoComoDocumento": "WhatsApp doesn't accept this video. Convert it to MP4 and send it again.",
   "notificaciones.wa2.adjuntos.errores.vozNoValida": "We couldn't prepare the voice note in this browser. Update it or send an audio file.",
   "notificaciones.wa2.adjuntos.falloOtroChat": "The file you left uploading in another chat wasn't sent. Open that chat to retry.",
   "notificaciones.wa2.adjuntos.noDisponible": "This file isn't available.",

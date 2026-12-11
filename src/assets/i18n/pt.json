@@ -11821,7 +11821,7 @@
   "notificaciones.wa2.adjuntos.errores.textoLargo": "O texto que acompanha o arquivo é muito longo (máximo 1024 caracteres).",
   "notificaciones.wa2.adjuntos.errores.tipo": "O WhatsApp não aceita este tipo de arquivo. Envie uma foto JPG ou PNG, um PDF, um documento do Word, Excel ou PowerPoint, um vídeo MP4 ou um áudio.",
   "notificaciones.wa2.adjuntos.errores.vacio": "O arquivo está vazio ou não pôde ser lido. Anexe de novo.",
-  "notificaciones.wa2.adjuntos.errores.videoComoDocumento": "O WhatsApp não aceita este vídeo. Envie como MP4 ou compartilhe como documento.",
+  "notificaciones.wa2.adjuntos.errores.videoComoDocumento": "O WhatsApp não aceita este vídeo. Converta para MP4 e envie novamente.",
   "notificaciones.wa2.adjuntos.errores.vozNoValida": "Não conseguimos preparar a nota neste navegador. Atualize-o ou envie um arquivo de áudio.",
   "notificaciones.wa2.adjuntos.falloOtroChat": "O arquivo que você deixou enviando em outro chat não foi enviado. Abra-o para tentar de novo.",
   "notificaciones.wa2.adjuntos.noDisponible": "Este arquivo não está disponível.",

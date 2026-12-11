@@ -11653,7 +11653,7 @@
   "notificaciones.wa2.adjuntos.errores.textoLargo": "Der Text zur Datei ist zu lang (maximal 1024 Zeichen).",
   "notificaciones.wa2.adjuntos.errores.tipo": "WhatsApp akzeptiert diesen Dateityp nicht. Senden Sie ein JPG- oder PNG-Foto, ein PDF, ein Word-, Excel- oder PowerPoint-Dokument, ein MP4-Video oder ein Audio.",
   "notificaciones.wa2.adjuntos.errores.vacio": "Die Datei ist leer oder konnte nicht gelesen werden. Hängen Sie sie erneut an.",
-  "notificaciones.wa2.adjuntos.errores.videoComoDocumento": "WhatsApp akzeptiert dieses Video nicht. Senden Sie es als MP4 oder teilen Sie es als Dokument.",
+  "notificaciones.wa2.adjuntos.errores.videoComoDocumento": "WhatsApp akzeptiert dieses Video nicht. Wandeln Sie es in MP4 um und senden Sie es erneut.",
   "notificaciones.wa2.adjuntos.errores.vozNoValida": "Wir konnten die Sprachnachricht in diesem Browser nicht vorbereiten. Aktualisieren Sie ihn oder senden Sie eine Audiodatei.",
   "notificaciones.wa2.adjuntos.falloOtroChat": "Die Datei aus einem anderen Chat wurde nicht gesendet. Öffnen Sie den Chat, um es erneut zu versuchen.",
   "notificaciones.wa2.adjuntos.noDisponible": "Diese Datei ist nicht verfügbar.",
