@@ -33,6 +33,7 @@ import { resolverPrecioLinea } from "../../../shared/services/ventas/iva-canonic
 import { environment } from "../../../../environments/environment";
 import { urlImagenAbsoluta } from "../../../shared/utils/imagen-producto";
 import { nombreClienteCotizacion } from "../modelo/nombre-cliente";
+import { nombreVendedorCotizacion } from "../modelo/nombre-vendedor";
 import {
   ComboLinea,
   FilaAgrupada,
@@ -566,7 +567,7 @@ export class CotizacionEditorComponent implements OnInit, OnDestroy {
 
   get vendedorLabel(): string {
     const v = this.cotizacion.vendedor;
-    return (v && (v.nombre || v.email)) || "—";
+    return (v && nombreVendedorCotizacion(v.email, v.nombre)) || "—";
   }
 
   /** Vendedor para el documento: nombre · correo. */
@@ -576,7 +577,7 @@ export class CotizacionEditorComponent implements OnInit, OnDestroy {
     // Ticket 1243 (revisión 2026-10-18): solo un correo de verdad, como en el
     // enlace público; KAI firma con el identificador `kai` y salía «KAI · kai».
     const email = String(v.email || "").includes("@") ? v.email : "";
-    return [v.nombre, email, v.celular].filter(Boolean).join(" · ");
+    return [v.email === "kai" ? nombreVendedorCotizacion(v.email, v.nombre) : v.nombre, email, v.celular].filter(Boolean).join(" · ");
   }
 
   /**

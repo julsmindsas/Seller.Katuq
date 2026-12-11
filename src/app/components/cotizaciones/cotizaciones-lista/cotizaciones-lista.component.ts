@@ -8,6 +8,7 @@ import * as XLSX from "xlsx";
 import { CotizacionesService } from "../cotizaciones.service";
 import { CotizacionConvertService } from "../cotizacion-convert.service";
 import { nombreClienteCotizacion } from "../modelo/nombre-cliente";
+import { nombreVendedorCotizacion } from "../modelo/nombre-vendedor";
 import {
   Cotizacion,
   CotizacionMetrics,
@@ -168,7 +169,13 @@ export class CotizacionesListaComponent implements OnInit, OnDestroy {
         next: (res) => {
           if (seq !== this.metricsSeq) return; // llegó tarde: ya hay un filtro más nuevo
           this.metrics = (res && res.data) || null;
-          if (this.metrics && this.metrics.vendedores) this.vendedores = this.metrics.vendedores;
+          // Ticket 1402: el asesor `kai` se muestra como Opttia (solo el nombre; el correo sigue igual).
+          if (this.metrics && this.metrics.porVendedor) {
+            this.metrics.porVendedor = this.metrics.porVendedor.map((f) => ({ ...f, nombre: nombreVendedorCotizacion(f.email, f.nombre) }));
+          }
+          if (this.metrics && this.metrics.vendedores) {
+            this.vendedores = this.metrics.vendedores.map((v) => ({ ...v, nombre: nombreVendedorCotizacion(v.email, v.nombre) }));
+          }
           this.armarGraficas();
         },
         error: () => {
@@ -831,7 +838,7 @@ export class CotizacionesListaComponent implements OnInit, OnDestroy {
             "Número": c.nroCotizacion || "",
             "Cliente": this.clienteNombre(c),
             "Documento": (c.cliente as any)?.documento || "",
-            "Vendedor": (c.vendedor && (c.vendedor.nombre || c.vendedor.email)) || "",
+            "Vendedor": (c.vendedor && nombreVendedorCotizacion(c.vendedor.email, c.vendedor.nombre)) || "",
             "Emisión": this.fecha(c.fechaEmision || c.fechaCreacion),
             "Válida hasta": this.fecha(c.fechaVencimiento),
             "Total": c.total || 0,
@@ -908,7 +915,7 @@ export class CotizacionesListaComponent implements OnInit, OnDestroy {
   vendedorNombre(c: Cotizacion): string {
     const v = c.vendedor;
     if (!v) return "—";
-    return v.nombre || v.email || "—";
+    return nombreVendedorCotizacion(v.email, v.nombre) || "—";
   }
 
   clienteSub(c: Cotizacion): string {
