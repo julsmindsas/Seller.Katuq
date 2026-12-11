@@ -11720,7 +11720,6 @@
   "notificaciones.bandeja.catalogos.rapidos.titulo": "Quick replies",
   "notificaciones.bandeja.catalogos.rapidos.agregar": "Add reply",
   "notificaciones.bandeja.catalogos.rapidos.ayuda": "Whoever handles the chat types “/” in the chat box and picks one. The text is inserted without being sent. Up to {{max}}.",
-  "notificaciones.bandeja.catalogos.rapidos.variables": "You can use {cliente} (contact name) and {asesor} (your name). If the contact name is not known, it is removed.",
   "notificaciones.bandeja.automaticos.variables": "You can use {cliente} (contact name), {asesor} (advisor name) and {comercio} (your store name). If a name is not known, it is removed.",
   "notificaciones.bandeja.catalogos.rapidos.variables": "You can use {cliente} (contact name), {asesor} (your name) and {comercio} (your business name). If the contact name is not known, it is removed.",
   "notificaciones.bandeja.catalogos.rapidos.comando": "Command of reply {{n}}",
