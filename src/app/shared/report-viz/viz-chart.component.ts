@@ -1,6 +1,24 @@
 import { Component, Input } from '@angular/core';
 import { EChartsOption } from 'echarts';
-import { ReportResult, VizType } from '../../components/dashboard/model/report-spec.interfaces';
+import { ReportColumn, ReportResult, VizType } from '../../components/dashboard/model/report-spec.interfaces';
+import {
+  abarcaVariosAnios,
+  ejeDeMedida,
+  etiquetaDeFecha,
+  PALETA_GRAFICOS,
+  porcentajesQueSuman100,
+  textoPorcentaje,
+  valorDeMedida,
+} from './formato-grafico';
+
+/** Texto de ejes y etiquetas: el cuerpo del sistema de diseño, legible sobre el lienzo blanco. */
+const COLOR_TEXTO = '#5b5878';
+/** Más barras que esto y las etiquetas de valor se montan unas sobre otras. */
+const MAX_BARRAS_CON_ETIQUETA = 15;
+/** Tope de etiquetas de valor en todo el gráfico (barras × series). */
+const MAX_ETIQUETAS = 30;
+
+const aNumero = (v: unknown): number => Number(Array.isArray(v) ? v[0] : v);
 
 @Component({
   selector: 'app-viz-chart',
@@ -43,7 +61,7 @@ export class VizChartComponent {
     this.compute();
   }
 
-  /** Paleta propia (p. ej. los colores del design system); sin ella, la de ECharts. */
+  /** Paleta propia del consumidor; sin ella, la del sistema de diseño (`PALETA_GRAFICOS`). */
   @Input() set colors(c: string[] | null | undefined) {
     this._colors = c && c.length ? c : null;
     this.compute();
@@ -79,8 +97,9 @@ export class VizChartComponent {
       return;
     }
     this.buildOption();
-    if (this.chartOption && this._colors) {
-      this.chartOption = { ...this.chartOption, color: this._colors };
+    if (this.chartOption) {
+      // D-551 7.1: sin paleta del consumidor, la del sistema de diseño (acento primero), no la de ECharts.
+      this.chartOption = { ...this.chartOption, color: this._colors || [...PALETA_GRAFICOS] };
     }
     if (this.chartOption && this._ajustes) {
       this.chartOption = { ...this.chartOption, ...this._ajustes };
@@ -110,12 +129,16 @@ export class VizChartComponent {
     const xDim = rowDims[0] || colDims[0];
     const isPivot = colDims.length > 0 && rowDims.length > 0;
 
+    // Fechas en español: los días llevan el año solo si el gráfico abarca más de uno.
+    const clavesFecha = this._result.rows.map((r) => String(r[xDim.field] ?? ''));
+    const conAnio = abarcaVariosAnios(clavesFecha);
+
     // Labels del eje X: valores únicos de xDim, en orden de aparición.
     const labelMap = new Map<string, string>();
     for (const r of this._result.rows) {
       const raw = String(r[xDim.field] ?? '');
       if (!labelMap.has(raw)) {
-        labelMap.set(raw, this.formatLabel(raw, xDim));
+        labelMap.set(raw, this.formatLabel(raw, xDim, conAnio));
       }
     }
     const xKeys = Array.from(labelMap.keys());
@@ -130,28 +153,32 @@ export class VizChartComponent {
         agg.set(k, (agg.get(k) || 0) + (Number(r[m.field]) || 0));
       }
       const compacta = this._compacta;
+      const porciones = Array.from(agg.entries()).map(([k, v]) => ({ name: this.formatLabel(k, xDim, conAnio), value: v }));
+      // Porcentaje visible de cada porción; suman exactamente 100.
+      const pcts = porcentajesQueSuman100(porciones.map((p) => p.value));
       this.chartOption = {
         tooltip: { trigger: 'item' },
-        legend: compacta ? { bottom: 0, left: 'center' } : { orient: 'vertical', left: 'left' },
+        // Sin etiquetas alrededor (compacta) la leyenda dice qué es cada porción; con etiquetas sobra.
+        legend: compacta ? { bottom: 0, left: 'center' } : { show: false },
         series: [
           {
             name: m.label,
             type: 'pie',
             radius: compacta ? ['42%', '68%'] : ['40%', '70%'],
-            ...(compacta ? { center: ['50%', '44%'], label: { show: false }, labelLine: { show: false } } : {}),
-            data: Array.from(agg.entries()).map(([k, v]) => ({
-              name: this.formatLabel(k, xDim),
-              value: v,
-            })),
+            ...(compacta
+              ? { center: ['50%', '44%'], label: { show: false }, labelLine: { show: false } }
+              : { label: { show: true, formatter: (p: { name: string; dataIndex: number }) => `${p.name}\n${textoPorcentaje(pcts[p.dataIndex])}`, color: COLOR_TEXTO, fontSize: 12 } }),
+            tooltip: { valueFormatter: (v: unknown, i: number) => `${valorDeMedida(aNumero(v), m.format)} (${textoPorcentaje(pcts[i])})` },
+            data: porciones,
           },
-        ],
+        ] as EChartsOption['series'],
       };
       return;
     }
 
     // Bar/line — si hay col-dims, una serie por combinación de col-values × measure.
     // Si no hay col-dims, una serie por measure (comportamiento legacy).
-    let series: { name: string; data: number[] }[] = [];
+    let series: { name: string; data: number[]; medida: ReportColumn }[] = [];
     if (isPivot) {
       // Combinaciones únicas de col-values en orden.
       const seenCombos = new Set<string>();
@@ -167,7 +194,7 @@ export class VizChartComponent {
       combos.sort((a, b) => a.join('||').localeCompare(b.join('||')));
 
       for (const combo of combos) {
-        const comboLabel = combo.map((v, i) => this.formatLabel(v, colDims[i])).join(' / ');
+        const comboLabel = combo.map((v, i) => this.formatLabel(v, colDims[i], true)).join(' / ');
         for (const m of measures) {
           const seriesName = measures.length > 1 ? `${comboLabel} · ${m.label}` : comboLabel;
           const data = xKeys.map((xKey) => {
@@ -181,12 +208,13 @@ export class VizChartComponent {
             });
             return match ? Number(match[m.field]) || 0 : 0;
           });
-          series.push({ name: seriesName, data });
+          series.push({ name: seriesName, data, medida: m });
         }
       }
     } else {
       series = measures.map((m) => ({
         name: m.label,
+        medida: m,
         data: xKeys.map((xKey) => {
           // Sumar todas las filas con este xKey (por si hay duplicados).
           let total = 0;
@@ -198,28 +226,36 @@ export class VizChartComponent {
       }));
     }
 
+    // El eje usa el formato de las medidas solo si todas comparten el mismo (pesos, % o número).
+    const formatos = new Set(series.map((s) => s.medida.format || 'number'));
+    const formatoEje = formatos.size === 1 ? series[0]?.medida.format : 'number';
+    // Etiquetas de valor solo en barras y cuando caben: ni en compacta ni con muchas categorías o series.
+    const conEtiquetas = this._chartType === 'bar' && !this._compacta && labels.length <= MAX_BARRAS_CON_ETIQUETA && labels.length * series.length <= MAX_ETIQUETAS;
+
     this.chartOption = {
       tooltip: { trigger: 'axis' },
-      legend: { type: 'scroll' },
+      // Leyenda solo con más de una serie.
+      legend: { type: 'scroll', show: series.length > 1 },
       grid: { left: '3%', right: '3%', bottom: '8%', containLabel: true },
-      xAxis: { type: 'category', data: labels, axisLabel: { rotate: labels.length > 8 ? 30 : 0 } },
-      yAxis: { type: 'value' },
+      xAxis: { type: 'category', data: labels, axisLabel: { rotate: labels.length > 8 ? 30 : 0, color: COLOR_TEXTO } },
+      yAxis: { type: 'value', axisLabel: { color: COLOR_TEXTO, formatter: (v: number) => ejeDeMedida(v, formatoEje) } },
       series: series.map((s) => ({
         name: s.name,
         type: this._chartType,
         data: s.data,
         smooth: this._chartType === 'line',
+        tooltip: { valueFormatter: (v: unknown) => valorDeMedida(aNumero(v), s.medida.format) },
+        ...(conEtiquetas
+          ? {
+              label: { show: true, position: 'top', color: COLOR_TEXTO, fontSize: 11, formatter: (p: { value: unknown }) => valorDeMedida(aNumero(p.value), s.medida.format) },
+              labelLayout: { hideOverlap: true },
+            }
+          : {}),
       })) as EChartsOption['series'],
     };
   }
 
-  private formatLabel(raw: string, dim: { dataType: string }): string {
-    if (dim.dataType === 'date') {
-      const dayM = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
-      if (dayM) return `${dayM[3]}/${dayM[2]}/${dayM[1]}`;
-      const monM = raw.match(/^(\d{4})-(\d{2})$/);
-      if (monM) return `${monM[2]}/${monM[1]}`;
-    }
-    return raw;
+  private formatLabel(raw: string, dim: { dataType: string }, conAnio: boolean): string {
+    return dim.dataType === 'date' ? etiquetaDeFecha(raw, conAnio) : raw;
   }
 }
