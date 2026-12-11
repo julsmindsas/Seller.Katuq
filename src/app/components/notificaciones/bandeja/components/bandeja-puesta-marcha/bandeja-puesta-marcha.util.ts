@@ -65,7 +65,8 @@ export function colaCompleta(c: Partial<ColaAtencion> | null | undefined): boole
   if (!lista(c.lineas).length || !lista(c.asesores).length) return false;
   const h = c.horario;
   if (!h || !h.activo || !h.dias) return false;
-  return Object.values(h.dias).some((f) => !!f && conTexto(f.abre) && conTexto(f.cierra));
+  // Un día puede tener una franja o varias (ticket 1694): basta una con sus dos horas.
+  return Object.values(h.dias).some((d) => (Array.isArray(d) ? d : d ? [d] : []).some((f) => conTexto(f.abre) && conTexto(f.cierra)));
 }
 
 /** Avance de los ocho pasos del ticket 1661. */
