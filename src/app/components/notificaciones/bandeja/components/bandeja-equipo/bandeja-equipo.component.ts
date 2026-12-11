@@ -67,6 +67,8 @@ export class BandejaEquipoComponent implements OnChanges {
   // ─── Colas (D-727) ───
   /** Colas completas (quien coordina las recibe completas). */
   @Input() colas: ColaAtencion[] = [];
+  /** Ticket 1661: el servidor ya respondió las colas al menos una vez (sin eso, `[]` no quiere decir «sin colas»). */
+  @Input() colasCargadas = false;
   /** Números y cuentas que el editor ofrece. */
   @Input() lineasCola: LineaDeCola[] = [];
   /** Personas del equipo para elegir asesores. Debe ser un campo estable, no un getter. */

@@ -168,11 +168,11 @@
         {{ 'notificaciones.comunicaciones.ajustes.soloAdmin' | translate }}
       </p>
 
-      <!-- Ticket 1661: puesta en marcha guiada; sale mientras falte algún paso obligatorio -->
+      <!-- Ticket 1661: puesta en marcha guiada; sale si algún paso obligatorio está pendiente (no mientras carga) -->
       <app-bandeja-puesta-marcha
         [esAdmin]="esAdmin"
         [asesores]="asesoresConfig"
-        [colas]="colas"
+        [colas]="colasCargadas ? colas : null"
         [ajustes]="r.ajustes || null"
         [motivosCierre]="motivosCierre"
         [etiquetas]="etiquetasCat"

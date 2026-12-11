@@ -33,8 +33,8 @@ type ClaveSugeridas = 'rapidos' | 'etiquetas';
 
 /**
  * Ticket 1661: «Puesta en marcha», la lista de pasos para dejar operando la atención de chats, con su avance.
- * Sale en Integraciones › Canales de atención › Atención mientras falte algún paso obligatorio. Solo presenta:
- * el avance sale de lo que ya cargó la configuración y cada botón lleva a su sección. «Cargar sugeridas» solo se
+ * Sale en Integraciones › Canales de atención › Atención si algún paso obligatorio está pendiente (no mientras
+ * cargan los datos ni si alguno falló). Solo presenta: el avance sale de lo que ya cargó la configuración y cada botón lleva a su sección. «Cargar sugeridas» solo se
  * ofrece con la lista vacía, al administrador y con confirmación; quien aloja vuelve a leer el catálogo antes de
  * guardar para no pisar nada.
  */
@@ -47,7 +47,8 @@ type ClaveSugeridas = 'rapidos' | 'etiquetas';
 export class BandejaPuestaMarchaComponent implements OnChanges {
   @Input() esAdmin = false;
   @Input() asesores: AsesoresAtencion | null = null;
-  @Input() colas: ColaAtencion[] = [];
+  /** `null` = las colas aún no llegan del servidor (o fallaron): sus pasos quedan «sin revisar», no «falta». */
+  @Input() colas: ColaAtencion[] | null = null;
   @Input() ajustes: AjustesAtencion | null = null;
   @Input() motivosCierre: string[] = [];
   @Input() etiquetas: EtiquetaChat[] = [];
@@ -63,7 +64,7 @@ export class BandejaPuestaMarchaComponent implements OnChanges {
   @Output() cargarSugeridas = new EventEmitter<{ clave: ClaveSugeridas; parcial: Partial<CatalogosAtencion> }>();
 
   avance: AvancePuestaMarcha = avancePuestaMarcha({
-    asesores: null, colas: [], ajustes: null, motivosCierre: [], etiquetas: [], rapidos: [],
+    asesores: null, colas: null, ajustes: null, motivosCierre: [], etiquetas: [], rapidos: [],
   });
   /** Claves de traducción de cada paso y estado (completas, para el chequeo de idiomas). */
   readonly textosPaso = TEXTOS_PASO;

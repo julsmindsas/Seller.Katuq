@@ -187,6 +187,8 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
   guardandoColas = false;
   colasGuardadoOk = false;
   errorColas = "";
+  /** Ticket 1661: el servidor ya respondió las colas; antes de eso `colas = []` no quiere decir «sin colas». */
+  colasCargadas = false;
   private colasFirma = "";
 
   // ─── Cerrar con motivo, etiquetas y respuestas rápidas (D-728). Campos estables: nunca arreglos de un getter ───
@@ -1099,6 +1101,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
               enHorario: c.enHorario,
             }));
             this.colasFirma = "";
+            this.colasCargadas = true;
           }
           this.colasGuardadoOk = true;
           // Refresco de fondo: trae el horario en vivo y los números.
@@ -1624,6 +1627,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res) => {
+          this.colasCargadas = true;
           const firma = JSON.stringify(res);
           if (firma === this.colasFirma) return;
           this.colasFirma = firma;

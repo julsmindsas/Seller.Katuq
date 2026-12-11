@@ -36,11 +36,17 @@ export interface AvancePuestaMarcha {
   total: number;
   /** Todos los obligatorios hechos: la guía ya no hace falta. */
   completa: boolean;
+  /**
+   * La guía se muestra: no está completa y algún paso obligatorio está de verdad pendiente. Con solo pasos «sinDato»
+   * (cargando o con un fallo) no sale, para no parpadearle al comercio ya configurado.
+   */
+  visible: boolean;
 }
 
 export interface DatosPuestaMarcha {
   /** `null` = no se cargó (o falló). */
   asesores: AsesoresAtencion | null;
+  /** `null` = el servidor aún no respondió (o falló); `[]` = el comercio no tiene colas. */
   colas: Array<ColaBasica & Partial<ColaAtencion>> | ColaAtencion[] | null;
   /** Ajustes del resumen; `null` = no se cargaron. */
   ajustes: AjustesAtencion | null;
@@ -64,6 +70,7 @@ export function colaCompleta(c: Partial<ColaAtencion> | null | undefined): boole
 
 /** Avance de los ocho pasos del ticket 1661. */
 export function avancePuestaMarcha(d: DatosPuestaMarcha): AvancePuestaMarcha {
+  const colasCargadas = Array.isArray(d.colas);
   const colas = lista(d.colas as Array<Partial<ColaAtencion>> | null);
   const activas = colas.filter((c) => !!c && c.activa !== false);
   const catalogos = lista(d.motivosCierre).length > 0;
@@ -75,6 +82,7 @@ export function avancePuestaMarcha(d: DatosPuestaMarcha): AvancePuestaMarcha {
   const hayColaCompleta = activas.some((c) => colaCompleta(c));
   // 3. Método de reparto: el reparto automático encendido o una cola activa (en su editor se elige «por turnos» o
   //    «a mano»). Un comercio sin colas que reparte a mano no se distingue del que no ha elegido: queda pendiente.
+  //    Con el reparto apagado, para saberlo hacen falta los ajustes y las colas.
   const repartoElegido = d.ajustes?.repartoAutomatico === true || activas.length > 0;
   // 7. Objetivo de respuesta: el aviso de «chat en espera» en más de 0 minutos (0 lo apaga).
   const minutos = Number(d.ajustes?.minutosSinResponder);
@@ -84,17 +92,18 @@ export function avancePuestaMarcha(d: DatosPuestaMarcha): AvancePuestaMarcha {
 
   const pasos: PasoPuestaMarcha[] = [
     { id: 'equipo', seccion: 'equipo', estado: estado(!!d.asesores, asesorMarcado), opcional: false },
-    { id: 'cola', seccion: 'colas', estado: estado(true, hayColaCompleta), opcional: false },
-    { id: 'reparto', seccion: 'reparto', estado: estado(!!d.ajustes, repartoElegido), opcional: false },
+    { id: 'cola', seccion: 'colas', estado: estado(colasCargadas, hayColaCompleta), opcional: false },
+    { id: 'reparto', seccion: 'reparto', estado: estado(!!d.ajustes && colasCargadas, repartoElegido), opcional: false },
     { id: 'rapidos', seccion: 'rapidos', estado: estado(catalogos, lista(d.rapidos).length > 0), opcional: false },
     { id: 'etiquetas', seccion: 'etiquetas', estado: estado(catalogos, lista(d.etiquetas).length > 0), opcional: false },
     { id: 'motivos', seccion: 'cierre', estado: estado(catalogos, catalogos), opcional: false },
     { id: 'objetivo', seccion: 'reparto', estado: estado(!!d.ajustes, objetivo), opcional: false },
-    { id: 'mensajes', seccion: 'colas', estado: estado(true, mensajes), opcional: true },
+    { id: 'mensajes', seccion: 'colas', estado: estado(colasCargadas, mensajes), opcional: true },
   ];
   const hechos = pasos.filter((p) => p.estado === 'hecho').length;
   const completa = pasos.every((p) => p.opcional || p.estado === 'hecho');
-  return { pasos, hechos, total: pasos.length, completa };
+  const visible = !completa && pasos.some((p) => !p.opcional && p.estado === 'pendiente');
+  return { pasos, hechos, total: pasos.length, completa, visible };
 }
 
 /** Las sugeridas solo se ofrecen con la lista vacía: nunca se pisa lo que el comercio ya tiene. */
