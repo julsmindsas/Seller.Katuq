@@ -11827,6 +11827,8 @@
   "notificaciones.redes3.conexion.cuentaEnUso": "Dieses {{canal}}-Konto ist bereits mit einem anderen Shop bei Katuq verbunden. Trennen Sie es dort zuerst oder wählen Sie eine andere Seite.",
   "notificaciones.redes3.conexion.noSePudoRevisar": "Wir konnten Ihre Berechtigungen für {{canal}} nicht prüfen. Versuchen Sie es gleich noch einmal.",
   "notificaciones.redes3.conexion.pideAdministrador": "Nur ein Administrator Ihres Shops kann {{canal}} verbinden. Bitten Sie ihn darum.",
+  "notificaciones.redes3.conexion.sinInstagram": "Keine der freigegebenen Seiten hat ein professionelles Instagram-Konto verknüpft. Stellen Sie Ihr Instagram in der Meta Business Suite auf ein professionelles Konto um und verknüpfen Sie es mit Ihrer Facebook-Seite; verbinden Sie danach erneut.",
+  "notificaciones.redes3.conexion.sinPaginas": "Das Konto, mit dem Sie sich angemeldet haben, hat keine Facebook-Seite freigegeben. Melden Sie sich mit dem Facebook-Konto an, das Ihre Seite verwaltet, und geben Sie die Seite im Meta-Fenster frei; verbinden Sie danach erneut.",
   "notificaciones.redes3.conexion.soloAdministrador": "Nur ein Administrator Ihres Shops kann {{canal}} verbinden oder trennen. Bitten Sie ihn darum.",
   "notificaciones.redes3.conexion.titulo": "{{canal}}-Verbindung",
   "notificaciones.redes3.errores.generico": "Die Datei konnte nicht über {{canal}} gesendet werden. Versuchen Sie es noch einmal.",

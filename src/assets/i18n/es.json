@@ -11827,6 +11827,8 @@
   "notificaciones.redes3.conexion.cuentaEnUso": "Esa cuenta de {{canal}} ya está conectada a otra tienda en Katuq. Desconéctala allá primero o elige otra página.",
   "notificaciones.redes3.conexion.noSePudoRevisar": "No pudimos revisar tus permisos para {{canal}}. Intenta de nuevo en un momento.",
   "notificaciones.redes3.conexion.pideAdministrador": "Solo un administrador de tu tienda puede conectar {{canal}}. Pídeselo.",
+  "notificaciones.redes3.conexion.sinInstagram": "Ninguna de las páginas que compartiste tiene un Instagram profesional vinculado. En Meta Business Suite convierte tu Instagram en cuenta profesional y vincúlalo a tu página de Facebook; luego vuelve a conectar.",
+  "notificaciones.redes3.conexion.sinPaginas": "La cuenta con la que entraste no compartió ninguna página de Facebook. Entra con la cuenta de Facebook que administra tu página y, en la ventana de Meta, elige compartirla; luego vuelve a conectar.",
   "notificaciones.redes3.conexion.soloAdministrador": "Solo un administrador de tu tienda puede conectar o desconectar {{canal}}. Pídeselo.",
   "notificaciones.redes3.conexion.titulo": "Conexión de {{canal}}",
   "notificaciones.redes3.errores.generico": "No se pudo enviar el archivo por {{canal}}. Intenta de nuevo.",

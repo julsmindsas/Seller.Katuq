@@ -54,7 +54,7 @@ export class MetaChannelsComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   private ventana: Window | null = null;
   private escucha?: (e: MessageEvent) => void;
-  /** Vigila que la ventana de TikTok no se cierre sin autorizar. */
+  /** Vigila que la ventana de TikTok o de Meta no se cierre sin autorizar. */
   private vigilaCierre?: Subscription;
   /** El código ya volvió de la ventana: lo que sigue es hablar con el servidor, no una cancelación. */
   private recibioRetorno = false;
@@ -255,6 +255,7 @@ export class MetaChannelsComponent implements OnInit, OnDestroy {
       `&state=${encodeURIComponent(canal)}`;
 
     this.ocupado = canal;
+    this.recibioRetorno = false;
     this.escuchaRetorno(canal, redirectUri);
     this.ventana = window.open(url, 'meta_login', 'width=600,height=740');
 
@@ -262,7 +263,10 @@ export class MetaChannelsComponent implements OnInit, OnDestroy {
       this.ocupado = null;
       this.aviso =
         'El navegador bloqueó la ventana de Meta. Permite las ventanas emergentes de este sitio e intenta de nuevo.';
+      return;
     }
+    // Si la persona cierra la ventana de Meta sin terminar, la tarjeta no se queda en «Abriendo Meta…».
+    this.vigilarCierreDeVentana();
   }
 
   /**
@@ -309,7 +313,7 @@ export class MetaChannelsComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Si la ventana de TikTok se cierra sin que haya vuelto ningún código, la persona canceló: se libera el
+   * Si la ventana de TikTok o de Meta se cierra sin que haya vuelto ningún código, la persona canceló: se libera el
    * botón para intentar de nuevo. Con el código ya recibido no se toca nada (la ventana se cierra sola
    * después de entregarlo). No se muestra error: cuando la página de TikTok corta el vínculo con la
    * ventana, el navegador la da por cerrada aunque la persona siga autorizando, y el código llegaría

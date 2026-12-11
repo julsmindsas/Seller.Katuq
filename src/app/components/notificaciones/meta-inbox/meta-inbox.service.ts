@@ -100,6 +100,9 @@ export function claveErrorConexion(err: any): string | null {
   if (codigo === 'META_CUENTA_EN_USO') return 'notificaciones.redes3.conexion.cuentaEnUso';
   if (CODIGOS_SOLO_ADMINISTRADOR.includes(codigo)) return 'notificaciones.redes3.conexion.soloAdministrador';
   if (codigo === 'NO_SE_PUDO_REVISAR') return 'notificaciones.redes3.conexion.noSePudoRevisar';
+  // Meta autorizó, pero la cuenta no compartió páginas o ninguna tiene Instagram profesional vinculado.
+  if (codigo === 'META_SIN_PAGINAS') return 'notificaciones.redes3.conexion.sinPaginas';
+  if (codigo === 'META_SIN_INSTAGRAM') return 'notificaciones.redes3.conexion.sinInstagram';
   return null;
 }
 

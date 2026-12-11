@@ -12007,6 +12007,8 @@
   "notificaciones.redes3.conexion.cuentaEnUso": "That {{canal}} account is already connected to another store on Katuq. Disconnect it there first or choose another page.",
   "notificaciones.redes3.conexion.noSePudoRevisar": "We couldn't check your permissions for {{canal}}. Try again in a moment.",
   "notificaciones.redes3.conexion.pideAdministrador": "Only an administrator of your store can connect {{canal}}. Ask them to do it.",
+  "notificaciones.redes3.conexion.sinInstagram": "None of the pages you shared has a professional Instagram account linked. In Meta Business Suite, switch your Instagram to a professional account and link it to your Facebook page; then connect again.",
+  "notificaciones.redes3.conexion.sinPaginas": "The account you signed in with didn't share any Facebook page. Sign in with the Facebook account that manages your page and choose to share it in the Meta window; then connect again.",
   "notificaciones.redes3.conexion.soloAdministrador": "Only an administrator of your store can connect or disconnect {{canal}}. Ask them to do it.",
   "notificaciones.redes3.conexion.titulo": "{{canal}} connection",
   "notificaciones.redes3.errores.generico": "The file couldn't be sent on {{canal}}. Try again.",
