@@ -1611,6 +1611,8 @@
   "notificaciones.bandeja.informes.colDentroObjetivo": "Dentro del objetivo",
   "notificaciones.bandeja.informes.notaDemoras": "Hora de Colombia en que se creó el chat, que es cuando el cliente escribió por primera vez. La barra compara la mediana de la primera respuesta: más larga, más demora.",
   "notificaciones.bandeja.informes.notaDemorasObjetivo": "Dentro del objetivo: primeras respuestas que llegaron en {{t}} o menos.",
+  "notificaciones.bandeja.informes.notaDemorasDia": "La barra compara la mediana de la primera respuesta frente al día más lento: más larga, más demora. El día es el de Colombia en que el cliente escribió por primera vez.",
+  "notificaciones.bandeja.informes.notaAsesorPrimera": "Primera respuesta y dentro del objetivo: de los chats nuevos que hoy tiene o atendió cada asesor. No siempre es la persona que respondió primero, porque el chat no guarda quién fue.",
   "notificaciones.bandeja.notas.boton": "Notas",
   "notificaciones.bandeja.relacionados.boton": "Otros chats del cliente",
   "notificaciones.bandeja.relacionados.titulo": "Otros chats de este cliente",

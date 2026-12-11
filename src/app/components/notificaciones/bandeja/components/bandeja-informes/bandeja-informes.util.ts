@@ -99,6 +99,15 @@ export function objetivoPorCola(r: ResumenInforme | null | undefined): boolean {
   return (r.porCola || []).some((f) => numeroOpcional(f.conPrimeraRespuesta) !== null);
 }
 
+/**
+ * La tabla «por asesor» lleva la primera respuesta (ticket 1668): solo si el servidor manda esas cifras por
+ * asesor (el servidor anterior no las manda y la tabla queda como antes). La columna del objetivo, además,
+ * solo si el comercio tiene objetivo.
+ */
+export function primeraPorAsesor(r: ResumenInforme | null | undefined): boolean {
+  return !!r && (r.porAsesor || []).some((f) => numeroOpcional(f.conPrimeraRespuesta) !== null);
+}
+
 /** Una celda de CSV con separador `;`: comillas dobles escapadas y sin fórmulas (=, +, -, @). */
 export function celdaCsv(valor: unknown): string {
   let t = valor === null || valor === undefined ? "" : String(valor);
@@ -228,7 +237,24 @@ export function construirCsvResumen(r: ResumenInforme, t: TextosCsvResumen): str
   } else {
     bloque(t.porCola, [t.colCola, t.colCreados, t.colCerrados], (r.porCola || []).map((f) => [nombreCola(f), f.creados, f.cerrados]));
   }
-  bloque(t.porAsesor, [t.colAsesor, t.colCreados, t.colCerrados], (r.porAsesor || []).map((f) => [nombreAsesor(f), f.creados, f.cerrados]));
+  if (primeraPorAsesor(r)) {
+    // Mismos nombres de columna que las cifras globales de la primera respuesta y del objetivo.
+    const conObjetivo = numeroOpcional(r.objetivoSeg) !== null;
+    bloque(
+      t.porAsesor,
+      [t.colAsesor, t.colCreados, t.colCerrados, t.conPrimeraRespuesta, t.primeraRespuestaSeg, ...(conObjetivo ? [t.opcionales.dentroObjetivoPct] : [])],
+      (r.porAsesor || []).map((f) => [
+        nombreAsesor(f),
+        f.creados,
+        f.cerrados,
+        numeroOpcional(f.conPrimeraRespuesta) ?? "",
+        numeroOpcional(f.primeraRespuestaSeg) ?? "",
+        ...(conObjetivo ? [numeroOpcional(f.dentroObjetivoPct) ?? ""] : []),
+      ])
+    );
+  } else {
+    bloque(t.porAsesor, [t.colAsesor, t.colCreados, t.colCerrados], (r.porAsesor || []).map((f) => [nombreAsesor(f), f.creados, f.cerrados]));
+  }
   bloque(t.porMotivo, [t.colMotivo, t.colTotal, t.colPct], conPorcentaje(r.porMotivo).map((f) => [f.nombre, f.total, f.pct]));
   bloque(t.porEtiqueta, [t.colEtiqueta, t.colTotal, t.colPctEtiquetas], conPorcentaje(r.porEtiqueta).map((f) => [f.nombre, f.total, f.pct]));
   return "\uFEFF" + filas.map((f) => f.map(celdaCsv).join(";")).join("\r\n");

@@ -35,6 +35,7 @@ import {
   MAX_DIAS_INFORME,
   numeroOpcional,
   objetivoPorCola,
+  primeraPorAsesor,
   sumarDias,
   textoMinutos,
   textoSegundos,
@@ -107,6 +108,8 @@ export class BandejaInformesComponent implements OnChanges {
   etiquetas: TotalConPorcentaje[] = [];
   /** La tabla «por cola» lleva la columna «A tiempo» (hay objetivo y el servidor manda sus cifras). */
   objetivoCola = false;
+  /** La tabla «por asesor» lleva la primera respuesta (el servidor manda sus cifras por asesor, ticket 1668). */
+  asesorPrimera = false;
 
   /**
    * Auditoría a la vista. Si el informe llegó completo (`pagina` 0, hasta 5000 filas), las páginas se
@@ -328,6 +331,7 @@ export class BandejaInformesComponent implements OnChanges {
     this.motivos = conPorcentaje(inf?.resumen?.porMotivo);
     this.etiquetas = conPorcentaje(inf?.resumen?.porEtiqueta);
     this.objetivoCola = objetivoPorCola(inf?.resumen);
+    this.asesorPrimera = primeraPorAsesor(inf?.resumen);
     if (!inf) {
       this.completo = false;
       this.filasVista = [];

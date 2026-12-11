@@ -445,13 +445,23 @@ export interface CifraInforme {
 
 /**
  * Una fila de «por cola». Las dos cifras del objetivo llegan solo del servidor nuevo (ticket 1695): sin ellas
- * la columna no sale. Van por cola y no por asesor: el chat no guarda quién dio la primera respuesta.
+ * la columna no sale.
  */
 export interface CifraColaInforme extends CifraInforme {
   /** Primeras respuestas medidas en los chats nuevos de la cola. */
   conPrimeraRespuesta?: number;
   /** % (0-100, hacia abajo) de esas respuestas dentro del objetivo; null sin objetivo o sin medidas. */
   dentroObjetivoPct?: number | null;
+}
+
+/**
+ * Una fila de «por asesor». Las cifras de primera respuesta llegan solo del servidor nuevo (ticket 1668): sin
+ * ellas las columnas no salen. Son de los chats nuevos que el asesor tiene o atendió (sus «creados»), no
+ * necesariamente de quien escribió la primera respuesta: el chat no guarda quién fue.
+ */
+export interface CifraAsesorInforme extends CifraColaInforme {
+  /** Mediana de esas primeras respuestas, en segundos; null sin medidas. */
+  primeraRespuestaSeg?: number | null;
 }
 
 /** Una fila de «por motivo» o «por etiqueta». */
@@ -487,7 +497,7 @@ export interface ResumenInforme {
   anterior?: { creados?: number; cerrados?: number; primeraRespuestaSeg?: number | null };
   porCanal: CifraInforme[];
   porCola: CifraColaInforme[];
-  porAsesor: CifraInforme[];
+  porAsesor: CifraAsesorInforme[];
   porMotivo: TotalInforme[];
   porEtiqueta: TotalInforme[];
 }

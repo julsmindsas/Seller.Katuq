@@ -1611,6 +1611,8 @@
     "notificaciones.bandeja.informes.colDentroObjetivo": "Innerhalb des Ziels",
     "notificaciones.bandeja.informes.notaDemoras": "Kolumbianische Zeit, zu der der Chat erstellt wurde, also als der Kunde zum ersten Mal schrieb. Der Balken vergleicht den Median der ersten Antwort: je länger, desto grösser die Verzögerung.",
     "notificaciones.bandeja.informes.notaDemorasObjetivo": "Innerhalb des Ziels: erste Antworten, die in {{t}} oder weniger kamen.",
+    "notificaciones.bandeja.informes.notaDemorasDia": "Der Balken vergleicht den Median der ersten Antwort mit dem langsamsten Tag: je länger, desto grösser die Verzögerung. Der Tag ist das kolumbianische Datum, an dem der Kunde zum ersten Mal schrieb.",
+    "notificaciones.bandeja.informes.notaAsesorPrimera": "Erste Antwort und innerhalb des Ziels: aus den neuen Chats, die jeder Berater jetzt hat oder betreut hat. Es ist nicht immer die Person, die zuerst geantwortet hat, denn der Chat speichert nicht, wer es war.",
     "notificaciones.bandeja.notas.boton": "Notizen",
     "notificaciones.bandeja.relacionados.boton": "Weitere Chats des Kunden",
     "notificaciones.bandeja.relacionados.titulo": "Weitere Chats dieses Kunden",

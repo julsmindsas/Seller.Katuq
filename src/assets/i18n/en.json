@@ -1791,6 +1791,8 @@
   "notificaciones.bandeja.informes.colDentroObjetivo": "Within target",
   "notificaciones.bandeja.informes.notaDemoras": "Colombia time when the chat was created, which is when the customer first wrote. The bar compares the median first response: the longer it is, the bigger the delay.",
   "notificaciones.bandeja.informes.notaDemorasObjetivo": "Within target: first responses that arrived in {{t}} or less.",
+  "notificaciones.bandeja.informes.notaDemorasDia": "The bar compares the median first response against the slowest day: the longer it is, the bigger the delay. The day is the Colombia date when the customer first wrote.",
+  "notificaciones.bandeja.informes.notaAsesorPrimera": "First response and within target: from the new chats each agent has now or handled. It is not always the person who replied first, because the chat does not save who it was.",
   "notificaciones.bandeja.notas.boton": "Notes",
   "notificaciones.bandeja.relacionados.boton": "Customer's other chats",
   "notificaciones.bandeja.relacionados.titulo": "Other chats from this customer",
