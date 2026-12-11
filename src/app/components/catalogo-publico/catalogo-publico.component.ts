@@ -1,4 +1,5 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnDestroy, OnInit } from "@angular/core";
+import { Meta } from "@angular/platform-browser";
 import { ActivatedRoute } from "@angular/router";
 import {
   CatalogoPublicoProducto,
@@ -24,7 +25,7 @@ interface LineaCarrito {
   templateUrl: "./catalogo-publico.component.html",
   styleUrls: ["./catalogo-publico.component.scss"],
 })
-export class CatalogoPublicoComponent implements OnInit {
+export class CatalogoPublicoComponent implements OnInit, OnDestroy {
   cargando = true;
   error: string | null = null;
   catalogo: CatalogoPublicoView | null = null;
@@ -48,10 +49,14 @@ export class CatalogoPublicoComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
-    private service: CatalogoPublicoService
+    private service: CatalogoPublicoService,
+    private meta: Meta
   ) {}
 
   ngOnInit(): void {
+    // Ticket 1390 (E2.11): el catálogo se comparte por link y no debe salir en buscadores.
+    // Va antes de pedir el catálogo para cubrir también el link inválido, el 404 y el error.
+    this.meta.updateTag({ name: "robots", content: "noindex" });
     this.token = this.route.snapshot.paramMap.get("token") || "";
     if (!this.token) {
       this.cargando = false;
@@ -75,6 +80,11 @@ export class CatalogoPublicoComponent implements OnInit {
             : "No pudimos cargar el catálogo. Intenta de nuevo en un momento.";
       },
     });
+  }
+
+  ngOnDestroy(): void {
+    // index.html no trae meta robots: se quita para no dejarla pegada en otra ruta.
+    this.meta.removeTag('name="robots"');
   }
 
   /** Productos que pasan el filtro, por título o referencia. */
