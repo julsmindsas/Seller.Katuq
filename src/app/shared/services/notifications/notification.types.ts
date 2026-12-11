@@ -77,7 +77,9 @@ export enum NotificationType {
   CHAT_SIN_RESPONDER = 'chat_sin_responder',
   CHAT_MENCION = 'chat_mencion',
   // Mensaje nuevo de un cliente (4-dic): al dueño del chat o, sin dueño, a los asesores disponibles
-  CHAT_MENSAJE_NUEVO = 'chat_mensaje_nuevo'
+  CHAT_MENSAJE_NUEVO = 'chat_mensaje_nuevo',
+  // Ticket 1301: Meta bajó a roja la calidad de un número o restringió la cuenta (lo escribe el backend)
+  LINEA_SALUD = 'linea_salud'
 }
 
 // Canales de notificación disponibles

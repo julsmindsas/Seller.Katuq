@@ -502,7 +502,10 @@ export class NotificationManagerService {
       // Bandeja única (D-725)
       'chat_sin_responder': NotificationType.CHAT_SIN_RESPONDER,
       'chat_mencion': NotificationType.CHAT_MENCION,
-      'chat_mensaje_nuevo': NotificationType.CHAT_MENSAJE_NUEVO
+      'chat_mensaje_nuevo': NotificationType.CHAT_MENSAJE_NUEVO,
+
+      // Salud de un número de WhatsApp (ticket 1301)
+      'linea_salud': NotificationType.LINEA_SALUD
     };
 
     return typeMap[type] || NotificationType.SYSTEM_ALERT;
@@ -532,7 +535,8 @@ export class NotificationManagerService {
       'NPS_DETRACTOR': 'Cliente inconforme',
       'chat_sin_responder': 'Chat sin responder',
       'chat_mencion': 'Te mencionaron en un chat',
-      'chat_mensaje_nuevo': 'Mensaje nuevo en un chat'
+      'chat_mensaje_nuevo': 'Mensaje nuevo en un chat',
+      'linea_salud': 'Problema con tu número de WhatsApp'
     };
     
     return typeNames[notification.type] || 'Notificación';

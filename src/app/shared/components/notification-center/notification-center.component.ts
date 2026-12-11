@@ -571,7 +571,10 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
       // Bandeja única (D-725)
       [NotificationType.CHAT_SIN_RESPONDER]: 'fa-clock-o',
       [NotificationType.CHAT_MENCION]: 'fa-at',
-      [NotificationType.CHAT_MENSAJE_NUEVO]: 'fa-comments-o'
+      [NotificationType.CHAT_MENSAJE_NUEVO]: 'fa-comments-o',
+
+      // Salud de un número de WhatsApp (ticket 1301)
+      [NotificationType.LINEA_SALUD]: 'fa-exclamation-triangle'
     };
 
     return iconMap[type] || 'fa-info-circle';
@@ -595,6 +598,7 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
     if (type.includes('SIIGO')) return 'icon-accounting';
     if (type === NotificationType.INVOICE_CREATED) return 'icon-accounting';
     if (type === NotificationType.INVOICE_FAILED) return 'icon-alert';
+    if (type === NotificationType.LINEA_SALUD) return 'icon-alert';
 
     return 'icon-info';
   }
@@ -713,7 +717,8 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
       [NotificationType.NPS_DETRACTOR]: 'shell.notificationCenter.types.npsDetractor',
       [NotificationType.CHAT_SIN_RESPONDER]: 'shell.notificationCenter.types.chatSinResponder',
       [NotificationType.CHAT_MENCION]: 'shell.notificationCenter.types.chatMencion',
-      [NotificationType.CHAT_MENSAJE_NUEVO]: 'shell.notificationCenter.types.chatMensajeNuevo'
+      [NotificationType.CHAT_MENSAJE_NUEVO]: 'shell.notificationCenter.types.chatMensajeNuevo',
+      [NotificationType.LINEA_SALUD]: 'shell.notificationCenter.types.lineaSalud'
     };
 
     return nameMap[type] || type;

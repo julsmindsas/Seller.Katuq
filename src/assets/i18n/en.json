@@ -1218,6 +1218,7 @@
   "shell.notificationCenter.types.chatSinResponder": "Unanswered chat",
   "shell.notificationCenter.types.chatMencion": "You were mentioned in a chat",
   "shell.notificationCenter.types.chatMensajeNuevo": "New message in a chat",
+  "shell.notificationCenter.types.lineaSalud": "Problem with your WhatsApp number",
   "shell.notificationCenter.prefs.outOfStock": "Product out of stock",
   "shell.notificationCenter.prefs.npsDetractor": "Unhappy customer (NPS)",
   "shell.notificationCenter.title": "Notifications",

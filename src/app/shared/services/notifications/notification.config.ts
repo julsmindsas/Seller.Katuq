@@ -833,6 +833,23 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
       }
     },
     persistInNotificationCenter: true
+  },
+
+  // Ticket 1301: lo escribe el backend (saludLinea) a quienes coordinan, con actionUrl a los números
+  [NotificationType.LINEA_SALUD]: {
+    type: NotificationType.LINEA_SALUD,
+    channels: [NotificationChannel.IN_APP, NotificationChannel.FIREBASE_REALTIME],
+    priority: NotificationPriority.HIGH,
+    targetRoles: [UserRole.ADMIN, UserRole.SELLER],
+    templates: {
+      [NotificationChannel.IN_APP]: {
+        title: 'Problema con tu número de WhatsApp',
+        message: 'Meta reportó un problema con tu número de WhatsApp.',
+        actionText: 'Ver mis números',
+        actionUrl: '/integrations/canales-de-atencion/whatsapp/numeros'
+      }
+    },
+    persistInNotificationCenter: true
   }
 };
 
