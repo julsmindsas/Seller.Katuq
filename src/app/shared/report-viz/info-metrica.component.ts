@@ -25,6 +25,7 @@ import { metricaOficialDeColumna } from './metrica-oficial';
       <button
         type="button"
         class="info-metrica"
+        data-html2canvas-ignore
         [ngbPopover]="contenido"
         [popoverTitle]="def.nombre"
         container="body"
