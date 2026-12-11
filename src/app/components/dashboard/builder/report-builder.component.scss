@@ -582,4 +582,6 @@ select:focus-visible { outline: 3px solid var(--ds-focus) !important; outline-of
   .panel-left, .panel-right { border: 0; border-bottom: 1px solid var(--ds-line); }
   .drop-zones { grid-template-columns: minmax(0, 1fr); }
   .title-input { width: 100%; }
+  // Fechas rápidas + Desde/Hasta (ticket 1347): bajan de renglón en vez de salirse de la pantalla.
+  .date-filter { flex-wrap: wrap; flex-shrink: 1; max-width: 100%; }
 }

@@ -38,6 +38,32 @@ import {
 } from '../model/report-spec.interfaces';
 import { aggLabel, granularityLabel, vizLabel } from '../model/report-labels';
 import { NOMBRE_POR_OMISION, faltaNombre, nombreAutomatico } from '../model/nombre-automatico';
+import {
+  MODOS_COMPARACION,
+  ModoComparacion,
+  PRESETS_PERIODO,
+  PresetPeriodo,
+  esDia,
+  periodoDeComparacion,
+  periodoDePreset,
+} from '../model/periodos';
+
+/** Claves de traducción de las fechas rápidas y de la comparación (ticket 1347, D-551 6.3). */
+const CLAVE_PERIODO: Record<PresetPeriodo, string> = {
+  hoy: 'dashboard.builder.periodToday',
+  ayer: 'dashboard.builder.periodYesterday',
+  semana: 'dashboard.builder.periodWeek',
+  mes: 'dashboard.builder.periodMonth',
+  mes_anterior: 'dashboard.builder.periodLastMonth',
+  ultimos_30: 'dashboard.builder.periodLast30',
+  anio: 'dashboard.builder.periodYear',
+  personalizado: 'dashboard.builder.periodCustom',
+};
+const CLAVE_COMPARACION: Record<ModoComparacion, string> = {
+  ninguna: 'dashboard.builder.compareNone',
+  periodo_anterior: 'dashboard.builder.comparePrevPeriod',
+  anio_pasado: 'dashboard.builder.comparePrevYear',
+};
 
 interface FieldRef {
   id: string;
@@ -83,6 +109,13 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
   // Filtro global de fecha
   dateFrom: string = '';
   dateTo: string = '';
+  /**
+   * Fecha rápida elegida (ticket 1347). Solo llena `dateFrom`/`dateTo` con `periodoDePreset`; no se
+   * guarda en el reporte ni cambia la consulta. Si la persona toca las fechas a mano vuelve a «Personalizado».
+   */
+  periodoRapido: PresetPeriodo = 'personalizado';
+  readonly periodosRapidos = PRESETS_PERIODO.map((p) => ({ id: p.id, clave: CLAVE_PERIODO[p.id] }));
+  readonly modosComparacion = MODOS_COMPARACION.map((m) => ({ id: m.id, clave: CLAVE_COMPARACION[m.id] }));
 
   // Permisos del reporte
   isPublic: boolean = false;
@@ -92,8 +125,8 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
   // Límite de filas configurable (HARD_LIMIT backend = 10000)
   rowsLimit: number = 1000;
 
-  // Comparativo de periodos (Harmony Lens punto 5)
-  compareMode: 'none' | 'prev_month' | 'prev_year' = 'none';
+  // Comparativo de periodos (Harmony Lens punto 5; desde el ticket 1347, período anterior o año pasado)
+  compareMode: ModoComparacion = 'ninguna';
 
   // Rol y email del usuario logueado — usado para mostrar banner de
   // "solo verás tus ventas" cuando rol es Vendedor (Harmony Lens punto 5).
@@ -430,6 +463,24 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
     this.rowsLimit = n;
   }
 
+  /**
+   * Fechas rápidas (ticket 1347): llena «Desde» y «Hasta» con el período del preset en hora de Colombia.
+   * «Personalizado» deja las fechas como están. La consulta sigue saliendo de `dateFrom`/`dateTo`.
+   */
+  alElegirPeriodo(preset: PresetPeriodo): void {
+    this.periodoRapido = preset;
+    if (preset === 'personalizado') return;
+    const periodo = periodoDePreset(preset);
+    if (!periodo) return;
+    this.dateFrom = periodo.desde;
+    this.dateTo = periodo.hasta;
+  }
+
+  /** La persona cambió una fecha a mano: ya no es una fecha rápida. */
+  alCambiarFechaAMano(): void {
+    this.periodoRapido = 'personalizado';
+  }
+
   run(): void {
     this.errorMsg = null;
     this.corte = null;
@@ -476,7 +527,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
         }
         // Si el usuario activó comparativo, ejecutar run adicional con periodo anterior
         // y mergear columnas. Request Harmony Lens punto 5.
-        if (res && this.compareMode !== 'none') {
+        if (res && this.compareMode !== 'ninguna') {
           this.runComparePeriod(spec);
         }
       });
@@ -671,17 +722,20 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
   /**
    * Ejecuta una query adicional con el rango de fechas del periodo anterior y
    * agrega las medidas como columnas paralelas al `result` actual.
-   * - prev_month: si dateFrom/dateTo son del mes M/año Y, compara contra M-1/Y.
-   * - prev_year: compara contra mismo rango pero un año atrás.
+   * El período sale de `periodoDeComparacion` (periodos.ts, la misma regla del backend):
+   * - periodo_anterior: mes completo o mes en curso hasta hoy contra los mismos días del mes anterior;
+   *   cualquier otro rango, contra los mismos días de largo justo antes.
+   * - anio_pasado: los mismos días un año antes.
    * Sin date range definido, no hace nada.
    */
   private runComparePeriod(currentSpec: ReportSpec): void {
-    if (!this.dateFrom || !this.dateTo || !this.source || !this.result) return;
+    if (!esDia(this.dateFrom) || !esDia(this.dateTo) || !this.source || !this.result) return;
     const dateField = this.source.dimensions.find((d) => d.type === 'date');
     if (!dateField) return;
 
-    const prev = this.computePreviousPeriod(this.dateFrom, this.dateTo, this.compareMode);
-    if (!prev) return;
+    const periodo = periodoDeComparacion(this.compareMode, { desde: this.dateFrom, hasta: this.dateTo });
+    if (!periodo) return;
+    const prev = { from: periodo.desde, to: periodo.hasta, label: this.compareMode === 'anio_pasado' ? 'año_anterior' : 'período_anterior' };
 
     const compareSpec: ReportSpec = {
       ...currentSpec,
@@ -698,17 +752,6 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
         if (!compareRes || !this.result) return;
         this.mergeCompareResult(compareRes, prev.label);
       });
-  }
-
-  private computePreviousPeriod(from: string, to: string, mode: 'prev_month' | 'prev_year' | 'none'): { from: string; to: string; label: string } | null {
-    if (mode === 'none') return null;
-    const monthsBack = mode === 'prev_year' ? 12 : 1;
-    const shift = (d: string) => {
-      const [y, m, day] = d.split('-').map(Number);
-      const dt = new Date(Date.UTC(y, m - 1 - monthsBack, day));
-      return dt.toISOString().slice(0, 10);
-    };
-    return { from: shift(from), to: shift(to), label: mode === 'prev_year' ? 'año_anterior' : 'mes_anterior' };
   }
 
   private mergeCompareResult(compareRes: ReportResult, label: string): void {
@@ -1514,6 +1557,8 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
         // Restaurar rango de fechas global
         this.dateFrom = r.dateFrom || '';
         this.dateTo = r.dateTo || '';
+        // El reporte guarda fechas fijas, no la fecha rápida: se abre en «Personalizado» con sus fechas.
+        this.periodoRapido = 'personalizado';
         // Restaurar permisos
         this.isPublic = !!r.isPublic;
         this.visibleToUsers = Array.isArray(r.visibleToUsers) ? r.visibleToUsers : [];

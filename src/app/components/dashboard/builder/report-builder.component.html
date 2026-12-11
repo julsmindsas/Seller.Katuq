@@ -11,17 +11,23 @@
     <input type="text" class="title-input" [(ngModel)]="reportName" [placeholder]="'dashboard.builder.namePlaceholder' | translate" />
 
     <div class="date-filter">
-      <i class="fa fa-calendar date-icon"></i>
-      <input type="date" class="date-input" [(ngModel)]="dateFrom" [title]="'dashboard.builder.from' | translate" />
+      <i class="fa fa-calendar date-icon" aria-hidden="true"></i>
+      <!-- Fechas rápidas (ticket 1347): llenan Desde y Hasta; tocar una fecha vuelve a «Personalizado» -->
+      <select class="date-input" [ngModel]="periodoRapido" (ngModelChange)="alElegirPeriodo($event)"
+        [title]="'dashboard.builder.periodTitle' | translate" [attr.aria-label]="'dashboard.builder.periodTitle' | translate">
+        <option *ngFor="let p of periodosRapidos" [ngValue]="p.id">{{ p.clave | translate }}</option>
+      </select>
+      <input type="date" class="date-input" [(ngModel)]="dateFrom" (ngModelChange)="alCambiarFechaAMano()"
+        [title]="'dashboard.builder.from' | translate" [attr.aria-label]="'dashboard.builder.from' | translate" />
       <span class="date-sep">—</span>
-      <input type="date" class="date-input" [(ngModel)]="dateTo" [title]="'dashboard.builder.to' | translate" />
+      <input type="date" class="date-input" [(ngModel)]="dateTo" (ngModelChange)="alCambiarFechaAMano()"
+        [title]="'dashboard.builder.to' | translate" [attr.aria-label]="'dashboard.builder.to' | translate" />
     </div>
 
-    <!-- Comparativo (Harmony Lens punto 5) -->
-    <select class="date-input" [(ngModel)]="compareMode" [title]="'dashboard.builder.compareTitle' | translate">
-      <option value="none">Sin comparación</option> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
-      <option value="prev_month">Mes anterior (mismas fechas)</option> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
-      <option value="prev_year">Mismo período del año pasado</option> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+    <!-- Comparativo (Harmony Lens punto 5; ticket 1347: período anterior o mismo período del año pasado) -->
+    <select class="date-input" [(ngModel)]="compareMode"
+      [title]="'dashboard.builder.compareTitle' | translate" [attr.aria-label]="'dashboard.builder.compareTitle' | translate">
+      <option *ngFor="let m of modosComparacion" [ngValue]="m.id">{{ m.clave | translate }}</option>
     </select>
 
     <span class="spacer"></span>
