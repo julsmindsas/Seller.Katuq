@@ -97,9 +97,42 @@ export function esSinAsignar(c: ConversacionResumen): boolean {
  */
 export function esNuevo(c: ConversacionResumen, ahoraMs: number = Date.now()): boolean {
   if (c.cerrado || !esSinAsignar(c)) return false;
+  return esReciente(c, ahoraMs);
+}
+
+/**
+ * Ticket 1663, vista «En curso»: lo contrario de «Nuevos» entre los abiertos. Chat abierto con hilo de atención,
+ * con asesor y con algún mensaje en los últimos `VENTANA_SIN_RESPONDER_DIAS` días. Si no se sabe la fecha, cuenta.
+ */
+export function esEnCurso(c: ConversacionResumen, ahoraMs: number = Date.now()): boolean {
+  if (c.cerrado || !c.threadId || esSinAsignar(c)) return false;
+  return esReciente(c, ahoraMs);
+}
+
+/** ¿Algún mensaje en los últimos `VENTANA_SIN_RESPONDER_DIAS` días? Sin fecha conocida, sí (no se esconde nada). */
+function esReciente(c: ConversacionResumen, ahoraMs: number): boolean {
   const fechas = [Date.parse(c.ultimoEn || ""), Date.parse(c.sinResponderDesde || "")].filter((n) => Number.isFinite(n));
   if (!fechas.length) return true;
   return Math.max(...fechas) >= ahoraMs - VENTANA_SIN_RESPONDER_DIAS * 24 * 60 * 60 * 1000;
+}
+
+/** Ticket 1663: minutos que marca el filtro «por responder hace más de…» (fijo, como lo pide el ticket). */
+export const MINUTOS_ESPERA_LARGA = 15;
+
+/**
+ * Desde cuándo (ms) espera el cliente a una persona, según el hilo de atención. Solo las filas que traen
+ * `sinResponderDesde` lo saben; las demás (y las que no esperan) dan null.
+ */
+export function esperaDesdeMs(c: ConversacionResumen, ahoraMs: number = Date.now()): number | null {
+  if (!c.sinResponderDesde || !esSinResponder(c, ahoraMs)) return null;
+  const t = Date.parse(c.sinResponderDesde);
+  return Number.isFinite(t) ? t : null;
+}
+
+/** Ticket 1663: sin responder hace más de `MINUTOS_ESPERA_LARGA` minutos (solo filas con `sinResponderDesde`). */
+export function esEsperaLarga(c: ConversacionResumen, ahoraMs: number = Date.now()): boolean {
+  const desde = esperaDesdeMs(c, ahoraMs);
+  return desde !== null && ahoraMs - desde > MINUTOS_ESPERA_LARGA * 60 * 1000;
 }
 
 /**
@@ -368,8 +401,12 @@ export function filtrar(
     if (filtro.lineId && c.lineId !== filtro.lineId) return false;
     if (filtro.sinResponder && !esSinResponder(c)) return false;
     if (filtro.mios && (!yo || (c.dueno?.email || "").trim().toLowerCase() !== yo)) return false;
-    // Ticket 1663: «Nuevos» solo existe en «Abiertos».
-    if (filtro.nuevos && filtro.estado === "abiertos" && !esNuevo(c)) return false;
+    // Ticket 1663: «Nuevos», «En curso» y «+15 min» solo existen en «Abiertos».
+    if (filtro.estado === "abiertos") {
+      if (filtro.nuevos && !esNuevo(c)) return false;
+      if (filtro.enCurso && !esEnCurso(c)) return false;
+      if (filtro.esperaLarga && !esEsperaLarga(c)) return false;
+    }
     if (filtro.asesor) {
       const dueno = (c.dueno?.email || "").trim().toLowerCase();
       if (filtro.asesor === ASESOR_SIN_ASIGNAR) {

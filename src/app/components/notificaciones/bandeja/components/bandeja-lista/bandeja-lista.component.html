@@ -179,6 +179,42 @@
         >{{ nuevosTexto }}</span>
         <span class="bj-solo-lector" *ngIf="nuevosTexto && puedeHaberMas">{{ 'notificaciones.bandeja2.cuentaCargados' | translate }}</span>
       </button>
+      <!-- Ticket 1663: «En curso», chats abiertos con asesor (igual que «Nuevos»: cuenta lo cargado) -->
+      <button
+        type="button"
+        class="bj-filtro"
+        *ngIf="mostrarEnCurso"
+        [class.is-activo]="filtro.enCurso"
+        [attr.aria-pressed]="filtro.enCurso"
+        [attr.title]="'notificaciones.bandeja.enCurso.ayuda' | translate"
+        (click)="alternarEnCurso()"
+      >
+        {{ 'notificaciones.bandeja.enCurso.titulo' | translate }}
+        <span
+          class="bj-filtro__cuenta"
+          *ngIf="enCursoTexto"
+          [attr.title]="puedeHaberMas ? ('notificaciones.bandeja2.cuentaCargados' | translate) : null"
+        >{{ enCursoTexto }}</span>
+        <span class="bj-solo-lector" *ngIf="enCursoTexto && puedeHaberMas">{{ 'notificaciones.bandeja2.cuentaCargados' | translate }}</span>
+      </button>
+      <!-- Ticket 1663: sin responder hace más de 15 min (solo los chats que traen desde cuándo esperan) -->
+      <button
+        type="button"
+        class="bj-filtro"
+        *ngIf="mostrarEsperaLarga"
+        [class.is-activo]="filtro.esperaLarga"
+        [attr.aria-pressed]="filtro.esperaLarga"
+        [attr.title]="'notificaciones.bandeja.esperaLarga.ayuda' | translate: { n: minutosEsperaLarga }"
+        (click)="alternarEsperaLarga()"
+      >
+        {{ 'notificaciones.bandeja.esperaLarga.titulo' | translate: { n: minutosEsperaLarga } }}
+        <span
+          class="bj-filtro__cuenta"
+          *ngIf="esperaLargaTexto"
+          [attr.title]="puedeHaberMas ? ('notificaciones.bandeja2.cuentaCargados' | translate) : null"
+        >{{ esperaLargaTexto }}</span>
+        <span class="bj-solo-lector" *ngIf="esperaLargaTexto && puedeHaberMas">{{ 'notificaciones.bandeja2.cuentaCargados' | translate }}</span>
+      </button>
       <!-- Ticket 1660: un canal sin conectar se ofrece para conectarlo en Canales de atención -->
       <a
         class="bj-filtro bj-filtro--conectar"
@@ -373,6 +409,13 @@
         <span class="bj-fila__dueno" *ngIf="fila.motivo || fila.cierreDetalle">
           <i class="fa fa-lock" aria-hidden="true"></i>
           <span class="bj-fila__dueno-texto">{{ 'notificaciones.bandeja.cierre.cerrado' | translate: { motivo: fila.motivo || ('notificaciones.bandeja.cierre.sinMotivo' | translate) } }}{{ fila.cierreDetalle ? ' · ' + fila.cierreDetalle : '' }}</span>
+        </span>
+
+        <!-- Ticket 1663: hace cuánto espera el cliente a una persona (solo con el dato del hilo de atención y sin el
+             chip del ticket 1303, que ya lo dice con el objetivo de respuesta) -->
+        <span class="bj-fila__dueno" *ngIf="fila.esperaHace">
+          <i class="fa fa-clock-o" aria-hidden="true"></i>
+          <span class="bj-fila__dueno-texto">{{ 'notificaciones.bandeja.esperaFila' | translate: { hace: fila.esperaHace } }}</span>
         </span>
 
         <!-- Quién atiende y la cola, en una sola línea («Sin asignar» va en el filtro, no en cada fila) -->

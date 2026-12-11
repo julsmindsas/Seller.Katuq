@@ -82,6 +82,10 @@ export interface FiltroBandeja {
    * Solo cuenta en «Abiertos».
    */
   nuevos: boolean;
+  /** Ticket 1663: vista «En curso», chats abiertos con asesor (ver `esEnCurso`). Solo cuenta en «Abiertos». */
+  enCurso: boolean;
+  /** Ticket 1663: chats sin responder hace más de 15 minutos (ver `esEsperaLarga`). Solo cuenta en «Abiertos». */
+  esperaLarga: boolean;
   /** Búsqueda por nombre. */
   busqueda: string;
   /** Solo quien coordina: correo del asesor, 'sin-asignar' o null (todos). */
@@ -111,6 +115,8 @@ export const FILTRO_BANDEJA_VACIO: FiltroBandeja = {
   sinResponder: false,
   mios: false,
   nuevos: false,
+  enCurso: false,
+  esperaLarga: false,
   busqueda: "",
   asesor: null,
   colaId: null,

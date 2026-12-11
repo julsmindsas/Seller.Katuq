@@ -32,7 +32,20 @@ import {
   FiltroBandeja,
 } from "../../bandeja.models";
 import { MarcaEtiqueta, marcasDe } from "../../bandeja.catalogos";
-import { colaIdDe, contarSinResponder, esNuevo, esperaDeFila, filtrar, mezclar, normalizarTexto, telefonoDe } from "../../bandeja.util";
+import {
+  MINUTOS_ESPERA_LARGA,
+  colaIdDe,
+  contarSinResponder,
+  esEnCurso,
+  esEsperaLarga,
+  esNuevo,
+  esperaDeFila,
+  esperaDesdeMs,
+  filtrar,
+  mezclar,
+  normalizarTexto,
+  telefonoDe,
+} from "../../bandeja.util";
 import { textoMinutos } from "../bandeja-informes/bandeja-informes.util";
 
 /**
@@ -40,7 +53,10 @@ import { textoMinutos } from "../bandeja-informes/bandeja-informes.util";
  * ser el número o el nombre de un cliente, y lo guardado solo lleva claves internas.
  */
 export type FiltroListaGuardado = Partial<
-  Pick<FiltroBandeja, "canal" | "lineId" | "sinResponder" | "mios" | "nuevos" | "estado" | "etiqueta">
+  Pick<
+    FiltroBandeja,
+    "canal" | "lineId" | "sinResponder" | "mios" | "nuevos" | "enCurso" | "esperaLarga" | "estado" | "etiqueta"
+  >
 >;
 
 /** Una fila ya lista para pintar: se arma una vez por cambio de datos o de filtro, no en cada ciclo. */
@@ -68,6 +84,11 @@ interface FilaVista {
   motivo: string;
   /** Ticket 1671: fecha y quién cerró («03/12/2026 · Ana López»); vacío si no se sabe o está abierto. */
   cierreDetalle: string;
+  /**
+   * Ticket 1663: hace cuánto espera respuesta («hace 12 min»); vacío si no espera, si la fila no lo sabe o si ya se
+   * pinta la espera del ticket 1303 (`espera`, con objetivo de respuesta), para no decirlo dos veces.
+   */
+  esperaHace: string;
   /** Ticket 1671: el chat que se abrió desde Informes; va de primero y resaltado. */
   fijada: boolean;
   /** …y no cumple los filtros puestos (se muestra igual). */
@@ -107,7 +128,8 @@ export interface ChipFiltro {
  * distintivo de canal, el número de WhatsApp si hay varios, el dueño y los no leídos. Solo presenta y
  * filtra lo que le pasan: no llama a ningún servicio. Quien la aloja carga los datos y abre el chat.
  *
- * Filtros: canal, número, «Sin responder», «Míos», «Nuevos» y búsqueda por nombre. Todos locales, sobre lo cargado.
+ * Filtros: canal, número, «Sin responder», «Míos», «Nuevos», «En curso», «+15 min» y búsqueda por nombre. Todos
+ * locales, sobre lo cargado.
  */
 @Component({
   selector: "app-bandeja-lista",
@@ -213,6 +235,10 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
   sinResponderMas = false;
   /** Ticket 1663: cifra de «Nuevos» (sale de lo cargado: con más páginas por traer dice «3+»); vacío = 0. */
   nuevosTexto = "";
+  /** Ticket 1663: cifras de «En curso» y «+15 min», igual que «Nuevos» (de lo cargado, con «+»); vacío = 0. */
+  enCursoTexto = "";
+  esperaLargaTexto = "";
+  readonly minutosEsperaLarga = MINUTOS_ESPERA_LARGA;
   /** Cuántos de asesor, etiqueta, cola y número están puestos (cifra del botón «Filtros»). */
   filtrosActivos = 0;
   filtrosAbiertos = false;
@@ -281,6 +307,15 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
   /** Ticket 1663: «Nuevos» existe con la atención multiagente (hay dueños de chat) y solo en «Abiertos». */
   get mostrarNuevos(): boolean {
     return this.atencion && this.filtro.estado === "abiertos";
+  }
+
+  /** Ticket 1663: «En curso» y «+15 min», igual que «Nuevos»: con la atención multiagente y solo en «Abiertos». */
+  get mostrarEnCurso(): boolean {
+    return this.mostrarNuevos;
+  }
+
+  get mostrarEsperaLarga(): boolean {
+    return this.mostrarNuevos;
   }
 
   get mostrarAsesor(): boolean {
@@ -356,7 +391,10 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     this.cambiarFiltro({ sinResponder: !this.filtro.sinResponder });
   }
 
-  /** «Míos» y «Nuevos» se excluyen (un chat con dueño no está sin asignar): encender uno apaga el otro. */
+  /**
+   * «Nuevos» se excluye con «Míos» y con «En curso» (un chat sin asignar no tiene asesor): encender uno apaga el
+   * otro. «Míos» y «En curso» conviven (los míos que siguen abiertos); «+15 min» convive con todos.
+   */
   alternarMios(): void {
     const mios = !this.filtro.mios;
     this.cambiarFiltro(mios ? { mios, nuevos: false } : { mios });
@@ -364,7 +402,16 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
 
   alternarNuevos(): void {
     const nuevos = !this.filtro.nuevos;
-    this.cambiarFiltro(nuevos ? { nuevos, mios: false } : { nuevos });
+    this.cambiarFiltro(nuevos ? { nuevos, mios: false, enCurso: false } : { nuevos });
+  }
+
+  alternarEnCurso(): void {
+    const enCurso = !this.filtro.enCurso;
+    this.cambiarFiltro(enCurso ? { enCurso, nuevos: false } : { enCurso });
+  }
+
+  alternarEsperaLarga(): void {
+    this.cambiarFiltro({ esperaLarga: !this.filtro.esperaLarga });
   }
 
   buscar(texto: string): void {
@@ -405,6 +452,8 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
       sinResponder: f.sinResponder,
       mios: f.mios,
       nuevos: f.nuevos,
+      enCurso: f.enCurso,
+      esperaLarga: f.esperaLarga,
       estado: f.estado,
       etiqueta: f.etiqueta,
     });
@@ -433,7 +482,13 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     const pendiente: FiltroListaGuardado = {};
     if (typeof r.sinResponder === "boolean") listo.sinResponder = r.sinResponder;
     if (typeof r.mios === "boolean") listo.mios = r.mios;
-    if (typeof r.nuevos === "boolean") listo.nuevos = r.nuevos;
+    // Ticket 1663: «Nuevos», «En curso» y «+15 min» recordados esperan a la atención multiagente (sin ella su botón
+    // no existe y no se podrían apagar); con la atención, se aplican aunque se esté en «Cerrados» (ahí no filtran).
+    for (const k of ["nuevos", "enCurso", "esperaLarga"] as const) {
+      if (r[k] === true && !this.atencion) pendiente[k] = true;
+      else if (typeof r[k] === "boolean") listo[k] = r[k];
+    }
+    if (listo.nuevos && listo.enCurso) listo.enCurso = false;
     if (r.canal) {
       if (this.canalesDisponibles.includes(r.canal)) listo.canal = r.canal;
       else pendiente.canal = r.canal;
@@ -472,6 +527,10 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     this.cerradosCount = todas.filter((c) => c.cerrado).length;
     // Con la bandeja apagada nadie trae `cerrado` y el filtro se queda en «Abiertos».
     if (!this.mostrarEstado && this.filtro.estado !== "abiertos") this.filtro = { ...this.filtro, estado: "abiertos" };
+    // Ticket 1663: sin la atención no hay botones de «Nuevos», «En curso» ni «+15 min»: no filtran a escondidas.
+    if (!this.atencion && (this.filtro.nuevos || this.filtro.enCurso || this.filtro.esperaLarga)) {
+      this.filtro = { ...this.filtro, nuevos: false, enCurso: false, esperaLarga: false };
+    }
     if (this.filtro.etiqueta && !this.etiquetasCat.some((e) => e.id === this.filtro.etiqueta)) {
       this.filtro = { ...this.filtro, etiqueta: null };
     }
@@ -497,7 +556,9 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     // Ticket 1663: «Nuevos» se cuenta de lo cargado, con «+» si quedan páginas por traer.
     const ahoraMs = Date.now();
     const nuevosCount = todas.filter((c) => esNuevo(c, ahoraMs)).length;
-    this.nuevosTexto = nuevosCount > 0 ? `${nuevosCount}${this.puedeHaberMas ? "+" : ""}` : "";
+    this.nuevosTexto = this.cifraDeCargados(nuevosCount);
+    this.enCursoTexto = this.cifraDeCargados(todas.filter((c) => esEnCurso(c, ahoraMs)).length);
+    this.esperaLargaTexto = this.cifraDeCargados(todas.filter((c) => esEsperaLarga(c, ahoraMs)).length);
     this.chipsFiltro = this.armarChips();
     this.armarOpcionesCierre(todas);
     const f = this.filtro;
@@ -682,6 +743,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
       etiquetas: this.atencion ? marcasDe(c.etiquetas, this.etiquetasCat) : [],
       motivo: c.cerrado ? c.motivoCierre || "" : "",
       cierreDetalle: this.detalleDeCierre(c),
+      esperaHace: espera ? "" : this.esperaHaceDe(c),
       fijada: false,
       fueraDeFiltro: false,
       espera,
@@ -732,6 +794,16 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     if (!this.mostrarCola) return "";
     const id = colaIdDe(c, this.colas);
     return id ? this.colas.find((q) => q.id === id)?.nombre || "" : "";
+  }
+
+  /** Cifra de lo cargado, con «+» si quedan páginas por traer; vacío = 0. */
+  private cifraDeCargados(n: number): string {
+    return n > 0 ? `${n}${this.puedeHaberMas ? "+" : ""}` : "";
+  }
+
+  /** Ticket 1663: «hace 12 min» desde que el cliente espera a una persona (solo filas con el dato del hilo). */
+  private esperaHaceDe(c: ConversacionResumen): string {
+    return esperaDesdeMs(c) === null ? "" : this.tiempoRelativo(c.sinResponderDesde || "");
   }
 
   /** Mismo formato relativo del buzón de WhatsApp: ahora, minutos, horas, días y, después, la fecha. */
