@@ -4,3 +4,120 @@
 
 @include config-pagina;
 @include ayuda-piezas;
+
+// Ticket 1440: índice, «¿Te sirvió?» y relacionados. Ninguna clase con «p-»; los span llevan color y tamaño.
+
+.ay-indice {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  background: $cfg-tint;
+  border: 1px solid $cfg-line-soft;
+  border-radius: 11px;
+}
+
+.ay-indice__titulo,
+.ay-voto__pregunta,
+.ay-relacionados__titulo {
+  margin: 0 0 8px;
+  color: $cfg-muted;
+  font-size: 11.5px !important;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.ay-indice__lista {
+  margin: 0;
+  padding-left: 20px;
+  color: $cfg-muted;
+  font-size: 13.5px;
+
+  li { margin: 2px 0; }
+}
+
+.ay-indice__enlace {
+  appearance: none;
+  max-width: 100%;
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  color: $cfg-accent-ink;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  &:hover { text-decoration: underline; }
+}
+
+.ay-seccion { scroll-margin-top: 80px; }
+.ay-seccion:focus { outline: none; }
+
+.ay-voto {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid $cfg-line-soft;
+}
+
+.ay-voto__botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ay-voto__btn.is-activo {
+  background: $cfg-accent-soft;
+  border-color: $cfg-accent-ink;
+  color: $cfg-accent-ink !important;
+}
+
+.ay-voto__texto {
+  margin: 12px 0 0;
+  color: $cfg-body;
+  font-size: 13.5px;
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+
+.ay-voto__soporte {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.ay-relacionados { margin-top: 16px; }
+
+.ay-relacionados__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ay-relacionados__enlace {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 0;
+  border-bottom: 1px solid $cfg-line-soft;
+  color: $cfg-accent-ink;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-decoration: none;
+
+  i { color: $cfg-muted; font-size: 14px; }
+  &:hover .ay-relacionados__texto { text-decoration: underline; }
+}
+
+li:last-child > .ay-relacionados__enlace { border-bottom: 0; }
+
+.ay-relacionados__texto {
+  min-width: 0;
+  color: inherit;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}

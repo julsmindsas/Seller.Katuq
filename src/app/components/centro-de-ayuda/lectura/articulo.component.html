@@ -37,13 +37,61 @@
       <span class="ay-heredar" *ngIf="articulo.appliesToVersion">{{ 'centroAyuda.aplicaVersion' | translate:{ version: articulo.appliesToVersion } }}</span>
     </div>
 
+    <!-- Ticket 1440: índice con 2 títulos o más. Botones que bajan a la sección sin cambiar la URL. -->
+    <nav class="ay-indice" *ngIf="indice.length" [attr.aria-label]="'centroAyuda.indice.titulo' | translate">
+      <h2 class="ay-indice__titulo">{{ 'centroAyuda.indice.titulo' | translate }}</h2>
+      <ol class="ay-indice__lista">
+        <li *ngFor="let e of indice">
+          <button type="button" class="ay-indice__enlace" (click)="irASeccion(e.bloque)">{{ e.texto }}</button>
+        </li>
+      </ol>
+    </nav>
+
     <div class="ay-contenido">
-      <ng-container *ngFor="let b of bloques">
-        <h2 *ngIf="b.tipo === 'titulo'">{{ b.texto }}</h2>
+      <ng-container *ngFor="let b of bloques; let n = index">
+        <h2 *ngIf="b.tipo === 'titulo'" [id]="idSeccion(n)" tabindex="-1" class="ay-seccion">{{ b.texto }}</h2>
         <p *ngIf="b.tipo === 'parrafo'">{{ b.texto }}</p>
         <ul *ngIf="b.tipo === 'lista'"><li *ngFor="let i of b.items">{{ i }}</li></ul>
         <ol *ngIf="b.tipo === 'pasos'"><li *ngFor="let i of b.items">{{ i }}</li></ol>
       </ng-container>
     </div>
+
+    <!-- Ticket 1440: «¿Te sirvió?». La respuesta no se guarda; con «No» se ofrece soporte con el artículo ya escrito. -->
+    <section class="ay-voto" aria-live="polite">
+      <h2 class="ay-voto__pregunta">{{ 'centroAyuda.voto.pregunta' | translate }}</h2>
+      <div class="ay-voto__botones">
+        <button type="button" class="cfg-btn cfg-btn--sec ay-voto__btn" [class.is-activo]="respuesta === 'si'"
+          [attr.aria-pressed]="respuesta === 'si'" (click)="responder('si')">
+          <i class="pi pi-thumbs-up" aria-hidden="true"></i>
+          <span class="ay-heredar">{{ 'centroAyuda.voto.si' | translate }}</span>
+        </button>
+        <button type="button" class="cfg-btn cfg-btn--sec ay-voto__btn" [class.is-activo]="respuesta === 'no'"
+          [attr.aria-pressed]="respuesta === 'no'" (click)="responder('no')">
+          <i class="pi pi-thumbs-down" aria-hidden="true"></i>
+          <span class="ay-heredar">{{ 'centroAyuda.voto.no' | translate }}</span>
+        </button>
+      </div>
+      <p class="ay-voto__texto" *ngIf="respuesta === 'si'">{{ 'centroAyuda.voto.gracias' | translate }}</p>
+      <div class="ay-voto__soporte" *ngIf="respuesta === 'no'">
+        <p class="ay-voto__texto">{{ 'centroAyuda.voto.noTexto' | translate }}</p>
+        <a class="cfg-btn" routerLink="/soporte" [queryParams]="{ tipo: 'ayuda', articulo: articulo.id }">
+          <i class="pi pi-comments" aria-hidden="true"></i>
+          <span class="ay-heredar">{{ 'centroAyuda.voto.contactar' | translate }}</span>
+        </a>
+      </div>
+    </section>
   </article>
+
+  <!-- Ticket 1440: hasta 3 artículos del mismo módulo. Si falla o no hay, no sale. -->
+  <section class="cfg-card ay-articulo ay-relacionados" *ngIf="articulo && relacionados.length">
+    <h2 class="ay-relacionados__titulo">{{ 'centroAyuda.relacionados.titulo' | translate }}</h2>
+    <ul class="ay-relacionados__lista">
+      <li *ngFor="let a of relacionados; trackBy: porId">
+        <a class="ay-relacionados__enlace" [routerLink]="['/centro-de-ayuda/articulo', a.id]">
+          <i class="pi pi-book" aria-hidden="true"></i>
+          <span class="ay-relacionados__texto">{{ a.title }}</span>
+        </a>
+      </li>
+    </ul>
+  </section>
 </div>

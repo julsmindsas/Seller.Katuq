@@ -102,3 +102,44 @@ export function fechaCorta(iso: string | null | undefined): string {
   const d = new Date(iso);
   return isNaN(d.getTime()) ? '' : d.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
 }
+
+// ── Vista del artículo (ticket 1440, fase 2 de D-628) ────────────────
+
+/** Una entrada del índice «En este artículo»: el título y la posición de su bloque. */
+export interface EntradaIndice {
+  bloque: number;
+  texto: string;
+}
+
+/** `id` del h2 de un bloque, para que el índice baje a esa sección. */
+export function idSeccion(bloque: number): string {
+  return `ay-seccion-${bloque}`;
+}
+
+/** El índice sale solo si el artículo tiene 2 títulos o más; si no, lista vacía. */
+export function indiceDeBloques(bloques: BloqueTexto[] | null | undefined): EntradaIndice[] {
+  const entradas = (bloques || [])
+    .map((b, bloque) => ({ bloque, texto: String(b?.texto || '').trim(), esTitulo: b?.tipo === 'titulo' }))
+    .filter((e) => e.esTitulo && e.texto)
+    .map(({ bloque, texto }) => ({ bloque, texto }));
+  return entradas.length >= 2 ? entradas : [];
+}
+
+/** Hasta `max` artículos del mismo módulo, sin el que se está leyendo ni repetidos. */
+export function relacionadosDe<T extends { id?: string }>(lista: T[] | null | undefined, idActual: string, max = 3): T[] {
+  const vistos = new Set<string>([idActual]);
+  const salida: T[] = [];
+  for (const a of Array.isArray(lista) ? lista : []) {
+    const id = a?.id;
+    if (!id || vistos.has(id)) continue;
+    vistos.add(id);
+    salida.push(a);
+    if (salida.length >= max) break;
+  }
+  return salida;
+}
+
+/** ¿Sirve como id de artículo lo que llega por la URL? Solo letras, dígitos, «_» y «-», hasta 64. */
+export function idArticuloValido(valor: unknown): valor is string {
+  return typeof valor === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(valor);
+}

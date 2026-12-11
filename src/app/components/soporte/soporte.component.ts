@@ -11,6 +11,8 @@ import { CATEGORIAS_TICKET, CATEGORIA_POR_DEFECTO, subcategoriasDe } from '../..
 import { CompanyFeaturesService } from '../../shared/services/company-features.service';
 import { CentroAyudaService } from '../centro-de-ayuda/centro-ayuda.service';
 import { ArticuloAyuda } from '../centro-de-ayuda/centro-ayuda.models';
+import { idArticuloValido } from '../centro-de-ayuda/centro-ayuda-comun';
+import { normalizarRuta } from '../centro-de-ayuda/ayuda-para-pantalla';
 
 import { TranslateService } from '@ngx-translate/core';
 @Component({
@@ -93,6 +95,7 @@ export class SoporteComponent implements OnInit, OnDestroy {
   // Solo enlaces; no cambian la validación ni el envío del ticket.
   sugerenciasAyuda: ArticuloAyuda[] = [];
   private sugerenciasAyudaSub?: Subscription;
+  private precargaArticuloSub?: Subscription;
 
   constructor(
     private fb: FormBuilder,
@@ -154,9 +157,11 @@ export class SoporteComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     // Ticket 1443: «Nueva idea» (desde Mis Ideas) llega con ?tipo=idea y deja el tipo elegido.
-    const tipoInicial = this.router.parseUrl(this.router.url).queryParams['tipo'];
+    const consultaInicial = this.router.parseUrl(this.router.url).queryParams;
+    const tipoInicial = consultaInicial['tipo'];
     const tipo = this.tiposSolicitud.find((t) => t.key === tipoInicial);
     if (tipo) this.elegirTipo(tipo);
+    this.precargarDesdeArticulo(consultaInicial['articulo']);
     // Existing code remains...
     this.users = [{
       "id": "5",
@@ -199,6 +204,31 @@ export class SoporteComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sugerenciasAyudaSub?.unsubscribe();
+    this.precargaArticuloSub?.unsubscribe();
+  }
+
+  /**
+   * Ticket 1440: «¿Te sirvió? No» → Contactar soporte llega con ?articulo=<id>. El título sale del servidor (nunca de
+   * la URL) y solo se escribe en campos vacíos. Si el id no es válido o la petición falla, el formulario queda igual.
+   */
+  private precargarDesdeArticulo(id: unknown): void {
+    if (!idArticuloValido(id) || !this.features.isEnabled('centroDeAyuda')) return;
+    this.precargaArticuloSub = this.centroAyuda.articuloDeFondo(id).pipe(
+      catchError(() => of(null)),
+    ).subscribe((r) => {
+      const articulo = r?.data;
+      const titulo = String(articulo?.title || '').trim();
+      if (!titulo) return;
+      const asunto = this.ticketForm.get('asunto');
+      const descripcion = this.ticketForm.get('descripcion');
+      const enlace = `/centro-de-ayuda/articulo/${id}`;
+      const ruta = normalizarRuta(Array.isArray(articulo?.routes) ? articulo?.routes[0] : '');
+      let texto = this.translate.instant('soporte.soporte.leiArticuloNoResolvio', { titulo, enlace });
+      if (ruta) texto += ' ' + this.translate.instant('soporte.soporte.pantallaDelArticulo', { pantalla: `/${ruta}` });
+      // Sin emitir: no se vuelve a sugerir el mismo artículo que no le sirvió.
+      if (asunto && !String(asunto.value || '').trim()) asunto.setValue(titulo, { emitEvent: false });
+      if (descripcion && !String(descripcion.value || '').trim()) descripcion.setValue(texto);
+    });
   }
 
   /**

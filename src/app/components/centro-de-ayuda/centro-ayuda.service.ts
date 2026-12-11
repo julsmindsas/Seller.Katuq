@@ -67,6 +67,14 @@ export class CentroAyudaService extends BaseService {
     return this.get(`/v1/help-center/articles/${encodeURIComponent(id)}`);
   }
 
+  /** El mismo artículo, de fondo (precarga del formulario de soporte, ticket 1440): sin carga global ni aviso. */
+  articuloDeFondo(id: string): Observable<{ success: boolean; data: ArticuloAyuda }> {
+    return this.http.get<{ success: boolean; data: ArticuloAyuda }>(
+      `${environment.urlApi}/v1/help-center/articles/${encodeURIComponent(id)}`,
+      { context: new HttpContext().set(SKIP_LOADER, true).set(SIN_AVISO_NEGOCIO, true) },
+    );
+  }
+
   // ── Administración (Julsmind) ────────────────────────────────────────
 
   adminArticulos(filtros: FiltrosAdmin = {}): Observable<{ success: boolean; data: ArticuloAdmin[] }> {

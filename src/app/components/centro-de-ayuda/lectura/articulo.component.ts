@@ -2,11 +2,13 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { Subject } from 'rxjs';
-import { switchMap, takeUntil, tap } from 'rxjs/operators';
+import { Subject, of } from 'rxjs';
+import { catchError, map, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { CentroAyudaService } from '../centro-ayuda.service';
 import { ArticuloAyuda, BloqueTexto } from '../centro-ayuda.models';
-import { NOMBRE_MODULO, NOMBRE_TIPO, aBloques, fechaCorta, mensajeError } from '../centro-ayuda-comun';
+import {
+  EntradaIndice, NOMBRE_MODULO, NOMBRE_TIPO, aBloques, fechaCorta, idSeccion, indiceDeBloques, mensajeError, relacionadosDe,
+} from '../centro-ayuda-comun';
 
 /** Un artículo publicado, de Katuq o de la propia empresa. El texto se pinta con interpolación, nunca como HTML. */
 @Component({
@@ -19,6 +21,7 @@ import { NOMBRE_MODULO, NOMBRE_TIPO, aBloques, fechaCorta, mensajeError } from '
 export class ArticuloComponent implements OnInit, OnDestroy {
   readonly NOMBRE_MODULO = NOMBRE_MODULO;
   readonly NOMBRE_TIPO = NOMBRE_TIPO;
+  readonly idSeccion = idSeccion;
 
   articulo: ArticuloAyuda | null = null;
   bloques: BloqueTexto[] = [];
@@ -26,7 +29,14 @@ export class ArticuloComponent implements OnInit, OnDestroy {
   error: string | null = null;
   noEncontrado = false;
 
+  // Ticket 1440: índice, relacionados y «¿Te sirvió?». La respuesta no se guarda: solo decide qué se muestra.
+  indice: EntradaIndice[] = [];
+  relacionados: ArticuloAyuda[] = [];
+  respuesta: 'si' | 'no' | null = null;
+
   private readonly destroy$ = new Subject<void>();
+  /** El artículo cuyos relacionados se piden; `null` cancela la petición anterior al cambiar de artículo. */
+  private readonly relacionados$ = new Subject<ArticuloAyuda | null>();
 
   constructor(
     private readonly ruta: ActivatedRoute,
@@ -35,12 +45,33 @@ export class ArticuloComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    // Relacionados: mismo módulo, de fondo (sin carga global ni aviso). Si falla o no hay, el apartado no sale.
+    this.relacionados$.pipe(
+      switchMap((a) => !a?.module
+        ? of([] as ArticuloAyuda[])
+        : this.ayuda.articulosDeFondo({ module: a.module, limit: 6 }).pipe(
+          map((r) => relacionadosDe(r?.data, a.id, 3)),
+          catchError(() => of([] as ArticuloAyuda[])),
+        )),
+      takeUntil(this.destroy$),
+    ).subscribe((lista) => (this.relacionados = lista));
+
     this.ruta.paramMap.pipe(
-      tap(() => { this.cargando = true; this.error = null; this.noEncontrado = false; this.articulo = null; }),
+      tap(() => {
+        this.cargando = true; this.error = null; this.noEncontrado = false; this.articulo = null;
+        this.indice = []; this.relacionados = []; this.respuesta = null;
+        this.relacionados$.next(null);
+      }),
       switchMap((p) => this.ayuda.articulo(p.get('id') || '')),
       takeUntil(this.destroy$),
     ).subscribe({
-      next: (r) => { this.articulo = r.data; this.bloques = aBloques(r.data.content); this.cargando = false; },
+      next: (r) => {
+        this.articulo = r.data;
+        this.bloques = aBloques(r.data.content);
+        this.indice = indiceDeBloques(this.bloques);
+        this.cargando = false;
+        this.relacionados$.next(r.data);
+      },
       error: (e) => {
         this.cargando = false;
         if (e?.status === 404) this.noEncontrado = true;
@@ -55,4 +86,19 @@ export class ArticuloComponent implements OnInit, OnDestroy {
   }
 
   fecha(iso: string | null): string { return fechaCorta(iso); }
+
+  /** Baja a la sección sin cambiar la URL y le pasa el foco (el h2 lleva tabindex="-1"). */
+  irASeccion(bloque: number): void {
+    const destino = document.getElementById(idSeccion(bloque));
+    if (!destino) return;
+    destino.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    destino.focus({ preventScroll: true });
+  }
+
+  /** Solo cambia lo que se muestra: no se envía ni se guarda en ningún lado. */
+  responder(valor: 'si' | 'no'): void {
+    this.respuesta = valor;
+  }
+
+  porId(_: number, a: ArticuloAyuda): string { return a.id; }
 }
