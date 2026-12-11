@@ -194,18 +194,7 @@ interface FilterOption {
               <th *ngFor="let d of pivotData.rowDims" class="pivot-corner"></th>
             </ng-template>
             <th *ngFor="let h of hRow; let primera = first" [attr.colspan]="h.colspan" class="pivot-col-header">
-              {{ h.label }}
-              <!-- Con una sola medida no hay fila de medidas: su (i) va una vez, en «Total» o, sin totales, en la primera columna. -->
-              <app-info-metrica *ngIf="lvl === 0 && primera && !showTotals && pivotData.measures.length === 1" [result]="result" [columna]="pivotData.measures[0]"></app-info-metrica>
-            </th>
-            <th *ngIf="lvl === 0 && showTotals" [attr.rowspan]="pivotData.headerRows.length + (pivotShowsMeasureHeader ? 1 : 0)" class="pivot-total-header">
-              Total
-              <app-info-metrica *ngIf="pivotData.measures.length === 1" [result]="result" [columna]="pivotData.measures[0]"></app-info-metrica>
-            </th>
-            <th *ngFor="let h of hRow" [attr.colspan]="h.colspan" class="pivot-col-header">{{ h.esOtros ? ('dashboard.tabla.otros' | translate) : h.label }}</th>
-            <th *ngIf="lvl === 0 && showTotals" [attr.rowspan]="pivotData.headerRows.length + (pivotShowsMeasureHeader ? 1 : 0)" class="pivot-total-header">Total</th>
-            <th *ngFor="let h of hRow; let primera = first" [attr.colspan]="h.colspan" class="pivot-col-header">
-              {{ h.label }}
+              {{ h.esOtros ? ('dashboard.tabla.otros' | translate) : h.label }}
               <!-- Con una sola medida no hay fila de medidas: su (i) va una vez, en «Total» o, sin totales, en la primera columna. -->
               <app-info-metrica *ngIf="lvl === 0 && primera && !showTotals && pivotData.measures.length === 1" [result]="result" [columna]="pivotData.measures[0]"></app-info-metrica>
             </th>
