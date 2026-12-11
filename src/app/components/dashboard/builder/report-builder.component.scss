@@ -361,6 +361,17 @@ select:focus-visible { outline: 3px solid var(--ds-focus) !important; outline-of
   padding: 20px;
 }
 
+// D-551 D8 (ticket 1346): hora de los datos. `p` global trae letter-spacing: se neutraliza.
+.result-area .hora-datos {
+  margin: 0 0 12px;
+  color: var(--ds-muted);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: normal;
+
+  i { color: inherit; font-size: inherit; }
+}
+
 .result-empty,
 .result-error {
   text-align: center;

@@ -133,6 +133,11 @@ export interface ReportResult {
      * aplica la regla; si no, `null` o ausente (cifra calculada como siempre).
      */
     reglaVersion?: string | null;
+    /**
+     * D-551 5.5: cuándo calculó el backend este resultado (ISO, UTC). El front lo muestra
+     * en hora de Colombia («Datos de las…»); si no llega, no se pinta nada.
+     */
+    calculadoAt?: string;
   };
 }
 

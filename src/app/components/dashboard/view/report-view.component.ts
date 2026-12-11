@@ -10,6 +10,7 @@ import { ExtensionDeExporte, nombreDeArchivo } from '../model/nombre-archivo';
 import { agregarHojaDeDatos, ARGB_ACENTO, ARGB_ACENTO_SUAVE, camposSumables } from '../model/excel-reporte';
 import { SecurityService } from '../../../shared/services/security/security.service';
 import { OpcionTop, TOP_BARRAS_POR_OMISION } from '../../../shared/report-viz/top-con-otros';
+import { HoraDatosMemo, PartesHoraDatos } from '../model/hora-datos';
 
 import { ReportsService } from '../../../shared/services/dashboard/reports.service';
 import { findDimension, findMeasure, findSource } from '../model/source-catalog';
@@ -57,6 +58,13 @@ export class ReportViewComponent implements OnInit, OnDestroy {
   private reloj: Subscription | null = null;
 
   savedReport: SavedReport | null = null;
+
+  private readonly horaMemo = new HoraDatosMemo();
+
+  /** D-551 D8 (ticket 1346): «Datos de las…» en hora de Colombia; null si el backend no mandó `calculadoAt`. */
+  get horaDatos(): PartesHoraDatos | null {
+    return this.horaMemo.de(this.result?.meta?.calculadoAt, this.translate.currentLang);
+  }
 
   @ViewChild('vizContainer', { read: ElementRef }) vizContainer?: ElementRef<HTMLElement>;
 

@@ -45,6 +45,16 @@
               <i class="fa fa-info-circle me-1"></i>{{ 'dashboard.common.first1000' | translate }}
             </span>
           </ng-container>
+          <!-- D-551 D8 (ticket 1346): hora de los datos. «Actualizar» vuelve a calcular el mismo reporte; no se guarda nada. -->
+          <ng-container *ngIf="horaDatos as hora">
+            <span class="meta-sep">·</span>
+            <span class="hora-datos" [title]="'dashboard.horaDatos.ayuda' | translate">
+              <i class="fa fa-clock-o me-1" aria-hidden="true"></i>{{ 'dashboard.horaDatos.texto' | translate: hora }}
+            </span>
+            <button type="button" class="btn-actualizar" (click)="calcularDeNuevo()" [disabled]="running">
+              <i class="fa fa-refresh me-1" aria-hidden="true"></i>{{ 'dashboard.horaDatos.actualizar' | translate }}
+            </button>
+          </ng-container>
         </div>
       </div>
 

@@ -218,6 +218,10 @@
         </div>
 
         <ng-container *ngIf="result && !running">
+          <!-- D-551 D8 (ticket 1346): hora de los datos del resultado en pantalla. -->
+          <p *ngIf="horaDatos as hora" class="hora-datos" [title]="'dashboard.horaDatos.ayuda' | translate">
+            <i class="fa fa-clock-o me-1" aria-hidden="true"></i>{{ 'dashboard.horaDatos.texto' | translate: hora }}
+          </p>
           <app-viz-kpi *ngIf="activeVizTypes.has('kpi')" [result]="result"></app-viz-kpi>
           <app-viz-table *ngIf="activeVizTypes.has('table')" [result]="result" [pivot]="false"></app-viz-table>
           <app-viz-table *ngIf="activeVizTypes.has('pivot')" [result]="result" [pivot]="true"></app-viz-table>

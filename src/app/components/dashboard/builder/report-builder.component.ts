@@ -12,6 +12,7 @@ import { ExtensionDeExporte, nombreDeArchivo } from '../model/nombre-archivo';
 import { agregarHojaDeDatos, ARGB_ACENTO, ARGB_ACENTO_SUAVE, camposSumables } from '../model/excel-reporte';
 import { SecurityService } from '../../../shared/services/security/security.service';
 import { OpcionTop, TOP_BARRAS_POR_OMISION } from '../../../shared/report-viz/top-con-otros';
+import { HoraDatosMemo, PartesHoraDatos } from '../model/hora-datos';
 
 import { ReportsService } from '../../../shared/services/dashboard/reports.service';
 import { SOURCE_CATALOG, findDimension, findMeasure, findSource } from '../model/source-catalog';
@@ -157,6 +158,16 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
   /** Corta la consulta en curso: al cancelar, el navegador cierra la conexión y el backend deja de leer. */
   private cancelar$ = new Subject<void>();
   private reloj: Subscription | null = null;
+
+  private readonly horaMemo = new HoraDatosMemo();
+
+  /**
+   * D-551 D8 (ticket 1346): «Datos de las…» del resultado en pantalla, en hora de Colombia; null si el
+   * backend no mandó `calculadoAt`. Aquí no lleva «Actualizar»: el botón «Ejecutar» ya vuelve a calcular.
+   */
+  get horaDatos(): PartesHoraDatos | null {
+    return this.horaMemo.de(this.result?.meta?.calculadoAt, this.translate.currentLang);
+  }
 
   /** Contenedor de la visualización (table + chart + kpi). Capturable a imagen/PDF. */
   @ViewChild('vizContainer', { read: ElementRef }) vizContainer?: ElementRef<HTMLElement>;

@@ -257,6 +257,33 @@ button:focus-visible { outline: 3px solid var(--ds-focus) !important; outline-of
 .view-meta .meta-sep { color: #c9c6dc; }
 .view-meta .meta-info { color: var(--ds-accent-ink); }
 
+// D-551 D8 (ticket 1346): hora de los datos y «Actualizar». El span lo crea *ngIf: color y tamaño propios.
+.view-meta .hora-datos {
+  color: var(--ds-muted);
+  font-size: 12px;
+
+  i { color: inherit; font-size: inherit; }
+}
+
+.view-meta .btn-actualizar {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--ds-line);
+  border-radius: 11px;
+  background: var(--ds-surface);
+  color: var(--ds-accent-ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: normal;
+  cursor: pointer;
+
+  &:hover:not(:disabled) { background: var(--ds-accent-soft); }
+  &:disabled { opacity: .55; cursor: default; }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 1px; }
+}
+
 @media (max-width: 767.98px) {
   .view-body { padding: 16px; }
   .view-title { max-width: 100%; white-space: normal; }
