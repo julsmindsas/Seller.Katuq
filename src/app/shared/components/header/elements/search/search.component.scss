@@ -213,25 +213,25 @@
 :host-context(body.dark-only) {
   .search-full {
     .form-group {
-      background: #1b1826;
-      border-color: #2c2740;
+      background: var(--ds-surface);
+      border-color: var(--ds-connector);
     }
 
     input.form-control-plaintext { color: #d9d6e8; }
 
     .search-panel {
-      background: #1b1826;
-      border-color: #2c2740;
+      background: var(--ds-surface);
+      border-color: var(--ds-connector);
       box-shadow: 0 22px 44px -24px rgba(0, 0, 0, .6);
     }
 
-    .search-group + .search-group { border-top-color: #262233; }
+    .search-group + .search-group { border-top-color: var(--ds-line); }
 
     .result-row {
-      &:hover { background: #221e33; }
+      &:hover { background: var(--ds-row-hover); }
       .row-icon.pedido { background: #262138; color: #b3a5ff; }
-      .row-icon.menu { background: #262233; color: #b9b5cc; }
-      .row-body .row-title { color: #f2f0fa; }
+      .row-icon.menu { background: var(--ds-line); color: var(--ds-body); }
+      .row-body .row-title { color: var(--ds-ink); }
     }
   }
 }

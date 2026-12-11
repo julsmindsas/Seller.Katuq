@@ -6,31 +6,31 @@
 :host ::ng-deep .p-button {
   border-radius: 11px;
   font-weight: 700;
-  background: #5F3FE0;
-  border-color: #5F3FE0;
-  color: #fff;
+  background: var(--ds-accent);
+  border-color: var(--ds-accent);
+  color: var(--ds-on-accent);
 }
-:host ::ng-deep .p-button:enabled:hover { background: #4a2fc0; border-color: #4a2fc0; color: #fff; }
+:host ::ng-deep .p-button:enabled:hover { background: var(--ds-accent-hover); border-color: var(--ds-accent-hover); color: var(--ds-on-accent); }
 :host ::ng-deep .p-button:focus { box-shadow: 0 0 0 3px rgba(124, 92, 255, .25); }
 :host ::ng-deep .p-button.p-button-outlined {
-  background: #fff;
-  border: 1px solid #e4e2ef;
-  color: #5b5878;
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-line-strong);
+  color: var(--ds-body);
 }
-:host ::ng-deep .p-button.p-button-outlined:enabled:hover { background: #faf9fe; border-color: #d9cffb; color: #5F3FE0; }
-:host ::ng-deep .p-button.p-button-outlined.p-button-secondary { background: #fff; border-color: #e4e2ef; color: #5b5878; }
-:host ::ng-deep .p-button.p-button-text { background: transparent; border-color: transparent; color: #5F3FE0; }
-:host ::ng-deep .p-button.p-button-text:enabled:hover { background: #efe9ff; border-color: transparent; color: #5F3FE0; }
-:host ::ng-deep .p-button.p-button-text.p-button-danger { color: #D64545; }
-:host ::ng-deep .p-button.p-button-text.p-button-danger:enabled:hover { background: #FDECEC; color: #D64545; }
+:host ::ng-deep .p-button.p-button-outlined:enabled:hover { background: var(--ds-surface-2); border-color: #d9cffb; color: var(--ds-accent-ink); }
+:host ::ng-deep .p-button.p-button-outlined.p-button-secondary { background: var(--ds-surface); border-color: var(--ds-line-strong); color: var(--ds-body); }
+:host ::ng-deep .p-button.p-button-text { background: transparent; border-color: transparent; color: var(--ds-accent-ink); }
+:host ::ng-deep .p-button.p-button-text:enabled:hover { background: var(--ds-accent-soft); border-color: transparent; color: var(--ds-accent-ink); }
+:host ::ng-deep .p-button.p-button-text.p-button-danger { color: var(--ds-err); }
+:host ::ng-deep .p-button.p-button-text.p-button-danger:enabled:hover { background: var(--ds-err-soft); color: var(--ds-err); }
 
 :host ::ng-deep .p-card {
   border-radius: 16px;
-  border: 1px solid #ececf4;
+  border: 1px solid var(--ds-line);
   box-shadow: 0 1px 3px rgba(30, 20, 80, .04);
-  color: #211F3A;
+  color: var(--ds-ink);
 }
-:host ::ng-deep .p-card .p-card-title { font-size: 16px; font-weight: 800; color: #211F3A; }
+:host ::ng-deep .p-card .p-card-title { font-size: 16px; font-weight: 800; color: var(--ds-ink); }
 
 :host ::ng-deep .p-tag {
   padding: 3px 10px;
@@ -39,47 +39,47 @@
   font-weight: 800;
   letter-spacing: .4px;
   text-transform: uppercase;
-  background: #efe9ff;
-  color: #5F3FE0;
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-ink);
 }
-:host ::ng-deep .p-tag.p-tag-success { background: #E6F7EE; color: #1E874B; }
-:host ::ng-deep .p-tag.p-tag-danger { background: #FDECEC; color: #D64545; }
-:host ::ng-deep .p-tag.p-tag-warning { background: #FFF1DF; color: #D9820A; }
-:host ::ng-deep .p-tag.p-tag-info { background: #E7F1FF; color: #1E6FD9; }
+:host ::ng-deep .p-tag.p-tag-success { background: var(--ds-ok-soft); color: var(--ds-ok); }
+:host ::ng-deep .p-tag.p-tag-danger { background: var(--ds-err-soft); color: var(--ds-err); }
+:host ::ng-deep .p-tag.p-tag-warning { background: var(--ds-warn-soft); color: var(--ds-warn); }
+:host ::ng-deep .p-tag.p-tag-info { background: var(--ds-info-soft); color: var(--ds-info); }
 
-:host ::ng-deep .p-progressbar { background: #efe9ff; border-radius: 20px; }
-:host ::ng-deep .p-progressbar .p-progressbar-value { background: #5F3FE0; }
+:host ::ng-deep .p-progressbar { background: var(--ds-accent-soft); border-radius: 20px; }
+:host ::ng-deep .p-progressbar .p-progressbar-value { background: var(--ds-accent); }
 
 :host ::ng-deep .p-datatable .p-datatable-wrapper { overflow-x: auto; border-radius: 11px; }
 :host ::ng-deep .p-datatable .p-datatable-thead > tr > th {
-  background: #faf9fe;
-  color: #8f8bab;
+  background: var(--ds-surface-2);
+  color: var(--ds-muted);
   font-size: 10.5px;
   font-weight: 800;
   letter-spacing: .5px;
   text-transform: uppercase;
-  border-color: #f1f0f7;
+  border-color: var(--ds-line-soft);
 }
-:host ::ng-deep .p-datatable .p-datatable-tbody > tr { color: #211F3A; }
-:host ::ng-deep .p-datatable .p-datatable-tbody > tr > td { border-color: #f1f0f7; font-size: 13px; }
-:host ::ng-deep .p-datatable .p-datatable-tbody > tr:not(.p-highlight):hover { background: #faf9ff !important; }
-:host ::ng-deep .p-datatable .p-datatable-tbody > tr.p-highlight { background: #efe9ff; color: #5F3FE0; }
+:host ::ng-deep .p-datatable .p-datatable-tbody > tr { color: var(--ds-ink); }
+:host ::ng-deep .p-datatable .p-datatable-tbody > tr > td { border-color: var(--ds-line-soft); font-size: 13px; }
+:host ::ng-deep .p-datatable .p-datatable-tbody > tr:not(.p-highlight):hover { background: var(--ds-row-hover) !important; }
+:host ::ng-deep .p-datatable .p-datatable-tbody > tr.p-highlight { background: var(--ds-accent-soft); color: var(--ds-accent-ink); }
 :host ::ng-deep .p-paginator { background: transparent; border: 0; }
 :host ::ng-deep .p-paginator .p-paginator-pages .p-paginator-page { border-radius: 9px; }
-:host ::ng-deep .p-paginator .p-paginator-pages .p-paginator-page.p-highlight { background: #5F3FE0; border-color: #5F3FE0; color: #fff; }
+:host ::ng-deep .p-paginator .p-paginator-pages .p-paginator-page.p-highlight { background: var(--ds-accent); border-color: var(--ds-accent); color: var(--ds-on-accent); }
 
 :host ::ng-deep .p-dropdown,
 :host ::ng-deep .p-calendar .p-inputtext {
   border-radius: 10px;
-  border-color: #e9e7f3;
-  background: #f5f4fa;
+  border-color: var(--ds-control-border);
+  background: var(--ds-chip-bg);
 }
 :host ::ng-deep .p-dropdown:not(.p-disabled).p-focus,
 :host ::ng-deep .p-inputtext:enabled:focus {
-  border-color: #7C5CFF;
+  border-color: var(--ds-focus);
   box-shadow: 0 0 0 3px rgba(124, 92, 255, .15);
 }
-:host ::ng-deep .p-calendar .p-datepicker-trigger { background: #5F3FE0; border-color: #5F3FE0; }
+:host ::ng-deep .p-calendar .p-datepicker-trigger { background: var(--ds-accent); border-color: var(--ds-accent); }
 
 /* ── Logs de sincronización ── */
 .filtros .row > [class*="col-"] { margin-bottom: 0.5rem; }
@@ -88,21 +88,21 @@
   cursor: pointer;
 }
 
-.celda-texto { color: #211F3A; font-size: 13px; }
+.celda-texto { color: var(--ds-ink); font-size: 13px; }
 .celda-fecha { font-size: 12.5px; }
 
 /* El color del ícono llega por [style.color] con los tonos viejos; se lleva al tema. */
-td > i[style*="rgb(99, 102, 241)"] { color: #5F3FE0 !important; }
-td > i[style*="rgb(239, 68, 68)"] { color: #D64545 !important; }
+td > i[style*="rgb(99, 102, 241)"] { color: var(--ds-accent-ink) !important; }
+td > i[style*="rgb(239, 68, 68)"] { color: var(--ds-err) !important; }
 
 .text-monospace {
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .json-viewer {
-  background: #faf9fe;
-  color: #211F3A;
-  border: 1px solid #ececf4;
+  background: var(--ds-surface-2);
+  color: var(--ds-ink);
+  border: 1px solid var(--ds-line);
   border-radius: 11px;
   padding: 1rem;
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -120,21 +120,21 @@ td > i[style*="rgb(239, 68, 68)"] { color: #D64545 !important; }
   font-weight: 800 !important;
   letter-spacing: .5px;
   text-transform: uppercase;
-  color: #8f8bab !important;
+  color: var(--ds-muted) !important;
 }
 
-.event-detail p { color: #211F3A; letter-spacing: normal; }
+.event-detail p { color: var(--ds-ink); letter-spacing: normal; }
 
 .event-detail .alert-danger {
-  background: #FDECEC;
+  background: var(--ds-err-soft);
   border: 1px solid #f3c9c9;
-  color: #D64545;
+  color: var(--ds-err);
   border-radius: 11px;
 }
 
 :host ::ng-deep .p-dialog .p-dialog-content,
 :host ::ng-deep .p-dialog .p-dialog-header,
-:host ::ng-deep .p-dialog .p-dialog-footer { color: #211F3A; }
+:host ::ng-deep .p-dialog .p-dialog-footer { color: var(--ds-ink); }
 :host ::ng-deep .p-dialog { border-radius: 16px; overflow: hidden; }
 
 :host ::ng-deep .p-dropdown {

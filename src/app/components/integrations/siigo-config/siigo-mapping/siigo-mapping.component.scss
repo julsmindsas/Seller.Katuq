@@ -1,10 +1,10 @@
 // Diseño Katuq (D-516): superficie lila plana, labels UPPERCASE muted y guía con el acento.
 .mapping-container {
   padding: 16px;
-  background-color: #faf9fe;
+  background-color: var(--ds-surface-2);
   border-radius: 16px;
-  border: 1px solid #ececf4;
-  color: #211F3A;
+  border: 1px solid var(--ds-line);
+  color: var(--ds-ink);
 }
 
 .mapping-grid {
@@ -27,11 +27,11 @@
     font-weight: 800;
     letter-spacing: .5px;
     text-transform: uppercase;
-    color: #8f8bab;
+    color: var(--ds-muted);
 
     i {
       margin-right: 6px;
-      color: #5F3FE0;
+      color: var(--ds-accent-ink);
     }
   }
 
@@ -40,7 +40,7 @@
   }
 
   small {
-    color: #8f8bab;
+    color: var(--ds-muted);
     font-size: 0.75rem;
   }
 }
@@ -48,14 +48,14 @@
 .puc-guide {
   margin-top: 20px;
   padding: 12px;
-  background-color: #efe9ff;
+  background-color: var(--ds-accent-soft);
   border-radius: 11px;
 
   h4 {
     margin: 0 0 10px 0;
     font-size: 0.85rem;
     font-weight: 800;
-    color: #5F3FE0;
+    color: var(--ds-accent-ink);
 
     i {
       margin-right: 6px;
@@ -70,10 +70,10 @@
 
   .puc-item {
     font-size: 0.8rem;
-    color: #211F3A;
+    color: var(--ds-ink);
 
     strong {
-      color: #5F3FE0;
+      color: var(--ds-accent-ink);
       margin-right: 4px;
     }
   }

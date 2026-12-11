@@ -2,27 +2,17 @@
 @import '../../../shared/styles/config-pagina';
 @include config-pagina;
 
-$acento: #5f3fe0;
-$ink: #211f3a;
-$muted: #8f8bab;
-$linea: #ececf4;
-$chip-bg: #f5f4fa;
-$chip-borde: #e9e7f3;
-$exito: #1e874b;
-$exito-bg: #e6f7ee;
-$alerta: #d9820a;
-$alerta-bg: #fff1df;
-$error-bg: #fdecec;
+// Modo oscuro (D-502, ticket 1180): colores en var(--ds-*) con el mismo valor claro que las variables Sass de antes.
 
 .mc {
-  color: $ink;
+  color: var(--ds-ink);
   max-width: 900px;
 
   &__titulo { margin: 0; }
   &__sub { max-width: 640px; }
 
   &__aviso {
-    background: $error-bg;
+    background: var(--ds-err-soft);
     border: 1px solid rgba(214, 69, 69, 0.25);
     border-radius: 14px;
     padding: 12px 16px;
@@ -37,8 +27,8 @@ $error-bg: #fdecec;
   }
 
   &__tarjeta {
-    background: #fff;
-    border: 1px solid $linea;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-line);
     border-radius: 16px;
     padding: 20px;
     box-shadow: 0 1px 3px rgba(30, 20, 80, 0.04);
@@ -59,12 +49,12 @@ $error-bg: #fdecec;
     font-size: 10.5px;
     font-weight: 800;
     text-transform: uppercase;
-    background: $chip-bg;
-    color: $muted;
-    border: 1px solid $chip-borde;
+    background: var(--ds-chip-bg);
+    color: var(--ds-muted);
+    border: 1px solid var(--ds-control-border);
 
-    &.is-conectado { background: $exito-bg; color: $exito; border-color: rgba(30,135,75,.2); }
-    &.is-reconectar { background: $alerta-bg; color: $alerta; border-color: rgba(217,130,10,.25); }
+    &.is-conectado { background: var(--ds-ok-soft); color: var(--ds-ok); border-color: rgba(30,135,75,.2); }
+    &.is-reconectar { background: var(--ds-warn-soft); color: var(--ds-warn); border-color: rgba(217,130,10,.25); }
   }
 
   &__explicacion { font-size: 12.5px; line-height: 1.5; color: #6b6786; margin: 0 0 14px; }
@@ -73,14 +63,14 @@ $error-bg: #fdecec;
   &__nota {
     font-size: 12px;
     line-height: 1.5;
-    color: $muted;
+    color: var(--ds-muted);
     letter-spacing: normal;
     margin: -6px 0 14px;
   }
 
   /* Rechazo al conectar: par fuerte / fondo suave de alerta, plano. */
   &__alerta {
-    background: $alerta-bg;
+    background: var(--ds-warn-soft);
     border: 1px solid rgba(217, 130, 10, 0.25);
     border-radius: 10px;
     padding: 10px 12px;
@@ -97,13 +87,13 @@ $error-bg: #fdecec;
     margin: 0;
     font-size: 12.5px;
     line-height: 1.5;
-    color: $ink;
+    color: var(--ds-ink);
     letter-spacing: normal;
   }
 
   &__cuenta {
-    background: #faf9fe;
-    border: 1px solid $chip-borde;
+    background: var(--ds-surface-2);
+    border: 1px solid var(--ds-control-border);
     border-radius: 10px;
     padding: 10px 12px;
     margin-bottom: 14px;
@@ -114,7 +104,7 @@ $error-bg: #fdecec;
     font-weight: 800;
     letter-spacing: 0.7px;
     text-transform: uppercase;
-    color: $muted;
+    color: var(--ds-muted);
   }
   &__cuenta-nombre { font-size: 13px; font-weight: 700; }
 
@@ -134,7 +124,7 @@ $error-bg: #fdecec;
     i { margin-top: 2px; font-size: 12px; color: inherit; }
   }
 
-  &__btn:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+  &__btn:focus-visible { outline: 3px solid var(--ds-focus) !important; outline-offset: 2px; }
 
   &__btn {
     border-radius: 11px;
@@ -145,16 +135,16 @@ $error-bg: #fdecec;
     border: none;
 
     &--primario {
-      background: $acento;
-      color: #fff;
+      background: var(--ds-accent);
+      color: var(--ds-on-accent);
       box-shadow: 0 8px 18px -8px rgba(95, 63, 224, 0.7);
-      &:hover:not(:disabled):not([aria-disabled='true']) { background: #4a2fc0; }
+      &:hover:not(:disabled):not([aria-disabled='true']) { background: var(--ds-accent-hover); }
     }
     &--ghost {
-      background: #fff;
-      border: 1px solid #e4e2ef;
-      color: #5b5878;
-      &:hover:not(:disabled):not([aria-disabled='true']) { border-color: $acento; color: $acento; }
+      background: var(--ds-surface);
+      border: 1px solid var(--ds-line-strong);
+      color: var(--ds-body);
+      &:hover:not(:disabled):not([aria-disabled='true']) { border-color: var(--ds-accent-ink); color: var(--ds-accent-ink); }
     }
     // Sin ser administrador el botón sigue enfocable (aria-disabled) para que el lector lea por qué no se puede.
     &:disabled, &[aria-disabled='true'] { opacity: .5; cursor: not-allowed; box-shadow: none; }
@@ -162,7 +152,7 @@ $error-bg: #fdecec;
 
   &__cargando, &__pie {
     font-size: 12.5px;
-    color: $muted;
+    color: var(--ds-muted);
     margin: 0;
     letter-spacing: normal;
   }

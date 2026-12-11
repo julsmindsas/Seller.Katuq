@@ -138,9 +138,9 @@
     cursor: not-allowed;
   }
   &--primary {
-    background: #5F3FE0;
-    color: #fff;
-    border-color: #4a2fc0;
+    background: var(--ds-accent);
+    color: var(--ds-on-accent);
+    border-color: var(--ds-accent-hover);
     &:hover {
       background: #1e40af;
     }
@@ -488,6 +488,6 @@
     cursor: pointer;
     padding: 2px 4px;
     border-radius: 6px;
-    &:focus-visible { outline: 3px solid #7C5CFF !important; }
+    &:focus-visible { outline: 3px solid var(--ds-focus) !important; }
   }
 }

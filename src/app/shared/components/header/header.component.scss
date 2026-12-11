@@ -295,25 +295,25 @@
 // ================= MODO OSCURO =================
 :host-context(body.dark-only) {
   .page-header {
-    background: rgba(20, 18, 28, .72);
-    border-bottom-color: #262233;
+    background: rgba(var(--ds-canvas-rgb), .72);
+    border-bottom-color: var(--ds-line);
 
     .header-logos-section {
       .logo-link.katuq-logo {
         .logo-light { display: none; }
         .logo-dark { display: block; }
       }
-      .logo-divider { background: #2c2740; }
+      .logo-divider { background: var(--ds-connector); }
     }
 
     .nav-right .nav-menus {
       > li.language-nav,
       > li > button.mode,
       > li.onhover-dropdown:not(.profile-nav) {
-        background: #1b1826;
-        border-color: #2c2740;
+        background: var(--ds-surface);
+        border-color: var(--ds-connector);
 
-        &:hover { background: #221e33; border-color: #3a3355; }
+        &:hover { background: var(--ds-row-hover); border-color: #3a3355; }
       }
 
       > li > button.mode { color: #b3a5ff; }
@@ -324,12 +324,12 @@
     .current_lang .lang .lang-txt { color: #d9d6e8; }
 
     .more_lang {
-      background: #1b1826;
-      border-color: #2c2740;
+      background: var(--ds-surface);
+      border-color: var(--ds-connector);
 
       .lang {
         color: #a9a5bf;
-        &:hover { background: #221e33; color: #cfc5ff; }
+        &:hover { background: var(--ds-row-hover); color: #cfc5ff; }
       }
     }
   }

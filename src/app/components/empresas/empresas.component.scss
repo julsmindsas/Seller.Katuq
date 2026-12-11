@@ -9,7 +9,7 @@
 
 :host {
   display: block;
-  background: $em-tint;
+  background: var(--ds-surface-2);
   min-height: 100%;
 }
 
@@ -17,7 +17,7 @@
   max-width: 1240px;
   margin: 0 auto;
   padding: 28px 24px 40px;
-  color: $em-ink;
+  color: var(--ds-ink);
   font-size: 14px;
 }
 
@@ -43,7 +43,7 @@
   font-size: 18px;
   font-weight: normal;
   line-height: 1.2;
-  color: $em-ink;
+  color: var(--ds-ink);
 }
 
 .em-texto {
@@ -51,9 +51,9 @@
   font-size: 13.5px;
   line-height: 1.5;
   letter-spacing: normal;
-  color: $em-body;
+  color: var(--ds-body);
 
-  strong { color: $em-ink; }
+  strong { color: var(--ds-ink); }
 }
 
 .em-panel {
@@ -75,8 +75,8 @@
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: $em-tile;
-  color: $em-accent;
+  background: var(--ds-tile);
+  color: var(--ds-accent-ink);
   display: grid;
   place-items: center;
   font-size: 18px;
@@ -87,7 +87,7 @@
   font-size: 13px;
   color: $em-muted;
 
-  i { margin-right: 8px; color: $em-accent; }
+  i { margin-right: 8px; color: var(--ds-accent-ink); }
 }
 
 .modo-aviso {
@@ -97,15 +97,15 @@
   margin-bottom: 14px;
   padding: 11px 14px;
   border-radius: 11px;
-  background: $em-accent-soft;
+  background: var(--ds-accent-soft);
   border: 1px solid $em-accent-line;
   font-size: 13px;
   line-height: 1.45;
-  color: $em-body;
+  color: var(--ds-body);
 
-  i { margin-top: 2px; color: $em-accent; }
+  i { margin-top: 2px; color: var(--ds-accent-ink); }
   // El span trae el tamaño de una regla global (11px): se fija aquí.
-  .modo-aviso-txt { font-size: 13px; letter-spacing: normal; color: $em-body; }
+  .modo-aviso-txt { font-size: 13px; letter-spacing: normal; color: var(--ds-body); }
 }
 
 .modo-opciones {
@@ -122,23 +122,23 @@
   text-align: left;
   font: inherit;
   color: inherit;
-  background: $em-tint;
-  border: 1px solid $em-chip-border;
+  background: var(--ds-surface-2);
+  border: 1px solid var(--ds-control-border);
   border-radius: 14px;
   cursor: pointer;
   transition: border-color .15s ease, background .15s ease, transform .15s ease, box-shadow .15s ease;
 
   &:hover:not(:disabled) {
     border-color: $em-accent-line;
-    background: #fff;
+    background: var(--ds-surface);
     transform: translateY(-1px);
     box-shadow: $em-shadow-float;
   }
 
   &.activa,
   &.activa:hover:not(:disabled) {
-    border-color: $em-accent;
-    background: $em-accent-soft;
+    border-color: var(--ds-accent-ink);
+    background: var(--ds-accent-soft);
     box-shadow: 0 0 0 3px rgba($em-accent, .12);
     transform: none;
   }
@@ -154,7 +154,7 @@
   margin-top: 1px;
   border-radius: 50%;
   border: 1.5px solid #cfcbe6;
-  background: #fff;
+  background: var(--ds-surface);
   color: #fff;
   display: grid;
   place-items: center;
@@ -163,8 +163,8 @@
 }
 
 .modo-opcion.activa .modo-check {
-  background: $em-accent;
-  border-color: $em-accent;
+  background: var(--ds-accent);
+  border-color: var(--ds-accent);
 }
 
 .modo-opcion-txt {
@@ -178,13 +178,13 @@
     font-size: 15px;
     font-weight: normal;
     line-height: 1.25;
-    color: $em-ink;
+    color: var(--ds-ink);
   }
 
   small {
     font-size: 12.5px;
     line-height: 1.45;
-    color: $em-body;
+    color: var(--ds-body);
   }
 }
 
@@ -202,11 +202,11 @@
   font-size: 12.5px;
   line-height: 1.5;
   letter-spacing: normal;
-  color: $em-body;
+  color: var(--ds-body);
 
   i { margin-top: 3px; color: $em-muted; }
-  .modo-nota-txt { font-size: 12.5px; letter-spacing: normal; color: $em-body; }
-  strong { color: $em-ink; }
+  .modo-nota-txt { font-size: 12.5px; letter-spacing: normal; color: var(--ds-body); }
+  strong { color: var(--ds-ink); }
 }
 
 // ── Carga ───────────────────────────────────────────────────────────────────
@@ -221,7 +221,7 @@
   width: 40px;
   height: 40px;
   border: 4px solid $em-chip-bg;
-  border-top-color: $em-accent;
+  border-top-color: var(--ds-accent-ink);
   border-radius: 50%;
   animation: em-giro 1s linear infinite;
 }
@@ -281,8 +281,8 @@
   &.activo,
   &.activo:hover:not(:disabled) {
     border-color: $em-accent-line;
-    background: $em-accent-soft;
-    color: $em-accent;
+    background: var(--ds-accent-soft);
+    color: var(--ds-accent-ink);
   }
 
   i { font-size: 12px; }
@@ -292,8 +292,8 @@
   margin-bottom: 16px;
   padding: 16px;
   border-radius: 14px;
-  background: $em-tint;
-  border: 1px solid $em-line-soft;
+  background: var(--ds-surface-2);
+  border: 1px solid var(--ds-line-soft);
 }
 
 .em-filtros__grid {
@@ -325,15 +325,15 @@
       width: 100%;
       min-height: 44px;
       border-radius: 10px;
-      border: 1px solid $em-chip-border;
-      background: $em-chip-bg;
+      border: 1px solid var(--ds-control-border);
+      background: var(--ds-chip-bg);
       box-shadow: none;
       transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
 
       &:not(.p-disabled):hover { border-color: $em-accent-line; }
       &.p-focus,
       &:focus {
-        background: #fff;
+        background: var(--ds-surface);
         border-color: $em-accent-line;
         box-shadow: 0 0 0 3px $em-accent-soft;
       }
@@ -342,8 +342,8 @@
     .p-calendar { display: flex; width: 100%; }
     .p-calendar .p-datepicker-trigger {
       border-radius: 0 10px 10px 0;
-      background: $em-accent;
-      border-color: $em-accent;
+      background: var(--ds-accent);
+      border-color: var(--ds-accent);
     }
     .p-calendar .p-inputtext { border-radius: 10px 0 0 10px; }
     .p-multiselect .p-multiselect-label,
@@ -351,7 +351,7 @@
       display: flex;
       align-items: center;
       font-size: 14px;
-      color: $em-ink;
+      color: var(--ds-ink);
     }
     .p-multiselect .p-multiselect-label.p-placeholder,
     .p-dropdown .p-dropdown-label.p-placeholder { color: $em-muted; }
@@ -359,7 +359,7 @@
 
   .em-tabla {
     .p-datatable-wrapper {
-      border: 1px solid $em-line;
+      border: 1px solid var(--ds-line);
       border-radius: 14px;
       overflow: auto;
     }
@@ -380,28 +380,28 @@
     }
 
     .p-datatable-tbody > tr {
-      background: #fff;
+      background: var(--ds-surface);
       transition: background .12s ease;
 
       > td {
         padding: 14px;
         border: 0;
-        border-bottom: 1px solid $em-line-soft;
+        border-bottom: 1px solid var(--ds-line-soft);
         font-size: 13px;
-        color: $em-ink;
+        color: var(--ds-ink);
         vertical-align: middle;
       }
 
       &:last-child > td { border-bottom: 0; }
-      &:hover { background: #faf9ff; }
+      &:hover { background: var(--ds-row-hover); }
     }
 
     .p-paginator {
       padding: 12px 14px;
-      background: #fff;
+      background: var(--ds-surface);
       border: 0;
-      border-top: 1px solid $em-line;
-      color: $em-body;
+      border-top: 1px solid var(--ds-line);
+      color: var(--ds-body);
 
       .p-paginator-first,
       .p-paginator-prev,
@@ -412,23 +412,23 @@
         height: 36px;
         margin: 0 2px;
         border-radius: 10px;
-        color: $em-body;
+        color: var(--ds-body);
 
-        &:not(.p-disabled):not(.p-highlight):hover { background: $em-accent-soft; color: $em-accent; }
+        &:not(.p-disabled):not(.p-highlight):hover { background: var(--ds-accent-soft); color: var(--ds-accent-ink); }
       }
 
       .p-paginator-pages .p-paginator-page.p-highlight {
-        background: $em-accent-soft;
+        background: var(--ds-accent-soft);
         border-color: $em-accent-line;
-        color: $em-accent;
+        color: var(--ds-accent-ink);
         font-weight: 700;
       }
 
       .p-dropdown {
         height: 36px;
         border-radius: 10px;
-        border: 1px solid $em-chip-border;
-        background: $em-chip-bg;
+        border: 1px solid var(--ds-control-border);
+        background: var(--ds-chip-bg);
         box-shadow: none;
       }
     }
@@ -446,7 +446,7 @@
   font-family: $em-mono;
   font-size: 12.5px;
   font-weight: 600;
-  color: $em-ink;
+  color: var(--ds-ink);
 }
 
 .em-celda {
@@ -459,15 +459,15 @@
 .em-nombre {
   font-family: $em-display;
   font-size: 13.5px;
-  color: $em-ink;
+  color: var(--ds-ink);
 }
 
-.em-dato { font-size: 13px; letter-spacing: normal; color: $em-body; }
+.em-dato { font-size: 13px; letter-spacing: normal; color: var(--ds-body); }
 .em-meta { font-size: 11.5px; color: $em-muted; }
 
 // _reset.scss fija en todo enlace text-decoration: none !important y letter-spacing: 1px.
 .em-enlace {
-  color: $em-accent;
+  color: var(--ds-accent-ink);
   letter-spacing: normal;
 
   &:hover { text-decoration: underline !important; }
@@ -488,9 +488,9 @@
   &--ok { background: $em-ok-soft; color: $em-ok-text; border-color: rgba($em-ok, .25); }
   &--off { background: $em-err-soft; color: $em-err; border-color: rgba($em-err, .2); }
   &--neutro {
-    background: $em-chip-bg;
-    color: $em-body;
-    border-color: $em-chip-border;
+    background: var(--ds-chip-bg);
+    color: var(--ds-body);
+    border-color: var(--ds-control-border);
     font-size: 11.5px;
     letter-spacing: 0;
     text-transform: none;
@@ -520,14 +520,14 @@
   height: 34px;
   padding: 0;
   border-radius: 10px;
-  border: 1px solid $em-ghost-border;
-  background: #fff;
-  color: $em-body;
+  border: 1px solid var(--ds-line-strong);
+  background: var(--ds-surface);
+  color: var(--ds-body);
   font-size: 13px;
   cursor: pointer;
   transition: border-color .15s ease, color .15s ease, background .15s ease;
 
-  &:hover { border-color: $em-accent-line; color: $em-accent; background: $em-accent-soft; }
+  &:hover { border-color: $em-accent-line; color: var(--ds-accent-ink); background: var(--ds-accent-soft); }
   @include em-foco-visible;
 }
 
@@ -544,7 +544,7 @@
     font-family: $em-display;
     font-size: 15px;
     font-weight: normal;
-    color: $em-ink;
+    color: var(--ds-ink);
   }
 
   small { font-size: 12.5px; color: $em-muted; }
@@ -556,8 +556,8 @@
     height: 64px;
     margin-bottom: 8px;
     border-radius: 16px;
-    background: $em-tile;
-    color: $em-accent;
+    background: var(--ds-tile);
+    color: var(--ds-accent-ink);
     font-size: 22px;
   }
 }

@@ -1614,6 +1614,11 @@ body.dark-only {
     &.active { background: var(--ds-tile); color: #cfc5ff; }
   }
 
+  // Canales previstos (D-509): par oscuro de .submenu-future, información sin hover de enlace.
+  // Va después de la regla de enlaces para ganarle con la misma especificidad. muted: 6,35:1 sobre surface.
+  .submenu-future,
+  .submenu-future:hover { background: transparent; color: var(--ds-muted); }
+
   .menu-link.collapsed-link .fila-ico { background: var(--ds-surface-2); }
   .search-section .search-results .search-result-link .search-result-grupo { color: #a9a5bf !important; }
   .panel-flotante { background: var(--ds-surface); border-color: var(--ds-connector); }

@@ -42,7 +42,7 @@
       font-size: 1rem;
       flex-shrink: 0;
 
-      &.bg-primary { background: #5F3FE0; }
+      &.bg-primary { background: var(--ds-accent); }
       &.bg-success { background: #10b981; }
       &.bg-warning { background: #f59e0b; }
       &.bg-info { background: #1E6FD9; }

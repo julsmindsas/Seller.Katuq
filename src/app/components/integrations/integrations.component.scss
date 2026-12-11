@@ -793,7 +793,7 @@ form[formGroup] {
       border: none;
 
       &:hover {
-        background: #4a2fc0;
+        background: var(--ds-accent-hover);
       }
     }
 
@@ -1177,7 +1177,7 @@ form[formGroup] {
     cursor: text;
 
     &:focus {
-      outline: 2px solid #1E6FD9;
+      outline: 2px solid var(--ds-info);
       outline-offset: 1px;
     }
   }
@@ -1788,7 +1788,7 @@ form[formGroup] {
   dt { font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--kc-muted); }
   dd { margin: 0; font-family: var(--kc-font-head); font-weight: 800; font-size: 17px; color: var(--kc-ink); overflow-wrap: anywhere; }
 }
-.dk .dkt button:focus-visible, .dk .dkt-volver:focus-visible { outline: 3px solid #7C5CFF !important; }
+.dk .dkt button:focus-visible, .dk .dkt-volver:focus-visible { outline: 3px solid var(--ds-focus) !important; }
 
 @media (max-width: 991px) {
   .dk .dkt-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }

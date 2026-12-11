@@ -61,7 +61,7 @@
     margin: 0 0 4px;
     font-size: 15px;
     font-weight: 800;
-    color: #211F3A;
+    color: var(--ds-ink);
     cursor: pointer;
   }
 }
@@ -92,7 +92,7 @@
     transition: transform .15s ease;
   }
 
-  &:checked { background: #5F3FE0; }
+  &:checked { background: var(--ds-accent); }
   &:checked::after { transform: translateX(20px); }
 }
 
@@ -100,54 +100,54 @@
   display: block;
   font-size: 12.5px;
   line-height: 1.5;
-  color: #8f8bab;
+  color: var(--ds-muted);
 }
 
 // ── Iconos y textos de apoyo ──
 .dsh-icono {
   margin-right: 6px;
-  color: #5F3FE0;
+  color: var(--ds-accent-ink);
 
-  &--ok { color: #1E874B; }
+  &--ok { color: var(--ds-ok); }
 }
 
-.dsh-req { color: #D64545; }
+.dsh-req { color: var(--ds-err); }
 
 // ── Formulario ──
 .cfg-pagina {
   .form-control {
-    border-color: #e4e2ef;
+    border-color: var(--ds-line-strong);
     border-radius: 11px;
-    color: #211F3A;
+    color: var(--ds-ink);
 
     &:focus {
-      border-color: #5F3FE0;
+      border-color: var(--ds-accent-ink);
       box-shadow: 0 0 0 3px rgba(95, 63, 224, .15);
     }
   }
 
   .input-group-text {
-    background: #faf9fe;
-    border-color: #e4e2ef;
-    color: #5b5878;
+    background: var(--ds-surface-2);
+    border-color: var(--ds-line-strong);
+    color: var(--ds-body);
   }
 
   .form-check-input { accent-color: #5F3FE0; }
-  .form-check-label { color: #211F3A; }
+  .form-check-label { color: var(--ds-ink); }
   label.cfg-label { display: block; margin-bottom: 6px; }
 }
 
 .dsh-switch:disabled { cursor: not-allowed; opacity: .6; }
 
 .is-invalid {
-  border-color: #D64545 !important;
+  border-color: var(--ds-err) !important;
 }
 
 .invalid-feedback {
   width: 100%;
   margin-top: 4px;
   font-size: 12.5px;
-  color: #D64545;
+  color: var(--ds-err);
 }
 
 // ── Resumen ──
@@ -159,22 +159,22 @@
   padding: 0;
   list-style: none;
   font-size: 13.5px;
-  color: #5b5878;
+  color: var(--ds-body);
 
-  strong { color: #211F3A; margin-right: 4px; }
+  strong { color: var(--ds-ink); margin-right: 4px; }
 }
 
 .dsh-tag {
   display: inline-block;
   padding: 3px 10px;
   border-radius: 20px;
-  background: #f5f4fa;
-  border: 1px solid #e9e7f3;
-  color: #5b5878;
+  background: var(--ds-chip-bg);
+  border: 1px solid var(--ds-control-border);
+  color: var(--ds-body);
   font-size: 12px;
   font-weight: 700;
 
-  &--ok { background: #E6F7EE; border-color: #E6F7EE; color: #1E874B; }
+  &--ok { background: var(--ds-ok-soft); border-color: #E6F7EE; color: var(--ds-ok); }
 }
 
 // ── Pie de acciones ──

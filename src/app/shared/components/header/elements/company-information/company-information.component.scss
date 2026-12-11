@@ -80,10 +80,10 @@
 
 :host-context(body.dark-only) {
     .company-brand .company-brand-name {
-        color: #f2f0fa;
+        color: var(--ds-ink);
     }
     .company-brand .company-brand-logo {
-        background: #1b1826;
-        border-color: #2c2740;
+        background: var(--ds-surface);
+        border-color: var(--ds-connector);
     }
 }

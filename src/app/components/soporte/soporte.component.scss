@@ -370,7 +370,7 @@ select.ct-input { cursor: pointer; font-size: 13.5px; }
 
   i { flex: 0 0 auto; font-size: 12px; }
   &:hover .ct-ayuda-texto { text-decoration: underline; }
-  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+  &:focus-visible { outline: 3px solid var(--ds-focus) !important; outline-offset: 2px; }
 }
 
 .ct-ayuda-texto { flex: 1; min-width: 0; color: $acento; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
@@ -594,8 +594,8 @@ select.ct-input { cursor: pointer; font-size: 13.5px; }
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #5F3FE0;
-  color: #fff;
+  background: var(--ds-accent);
+  color: var(--ds-on-accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -695,8 +695,8 @@ select.ct-input { cursor: pointer; font-size: 13.5px; }
   align-items: center;
   justify-content: center;
   gap: 9px;
-  background: $acento;
-  color: #fff;
+  background: var(--ds-accent);
+  color: var(--ds-on-accent);
   border: none;
   border-radius: 13px;
   padding: 14px;

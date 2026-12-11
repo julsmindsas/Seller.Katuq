@@ -124,7 +124,7 @@
       height: 0;
 
       &:checked + .wa-bot__toggle-slider {
-        background: #5f3fe0;
+        background: var(--ds-accent);
 
         &::before {
           transform: translateX(18px);
@@ -254,9 +254,9 @@
   &__save {
     padding: 8px 18px;
     border-radius: 11px;
-    border: 1px solid #5f3fe0;
-    background: #5f3fe0;
-    color: #fff;
+    border: 1px solid var(--ds-accent);
+    background: var(--ds-accent);
+    color: var(--ds-on-accent);
     font-weight: 600;
 
     &:hover:not(:disabled) {

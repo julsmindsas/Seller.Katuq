@@ -16,7 +16,8 @@ const RAIZ = path.resolve(__dirname, '../..');
 const COMPONENTES = path.join(RAIZ, 'src/app/components');
 // Pantallas sin menu (publica, Registrese, cambio de contrasena, agentes de voz y video, resultados de pago).
 const SIEMPRE_CLARO = ['publica', 'change-password', 'privacy-policy', 'terms-conditions', 'payment-callback', 'subscription-callback',
-  'catalogo-publico', 'cotizacion-publica', 'encuesta-publica', 'report-public', 'sitio-publico', 'sitio-render', 'onboarding', 'loader', 'katuq-flow'];
+  'catalogo-publico', 'cotizacion-publica', 'encuesta-publica', 'report-public', 'sitio-publico', 'sitio-render', 'onboarding', 'loader', 'katuq-flow',
+  'diagnostic-survey']; // diagnostic-survey es /registrarse (BlankComponent, sin shell): siempre en claro.
 const AGENTES = /(voice|video)-agent|voz|video-agente/i;
 
 function hojas(dir, salida = []) {

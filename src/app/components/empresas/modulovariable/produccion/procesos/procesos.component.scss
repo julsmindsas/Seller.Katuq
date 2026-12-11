@@ -6,14 +6,14 @@
 
 :host ::ng-deep .pr-organigrama .p-organizationchart {
   .p-organizationchart-node-content {
-    border: 1px solid #ececf4;
+    border: 1px solid var(--ds-line);
     border-radius: 11px;
-    background: #fff;
-    color: #211F3A;
+    background: var(--ds-surface);
+    color: var(--ds-ink);
     box-shadow: 0 1px 3px rgba(30, 20, 80, .04);
   }
-  .p-organizationchart-node-content.p-organizationchart-selectable-node:not(.p-highlight):hover { background: #faf9ff; }
-  .p-organizationchart-node-content.p-highlight { background: #efe9ff; border-color: #ddd3fb; color: #5F3FE0; }
+  .p-organizationchart-node-content.p-organizationchart-selectable-node:not(.p-highlight):hover { background: var(--ds-row-hover); }
+  .p-organizationchart-node-content.p-highlight { background: var(--ds-accent-soft); border-color: #ddd3fb; color: var(--ds-accent-ink); }
   .p-organizationchart-line-down { background: #d9cffb; }
   .p-organizationchart-line-left { border-right-color: #d9cffb; }
   .p-organizationchart-line-top { border-top-color: #d9cffb; }
@@ -21,20 +21,20 @@
 }
 
 :host ::ng-deep .cfg-form .p-picklist {
-  .p-picklist-header { background: #faf9fe; border-color: #ececf4; color: #8f8bab; font-size: 10.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
-  .p-picklist-list { border-color: #ececf4; }
-  .p-picklist-item.p-highlight { background: #efe9ff; color: #5F3FE0; }
-  .p-picklist-buttons .p-button { background: #5F3FE0; border-color: #5F3FE0; border-radius: 11px; }
-  .p-picklist-buttons .p-button:enabled:hover { background: #4a2fc0; border-color: #4a2fc0; }
+  .p-picklist-header { background: var(--ds-surface-2); border-color: var(--ds-line); color: var(--ds-muted); font-size: 10.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
+  .p-picklist-list { border-color: var(--ds-line); }
+  .p-picklist-item.p-highlight { background: var(--ds-accent-soft); color: var(--ds-accent-ink); }
+  .p-picklist-buttons .p-button { background: var(--ds-accent); border-color: var(--ds-accent); border-radius: 11px; }
+  .p-picklist-buttons .p-button:enabled:hover { background: var(--ds-accent-hover); border-color: var(--ds-accent-hover); }
 }
 
 // Modales de la pantalla (ng-template)
-.mo-cabeza { border-bottom: 1px solid #ececf4; padding: 16px 20px; }
-.mo-titulo { margin: 0; font-size: 18px; font-weight: 800; color: #211F3A; letter-spacing: normal; }
+.mo-cabeza { border-bottom: 1px solid var(--ds-line); padding: 16px 20px; }
+.mo-titulo { margin: 0; font-size: 18px; font-weight: 800; color: var(--ds-ink); letter-spacing: normal; }
 .mo-cerrar { background: transparent; border: 0; padding: 0 4px; line-height: 1; cursor: pointer; }
-.mo-cerrar__x { color: #8f8bab !important; font-size: 24px !important; }
-.mo-cerrar:hover .mo-cerrar__x { color: #5F3FE0 !important; }
-.mo-pie { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #f1f0f7; padding: 12px 20px; }
-.mo-linea { border-color: #ececf4; opacity: 1; }
-.modal-body { padding: 20px; color: #211F3A; }
+.mo-cerrar__x { color: var(--ds-muted) !important; font-size: 24px !important; }
+.mo-cerrar:hover .mo-cerrar__x { color: var(--ds-accent-ink) !important; }
+.mo-pie { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--ds-line-soft); padding: 12px 20px; }
+.mo-linea { border-color: var(--ds-line); opacity: 1; }
+.modal-body { padding: 20px; color: var(--ds-ink); }
 .modal-body p, .modal-body label, .modal-body span, .modal-body a { letter-spacing: normal; }

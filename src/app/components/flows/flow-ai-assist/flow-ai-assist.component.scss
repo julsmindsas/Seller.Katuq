@@ -1,55 +1,46 @@
 // Panel de asistencia IA del editor de flows con el aspecto Katuq (D-131/D-400):
 // plano, acento #5F3FE0, sin border-left de acento ni violetas paralelos.
-$fa-accent: #5F3FE0;
-$fa-accent-hover: #4a2fc0;
-$fa-accent-2: #7C5CFF;
-$fa-accent-soft: #efe9ff;
-$fa-ink: #211F3A;
-$fa-body: #5b5878;
-$fa-muted: #8f8bab;
-$fa-line: #ececf4;
-$fa-line-soft: #f1f0f7;
-$fa-tint: #faf9fe;
+// Modo oscuro (D-502, ticket 1180): colores en var(--ds-*) con el mismo valor claro que las variables Sass de antes.
 
 .ai-panel {
   padding: 16px;
   font-family: 'Geometr415', system-ui, sans-serif;
-  border-left: 1px solid $fa-line;
-  background: #fff;
-  color: $fa-ink;
+  border-left: 1px solid var(--ds-line);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
   height: 100%;
   display: flex;
   flex-direction: column;
   gap: 12px;
 
   p, button, span, small { letter-spacing: normal; }
-  :focus-visible { outline: 3px solid $fa-accent-2 !important; outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--ds-focus) !important; outline-offset: 2px; }
 }
 
-header h3 { margin: 0; font-weight: 800; font-size: 16px; color: $fa-ink; }
-header small { color: $fa-muted; font-size: 12px; }
+header h3 { margin: 0; font-weight: 800; font-size: 16px; color: var(--ds-ink); }
+header small { color: var(--ds-muted); font-size: 12px; }
 
 .prompt-input {
   width: 100%;
   padding: 10px 12px;
-  background: #f5f4fa;
-  border: 1px solid #e9e7f3;
+  background: var(--ds-chip-bg);
+  border: 1px solid var(--ds-control-border);
   border-radius: 11px;
-  color: $fa-ink;
+  color: var(--ds-ink);
   font-family: inherit;
   font-size: 13px;
   resize: vertical;
   min-height: 80px;
 
-  &:focus { outline: none; background: #fff; border-color: $fa-accent-2; box-shadow: 0 0 0 3px rgba(124, 92, 255, .15); }
+  &:focus { outline: none; background: var(--ds-surface); border-color: var(--ds-focus); box-shadow: 0 0 0 3px rgba(124, 92, 255, .15); }
 }
 
 .actions { display: flex; gap: 8px; }
 .btn-primary {
   min-height: 40px;
-  background: $fa-accent;
-  color: #fff;
-  border: 1px solid $fa-accent;
+  background: var(--ds-accent);
+  color: var(--ds-on-accent);
+  border: 1px solid var(--ds-accent);
   border-radius: 11px;
   padding: 0 16px;
   cursor: pointer;
@@ -57,16 +48,16 @@ header small { color: $fa-muted; font-size: 12px; }
   font-weight: 700;
   box-shadow: 0 8px 18px -8px rgba(95, 63, 224, .7);
 }
-.btn-primary:hover:not(:disabled) { background: $fa-accent-hover; border-color: $fa-accent-hover; }
+.btn-primary:hover:not(:disabled) { background: var(--ds-accent-hover); border-color: var(--ds-accent-hover); }
 .btn-primary:disabled { background: #d8d4ea; border-color: #d8d4ea; box-shadow: none; cursor: not-allowed; }
 
-.examples .hint { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: $fa-muted; margin-bottom: 4px; }
+.examples .hint { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: var(--ds-muted); margin-bottom: 4px; }
 .examples ul { list-style: none; padding: 0; margin: 0; }
 .examples li { margin-bottom: 4px; }
 .example-link {
   background: none;
   border: none;
-  color: $fa-accent;
+  color: var(--ds-accent-ink);
   cursor: pointer;
   font-size: 12px;
   padding: 4px 0;
@@ -74,26 +65,26 @@ header small { color: $fa-muted; font-size: 12px; }
 }
 .example-link:hover { text-decoration: underline; }
 
-.error { padding: 10px 12px; border-radius: 11px; background: #FDECEC; color: #D64545; font-size: 12px; }
+.error { padding: 10px 12px; border-radius: 11px; background: var(--ds-err-soft); color: var(--ds-err); font-size: 12px; }
 
 .result {
   padding: 12px;
-  background: $fa-tint;
+  background: var(--ds-surface-2);
   border: 1px solid #eeecf7;
   border-radius: 11px;
 }
 .result header { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
 .badge { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
-.badge.kai { background: $fa-accent-soft; color: $fa-accent; }
-.badge.fallback { background: #FFF1DF; color: #D9820A; }
-.confidence { font-size: 11px; color: $fa-muted; }
-.result h4 { margin: 4px 0; font-size: 14px; font-weight: 800; color: $fa-ink; }
-.result p { font-size: 12px; color: $fa-body; margin: 4px 0 8px; }
-.flow-preview { display: flex; gap: 12px; font-size: 11px; color: $fa-body; margin-bottom: 8px; }
-.flow-preview span { color: $fa-body; font-size: 11px; }
+.badge.kai { background: var(--ds-accent-soft); color: var(--ds-accent-ink); }
+.badge.fallback { background: var(--ds-warn-soft); color: var(--ds-warn); }
+.confidence { font-size: 11px; color: var(--ds-muted); }
+.result h4 { margin: 4px 0; font-size: 14px; font-weight: 800; color: var(--ds-ink); }
+.result p { font-size: 12px; color: var(--ds-body); margin: 4px 0 8px; }
+.flow-preview { display: flex; gap: 12px; font-size: 11px; color: var(--ds-body); margin-bottom: 8px; }
+.flow-preview span { color: var(--ds-body); font-size: 11px; }
 
 .history { margin-top: auto; }
-.history h4 { font-size: 10.5px; font-weight: 800; color: $fa-muted; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 4px; }
+.history h4 { font-size: 10.5px; font-weight: 800; color: var(--ds-muted); text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 4px; }
 .history ul { list-style: none; padding: 0; margin: 0; max-height: 160px; overflow-y: auto; }
 .history-item {
   display: flex;
@@ -102,11 +93,11 @@ header small { color: $fa-muted; font-size: 12px; }
   width: 100%;
   background: none;
   border: none;
-  border-bottom: 1px solid $fa-line-soft;
+  border-bottom: 1px solid var(--ds-line-soft);
   padding: 6px 0;
   text-align: left;
   cursor: pointer;
 }
-.history-item:hover { background: $fa-tint; }
-.prompt-snippet { font-size: 12px; color: $fa-ink; }
-.history-item small { color: $fa-muted; font-size: 10px; }
+.history-item:hover { background: var(--ds-surface-2); }
+.prompt-snippet { font-size: 12px; color: var(--ds-ink); }
+.history-item small { color: var(--ds-muted); font-size: 10px; }
