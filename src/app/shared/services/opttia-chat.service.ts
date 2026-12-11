@@ -4,6 +4,9 @@ import { environment } from '../../../environments/environment';
 import { OpttiaSupportConfirmationService } from './opttia-support-confirmation.service';
 import { OpttiaSupportState } from './opttia-support-state';
 import { OpttiaSupportView } from './opttia-support.types';
+import { OpttiaApprovalService } from './opttia-approval.service';
+import { OpttiaApprovalState } from './opttia-approval-state';
+import { OPTTIA_APPROVAL_EVENT, OPTTIA_APPROVAL_TOOL, OpttiaApprovalView } from './opttia-approval.types';
 import { contextoDeConversacion, pantallaParaOpttia } from './opttia-pantalla';
 import { Observable } from 'rxjs';
 import { hayReferencias, hayTarjetas, limpiarReferencias, OpttiaTarjetas, validarTarjetas } from './opttia-tarjetas';
@@ -52,6 +55,8 @@ export interface OpttiaInterrupt {
 
 interface OpttiaSseEvent {
   proposal?: unknown;
+  approval?: unknown;
+  value?: unknown;
   draft?: unknown;
   result?: unknown;
   access?: OpttiaAccess;
@@ -92,7 +97,7 @@ export class OpttiaChatService implements OnDestroy {
 
   get canSend(): boolean {
     const access = this.accessSubject.value;
-    return !!access && access.allowed && (access.remaining === -1 || access.remaining > 0) && !this.supportSubmitting;
+    return !!access && access.allowed && (access.remaining === -1 || access.remaining > 0) && !this.supportSubmitting && !this.approvalSubmitting;
   }
 
   hasTool(name: string): boolean {
@@ -151,6 +156,7 @@ export class OpttiaChatService implements OnDestroy {
       }
       this.accessSubject.next(access);
       this.support.setEnabled(access.supportTicketCreation === true);
+      this.approval.setEnabled(access.tools.includes(OPTTIA_APPROVAL_TOOL));
     } catch (error: any) {
       if (this.readSession()?.token === session.token) this.errorSubject.next(error.message || 'No se pudo verificar el cupo.');
     } finally {
@@ -190,10 +196,14 @@ export class OpttiaChatService implements OnDestroy {
   private readonly tarjetasEndpoint = `${environment.urlApi}/v1/opttia/tarjetas`;
   private readonly support: OpttiaSupportState;
   readonly support$: Observable<OpttiaSupportView | null>;
+  private readonly approval: OpttiaApprovalState;
+  readonly approval$: Observable<OpttiaApprovalView | null>;
+  get approvalSubmitting(): boolean { return this.approval?.submitting === true; }
   get supportSubmitting(): boolean { return this.support?.submitting === true; }
   private readonly sessionChanged = () => {
     this.support.synchronize(this.commerceContext.resolve());
-    if (localStorage.getItem(this.consentStorageKey) !== 'accepted') this.support.reset();
+    this.approval.synchronize(this.commerceContext.resolve());
+    if (localStorage.getItem(this.consentStorageKey) !== 'accepted') { this.support.reset(); this.approval.reset(); }
   };
 
   get isSending(): boolean {
@@ -219,17 +229,23 @@ export class OpttiaChatService implements OnDestroy {
   constructor(
     private readonly ngZone: NgZone,
     private readonly commerceContext: KatuqCommerceContextService,
-    confirmation: OpttiaSupportConfirmationService
+    confirmation: OpttiaSupportConfirmationService,
+    approval: OpttiaApprovalService
   ) {
     this.support = new OpttiaSupportState(confirmation, () => this.commerceContext.resolve(),
       () => localStorage.getItem(this.consentStorageKey) === 'accepted');
     this.support$ = this.support.view$;
+    this.approval = new OpttiaApprovalState(approval, () => this.commerceContext.resolve(),
+      () => localStorage.getItem(this.consentStorageKey) === 'accepted');
+    this.approval$ = this.approval.view$;
     window.addEventListener('storage', this.sessionChanged);
     window.addEventListener('focus', this.sessionChanged);
   }
 
   confirmSupport(): Promise<void> { return this.support.confirm(); }
   cancelSupport(): void { this.support.cancel(); }
+  confirmApproval(reason?: string): Promise<void> { return this.approval.confirm(reason); }
+  cancelApproval(): void { this.approval.cancel(); }
 
   /** Evita mostrar por un instante la conversación de otra sesión del navegador. */
   prepareForCurrentSession(): void {
@@ -375,6 +391,7 @@ export class OpttiaChatService implements OnDestroy {
 
   clear(): void {
     this.support.reset();
+    this.approval.reset();
     this.cancel();
     this.conversationEpoch++;
     this.sessionId = null;
@@ -390,6 +407,7 @@ export class OpttiaChatService implements OnDestroy {
   ngOnDestroy(): void {
     this.cancel();
     this.support.reset();
+    this.approval.reset();
     window.removeEventListener('storage', this.sessionChanged);
     window.removeEventListener('focus', this.sessionChanged);
   }
@@ -434,11 +452,17 @@ export class OpttiaChatService implements OnDestroy {
     if (event.type === 'katuq:ACCESS' && event.access) {
       this.accessSubject.next(event.access);
       this.support.setEnabled(event.access.supportTicketCreation === true);
+      this.approval.setEnabled(Array.isArray(event.access.tools) && event.access.tools.includes(OPTTIA_APPROVAL_TOOL));
       return;
     }
     const type = event.customType || event.type;
 
     switch (type) {
+      case OPTTIA_APPROVAL_EVENT:
+        // Tolerante: si el evento no llega o viene raro, no pasa nada.
+        this.approval.setEnabled(this.hasTool(OPTTIA_APPROVAL_TOOL));
+        this.approval.receive(event.proposal || event.approval || event.value);
+        break;
       case 'katuq:SUPPORT_PROPOSAL':
       case 'katuq:SUPPORT_DRAFT':
       case 'katuq:SUPPORT_RESULT':
