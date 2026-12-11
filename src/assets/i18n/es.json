@@ -11466,6 +11466,7 @@
   "notificaciones.bandeja.catalogos.rapidos.agregar": "Agregar respuesta",
   "notificaciones.bandeja.catalogos.rapidos.ayuda": "Quien atiende escribe «/» en el cuadro del chat y elige una. El texto se inserta sin enviarse. Hasta {{max}}.",
   "notificaciones.bandeja.catalogos.rapidos.variables": "Puedes usar {cliente} (nombre del contacto) y {asesor} (tu nombre). Si no se conoce el nombre del contacto, se quita.",
+  "notificaciones.bandeja.automaticos.variables": "Puedes usar {cliente} (nombre del contacto), {asesor} (nombre del asesor) y {comercio} (nombre de tu comercio). Si no se conoce un nombre, se quita.",
   "notificaciones.bandeja.catalogos.rapidos.comando": "Comando de la respuesta {{n}}",
   "notificaciones.bandeja.catalogos.rapidos.comandoEjemplo": "/pagos",
   "notificaciones.bandeja.catalogos.rapidos.texto": "Texto de la respuesta {{n}}",

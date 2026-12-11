@@ -153,6 +153,7 @@
       [placeholder]="'notificaciones.bandeja.colas.editor.bienvenidaEjemplo' | translate"
     ></textarea>
     <span class="ce-campo__contador" [class.is-limite]="maxMensajeCola - (m.mensajeBienvenida || '').length <= 20">{{ (m.mensajeBienvenida || '').length }} / {{ maxMensajeCola }}</span>
+    <span class="ce-ayuda">{{ 'notificaciones.bandeja.automaticos.variables' | translate }}</span>
     <span class="ce-aviso">{{ 'notificaciones.bandeja.colas.editor.bienvenidaAviso' | translate }}</span>
   </label>
 
@@ -168,6 +169,7 @@
       [placeholder]="'notificaciones.bandeja.colas.editor.cierreEjemplo' | translate"
     ></textarea>
     <span class="ce-campo__contador" [class.is-limite]="maxMensajeCola - (m.mensajeCierre || '').length <= 20">{{ (m.mensajeCierre || '').length }} / {{ maxMensajeCola }}</span>
+    <span class="ce-ayuda">{{ 'notificaciones.bandeja.automaticos.variables' | translate }}</span>
     <span class="ce-aviso">{{ 'notificaciones.bandeja.colas.editor.cierreAviso' | translate }}</span>
   </label>
 
