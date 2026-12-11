@@ -1,17 +1,57 @@
 {
-  "version": "2026.12.11.3 - 11 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-11T19:37:43.884Z",
+  "version": "2026.12.11.4 - 11 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-11T20:28:32.835Z",
   "notas": [
     {
-      "fecha": "2026-12-11T19:30:29Z",
+      "fecha": "2026-12-11T20:24:35Z",
       "tipo": "CORRIGE",
-      "texto": "En Traslados entre bodegas, el buscador ya encuentra cualquier referencia con existencias en la bodega origen, aunque la bodega tenga muchos productos.",
+      "texto": "En Detalle por bodega, el botón Excel ya descarga todos los productos de la bodega, no solo los de la página que se ve.",
       "modulos": [
-        "inventario/traslados"
+        "inventario/bodega-detalle"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T20:24:35Z",
+      "tipo": "CORRIGE",
+      "texto": "Existencias ya carga aunque un registro de inventario tenga una referencia escrita con «/».",
+      "modulos": [
+        "inventario/inventario-catalogo"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T20:24:35Z",
+      "tipo": "CORRIGE",
+      "texto": "Al despachar con DistriSex, las indicaciones de entrega largas ya no hacen rechazar el pedido por el barrio.",
+      "modulos": [
+        "despachos"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-11T20:24:35Z",
+      "tipo": "CORRIGE",
+      "texto": "En Detalle por bodega, el botón Excel ya descarga todos los productos de la bodega, no solo los de la página que se ve.",
+      "modulos": [
+        "inventario/bodega-detalle"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T20:24:35Z",
+      "tipo": "CORRIGE",
+      "texto": "Existencias ya carga aunque un registro de inventario tenga una referencia escrita con «/».",
+      "modulos": [
+        "inventario/inventario-catalogo"
+      ]
+    },
+    {
+      "fecha": "2026-12-11T20:24:35Z",
+      "tipo": "CORRIGE",
+      "texto": "Al despachar con DistriSex, las indicaciones de entrega largas ya no hacen rechazar el pedido por el barrio.",
+      "modulos": [
+        "despachos"
+      ]
+    },
     {
       "fecha": "2026-12-11T19:30:29Z",
       "tipo": "CORRIGE",
@@ -467,32 +507,8 @@
       "modulos": [
         "ventas/pedidos"
       ]
-    },
-    {
-      "fecha": "2026-12-10T17:53:03Z",
-      "tipo": "MEJORA",
-      "texto": "Al conectar una integración, el botón de guardar ahora siempre responde: si falta un dato te dice cuál y te lleva hasta él, y si falta probar la conexión te lo avisa ahí mismo.",
-      "modulos": [
-        "integrations"
-      ]
-    },
-    {
-      "fecha": "2026-12-10T17:47:56Z",
-      "tipo": "CORRIGE",
-      "texto": "En Tesorería, el selector de cuántos registros ver por página ya muestra todas sus opciones sin cortarse, y ahora puedes ver hasta 100 por página.",
-      "modulos": [
-        "tesoreria"
-      ]
-    },
-    {
-      "fecha": "2026-12-10T17:47:55Z",
-      "tipo": "CORRIGE",
-      "texto": "En Integraciones, al guardar una conexión nueva (por ejemplo Bold) la tarjeta ya cambia a «Conectado» de una vez. Antes seguía en «Sin conectar» hasta recargar la página, aunque sí había quedado guardada.",
-      "modulos": [
-        "integrations"
-      ]
     }
   ],
-  "commit": "bbdcd2a83676c375d09e8cb38f7be2ae023d8384",
+  "commit": "5f1233d60054f0f1e38bdcc11508cd7a01a61656",
   "cambiosSinCommit": 0
 }
