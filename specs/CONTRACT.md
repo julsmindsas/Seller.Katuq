@@ -15215,3 +15215,15 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **1706 (ALMARA FELICIDAD):** el panel del selector de filas de Tesorería y del historial de pagos quedaba cortado por la tabla. Ahora se abre sobre la página y ofrece 10, 25, 50 y 100 (tope del servidor). «Todos» no se incluyó.
 - **Pruebas:** en el Seller local contra la copia de desarrollo, con el guardado respondido en el navegador: Bold vacío, lleno sin probar y flujo completo; selector a 1440 y 390 px sin scroll horizontal.
 - **Publicado (10-dic-2026):** Seller 2026.12.10.1 (release `d7f38673`, publicado por aws-claude-2 junto con el ticket 1703). La sesión de Firebase de claude-dev venció ese día y Daniel la renovó.
+
+### 10-dic-2026: barrido de todos los tickets abiertos con equipos de agentes (aws-claude-1)
+
+- **Pedido de Daniel:** terminar el día sin tickets, con equipos de dos tickets: un coordinador Fable (esfuerzo bajo) que planea y revisa, y obreros Opus 5.5, uno por ticket. Daniel autorizó ese modelo para esta tarea. Nadie publicó ni tocó producción: cada obrero trabajó en su rama `ticket/<id>` sin push.
+- **Alcance:** 117 tickets (Pendiente y Haciendo), menos el 1703, que lleva aws-claude-2. 210 agentes.
+- **Resultado:** 1 implementado completo (1662), 2 que ya estaban en producción (1691, cerrado; 1311, sigue abierto por lo que le falta), 56 con avance parcial (46 con código), 25 que no caben en un día y 33 bloqueados por una decisión de Daniel o de un tercero. Los coordinadores aprobaron 40 ramas y pidieron corregir 6.
+- **Cerrados hoy:** 1698 y 1697 (ya estaban en vivo en 2026.12.10.1) y 1691 (en vivo desde 2026.12.04.1).
+- **Integrado sin publicar** en las ramas `integra/barrido-10-dic` de los dos repositorios, solo lo que no toca pedidos, pagos, inventario, consecutivos ni auth: backend 14 cambios (1611, 1397, 1695, 1694, 1668, 1664, 1565, 1662, 1438, 1253, 1305, 1671, 1404) y Seller 26 (1348, 1347, 1345, 1440, 1438, 1525, 1301, 1700, 1695, 1694, 1674, 1668, 1664, 1663, 1662, 1180, 1253, 1390, 1395, 1669, 1620, 1671, 1305, 1346, 1277).
+- **Pruebas:** backend, 10/10 de mensajería (camino del bot), las locales de «sin teléfono» y «un solo interruptor», y las de sitios y del centro de ayuda; Seller, revisión de tipos y build de producción sin errores, y humo en el Seller local a 1440 y 390 px en nueve pantallas, sin errores de página ni scroll horizontal. No se probó cada función nueva a mano.
+- **Esperan el diff aprobado por Daniel** (módulos sensibles), cada uno en su rama: 1686 y 1687 (IVA de Shopify, además requiere cambio en producción), 1355, 1705, 1463, 1407, 1512, 1399, 1275, 1645, 1320 y 1235.
+- **Con corrección pendiente antes de mezclar:** 1428, 1647, 1439, 1661 y 1403.
+- **Notas:** cada ticket sin código quedó con una nota interna de lo hallado, lo que falta y la decisión que necesita. El detalle completo de las 117 entregas está en la copia local de aws-claude-1 (`barrido-10-dic.json`).
