@@ -43,7 +43,7 @@
                     <span class="status-badge" [ngClass]="{
                         'status-delivered': pedido?.estadoProceso === 'Entregado',
                         'status-processing': pedido?.estadoProceso === 'En proceso' || pedido?.estadoProceso === 'Despachado',
-                        'status-failed': pedido?.estadoProceso === 'Fallido'
+                        'status-failed': pedido?.estadoProceso === 'Fallido' || pedido?.estadoProceso === 'Rechazado'
                     }">{{ pedido?.estadoProceso || 'N/A' }}</span>
                 </div>
             </div>
@@ -240,6 +240,11 @@
             </div>
             
             <div class="notes-container">
+                <!-- Ticket 1568: por qué no se entregó (texto del mensajero: solo interpolación) -->
+                <div *ngIf="motivoRechazo" class="notes-content mb-2">
+                    <p><strong>{{ 'Motivo del rechazo' | translate }}:</strong> {{ motivoRechazo }}</p>
+                </div>
+
                 <!-- Nota del mensajero propio -->
                 <div *ngIf="pedido?.notasEntregaMensajero" class="notes-content">
                     <p>{{ pedido?.notasEntregaMensajero }}</p>
@@ -254,7 +259,7 @@
                     <small class="info-subtitle" *ngIf="n.fecha">{{ n.fecha | date:'dd/MM/yyyy HH:mm' }}</small>
                 </div>
 
-                <div *ngIf="!pedido?.notasEntregaMensajero && cerezaNotas.length === 0" class="no-notes">
+                <div *ngIf="!motivoRechazo && !pedido?.notasEntregaMensajero && cerezaNotas.length === 0" class="no-notes">
                     <div class="no-notes-icon">
                         <i class="pi pi-comment"></i>
                     </div>

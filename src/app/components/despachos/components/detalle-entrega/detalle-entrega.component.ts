@@ -131,6 +131,15 @@ export class DetalleEntregaComponent implements OnInit, OnChanges {
   }
 
   /**
+   * Ticket 1568: motivo que quedó al rechazar la entrega. Solo se muestra si el
+   * pedido sigue Rechazado: si luego se volvió a despachar, el motivo viejo no aplica.
+   */
+  get motivoRechazo(): string {
+    const p = this.pedido;
+    return p?.estadoProceso === 'Rechazado' && p?.motivoRechazo ? String(p.motivoRechazo) : '';
+  }
+
+  /**
    * Fecha que se muestra como "Fecha y Hora de Entrega".
    *
    * Ticket 1022: se venía pintando `fechaEntrega`, que es la fecha PACTADA con el

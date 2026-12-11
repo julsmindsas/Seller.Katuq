@@ -36,6 +36,12 @@ export interface PedidoEntrega extends Pedido {
   /** true mientras el pedido está Despachado: aún no hay receptor, fotos ni firma. */
   entregaEnCurso?: boolean;
 
+  /**
+   * Ticket 1568: por qué no se entregó. Lo guarda el cierre del mensajero
+   * (`buildTransporterUpdate`) cuando marca el pedido Rechazado.
+   */
+  motivoRechazo?: string;
+
   // Datos adicionales
   observacionesEntrega?: string;
   fechaRecepcion?: string;
