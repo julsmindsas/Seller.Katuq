@@ -151,6 +151,8 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
   fijadaInforme: ConversacionResumen | null = null;
   /** Ticket 1671: cupo del mes de la ayuda de Opttia; undefined = no se sabe. */
   cupoAyuda: CupoAyuda | undefined = undefined;
+  /** Ticket 1303: minutos del objetivo de respuesta (de `/atencion/yo`); null = no se sabe (la lista no muestra la espera). */
+  objetivoRespuesta: number | null = null;
 
   // ─── Atención multiagente (D-725). Si `/atencion/yo` falla, todo queda como antes ───
   atencion = false;
@@ -1164,6 +1166,10 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
           this.guardandoAjustes = false;
           this.ajustesGuardados = true;
           if (this.resumen) this.resumen = { ...this.resumen, ajustes: nuevos || ajustes };
+          // Ticket 1303: la lista toma el objetivo nuevo (solo si el servidor ya lo mandaba en `/atencion/yo`).
+          if (this.objetivoRespuesta !== null) {
+            this.objetivoRespuesta = minutosObjetivo((nuevos || ajustes).minutosSinResponder) ?? this.objetivoRespuesta;
+          }
         },
         error: () => {
           this.guardandoAjustes = false;
@@ -1466,6 +1472,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
           this.estado = yo.estado === "ausente" ? "ausente" : "disponible";
           this.miNombre = yo.nombre || "";
           this.cupoAyuda = esCupoAyuda(yo.cupoAyuda) ? yo.cupoAyuda : undefined;
+          this.objetivoRespuesta = minutosObjetivo(yo.minutosSinResponder);
           this.cargarCatalogos();
           this.cargarEquipo();
           if (this.coordina) this.cargarResumen();
@@ -1972,4 +1979,9 @@ export function esCupoAyuda(c: unknown): c is CupoAyuda {
   const { restantes, tope } = c as CupoAyuda;
   const ok = (v: unknown) => v === null || (typeof v === "number" && Number.isFinite(v) && v >= 0);
   return ok(restantes) && ok(tope) && (restantes === null) === (tope === null);
+}
+
+/** Ticket 1303: minutos del objetivo de respuesta tal como llegan (entero >= 0; 0 = sin objetivo), o null si no sirven. */
+export function minutosObjetivo(v: unknown): number | null {
+  return typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : null;
 }

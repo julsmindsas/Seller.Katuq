@@ -65,6 +65,25 @@ export function esSinResponder(c: ConversacionResumen, ahoraMs: number = Date.no
   return Math.max(...fechas) >= ahoraMs - VENTANA_SIN_RESPONDER_DIAS * 24 * 60 * 60 * 1000;
 }
 
+/**
+ * Ticket 1303: cuánto lleva esperando el cliente (minutos enteros) y si ya pasó el objetivo de respuesta, con la regla
+ * de «pasaron el objetivo» de Equipo (espera >= objetivo). Solo para filas con `sinResponderDesde` en texto (hilo de
+ * atención) que cuentan como sin responder. null = no se muestra nada: sin objetivo (0 o no llegó), chat cerrado o
+ * respondido, o fila sin el dato (número compartido de Katuq, redes sin hilo).
+ */
+export function esperaDeFila(
+  c: ConversacionResumen,
+  objetivoMin: number | null | undefined,
+  ahoraMs: number = Date.now(),
+): { minutos: number; pasoObjetivo: boolean } | null {
+  if (typeof objetivoMin !== "number" || !Number.isFinite(objetivoMin) || objetivoMin <= 0) return null;
+  if (typeof c.sinResponderDesde !== "string" || !esSinResponder(c, ahoraMs)) return null;
+  const desde = Date.parse(c.sinResponderDesde);
+  if (!Number.isFinite(desde)) return null;
+  const seg = Math.max(0, Math.floor((ahoraMs - desde) / 1000));
+  return { minutos: Math.floor(seg / 60), pasoObjetivo: seg >= objetivoMin * 60 };
+}
+
 /** Chat sin dueño. Sin threadId (número compartido de Katuq) no se puede asignar: no cuenta como «sin asignar». */
 export function esSinAsignar(c: ConversacionResumen): boolean {
   return !!c.threadId && !(c.dueno?.email || "").trim();

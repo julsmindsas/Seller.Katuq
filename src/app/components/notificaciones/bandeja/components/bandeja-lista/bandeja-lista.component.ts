@@ -32,7 +32,8 @@ import {
   FiltroBandeja,
 } from "../../bandeja.models";
 import { MarcaEtiqueta, marcasDe } from "../../bandeja.catalogos";
-import { colaIdDe, contarSinResponder, esNuevo, filtrar, mezclar, normalizarTexto, telefonoDe } from "../../bandeja.util";
+import { colaIdDe, contarSinResponder, esNuevo, esperaDeFila, filtrar, mezclar, normalizarTexto, telefonoDe } from "../../bandeja.util";
+import { textoMinutos } from "../bandeja-informes/bandeja-informes.util";
 
 /**
  * Lo que la lista recuerda al volver (de un pedido, por ejemplo): sus filtros locales. La búsqueda no va: puede
@@ -71,6 +72,11 @@ interface FilaVista {
   fijada: boolean;
   /** …y no cumple los filtros puestos (se muestra igual). */
   fueraDeFiltro: boolean;
+  /** Ticket 1303: «Esperando 12 min» mientras el cliente espera respuesta; vacío = no se pinta. */
+  espera: string;
+  /** …y ya pasó el objetivo de respuesta (tono de aviso); `esperaTitulo` lo dice con palabras. */
+  esperaTarde: boolean;
+  esperaTitulo: string;
 }
 
 /** Ticket 1671: una opción del filtro «Cerró» (correo en minúsculas o «sistema»). */
@@ -165,6 +171,12 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
    * falló): la cifra sale de lo cargado, como antes.
    */
   @Input() sinResponderServidor: number | null = null;
+
+  /**
+   * Ticket 1303: minutos del objetivo de respuesta (de `/atencion/yo`). Con objetivo, cada chat que espera respuesta
+   * dice cuánto lleva esperando y cambia de tono al pasarlo. 0 o null (sin objetivo o servidor viejo) = no se muestra.
+   */
+  @Input() objetivoRespuesta: number | null = null;
 
   /** Filtros que la lista tenía al salir de la bandeja. Se aplican una vez, cuando existe cada opción. */
   @Input() filtroInicial: FiltroListaGuardado | null = null;
@@ -654,6 +666,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
       ? this.translate.instant("notificaciones.bandeja2.tuPrefijo") + base
       : base;
     const { meta, metaPersona } = this.metaDe(c);
+    const { espera, esperaTarde, esperaTitulo } = this.esperaDe(c);
     return {
       conversacion: c,
       nombre,
@@ -671,6 +684,30 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
       cierreDetalle: this.detalleDeCierre(c),
       fijada: false,
       fueraDeFiltro: false,
+      espera,
+      esperaTarde,
+      esperaTitulo,
+    };
+  }
+
+  /**
+   * Ticket 1303: cuánto lleva esperando el cliente («Esperando 12 min», «1 h 5 min» o «2 d») y si pasó el objetivo.
+   * Se recalcula con cada refresco de la lista, igual que la hora de la fila.
+   */
+  private esperaDe(c: ConversacionResumen): { espera: string; esperaTarde: boolean; esperaTitulo: string } {
+    const e = esperaDeFila(c, this.objetivoRespuesta);
+    if (!e) return { espera: "", esperaTarde: false, esperaTitulo: "" };
+    const t = e.minutos < 1
+      ? "< 1 min"
+      : e.minutos < 24 * 60
+        ? textoMinutos(e.minutos)
+        : this.translate.instant("notificaciones.bandeja.espera.dias", { n: Math.floor(e.minutos / (24 * 60)) });
+    return {
+      espera: this.translate.instant("notificaciones.bandeja.espera.texto", { t }),
+      esperaTarde: e.pasoObjetivo,
+      esperaTitulo: e.pasoObjetivo
+        ? this.translate.instant("notificaciones.bandeja.espera.tarde", { t: textoMinutos(this.objetivoRespuesta) })
+        : "",
     };
   }
 

@@ -551,6 +551,30 @@ $canal-tiktok-fondo: #eef0f3;
   &[data-canal="tiktok"] { background: $canal-tiktok-fondo; color: $canal-tiktok; }
 }
 
+// ── Ticket 1303: cuánto lleva esperando el cliente. Neutro mientras está dentro del objetivo; al pasarlo, el par
+// rojo fuerte / fondo suave de «pasaron el objetivo» en Equipo. Span con color y tamaño propios (ng-star-inserted).
+.bj-espera {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: $cfg-tint;
+  color: $cfg-muted;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: normal;
+  white-space: nowrap;
+
+  i { font-size: 11px; color: inherit; }
+
+  &__texto { color: inherit; font-size: 11px; font-weight: 700; letter-spacing: normal; }
+
+  &--tarde { background: $cfg-err-soft; color: $cfg-err; }
+}
+
 .bj-mas {
   display: flex;
   justify-content: center;

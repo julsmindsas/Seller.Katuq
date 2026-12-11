@@ -163,6 +163,11 @@ export interface YoAtencion {
   estado: EstadoAsesor;
   /** Ticket 1671: cupo del mes de la ayuda de Opttia; ausente = no se sabe (servidor viejo o falló). */
   cupoAyuda?: CupoAyuda;
+  /**
+   * Ticket 1303: minutos del objetivo de respuesta del comercio (0 = sin objetivo). Ausente = servidor viejo o falló:
+   * la lista no muestra la espera.
+   */
+  minutosSinResponder?: number;
 }
 
 /** Ticket 1671: lo que queda del cupo mensual de la ayuda de Opttia. `null` y `null` = el plan no tiene tope. */
