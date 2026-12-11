@@ -5,6 +5,7 @@ import { TranslateService } from "@ngx-translate/core";
 
 import { WhatsappInboxService } from "../../whatsapp-inbox.service";
 import { inicialesDe } from "../../../inbox-core/iniciales";
+import { claveErrorEtiquetasCliente } from "../../../inbox-core/chat-etiquetas-cliente/chat-etiquetas-cliente.util";
 import {
   ContactProfile,
   Order,
@@ -32,6 +33,10 @@ export class WhatsappContactPanelComponent implements OnChanges {
 
   /** [D-098] Guardando el cambio de "no contactar". */
   togglingOptOut = false;
+
+  /** Ticket 1664: guardando las etiquetas de contacto y el aviso si no se pudo. */
+  guardandoEtiquetas = false;
+  errorEtiquetas = "";
 
   profile: ContactProfile | null = null;
   orders: Order[] = [];
@@ -321,7 +326,33 @@ export class WhatsappContactPanelComponent implements OnChanges {
     });
   }
 
+  /**
+   * Ticket 1664: guarda las etiquetas de contacto que el asesor marcó en la ficha. El servidor resuelve la ficha
+   * del cliente y devuelve las que quedaron; se pintan sin recargar el perfil. Una respuesta de otro chat se ignora.
+   */
+  guardarEtiquetasCliente(etiquetas: string[]): void {
+    if (!this.phoneHash || !this.profile?.clienteId || this.guardandoEtiquetas) return;
+    const hash = this.phoneHash;
+    const lineId = this.lineId;
+    this.guardandoEtiquetas = true;
+    this.errorEtiquetas = "";
+    this.inbox.setEtiquetasCliente(hash, etiquetas, lineId).subscribe({
+      next: (guardadas) => {
+        if (this.phoneHash !== hash || this.lineId !== lineId) return;
+        this.guardandoEtiquetas = false;
+        if (this.profile) this.profile = { ...this.profile, etiquetas: guardadas };
+      },
+      error: (err) => {
+        if (this.phoneHash !== hash || this.lineId !== lineId) return;
+        this.guardandoEtiquetas = false;
+        this.errorEtiquetas = this.translate.instant(claveErrorEtiquetasCliente(err));
+      },
+    });
+  }
+
   private loadAll(): void {
+    this.guardandoEtiquetas = false;
+    this.errorEtiquetas = "";
     if (!this.phoneHash) {
       this.profile = null;
       this.orders = [];

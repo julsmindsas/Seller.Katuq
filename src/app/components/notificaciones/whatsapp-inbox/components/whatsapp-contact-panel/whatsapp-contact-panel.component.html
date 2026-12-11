@@ -30,10 +30,17 @@
       </div>
     </div>
 
-    <!-- Ticket 1664: etiquetas de contacto de la ficha en Clientes (solo lectura) -->
-    <section class="contact-panel__section" *ngIf="profile.etiquetas?.length">
+    <!-- Ticket 1664: etiquetas de contacto de la ficha en Clientes; con ficha, se ponen y quitan aquí -->
+    <section class="contact-panel__section" *ngIf="profile.etiquetas?.length || profile.clienteId">
       <h5 class="contact-panel__label">{{ 'notificaciones.whatsapp.contact.customerTags' | translate }}</h5>
-      <app-chat-etiquetas-cliente [etiquetas]="profile.etiquetas"></app-chat-etiquetas-cliente>
+      <app-chat-etiquetas-cliente
+        [etiquetas]="profile.etiquetas"
+        [editable]="!!profile.clienteId"
+        [contexto]="phoneHash + '|' + (lineId || '')"
+        [ocupado]="guardandoEtiquetas"
+        [error]="errorEtiquetas"
+        (guardar)="guardarEtiquetasCliente($event)"
+      ></app-chat-etiquetas-cliente>
     </section>
 
     <!-- Este cliente: indicadores (mockup) -->

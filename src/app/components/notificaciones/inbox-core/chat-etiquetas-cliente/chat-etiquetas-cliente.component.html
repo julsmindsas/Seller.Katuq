@@ -1,7 +1,73 @@
-<ul class="ec-lista" *ngIf="marcas.length > 0" [attr.aria-label]="'notificaciones.whatsapp.contact.customerTags' | translate">
-  <li class="ec-item" *ngFor="let m of marcas; trackBy: trackMarca">
-    <span class="et-marca" [ngClass]="'et-marca--' + m.color" [attr.title]="m.nombre">
-      <span class="et-marca__texto">{{ m.nombre }}</span>
-    </span>
-  </li>
-</ul>
+<div class="ec-fila" *ngIf="!abierto">
+  <ul class="ec-lista" *ngIf="marcas.length > 0" [attr.aria-label]="'notificaciones.whatsapp.contact.customerTags' | translate">
+    <li class="ec-item" *ngFor="let m of marcas; trackBy: trackMarca">
+      <span class="et-marca" [ngClass]="'et-marca--' + m.color" [attr.title]="m.nombre">
+        <span class="et-marca__texto">{{ m.nombre }}</span>
+      </span>
+    </li>
+  </ul>
+  <span class="ec-ninguna" *ngIf="editable && marcas.length === 0">{{ 'notificaciones.whatsapp.contact.customerTagsNone' | translate }}</span>
+  <!-- Ticket 1664: el asesor pone y quita etiquetas de Clientes sin salir del chat -->
+  <button
+    type="button"
+    class="ec-btn ec-btn--editar"
+    *ngIf="editable"
+    [attr.aria-label]="'notificaciones.whatsapp.contact.customerTagsEditTitle' | translate"
+    [attr.title]="'notificaciones.whatsapp.contact.customerTagsEditTitle' | translate"
+    (click)="abrir()"
+  >
+    <i class="fa fa-pencil" aria-hidden="true"></i>
+    <span class="ec-btn__texto">{{ 'comun.editar' | translate }}</span>
+  </button>
+</div>
+
+<div
+  class="ec-editor"
+  role="group"
+  *ngIf="abierto"
+  [attr.aria-label]="'notificaciones.whatsapp.contact.customerTagsEditTitle' | translate"
+  (keydown.escape)="cancelar()"
+>
+  <span class="ec-cargando" *ngIf="cargandoCatalogo && !casillas.length">{{ 'notificaciones.whatsapp.contact.customerTagsLoading' | translate }}</span>
+
+  <!-- Estado vacío: el comercio aún no creó etiquetas en Clientes -->
+  <div class="ec-vacio" *ngIf="!cargandoCatalogo && !casillas.length">
+    <i class="fa fa-tags ec-vacio__icono" aria-hidden="true"></i>
+    <span class="ec-vacio__titulo">{{ 'notificaciones.whatsapp.contact.customerTagsEmptyTitle' | translate }}</span>
+    <span class="ec-vacio__texto">{{ 'notificaciones.whatsapp.contact.customerTagsEmptyText' | translate }}</span>
+    <button type="button" class="ec-btn" (click)="cancelar()">
+      <span class="ec-btn__texto">{{ 'comun.cerrar' | translate }}</span>
+    </button>
+  </div>
+
+  <form *ngIf="casillas.length" class="ec-form" (ngSubmit)="enviar()">
+    <ul class="ec-casillas">
+      <li *ngFor="let c of casillas; trackBy: trackCasilla" class="ec-item">
+        <label class="ec-casilla" [class.is-bloqueada]="bloqueada(c)">
+          <input
+            type="checkbox"
+            class="ec-casilla__caja"
+            [name]="'ec-' + c.valor"
+            [checked]="c.marcada"
+            [disabled]="bloqueada(c) || ocupado"
+            (change)="alMarcar(c, $any($event.target).checked)"
+          />
+          <span class="et-marca" [ngClass]="'et-marca--' + c.color" [attr.title]="c.nombre"><span class="et-marca__texto">{{ c.nombre }}</span></span>
+        </label>
+      </li>
+    </ul>
+    <div class="ec-pie">
+      <span class="ec-pie__cuenta">{{ 'notificaciones.bandeja.etiquetas.cuenta' | translate: { n: marcadas, max: max } }}</span>
+      <div class="ec-pie__acciones">
+        <button type="button" class="ec-btn" [disabled]="ocupado" (click)="cancelar()">
+          <span class="ec-btn__texto">{{ 'comun.cancelar' | translate }}</span>
+        </button>
+        <button type="submit" class="ec-btn ec-btn--fuerte" [disabled]="!sucio || ocupado">
+          <span class="ec-btn__texto">{{ (ocupado ? 'notificaciones.bandeja.equipo.ajustes.guardando' : 'comun.guardar') | translate }}</span>
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <p class="ec-error" role="alert" *ngIf="error && !errorOculto">{{ error }}</p>
+</div>

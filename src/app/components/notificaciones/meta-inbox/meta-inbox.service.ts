@@ -134,6 +134,7 @@ function errorDelServidor(err: any): MetaErrorServidor {
  *   GET    /v1/meta/conversations/:canal/:hash/perfil
  *   POST   /v1/meta/conversations/:canal/:hash/vincular
  *   DELETE /v1/meta/conversations/:canal/:hash/vincular
+ *   PUT    /v1/meta/conversations/:canal/:hash/cliente/etiquetas   (ticket 1664)
  *   POST   /v1/meta/conversations/:canal/:hash/reply
  *   PATCH  /v1/meta/conversations/:canal/:hash/leido   (bandeja única: marca leído; TikTok va por su ruta propia)
  *
@@ -432,6 +433,25 @@ export class MetaInboxService extends BaseService {
       map((r) => (r && r.data ? (r.data as MetaPerfilContacto) : null)),
       catchError(() => of(null)),
     );
+  }
+
+  /**
+   * Ticket 1664: guarda las etiquetas de contacto (las de Clientes) del cliente vinculado al chat. Va la lista
+   * completa; el servidor toma la ficha del vínculo y solo acepta etiquetas del catálogo. Devuelve las que
+   * quedaron. Los errores llegan a la ficha, que los muestra (sin avisos sueltos).
+   */
+  etiquetasDeCliente(canal: MetaCanal, identidadHash: string, etiquetas: string[]): Observable<string[]> {
+    return this.http
+      .put<any>(
+        `${environment.urlApi}/v1/meta/conversations/${canal}/${encodeURIComponent(identidadHash)}/cliente/etiquetas`,
+        { etiquetas },
+        { context: new HttpContext().set(SKIP_LOADER, true).set(SIN_AVISO_NEGOCIO, true) },
+      )
+      .pipe(
+        map((r: any) =>
+          Array.isArray(r?.data?.etiquetas) ? r.data.etiquetas.filter((e: unknown) => typeof e === 'string') : etiquetas,
+        ),
+      );
   }
 
   // ─── Envío ─────────────────────────────────────────────────────────────

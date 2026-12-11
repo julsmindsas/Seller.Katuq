@@ -6,6 +6,7 @@ import { MaestroService } from 'src/app/shared/services/maestros/maestro.service
 import { TranslateService } from '@ngx-translate/core';
 import { ToastrService } from 'ngx-toastr';
 import { inicialesDe } from '../../../inbox-core/iniciales';
+import { claveErrorEtiquetasCliente } from '../../../inbox-core/chat-etiquetas-cliente/chat-etiquetas-cliente.util';
 import { MetaInboxService } from '../../meta-inbox.service';
 import { META_CANAL_LABEL, MetaCanal, MetaPerfilContacto } from '../../models/meta-thread.model';
 
@@ -42,6 +43,10 @@ export class MetaContactPanelComponent implements OnChanges, OnDestroy {
   termino = '';
   resultados: any[] = [];
   vinculando = false;
+
+  /** Ticket 1664: guardando las etiquetas de contacto y el aviso si no se pudo. */
+  guardandoEtiquetas = false;
+  errorEtiquetas = '';
 
   private busqueda$ = new Subject<string>();
   private destroy$ = new Subject<void>();
@@ -93,6 +98,8 @@ export class MetaContactPanelComponent implements OnChanges, OnDestroy {
     // de otro chat nunca debe pintar su cliente y sus pedidos junto al chat actual.
     this.perfilSub?.unsubscribe();
     this.perfil = null;
+    this.guardandoEtiquetas = false;
+    this.errorEtiquetas = '';
     if (!this.identidadHash) {
       this.cargando = false;
       return;
@@ -218,6 +225,34 @@ export class MetaContactPanelComponent implements OnChanges, OnDestroy {
           return;
         }
         this.perfil = p;
+      });
+  }
+
+  /**
+   * Ticket 1664: guarda las etiquetas de contacto del cliente vinculado. El servidor toma la ficha del vínculo y
+   * devuelve las que quedaron; se pintan sin recargar el perfil. Una respuesta de otro chat se ignora.
+   */
+  guardarEtiquetasCliente(etiquetas: string[]): void {
+    if (!this.perfil?.cliente || this.guardandoEtiquetas) return;
+    const { canal, identidadHash } = this;
+    this.guardandoEtiquetas = true;
+    this.errorEtiquetas = '';
+    this.servicio
+      .etiquetasDeCliente(canal, identidadHash, etiquetas)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (guardadas) => {
+          if (canal !== this.canal || identidadHash !== this.identidadHash) return;
+          this.guardandoEtiquetas = false;
+          if (this.perfil?.cliente) {
+            this.perfil = { ...this.perfil, cliente: { ...this.perfil.cliente, etiquetas: guardadas } };
+          }
+        },
+        error: (err) => {
+          if (canal !== this.canal || identidadHash !== this.identidadHash) return;
+          this.guardandoEtiquetas = false;
+          this.errorEtiquetas = this.translate.instant(claveErrorEtiquetasCliente(err));
+        },
       });
   }
 

@@ -332,6 +332,25 @@ export class WhatsappInboxService extends BaseService {
     return this.patch<unknown>(this.rutaChat(phoneHash, "/optout", lineId), { optedOut });
   }
 
+  /**
+   * Ticket 1664: guarda las etiquetas de contacto (las de Clientes) de la ficha del cliente del chat. Va la lista
+   * completa; el servidor resuelve la ficha y solo acepta etiquetas del catálogo. Devuelve las que quedaron. Sin
+   * avisos sueltos ni pantalla de carga: la ficha muestra el resultado.
+   */
+  setEtiquetasCliente(phoneHash: string, etiquetas: string[], lineId?: string | null): Observable<string[]> {
+    return this.http
+      .put<any>(
+        `${environment.urlApi}${this.rutaChat(phoneHash, "/cliente/etiquetas", lineId)}`,
+        { etiquetas },
+        { context: new HttpContext().set(SKIP_LOADER, true).set(SIN_AVISO_NEGOCIO, true) },
+      )
+      .pipe(
+        map((r: any) =>
+          Array.isArray(r?.etiquetas) ? r.etiquetas.filter((e: unknown) => typeof e === "string") : etiquetas,
+        ),
+      );
+  }
+
   /** Califica al contacto (1-5). */
   rateContact(phoneHash: string, score: number, lineId?: string | null): Observable<{ score: number }> {
     return this.patch<{ score: number }>(this.rutaChat(phoneHash, "/rating", lineId), { score }).pipe(
