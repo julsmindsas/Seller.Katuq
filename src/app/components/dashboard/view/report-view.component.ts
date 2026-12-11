@@ -7,6 +7,8 @@ import { TranslateService } from '@ngx-translate/core';
 import { traducirCatalogo } from '../model/catalog-i18n';
 import { CorteConsulta, leerCorteConsulta, segundosDesde } from '../model/consulta-corte';
 import { ExtensionDeExporte, nombreDeArchivo } from '../model/nombre-archivo';
+import { agregarHojaDeDatos, ARGB_ACENTO, ARGB_ACENTO_SUAVE, camposSumables } from '../model/excel-reporte';
+import { SecurityService } from '../../../shared/services/security/security.service';
 import { OpcionTop, TOP_BARRAS_POR_OMISION } from '../../../shared/report-viz/top-con-otros';
 
 import { ReportsService } from '../../../shared/services/dashboard/reports.service';
@@ -63,6 +65,7 @@ export class ReportViewComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private router: Router,
     private translate: TranslateService,
+    private security: SecurityService,
   ) {}
 
   cat(texto: string | undefined | null): string {
@@ -245,14 +248,14 @@ export class ReportViewComponent implements OnInit, OnDestroy {
       const FOOTER_H = 22;
 
       const drawPageHeader = () => {
-        pdf.setFillColor(37, 99, 235); pdf.rect(0, 0, W, 52, 'F');
+        pdf.setFillColor(95, 63, 224); pdf.rect(0, 0, W, 52, 'F');
         pdf.setFont('helvetica', 'bold'); pdf.setFontSize(16); pdf.setTextColor(255, 255, 255);
         const titleLines = pdf.splitTextToSize(this.reportName, W - M * 2 - 60);
         pdf.text(titleLines[0], M, 33);
-        pdf.setFontSize(10); pdf.setTextColor(191, 219, 254); pdf.text('KATUQ', W - M - 36, 33);
+        pdf.setFontSize(10); pdf.setTextColor(239, 233, 255); pdf.text('KATUQ', W - M - 36, 33);
 
-        pdf.setFillColor(239, 246, 255); pdf.rect(0, 52, W, 28, 'F');
-        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5); pdf.setTextColor(30, 64, 175);
+        pdf.setFillColor(250, 249, 254); pdf.rect(0, 52, W, 28, 'F');
+        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5); pdf.setTextColor(91, 88, 120);
         const metaParts: string[] = [`Fuente: ${this.source?.label || '-'}`];
         if (this.dateFrom || this.dateTo) metaParts.push(`Periodo: ${this.dateFrom || '-'} al ${this.dateTo || '-'}`);
         if (this.result?.meta) {
@@ -268,7 +271,7 @@ export class ReportViewComponent implements OnInit, OnDestroy {
         let metaDisplay = metaStr;
         while (pdf.getTextWidth(metaDisplay) > metaMaxW && metaDisplay.length > 10) metaDisplay = metaDisplay.slice(0, -4) + '...';
         pdf.text(metaDisplay, M, 70);
-        pdf.setDrawColor(219, 234, 254); pdf.line(M, 82, W - M, 82);
+        pdf.setDrawColor(236, 236, 244); pdf.line(M, 82, W - M, 82);
       };
 
       const drawPageFooter = () => {
@@ -316,14 +319,14 @@ export class ReportViewComponent implements OnInit, OnDestroy {
           margin: { top: HEADER_H, bottom: FOOTER_H + 6, left: M, right: M },
           tableWidth: tableW,
           styles: { fontSize: 8, cellPadding: { top: 4, bottom: 4, left: 6, right: 6 }, overflow: 'linebreak', textColor: [31, 41, 55] as any, lineColor: [226, 232, 240] as any, lineWidth: 0.3 },
-          headStyles: { fillColor: [37, 99, 235] as any, textColor: [255, 255, 255] as any, fontStyle: 'bold', fontSize: 8.5, cellPadding: { top: 6, bottom: 6, left: 6, right: 6 } },
+          headStyles: { fillColor: [95, 63, 224] as any, textColor: [255, 255, 255] as any, fontStyle: 'bold', fontSize: 8.5, cellPadding: { top: 6, bottom: 6, left: 6, right: 6 } },
           alternateRowStyles: { fillColor: [248, 250, 252] as any },
           columnStyles: this.buildPdfColumnStyles(cols, tableW),
           didDrawCell: (data: any) => {
             if (data.column.index < cols.length - 1) {
               const x = data.cell.x + data.cell.width;
               const isHead = data.section === 'head';
-              pdf.setDrawColor(isHead ? 99 : 209, isHead ? 144 : 213, isHead ? 255 : 219);
+              pdf.setDrawColor(isHead ? 124 : 209, isHead ? 92 : 213, isHead ? 255 : 219);
               pdf.setLineWidth(0.3);
               pdf.line(x, data.cell.y, x, data.cell.y + data.cell.height);
             }
@@ -344,7 +347,7 @@ export class ReportViewComponent implements OnInit, OnDestroy {
         kpiItems.slice(0, count).forEach((kpi, i) => {
           const x = M + i * (kpiW + 10);
           pdf.setFillColor(255, 255, 255); pdf.setDrawColor(229, 231, 235); pdf.rect(x, curY, kpiW, 54, 'FD');
-          pdf.setFillColor(37, 99, 235); pdf.rect(x, curY, 4, 54, 'F');
+          pdf.setFillColor(95, 63, 224); pdf.rect(x, curY, 4, 54, 'F');
           pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7); pdf.setTextColor(107, 114, 128);
           pdf.text(pdf.splitTextToSize(kpi.label.toUpperCase(), kpiW - 20)[0], x + 12, curY + 16);
           pdf.setTextColor(17, 24, 39); pdf.setFont('helvetica', 'bold');
@@ -375,47 +378,16 @@ export class ReportViewComponent implements OnInit, OnDestroy {
       const ExcelJS = await import('exceljs');
       const wb = new ExcelJS.Workbook();
       wb.creator = 'Katuq';
-      const cols = this.result.columns;
-
-      const ws = wb.addWorksheet('Datos');
-      ws.addRow(cols.map(c => c.label));
-      const headerRow = ws.getRow(1);
-      headerRow.eachCell(cell => {
-        cell.fill   = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2563EB' } };
-        cell.font   = { bold: true, color: { argb: 'FFFFFFFF' }, size: 10 };
-        cell.alignment = { vertical: 'middle', horizontal: 'center' };
-        cell.border = { bottom: { style: 'thin', color: { argb: 'FF1D4ED8' } } };
-      });
-      headerRow.height = 22;
-      ws.views = [{ state: 'frozen', ySplit: 1 }];
-
-      this.result.rows.forEach((row, rowIdx) => {
-        const values = cols.map(col => {
-          const val = row[col.field];
-          if (val === null || val === undefined || val === '') return '';
-          if (col.dataType === 'boolean' || val === true || val === false) {
-            if (val === true || val === 'true' || val === 1 || val === '1') return 'Sí';
-            if (val === false || val === 'false' || val === 0 || val === '0') return 'No';
-          }
-          if (col.dataType === 'date') return this.formatDateStr(String(val));
-          const n = Number(val);
-          if (!Number.isNaN(n) && (col.type === 'measure' || col.dataType === 'number')) return n;
-          return String(val);
-        });
-        const dataRow = ws.addRow(values);
-        const bgColor = rowIdx % 2 === 0 ? 'FFFFFFFF' : 'FFF8FAFF';
-        dataRow.eachCell({ includeEmpty: true }, (cell, colIdx) => {
-          const col = cols[colIdx - 1];
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgColor } };
-          cell.alignment = { horizontal: col?.type === 'measure' ? 'right' : 'left', vertical: 'middle' };
-          if (col?.format === 'currency') cell.numFmt = '"$"#,##0';
-          else if (col?.type === 'measure') cell.numFmt = '#,##0.##';
-        });
-        dataRow.height = 18;
-      });
-      cols.forEach((col, i) => {
-        const maxLen = Math.max(col.label.length, ...this.result!.rows.slice(0, 50).map(r => String(r[col.field] ?? '').length));
-        ws.getColumn(i + 1).width = Math.min(40, Math.max(10, maxLen + 2));
+      // D-551 7.7: encabezado, acento de marca, filtros y fila de totales (helper compartido con el constructor).
+      agregarHojaDeDatos(wb, {
+        columnas: this.result.columns,
+        filas: this.result.rows,
+        encabezado: {
+          empresa: this.security.getCompanyInformationLogged()?.nombreComercio,
+          titulo: this.reportName,
+          periodo: { desde: this.dateFrom, hasta: this.dateTo },
+        },
+        sumables: camposSumables(this.result.columns, this.savedReport?.spec?.values),
       });
 
       const hasCharts = this.activeVizTypes.has('bar') || this.activeVizTypes.has('line') || this.activeVizTypes.has('pie');
@@ -439,8 +411,8 @@ export class ReportViewComponent implements OnInit, OnDestroy {
           titleRow.height = ROW_H_PT + 4;
           const cell = titleRow.getCell(1);
           cell.value = label;
-          cell.font  = { bold: true, size: 12, color: { argb: 'FF2563EB' } };
-          cell.fill  = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEFF6FF' } };
+          cell.font  = { bold: true, size: 12, color: { argb: ARGB_ACENTO } };
+          cell.fill  = { type: 'pattern', pattern: 'solid', fgColor: { argb: ARGB_ACENTO_SUAVE } };
           grafSheet.mergeCells(rowCursor + 1, 1, rowCursor + 1, COLS);
           rowCursor++;
           const canvas  = await html2canvas(chartHosts[ci], { backgroundColor: '#ffffff', scale: 2, useCORS: true, logging: false });
