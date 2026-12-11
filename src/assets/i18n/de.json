@@ -1521,6 +1521,8 @@
     "notificaciones.bandeja.esperaLarga.titulo": "Wartet {{n}}+ Min.",
     "notificaciones.bandeja.esperaLarga.ayuda": "Chats, die seit mehr als {{n}} Minuten auf eine Antwort einer Person warten",
     "notificaciones.bandeja.esperaFila": "Unbeantwortet ({{hace}})",
+    "notificaciones.bandeja.ventanaPorVencer.titulo": "Fenster läuft ab",
+    "notificaciones.bandeja.ventanaPorVencer.ayuda": "Offene Chats, in denen noch {{n}} Stunden oder weniger bleiben, um ohne Vorlage auf WhatsApp, Instagram oder Facebook zu antworten",
     "notificaciones.bandeja.handledBy": "Betreut von {{nombre}}",
     "notificaciones.bandeja.unreadAria": "{{n}} ungelesen",
     "notificaciones.bandeja.showMore": "Weitere Chats anzeigen",

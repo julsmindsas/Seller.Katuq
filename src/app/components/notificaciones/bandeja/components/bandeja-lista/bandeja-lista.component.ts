@@ -33,12 +33,14 @@ import {
 } from "../../bandeja.models";
 import { MarcaEtiqueta, marcasDe } from "../../bandeja.catalogos";
 import {
+  HORAS_VENTANA_POR_VENCER,
   MINUTOS_ESPERA_LARGA,
   colaIdDe,
   contarSinResponder,
   esEnCurso,
   esEsperaLarga,
   esNuevo,
+  esVentanaPorVencer,
   esperaDeFila,
   esperaDesdeMs,
   filtrar,
@@ -55,7 +57,8 @@ import { textoMinutos } from "../bandeja-informes/bandeja-informes.util";
 export type FiltroListaGuardado = Partial<
   Pick<
     FiltroBandeja,
-    "canal" | "lineId" | "sinResponder" | "mios" | "nuevos" | "enCurso" | "esperaLarga" | "estado" | "etiqueta"
+    "canal" | "lineId" | "sinResponder" | "mios" | "nuevos" | "enCurso" | "esperaLarga" | "ventanaPorVencer"
+    | "estado" | "etiqueta"
   >
 >;
 
@@ -128,8 +131,8 @@ export interface ChipFiltro {
  * distintivo de canal, el número de WhatsApp si hay varios, el dueño y los no leídos. Solo presenta y
  * filtra lo que le pasan: no llama a ningún servicio. Quien la aloja carga los datos y abre el chat.
  *
- * Filtros: canal, número, «Sin responder», «Míos», «Nuevos», «En curso», «+15 min» y búsqueda por nombre. Todos
- * locales, sobre lo cargado.
+ * Filtros: canal, número, «Sin responder», «Míos», «Nuevos», «En curso», «+15 min», «Ventana por vencer» y
+ * búsqueda por nombre. Todos locales, sobre lo cargado.
  */
 @Component({
   selector: "app-bandeja-lista",
@@ -239,6 +242,10 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
   enCursoTexto = "";
   esperaLargaTexto = "";
   readonly minutosEsperaLarga = MINUTOS_ESPERA_LARGA;
+  /** Ticket 1404: cifra de «Ventana por vencer» (de lo cargado, como «Nuevos»); vacío = 0. */
+  ventanaTexto = "";
+  /** Ticket 1404: horas del umbral, para la ayuda del botón. */
+  readonly horasVentanaPorVencer = HORAS_VENTANA_POR_VENCER;
   /** Cuántos de asesor, etiqueta, cola y número están puestos (cifra del botón «Filtros»). */
   filtrosActivos = 0;
   filtrosAbiertos = false;
@@ -316,6 +323,11 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
 
   get mostrarEsperaLarga(): boolean {
     return this.mostrarNuevos;
+  }
+
+  /** Ticket 1404: «Ventana por vencer» solo tiene sentido en «Abiertos» (un chat cerrado no se responde). */
+  get mostrarVentanaPorVencer(): boolean {
+    return this.filtro.estado === "abiertos";
   }
 
   get mostrarAsesor(): boolean {
@@ -414,6 +426,10 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     this.cambiarFiltro({ esperaLarga: !this.filtro.esperaLarga });
   }
 
+  alternarVentanaPorVencer(): void {
+    this.cambiarFiltro({ ventanaPorVencer: !this.filtro.ventanaPorVencer });
+  }
+
   buscar(texto: string): void {
     this.cambiarFiltro({ busqueda: texto || "" });
     this.busquedaChange.emit(this.filtro.busqueda);
@@ -454,6 +470,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
       nuevos: f.nuevos,
       enCurso: f.enCurso,
       esperaLarga: f.esperaLarga,
+      ventanaPorVencer: f.ventanaPorVencer,
       estado: f.estado,
       etiqueta: f.etiqueta,
     });
@@ -489,6 +506,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
       else if (typeof r[k] === "boolean") listo[k] = r[k];
     }
     if (listo.nuevos && listo.enCurso) listo.enCurso = false;
+    if (typeof r.ventanaPorVencer === "boolean") listo.ventanaPorVencer = r.ventanaPorVencer;
     if (r.canal) {
       if (this.canalesDisponibles.includes(r.canal)) listo.canal = r.canal;
       else pendiente.canal = r.canal;
@@ -559,6 +577,8 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     this.nuevosTexto = this.cifraDeCargados(nuevosCount);
     this.enCursoTexto = this.cifraDeCargados(todas.filter((c) => esEnCurso(c, ahoraMs)).length);
     this.esperaLargaTexto = this.cifraDeCargados(todas.filter((c) => esEsperaLarga(c, ahoraMs)).length);
+    // Ticket 1404: «Ventana por vencer» también se cuenta de lo cargado, con «+» si quedan páginas por traer.
+    this.ventanaTexto = this.cifraDeCargados(todas.filter((c) => esVentanaPorVencer(c, ahoraMs)).length);
     this.chipsFiltro = this.armarChips();
     this.armarOpcionesCierre(todas);
     const f = this.filtro;

@@ -118,6 +118,11 @@ export interface WhatsappThread {
    * pantalla mira quién escribió último. El servidor solo manda `null` si el hilo tiene el campo.
    */
   sinResponderDesde?: string | null;
+  /**
+   * Ticket 1404: último mensaje del cliente (ISO), sin los traídos del historial del celular; null = no hay en los
+   * 90 días o el servidor no lo manda. Solo para la Bandeja (ventana de 24 h por vencer).
+   */
+  lastInboundAt?: string | null;
 }
 
 /** [D-437] Clave de un chat: el mismo cliente en dos números son dos chats. */

@@ -52,6 +52,12 @@ interface ConversacionBase {
    * `esSinResponder`.
    */
   sinResponderDesde?: string | null;
+  /**
+   * Ticket 1404: último mensaje del cliente (ISO) que abre la ventana de 24 h, según el servidor. WhatsApp lo trae en
+   * la fila; Instagram y Facebook salen de su ventana. Ausente = no se sabe (servidor sin el dato o TikTok). Ver
+   * `cierreVentana`.
+   */
+  ultimoEntranteEn?: string;
 }
 
 export interface ConversacionWhatsapp extends ConversacionBase {
@@ -86,6 +92,11 @@ export interface FiltroBandeja {
   enCurso: boolean;
   /** Ticket 1663: chats sin responder hace más de 15 minutos (ver `esEsperaLarga`). Solo cuenta en «Abiertos». */
   esperaLarga: boolean;
+  /**
+   * Ticket 1404: vista «Ventana por vencer», chats abiertos a los que les quedan pocas horas para responder sin
+   * plantilla (ver `esVentanaPorVencer`). Solo cuenta en «Abiertos».
+   */
+  ventanaPorVencer: boolean;
   /** Búsqueda por nombre. */
   busqueda: string;
   /** Solo quien coordina: correo del asesor, 'sin-asignar' o null (todos). */
@@ -117,6 +128,7 @@ export const FILTRO_BANDEJA_VACIO: FiltroBandeja = {
   nuevos: false,
   enCurso: false,
   esperaLarga: false,
+  ventanaPorVencer: false,
   busqueda: "",
   asesor: null,
   colaId: null,

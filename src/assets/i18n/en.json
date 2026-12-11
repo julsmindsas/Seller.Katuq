@@ -1701,6 +1701,8 @@
   "notificaciones.bandeja.esperaLarga.titulo": "Waiting {{n}}+ min",
   "notificaciones.bandeja.esperaLarga.ayuda": "Chats waiting for a reply from a person for more than {{n}} minutes",
   "notificaciones.bandeja.esperaFila": "Unanswered ({{hace}})",
+  "notificaciones.bandeja.ventanaPorVencer.titulo": "Window closing",
+  "notificaciones.bandeja.ventanaPorVencer.ayuda": "Open chats with {{n}} hours or less left to reply without a template on WhatsApp, Instagram or Facebook",
   "notificaciones.bandeja.handledBy": "Handled by {{nombre}}",
   "notificaciones.bandeja.unreadAria": "{{n}} unread",
   "notificaciones.bandeja.showMore": "Show more chats",

@@ -32,6 +32,7 @@ export function desdeWhatsapp(hilo: WhatsappThread): ConversacionWhatsapp {
     ...datosDeCierre(hilo),
     etiquetas: hilo.etiquetas || undefined,
     sinResponderDesde: hilo.threadId ? leerSinResponderDesde(hilo) : undefined,
+    ultimoEntranteEn: isoValido(hilo.lastInboundAt),
     origen: hilo,
   };
 }
@@ -135,6 +136,43 @@ export function esEsperaLarga(c: ConversacionResumen, ahoraMs: number = Date.now
   return desde !== null && ahoraMs - desde > MINUTOS_ESPERA_LARGA * 60 * 1000;
 }
 
+const HORA_MS = 60 * 60 * 1000;
+
+/** Ticket 1404: en WhatsApp, Instagram y Facebook se responde sin plantilla hasta 24 h después del último mensaje del cliente. */
+export const VENTANA_RESPUESTA_HORAS = 24;
+
+/**
+ * Ticket 1404: un chat sale en «Ventana por vencer» cuando le quedan estas horas o menos para responder sin plantilla
+ * (el cliente escribió hace entre 20 y 24 horas). Es el único número que hay que cambiar para ajustarlo.
+ */
+export const HORAS_VENTANA_POR_VENCER = 4;
+
+/**
+ * Ticket 1404: hora (ms) en que se cierra la ventana de 24 h del chat, o null si no se sabe. Usa el último entrante
+ * que manda el servidor y, si el último mensaje de la fila es del cliente (también uno que llegó en vivo), ese; gana
+ * el más reciente. TikTok no cuenta: su ventana sigue otra regla (D-709).
+ */
+export function cierreVentana(c: ConversacionResumen): number | null {
+  if (c.canal === "tiktok") return null;
+  const entrantes = [Date.parse(c.ultimoEntranteEn || "")];
+  if (c.ultimaDireccion === "inbound") entrantes.push(Date.parse(c.ultimoEn || ""));
+  const validos = entrantes.filter((n) => Number.isFinite(n));
+  if (!validos.length) return null;
+  return Math.max(...validos) + VENTANA_RESPUESTA_HORAS * HORA_MS;
+}
+
+/**
+ * Ticket 1404, vista «Ventana por vencer»: chat abierto cuya ventana de 24 h sigue abierta pero se cierra en
+ * `HORAS_VENTANA_POR_VENCER` horas o menos. Ya vencida o sin dato, no cuenta. Es una guía: al enviar decide el servidor.
+ */
+export function esVentanaPorVencer(c: ConversacionResumen, ahoraMs: number = Date.now()): boolean {
+  if (c.cerrado) return false;
+  const cierre = cierreVentana(c);
+  if (cierre === null) return false;
+  const queda = cierre - ahoraMs;
+  return queda > 0 && queda <= HORAS_VENTANA_POR_VENCER * HORA_MS;
+}
+
 /**
  * Cifra de «Sin responder» de la lista (ticket 1670), igual a lo que muestra el filtro. El servidor cuenta los
  * hilos de atención que tienen `sinResponderDesde`; esas filas llegan con el dato (texto o null) y salen solo de su
@@ -171,8 +209,21 @@ export function desdeRed(hilo: MetaHilo): ConversacionRed {
     etiquetas: hilo.etiquetas || undefined,
     // Solo con el hilo de atención que manda el servidor (con la bandeja); si no, la regla de siempre.
     sinResponderDesde: hilo.threadId ? leerSinResponderDesde(hilo) : undefined,
+    // Ticket 1404: Instagram y Facebook traen la ventana del servidor (último entrante + 24 h). TikTok tiene otra regla.
+    ultimoEntranteEn: hilo.canal === "tiktok" ? undefined : entranteDeVentana(hilo.ventana?.expiraEn),
     origen: hilo,
   };
+}
+
+/** Texto ISO legible o `undefined` (un dato raro cuenta como «no se sabe»). */
+function isoValido(v: unknown): string | undefined {
+  return typeof v === "string" && Number.isFinite(Date.parse(v)) ? v : undefined;
+}
+
+/** Ticket 1404: hora del último entrante de una red a partir de cuándo cierra su ventana (`expiraEn` − 24 h). */
+function entranteDeVentana(expiraEn: string | null | undefined): string | undefined {
+  const t = Date.parse(expiraEn || "");
+  return Number.isFinite(t) ? new Date(t - VENTANA_RESPUESTA_HORAS * HORA_MS).toISOString() : undefined;
 }
 
 /**
@@ -406,6 +457,8 @@ export function filtrar(
       if (filtro.nuevos && !esNuevo(c)) return false;
       if (filtro.enCurso && !esEnCurso(c)) return false;
       if (filtro.esperaLarga && !esEsperaLarga(c)) return false;
+      // Ticket 1404: «Ventana por vencer» también solo existe en «Abiertos».
+      if (filtro.ventanaPorVencer && !esVentanaPorVencer(c)) return false;
     }
     if (filtro.asesor) {
       const dueno = (c.dueno?.email || "").trim().toLowerCase();

@@ -215,6 +215,24 @@
         >{{ esperaLargaTexto }}</span>
         <span class="bj-solo-lector" *ngIf="esperaLargaTexto && puedeHaberMas">{{ 'notificaciones.bandeja2.cuentaCargados' | translate }}</span>
       </button>
+      <!-- Ticket 1404: «Ventana por vencer», chats abiertos con pocas horas para responder sin plantilla (cuenta lo cargado) -->
+      <button
+        type="button"
+        class="bj-filtro"
+        *ngIf="mostrarVentanaPorVencer"
+        [class.is-activo]="filtro.ventanaPorVencer"
+        [attr.aria-pressed]="filtro.ventanaPorVencer"
+        [attr.title]="'notificaciones.bandeja.ventanaPorVencer.ayuda' | translate: { n: horasVentanaPorVencer }"
+        (click)="alternarVentanaPorVencer()"
+      >
+        {{ 'notificaciones.bandeja.ventanaPorVencer.titulo' | translate }}
+        <span
+          class="bj-filtro__cuenta"
+          *ngIf="ventanaTexto"
+          [attr.title]="puedeHaberMas ? ('notificaciones.bandeja2.cuentaCargados' | translate) : null"
+        >{{ ventanaTexto }}</span>
+        <span class="bj-solo-lector" *ngIf="ventanaTexto && puedeHaberMas">{{ 'notificaciones.bandeja2.cuentaCargados' | translate }}</span>
+      </button>
       <!-- Ticket 1660: un canal sin conectar se ofrece para conectarlo en Canales de atención -->
       <a
         class="bj-filtro bj-filtro--conectar"

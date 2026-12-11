@@ -495,6 +495,8 @@ export class WhatsappInboxService extends BaseService {
       cerradoPor: typeof it.cerradoPor === "string" ? it.cerradoPor : null,
       cerradoPorNombre: typeof it.cerradoPorNombre === "string" ? it.cerradoPorNombre : null,
       etiquetas: Array.isArray(it.etiquetas) ? it.etiquetas : [],
+      // Ticket 1404: hora del último mensaje del cliente, para la ventana de 24 h por vencer de la Bandeja.
+      lastInboundAt: typeof it.lastInboundAt === "string" ? it.lastInboundAt : null,
     };
   }
 

@@ -1521,6 +1521,8 @@
   "notificaciones.bandeja.esperaLarga.titulo": "Espera +{{n}} min",
   "notificaciones.bandeja.esperaLarga.ayuda": "Chats que esperan respuesta de una persona hace más de {{n}} minutos",
   "notificaciones.bandeja.esperaFila": "Sin responder {{hace}}",
+  "notificaciones.bandeja.ventanaPorVencer.titulo": "Ventana por vencer",
+  "notificaciones.bandeja.ventanaPorVencer.ayuda": "Chats abiertos a los que les quedan {{n}} horas o menos para responder sin plantilla en WhatsApp, Instagram o Facebook",
   "notificaciones.bandeja.handledBy": "Atiende {{nombre}}",
   "notificaciones.bandeja.unreadAria": "{{n}} sin leer",
   "notificaciones.bandeja.showMore": "Ver más chats",

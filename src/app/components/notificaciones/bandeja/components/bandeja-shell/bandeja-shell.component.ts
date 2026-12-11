@@ -1943,6 +1943,8 @@ function aplicarEventoEnVivo(
       cambios.ultimoEn = hora;
       cambios.ultimaDireccion = e.motivo === "entrante" ? "inbound" : "outbound";
       cambios.resumen = e.textoCorto;
+      // Ticket 1404: un mensaje del cliente abre otra vez la ventana de 24 h (la fila guarda cuándo escribió).
+      if (e.motivo === "entrante") cambios.ultimoEntranteEn = hora;
       // «Sin responder» del hilo de atención (solo si la fila lo trae): un mensaje del cliente lo marca, como hace
       // el servidor. Un saliente lo apaga en el servidor, sea de una persona o de Opttia, pero si Opttia pasa el
       // chat a un asesor el servidor lo vuelve a poner: por eso no se adivina aquí y lo dice la confirmación.
@@ -2014,6 +2016,7 @@ interface ConversacionBaseEnVivo {
   cerrado: boolean;
   motivoCierre: string | undefined;
   sinResponderDesde: string | null | undefined;
+  ultimoEntranteEn: string | undefined;
 }
 
 /** Ticket 1671: el cupo de la ayuda de Opttia tiene la forma esperada (números o null los dos). */
