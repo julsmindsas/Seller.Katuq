@@ -23,7 +23,7 @@ const diaCorto = (dia: string) => { const [a, m, d] = partes(dia); return `${d}-
 export function textoParaArchivo(texto: string | null | undefined, largoMaximo: number = LARGO_MAXIMO_TITULO): string {
   let limpio = String(texto ?? '')
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^A-Za-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
   if (limpio.length > largoMaximo) {

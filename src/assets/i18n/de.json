@@ -2003,6 +2003,7 @@
     "dashboard.common.exportExcelError": "Die Excel-Datei konnte nicht exportiert werden.",
     "dashboard.common.exportNeedsRun": "Führen Sie den Bericht aus, um ihn exportieren zu können.",
     "dashboard.common.exportNoData": "Es gibt keine Daten zum Exportieren. Ändern Sie den Zeitraum oder die Filter.",
+    "dashboard.common.exportNoResult": "Der Bericht wurde nicht berechnet, daher gibt es nichts zu exportieren.",
     "dashboard.chart.show": "Anzeigen",
     "dashboard.chart.all": "Alle",
     "dashboard.chart.others": "Andere",

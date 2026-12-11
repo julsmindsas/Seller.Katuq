@@ -206,7 +206,9 @@ export class ReportViewComponent implements OnInit, OnDestroy {
 
   /** Clave del texto que explica por qué no se puede exportar (ticket 1345); null si se puede. */
   get motivoSinExportar(): string | null {
-    return this.result?.rows?.length ? null : 'dashboard.common.exportNoData';
+    // Sin resultado (falló, se cortó por tiempo o se canceló) no hay fechas ni filtros que cambiar aquí.
+    if (!this.result) return 'dashboard.common.exportNoResult';
+    return this.result.rows?.length ? null : 'dashboard.common.exportNoData';
   }
 
   /** «Ventas-por-producto_may-2026.xlsx»: el mismo nombre base para los tres exportes (D-551 7.10). */

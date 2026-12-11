@@ -2171,6 +2171,7 @@
   "dashboard.common.exportExcelError": "Não foi possível exportar o Excel.",
   "dashboard.common.exportNeedsRun": "Execute o relatório para poder exportá-lo.",
   "dashboard.common.exportNoData": "Não há dados para exportar. Altere as datas ou os filtros.",
+  "dashboard.common.exportNoResult": "O relatório não foi calculado, então não há nada para exportar.",
   "dashboard.chart.show": "Mostrar",
   "dashboard.chart.all": "Todas",
   "dashboard.chart.others": "Outros",
