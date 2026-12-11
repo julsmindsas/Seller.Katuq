@@ -13,8 +13,8 @@
       </button>
       <button class="cfg-btn cfg-btn--sec"
               (click)="exportarExcel()"
-              [disabled]="loading || !productos.length">
-        <i class="pi pi-file-excel"></i>{{ 'Excel' | translate }}
+              [disabled]="loading || exportando || !productos.length">
+        <i class="pi" [ngClass]="exportando ? 'pi-spin pi-spinner' : 'pi-file-excel'"></i>{{ 'Excel' | translate }}
       </button>
     </div>
   </header>

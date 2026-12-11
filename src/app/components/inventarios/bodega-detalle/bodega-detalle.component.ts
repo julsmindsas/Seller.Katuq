@@ -114,9 +114,39 @@ export class BodegaDetalleComponent implements OnInit {
     this.cargarDetalle();
   }
 
-  exportarExcel(): void {
-    if (!this.productos.length) return;
-    const data = this.productos.map(p => ({
+  exportando = false;
+
+  /**
+   * Ticket 1709 (OH MY STORE): el Excel traía solo la página que se ve (20-25
+   * filas). Ahora pide todas las páginas de la bodega, con la búsqueda activa.
+   */
+  async exportarExcel(): Promise<void> {
+    if (!this.productos.length || this.exportando) return;
+    this.exportando = true;
+    const filas: any[] = [];
+    try {
+      const POR_PAGINA = 100; // tope del backend
+      let pagina = 1;
+      let totalPaginas = 1;
+      do {
+        const res: any = await this.inventarioService.getBodegaDetalle({
+          bodegaId: this.bodegaSeleccionadaId,
+          search: this.searchTerm?.trim() || undefined,
+          page: pagina,
+          limit: POR_PAGINA
+        }).toPromise();
+        if (!res?.success) throw new Error('respuesta');
+        filas.push(...(res.productos || []));
+        totalPaginas = res.pagination?.totalPages || 1;
+        pagina++;
+      } while (pagina <= totalPaginas);
+    } catch (_) {
+      this.exportando = false;
+      this.toastr.error('No se pudo generar el Excel completo. Intenta de nuevo.');
+      return;
+    }
+    this.exportando = false;
+    const data = filas.map(p => ({
       'Referencia': p.referencia,
       'Nombre': p.nombre,
       'Cantidad': p.cantidad,
