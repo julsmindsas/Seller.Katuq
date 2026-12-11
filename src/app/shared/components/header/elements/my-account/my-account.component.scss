@@ -105,6 +105,17 @@
   right: 0;
   min-width: 280px;
 
+  // Ticket 1525: con «Lleva Katuq en tu celular» abierto el menú crece ~280 px y en pantallas
+  // bajas (portátil de 768 px) «Cerrar sesión» quedaba fuera. El desplegable empieza a unos
+  // 58-60 px del borde (relleno del encabezado + botón de 40-44 px + 8 px), más la franja del
+  // plan gratis (hasta ~40 px en celular) y el notch: 120 px deja siempre margen abajo.
+  // 100vh queda de respaldo para navegadores sin dvh.
+  max-height: calc(100vh - 120px - env(safe-area-inset-top, 0px));
+  max-height: calc(100dvh - 120px - env(safe-area-inset-top, 0px));
+  overflow-x: hidden; // el hover de .menu-item se desplaza 4 px: sin barra horizontal
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
   // Glassmorphism
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(20px);
