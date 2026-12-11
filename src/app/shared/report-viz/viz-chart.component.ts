@@ -3,6 +3,7 @@ import { EChartsOption } from 'echarts';
 import { ReportColumn, ReportResult, VizType } from '../../components/dashboard/model/report-spec.interfaces';
 import {
   abarcaVariosAnios,
+  COLOR_OTROS,
   ejeDeMedida,
   etiquetaDeFecha,
   PALETA_GRAFICOS,
@@ -10,6 +11,7 @@ import {
   textoPorcentaje,
   valorDeMedida,
 } from './formato-grafico';
+import { OpcionTop, topConOtros, TOP_TORTA } from './top-con-otros';
 
 /** Texto de ejes y etiquetas: el cuerpo del sistema de diseño, legible sobre el lienzo blanco. */
 const COLOR_TEXTO = '#5b5878';
@@ -49,6 +51,8 @@ export class VizChartComponent {
   private _colors: string[] | null = null;
   private _compacta = false;
   private _ajustes: EChartsOption | null = null;
+  private _top: OpcionTop = null;
+  private _nombreOtros = 'Otros';
   chartOption: EChartsOption | null = null;
 
   @Input() set result(r: ReportResult | null) {
@@ -88,6 +92,22 @@ export class VizChartComponent {
    */
   @Input() set ajustes(o: EChartsOption | null | undefined) {
     this._ajustes = o || null;
+    this.compute();
+  }
+
+  /**
+   * D-551 7.2: «Top N + Otros», apagado por omisión (null: el gráfico queda como siempre). Con un número, las
+   * barras van de mayor a menor con las N mayores y «Otros»; con 'todas', solo ordenadas. La torta queda en
+   * 5 porciones más «Otros». No aplica a líneas ni a barras con eje de fechas (manda el orden del tiempo).
+   */
+  @Input() set top(v: OpcionTop | undefined) {
+    this._top = v ?? null;
+    this.compute();
+  }
+
+  /** Nombre de la barra o porción que agrupa al resto (traducido por el consumidor). */
+  @Input() set nombreOtros(v: string | null | undefined) {
+    this._nombreOtros = v || 'Otros';
     this.compute();
   }
 
@@ -142,7 +162,7 @@ export class VizChartComponent {
       }
     }
     const xKeys = Array.from(labelMap.keys());
-    const labels = xKeys.map((k) => labelMap.get(k)!);
+    let labels = xKeys.map((k) => labelMap.get(k)!);
 
     if (this._chartType === 'pie') {
       // Pie: simple — primera measure agrupada por xDim (ignora pivot).
@@ -153,7 +173,12 @@ export class VizChartComponent {
         agg.set(k, (agg.get(k) || 0) + (Number(r[m.field]) || 0));
       }
       const compacta = this._compacta;
-      const porciones = Array.from(agg.entries()).map(([k, v]) => ({ name: this.formatLabel(k, xDim, conAnio), value: v }));
+      let porciones: { name: string; value: number; itemStyle?: { color: string } }[] = Array.from(agg.entries()).map(([k, v]) => ({ name: this.formatLabel(k, xDim, conAnio), value: v }));
+      if (this._top !== null) {
+        // D-551 7.2: 6 porciones como máximo (5 más «Otros»), de mayor a menor; el total no cambia.
+        porciones = topConOtros(porciones.map((p) => ({ clave: p.name, nombre: p.name, valores: [p.value] })), TOP_TORTA, this._nombreOtros)
+          .map((f) => ({ name: f.nombre, value: f.valores[0], ...(f.esOtros ? { itemStyle: { color: COLOR_OTROS } } : {}) }));
+      }
       // Porcentaje visible de cada porción; suman exactamente 100.
       const pcts = porcentajesQueSuman100(porciones.map((p) => p.value));
       this.chartOption = {
@@ -179,6 +204,8 @@ export class VizChartComponent {
     // Bar/line — si hay col-dims, una serie por combinación de col-values × measure.
     // Si no hay col-dims, una serie por measure (comportamiento legacy).
     let series: { name: string; data: number[]; medida: ReportColumn }[] = [];
+    /** Posición de la barra «Otros» (D-551 7.2), o -1. */
+    let posOtros = -1;
     if (isPivot) {
       // Combinaciones únicas de col-values en orden.
       const seenCombos = new Set<string>();
@@ -226,6 +253,20 @@ export class VizChartComponent {
       }));
     }
 
+    // D-551 7.2: barras de mayor a menor con «Top N + Otros» si el consumidor lo pide. Nunca en líneas ni con
+    // eje de fechas, donde manda el orden del tiempo.
+    if (this._top !== null && this._chartType === 'bar' && xDim.dataType !== 'date') {
+      const n = this._top === 'todas' ? null : this._top;
+      const filas = topConOtros(
+        labels.map((nombre, i) => ({ clave: xKeys[i], nombre, valores: series.map((s) => s.data[i]) })),
+        n,
+        this._nombreOtros,
+      );
+      labels = filas.map((f) => f.nombre);
+      posOtros = filas.findIndex((f) => f.esOtros);
+      series = series.map((s, si) => ({ ...s, data: filas.map((f) => f.valores[si]) }));
+    }
+
     // El eje usa el formato de las medidas solo si todas comparten el mismo (pesos, % o número).
     const formatos = new Set(series.map((s) => s.medida.format || 'number'));
     const formatoEje = formatos.size === 1 ? series[0]?.medida.format : 'number';
@@ -242,7 +283,10 @@ export class VizChartComponent {
       series: series.map((s) => ({
         name: s.name,
         type: this._chartType,
-        data: s.data,
+        // Con una sola serie, «Otros» va en gris para que no compita con las demás barras.
+        data: posOtros >= 0 && series.length === 1
+          ? s.data.map((v, i) => (i === posOtros ? { value: v, itemStyle: { color: COLOR_OTROS } } : v))
+          : s.data,
         smooth: this._chartType === 'line',
         tooltip: { valueFormatter: (v: unknown) => valorDeMedida(aNumero(v), s.medida.format) },
         ...(conEtiquetas

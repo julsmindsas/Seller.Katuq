@@ -7,6 +7,7 @@ import { VizKpiComponent } from './viz-kpi.component';
 import { VizTableComponent } from './viz-table.component';
 import { VizChartComponent } from './viz-chart.component';
 import { InfoMetricaComponent } from './info-metrica.component';
+import { CantidadBarrasComponent } from './cantidad-barras.component';
 
 /**
  * Widgets que dibujan un `ReportResult` del motor de reportes (KPI, tabla/pivote y
@@ -22,7 +23,7 @@ import { InfoMetricaComponent } from './info-metrica.component';
       echarts: () => import('echarts'),
     }),
   ],
-  declarations: [VizKpiComponent, VizTableComponent, VizChartComponent, InfoMetricaComponent],
-  exports: [VizKpiComponent, VizTableComponent, VizChartComponent, InfoMetricaComponent],
+  declarations: [VizKpiComponent, VizTableComponent, VizChartComponent, InfoMetricaComponent, CantidadBarrasComponent],
+  exports: [VizKpiComponent, VizTableComponent, VizChartComponent, InfoMetricaComponent, CantidadBarrasComponent],
 })
 export class ReportVizModule {}

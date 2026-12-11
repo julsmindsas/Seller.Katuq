@@ -7,6 +7,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { traducirCatalogo } from '../model/catalog-i18n';
 import { CorteConsulta, leerCorteConsulta, segundosDesde } from '../model/consulta-corte';
 import { ExtensionDeExporte, nombreDeArchivo } from '../model/nombre-archivo';
+import { OpcionTop, TOP_BARRAS_POR_OMISION } from '../../../shared/report-viz/top-con-otros';
 
 import { ReportsService } from '../../../shared/services/dashboard/reports.service';
 import { findDimension, findMeasure, findSource } from '../model/source-catalog';
@@ -34,6 +35,8 @@ export class ReportViewComponent implements OnInit, OnDestroy {
   reportName = '';
   source: SourceDef | null = null;
   activeVizTypes: Set<VizType> = new Set(['table']);
+  /** D-551 7.2: barras de mayor a menor con las 10 mayores y «Otros» (cambiable a 20 o a todas). */
+  topBarras: OpcionTop = TOP_BARRAS_POR_OMISION;
   dateFrom = '';
   dateTo = '';
 
