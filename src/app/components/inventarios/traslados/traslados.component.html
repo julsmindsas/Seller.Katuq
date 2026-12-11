@@ -68,6 +68,7 @@
                     </label>
                     <input type="text" class="form-control form-control-sm mb-1"
                            [(ngModel)]="busquedaProducto"
+                           (ngModelChange)="buscarEnBodega()"
                            [placeholder]="'Buscar por nombre o referencia...' | translate">
                     <select class="form-select" size="5"
                             (change)="onProductoSeleccionadoSelect($event)"
@@ -79,7 +80,10 @@
                     <!-- Ticket 1036: antes la lista se esfumaba en silencio
                          cuando no había nada que mostrar. Ahora se dice por qué. -->
                     <div *ngIf="productosFiltrados.length === 0" class="text-muted small mt-1">
-                        <ng-container *ngIf="busquedaProducto">
+                        <ng-container *ngIf="busquedaProducto && buscandoEnBodega">
+                            Buscando en la bodega…
+                        </ng-container>
+                        <ng-container *ngIf="busquedaProducto && !buscandoEnBodega">
                             Sin resultados para "{{ busquedaProducto }}".
                         </ng-container>
                         <ng-container *ngIf="!busquedaProducto && productosOrigen.length === 0 && !loadingProductos">

@@ -1,8 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { ToastrService } from 'ngx-toastr';
+import { Subject, Subscription, of } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
 import { InventarioService } from '../../../shared/services/inventarios/inventario.service';
 import { urlImagenAbsoluta } from '../../../shared/utils/imagen-producto';
 import { Bodega } from '../../../shared/models/inventarios/bodega.model';
@@ -21,7 +23,7 @@ interface ProductoTraslado {
   templateUrl: './traslados.component.html',
   styleUrls: ['./traslados.component.scss']
 })
-export class TrasladosComponent implements OnInit {
+export class TrasladosComponent implements OnInit, OnDestroy {
   bodegaForm: FormGroup;
   bodegas: Bodega[] = [];
   productosOrigen: any[] = []; // Productos disponibles en bodega origen
@@ -30,6 +32,15 @@ export class TrasladosComponent implements OnInit {
   loadingProductos = false;
   errorMensaje = '';
   busquedaProducto = '';
+  /**
+   * Ticket 1713 (ALMACEN BOMBAS): la carga de la bodega trae como máximo 500
+   * registros, así que en una bodega grande una referencia con existencias podía
+   * no salir. Lo que el usuario escribe se busca además en toda la bodega.
+   */
+  encontradosEnBodega: any[] = [];
+  buscandoEnBodega = false;
+  private busqueda$ = new Subject<string>();
+  private busquedaSub?: Subscription;
 
   constructor(
     private fb: FormBuilder,
@@ -47,6 +58,29 @@ export class TrasladosComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargarBodegas();
+    this.busquedaSub = this.busqueda$.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      tap(() => { this.encontradosEnBodega = []; }),
+      switchMap((texto) => {
+        const origen = this.bodegaForm.get('bodegaOrigenId')?.value;
+        if (!origen || texto.length < 2) return of(null);
+        this.buscandoEnBodega = true;
+        return this.inventarioService
+          .obtenerInventarioConsolidado({ bodega: origen, search: texto, limit: 30, includeMetrics: false })
+          .pipe(catchError(() => of(null)));
+      })
+    ).subscribe((resp) => {
+      this.buscandoEnBodega = false;
+      const origen = this.bodegaForm.get('bodegaOrigenId')?.value;
+      this.encontradosEnBodega = (resp?.productos || [])
+        .map((p) => ({
+          cantidad: Number(p.stockPorBodega?.[origen]) || 0,
+          imagen: p.imagen || null,
+          producto: { id: p.id, crearProducto: { titulo: p.nombre }, identificacion: { referencia: p.referencia } },
+        }))
+        .filter((item) => item.cantidad > 0);
+    });
 
     this.bodegaForm.get('bodegaOrigenId')?.valueChanges.subscribe(bodegaId => {
       if (bodegaId) {
@@ -82,7 +116,18 @@ export class TrasladosComponent implements OnInit {
     });
   }
 
+  ngOnDestroy(): void {
+    this.busquedaSub?.unsubscribe();
+  }
+
+  buscarEnBodega(): void {
+    this.busqueda$.next(this.busquedaProducto.trim());
+  }
+
   cargarProductosBodega(bodegaId: string): void {
+    this.busquedaProducto = '';
+    this.busqueda$.next('');
+    this.encontradosEnBodega = [];
     this.loadingProductos = true;
     this.inventarioService.obtenerInventarioPorBodega(bodegaId).subscribe({
       next: (response) => {
@@ -117,6 +162,11 @@ export class TrasladosComponent implements OnInit {
         (p.producto?.crearProducto?.titulo || '').toLowerCase().includes(search) ||
         (p.producto?.identificacion?.referencia || '').toLowerCase().includes(search)
       );
+      // Lo que no vino en la carga inicial pero sí está en la bodega.
+      const yaListados = new Set(this.productosOrigen.map(p => this.idProducto(p)));
+      filtrados = filtrados.concat(this.encontradosEnBodega.filter(p =>
+        !yaListados.has(this.idProducto(p)) && !idsSeleccionados.has(this.idProducto(p))
+      ));
     }
     return filtrados;
   }
@@ -144,7 +194,7 @@ export class TrasladosComponent implements OnInit {
     this.productosTraslado.push({
       productoId,
       titulo: prod.crearProducto?.titulo || 'Sin nombre',
-      imagen: urlImagenAbsoluta(prod.crearProducto?.imagenesPrincipales?.[0]?.urls),
+      imagen: item.imagen || urlImagenAbsoluta(prod.crearProducto?.imagenesPrincipales?.[0]?.urls),
       referencia: prod.identificacion?.referencia || '',
       stockDisponible: item.cantidad || 0,
       cantidad: 1
