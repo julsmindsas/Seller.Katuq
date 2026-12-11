@@ -4356,21 +4356,31 @@
                 <!-- Ticket 1253 (F5-29·4): qué cambiaría al restaurarla, en palabras (solo lectura) -->
                 <button type="button" class="enlace-sutil" *ngIf="i > 0" (click)="verCambiosVersion(v)"
                         [attr.aria-expanded]="comparacionDe === v.id">{{ comparacionDe === v.id ? 'Ocultar cambios' : 'Ver qué cambió' }}</button>
-                <button type="button" class="enlace-sutil" *ngIf="i > 0 && puedePublicarVersiones" (click)="restaurarVersion(v)">Restaurar</button>
+                <!-- Si la comparación abierta dice que es igual, no se ofrece restaurar (no cambiaría nada) -->
+                <button type="button" class="enlace-sutil" *ngIf="i > 0 && puedePublicarVersiones && !(comparacionDe === v.id && comparacion?.iguales)"
+                        (click)="restaurarVersion(v)">Restaurar</button>
                 <small class="version__actual" *ngIf="i === 0">Publicada ahora</small>
               </div>
             </div>
             <div class="version__cambios" *ngIf="comparacionDe === v.id" role="status">
-              <small *ngIf="comparando">Comparando con lo publicado…</small>
+              <small *ngIf="comparando">Comparando…</small>
               <small *ngIf="comparacionFallida">No pudimos comparar esta versión. Inténtalo de nuevo en un momento.</small>
               <ng-container *ngIf="comparacion as c">
                 <small *ngIf="c.iguales">Esta versión es igual a lo que está {{ c.contra === 'publicado' ? 'publicado' : 'en tu borrador' }}.</small>
                 <ng-container *ngIf="!c.iguales">
-                  <small>Si la restauras, esto cambia frente a {{ c.contra === 'publicado' ? 'lo publicado hoy' : 'tu borrador (la página no está publicada)' }}:</small>
+                  <small>En esta versión, frente a {{ c.contra === 'publicado' ? 'lo publicado hoy' : 'tu borrador (la página no está publicada)' }}:</small>
+                  <!-- Filtro en el cliente sobre lo ya recibido; los cambios generales se ven siempre -->
+                  <label class="version__filtro" *ngIf="c.paginas.length > 1">
+                    Página
+                    <select [(ngModel)]="comparacionPagina">
+                      <option [ngValue]="null">Todas las páginas</option>
+                      <option *ngFor="let pg of c.paginas" [ngValue]="pg.ruta">{{ pg.nombre }}</option>
+                    </select>
+                  </label>
                   <ul *ngIf="c.generales.length">
                     <li *ngFor="let t of c.generales">{{ t }}</li>
                   </ul>
-                  <ng-container *ngFor="let pg of c.paginas">
+                  <ng-container *ngFor="let pg of paginasComparacion">
                     <h4 class="version__titulo">{{ pg.nombre }}</h4>
                     <ul>
                       <li *ngFor="let t of pg.cambios">{{ t }}</li>
@@ -4379,6 +4389,8 @@
                   </ng-container>
                 </ng-container>
                 <small>{{ c.nota }}.</small>
+                <button type="button" class="boton-secundario version__restaurar" *ngIf="!c.iguales && puedePublicarVersiones"
+                        (click)="restaurarVersion(v)">Restaurar esta versión</button>
               </ng-container>
             </div>
           </ng-container>

@@ -2627,6 +2627,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
         this.programacionFallida = (res && res.ultimaProgramacionFallida) || null;
         this.comparacionDe = null;
         this.comparacion = null;
+        this.comparacionPagina = null;
       },
       error: () => { this.versionesCargadas = true; },
     });
@@ -2637,9 +2638,18 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   comparacion: ComparacionVersion | null = null;
   comparando = false;
   comparacionFallida = false;
+  /** Página elegida en el filtro de la comparación abierta (`null` = todas; `""` es Inicio). Solo filtra lo ya recibido. */
+  comparacionPagina: string | null = null;
+
+  /** Las páginas de la comparación abierta, según la página elegida. Los cambios generales se muestran siempre. */
+  get paginasComparacion(): ComparacionVersion["paginas"] {
+    const paginas = (this.comparacion && this.comparacion.paginas) || [];
+    return this.comparacionPagina === null ? paginas : paginas.filter((pg) => pg.ruta === this.comparacionPagina);
+  }
 
   verCambiosVersion(v: { id: string }): void {
     if (!this.id) return;
+    this.comparacionPagina = null;
     if (this.comparacionDe === v.id) {
       this.comparacionDe = null;
       this.comparacion = null;
