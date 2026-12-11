@@ -519,7 +519,15 @@ export class OrdenVentaComponent implements OnInit, OnDestroy {
     await this.generarPdf('imprimir');
   }
 
-  private async generarPdf(modo: 'descargar' | 'imprimir'): Promise<void> {
+  /**
+   * Ticket 1567 (TAT 14): comparte el PDF desde el celular (WhatsApp, correo…)
+   * con la hoja de compartir del sistema. Donde no se puede, se descarga.
+   */
+  async compartirPDF(): Promise<void> {
+    await this.generarPdf('compartir');
+  }
+
+  private async generarPdf(modo: 'descargar' | 'imprimir' | 'compartir'): Promise<void> {
     if (this.generandoPDF) return;
     this.generandoPDF = true;
     this.pdfProgress = 0;
@@ -534,6 +542,11 @@ export class OrdenVentaComponent implements OnInit, OnDestroy {
       const worker: any = html2pdf().from(element).set(options).toPdf();
       if (modo === 'descargar') {
         await worker.save();
+      } else if (modo === 'compartir') {
+        const pdf: any = await worker.get("pdf");
+        const compartido = await this.compartirArchivo(pdf, options.filename);
+        this.updatePDFProgress(100, compartido ? "Listo para compartir" : "PDF descargado");
+        return;
       } else {
         const pdf: any = await worker.get("pdf");
         const blobUrl = URL.createObjectURL(pdf.output("blob"));
@@ -555,6 +568,40 @@ export class OrdenVentaComponent implements OnInit, OnDestroy {
         this.currentProgressMessage = "";
       }, 800);
     }
+  }
+
+  /**
+   * Abre la hoja de compartir con el PDF. Devuelve false si el navegador no
+   * comparte archivos (o ya no permite abrirla) y el PDF se descargó en su lugar.
+   * Si el vendedor cierra la hoja sin elegir, no se descarga ni se avisa error.
+   */
+  private async compartirArchivo(pdf: any, nombre: string): Promise<boolean> {
+    const archivo = new File([pdf.output("blob")], nombre, { type: "application/pdf" });
+    const nav: any = navigator;
+    if (typeof nav.share === "function" && nav.canShare?.({ files: [archivo] })) {
+      try {
+        await nav.share({ files: [archivo], title: `Orden de venta ${this.pedido?.nroPedido || ""}`.trim() });
+        return true;
+      } catch (error: any) {
+        if (error?.name === "AbortError") return true;
+        // NotAllowedError: el navegador ya no la deja abrir (p. ej. tardó la
+        // generación). Se descarga para que el vendedor no se quede sin el PDF.
+      }
+    }
+    pdf.save(nombre);
+    return false;
+  }
+
+  /**
+   * Fecha (y horario) de entrega del pedido, la misma que muestra "Todos los
+   * pedidos" (carrito[0].configuracion.datosEntrega). Vacío si no la tiene.
+   */
+  get fechaEntregaTexto(): string {
+    const datos: any = this.pedido?.carrito?.[0]?.configuracion?.datosEntrega;
+    const f = datos?.fechaEntrega;
+    if (!f?.year || !f?.month || !f?.day) return "";
+    const fecha = `${String(f.day).padStart(2, "0")}/${String(f.month).padStart(2, "0")}/${f.year}`;
+    return datos?.horarioEntrega ? `${fecha} · ${datos.horarioEntrega}` : fecha;
   }
 
   // ---- Ticket 1195: columnas de impuestos, como en la cotización ----

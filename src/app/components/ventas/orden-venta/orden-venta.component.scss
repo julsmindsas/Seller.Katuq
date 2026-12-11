@@ -96,6 +96,9 @@ $color-text-light: #636e72;
       font-size: 13px;
       color: var(--primary);
     }
+
+    // Ticket 1567: el span con *ngIf lo pinta de azul el reset global
+    .doc-entrega { color: var(--ink2); }
   }
 
   .doc-client-grid {
@@ -274,6 +277,7 @@ $color-text-light: #636e72;
 .modal-actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap; // Ticket 1567: cuatro botones caben en el celular
   gap: 10px;
   padding: 20px;
   background: $color-bg-light;

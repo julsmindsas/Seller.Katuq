@@ -19,6 +19,8 @@
       <strong>ORDEN DE VENTA</strong>
       <span class="doc-nro">{{ pedido?.nroPedido || 'Sin número' }}</span>
       <span>Fecha: {{ (pedido?.fechaCreacion || fechaEmision) | date:'dd/MM/yyyy' }}</span>
+      <!-- Ticket 1567: fecha de entrega, solo si el pedido la tiene -->
+      <span class="doc-entrega" *ngIf="fechaEntregaTexto">Fecha de entrega: {{ fechaEntregaTexto }}</span>
       <span *ngIf="nombreAsesor !== 'No asignado'">Atendido por: {{ nombreAsesor }}</span>
       <span *ngIf="pedido?.estadoProceso">Estado: {{ pedido?.estadoProceso }}</span>
     </div>
@@ -127,6 +129,10 @@
   <!-- Ticket 1195: imprimir directo -->
   <button type="button" class="btn btn-outline" (click)="imprimir()" [disabled]="generandoPDF">
     <i class="fa fa-print"></i> Imprimir
+  </button>
+  <!-- Ticket 1567: compartir el PDF desde el celular (WhatsApp, correo…) -->
+  <button type="button" class="btn btn-outline" (click)="compartirPDF()" [disabled]="generandoPDF">
+    <i class="fa fa-share-alt"></i> Compartir
   </button>
   <button type="button" class="btn btn-primary" (click)="descargarPDF()" [disabled]="generandoPDF">
     <i class="fa fa-download" *ngIf="!generandoPDF"></i>
