@@ -22,6 +22,18 @@
         <div class="cfg-acciones"><button class="cfg-btn">Buscar</button><button type="button" class="cfg-btn cfg-btn--sec" (click)="filters.reset(); search()">Limpiar</button></div>
       </form>
       <ng-container *ngIf="page$ | async as page">
+        <ng-container *ngIf="access?.esOperador">
+          <div *ngIf="page.dispatch as state" class="cfg-acciones">
+            <span class="cfg-pill" [class.cfg-pill--ok]="state.enabled" [class.cfg-pill--warn]="!state.enabled">
+              {{ state.enabled ? 'Envíos activos' : 'Envíos pausados' }}
+            </span>
+            <button type="button" class="cfg-btn cfg-btn--sec" [disabled]="changingDispatch" (click)="changeDispatch(state)">
+              {{ state.enabled ? 'Pausar envíos' : 'Activar envíos' }}
+            </button>
+            <small>Solo afecta las campañas de la app, no los avisos de trabajo.</small>
+          </div>
+          <p *ngIf="dispatchMessage" role="status">{{ dispatchMessage }}</p>
+        </ng-container>
         <kt-campaign-list [loading]="page.loading" [empty]="!page.items.length">
           <div emptyState class="cfg-vacio" role="status">
             <i class="pi pi-inbox cfg-vacio__icono"></i><h3 class="cfg-vacio__titulo">{{ page.error || 'No hay campañas en esta página' }}</h3>

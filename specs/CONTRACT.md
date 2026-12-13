@@ -15252,3 +15252,9 @@ Daniel autorizó publicar el editor de SuperAdmin y las fichas de campañas, sub
 Daniel aprobó «Enviar prueba ahora» para equipos de prueba autorizados y publicar el cambio. Al revisar una ficha de Gestión iOS de un solo comercio y cuenta, el operador podrá confirmar un envío único e inmediato si coincide exactamente con el piloto vigente. Si falta una condición, el sistema rechazará la prueba sin convertirla en un envío normal. La prueba no consume ni modifica el intervalo comercial de 24 horas. Se mantienen consentimiento, versión, sesión, imágenes privadas, auditoría e idempotencia. Sin cambios en las apps, Delivery o avisos de trabajo.
 
 Excepción de urgencia del manual §7 para la prueba física solicitada: aplicar el alcance aprobado en el flujo existente, probar con transporte simulado, publicar y sustituir la programación previa por una sola prueba en el mismo equipo. Sin destinatarios nuevos, colecciones ni rutas adicionales.
+
+## D-818 · Control de envíos y Gestión iOS (13-dic-2026)
+
+Daniel autorizó publicar y activar el canal para todos los comercios en Gestión iOS, sin enviar campañas. Solo el operador puede activar o pausar desde Marketing → Campañas de la app. Reactivar no retoma trabajos previos. No habilita Android, Delivery, independientes ni consentimientos y no cambia los avisos operativos o las cuotas. Alcance urgente §7 en el flujo existente.
+
+GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al operador. PUT /v1/platform/mobile-campaigns/dispatch acepta exclusivamente ese par con la revisión vigente, cambia la pausa y registra auditoría atómica. Una revisión obsoleta devuelve 409. La bandera allGestionIosCompanies exige los demás canales e independientes desactivados. La prueba inmediata todavía requiere el piloto individual vigente.

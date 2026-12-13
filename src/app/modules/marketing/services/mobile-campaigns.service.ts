@@ -18,6 +18,7 @@ export const statusLabels = {
 };
 
 type App = keyof typeof appLabels;
+export interface DispatchState { enabled: boolean; revision: string; }
 type Platform = keyof typeof systemLabels;
 
 export interface CampaignImage { id: string; alt: string }
@@ -75,7 +76,7 @@ export class MobileCampaignsService extends BaseService {
   constructor(http: HttpClient) { super(http); }
 
   // La pantalla presenta sus propios estados. Un rechazo de plataforma no es un aviso de suscripción.
-  private request<T>(method: 'GET' | 'POST' | 'PATCH', path: string, body?: unknown, headers?: Record<string, string>): Observable<T> {
+  private request<T>(method: 'GET' | 'POST' | 'PATCH' | 'PUT', path: string, body?: unknown, headers?: Record<string, string>): Observable<T> {
     return this.http.request<SobrePlataforma<T>>(method, this.endpoint + path, {
       body, headers, context: new HttpContext().set(SKIP_LOADER, true).set(SIN_AVISO_NEGOCIO, true),
     }).pipe(map(response => {
@@ -85,7 +86,11 @@ export class MobileCampaignsService extends BaseService {
   }
 
   list(filters: Record<string, string>, cursor?: string) {
-    return this.request<{ items: MobileCampaign[]; nextCursor: string | null }>('GET', queryString({ ...filters, cursor }));
+    return this.request<{ items: MobileCampaign[]; nextCursor: string | null; dispatch?: DispatchState }>('GET', queryString({ ...filters, cursor }));
+  }
+
+  setDispatch(enabled: boolean, revision: string) {
+    return this.request<{ enabled: boolean }>('PUT', '/dispatch', { enabled, revision });
   }
 
   options(filters: Record<string, string>) {
