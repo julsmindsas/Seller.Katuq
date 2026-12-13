@@ -1,32 +1,7 @@
 {
-  "version": "2026.12.11.4 - 11 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-11T20:28:32.835Z",
-  "notas": [
-    {
-      "fecha": "2026-12-11T20:24:35Z",
-      "tipo": "CORRIGE",
-      "texto": "En Detalle por bodega, el botón Excel ya descarga todos los productos de la bodega, no solo los de la página que se ve.",
-      "modulos": [
-        "inventario/bodega-detalle"
-      ]
-    },
-    {
-      "fecha": "2026-12-11T20:24:35Z",
-      "tipo": "CORRIGE",
-      "texto": "Existencias ya carga aunque un registro de inventario tenga una referencia escrita con «/».",
-      "modulos": [
-        "inventario/inventario-catalogo"
-      ]
-    },
-    {
-      "fecha": "2026-12-11T20:24:35Z",
-      "tipo": "CORRIGE",
-      "texto": "Al despachar con DistriSex, las indicaciones de entrega largas ya no hacen rechazar el pedido por el barrio.",
-      "modulos": [
-        "despachos"
-      ]
-    }
-  ],
+  "version": "2026.12.13.1 - 13 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-13T20:52:14.395Z",
+  "notas": [],
   "recientes": [
     {
       "fecha": "2026-12-11T20:24:35Z",
@@ -509,6 +484,6 @@
       ]
     }
   ],
-  "commit": "5f1233d60054f0f1e38bdcc11508cd7a01a61656",
+  "commit": "6912dad1f34bb4bb4c2c735177e6b59e3cf9b5b1",
   "cambiosSinCommit": 0
 }
