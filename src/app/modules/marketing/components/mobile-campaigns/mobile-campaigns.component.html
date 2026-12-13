@@ -31,7 +31,7 @@
             <thead><tr><th>Campaña</th><th>Aplicación</th><th>Fecha de Colombia</th><th>Estado</th><th>Aceptadas</th><th>Aperturas</th></tr></thead>
             <tbody>
               <tr *ngFor="let c of page.items">
-                <td><a [routerLink]="[c.id]" queryParamsHandling="preserve">{{ c.name || 'Sin nombre' }}</a><small>{{ categories[c.category] }}</small></td>
+                <td><a [routerLink]="[c.id]" queryParamsHandling="preserve">{{ c.name || 'Sin nombre' }}</a><small>{{ c.testOnly ? 'Prueba · ' : '' }}{{ categories[c.category] }}</small></td>
                 <td data-label="Aplicación">
                   <div><b *ngFor="let app of c.apps">{{ apps[app] }} </b><small><ng-container *ngFor="let os of c.platforms">{{ systems[os] }} </ng-container></small></div>
                 </td>

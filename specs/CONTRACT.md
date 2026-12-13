@@ -15246,3 +15246,9 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 ### 2026-12-13 — D-816. Publicación del editor y el lector de campañas
 
 Daniel autorizó publicar el editor de SuperAdmin y las fichas de campañas, subir los cambios e incorporar el índice de la bandeja. Marketing reutiliza el historial y los controles de correo; permite segmentar por aplicación, plataforma, comercio y cuenta. Solo el operador puede editar y confirmar. La vista previa no entrega mensajes. Validación previa: 11 pruebas de Seller, compilación de producción y 61 pruebas de backend con transporte simulado. La prueba física de entrega es independiente del despliegue; requiere una instalación autorizada, consentimiento vigente y respetar el intervalo de 24 horas.
+
+### 2026-12-13 — D-817. Prueba inmediata de una ficha (adenda a D-816)
+
+Daniel aprobó «Enviar prueba ahora» para equipos de prueba autorizados y publicar el cambio. Al revisar una ficha de Gestión iOS de un solo comercio y cuenta, el operador podrá confirmar un envío único e inmediato si coincide exactamente con el piloto vigente. Si falta una condición, el sistema rechazará la prueba sin convertirla en un envío normal. La prueba no consume ni modifica el intervalo comercial de 24 horas. Se mantienen consentimiento, versión, sesión, imágenes privadas, auditoría e idempotencia. Sin cambios en las apps, Delivery o avisos de trabajo.
+
+Excepción de urgencia del manual §7 para la prueba física solicitada: aplicar el alcance aprobado en el flujo existente, probar con transporte simulado, publicar y sustituir la programación previa por una sola prueba en el mismo equipo. Sin destinatarios nuevos, colecciones ni rutas adicionales.

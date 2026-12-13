@@ -38,7 +38,7 @@ export class MobileCampaignComponent implements OnInit, OnDestroy {
   readonly scopes = scopeLabels;
   readonly categories = categoryLabels;
   readonly states = statusLabels;
-  readonly actions = { create: 'Creada', edit: 'Editada', preview: 'Revisada', confirm: 'Confirmada', cancel: 'Cancelada' };
+  readonly actions = { create: 'Creada', edit: 'Editada', preview: 'Revisada', confirm: 'Confirmada', test: 'Prueba confirmada', cancel: 'Cancelada' };
   readonly exclusions = { consent: 'Sin autorización', permission: 'Sin permiso del equipo', session: 'Sesión no válida', duplicate: 'Duplicada', version: 'Versión de la app no compatible' };
   readonly content = [
     { key: 'name', label: 'Nombre interno', limit: 70 },
@@ -461,29 +461,37 @@ export class MobileCampaignComponent implements OnInit, OnDestroy {
     });
   }
 
-  async confirm(): Promise<void> {
+  get canTest(): boolean {
+    return this.canDispatch && this.preview?.testAvailable === true && this.preview.accounts === 1 &&
+      this.preview.installations === 1 && this.controls.mode.value === 'ya' && !this.isGeneral;
+  }
+
+  async confirm(testOnly = false): Promise<void> {
     const preview = this.preview;
+    if (testOnly && !this.canTest) return;
     if (!this.canDispatch || this.busy || !this.approved.value || !this.validSelection || !this.complete ||
         !preview?.installations || !this.campaign || this.refreshRequired) return;
     const scheduled = this.campaign.scheduledAt;
     this.busy = true;
     const result = await Swal.fire({
-      icon: 'question', title: scheduled ? '¿Programar esta campaña?' : '¿Enviar esta campaña ahora?',
-      text: (this.isGeneral ? 'Alcance general. ' : 'Público filtrado. ') + preview.accounts + ' cuentas por app y ' +
+      icon: 'question', title: testOnly ? '¿Enviar una prueba ahora?' : scheduled ? '¿Programar esta campaña?' : '¿Enviar esta campaña ahora?',
+      text: testOnly ? 'Solo al dispositivo de prueba autorizado de ' + this.companyName +
+        ' en Gestión · iOS. Esta campaña quedará como prueba y no contará para el límite diario.' :
+        (this.isGeneral ? 'Alcance general. ' : 'Público filtrado. ') + preview.accounts + ' cuentas por app y ' +
         preview.installations + ' instalaciones. ' + (scheduled ? formatDate(scheduled, 'dd/MM/yyyy HH:mm', 'en-US', '-0500') + ' (Colombia).' : ''),
-      showCancelButton: true, confirmButtonText: scheduled ? 'Programar' : 'Enviar ahora',
+      showCancelButton: true, confirmButtonText: testOnly ? 'Confirmar prueba' : scheduled ? 'Programar' : 'Enviar ahora',
       cancelButtonText: 'Volver', focusCancel: true,
     });
     this.busy = false;
     this.cd.markForCheck();
-    if (!result.isConfirmed || this.preview !== preview) return;
+    if (!result.isConfirmed || this.preview !== preview || (testOnly && !this.canTest)) return;
     if (!this.validDate || !(Date.parse(preview.expiresAt) > Date.now())) {
       this.error = 'La revisión o la hora ya venció. Vuelve a revisar la campaña.';
       this.preview = null;
       return;
     }
     const { id, version } = this.campaign;
-    this.run(this.service.confirm(id, version, preview.previewId, this.isGeneral, this.confirmKey), item => {
+    this.run(this.service.confirm(id, version, preview.previewId, this.isGeneral, this.confirmKey, testOnly), item => {
       this.campaign = item;
       this.step = 0;
     }, true);
@@ -512,6 +520,10 @@ export class MobileCampaignComponent implements OnInit, OnDestroy {
       this.refreshRequired = uncertain || e.status === 409;
       if (uncertain) this.error = 'No pudimos confirmar el resultado. Consulta el estado antes de intentar de nuevo.';
       else if (e.status === 409) this.error = 'La campaña cambió. Actualiza el estado antes de continuar.';
+      else if (e.error?.code === 'TEST_UNAVAILABLE') {
+        this.preview = null;
+        this.error = 'El dispositivo de prueba ya no está disponible. Comprueba sus permisos y vuelve a verificar el alcance.';
+      }
       else if (e.error?.code === 'PROMOTION_REQUIRED') this.error = 'Para anunciar una oferta, elige Promociones en el paso 1.';
       else if (e.status === 400 || e.status === 422) this.error = 'Revisa los textos, los filtros y los destinos. No se admiten enlaces.';
       else this.error = 'No se pudo completar la operación. Vuelve a intentar.';

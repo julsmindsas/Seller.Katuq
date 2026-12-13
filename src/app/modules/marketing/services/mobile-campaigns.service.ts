@@ -52,11 +52,13 @@ export interface Reach {
 }
 
 export interface CampaignPreview extends Reach {
+  testAvailable?: boolean;
   previewId: string;
   expiresAt: string;
 }
 
 export interface MobileCampaign extends CampaignDraft {
+  testOnly?: boolean;
   id: string;
   version: number;
   status: keyof typeof statusLabels;
@@ -129,9 +131,9 @@ export class MobileCampaignsService extends BaseService {
     return this.request<CampaignPreview>('POST', '/' + encodeURIComponent(id) + '/preview', { version });
   }
 
-  confirm(id: string, version: number, previewId: string, confirmAll: boolean, idempotencyKey: string) {
+  confirm(id: string, version: number, previewId: string, confirmAll: boolean, idempotencyKey: string, testOnly = false) {
     return this.request<MobileCampaign>('POST', '/' + encodeURIComponent(id) + '/confirm', {
-      version, previewId, confirmAll, idempotencyKey,
+      version, previewId, confirmAll, idempotencyKey, ...(testOnly && { testOnly: true }),
     });
   }
 

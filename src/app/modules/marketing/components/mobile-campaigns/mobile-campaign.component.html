@@ -25,6 +25,7 @@
     <section class="cfg-card mc__stack">
       <div class="cfg-acciones">
         <span class="cfg-pill">{{ states[item.status] }}</span>
+        <span class="cfg-pill" *ngIf="item.testOnly">Prueba</span>
         <b>{{ categories[item.category] }}</b>
         <small>Fecha en Colombia: {{ (item.scheduledAt || item.updatedAt) | date:'dd/MM/yyyy HH:mm':'-0500' }}</small>
       </div>
@@ -187,6 +188,8 @@
           <button *ngIf="step === 3" class="cfg-btn cfg-btn--sec" [disabled]="busy || !validSelection || !validDate || !complete" (click)="save(true)">
             {{ preview ? 'Actualizar revisión' : 'Guardar y verificar alcance' }}
           </button>
+          <button *ngIf="step === 3 && canTest" class="cfg-btn cfg-btn--sec" [disabled]="busy || !complete || !approved.value"
+            (click)="confirm(true)">Enviar prueba ahora</button>
           <button *ngIf="step === 3 && preview && canDispatch" class="cfg-btn" [disabled]="busy || !complete || !preview.installations || !approved.value || !validDate" (click)="confirm()">
             {{ controls.mode.value === 'ya' ? 'Enviar ahora' : 'Programar' }}
           </button>
