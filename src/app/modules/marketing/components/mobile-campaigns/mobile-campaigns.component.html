@@ -1,0 +1,53 @@
+<main class="cfg-pagina mc">
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">Marketing · SuperAdmin</span>
+      <h1 class="cfg-titulo">Campañas de la app</h1>
+      <p class="cfg-sub">Comparte novedades y promociones de KATUQ con quienes las autorizaron.</p>
+    </div>
+    <a *ngIf="access?.esOperador" class="cfg-btn" routerLink="nueva" queryParamsHandling="preserve"><i class="pi pi-plus"></i> Nueva campaña</a>
+  </header>
+  <p *ngIf="!access" class="cfg-aviso">Este canal no está disponible para tu cuenta.</p>
+  <ng-container *ngIf="access">
+    <kt-campaign-channels channel="app" [mobile]="true"></kt-campaign-channels>
+    <section class="cfg-card mc__stack">
+      <h2>Historial de campañas</h2>
+      <form [formGroup]="filters" (ngSubmit)="search()" class="mc__filters">
+        <label>Nombre<input type="search" maxlength="70" formControlName="q" placeholder="Buscar campaña"></label>
+        <label>Fecha en Colombia<input type="date" formControlName="date"></label>
+        <label>Categoría<select formControlName="category"><option value="">Todas</option><option *ngFor="let opt of categories | keyvalue" [value]="opt.key">{{ opt.value }}</option></select></label>
+        <label>Aplicación<select formControlName="app"><option value="">Todas</option><option *ngFor="let opt of apps | keyvalue" [value]="opt.key">{{ opt.value }}</option></select></label>
+        <label>Sistema<select formControlName="platform"><option value="">Todos</option><option *ngFor="let opt of systems | keyvalue" [value]="opt.key">{{ opt.value }}</option></select></label>
+        <label>Estado<select formControlName="status"><option value="">Todos</option><option *ngFor="let opt of states | keyvalue" [value]="opt.key">{{ opt.value }}</option></select></label>
+        <div class="cfg-acciones"><button class="cfg-btn">Buscar</button><button type="button" class="cfg-btn cfg-btn--sec" (click)="filters.reset(); search()">Limpiar</button></div>
+      </form>
+      <ng-container *ngIf="page$ | async as page">
+        <kt-campaign-list [loading]="page.loading" [empty]="!page.items.length">
+          <div emptyState class="cfg-vacio" role="status">
+            <i class="pi pi-inbox cfg-vacio__icono"></i><h3 class="cfg-vacio__titulo">{{ page.error || 'No hay campañas en esta página' }}</h3>
+            <button *ngIf="page.error" class="cfg-btn cfg-btn--sec" (click)="reload.next()">Reintentar</button>
+          </div>
+          <table *ngIf="page.items.length" class="mc__list">
+            <thead><tr><th>Campaña</th><th>Aplicación</th><th>Fecha de Colombia</th><th>Estado</th><th>Aceptadas</th><th>Aperturas</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let c of page.items">
+                <td><a [routerLink]="[c.id]" queryParamsHandling="preserve">{{ c.name || 'Sin nombre' }}</a><small>{{ categories[c.category] }}</small></td>
+                <td data-label="Aplicación">
+                  <div><b *ngFor="let app of c.apps">{{ apps[app] }} </b><small><ng-container *ngFor="let os of c.platforms">{{ systems[os] }} </ng-container></small></div>
+                </td>
+                <td data-label="Fecha">{{ (c.scheduledAt || c.updatedAt) | date:'dd/MM/yyyy HH:mm':'-0500' }}</td>
+                <td data-label="Estado"><span class="cfg-pill" [class.cfg-pill--ok]="c.status === 'completed'" [class.cfg-pill--warn]="c.status === 'partial'" [class.cfg-pill--error]="c.status === 'failed'">{{ states[c.status] }}</span></td>
+                <td data-label="Aceptadas">{{ c.accepted }}</td><td data-label="Aperturas">{{ c.opened }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </kt-campaign-list>
+        <div class="cfg-acciones">
+          <button *ngIf="(route.queryParams | async)?.cursor" class="cfg-btn cfg-btn--sec" (click)="search()">Primera página</button>
+          <button *ngIf="page.nextCursor && !filters.dirty" class="cfg-btn cfg-btn--sec" (click)="search(page.nextCursor)">Siguiente página</button>
+        </div>
+      </ng-container>
+      <small>Una aceptación no garantiza la entrega. Solo se cuenta la primera apertura por app, cuenta y contexto.</small>
+    </section>
+  </ng-container>
+</main>

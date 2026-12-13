@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { mobileCampaignAccess } from '../../guards/plataforma.guard';
+import { PlataformaService } from '../../../../components/plataforma/servicios/plataforma.service';
 import { CampaignSummary, MarketingService } from '../../services/marketing.service';
 import { CampanaCorreo, EstadoCampana, MarketingCorreoService } from '../../services/marketing-correo.service';
 
@@ -28,6 +30,7 @@ export class CampanasHistorialComponent implements OnInit {
 
   canal: 'whatsapp' | 'correo' = 'whatsapp';
   correoDisponible = false;
+  readonly mobileAccess$ = mobileCampaignAccess(this.platform);
   cargandoCorreo = false;
   campanasCorreo: CampanaCorreo[] = [];
 
@@ -35,6 +38,7 @@ export class CampanasHistorialComponent implements OnInit {
     private marketing: MarketingService,
     private correo: MarketingCorreoService,
     private route: ActivatedRoute,
+    private platform: PlataformaService,
   ) {}
 
   ngOnInit(): void {

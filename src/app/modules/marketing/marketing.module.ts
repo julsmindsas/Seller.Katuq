@@ -1,5 +1,5 @@
 import { CopMonedaPipe } from '../../shared/pipes/cop-moneda.pipe';
-import { NgModule } from '@angular/core';
+import { inject, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, Routes } from '@angular/router';
@@ -18,14 +18,32 @@ import { MarketingService } from './services/marketing.service';
 import { MarketingCorreoService } from './services/marketing-correo.service';
 import { PautaService } from './services/pauta.service';
 import { MarketingGuard } from './guards/marketing.guard';
-import { PlataformaGuard } from './guards/plataforma.guard';
+import { mobileCampaignAccess, PlataformaGuard } from './guards/plataforma.guard';
+import { PlataformaUiGuard } from '../../components/plataforma/servicios/plataforma-ui.guard';
+import { PlataformaService } from '../../components/plataforma/servicios/plataforma.service';
 import { TableModule } from 'primeng/table';
+import { CampaignChannelsComponent, CampaignListComponent, CampaignScheduleComponent, CampaignStepsComponent } from './components/campaign-controls';
+
+const mobileEditor = () => import('./components/mobile-campaigns/mobile-campaign.component').then(m => m.MobileCampaignComponent);
 
 const routes: Routes = [
   {
     path: '',
     component: MarketingDashboardComponent,
     canActivate: [MarketingGuard],
+  },
+  {
+    path: 'campanas/app',
+    canActivate: [PlataformaUiGuard],
+    resolve: { access: () => mobileCampaignAccess(inject(PlataformaService)) },
+    children: [
+      {
+        path: '', pathMatch: 'full',
+        loadComponent: () => import('./components/mobile-campaigns/mobile-campaigns.component').then(m => m.MobileCampaignsComponent),
+      },
+      { path: 'nueva', loadComponent: mobileEditor },
+      { path: ':id', loadComponent: mobileEditor },
+    ],
   },
   {
     path: 'campanas',
@@ -84,6 +102,10 @@ const routes: Routes = [
     CommonModule,
     FormsModule,
     TableModule,
+    CampaignChannelsComponent,
+    CampaignListComponent,
+    CampaignScheduleComponent,
+    CampaignStepsComponent,
     SelectorProductosModule,
     RouterModule.forChild(routes),
     NgxEchartsModule.forRoot({

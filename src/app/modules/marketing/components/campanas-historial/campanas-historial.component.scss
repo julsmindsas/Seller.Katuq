@@ -87,28 +87,6 @@ table {
 .badge.ch-tasa.bg-success { background: #E6F7EE !important; color: #1E874B !important; }
 .badge.ch-tasa.bg-secondary { background: #eef0f3 !important; color: #5A6B78 !important; }
 
-// ── Canales (D-318) ──────────────────────────────────────────────────────────
-.canales {
-  display: inline-flex;
-  gap: 4px;
-  padding: 4px;
-  margin-bottom: 12px;
-  border-radius: 12px;
-  background: #f3f1fb;
-
-  button {
-    border: 0;
-    background: transparent;
-    padding: 7px 14px;
-    border-radius: 9px;
-    font-size: 13px;
-    font-weight: 700;
-    color: #8f8bab;
-    cursor: pointer;
-
-    &.is-on { background: #fff; color: #5f3fe0; box-shadow: 0 1px 3px rgba(30, 20, 80, 0.08); }
-  }
-}
 
 .fila-link { cursor: pointer; }
 

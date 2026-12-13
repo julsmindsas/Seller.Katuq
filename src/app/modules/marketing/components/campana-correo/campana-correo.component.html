@@ -66,17 +66,7 @@
 
   <!-- ═══════════════════ ASISTENTE ═══════════════════ -->
   <ng-container *ngIf="!cargando && !noDisponible && editable && sitios.length">
-    <nav class="cc__pasos" aria-label="Pasos de la campaña">
-      <button type="button" class="cc__paso" [class.is-activo]="paso === 1" [class.is-hecho]="paso > 1" (click)="irAlPaso(1)">
-        <span class="cc__paso-n">1</span> A quién
-      </button>
-      <button type="button" class="cc__paso" [class.is-activo]="paso === 2" [class.is-hecho]="paso > 2" [disabled]="!puedeIrAContenido" (click)="irAlPaso(2)">
-        <span class="cc__paso-n">2</span> Qué dice
-      </button>
-      <button type="button" class="cc__paso" [class.is-activo]="paso === 3" [disabled]="!puedeIrAContenido || !puedeIrARevisar" (click)="irAlPaso(3)">
-        <span class="cc__paso-n">3</span> Revisar y enviar
-      </button>
-    </nav>
+    <kt-campaign-steps [step]="paso" [until]="!puedeIrAContenido ? 1 : puedeIrARevisar ? 3 : 2" (go)="irAlPaso($event)"></kt-campaign-steps>
 
     <!-- ── Paso 1 ── -->
     <section class="cc__cuerpo" *ngIf="paso === 1">
@@ -195,13 +185,9 @@
           <p>Cada correo trae el enlace para darse de baja; quien lo use no vuelve a recibir campañas de tu tienda.</p>
         </div>
 
-        <div class="cc__cuando">
-          <span class="cc__label">Cuándo</span>
-          <label><input type="radio" name="cuando" value="ya" [(ngModel)]="cuando" /> En el próximo horario permitido</label>
-          <label><input type="radio" name="cuando" value="programar" [(ngModel)]="cuando" /> Programar</label>
-          <input type="datetime-local" *ngIf="cuando === 'programar'" [(ngModel)]="fechaProgramada" />
+        <kt-campaign-schedule [(mode)]="cuando" [(date)]="fechaProgramada" nowLabel="En el próximo horario permitido">
           <p class="cc__pista">Por ley, los correos comerciales salen de lunes a viernes de 7 a. m. a 7 p. m. y los sábados de 8 a. m. a 3 p. m., sin domingos ni festivos.</p>
-        </div>
+        </kt-campaign-schedule>
 
         <div class="cc__acciones">
           <button type="button" class="cc__btn-ghost" [disabled]="guardando" (click)="enviarPrueba()"><i class="fa fa-envelope-o"></i> Enviarme una prueba</button>

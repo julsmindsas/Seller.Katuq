@@ -1,5 +1,8 @@
 import { Injectable } from '@angular/core';
 import { CanActivate, Router } from '@angular/router';
+import { catchError, map, Observable, of } from 'rxjs';
+import type { MePlataforma } from '../../../components/plataforma/plataforma.tipos';
+import type { PlataformaService } from '../../../components/plataforma/servicios/plataforma.service';
 
 /**
  * Solo el Super Administrador de Julsmind (D-485): la pauta de Katuq no es
@@ -14,6 +17,16 @@ export function esPlataformaKatuq(): boolean {
   } catch {
     return false;
   }
+}
+
+/** El menú y Marketing solo ofrecen el canal tras confirmar la bandera en plataforma. */
+export function mobileCampaignAccess(platform: PlataformaService): Observable<MePlataforma | null> {
+  if (!esPlataformaKatuq()) return of(null);
+  return platform.me().pipe(
+    map(({ ok, datos }) => ok && datos?.esPlataforma === true &&
+      datos.banderas?.['mobileCampaignsEnabled'] === true ? datos : null),
+    catchError(() => of(null)),
+  );
 }
 
 @Injectable()

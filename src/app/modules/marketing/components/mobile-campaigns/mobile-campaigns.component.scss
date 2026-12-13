@@ -1,0 +1,92 @@
+@import '../../../../shared/styles/config-pagina';
+@include config-pagina;
+
+.mc {
+  @mixin grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); }
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  h2 { margin: 0; color: $cfg-ink; font-weight: 800; font-size: 17px; }
+  h3 { margin: 0; color: $cfg-ink; font-size: 15px; }
+  p, small { display: block; color: $cfg-body; margin: 0; line-height: 1.5; }
+  small { font-size: 12px; }
+  label, legend, th {
+    display: block; margin: 0; color: $cfg-body; font-size: 11px; font-weight: 800;
+    text-transform: uppercase; letter-spacing:.45px !important;
+  }
+  input:not([type=checkbox]), select, textarea {
+    display: block; width: 100%; margin-top: 5px; padding: 9px; min-height: 41px;
+    border: 1px solid $cfg-chip-border; border-radius: 11px; background: $cfg-chip-bg;
+    color: $cfg-ink; font-size: 13px; font-weight: 500; text-transform: none;
+    min-width: 0;
+  }
+  input::placeholder, textarea::placeholder { color: $cfg-body; }
+  button:disabled { background: $cfg-tile; color: $cfg-body !important; border-color: $cfg-line; }
+  &__stack { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; }
+  &__stack > *, &__filters > * { min-width: 0; }
+  &__filters { @include grid; align-items: end; }
+  &__layout {
+    display:grid; gap:16px; grid-template-columns:minmax(0, 1.5fr) minmax(330px, 1fr); align-items:start;
+    @media(max-width:960px) { grid-template-columns:minmax(0,1fr); }
+  }
+  fieldset { min-width:0; padding:0; margin:0; border:none; }
+  legend { float:none; }
+  &__choice {
+    display:flex; align-items:center; gap:9px; margin-top:8px;
+    width:100%; padding:12px; background:var(--ds-surface); color:$cfg-ink;
+    font-weight:700; border:1px solid $cfg-chip-border; border-radius:11px;
+    &[aria-pressed=true] { background:$cfg-accent-soft; color:$cfg-accent-ink; border-color:$cfg-accent-ink; }
+    &[aria-pressed=true]::after { margin-left:auto; content:'✓'; }
+  }
+  label.mc__check {
+    display:flex; align-items:flex-start; gap:9px; text-transform:none; font-size:13px; font-weight:500; cursor:pointer;
+    input { accent-color:$cfg-accent; flex:none; width:17px; height:17px; }
+  }
+  &__notice { display:grid; gap:6px; background:$cfg-tint; border:1px solid $cfg-line; border-radius:12px; padding:12px; }
+  &__summary, &__photo {
+    background:var(--ds-surface); border:1px solid $cfg-line; border-radius:11px;
+    color:$cfg-ink; padding:10px; text-align:left; width:100%; min-width:0; overflow-wrap:anywhere;
+    &:hover { border-color:$cfg-accent-ink; }
+  }
+  &__photo { padding:0; overflow:hidden; }
+  &__photo img { display:block; width:100%; height:auto; max-height:300px; object-fit:contain; }
+  &__notice, &__article { grid-template-columns:minmax(0, 1fr); }
+  &__notice &__photo img { max-height:140px; }
+  &__modes {
+    display:flex; gap:4px; padding:4px; border-radius:11px; background:$cfg-chip-bg;
+    button { flex:1; background:transparent; border:none; border-radius:9px; padding:8px 2px; color:$cfg-body; font-weight:700; }
+    [aria-pressed=true] { color:$cfg-accent-ink; background:var(--ds-surface); box-shadow:$cfg-shadow-panel; }
+  }
+  &__article {
+    max-width:420px; width:100%; margin:auto; border:1px solid $cfg-line; border-radius:20px;
+    padding:16px; max-height:520px; overflow:auto; gap:12px;
+    .cfg-acciones { justify-content:space-between; }
+    h3 { font-size:19px; font-weight:800; }
+    p { white-space:pre-wrap; font-size:14px; }
+  }
+  @media(max-width:960px) {
+    &__writing > aside { display:contents; }
+    &__writing &__sample { order:-1; }
+  }
+  .cfg-acciones:empty { display:none; }
+  @media(max-width:500px) {
+    .cfg-btn { max-width:100%; white-space:normal; }
+    .cfg-stats { grid-template-columns:minmax(0,1fr); }
+  }
+  &__list {
+    width: 100%; border-collapse: collapse; color: $cfg-ink;
+    th { display: table-cell; background: $cfg-tint; text-align: left; }
+    td, th { padding: 12px 9px; border-bottom: 1px solid $cfg-line; }
+    td:first-child { max-width: 280px; }
+    tr:hover { background: $cfg-row-hover; }
+    a { font-weight: 700; color: $cfg-accent-ink; }
+    @media (max-width: 950px) {
+      &, tbody { display: block; }
+      thead { display: none; }
+      tr { display: block; padding-block: 10px; border-bottom: 1px solid $cfg-line; }
+      td { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 5px; border: none; text-align: right; }
+      td:first-child { display: block; max-width: none; text-align: left; }
+      td[data-label]::before { content: attr(data-label); font-weight: 700; color: $cfg-body; font-size: 11px; }
+    }
+  }
+}

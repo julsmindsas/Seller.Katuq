@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import Swal from 'sweetalert2';
+import { confirmCampaignCancellation } from '../campaign-controls';
 import { Sitio, SitiosService } from '../../../../components/sitios/sitios.service';
 import { LimitesPlanService } from '../../../../shared/services/limites-plan.service';
 import {
@@ -384,14 +385,7 @@ export class CampanaCorreoComponent implements OnInit, OnDestroy {
 
   cancelar(): void {
     if (!this.id) return;
-    Swal.fire({
-      icon: 'warning',
-      title: '¿Cancelar la campaña?',
-      text: 'Lo que ya salió no se recupera; lo pendiente no se envía.',
-      showCancelButton: true,
-      confirmButtonText: 'Sí, cancelar',
-      cancelButtonText: 'No',
-    }).then((r) => {
+    confirmCampaignCancellation().then((r) => {
       if (!r.isConfirmed || !this.id) return;
       this.correo.cancelar(this.id).subscribe({
         next: () => this.router.navigate(['/marketing/campanas'], { queryParams: { canal: 'correo' } }),

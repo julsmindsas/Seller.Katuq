@@ -1,8 +1,10 @@
 import { Injectable, OnDestroy } from "@angular/core";
 import { Subject, BehaviorSubject, fromEvent, Observable, of } from "rxjs";
-import { takeUntil, debounceTime } from "rxjs/operators";
+import { takeUntil, debounceTime, switchMap } from "rxjs/operators";
 import { Router } from "@angular/router";
 import { ENLACE_PLATAFORMA_ACTIVO } from "../../components/plataforma/plataforma.enlace";
+import { PlataformaService } from "../../components/plataforma/servicios/plataforma.service";
+import { mobileCampaignAccess } from "../../modules/marketing/guards/plataforma.guard";
 import { CartSingletonService } from "./ventas/cart.singleton.service";
 import { UtilsService } from "./utils.service";
 import { CompanyFeatureFlag, CompanyFeaturesService } from "./company-features.service";
@@ -126,6 +128,7 @@ export class NavService implements OnDestroy {
   // El alistamiento (picking y packing) nace apagado: su entrada del menú solo se ofrece a la
   // empresa con la bandera `pickingAlistamiento` prendida. Último valor con el que se filtró el menú.
   private alistamientoPrendido: boolean = false;
+  private mobileCampaignsEnabled = false;
   // Igual para dropshipping (D-403): último valor con el que se filtró el menú.
   private dropshippingPrendido: boolean = false;
   // Agenda de servicios (D-491): bandera `serviceAgenda`. Último valor con el que se filtró el menú.
@@ -218,6 +221,7 @@ export class NavService implements OnDestroy {
     private utils: UtilsService,
     private features: CompanyFeaturesService,
     private securityService: SecurityService,
+    platform: PlataformaService,
   ) {
     const user = localStorage.getItem("user");
     if (user) {
@@ -248,6 +252,16 @@ export class NavService implements OnDestroy {
     });
     this.ALLMENUITEMS = this.utils.deepClone(this.MENUITEMS);
     this.filterMenuItemsByAuthorization();
+
+    // No se consulta plataforma en sesiones comerciales. Al cambiar de empresa, descartar la respuesta anterior.
+    if (platform) this.securityService.companyInformation$.pipe(
+      switchMap(() => mobileCampaignAccess(platform)),
+      takeUntil(this.unsubscriber),
+    ).subscribe(access => {
+      if (this.mobileCampaignsEnabled === !!access) return;
+      this.mobileCampaignsEnabled = !!access;
+      this.filterMenuItemsByAuthorization();
+    });
 
     // La empresa llega DESPUÉS de iniciar sesión (con sus banderas). Si la bandera del alistamiento
     // cambia, se vuelve a filtrar el menú; si no cambia (el caso de casi todas las empresas) no se
@@ -624,6 +638,10 @@ export class NavService implements OnDestroy {
       // Si tiene hijos, filtrar los hijos
       if (item.children) {
         const filteredChildren = item.children.filter((child) => {
+          if (child.path === "/marketing/campanas/app") {
+            return isSuperAdmin && String(user.company || "").trim().toLowerCase() === "julsmind"
+              && (todasLasBanderas || this.mobileCampaignsEnabled);
+          }
           // La adhesión/cuenta Kuvo usa el rol administrador existente; no aparece
           // para un rol operativo aunque tenga el comodín de rutas.
           if (child.path === "kuvo" && !isCompanyAdmin && !isSuperAdmin) return false;
@@ -836,6 +854,13 @@ export class NavService implements OnDestroy {
           title: "Campañas de registro",
           type: "link",
           icon: "gift",
+          isOnlySuperAdministrador: true,
+        },
+        {
+          path: "/marketing/campanas/app",
+          title: "Campañas app",
+          type: "link",
+          icon: "bell",
           isOnlySuperAdministrador: true,
         },
         // Ticket 1330: "Prospectos" (prospectos/lista) se quitó. Su ruta salió de

@@ -70,39 +70,6 @@
     a { color: var(--km-accent); font-weight: 700; }
   }
 
-  // ── Pasos
-  &__pasos { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
-
-  &__paso {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    border: 1px solid var(--km-line2);
-    background: var(--km-surface);
-    color: var(--km-muted);
-    border-radius: 99px;
-    padding: 7px 14px 7px 8px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-
-    &:disabled { opacity: 0.5; cursor: not-allowed; }
-    &.is-activo { color: var(--km-accent); border-color: #d9cffb; background: var(--km-accent-wash); }
-    &.is-hecho { color: var(--km-green-ink); }
-  }
-
-  &__paso-n {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--km-accent-wash2);
-    font-size: 11.5px;
-    font-weight: 800;
-  }
-
   &__cuerpo {
     @include km-card;
     padding: 18px 20px;
@@ -269,18 +236,8 @@
     a { color: var(--km-accent); font-weight: 800; }
   }
 
-  &__resumen p, &__cuando label { margin: 6px 0 0; font-size: 12.5px; color: var(--km-ink2); display: block; }
-
-  &__cuando input[type='datetime-local'] {
-    margin-top: 8px;
-    width: 100%;
-    border: 1px solid var(--km-line2);
-    border-radius: 11px;
-    padding: 8px 10px;
-    font-family: inherit;
-  }
-
-  &__cuando .cc__pista { margin-top: 8px; }
+  &__resumen p { margin: 6px 0 0; font-size: 12.5px; color: var(--km-ink2); display: block; }
+  kt-campaign-schedule .cc__pista { margin-top: 8px; }
 
   &__acciones { display: flex; flex-direction: column; gap: 8px; }
 

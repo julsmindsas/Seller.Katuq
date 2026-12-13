@@ -19,16 +19,11 @@
     </div>
   </header>
 
-  <!-- Canal (la pestaña de correo solo existe si el servidor ya la tiene, D-318) -->
-  <div class="canales" *ngIf="correoDisponible">
-    <button type="button" [class.is-on]="canal === 'whatsapp'" (click)="canal = 'whatsapp'"><i class="fa fa-whatsapp"></i> WhatsApp</button>
-    <button type="button" [class.is-on]="canal === 'correo'" (click)="canal = 'correo'"><i class="fa fa-envelope-o"></i> Correo</button>
-  </div>
+  <kt-campaign-channels [channel]="canal" [email]="correoDisponible" [mobile]="!!(mobileAccess$ | async)" (select)="canal = $event"></kt-campaign-channels>
 
   <!-- ═══ Correo ═══ -->
-  <div class="cfg-card panel-card" *ngIf="canal === 'correo'">
-    <div *ngIf="cargandoCorreo" class="panel-loading"><i class="fa fa-spinner fa-spin"></i> Cargando campañas…</div>
-    <div *ngIf="!cargandoCorreo && campanasCorreo.length === 0" class="panel-empty">
+  <kt-campaign-list class="cfg-card panel-card" *ngIf="canal === 'correo'" [loading]="cargandoCorreo" [empty]="!campanasCorreo.length">
+    <div emptyState>
       Aún no has enviado campañas de correo.
       <a routerLink="/marketing/campanas/correo">Crea la primera</a> — verás cuántos la abrieron, hicieron clic y cuánto vendió.
     </div>
@@ -58,7 +53,7 @@
         </tbody>
       </table>
     </div>
-  </div>
+  </kt-campaign-list>
 
   <!-- ═══ WhatsApp ═══ -->
   <ng-container *ngIf="canal === 'whatsapp'">

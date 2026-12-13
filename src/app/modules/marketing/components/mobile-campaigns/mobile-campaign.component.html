@@ -1,0 +1,309 @@
+<main class="cfg-pagina mc">
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">Marketing · SuperAdmin</span>
+      <h1 class="cfg-titulo">{{ step ? (campaign ? 'Editar campaña' : 'Nueva campaña') : (campaign?.name || 'Campaña de la app') }}</h1>
+      <p class="cfg-sub" *ngIf="step">Paso {{ step }} de 3 · {{ categories[target.category] }}</p>
+    </div>
+    <div class="cfg-acciones">
+      <a class="cfg-btn cfg-btn--sec" routerLink="/marketing/campanas/app" queryParamsHandling="preserve"><i class="pi pi-arrow-left"></i> Historial</a>
+      <button *ngIf="step" class="cfg-btn cfg-btn--sec" [disabled]="busy || refreshRequired || textError || mediaError || scopeError" (click)="save()">
+        <i class="pi pi-save"></i> Guardar borrador
+      </button>
+    </div>
+  </header>
+  <p class="cfg-aviso" *ngIf="!access || (!operator && !campaign && !route.snapshot.paramMap.get('id'))">No tienes permiso para esta acción.</p>
+  <p class="cfg-aviso" role="status" *ngIf="busy">Procesando…</p>
+  <p class="cfg-aviso cfg-aviso--ok" role="status" *ngIf="message">{{ message }}</p>
+  <div class="cfg-aviso cfg-aviso--error" role="alert" *ngIf="error">
+    {{ error }}
+    <button *ngIf="(refreshRequired || !campaign) && (campaign?.id || route.snapshot.paramMap.get('id')) as id"
+      class="cfg-btn cfg-btn--sec" (click)="load(id)" [disabled]="busy">Consultar estado</button>
+  </div>
+
+  <ng-container *ngIf="step === 0 && campaign as item">
+    <section class="cfg-card mc__stack">
+      <div class="cfg-acciones">
+        <span class="cfg-pill">{{ states[item.status] }}</span>
+        <b>{{ categories[item.category] }}</b>
+        <small>Fecha en Colombia: {{ (item.scheduledAt || item.updatedAt) | date:'dd/MM/yyyy HH:mm':'-0500' }}</small>
+      </div>
+      <div class="mc__notice">
+        <h3>{{ item.title || 'Sin título' }}</h3>
+        <p>{{ item.body || 'Sin mensaje' }}</p>
+      </div>
+      <div>
+        <p *ngFor="let app of item.apps">{{ apps[app] }} → {{ item.destinations[app] === 'campaign' ? 'Mensaje completo' : item.destinations[app] === 'home' ? 'Inicio' : 'Sin destino' }}</p>
+        <p><ng-container *ngFor="let os of item.platforms">{{ systems[os] }} </ng-container></p>
+        <ng-container *ngIf="operator && item.audience" [ngTemplateOutlet]="selection"></ng-container>
+      </div>
+      <div *ngIf="operator" class="cfg-acciones">
+        <button class="cfg-btn" *ngIf="['draft','scheduled'].includes(item.status)" [disabled]="busy || refreshRequired" (click)="edit()">Editar campaña</button>
+        <button class="cfg-btn cfg-btn--peligro" *ngIf="['scheduled','running'].includes(item.status)" [disabled]="busy || refreshRequired" (click)="cancel()">Cancelar campaña</button>
+        <button class="cfg-btn cfg-btn--sec" [disabled]="busy" (click)="load(item.id)">Actualizar</button>
+      </div>
+    </section>
+    <ng-container *ngIf="operator && item.detail && item.apps.length && item.platforms.length" [ngTemplateOutlet]="sample"></ng-container>
+    <ng-container *ngIf="item.results; else noResults">
+      <ng-container *ngTemplateOutlet="reachView; context: { $implicit: item.results }"></ng-container>
+    </ng-container>
+    <ng-template #noResults><p>Resultados · Sin datos</p></ng-template>
+    <section *ngIf="operator && item.actions?.length" class="cfg-card mc__stack">
+      <h2>Actividad · hora de Colombia</h2>
+      <p *ngFor="let action of item.actions">{{ action.at | date:'dd/MM/yyyy HH:mm':'-0500' }} · {{ actions[action.action] }} · {{ action.actor }}</p>
+    </section>
+  </ng-container>
+
+  <ng-container *ngIf="step && operator">
+    <kt-campaign-steps [step]="step" [until]="validSelection ? (complete ? 3 : 2) : 1"
+      [busy]="busy || refreshRequired" (go)="go($event)"></kt-campaign-steps>
+    <div class="mc__layout" [class.mc__writing]="step === 2">
+      <section class="cfg-card mc__stack">
+        <fieldset class="mc__stack" [disabled]="busy || refreshRequired" [formGroup]="form">
+          <ng-container *ngIf="step === 1" formGroupName="audience">
+            <h2>¿Quién recibe el aviso?</h2>
+            <div class="mc__filters">
+              <label>Categoría
+                <select formControlName="category"><option value="news">Novedades</option><option value="offers">Promociones</option></select>
+              </label>
+              <label>Vínculo
+                <select formControlName="scope" (change)="refreshOptions()">
+                  <option value="company">Vinculados a comercios</option>
+                  <option value="independent" [disabled]="!target.apps.includes('delivery') || target.apps.includes('gestion')">Mensajeros independientes</option>
+                  <option value="both" [disabled]="!target.apps.includes('delivery')">Comercios e independientes</option>
+                </select>
+              </label>
+            </div>
+            <small>Incluye a los mensajeros independientes solo en Delivery. No pertenecen a un comercio ni a un plan.</small>
+            <div class="mc__filters">
+              <fieldset>
+                <legend>Aplicaciones</legend>
+                <button *ngFor="let app of appKeys" class="mc__choice" type="button"
+                  [attr.aria-pressed]="target.apps.includes(app)" (click)="toggle(audience.controls.apps, app); refreshOptions()">
+                  <i class="pi" [class.pi-truck]="app === 'delivery'" [class.pi-briefcase]="app === 'gestion'"></i>{{ apps[app] }}
+                </button>
+              </fieldset>
+              <fieldset>
+                <legend>Sistemas</legend>
+                <button class="mc__choice" type="button" [attr.aria-pressed]="target.platforms.length === platformKeys.length"
+                  (click)="selectPlatforms('all')">
+                  <i class="pi pi-mobile"></i>Todos
+                </button>
+                <button *ngFor="let os of platformKeys" class="mc__choice" type="button"
+                  [attr.aria-pressed]="target.platforms.length === 1 && target.platforms.includes(os)" (click)="selectPlatforms(os)">
+                  <i class="pi" [class.pi-apple]="os === 'ios'" [class.pi-android]="os === 'android'"></i>{{ systems[os] }}
+                </button>
+              </fieldset>
+            </div>
+            <small *ngIf="loadingOptions" role="status">Consultando opciones…</small>
+            <div *ngIf="!loadingOptions && !options" class="cfg-acciones" role="alert">No se pudo validar el público.
+              <button type="button" class="cfg-btn cfg-btn--sec" (click)="refreshOptions()">Reintentar</button>
+            </div>
+            <div *ngIf="options as o" class="mc__filters">
+              <label *ngIf="target.scope === 'company' || target.companyId">Comercio
+                <select formControlName="companyId" (change)="refreshOptions()">
+                  <option value="">Sin filtro</option>
+                  <option *ngFor="let company of o.companies" [value]="company.id">{{ company.name }}</option>
+                </select>
+              </label>
+              <label *ngIf="target.scope === 'company' || target.plan">Plan
+                <select formControlName="plan"><option value="">Sin filtro</option><option *ngFor="let plan of o.plans" [value]="plan">{{ plan }}</option></select>
+              </label>
+              <label *ngIf="target.companyId || target.scope === 'independent' || target.account">Cuenta
+                <select formControlName="account"><option value="">Sin filtro</option><option *ngFor="let account of o.accounts" [value]="account.id">{{ account.label }}</option></select>
+              </label>
+            </div>
+            <small *ngIf="target.scope === 'company' && !target.companyId">Para elegir una cuenta, selecciona primero su comercio.</small>
+          </ng-container>
+          <ng-container *ngIf="step === 2">
+            <h2>Contenido de la campaña</h2>
+            <label *ngFor="let field of content">{{ field.label }} · {{ count(controls[field.key].value) }}/{{ field.limit }}
+              <input [formControlName]="field.key" [attr.maxlength]="field.limit * 2" autocomplete="off">
+            </label>
+            <small>Usa solo texto de KATUQ relacionado con la app, sin enlaces ni datos privados. Todo descuento o incentivo requiere la categoría Promociones.</small>
+            <p *ngIf="legacy">Este aviso anterior abre Inicio. Para incluir una ficha con imágenes, crea una campaña nueva.</p>
+            <ng-container *ngIf="!legacy">
+              <h2>Al abrir el aviso</h2>
+              <label>Mensaje completo · {{ count(controls.text.value) }}/4000
+                <textarea formControlName="text" rows="5" maxlength="8000" placeholder="Explica los detalles. Si queda vacío, se verá el mensaje breve."></textarea>
+              </label>
+              <label *ngIf="target.category === 'offers'">Fechas y condiciones · {{ count(controls.conditions.value) }}/800
+                <textarea formControlName="conditions" rows="3" maxlength="1600" placeholder="Vigencia, horarios y condiciones de la promoción"></textarea>
+              </label>
+              <small *ngIf="needsConditions" role="alert">Escribe las fechas y condiciones de la promoción. No basta con que estén en la imagen.</small>
+              <div class="cfg-acciones">
+                <h3>Imágenes · {{ photos.length }}/4</h3>
+                <input hidden type="file" accept="image/jpeg,image/png" #file (change)="addPhoto(file)">
+                <button type="button" class="cfg-btn cfg-btn--sec" [disabled]="photos.length === 4 || !!textError || campaign?.status === 'scheduled'" (click)="file.click()">
+                  <i class="pi pi-plus"></i>Añadir imagen
+                </button>
+              </div>
+              <small *ngIf="campaign?.status === 'scheduled'; else photoHelp">Guarda como borrador antes de subir imágenes. Se retirará la programación anterior.</small>
+              <ng-template #photoHelp>
+                <small>JPG o PNG estático, hasta 5 MB y 16 megapíxeles. La primera imagen es la portada. Usa solo imágenes propias, sin datos personales. Al subir la primera se crea el borrador. Guarda los cambios para conservar el orden y las descripciones.</small>
+              </ng-template>
+              <small *ngIf="photoError" role="alert">{{ photoError }}</small>
+              <div class="mc__notice" *ngFor="let photo of photos; let i = index">
+                <ng-container *ngTemplateOutlet="shot; context: { $implicit: photo, index: i }"></ng-container>
+                <label>Descripción {{ i + 1 }}{{ i === 0 ? ' · Portada' : '' }} · {{ count(photo.alt.value) }}/160
+                  <input type="text" [formControl]="photo.alt" maxlength="320" placeholder="Describe qué se ve en la imagen" required>
+                </label>
+                <div class="cfg-acciones">
+                  <button type="button" class="cfg-btn cfg-btn--sec" [disabled]="!i" [attr.aria-label]="'Subir imagen ' + (i+1)" (click)="movePhoto(i, -1)">Subir</button>
+                  <button type="button" class="cfg-btn cfg-btn--sec" [disabled]="i === photos.length-1" [attr.aria-label]="'Bajar imagen ' + (i+1)" (click)="movePhoto(i, 1)">Bajar</button>
+                  <button type="button" class="cfg-btn cfg-btn--peligro" [attr.aria-label]="'Quitar imagen ' + (i+1)" (click)="movePhoto(i, 0)">Quitar</button>
+                </div>
+              </div>
+              <button class="cfg-btn cfg-btn--sec" type="button" (click)="showDetail()">Ver en el celular</button>
+            </ng-container>
+          </ng-container>
+        </fieldset>
+        <small *ngIf="scopeError && !loadingOptions" role="alert">{{ scopeError }}</small>
+        <small *ngIf="textError" role="alert">{{ textError }}</small>
+        <small *ngIf="mediaError" role="status">{{ mediaError }}</small>
+        <label *ngIf="step === 1 && isGeneral" class="mc__check">
+          <input type="checkbox" [formControl]="general"> Quiero incluir a todas las cuentas autorizadas del grupo elegido, sin filtros adicionales.
+        </label>
+        <ng-container *ngIf="step === 3">
+          <h2>Revisar y enviar</h2>
+          <h3>{{ controls.name.value }}</h3>
+          <ng-container *ngTemplateOutlet="selection"></ng-container>
+          <kt-campaign-schedule [busy]="busy || refreshRequired" [mode]="controls.mode.value" (modeChange)="controls.mode.setValue($event)"
+            [date]="controls.date.value" (dateChange)="controls.date.setValue($event)">
+            <small>Hora de Colombia. No se incluirán nuevas altas después de la revisión.</small>
+          </kt-campaign-schedule>
+          <p *ngIf="!validDate" role="alert">Elige una fecha y hora futuras.</p>
+          <p *ngIf="!canDispatch" class="cfg-aviso">El envío está pausado. Puedes preparar y revisar borradores.</p>
+          <ng-container *ngIf="preview">
+            <small>Revisión válida hasta las {{ preview.expiresAt | date:'HH:mm':'-0500' }} de Colombia.</small>
+            <label class="mc__check" *ngIf="canDispatch && preview.installations">
+              <input type="checkbox" [formControl]="approved"> Revisé los destinatarios, el mensaje y las imágenes. Es contenido propio de KATUQ. Todo incentivo, incluso en las fotos, está marcado como promoción.
+            </label>
+          </ng-container>
+        </ng-container>
+        <div class="cfg-acciones" *ngIf="!refreshRequired">
+          <button *ngIf="step > 1" class="cfg-btn cfg-btn--sec" (click)="go(step - 1)" [disabled]="busy">Atrás</button>
+          <button *ngIf="step < 3" class="cfg-btn" [disabled]="busy || !validSelection || (step === 2 && !complete)" (click)="go(step + 1)">Continuar</button>
+          <button *ngIf="step === 3" class="cfg-btn cfg-btn--sec" [disabled]="busy || !validSelection || !validDate || !complete" (click)="save(true)">
+            {{ preview ? 'Actualizar revisión' : 'Guardar y verificar alcance' }}
+          </button>
+          <button *ngIf="step === 3 && preview && canDispatch" class="cfg-btn" [disabled]="busy || !complete || !preview.installations || !approved.value || !validDate" (click)="confirm()">
+            {{ controls.mode.value === 'ya' ? 'Enviar ahora' : 'Programar' }}
+          </button>
+        </div>
+      </section>
+      <aside class="mc__stack">
+        <ng-container *ngIf="step > 1" [ngTemplateOutlet]="sample"></ng-container>
+        <section *ngIf="!reach" class="cfg-card mc__stack" role="status">
+          <h2>Alcance estimado</h2>
+          <ng-container *ngIf="estimationError; else pending">
+            <p>{{ estimationError }}</p>
+            <button class="cfg-btn cfg-btn--sec" (click)="refreshEstimate()">Reintentar</button>
+          </ng-container>
+          <ng-template #pending><p>{{ scopeError || !target.apps.length || !target.platforms.length ? 'Elige aplicaciones, sistemas y filtros compatibles.' : 'Calculando…' }}</p></ng-template>
+        </section>
+        <ng-container *ngIf="reach" [ngTemplateOutlet]="reachView" [ngTemplateOutletContext]="{ $implicit: reach }"></ng-container>
+      </aside>
+    </div>
+  </ng-container>
+
+  <ng-template #sample>
+    <section class="cfg-card mc__stack mc__sample" id="campaign-preview" tabindex="-1" aria-label="Vista previa">
+      <h2>Vista previa</h2>
+      <label *ngIf="target.apps.length * target.platforms.length > 1">Aplicación y sistema
+        <select #groupFilter [value]="previewGroup" (change)="previewGroup = groupFilter.value">
+          <option value="">Todos</option>
+          <ng-container *ngFor="let app of target.apps">
+            <option *ngFor="let os of target.platforms" [value]="app + ':' + os">{{ apps[app] }} · {{ systems[os] }}</option>
+          </ng-container>
+        </select>
+        <small>Solo cambia la vista. El público se elige en «A quién».</small>
+      </label>
+      <div *ngIf="!legacy" class="mc__modes" role="group" aria-label="Pantalla a previsualizar">
+        <button *ngFor="let mode of views" type="button" [attr.aria-pressed]="view === mode" (click)="view = mode">{{ mode }}</button>
+      </div>
+      <ng-container *ngFor="let app of target.apps">
+        <ng-container *ngFor="let os of target.platforms">
+          <div class="mc__notice" *ngIf="!previewGroup || previewGroup === app + ':' + os">
+            <small>KATUQ {{ apps[app] }} · {{ systems[os] }}{{ legacy ? ' → Inicio' : '' }}</small>
+            <ng-container *ngIf="view !== 'Detalle'">
+              <h3 *ngIf="view === 'Campana'">Novedades y promociones</h3>
+              <button type="button" class="mc__summary" (click)="showDetail()" [disabled]="legacy">
+                <small *ngIf="view === 'Campana'">{{ categories[target.category] }}</small>
+                <strong>{{ controls.title.value || 'Título del aviso' }}</strong>
+                <p>{{ controls.body.value || 'Mensaje' }}</p>
+              </button>
+            </ng-container>
+          </div>
+        </ng-container>
+      </ng-container>
+      <ng-container *ngIf="view === 'Detalle' && !legacy">
+        <small *ngIf="!previewGroup && target.apps.length * target.platforms.length > 1">Mismo contenido en todos los grupos seleccionados.</small>
+        <article class="mc__article mc__stack" tabindex="0" aria-label="Mensaje de KATUQ">
+          <div class="cfg-acciones">
+            <strong>KATUQ</strong>
+            <button type="button" class="cfg-btn cfg-btn--sec" (click)="view = 'Campana'" aria-label="Ver campana"><i class="pi pi-bell"></i></button>
+          </div>
+          <small>{{ categories[target.category] }} · {{ (step && controls.mode.value === 'programar' && controls.date.value ? controls.date.value + ':00-05:00' : step ? today : campaign?.scheduledAt || campaign?.updatedAt) | date:'dd/MM/yyyy':'-0500' }}</small>
+          <h3>{{ controls.title.value || 'Título del aviso' }}</h3>
+          <ng-container *ngIf="photos.length" [ngTemplateOutlet]="shot" [ngTemplateOutletContext]="{ $implicit: photos[0], index: 0 }"></ng-container>
+          <p>{{ controls.text.value.trim() || controls.body.value || 'Mensaje' }}</p>
+          <ng-container *ngFor="let photo of photos; let i = index">
+            <ng-container *ngIf="i" [ngTemplateOutlet]="shot" [ngTemplateOutletContext]="{ $implicit: photo, index: i }"></ng-container>
+          </ng-container>
+          <ng-container *ngIf="target.category === 'offers' && controls.conditions.value.trim()">
+            <strong>Fechas y condiciones</strong>
+            <p>{{ controls.conditions.value }}</p>
+          </ng-container>
+        </article>
+      </ng-container>
+      <small>Vista de ejemplo · Sin envíos</small>
+    </section>
+  </ng-template>
+
+  <ng-template #shot let-photo let-index="index">
+    <small *ngIf="photo.loading" role="status">Cargando imagen {{ index+1 }}…</small>
+    <button type="button" *ngIf="photo.source" class="mc__photo" (click)="enlarge(photo)"
+      [attr.aria-label]="'Ampliar imagen ' + (index+1) + ' de ' + photos.length + ': ' + photo.alt.value">
+      <img [src]="photo.source" [alt]="photo.alt.value" (error)="photo.source = undefined; photo.error = 'No pudimos mostrar esta imagen.'">
+    </button>
+    <ng-container *ngIf="photo.error">
+      <small role="alert">{{ photo.alt.value || 'Imagen ' + (index+1) }} · {{ photo.error }}</small>
+      <button *ngIf="!refreshRequired" type="button" class="cfg-btn cfg-btn--sec" [disabled]="busy"
+        (click)="photo.id ? fetchPhoto(photo) : uploadPhoto(photo)">Reintentar imagen {{ index+1 }}</button>
+    </ng-container>
+  </ng-template>
+
+  <app-visor-imagen *ngIf="gallery as viewer" [imagenes]="viewer.sources" [indiceInicial]="viewer.index" (cerrar)="gallery = null"></app-visor-imagen>
+
+  <ng-template #selection>
+    <div>
+      <p>{{ scopes[target.scope] }} · {{ isGeneral ? 'Alcance general' : 'Público filtrado' }}</p>
+      <p *ngIf="target.companyId">Comercio: {{ companyName }}</p>
+      <p *ngIf="target.plan">Plan: {{ target.plan }}</p>
+      <p *ngIf="target.account">Cuenta: {{ accountName }}</p>
+    </div>
+  </ng-template>
+
+  <ng-template #reachView let-data>
+    <section class="cfg-card mc__stack" role="status">
+      <h2>{{ step === 0 ? 'Resultados' : preview ? 'Alcance verificado' : 'Alcance estimado' }}</h2>
+      <div class="cfg-stats">
+        <div class="cfg-stat"><small>Cuentas por app</small><b class="cfg-stat__valor">{{ data.accounts }}</b></div>
+        <div class="cfg-stat"><small>Instalaciones aptas</small><b class="cfg-stat__valor">{{ data.installations }}</b></div>
+      </div>
+      <p *ngIf="!data.installations">No hay instalaciones aptas. No se puede enviar.</p>
+      <div class="mc__notice" *ngFor="let group of data.groups">
+        <h3>{{ apps[group.app] }} · {{ systems[group.platform] }}</h3>
+        <p *ngIf="!group.available">No disponible: canal sin habilitar.</p>
+        <p>{{ group.accounts }} cuentas · {{ group.installations }} instalaciones</p>
+        <small *ngFor="let r of group.excluded | keyvalue">{{ exclusions[$any(r.key)] }}: {{ r.value }}</small>
+        <ng-container *ngIf="!step">
+          <p>Aceptadas: {{ group.accepted ?? 'Sin datos' }} · Aperturas: {{ group.opened ?? 'Sin datos' }}</p>
+          <small>Fallos: {{ group.failed ?? 'Sin datos' }} · Sin confirmar: {{ group.unknown ?? 'Sin datos' }} · Omitidas: {{ group.skipped ?? 'Sin datos' }}</small>
+        </ng-container>
+      </div>
+      <small>Un aviso por instalación. Quien autorizó ambas apps puede recibir uno en cada una. Una aceptación no confirma la entrega.</small>
+    </section>
+  </ng-template>
+</main>
