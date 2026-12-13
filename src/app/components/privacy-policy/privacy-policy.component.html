@@ -62,6 +62,18 @@
         <li>Las fotos de los comprobantes se envían a KATUQ y se guardan en Firebase Storage, asociadas al pedido.</li>
         <li>“Abrir en Mapas” entrega la dirección del pedido a Apple Maps; los botones de llamada y correo abren las apps del teléfono.</li>
       </ul>
+      <p><strong>En Android:</strong></p>
+      <ul>
+        <li><strong>Sesión:</strong> se cifra con una clave de Android Keystore y se elimina al cerrar la sesión o cuando el servidor rechaza la autenticación.</li>
+        <li><strong>Comprobantes:</strong> la app recibe el archivo JPEG, PNG o PDF que eliges con el selector del sistema. Se envía a KATUQ al confirmar el registro del pago. Adjunta solo los datos necesarios para identificar el pago.</li>
+        <li><strong>Lector de códigos:</strong> Google Play services procesa las imágenes en el dispositivo y entrega a KATUQ el código para buscar el producto. La app no necesita permiso de cámara para esta función.</li>
+        <li><strong>Datos técnicos del lector:</strong> el SDK de Google recopila identificadores, información del dispositivo y de la aplicación, eventos, diagnósticos y métricas de rendimiento para analizar el uso. Consulta la <a href="https://developers.google.com/ml-kit/android-data-disclosure">información de ML Kit</a>.</li>
+        <li>KATUQ no solicita acceso al micrófono, ubicación ni contactos. Para enviar mensajes a Opttia se requiere tu autorización en la app.</li>
+      </ul>
+      <p>
+        Los servicios de notificaciones también pueden recopilar datos técnicos de la aplicación,
+        la instalación y el dispositivo para comprobar el funcionamiento y diagnosticar problemas.
+      </p>
     </section>
 
     <section class="pol-seccion">
