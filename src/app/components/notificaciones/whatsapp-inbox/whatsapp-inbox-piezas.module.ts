@@ -19,6 +19,7 @@ import { WaGaleriaComponent } from "./adjuntos/wa-galeria/wa-galeria.component";
 import { WaCamaraComponent } from "./adjuntos/wa-camara/wa-camara.component";
 import { WaUbicacionContactoComponent } from "./adjuntos/wa-ubicacion-contacto/wa-ubicacion-contacto.component";
 import { WaEmojisComponent } from "./adjuntos/wa-emojis/wa-emojis.component";
+import { WaCatalogosComponent } from "./adjuntos/wa-catalogos/wa-catalogos.component";
 
 /**
  * Piezas del buzón de WhatsApp que otras pantallas pueden reutilizar sin traer
@@ -40,6 +41,8 @@ import { WaEmojisComponent } from "./adjuntos/wa-emojis/wa-emojis.component";
     WaCamaraComponent,
     WaUbicacionContactoComponent,
     WaEmojisComponent,
+    // Compartir un catálogo de Katuq desde el cuadro de escribir.
+    WaCatalogosComponent,
   ],
   imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, SharedModule, InboxCoreModule, TextoChatPipe, PickerModule],
   exports: [WhatsappThreadDetailComponent, WhatsappContactPanelComponent, PhoneMaskPipe],

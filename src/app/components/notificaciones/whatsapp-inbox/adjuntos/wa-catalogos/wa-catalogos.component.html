@@ -1,0 +1,43 @@
+<button
+  #boton
+  type="button"
+  class="wcat__boton"
+  (click)="alternar()"
+  [disabled]="deshabilitado"
+  aria-haspopup="dialog"
+  [attr.aria-expanded]="abierto"
+  [attr.aria-label]="'notificaciones.wa2.catalogos.abrir' | translate"
+  [title]="'notificaciones.wa2.catalogos.abrir' | translate"
+>
+  <i class="fa fa-book" aria-hidden="true"></i>
+</button>
+<div class="wcat__lista" *ngIf="abierto" role="dialog" [attr.aria-label]="'notificaciones.wa2.catalogos.titulo' | translate">
+  <div class="wcat__titulo">{{ 'notificaciones.wa2.catalogos.titulo' | translate }}</div>
+
+  <div class="wcat__estado" *ngIf="cargando" role="status">{{ 'notificaciones.wa2.catalogos.cargando' | translate }}</div>
+
+  <div class="wcat__estado wcat__estado--error" *ngIf="!cargando && falloCarga" role="alert">
+    {{ 'notificaciones.wa2.catalogos.errorCargar' | translate }}
+  </div>
+
+  <div class="wcat__vacio" *ngIf="!cargando && !falloCarga && !catalogos.length">
+    <i class="fa fa-book" aria-hidden="true"></i>
+    <strong class="wcat__vacio-titulo">{{ 'notificaciones.wa2.catalogos.vacioTitulo' | translate }}</strong>
+    <span class="wcat__vacio-texto">{{ 'notificaciones.wa2.catalogos.vacioTexto' | translate }}</span>
+  </div>
+
+  <ul class="wcat__items" *ngIf="!cargando && catalogos.length">
+    <li *ngFor="let cat of catalogos">
+      <button type="button" class="wcat__item" (click)="alElegir(cat)" [disabled]="!!generando">
+        <span class="wcat__nombre">{{ cat.nombre }}</span>
+        <span class="wcat__clase">{{
+          (cat.clase === 'web' ? 'notificaciones.wa2.catalogos.claseWeb' : 'notificaciones.wa2.catalogos.claseLink') | translate
+        }}</span>
+        <span class="wcat__aviso" *ngIf="generando === cat.id" role="status">{{ 'notificaciones.wa2.catalogos.generando' | translate }}</span>
+        <span class="wcat__aviso wcat__aviso--error" *ngIf="falloEnlace === cat.id" role="alert">{{
+          'notificaciones.wa2.catalogos.errorEnlace' | translate
+        }}</span>
+      </button>
+    </li>
+  </ul>
+</div>

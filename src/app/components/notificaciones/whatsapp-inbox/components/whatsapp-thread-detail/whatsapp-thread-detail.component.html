@@ -422,6 +422,13 @@
             [deshabilitado]="sending || soloLectura || (conArchivos && (adjEstado.voz || adjEstado.grabando))"
             (elegir)="alElegirEmoji($event)"
           ></app-wa-emojis>
+          <!-- Compartir catálogo: pone el nombre y el enlace donde está el cursor (solo texto; enviar sigue igual).
+               Con la ventana de 24 h vencida no hay texto libre, así que no se ofrece. -->
+          <app-wa-catalogos
+            *ngIf="!guiaVentana?.vencida"
+            [deshabilitado]="sending || soloLectura || (conArchivos && (adjEstado.voz || adjEstado.grabando))"
+            (elegir)="alElegirCatalogo($event)"
+          ></app-wa-catalogos>
           <app-wa-adjuntar
             *ngIf="conArchivos"
             [clave]="claveActual"

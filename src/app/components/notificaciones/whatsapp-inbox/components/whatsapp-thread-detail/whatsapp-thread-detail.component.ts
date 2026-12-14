@@ -520,6 +520,18 @@ export class WhatsappThreadDetailComponent
     }
   }
 
+  /** Catálogo elegido: su nombre y enlace quedan donde está el cursor, separados del texto que ya había. */
+  alElegirCatalogo(texto: string): void {
+    const el = this.cuadro?.nativeElement;
+    const actual = this.composerText || "";
+    const inicio = el?.selectionStart ?? actual.length;
+    const antes = actual.slice(0, inicio);
+    const despues = actual.slice(el?.selectionEnd ?? actual.length);
+    const pieza = (antes && !/\s$/.test(antes) ? " " : "") + texto + (despues && !/^\s/.test(despues) ? " " : "");
+    this.alElegirEmoji(pieza);
+    setTimeout(() => el?.focus());
+  }
+
   /**
    * El archivo o la ubicación se pintan siempre que el servidor los mande (también en Comunicaciones › WhatsApp:
    * el servidor solo los manda a las empresas con la bandeja única, igual que en Comunicaciones › Todos).
