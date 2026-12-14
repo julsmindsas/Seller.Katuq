@@ -15309,7 +15309,7 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Pendiente (decisión de Daniel):** un servicio de protección delante de katuq.com para ataques desde muchas direcciones a la vez.
 - **Detalle técnico:** fuera de este repositorio, que es público.
 
-### 2026-12-14 — D-820: API pública de Katuq para aliados y su sitio de documentación — PUBLICADA (backend 720c2678)
+### 2026-12-14 — D-820: API pública de Katuq para aliados y su sitio de documentación — PUBLICADA (backend a9eacc12)
 
 - **Origen:** el chatbot de WhatsApp de OH MY STORE (Héctor Vinasco, 9-dic) pidió documentación de APIs para cuatro cosas: identificar clientes (mayorista o modelo), consultar precios según el tipo de cliente, ver existencias por ciudad y crear pedidos en Katuq. Daniel (14-dic):
   - Las APIs para terceros se crean de verdad si no existen.
@@ -15334,4 +15334,5 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
   - Backend: rama `feature/api-publica`, 7 commits sobre `backend-aws-security`.
   - Pruebas: 313 locales, todas verdes. Las pruebas de sitios dan los mismos resultados que la rama base.
   - PUBLICADA el 14-dic con el «si» de Daniel: backend `720c2678` en producción. Verificado: `/developers` y su referencia responden con su política de seguridad, `/public/v1` responde 401 sin llave válida, `/api-docs` y `/api-docs.json` responden 404, y el resto del backend sigue normal.
+  - Mismo día (Daniel: «creemos el sitio de developers.katuq.com»): la documentación pasó a https://developers.katuq.com y la API se anuncia en https://api.katuq.com/public/v1 (backend `a9eacc12`). back.katuq.com/developers redirige al dominio nuevo.
   - Después de publicar: crear la empresa de pruebas (sandbox) con su llave y medir la IP real que llega al servidor. Ninguna llave real existe todavía.
