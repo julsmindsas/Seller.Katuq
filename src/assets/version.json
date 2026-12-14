@@ -1,8 +1,41 @@
 {
-  "version": "2026.12.13.4 - 13 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-13T22:17:04.793Z",
-  "notas": [],
+  "version": "2026.12.14.2 - 14 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-14T22:59:00.149Z",
+  "notas": [
+    {
+      "fecha": "2026-12-14T18:46:01Z",
+      "tipo": "CORRIGE",
+      "texto": "Al editar un pedido ya creado, el producto que agregas o la cantidad que subes ahora sí se descuenta del inventario y queda la salida en Movimientos.",
+      "modulos": [
+        "ventas/pedidos"
+      ]
+    },
+    {
+      "fecha": "2026-12-14T22:57:57Z",
+      "tipo": "NUEVO",
+      "texto": "En los chats ahora tienes el botón «Compartir catálogo»: eliges uno de tus catálogos web o por link y su enlace queda en el mensaje, listo para enviar.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    }
+  ],
   "recientes": [
+    {
+      "fecha": "2026-12-14T22:57:57Z",
+      "tipo": "NUEVO",
+      "texto": "En los chats ahora tienes el botón «Compartir catálogo»: eliges uno de tus catálogos web o por link y su enlace queda en el mensaje, listo para enviar.",
+      "modulos": [
+        "comunicaciones/bandeja"
+      ]
+    },
+    {
+      "fecha": "2026-12-14T18:46:01Z",
+      "tipo": "CORRIGE",
+      "texto": "Al editar un pedido ya creado, el producto que agregas o la cantidad que subes ahora sí se descuenta del inventario y queda la salida en Movimientos.",
+      "modulos": [
+        "ventas/pedidos"
+      ]
+    },
     {
       "fecha": "2026-12-11T20:24:35Z",
       "tipo": "CORRIGE",
@@ -465,25 +498,8 @@
       "modulos": [
         "ventas/pedidos"
       ]
-    },
-    {
-      "fecha": "2026-12-10T20:25:00Z",
-      "tipo": "MEJORA",
-      "texto": "Al guardar los precios por volumen, Katuq te avisa si alguna escala quedó igual o más cara que el precio unitario, para que la revises. Puedes guardar de todas formas.",
-      "modulos": [
-        "productos",
-        "lista-precios/lista-precios"
-      ]
-    },
-    {
-      "fecha": "2026-12-10T17:56:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Al editar un pedido, el producto que agregas sale de la bodega que escogiste en «Agregar producto», y Katuq te avisa si en esa bodega no hay unidades suficientes, igual que al crear el pedido.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
     }
   ],
-  "commit": "2a2a0a2c728ca94c984b226db46c81e74ee47023",
+  "commit": "8b1201d8b0815acd7bfadc63cd55dbb4e9f12996",
   "cambiosSinCommit": 0
 }
