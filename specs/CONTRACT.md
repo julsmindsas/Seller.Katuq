@@ -15298,3 +15298,30 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
   - Decisiones antes de encender comercios reales: qué pasa con los datos de entrega de los compradores cuando un comercio desconecta la tienda, y las de la revisión de seguridad.
 - **D-709:** con esta decisión TikTok Shop dejará de quedar solo en «Próximamente» para los comercios a los que se les encienda; mientras tanto sigue igual (adenda en D-709).
 - **Artefactos:** `openspec/changes/conexion-tiktok-shop/` (propuesta, diseño, siete especificaciones y tareas), solo en la copia local de quien la escribió (D-705); se comparte por mensaje con la sesión que la construya. En los borradores figuró como D-818, número que el mismo día tomó otra decisión: el vigente es D-819. Dos revisores la contrastaron con el código y con la documentación oficial de TikTok el 13-dic, y tres más revisaron esta entrada contra la propuesta, el contrato y la constitución. La revisión de seguridad vive en el openspec privado del backend (`conexion-tiktok-shop-seguridad`). Sin código todavía.
+
+### 2026-12-14 — D-820: API pública de Katuq para aliados y su sitio de documentación — CONSTRUIDA, SIN PUBLICAR
+
+- **Origen:** el chatbot de WhatsApp de OH MY STORE (Héctor Vinasco, 9-dic) pidió documentación de APIs para cuatro cosas: identificar clientes (mayorista o modelo), consultar precios según el tipo de cliente, ver existencias por ciudad y crear pedidos en Katuq. Daniel (14-dic):
+  - Las APIs para terceros se crean de verdad si no existen.
+  - Se restringen al máximo.
+  - Se documentan con OpenAPI en un sitio web, nunca en PDF.
+  - No se entregan credenciales mientras no se cierre el negocio.
+- **Qué es:** una API REST nueva en `back.katuq.com/public/v1`, separada de las APIs internas y de la conexión de IA (MCP). Tiene ocho operaciones:
+  - buscar cliente por un dato exacto,
+  - buscar productos,
+  - ver la ficha de un producto,
+  - ver existencias por ciudad,
+  - listar ciudades,
+  - listar formas de pago,
+  - crear un pedido,
+  - consultar un pedido.
+- **Llaves y alcances:** cada llave es de una sola empresa y de una sola integración, con alcances por operación y vencimiento. Se emiten solo con un script de servidor y con el sí de Daniel. Los precios y totales los calcula Katuq.
+- **Pedidos:** entran por el mismo camino que los pedidos del sitio web, con pago pendiente y el canal de la integración visible. La resolución del cliente salió de `controllers/sites.js` a un servicio compartido sin cambiar su comportamiento.
+- **Documentación:** sitio en `back.katuq.com/developers` con guías y la referencia OpenAPI 3.1 autoalojada. Es solo lectura: no se pueden enviar peticiones desde el navegador.
+- **Cierre de lo viejo:** el swagger interno de `/api-docs` queda cerrado fuera de desarrollo.
+- **Detalle de seguridad:** está en el diseño privado (`openspec/changes/api-publica-aliados/`, local, D-705) y en el backend; no va en este repositorio.
+- **Estado:**
+  - Backend: rama `feature/api-publica`, 7 commits sobre `backend-aws-security`.
+  - Pruebas: 313 locales, todas verdes. Las pruebas de sitios dan los mismos resultados que la rama base.
+  - Falta el «publica» de Daniel.
+  - Después de publicar: crear la empresa de pruebas (sandbox) con su llave y medir la IP real que llega al servidor. Ninguna llave real existe todavía.
