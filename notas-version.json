@@ -343,5 +343,6 @@
   {"fecha": "2026-12-11T19:30:29Z", "tipo": "CORRIGE", "modulos": ["inventario/traslados"], "texto": "En Traslados entre bodegas, el buscador ya encuentra cualquier referencia con existencias en la bodega origen, aunque la bodega tenga muchos productos."},
   {"fecha": "2026-12-11T20:24:35Z", "tipo": "CORRIGE", "modulos": ["inventario/bodega-detalle"], "texto": "En Detalle por bodega, el botón Excel ya descarga todos los productos de la bodega, no solo los de la página que se ve."},
   {"fecha": "2026-12-11T20:24:35Z", "tipo": "CORRIGE", "modulos": ["inventario/inventario-catalogo"], "texto": "Existencias ya carga aunque un registro de inventario tenga una referencia escrita con «/»."},
-  {"fecha": "2026-12-11T20:24:35Z", "tipo": "CORRIGE", "modulos": ["despachos"], "texto": "Al despachar con DistriSex, las indicaciones de entrega largas ya no hacen rechazar el pedido por el barrio."}
+  {"fecha": "2026-12-11T20:24:35Z", "tipo": "CORRIGE", "modulos": ["despachos"], "texto": "Al despachar con DistriSex, las indicaciones de entrega largas ya no hacen rechazar el pedido por el barrio."},
+  {"fecha": "2026-12-14T18:46:01Z", "tipo": "CORRIGE", "modulos": ["ventas/pedidos"], "texto": "Al editar un pedido ya creado, el producto que agregas o la cantidad que subes ahora sí se descuenta del inventario y queda la salida en Movimientos."}
 ]
