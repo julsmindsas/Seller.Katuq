@@ -15300,7 +15300,7 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **D-709:** con esta decisión TikTok Shop dejará de quedar solo en «Próximamente» para los comercios a los que se les encienda; mientras tanto sigue igual (adenda en D-709).
 - **Artefactos:** `openspec/changes/conexion-tiktok-shop/` (propuesta, diseño, siete especificaciones y tareas), solo en la copia local de quien la escribió (D-705); se comparte por mensaje con la sesión que la construya. En los borradores figuró como D-818, número que el mismo día tomó otra decisión: el vigente es D-819. Dos revisores la contrastaron con el código y con la documentación oficial de TikTok el 13-dic, y tres más revisaron esta entrada contra la propuesta, el contrato y la constitución. La revisión de seguridad vive en el openspec privado del backend (`conexion-tiktok-shop-seguridad`). Sin código todavía.
 
-### 2026-12-14 — D-820: API pública de Katuq para aliados y su sitio de documentación — CONSTRUIDA, SIN PUBLICAR
+### 2026-12-14 — D-820: API pública de Katuq para aliados y su sitio de documentación — PUBLICADA (backend 720c2678)
 
 - **Origen:** el chatbot de WhatsApp de OH MY STORE (Héctor Vinasco, 9-dic) pidió documentación de APIs para cuatro cosas: identificar clientes (mayorista o modelo), consultar precios según el tipo de cliente, ver existencias por ciudad y crear pedidos en Katuq. Daniel (14-dic):
   - Las APIs para terceros se crean de verdad si no existen.
@@ -15324,5 +15324,5 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Estado:**
   - Backend: rama `feature/api-publica`, 7 commits sobre `backend-aws-security`.
   - Pruebas: 313 locales, todas verdes. Las pruebas de sitios dan los mismos resultados que la rama base.
-  - Falta el «publica» de Daniel.
+  - PUBLICADA el 14-dic con el «si» de Daniel: backend `720c2678` en producción. Verificado: `/developers` y su referencia responden con su política de seguridad, `/public/v1` responde 401 sin llave válida, `/api-docs` y `/api-docs.json` responden 404, y el resto del backend sigue normal.
   - Después de publicar: crear la empresa de pruebas (sandbox) con su llave y medir la IP real que llega al servidor. Ninguna llave real existe todavía.
