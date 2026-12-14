@@ -15304,6 +15304,13 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **D-709:** con esta decisión TikTok Shop dejará de quedar solo en «Próximamente» para los comercios a los que se les encienda; mientras tanto sigue igual (adenda en D-709).
 - **Artefactos:** `openspec/changes/conexion-tiktok-shop/` (propuesta, diseño, siete especificaciones y tareas), solo en la copia local de quien la escribió (D-705); se comparte por mensaje con la sesión que la construya. En los borradores figuró como D-818, número que el mismo día tomó otra decisión: el vigente es D-819. Dos revisores la contrastaron con el código y con la documentación oficial de TikTok el 13-dic, y tres más revisaron esta entrada contra la propuesta, el contrato y la constitución. La revisión de seguridad vive en el openspec privado del backend (`conexion-tiktok-shop-seguridad`). Sin código todavía.
 
+### 2026-12-14 — D-822: datos mínimos como política explícita de las APIs para terceros — APLICADA
+
+- **Decisión de Daniel:** «en la api hay que ser enfático en que se pide lo mínimo, la comunicación es importante, y así es nuestra política».
+- **Regla:** toda API para terceros pide y entrega solo los datos necesarios, y su documentación lo dice de forma visible y repetida: en la portada, en una página propia que detalla operación por operación qué se pide, qué se devuelve y qué nunca se devuelve, y en cada operación que toque datos personales. Lo que se publique tiene que estar verificado contra el código; no se prometen plazos ni protecciones que no estén implementados.
+- **Aplicado en developers.katuq.com** (backend `9f5581c5`): franja «Nuestra política: datos mínimos» en la portada, página «Datos mínimos», notas en buscar cliente y crear pedido, textos del contrato OpenAPI y el asistente de IA, que lo recuerda cuando la pregunta trata de clientes o pedidos.
+- **Mismo día, en D-820:** la documentación se rediseñó con la imagen y el logo de Katuq y se le agregó un asistente de IA limitado que solo responde sobre la API, con lo que dice la documentación, sin historial y con topes de uso.
+
 ### 2026-12-14 — D-821: protección del servidor web contra abuso de tráfico — APLICADA
 
 - **Pedido de Daniel:** al publicar la API para aliados preguntó si quedábamos expuestos a un ataque de denegación de servicio («si dale»).
