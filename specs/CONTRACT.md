@@ -15300,6 +15300,13 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **D-709:** con esta decisión TikTok Shop dejará de quedar solo en «Próximamente» para los comercios a los que se les encienda; mientras tanto sigue igual (adenda en D-709).
 - **Artefactos:** `openspec/changes/conexion-tiktok-shop/` (propuesta, diseño, siete especificaciones y tareas), solo en la copia local de quien la escribió (D-705); se comparte por mensaje con la sesión que la construya. En los borradores figuró como D-818, número que el mismo día tomó otra decisión: el vigente es D-819. Dos revisores la contrastaron con el código y con la documentación oficial de TikTok el 13-dic, y tres más revisaron esta entrada contra la propuesta, el contrato y la constitución. La revisión de seguridad vive en el openspec privado del backend (`conexion-tiktok-shop-seguridad`). Sin código todavía.
 
+### 2026-12-14 — D-821: protección del servidor web contra abuso de tráfico — APLICADA
+
+- **Pedido de Daniel:** al publicar la API para aliados preguntó si quedábamos expuestos a un ataque de denegación de servicio («si dale»).
+- **Qué se hizo:** el servidor web de producción frena a quien manda demasiado tráfico antes de que llegue al backend. Los valores se eligieron midiendo dos semanas de tráfico real para no frenar a ninguna tienda.
+- **Pendiente (decisión de Daniel):** un servicio de protección delante de katuq.com para ataques desde muchas direcciones a la vez.
+- **Detalle técnico:** fuera de este repositorio, que es público.
+
 ### 2026-12-14 — D-820: API pública de Katuq para aliados y su sitio de documentación — PUBLICADA (backend 720c2678)
 
 - **Origen:** el chatbot de WhatsApp de OH MY STORE (Héctor Vinasco, 9-dic) pidió documentación de APIs para cuatro cosas: identificar clientes (mayorista o modelo), consultar precios según el tipo de cliente, ver existencias por ciudad y crear pedidos en Katuq. Daniel (14-dic):
