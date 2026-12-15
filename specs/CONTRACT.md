@@ -15397,3 +15397,12 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Fuera de alcance:** cambiar el principal NO recalcula el costo del producto (queda pendiente de D-626); el filtro por proveedor en Productos › Listado va en un cambio aparte.
 - **Bandera:** `comprasV2` en OH MY STORE sin decidir; no se enciende sin el sí de Santiago.
 - **Propuesta:** `openspec/changes/productos-y-proveedores/` en el backend.
+
+### 2026-12-15 — D-827: el comercio crea sus llaves de la API de Katuq; MCP y documentación recortada — PUBLICADA (backend 47e26b4c, Seller 2026.12.15.1)
+
+- **Pedido (Daniel, 15-dic):** que el comercio saque y revoque sus propias llaves sin depender de nosotros, que la documentación diga solo lo esencial y que la API se pueda usar también como MCP.
+- **Decisión:** pantalla Integraciones › «API de Katuq» en el Seller, solo para administradores y detrás de la bandera `publicApi`. La llave se muestra una sola vez, tiene vigencia elegida y un tope de llaves activas por empresa. El MCP usa la misma llave, los mismos permisos y los mismos límites que la API; no abre datos nuevos (D-823).
+- **Documentación:** developers.katuq.com quedó en 12 páginas, con una nueva del MCP; las tres retiradas redirigen.
+- **Bandera:** `publicApi` encendida en ALMARA FELICIDAD, OH MY STORE, CAFE ESCOBAR, ALMACEN BOMBAS y Baudio (sí de Daniel). Las demás empresas siguen sin la pantalla.
+- **Evidencia:** suite de la API pública 394/394; en vivo, documentación y redirecciones responden y el MCP rechaza una llave inválida. Falta probar la pantalla con la sesión de un comercio real.
+- **Pendiente:** ambiente de pruebas para aliados e índice y retención de la auditoría.
