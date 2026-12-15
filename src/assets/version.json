@@ -1,6 +1,6 @@
 {
-  "version": "2026.12.15.2 - 15 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-15T20:05:35.702Z",
+  "version": "2026.12.15.3 - 15 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-15T20:27:26.241Z",
   "notas": [],
   "recientes": [
     {
@@ -483,6 +483,6 @@
       ]
     }
   ],
-  "commit": "d3478d07694379cce823e5750ad63b026d56eea2",
+  "commit": "02d288b17ba73415d819c88fe43d0680afd4d09f",
   "cambiosSinCommit": 0
 }
