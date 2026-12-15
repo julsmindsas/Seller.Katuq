@@ -15374,6 +15374,7 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Al desplegar:** en la primera corrida diaria del catálogo se encienden todos los que nacieron agotados y ya tienen existencias, no solo los 11. El 30-nov eran 555 nacidos agotados. Si son cientos, esa corrida crea cientos de productos en Shopify a la vez: conviene revisar `pm2 logs` y la tienda después de esa corrida.
 - **Ojo con el MCP:** `get_product_details` muestra «disponible» con `exposicion.disponible`, que puede estar viejo. Para saber si hay existencias, usar `get_product_stock`.
 - **Mientras se despliega:** marcar «Disponible» en Productos → editar publica un producto en unos 10 minutos.
+- **Corrección (15-dic, backend `2a4dab56`, SUBIDO, falta DESPLEGAR):** `8c7fba88` se desplegó el 14-dic, pero en la corrida del catálogo del 15-dic a las 3:15 a. m. no encendió ninguno de los 11. Causa: `productsByReference` lee los productos existentes con un `select()` que no traía `exposicion`, así que la regla nunca veía el `false`. Se agregó `exposicion.disponible` al `select()`; la prueba local es 8/8, con un caso nuevo que falla sin el campo. Después del despliegue, verificar tras la siguiente corrida diaria que los 11 del ticket 1712 tengan ficha en Shopify.
 
 ### 2026-12-15 — D-825: Ajustes de inventario deja ver y paginar más de 10 productos — SUBIDO, SIN PUBLICAR
 
@@ -15388,3 +15389,11 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - El pedido BAR-000495 (14-dic 22:08, venta asistida, confirmado por el comercio) salió cuando la sincronización estaba en sombra, así que la tienda no lo descontó. Se registró como «Salida por ajuste de inventario» («Descuento pedido BAR-000495 no reflejado en la tienda web»): UNIÓN 500 g grano −40, TIERRA 250 g molido −10 (7 del pedido y 3 de una línea repetida por la falla de D-825), TIERRA 2,5 kg grano −4, TRADICIÓN 250 g molido −5 y TRADICIÓN 500 g grano −5.
 - **Verificado** a las 10:24 a. m. por la API de WooCommerce: los 9 productos tocados ya tenían en la tienda el número de Katuq. Parner suma además 198 unidades de empaques, que no van a la tienda.
 - Pendiente con el comercio: que no cambien cantidades en WordPress; todo movimiento va por Katuq en Parner.
+
+### 2026-12-15 — D-826: pantalla «Productos y proveedores» en Compras (ticket 1707, OH MY STORE; Santiago con Claude) — EN CONSTRUCCIÓN
+
+- **Pedido:** OH MY STORE quiere saber qué proveedor surte cada producto, con un principal y secundarios, y filtrar, exportar e importar por proveedor. Hoy buscan por prefijo de referencia y se cuelan productos de otros proveedores.
+- **Decisión (Santiago aprobó la propuesta el 15-dic):** pantalla nueva Compras › Productos y proveedores sobre la colección que ya existe, `productoProveedores` (D-626), detrás de `comprasV2`. Sin colecciones ni campos nuevos en `products`; el write-set es solo `productoProveedores`. Endpoints nuevos bajo `/ordenes-compra` con `auth` + tenant del JWT + `comprasV2`: lista con filtros (proveedor, rol, sin proveedor), cambiar principal, quitar y asignación masiva/importación con simulación.
+- **Fuera de alcance:** cambiar el principal NO recalcula el costo del producto (queda pendiente de D-626); el filtro por proveedor en Productos › Listado va en un cambio aparte.
+- **Bandera:** `comprasV2` en OH MY STORE sin decidir; no se enciende sin el sí de Santiago.
+- **Propuesta:** `openspec/changes/productos-y-proveedores/` en el backend.
