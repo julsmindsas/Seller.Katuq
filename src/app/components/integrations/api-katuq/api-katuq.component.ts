@@ -9,8 +9,8 @@ import { ApiKatuqService, LimitesLlaves, LlaveApi } from './api-katuq.service';
 /** Qué puede hacer quien tenga la llave, en palabras sencillas. */
 export const PERMISOS_API: Readonly<Record<string, { nombre: string; texto: string }>> = {
   'customers:read': { nombre: 'Buscar clientes', texto: 'Puede buscar a un cliente por un dato suyo y ver solo su primer nombre y su tipo.' },
-  'products:read': { nombre: 'Ver productos', texto: 'Puede consultar tu catálogo de productos.' },
-  'stock:read': { nombre: 'Ver existencias', texto: 'Puede ver cuántas unidades hay de cada producto y la lista de tus ubicaciones.' },
+  'products:read': { nombre: 'Ver productos', texto: 'Puede consultar tus productos y sus precios.' },
+  'stock:read': { nombre: 'Ver existencias', texto: 'Puede ver si hay existencias de cada producto en cada ciudad. No ve cantidades exactas.' },
   'orders:create': { nombre: 'Crear pedidos', texto: 'Puede crear pedidos en tu empresa y ver tus formas de pago. Es el permiso más delicado: dalo solo si hace falta.' },
   'orders:read': { nombre: 'Consultar pedidos', texto: 'Puede ver el estado de un pedido a partir de su número.' },
 };
