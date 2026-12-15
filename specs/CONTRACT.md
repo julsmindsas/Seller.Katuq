@@ -15388,3 +15388,11 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - El pedido BAR-000495 (14-dic 22:08, venta asistida, confirmado por el comercio) salió cuando la sincronización estaba en sombra, así que la tienda no lo descontó. Se registró como «Salida por ajuste de inventario» («Descuento pedido BAR-000495 no reflejado en la tienda web»): UNIÓN 500 g grano −40, TIERRA 250 g molido −10 (7 del pedido y 3 de una línea repetida por la falla de D-825), TIERRA 2,5 kg grano −4, TRADICIÓN 250 g molido −5 y TRADICIÓN 500 g grano −5.
 - **Verificado** a las 10:24 a. m. por la API de WooCommerce: los 9 productos tocados ya tenían en la tienda el número de Katuq. Parner suma además 198 unidades de empaques, que no van a la tienda.
 - Pendiente con el comercio: que no cambien cantidades en WordPress; todo movimiento va por Katuq en Parner.
+
+### 2026-12-15 — D-826: pantalla «Productos y proveedores» en Compras (ticket 1707, OH MY STORE; Santiago con Claude) — EN CONSTRUCCIÓN
+
+- **Pedido:** OH MY STORE quiere saber qué proveedor surte cada producto, con un principal y secundarios, y filtrar, exportar e importar por proveedor. Hoy buscan por prefijo de referencia y se cuelan productos de otros proveedores.
+- **Decisión (Santiago aprobó la propuesta el 15-dic):** pantalla nueva Compras › Productos y proveedores sobre la colección que ya existe, `productoProveedores` (D-626), detrás de `comprasV2`. Sin colecciones ni campos nuevos en `products`; el write-set es solo `productoProveedores`. Endpoints nuevos bajo `/ordenes-compra` con `auth` + tenant del JWT + `comprasV2`: lista con filtros (proveedor, rol, sin proveedor), cambiar principal, quitar y asignación masiva/importación con simulación.
+- **Fuera de alcance:** cambiar el principal NO recalcula el costo del producto (queda pendiente de D-626); el filtro por proveedor en Productos › Listado va en un cambio aparte.
+- **Bandera:** `comprasV2` en OH MY STORE sin decidir; no se enciende sin el sí de Santiago.
+- **Propuesta:** `openspec/changes/productos-y-proveedores/` en el backend.
