@@ -1976,8 +1976,9 @@
         </div>
         <!-- D-406: el formulario unificado de cliente. Al guardar entrega el
              cliente actualizado y editDatosClientes lo aplica al pedido. -->
+        <!-- Ticket 1718: un pedido de Shopify liga su ficha por cd sin documento; también es edición. -->
         <app-crear-cliente-modal modo="inline"
-            [isEdit]="!!clienteSeleccionado?.documento"
+            [isEdit]="!!(clienteSeleccionado?.documento || clienteSeleccionado?.cd)"
             [clienteData]="clienteSeleccionado"
             (guardado)="modal.dismiss($event.cliente)"
             (cancelado)="modal.dismiss('Cross click')"></app-crear-cliente-modal>

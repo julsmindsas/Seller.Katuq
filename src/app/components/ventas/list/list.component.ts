@@ -7577,11 +7577,19 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   private refrescarClienteSeleccionado(): void {
     const documento = this.clienteSeleccionado?.documento;
-    if (!documento) return;
-    this.maestroService.getClientByDocument({ documento }).subscribe({
+    // Ticket 1718 (OH MY STORE): un pedido de Shopify liga su ficha por `cd` y puede no tener
+    // documento (el checkout no lo pide). Sin documento se relee por el cd del pedido.
+    const cd = (this.clienteSeleccionado as any)?.cd;
+    if (!documento && !cd) return;
+    const consulta = documento ? { documento } : { cd };
+    this.maestroService.getClientByDocument(consulta).subscribe({
       next: (res: any) => {
         const cliente = Array.isArray(res) ? res[0] : res;
-        if (cliente && cliente.documento && this.clienteSeleccionado?.documento === documento) {
+        if (!cliente) return;
+        const mismaFicha = documento
+          ? cliente.documento && this.clienteSeleccionado?.documento === documento
+          : cliente.cd === cd && (this.clienteSeleccionado as any)?.cd === cd;
+        if (mismaFicha) {
           this.clienteSeleccionado = { ...this.clienteSeleccionado, ...cliente };
         }
       },
