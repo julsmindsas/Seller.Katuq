@@ -1,25 +1,41 @@
 {
-  "version": "2026.12.14.2 - 14 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-14T22:59:00.149Z",
+  "version": "2026.12.15.1 - 15 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-15T16:59:25.069Z",
   "notas": [
     {
-      "fecha": "2026-12-14T18:46:01Z",
+      "fecha": "2026-12-15T15:26:22Z",
       "tipo": "CORRIGE",
-      "texto": "Al editar un pedido ya creado, el producto que agregas o la cantidad que subes ahora sí se descuenta del inventario y queda la salida en Movimientos.",
+      "texto": "En Ajustes de inventario ya puedes agregar más de 10 productos y pasar de página para verlos todos antes de guardar.",
       "modulos": [
-        "ventas/pedidos"
+        "inventario/recepcion-mercancia"
       ]
     },
     {
-      "fecha": "2026-12-14T22:57:57Z",
+      "fecha": "2026-12-15T12:00:00Z",
       "tipo": "NUEVO",
-      "texto": "En los chats ahora tienes el botón «Compartir catálogo»: eliges uno de tus catálogos web o por link y su enlace queda en el mensaje, listo para enviar.",
+      "texto": "Ahora puedes crear y revocar tú mismo las llaves de la API de Katuq en Integraciones, para conectar un chatbot u otra aplicación con tu empresa.",
       "modulos": [
-        "comunicaciones/bandeja"
+        "integrations"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-15T15:26:22Z",
+      "tipo": "CORRIGE",
+      "texto": "En Ajustes de inventario ya puedes agregar más de 10 productos y pasar de página para verlos todos antes de guardar.",
+      "modulos": [
+        "inventario/recepcion-mercancia"
+      ]
+    },
+    {
+      "fecha": "2026-12-15T12:00:00Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora puedes crear y revocar tú mismo las llaves de la API de Katuq en Integraciones, para conectar un chatbot u otra aplicación con tu empresa.",
+      "modulos": [
+        "integrations"
+      ]
+    },
     {
       "fecha": "2026-12-14T22:57:57Z",
       "tipo": "NUEVO",
@@ -482,24 +498,8 @@
       "modulos": [
         "dashboards"
       ]
-    },
-    {
-      "fecha": "2026-12-10T20:31:56Z",
-      "tipo": "MEJORA",
-      "texto": "En Reportes, mientras se calcula un reporte ves cuántos segundos lleva y puedes cancelarlo sin perder lo que tenías en pantalla. Si un reporte es demasiado grande, ahora te dice cómo acotarlo (un período más corto, un filtro o menos columnas) en vez de quedarse cargando.",
-      "modulos": [
-        "dashboards"
-      ]
-    },
-    {
-      "fecha": "2026-12-10T20:25:30Z",
-      "tipo": "MEJORA",
-      "texto": "En Pedidos, quien maneja Tesorería ahora puede abrir «Historial de pagos» desde el detalle del pedido y ver quién subió cada pago, quién lo aprobó o rechazó, por qué y qué cambió después.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
     }
   ],
-  "commit": "8b1201d8b0815acd7bfadc63cd55dbb4e9f12996",
+  "commit": "6ea585855648c563a341f886ae7a8a59a30dbbb5",
   "cambiosSinCommit": 0
 }
