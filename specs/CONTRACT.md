@@ -15374,6 +15374,7 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Al desplegar:** en la primera corrida diaria del catálogo se encienden todos los que nacieron agotados y ya tienen existencias, no solo los 11. El 30-nov eran 555 nacidos agotados. Si son cientos, esa corrida crea cientos de productos en Shopify a la vez: conviene revisar `pm2 logs` y la tienda después de esa corrida.
 - **Ojo con el MCP:** `get_product_details` muestra «disponible» con `exposicion.disponible`, que puede estar viejo. Para saber si hay existencias, usar `get_product_stock`.
 - **Mientras se despliega:** marcar «Disponible» en Productos → editar publica un producto en unos 10 minutos.
+- **Corrección (15-dic, backend `2a4dab56`, SUBIDO, falta DESPLEGAR):** `8c7fba88` se desplegó el 14-dic, pero en la corrida del catálogo del 15-dic a las 3:15 a. m. no encendió ninguno de los 11. Causa: `productsByReference` lee los productos existentes con un `select()` que no traía `exposicion`, así que la regla nunca veía el `false`. Se agregó `exposicion.disponible` al `select()`; la prueba local es 8/8, con un caso nuevo que falla sin el campo. Después del despliegue, verificar tras la siguiente corrida diaria que los 11 del ticket 1712 tengan ficha en Shopify.
 
 ### 2026-12-15 — D-825: Ajustes de inventario deja ver y paginar más de 10 productos — SUBIDO, SIN PUBLICAR
 
