@@ -15409,3 +15409,24 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Bandera:** `publicApi` encendida en ALMARA FELICIDAD, OH MY STORE, CAFE ESCOBAR, ALMACEN BOMBAS y Baudio (sí de Daniel). Las demás empresas siguen sin la pantalla.
 - **Evidencia:** suite de la API pública 394/394; en vivo, documentación y redirecciones responden y el MCP rechaza una llave inválida. Falta probar la pantalla con la sesión de un comercio real.
 - **Pendiente:** ambiente de pruebas para aliados e índice y retención de la auditoría.
+
+### 2026-12-15 — D-829: estado «Esperando al comercio» en los tickets de soporte, con recordatorios y cierre automático (ticket 1717, OH MY STORE; Santiago con Claude) — SUBIDO, SIN DESPLEGAR: backend d93c7042, Support de3654d, Seller (este commit)
+
+- **Pedido:** Jairo lo aprobó por correo el 15-dic y pidió probarlo primero en el ticket 1717 de OH MY STORE. Hoy, cuando el equipo necesita algo del comercio, el ticket se queda en «Haciendo», el SLA sigue corriendo y nadie le recuerda al comercio que tiene que contestar.
+- **Decisión:** estado nuevo «Esperando al comercio» entre Haciendo y Resuelto. Cuenta como abierto y no corre el SLA del equipo. Al entrar, el comercio recibe un correo y un aviso en la campana con el último comentario del equipo y sus tareas. Si no contesta, recibe recordatorios a los 2 y 4 días hábiles y el ticket se cierra a los 5 con una resolución automática. Se cuentan días hábiles en hora de Bogotá, sin fines de semana ni festivos. Si el comercio comenta o deja hechas todas sus tareas, el ticket vuelve solo a «Haciendo».
+- **Bandera:** `soporteEsperandoComercio` en `companies.featureFlags` (D-505). Nace apagada. Sin ella, el estado se puede usar, pero no salen avisos, recordatorios ni cierre. El job `supportEsperaComercio` corre cada hora en horario laboral, de lunes a viernes, bajo `CRON_ENABLED`; no se agregó ningún interruptor al `.env`. Dueño: Santiago. Se retira el 2027-06-30.
+- **Pantallas:**
+  - **Support:** columna y color propios en el tablero y el backlog. En el detalle, el botón «Retomar» devuelve el ticket a Haciendo. En las métricas cuenta como abierto. La señal «Esperando al comercio · N» de las tareas no se repite si el ticket ya está en el estado.
+  - **Seller › Mis tickets:** el estado se llama «Necesitamos tu respuesta». Hay una pestaña «Por responder» y un aviso con el plazo y un botón que lleva a la caja de respuesta. Textos en es, en, pt y de.
+- **Propuesta:** `openspec/changes/esperando-al-comercio/` en el backend.
+- **Pruebas:**
+  - **Locales (D-566):**
+    - núcleo 11/11, job 5/5 y plantillas de correo 3/3;
+    - banderas 42 OK (además se agregó `publicApi` a la prueba, que no estaba);
+    - las 27 de `tests/support`.
+  - **Builds:** Support y Seller sin errores.
+  - **Chrome:** en los dos, con el ticket puesto en el estado solo en el navegador. La copia `katuq_dev` manda correos reales, así que no se guardó ningún cambio de estado. El ciclo completo, con escritura y avisos, se prueba en producción con la bandera encendida solo en OH MY STORE.
+- **Para desplegar:** backend normal, Support y Seller normal. Sin índices: la consulta por `status` del job trae a lo sumo 500 tickets de `support`. Después del despliegue, con el sí de Santiago:
+  1. Encender la bandera en OH MY STORE con `node scripts/set-company-feature.js` (primero `--dry-run`).
+  2. Correr `node scripts/soporte-espera-comercio.js` en simulación.
+  3. Pasar el 1717 al estado.

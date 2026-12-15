@@ -223,6 +223,18 @@
         </div>
       </article>
 
+      <!-- D-829: el equipo espera la respuesta del comercio -->
+      <article class="mt-card mt-espera" *ngIf="estadoKey(selected) === 'esperando'" role="status">
+        <span class="mt-espera__icon"><i class="pi pi-reply"></i></span>
+        <div class="mt-espera__body">
+          <strong class="mt-espera__title">{{ 'soporte.misTickets.estado.esperando' | translate }}</strong>
+          <p class="mt-espera__text">{{ 'soporte.misTickets.espera.texto' | translate }}</p>
+        </div>
+        <button type="button" class="mt-btn mt-btn--primary mt-espera__btn" (click)="irAResponder()">
+          {{ 'soporte.misTickets.espera.responder' | translate }}
+        </button>
+      </article>
+
       <!-- Resolución, tareas y "¿Se resolvió?" (D-328) -->
       <article class="mt-card mt-res"
                *ngIf="resolucionDe(selected) || tareasDe(selected).length || estadoKey(selected) === 'resuelto' || confirmacionVigente(selected)">
@@ -389,7 +401,7 @@
         <div class="mt-composer">
           <span class="mt-msg__avatar mt-msg__avatar--mio">{{ misIniciales }}</span>
           <div class="mt-composer__body">
-            <textarea [(ngModel)]="newComment" rows="3"
+            <textarea id="mt-respuesta" [(ngModel)]="newComment" rows="3"
                       [class.is-on]="newComment.trim()"
                       [disabled]="enviandoComentario"
                       [placeholder]="'soporte.misTickets.escribeTuRespuesta' | translate"

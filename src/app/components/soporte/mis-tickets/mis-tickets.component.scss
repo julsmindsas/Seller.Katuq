@@ -1154,11 +1154,54 @@
   }
 }
 
+// ── "Necesitamos tu respuesta" (D-829) ─────────────────────────────────────
+.mt-espera {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border: 1px solid #f6c5d8;
+  background: #fff7fa;
+}
+
+.mt-espera__icon {
+  @include kc-icon-chip(#b4235a, #fde8f0);
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  flex-shrink: 0;
+
+  i { font-size: 15px; }
+}
+
+.mt-espera__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.mt-espera__title {
+  display: block;
+  color: #b4235a;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.mt-espera__text {
+  margin: 3px 0 0;
+  color: var(--kc-ink2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.mt-espera__btn { flex-shrink: 0; }
+
 // ── Responsive ──────────────────────────────────────────────────────────────
 @media (max-width: 720px) {
   .mt-res__body { padding-left: 14px; padding-right: 14px; }
   .mt-res__version { margin-left: 0; }
   .mt-confirma__acciones { flex-direction: column; align-items: stretch; }
+  .mt-espera { flex-wrap: wrap; padding: 14px; }
+  .mt-espera__btn { width: 100%; }
 
   .mt-head__actions { width: 100%; }
   .mt-head__actions .mt-btn { flex: 1; }

@@ -6,7 +6,11 @@ import { finalize } from 'rxjs/operators';
 import Swal from 'sweetalert2';
 
 import { TranslateService } from '@ngx-translate/core';
-type EstadoKey = 'pendiente' | 'haciendo' | 'resuelto';
+type EstadoKey = 'pendiente' | 'haciendo' | 'esperando' | 'resuelto';
+
+// D-829: el equipo necesita la respuesta del comercio. Si comenta o completa
+// sus tareas, el backend lo devuelve a Haciendo; a los 5 días hábiles lo cierra.
+const ESTADO_ESPERA = 'Esperando al comercio';
 type TipoKey = 'bug' | 'ayuda' | 'idea';
 
 interface Descriptor {
@@ -40,7 +44,7 @@ export class MisTicketsComponent implements OnInit, OnDestroy {
   selectedStatus: '' | EstadoKey = '';
   searchText = '';
   dateFilter = 'all';
-  conteos: { [key: string]: number } = { todos: 0, pendiente: 0, haciendo: 0, resuelto: 0 };
+  conteos: { [key: string]: number } = { todos: 0, pendiente: 0, haciendo: 0, esperando: 0, resuelto: 0 };
 
   // ── Composición de respuesta ────────────────────────────────────────────
   newComment = '';
@@ -81,6 +85,7 @@ export class MisTicketsComponent implements OnInit, OnDestroy {
   readonly estados: { [key: string]: Descriptor } = {
     pendiente: { label: 'soporte.misTickets.estado.pendiente',   fg: '#b5700f', bg: '#fdf1dd', dot: '#e0891b', icon: 'pi-clock' },
     haciendo:  { label: 'soporte.misTickets.estado.haciendo', fg: '#1f5fbf', bg: '#e7f0fd', dot: '#2f6fe0', icon: 'pi-sync' },
+    esperando: { label: 'soporte.misTickets.estado.esperando', fg: '#b4235a', bg: '#fde8f0', dot: '#e0457b', icon: 'pi-reply' },
     resuelto:  { label: 'soporte.misTickets.estado.resuelto',    fg: '#15803d', bg: '#e3f6ec', dot: '#22c55e', icon: 'pi-check-circle' },
     archivado: { label: 'soporte.misTickets.estado.archivado',   fg: '#5a6070', bg: '#f1f2f5', dot: '#b0b6c5', icon: 'pi-inbox' }
   };
@@ -94,6 +99,7 @@ export class MisTicketsComponent implements OnInit, OnDestroy {
 
   readonly tabs: { key: '' | EstadoKey; label: string; dot: string }[] = [
     { key: '',          label: 'soporte.misTickets.tab.todos',       dot: '#b0b6c5' },
+    { key: 'esperando', label: 'soporte.misTickets.tab.porResponder', dot: '#e0457b' },
     { key: 'pendiente', label: 'soporte.misTickets.tab.pendientes',  dot: '#e0891b' },
     { key: 'haciendo',  label: 'soporte.misTickets.estado.haciendo', dot: '#2f6fe0' },
     { key: 'resuelto',  label: 'soporte.misTickets.tab.resueltos',   dot: '#22c55e' }
@@ -221,6 +227,7 @@ export class MisTicketsComponent implements OnInit, OnDestroy {
       todos: resultado.length,
       pendiente: resultado.filter(t => this.estadoKey(t) === 'pendiente').length,
       haciendo: resultado.filter(t => this.estadoKey(t) === 'haciendo').length,
+      esperando: resultado.filter(t => this.estadoKey(t) === 'esperando').length,
       resuelto: resultado.filter(t => this.estadoKey(t) === 'resuelto').length
     };
 
@@ -346,7 +353,31 @@ export class MisTicketsComponent implements OnInit, OnDestroy {
   // ===========================================================================
 
   estadoKey(ticket: any): string {
+    if (ticket?.status === ESTADO_ESPERA) { return 'esperando'; }
     return String(ticket?.status || '').toLowerCase();
+  }
+
+  /** Lleva el foco a la caja de respuesta (aviso de "Necesitamos tu respuesta") */
+  irAResponder(): void {
+    const caja = document.getElementById('mt-respuesta') as HTMLTextAreaElement | null;
+    if (!caja) { return; }
+    caja.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    caja.focus({ preventScroll: true });
+  }
+
+  /**
+   * Lo mismo que hace el backend al recibir la respuesta (D-829): el ticket
+   * vuelve a Haciendo. Así la pantalla no muestra el aviso hasta recargar.
+   */
+  private alResponder(ticket: any): void {
+    if (ticket?.status !== ESTADO_ESPERA) { return; }
+    ticket.status = 'Haciendo';
+    ticket.esperandoComercio = null;
+    this.conteos = {
+      ...this.conteos,
+      esperando: Math.max(0, (this.conteos['esperando'] || 0) - 1),
+      haciendo: (this.conteos['haciendo'] || 0) + 1
+    };
   }
 
   estadoDe(ticket: any): Descriptor {
@@ -594,6 +625,7 @@ export class MisTicketsComponent implements OnInit, OnDestroy {
       await this.saveChanges(ticket);
 
       this.prepararTicket(ticket);
+      this.alResponder(ticket);
       this.newComment = '';
       this.limpiarArchivos();
 
@@ -700,6 +732,9 @@ export class MisTicketsComponent implements OnInit, OnDestroy {
 
     try {
       await this.saveChanges({ cd: ticket.cd, tareasComercio: ticket.tareasComercio });
+      if (hecha && this.tareasPendientes(ticket) === 0) {
+        this.alResponder(ticket);
+      }
     } catch (error) {
       ticket.tareasComercio = previas;
       console.error('Error guardando la tarea:', error);
