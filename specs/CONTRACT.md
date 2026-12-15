@@ -15390,13 +15390,16 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Verificado** a las 10:24 a. m. por la API de WooCommerce: los 9 productos tocados ya tenían en la tienda el número de Katuq. Parner suma además 198 unidades de empaques, que no van a la tienda.
 - Pendiente con el comercio: que no cambien cantidades en WordPress; todo movimiento va por Katuq en Parner.
 
-### 2026-12-15 — D-826: pantalla «Productos y proveedores» en Compras (ticket 1707, OH MY STORE; Santiago con Claude) — EN CONSTRUCCIÓN
+### 2026-12-15 — D-826: pantalla «Productos y proveedores» en Compras (ticket 1707, OH MY STORE; Santiago con Claude) — SUBIDO, SIN DESPLEGAR: backend 2e4ce099, Seller (este commit)
 
 - **Pedido:** OH MY STORE quiere saber qué proveedor surte cada producto, con un principal y secundarios, y filtrar, exportar e importar por proveedor. Hoy buscan por prefijo de referencia y se cuelan productos de otros proveedores.
 - **Decisión (Santiago aprobó la propuesta el 15-dic):** pantalla nueva Compras › Productos y proveedores sobre la colección que ya existe, `productoProveedores` (D-626), detrás de `comprasV2`. Sin colecciones ni campos nuevos en `products`; el write-set es solo `productoProveedores`. Endpoints nuevos bajo `/ordenes-compra` con `auth` + tenant del JWT + `comprasV2`: lista con filtros (proveedor, rol, sin proveedor), cambiar principal, quitar y asignación masiva/importación con simulación.
 - **Fuera de alcance:** cambiar el principal NO recalcula el costo del producto (queda pendiente de D-626); el filtro por proveedor en Productos › Listado va en un cambio aparte.
 - **Bandera:** `comprasV2` en OH MY STORE sin decidir; no se enciende sin el sí de Santiago.
 - **Propuesta:** `openspec/changes/productos-y-proveedores/` en el backend.
+- **Hecho (15-dic):** backend `2e4ce099` (núcleo puro `productSupplierBoard`, `cambiarPrincipal`, `quitarProveedor`, lista y asignación masiva con simulación; 4 rutas bajo `/ordenes-compra` con auth + tenant del JWT + `comprasV2`). Seller: pantalla `compras/productos-proveedores` (lista paginada con filtros; agregar, ★ hacer principal y × quitar por fila; asignación masiva con resumen previo; exportar e importar Excel o CSV con vista previa por fila del archivo) y entrada en el menú Compras solo con `comprasV2`, heredando el permiso de «Proveedores». La importación vive en la pantalla y no en el `import-modal` compartido.
+- **Pruebas:** locales (D-566) `productosYProveedores` 12/12 con contrato de write-set; ciclo completo contra Postgres en la copia `katuq_dev`; build de producción del Seller sin errores; Chrome con sesión de OH MY STORE contra la copia (1440 px y 390 px). En la copia la primera carga del índice de productos tardó 60–85 s desde un PC (8.608 productos); en producción ese índice comparte caché con la lista de productos. Verificar el tiempo al probar en producción.
+- **Para desplegar:** backend normal (`git pull`, `npm install`, `pm2 restart katuq-api`) y Seller normal. Sin índices, datos ni banderas nuevas. La pantalla no aparece hasta encender `comprasV2` en la empresa, y eso también cambia «Qué comprar» (V2): en OH MY STORE se enciende solo con el sí de Santiago.
 
 ### 2026-12-15 — D-827: el comercio crea sus llaves de la API de Katuq; MCP y documentación recortada — PUBLICADA (backend 47e26b4c, Seller 2026.12.15.1)
 

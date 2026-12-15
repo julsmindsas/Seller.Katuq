@@ -6,6 +6,7 @@ import { RouterModule, Routes } from '@angular/router';
 
 import { ProveedoresComponent } from './proveedores/proveedores.component';
 import { ReposicionComponent } from './reposicion/reposicion.component';
+import { ProductosProveedoresComponent } from './productos-proveedores/productos-proveedores.component';
 import { ImagenProductoPipe } from '../../shared/pipes/imagen-producto.pipe';
 
 /**
@@ -18,10 +19,12 @@ import { ImagenProductoPipe } from '../../shared/pipes/imagen-producto.pipe';
 const routes: Routes = [
   { path: 'proveedores', component: ProveedoresComponent },
   { path: 'reposicion', component: ReposicionComponent },
+  // D-826 (ticket 1707): quién surte cada producto. Detrás de `comprasV2`.
+  { path: 'productos-proveedores', component: ProductosProveedoresComponent },
 ];
 
 @NgModule({
-  declarations: [ProveedoresComponent, ReposicionComponent],
+  declarations: [ProveedoresComponent, ReposicionComponent, ProductosProveedoresComponent],
   imports: [CopMonedaPipe, CommonModule, FormsModule, RouterModule.forChild(routes), ImagenProductoPipe],
 })
 export class ComprasModule {}

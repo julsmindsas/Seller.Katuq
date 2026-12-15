@@ -1,0 +1,206 @@
+<div class="kc-page">
+
+  <nav class="kc-atajos" aria-label="Otros módulos">
+    <a routerLink="/compras/reposicion"><i class="pi pi-chart-line"></i> Qué comprar</a>
+    <a routerLink="/inventario/ordenes-compra"><i class="pi pi-shopping-cart"></i> Órdenes de compra</a>
+    <a routerLink="/compras/proveedores"><i class="pi pi-users"></i> Proveedores</a>
+    <a routerLink="/compras/productos-proveedores" class="is-active"><i class="pi pi-sitemap"></i> Productos y proveedores</a>
+  </nav>
+
+  <header class="kc-head">
+    <div>
+      <h1>Productos y proveedores</h1>
+      <p>Quién surte cada producto: un proveedor principal y, si hace falta, secundarios.</p>
+    </div>
+    <div class="kc-head__acciones" *ngIf="v2">
+      <button class="kc-btn kc-btn--ghost" (click)="exportar()" [disabled]="trabajando || cargando">
+        <i class="pi pi-download"></i> Exportar Excel
+      </button>
+      <label class="kc-btn kc-btn--ghost pp-subir" [class.is-disabled]="trabajando">
+        <i class="pi pi-upload"></i> Importar Excel
+        <input type="file" accept=".xlsx,.xls,.csv" (change)="importar($event)" [disabled]="trabajando" hidden />
+      </label>
+    </div>
+  </header>
+
+  <section class="kc-panel" *ngIf="!v2">
+    <div class="kc-vacio">
+      <div class="kc-vacio__icono"><i class="pi pi-lock"></i></div>
+      <h3>Esta pantalla es de Compras V2</h3>
+      <p>Escríbenos por soporte para activarla en tu empresa.</p>
+    </div>
+  </section>
+
+  <ng-container *ngIf="v2">
+
+    <!-- Vista previa de la importación -->
+    <section class="kc-panel pp-import" *ngIf="importacion">
+      <div class="pp-import__head">
+        <div>
+          <h2>Revisión de «{{ importacion.archivo }}»</h2>
+          <p>
+            {{ cambiosImportacion }} cambio(s) en {{ importacion.resultado.productos }} producto(s)
+            <ng-container *ngIf="importacion.resultado.resumen.ya_estaba"> · {{ importacion.resultado.resumen.ya_estaba }} ya estaban así</ng-container>
+            <ng-container *ngIf="importacion.resultado.resumen.error"> · <b class="pp-rojo">{{ importacion.resultado.resumen.error }} con error</b></ng-container>.
+            Todavía no se ha guardado nada. La importación no quita proveedores y no cambia el costo de los productos.
+          </p>
+        </div>
+        <div class="kc-head__acciones">
+          <button class="kc-btn kc-btn--ghost" (click)="importacion = null" [disabled]="trabajando">Cancelar</button>
+          <button class="kc-btn" (click)="aplicarImportacion()" [disabled]="trabajando || cambiosImportacion === 0">
+            <i class="pi pi-check"></i> Aplicar {{ cambiosImportacion }} cambio(s)
+          </button>
+        </div>
+      </div>
+      <div class="kc-tabla-marco pp-import__tabla" *ngIf="pasosVisibles.length">
+        <table class="kc-tabla">
+          <thead><tr><th>Fila</th><th>Referencia</th><th>Proveedor</th><th>Qué pasa</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let paso of pasosVisibles" [class.pp-fila-error]="paso.accion === 'error'">
+              <td class="num">{{ filaDelArchivo(paso) }}</td>
+              <td>{{ paso.referencia || '—' }}</td>
+              <td>{{ paso.proveedorNombre || '—' }}</td>
+              <td>
+                <span class="kc-pill" [ngClass]="paso.accion === 'error' ? 'kc-pill--danger' : 'kc-pill--accent'">{{ textoAccion[paso.accion] }}</span>
+                <small class="pp-error" *ngIf="paso.accion === 'error'">{{ textoError(paso) }}</small>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Filtros -->
+    <div class="kc-filtros pp-filtros">
+      <label class="kc-campo">
+        <span>Buscar</span>
+        <input type="text" [(ngModel)]="busqueda" (keyup.enter)="buscar()" placeholder="Referencia o nombre…" />
+      </label>
+      <label class="kc-campo">
+        <span>Categoría</span>
+        <input type="text" [(ngModel)]="categoria" (keyup.enter)="buscar()" placeholder="Todas" />
+      </label>
+      <label class="kc-campo">
+        <span>Estado</span>
+        <select class="kc-select" [(ngModel)]="estado" (change)="buscar()">
+          <option value="">Todos</option>
+          <option value="activos">Activos</option>
+          <option value="inactivos">Inactivos</option>
+        </select>
+      </label>
+      <label class="kc-campo">
+        <span>Proveedor</span>
+        <select class="kc-select" [(ngModel)]="proveedorFiltro" (change)="sinProveedor = false; buscar()" [disabled]="sinProveedor">
+          <option value="">Todos</option>
+          <option *ngFor="let p of proveedores" [value]="p.id">{{ p.nombre }}</option>
+        </select>
+      </label>
+      <div class="kc-toggle" *ngIf="proveedorFiltro && !sinProveedor">
+        <button [class.is-active]="rolFiltro === 'cualquiera'" (click)="rolFiltro = 'cualquiera'; buscar()">Principal o secundario</button>
+        <button [class.is-active]="rolFiltro === 'principal'" (click)="rolFiltro = 'principal'; buscar()">Solo principal</button>
+      </div>
+      <label class="pp-check">
+        <input type="checkbox" [(ngModel)]="sinProveedor" (change)="proveedorFiltro = ''; buscar()" /> Sin proveedor
+      </label>
+      <button class="kc-btn kc-btn--ghost" (click)="buscar()" [disabled]="cargando"><i class="pi pi-search"></i> Buscar</button>
+      <button class="kc-btn kc-btn--ghost" (click)="limpiarFiltros()" [disabled]="cargando">Limpiar</button>
+    </div>
+
+    <p class="kc-error" *ngIf="error"><i class="pi pi-exclamation-triangle"></i> {{ error }}</p>
+
+    <!-- Asignación masiva -->
+    <section class="kc-panel pp-masivo" *ngIf="seleccion.size > 0">
+      <strong>{{ seleccion.size }} producto(s) elegidos</strong>
+      <select class="kc-select" [(ngModel)]="proveedorMasivo">
+        <option value="">Elige un proveedor…</option>
+        <option *ngFor="let p of proveedores" [value]="p.id">{{ p.nombre }}</option>
+      </select>
+      <div class="kc-toggle">
+        <button [class.is-active]="rolMasivo === 'principal'" (click)="rolMasivo = 'principal'">Como principal</button>
+        <button [class.is-active]="rolMasivo === 'secundario'" (click)="rolMasivo = 'secundario'">Como secundario</button>
+      </div>
+      <button class="kc-btn" (click)="asignarSeleccion()" [disabled]="!proveedorMasivo || trabajando">Asignar</button>
+      <button class="kc-btn kc-btn--ghost kc-btn--mini" (click)="seleccion.clear()">Quitar selección</button>
+    </section>
+
+    <!-- Lista -->
+    <section class="kc-panel">
+      <div class="pp-cabecera">
+        <span class="kc-label">{{ total | number }} producto(s)</span>
+        <span class="pp-pagina" *ngIf="paginas > 1">
+          <button class="kc-btn kc-btn--ghost kc-btn--mini" (click)="irA(paginaActual - 1)" [disabled]="paginaActual === 1 || cargando" aria-label="Página anterior">‹</button>
+          {{ paginaActual }} de {{ paginas }}
+          <button class="kc-btn kc-btn--ghost kc-btn--mini" (click)="irA(paginaActual + 1)" [disabled]="paginaActual === paginas || cargando" aria-label="Página siguiente">›</button>
+        </span>
+      </div>
+
+      <p class="kc-cargando" *ngIf="cargando"><i class="pi pi-spin pi-spinner"></i> Cargando…</p>
+
+      <div class="kc-vacio" *ngIf="!cargando && !error && filas.length === 0">
+        <div class="kc-vacio__icono"><i class="pi pi-sitemap"></i></div>
+        <h3>No hay productos con esos filtros</h3>
+        <p *ngIf="proveedores.length === 0">Primero crea tus proveedores en Compras › Proveedores.</p>
+      </div>
+
+      <div class="kc-tabla-marco" *ngIf="filas.length > 0">
+        <table class="kc-tabla pp-tabla">
+          <thead>
+            <tr>
+              <th class="pp-col-check"><input type="checkbox" [checked]="todaLaPaginaElegida" (change)="alternarPagina()" aria-label="Elegir toda la página" /></th>
+              <th>Producto</th>
+              <th>Proveedor principal</th>
+              <th>Secundarios</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let fila of filas" [class.is-inactiva]="!fila.activo">
+              <td class="pp-col-check">
+                <input type="checkbox" [checked]="seleccion.has(fila.productoId)" (change)="alternar(fila)" [attr.aria-label]="'Elegir ' + (fila.nombre || fila.referencia)" />
+              </td>
+              <td class="pp-producto">
+                <span class="pp-nombre">{{ fila.nombre || '(sin nombre)' }}</span>
+                <span class="pp-ref">{{ fila.referencia }}<ng-container *ngIf="fila.categoria"> · {{ fila.categoria }}</ng-container></span>
+                <span class="kc-pill kc-pill--slate" *ngIf="!fila.activo">Inactivo</span>
+              </td>
+              <td>
+                <span class="pp-prov pp-prov--principal" *ngIf="fila.principal; else sinPrincipal">
+                  <span class="pp-avatar" [style.background]="colorAvatar(fila.principal.proveedorNombre || '')">{{ inicial(fila.principal.proveedorNombre || '') }}</span>
+                  {{ fila.principal.proveedorNombre }}
+                  <button class="pp-x" (click)="quitar(fila, fila.principal)" [disabled]="trabajando" title="Quitar" aria-label="Quitar proveedor">×</button>
+                </span>
+                <ng-template #sinPrincipal><span class="kc-pill kc-pill--warn">Sin proveedor</span></ng-template>
+              </td>
+              <td>
+                <div class="pp-chips">
+                  <span class="pp-prov" *ngFor="let s of fila.secundarios">
+                    {{ s.proveedorNombre }}
+                    <button class="pp-estrella" (click)="hacerPrincipal(fila, s)" [disabled]="trabajando" title="Hacer principal" aria-label="Hacer principal">★</button>
+                    <button class="pp-x" (click)="quitar(fila, s)" [disabled]="trabajando" title="Quitar" aria-label="Quitar proveedor">×</button>
+                  </span>
+                  <span class="pp-vacio" *ngIf="fila.secundarios.length === 0">—</span>
+                </div>
+              </td>
+              <td class="pp-col-accion">
+                <ng-container *ngIf="agregandoEn === fila.productoId; else botonAgregar">
+                  <select class="kc-select pp-select" [(ngModel)]="proveedorParaAgregar">
+                    <option value="">Elige…</option>
+                    <option *ngFor="let p of disponiblesPara(fila)" [value]="p.id">{{ p.nombre }}</option>
+                  </select>
+                  <button class="kc-btn kc-btn--mini" (click)="agregar(fila)" [disabled]="!proveedorParaAgregar || trabajando">Agregar</button>
+                  <button class="kc-btn kc-btn--ghost kc-btn--mini" (click)="agregandoEn = null">×</button>
+                </ng-container>
+                <ng-template #botonAgregar>
+                  <button class="kc-btn kc-btn--ghost kc-btn--mini" (click)="abrirAgregar(fila)" [disabled]="trabajando">
+                    <i class="pi pi-plus"></i> Proveedor
+                  </button>
+                </ng-template>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="pp-nota">El primer proveedor que recibe un producto queda como principal. Cambiar el principal no cambia el costo del producto.</p>
+    </section>
+  </ng-container>
+</div>

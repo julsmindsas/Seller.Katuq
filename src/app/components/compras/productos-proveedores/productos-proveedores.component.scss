@@ -1,0 +1,153 @@
+// Productos y proveedores (D-826). Tokens y patrones del módulo en el parcial.
+@import '../compras-theme';
+
+.kc-atajos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 20px;
+    background: $kc-chip-bg;
+    border: 1px solid $kc-chip-border;
+    color: #5b5878;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover { background: $kc-accent-soft; color: $kc-accent; }
+    &.is-active { background: $kc-accent; border-color: $kc-accent; color: #fff; }
+  }
+}
+
+.kc-head__acciones { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.pp-subir { cursor: pointer; &.is-disabled { opacity: .45; pointer-events: none; } }
+
+.pp-filtros { flex-wrap: wrap; align-items: flex-end; }
+
+.pp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: $kc-ink;
+  cursor: pointer;
+}
+
+.pp-masivo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #d9cffb;
+  background: rgba(124, 92, 255, .06);
+}
+
+.pp-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.pp-pagina { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: $kc-muted; }
+
+.pp-tabla {
+  // `.kc-tabla th` extiende `.kc-label`, que es display:block: sin esto los encabezados se apilan.
+  th { display: table-cell; vertical-align: bottom; }
+  tr.is-inactiva td { opacity: .6; }
+  td { vertical-align: top; }
+}
+
+.pp-import__tabla .kc-tabla th { display: table-cell; }
+
+.pp-col-check { width: 32px; }
+.pp-col-accion { white-space: nowrap; text-align: right; }
+
+.pp-producto { display: flex; flex-direction: column; gap: 2px; min-width: 200px; }
+.pp-nombre { font-weight: 700; color: $kc-ink; }
+.pp-ref { font-size: 11px; color: $kc-muted; }
+
+.pp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.pp-prov {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 16px;
+  background: $kc-chip-bg;
+  border: 1px solid $kc-chip-border;
+  font-size: 12px;
+  font-weight: 600;
+  color: $kc-ink;
+  white-space: nowrap;
+
+  &--principal { background: $kc-accent-soft; border-color: #d9cffb; padding-left: 4px; }
+}
+
+.pp-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.pp-x, .pp-estrella {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 3px;
+  color: $kc-muted;
+
+  &:hover:not(:disabled) { color: $kc-accent; }
+  &:disabled { opacity: .4; cursor: default; }
+}
+
+.pp-x:hover:not(:disabled) { color: $kc-danger; }
+
+.pp-vacio { color: $kc-muted; }
+.pp-select { min-width: 140px; }
+
+.pp-nota { margin: 12px 0 0; font-size: 11.5px; color: $kc-muted; }
+
+.pp-import {
+  border: 1px solid #d9cffb;
+
+  h2 { font-size: 16px; font-weight: 800; margin: 0 0 4px; }
+  p { margin: 0; font-size: 12.5px; color: $kc-muted; }
+}
+
+.pp-import__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.pp-import__tabla { max-height: 320px; overflow-y: auto; }
+.pp-fila-error td { background: rgba(214, 69, 69, .04); }
+.pp-error { display: block; margin-top: 3px; color: $kc-danger; font-size: 11px; }
+.pp-rojo { color: $kc-danger; }
+
+@media (max-width: 640px) {
+  .pp-col-accion { white-space: normal; }
+  .pp-producto { min-width: 140px; }
+}

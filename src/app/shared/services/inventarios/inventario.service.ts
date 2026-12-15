@@ -187,6 +187,79 @@ export interface RelacionProductoProveedor {
   esPrimero?: boolean;
 }
 
+// --- Productos y proveedores (D-826) ---
+
+export interface FiltrosProductosProveedores {
+  q?: string;
+  categoria?: string;
+  estado?: '' | 'activos' | 'inactivos';
+  proveedorId?: string;
+  rol?: 'principal' | 'cualquiera';
+  sinProveedor?: boolean;
+  offset?: number;
+  limite?: number;
+}
+
+/** Un proveedor dentro de una fila. Sin permiso de costos no trae `costoCompra`. */
+export interface ProveedorDeProducto {
+  proveedorId: string;
+  proveedorNombre: string | null;
+  esPrincipal: boolean;
+  referenciaProveedor: string | null;
+  diasEntrega: number | null;
+  unidadCompra: string | null;
+  costoCompra?: number | null;
+}
+
+export interface FilaProductoProveedores {
+  productoId: string;
+  referencia: string | null;
+  nombre: string | null;
+  categoria: string | null;
+  activo: boolean;
+  principal: ProveedorDeProducto | null;
+  secundarios: ProveedorDeProducto[];
+}
+
+export interface TableroProductosProveedores {
+  total: number;
+  offset: number;
+  limite: number;
+  filas: FilaProductoProveedores[];
+}
+
+/** Una fila de la asignación masiva o del Excel: producto por id o referencia; proveedor por id, NIT o nombre. */
+export interface FilaAsignacionProveedor {
+  productoId?: string;
+  referencia?: string;
+  proveedorId?: string;
+  proveedor?: string;
+  rol: 'principal' | 'secundario';
+}
+
+export type AccionAsignacion = 'agregar' | 'agregar_principal' | 'cambiar_principal' | 'ya_estaba' | 'error';
+
+export interface PasoAsignacion {
+  fila: number;
+  productoId?: string;
+  referencia: string | null;
+  proveedorId?: string;
+  proveedorNombre?: string | null;
+  accion: AccionAsignacion;
+  quedaPrincipal?: boolean;
+  error?: string;
+  mensaje?: string;
+  aplicado?: boolean;
+}
+
+export interface ResultadoAsignacionMasiva {
+  simulado: boolean;
+  resumen: Record<AccionAsignacion, number>;
+  productos: number;
+  fallidos?: number;
+  plan: PasoAsignacion[];
+}
+
 export interface ResumenReposicion {
   sugeridos: number;
   urgentes: number;
@@ -1073,6 +1146,33 @@ export class InventarioService {
     datos?: { costoCompra?: number; factorCompra?: number; unidadCompra?: string; pedidoMinimo?: number; diasEntrega?: number; referenciaProveedor?: string };
   }): Observable<RelacionProductoProveedor> {
     return this.http.put<RelacionProductoProveedor>(`${this.apiUrl}/ordenes-compra/producto-proveedor`, cuerpo);
+  }
+
+  // --- Productos y proveedores (D-826, ticket 1707; bandera `comprasV2`) ---
+
+  /** Productos con su proveedor principal y sus secundarios, filtrados y paginados. Solo lee. */
+  productosConProveedores(filtros: FiltrosProductosProveedores = {}): Observable<TableroProductosProveedores> {
+    let params = new HttpParams();
+    Object.entries(filtros).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '' && v !== false) params = params.set(k, String(v));
+    });
+    return this.http.get<TableroProductosProveedores>(`${this.apiUrl}/ordenes-compra/productos-proveedores`, { params });
+  }
+
+  /** Marca el proveedor principal de un producto. No cambia el costo del producto. */
+  marcarProveedorPrincipal(productoId: string, proveedorId: string): Observable<{ cambiado: boolean }> {
+    return this.http.put<{ cambiado: boolean }>(`${this.apiUrl}/ordenes-compra/producto-proveedor/principal`, { productoId, proveedorId });
+  }
+
+  /** Quita un proveedor de un producto (el principal, solo si es el único). */
+  quitarProveedorDeProducto(productoId: string, proveedorId: string): Observable<{ quitado: boolean; quedan: number }> {
+    const params = new HttpParams().set('productoId', productoId).set('proveedorId', proveedorId);
+    return this.http.delete<{ quitado: boolean; quedan: number }>(`${this.apiUrl}/ordenes-compra/producto-proveedor`, { params });
+  }
+
+  /** Asignación masiva o importación: con `simular` devuelve el plan sin escribir. Nunca quita. */
+  asignarProveedoresMasivo(filas: FilaAsignacionProveedor[], simular: boolean): Observable<ResultadoAsignacionMasiva> {
+    return this.http.post<ResultadoAsignacionMasiva>(`${this.apiUrl}/ordenes-compra/producto-proveedor/masivo`, { filas, simular });
   }
 
   /** Un borrador pasa a orden abierta. No mueve inventario. */

@@ -139,6 +139,8 @@ export class NavService implements OnDestroy {
   private npsPrendido: boolean = false;
   // Leads de landing (D-633): bandera `landingsV2`. Último valor con el que se filtró el menú.
   private landingsV2Prendido = false;
+  // Productos y proveedores (D-826): bandera `comprasV2`. Último valor con el que se filtró el menú.
+  private comprasV2Prendido = false;
   // Buzón de TikTok (D-709): bandera `tiktokMensajes`. Último valor con el que se filtró el menú.
   private tiktokPrendido = false;
   // Bandeja única (conv-bandeja-unica): bandera `bandejaUnica`. Último valor con el que se filtró el menú.
@@ -303,6 +305,14 @@ export class NavService implements OnDestroy {
       .pipe(takeUntil(this.unsubscriber))
       .subscribe((prendida) => {
         if (prendida !== this.landingsV2Prendido) {
+          this.filterMenuItemsByAuthorization();
+        }
+      });
+    this.features
+      .isEnabled$("comprasV2")
+      .pipe(takeUntil(this.unsubscriber))
+      .subscribe((prendida) => {
+        if (prendida !== this.comprasV2Prendido) {
           this.filterMenuItemsByAuthorization();
         }
       });
@@ -607,6 +617,8 @@ export class NavService implements OnDestroy {
       this.ayudaPrendida = this.features.isEnabled("centroDeAyuda");
       // Leads de landing (D-633): igual, con su bandera.
       this.landingsV2Prendido = this.features.isEnabled("landingsV2");
+      // Productos y proveedores (D-826): igual, con `comprasV2`.
+      this.comprasV2Prendido = this.features.isEnabled("comprasV2");
       // Buzón de TikTok (D-709): igual, con su bandera.
       this.tiktokPrendido = this.features.isEnabled("tiktokMensajes");
       // Bandeja única: igual, con su bandera.
@@ -616,6 +628,7 @@ export class NavService implements OnDestroy {
     const agendaPrendida = todasLasBanderas || this.agendaPrendida;
     const ayudaPrendida = todasLasBanderas || this.ayudaPrendida;
     const landingsV2Prendido = todasLasBanderas || this.landingsV2Prendido;
+    const comprasV2Prendido = todasLasBanderas || this.comprasV2Prendido;
     const tiktokPrendido = todasLasBanderas || this.tiktokPrendido;
     const bandejaPrendida = todasLasBanderas || this.bandejaPrendida;
 
@@ -687,6 +700,9 @@ export class NavService implements OnDestroy {
 
           // Leads de landing (D-633): sin la bandera `landingsV2` no se ofrece.
           if (child.path === "sitios/leads" && !landingsV2Prendido) return false;
+
+          // Productos y proveedores (D-826): sin la bandera `comprasV2` no se ofrece.
+          if (child.path === "compras/productos-proveedores" && !comprasV2Prendido) return false;
 
           // Filtros normales de autorización y roles
           return (
@@ -1210,6 +1226,15 @@ export class NavService implements OnDestroy {
           title: "Proveedores",
           type: "link",
           icon: "users",
+        },
+        // D-826 (ticket 1707): quién surte cada producto. Solo con `comprasV2`; sin permiso
+        // propio, la ve quien ve «Proveedores».
+        {
+          path: "compras/productos-proveedores",
+          title: "Productos y proveedores",
+          type: "link",
+          icon: "layers",
+          inheritsPermissionFrom: "compras/proveedores",
         },
       ],
     },
