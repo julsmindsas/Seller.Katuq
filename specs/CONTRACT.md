@@ -15374,3 +15374,17 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Al desplegar:** en la primera corrida diaria del catálogo se encienden todos los que nacieron agotados y ya tienen existencias, no solo los 11. El 30-nov eran 555 nacidos agotados. Si son cientos, esa corrida crea cientos de productos en Shopify a la vez: conviene revisar `pm2 logs` y la tienda después de esa corrida.
 - **Ojo con el MCP:** `get_product_details` muestra «disponible» con `exposicion.disponible`, que puede estar viejo. Para saber si hay existencias, usar `get_product_stock`.
 - **Mientras se despliega:** marcar «Disponible» en Productos → editar publica un producto en unos 10 minutos.
+
+### 2026-12-15 — D-825: Ajustes de inventario deja ver y paginar más de 10 productos — SUBIDO, SIN PUBLICAR
+
+- **Falla:** en Inventario → Ajustes de inventario (`recepcion-mercancia`), al agregar el producto 11 la tabla seguía mostrando solo 10, con «Mostrando 0 a 0 de 0 productos», las flechas sin respuesta y el selector de filas bloqueado. El producto sí quedaba en la lista y se guardaba sin que la persona lo viera. Pasó el 15-dic al igualar CAFE ESCOBAR: una lista de 11 se guardó con un café repetido que no se veía.
+- **Causa:** el componente agregaba con `this.productos.push(...)` y quitaba con `splice`. `p-table` (PrimeNG 14) solo recalcula `totalRecords` en `ngOnChanges`, es decir, cuando cambia la referencia de `value`; con la lista mutada se quedaba en 0.
+- **Arreglo:** agregar y quitar crean una lista nueva (`[...lista, nuevo]` y `filter`). Solo cambia cómo se actualiza la lista; no cambian columnas, cantidades, validaciones ni el guardado.
+- **Verificación:** `tsc -p tsconfig.app.json --noEmit` sin errores. Sin prueba en navegador (no hay backend local con sesión); se revisa en la pantalla tras publicar: agregar 11 productos debe mostrar «Mostrando 1 a 10 de 11» y dejar pasar a la página 2.
+
+### 2026-12-15 — CAFE ESCOBAR: inventario de Parner igualado con la tienda y sincronización publicando (seguimiento del 14-dic)
+
+- Daniel dejó la sincronización Katuq → WooCommerce en publicar el 15-dic por la mañana y puso en la tienda las existencias de 21 cafés. Desde el Seller, con la sesión del comercio, se cargaron en la bodega Parner (BOD-005) como «Ingreso por Ajuste de inventario» con la observación «Igualación con la tienda web 15-dic»: los 21 cafés y además LIBERTAD 250 g grano (17) y molido (11) y ARMONÍA 500 g grano (10) y molido (8), que estaban a la venta y no venían en la lista.
+- El pedido BAR-000495 (14-dic 22:08, venta asistida, confirmado por el comercio) salió cuando la sincronización estaba en sombra, así que la tienda no lo descontó. Se registró como «Salida por ajuste de inventario» («Descuento pedido BAR-000495 no reflejado en la tienda web»): UNIÓN 500 g grano −40, TIERRA 250 g molido −10 (7 del pedido y 3 de una línea repetida por la falla de D-825), TIERRA 2,5 kg grano −4, TRADICIÓN 250 g molido −5 y TRADICIÓN 500 g grano −5.
+- **Verificado** a las 10:24 a. m. por la API de WooCommerce: los 9 productos tocados ya tenían en la tienda el número de Katuq. Parner suma además 198 unidades de empaques, que no van a la tienda.
+- Pendiente con el comercio: que no cambien cantidades en WordPress; todo movimiento va por Katuq en Parner.

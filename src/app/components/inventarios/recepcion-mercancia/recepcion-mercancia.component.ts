@@ -176,7 +176,7 @@ export class RecepcionMercanciaComponent implements OnInit {
   eliminarProducto(producto: ProductoRecepcion) {
     const index = this.productos.findIndex(p => p.id === producto.id);
     if (index !== -1) {
-      this.productos.splice(index, 1);
+      this.productos = this.productos.filter((_, i) => i !== index);
       this.toastr.warning('Producto eliminado de la lista', 'Removido');
     }
   }
@@ -395,7 +395,10 @@ export class RecepcionMercanciaComponent implements OnInit {
         producto: producto,
         cantidad: 1
       };
-      this.productos.push(nuevoProducto);
+      // Lista nueva (no push): p-table solo recalcula total y páginas cuando
+      // cambia la referencia; con push se quedaba en "0 a 0 de 0" y no dejaba
+      // ver más allá de los 10 primeros.
+      this.productos = [...this.productos, nuevoProducto];
       this.toastr.success('Producto agregado correctamente', 'Éxito');
     }
 
