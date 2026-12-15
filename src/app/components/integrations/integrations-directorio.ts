@@ -187,6 +187,8 @@ export const DIRECTORIO_INTEGRACIONES: GrupoDirectorio[] = [
     entradas: [
       { id: 'flows', nombre: 'Automatizaciones', queHace: 'Tareas que mueven datos entre Katuq y tus otros sistemas cada cierto tiempo.', estado: 'conectable', categoria: C.OTHER, fuente: 'ninguna', ruta: '/flows' },
       { id: 'osmosis', nombre: 'Cereza', queHace: 'Sincroniza tus productos, existencias y pedidos con Cereza.', estado: 'conectable', categoria: C.LOGISTICS, fuente: 'config', logo: L + 'guiacereza.svg' },
+      // Llaves de la API pública para aliados (chatbots, etc.). Solo con la bandera `publicApi`.
+      { id: 'api_katuq', nombre: 'API de Katuq', queHace: 'Crea llaves para que un chatbot u otra aplicación trabaje con tu empresa.', estado: 'conectable', categoria: C.OTHER, fuente: 'ninguna', ruta: '/integrations/api-katuq', bandera: 'publicApi' },
       { id: 'multiop', nombre: 'MultiOP', queHace: 'Recibe el avance de producción de tus pedidos en el laboratorio óptico.', estado: 'conectable', categoria: C.OTHER, fuente: 'config' },
     ],
   },

@@ -1,0 +1,77 @@
+// API de Katuq en Integraciones. Base D-400 (cfg-*), plana, sin gradientes.
+@import '../../../shared/styles/config-pagina';
+@include config-pagina;
+
+.ak { max-width: 960px; margin: 0 auto; }
+
+.ak-texto { color: inherit; font-size: 13.5px; }
+.ak-enlace { color: $cfg-accent-ink; font-weight: 700; letter-spacing: normal; text-decoration: underline; }
+.ak-cargando { display: flex; align-items: center; gap: 10px; color: $cfg-body; }
+
+// ── Llave nueva ──
+.ak-nueva { display: flex; flex-direction: column; gap: 12px; }
+.ak-llave-fila { display: flex; flex-wrap: wrap; gap: 8px; }
+.ak-llave {
+  flex: 1 1 260px;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  color: $cfg-ink;
+  background: $cfg-chip-bg;
+  border: 1px solid $cfg-chip-border;
+  border-radius: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+}
+.ak-copiado { margin: 0; color: $cfg-ok; }
+
+// ── Formulario ──
+.ak-permisos { margin: 18px 0 0; padding: 0; border: 0; min-width: 0; }
+.ak-ayuda { margin: 4px 0 10px; font-size: 13px; color: $cfg-muted; letter-spacing: normal; }
+.ak-permiso {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  margin: 0 0 8px;
+  background: $cfg-tint;
+  border: 1px solid $cfg-line;
+  border-radius: 11px;
+  cursor: pointer;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+.ak-permiso .form-check-input { flex: 0 0 auto; margin-top: 3px; }
+.ak-permiso__textos { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ak-permiso__nombre { font-size: 14px; font-weight: 800; color: $cfg-ink; }
+.ak-permiso__texto { font-size: 13px; font-weight: 500; color: $cfg-body; text-transform: none; letter-spacing: normal; }
+
+// ── Lista ──
+.ak-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.ak-llave-item {
+  padding: 14px;
+  background: $cfg-tint;
+  border: 1px solid $cfg-line;
+  border-radius: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.ak-inactiva { opacity: .75; }
+.ak-item-cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.ak-item-titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.ak-nombre { font-size: 15px; font-weight: 800; color: $cfg-ink; overflow-wrap: anywhere; }
+.ak-pista { font-size: 12.5px; color: $cfg-body; background: transparent; overflow-wrap: anywhere; }
+.ak-permisos-lista { display: flex; flex-wrap: wrap; gap: 6px; }
+.ak-datos {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px 16px;
+}
+.ak-datos dd { margin: 2px 0 0; font-size: 13.5px; color: $cfg-ink; }
+
+@media (max-width: 575px) {
+  .ak-item-cabeza .cfg-btn { width: 100%; }
+}

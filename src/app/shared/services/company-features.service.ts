@@ -208,6 +208,9 @@ export const COMPANY_FEATURE_FLAGS = [
   // campo «Desc. %» en el engranaje del ítem y en «Editar productos». Mismo nombre que el backend. Primero
   // ALMACEN BOMBAS. Dueño: Daniel. Se retira el 2027-05-31: encendida para todos o eliminada.
   'descuentoLineaEdicion',
+  // API pública de Katuq: el comercio crea y revoca sus llaves en Integraciones › API de Katuq. Mismo nombre que
+  // el backend (`requireFeature('publicApi')`). Nace apagada. Dueño: Daniel.
+  'publicApi',
 ] as const;
 
 export type CompanyFeatureFlag = typeof COMPANY_FEATURE_FLAGS[number];
