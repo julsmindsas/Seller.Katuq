@@ -1,24 +1,7 @@
 {
-  "version": "2026.12.15.1 - 15 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-15T16:59:25.069Z",
-  "notas": [
-    {
-      "fecha": "2026-12-15T15:26:22Z",
-      "tipo": "CORRIGE",
-      "texto": "En Ajustes de inventario ya puedes agregar más de 10 productos y pasar de página para verlos todos antes de guardar.",
-      "modulos": [
-        "inventario/recepcion-mercancia"
-      ]
-    },
-    {
-      "fecha": "2026-12-15T12:00:00Z",
-      "tipo": "NUEVO",
-      "texto": "Ahora puedes crear y revocar tú mismo las llaves de la API de Katuq en Integraciones, para conectar un chatbot u otra aplicación con tu empresa.",
-      "modulos": [
-        "integrations"
-      ]
-    }
-  ],
+  "version": "2026.12.15.2 - 15 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-15T20:05:35.702Z",
+  "notas": [],
   "recientes": [
     {
       "fecha": "2026-12-15T15:26:22Z",
@@ -500,6 +483,6 @@
       ]
     }
   ],
-  "commit": "6ea585855648c563a341f886ae7a8a59a30dbbb5",
+  "commit": "d3478d07694379cce823e5750ad63b026d56eea2",
   "cambiosSinCommit": 0
 }
