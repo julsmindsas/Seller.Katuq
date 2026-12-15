@@ -72,6 +72,12 @@ const routes: Routes = [
     loadChildren: () => import('./facturacion/facturacion.module').then((m) => m.FacturacionModule),
     data: { title: 'Facturación electrónica' },
   },
+  // Llaves de la API pública de Katuq (lazy, detrás de la bandera publicApi).
+  {
+    path: 'api-katuq',
+    loadComponent: () => import('./api-katuq/api-katuq.component').then((m) => m.ApiKatuqComponent),
+    data: { title: 'API de Katuq' },
+  },
   // Shopify Dashboard (UI concreta de Shopify)
   { path: 'shopify', component: ShopifyDashboardComponent },
   { path: 'shopify/logs', component: SyncLogsComponent },

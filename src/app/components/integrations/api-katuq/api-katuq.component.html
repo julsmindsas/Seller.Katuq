@@ -1,0 +1,125 @@
+<div class="cfg-pagina ak">
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">Integraciones</span>
+      <h1 class="cfg-titulo">API de Katuq</h1>
+      <p class="cfg-sub">
+        Con una llave, otra aplicación (como un chatbot) puede consultar y trabajar con los datos de tu empresa.
+        <a class="ak-enlace" [href]="docsUrl" target="_blank" rel="noopener noreferrer">Ver la guía para desarrolladores</a>
+      </p>
+    </div>
+    <div class="cfg-acciones">
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="volver()">Volver a Conexiones</button>
+      <button type="button" class="cfg-btn" *ngIf="encendida && !errorCarga" [disabled]="alTope || formAbierto" (click)="abrirForm()">Crear llave</button>
+    </div>
+  </header>
+
+  <section class="cfg-card cfg-vacio" *ngIf="!encendida">
+    <div class="cfg-vacio__icono" aria-hidden="true"><i class="fa fa-key"></i></div>
+    <h2 class="cfg-vacio__titulo">Todavía no está activa para tu empresa</h2>
+    <p class="cfg-vacio__texto">Escríbenos por soporte y te la activamos.</p>
+  </section>
+
+  <ng-container *ngIf="encendida">
+    <p class="cfg-aviso" *ngIf="aviso" role="status" [class.cfg-aviso--ok]="aviso.tipo === 'ok'" [class.cfg-aviso--error]="aviso.tipo === 'error'">
+      <span class="ak-texto">{{ aviso.texto }}</span>
+    </p>
+
+    <!-- Llave recién creada: se muestra una sola vez -->
+    <section class="cfg-card ak-nueva" *ngIf="llaveNueva" aria-labelledby="ak-nueva-titulo">
+      <h2 id="ak-nueva-titulo" class="cfg-card__titulo">Tu llave está lista</h2>
+      <p class="cfg-aviso cfg-aviso--warn" role="alert">
+        <span class="ak-texto">Cópiala ahora: no la volveremos a mostrar. Trátala como una contraseña y no la compartas por chat ni correo. Si la pierdes, revócala y crea otra.</span>
+      </p>
+      <div class="ak-llave-fila">
+        <input #campoLlave type="text" class="form-control ak-llave" readonly [value]="llaveNueva" aria-label="Llave de API" (focus)="campoLlave.select()" autocomplete="off" spellcheck="false" />
+        <button type="button" class="cfg-btn" (click)="copiar(campoLlave)">Copiar</button>
+      </div>
+      <p class="ak-copiado" *ngIf="copiado" role="status"><span class="ak-texto">{{ copiado }}</span></p>
+      <div class="cfg-form__pie">
+        <button type="button" class="cfg-btn cfg-btn--sec" (click)="cerrarLlave()">Ya la guardé</button>
+      </div>
+    </section>
+
+    <!-- Crear llave -->
+    <section class="cfg-card cfg-form" *ngIf="formAbierto" aria-labelledby="ak-crear-titulo">
+      <h2 id="ak-crear-titulo" class="cfg-card__titulo">Crear llave</h2>
+      <div class="cfg-form__grupo">
+        <div>
+          <label for="ak-nombre">¿Para qué es?</label>
+          <input id="ak-nombre" type="text" class="form-control" [(ngModel)]="nombre" maxlength="60" placeholder="Ej. Chatbot de WhatsApp" autocomplete="off" />
+        </div>
+        <div>
+          <label for="ak-dias">Vigencia</label>
+          <select id="ak-dias" class="form-select" [(ngModel)]="dias">
+            <option *ngFor="let d of limites.days" [ngValue]="d">{{ d }} días</option>
+          </select>
+        </div>
+      </div>
+
+      <fieldset class="ak-permisos">
+        <legend class="cfg-label">Permisos</legend>
+        <p class="ak-ayuda">Marca solo lo que la aplicación necesita. Mientras menos permisos, más segura.</p>
+        <label class="ak-permiso" *ngFor="let p of permisos" [for]="'ak-perm-' + p">
+          <input type="checkbox" class="form-check-input" [id]="'ak-perm-' + p" [(ngModel)]="elegidos[p]" />
+          <span class="ak-permiso__textos">
+            <span class="ak-permiso__nombre">{{ nombrePermiso(p) }}</span>
+            <span class="ak-permiso__texto">{{ textoPermiso(p) }}</span>
+          </span>
+        </label>
+      </fieldset>
+
+      <p class="cfg-aviso cfg-aviso--error" *ngIf="errorForm" role="alert"><span class="ak-texto">{{ errorForm }}</span></p>
+      <div class="cfg-form__pie">
+        <button type="button" class="cfg-btn cfg-btn--sec" [disabled]="guardando" (click)="cerrarForm()">Cancelar</button>
+        <button type="button" class="cfg-btn" [disabled]="!puedeCrear" (click)="crear()">{{ guardando ? 'Creando…' : 'Crear llave' }}</button>
+      </div>
+    </section>
+
+    <section class="cfg-card ak-cargando" *ngIf="cargando && !llaves.length" role="status">
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+      <span class="ak-texto">Cargando tus llaves…</span>
+    </section>
+
+    <section class="cfg-card cfg-vacio" *ngIf="errorCarga && !llaves.length">
+      <div class="cfg-vacio__icono" aria-hidden="true"><i class="fa fa-exclamation-triangle"></i></div>
+      <h2 class="cfg-vacio__titulo">No pudimos cargar tus llaves</h2>
+      <p class="cfg-vacio__texto">{{ errorCarga }}</p>
+      <button type="button" class="cfg-btn" (click)="cargar()">Reintentar</button>
+    </section>
+
+    <section class="cfg-card cfg-vacio" *ngIf="!cargando && !errorCarga && !llaves.length && !formAbierto">
+      <div class="cfg-vacio__icono" aria-hidden="true"><i class="fa fa-key"></i></div>
+      <h2 class="cfg-vacio__titulo">Aún no tienes llaves</h2>
+      <p class="cfg-vacio__texto">Crea una para conectar un chatbot u otra aplicación con tu empresa.</p>
+      <button type="button" class="cfg-btn" (click)="abrirForm()">Crear llave</button>
+    </section>
+
+    <!-- Lista -->
+    <section class="cfg-card" *ngIf="llaves.length" aria-labelledby="ak-lista-titulo">
+      <h2 id="ak-lista-titulo" class="cfg-card__titulo">Tus llaves ({{ activas }} de {{ limites.maxActive }} activas)</h2>
+      <ul class="ak-lista">
+        <li class="ak-llave-item" *ngFor="let l of llaves; trackBy: trackLlave" [class.ak-inactiva]="l.status !== 'active'">
+          <div class="ak-item-cabeza">
+            <div class="ak-item-titulo">
+              <span class="ak-nombre">{{ l.name }}</span>
+              <span class="cfg-pill" [ngClass]="estado(l).clase">{{ estado(l).texto }}</span>
+            </div>
+            <button type="button" class="cfg-btn cfg-btn--peligro" *ngIf="l.status === 'active'" [disabled]="revocando === l.keyId" (click)="revocar(l)">
+              {{ revocando === l.keyId ? 'Revocando…' : 'Revocar' }}
+            </button>
+          </div>
+          <code class="ak-pista">{{ l.hint }}</code>
+          <div class="ak-permisos-lista">
+            <span class="cfg-pill cfg-pill--info" *ngFor="let s of l.scopes">{{ nombrePermiso(s) }}</span>
+          </div>
+          <dl class="ak-datos">
+            <div><dt class="cfg-label">Creada</dt><dd>{{ fecha(l.createdAt) }}</dd></div>
+            <div><dt class="cfg-label">Vence</dt><dd>{{ fecha(l.expiresAt) }}</dd></div>
+            <div><dt class="cfg-label">Último uso</dt><dd>{{ fecha(l.lastUsedAt, 'Sin usar') }}</dd></div>
+          </dl>
+        </li>
+      </ul>
+    </section>
+  </ng-container>
+</div>
