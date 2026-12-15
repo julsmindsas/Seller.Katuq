@@ -15304,6 +15304,23 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **D-709:** con esta decisión TikTok Shop dejará de quedar solo en «Próximamente» para los comercios a los que se les encienda; mientras tanto sigue igual (adenda en D-709).
 - **Artefactos:** `openspec/changes/conexion-tiktok-shop/` (propuesta, diseño, siete especificaciones y tareas), solo en la copia local de quien la escribió (D-705); se comparte por mensaje con la sesión que la construya. En los borradores figuró como D-818, número que el mismo día tomó otra decisión: el vigente es D-819. Dos revisores la contrastaron con el código y con la documentación oficial de TikTok el 13-dic, y tres más revisaron esta entrada contra la propuesta, el contrato y la constitución. La revisión de seguridad vive en el openspec privado del backend (`conexion-tiktok-shop-seguridad`). Sin código todavía.
 
+### 2026-12-14 — D-824: una sola convención para las APIs de terceros (paginación normal) — PUBLICADA (backend 553a4000)
+
+- **Pedido de Daniel:** rechazó la primera versión de la API de D-820 porque paginaba con un cursor opaco en vez de una paginación normal y tenía incoherencias; pidió revisarla toda.
+- **Qué se encontró:** una auditoría confirmó 91 incoherencias: campos y errores mezclando español e inglés, listas y montos con formas distintas según la operación, el mismo problema con errores diferentes y guías que no decían lo mismo que la API.
+- **Regla:** una API para terceros se diseña con una convención escrita antes de construir, y se revisa contra ella antes de mostrarla:
+  - Toda lista se pagina con `page` y `limit` y responde `{data, pagination}` con el total de resultados y de páginas. No hay cursores.
+  - Todo lo que lee una máquina (rutas, campos, estados, códigos de error) va en inglés; los mensajes para personas, en español y de usted.
+  - Un solo sobre de error `{error: {code, message, field}}`, un solo formato de dinero y un solo nombre por identificador en toda la API.
+  - Un campo declarado siempre viene; si no hay valor es `null`.
+  - Un recurso inexistente en la ruta responde 404; uno referenciado en el cuerpo, 422; un conflicto, 409; un método no permitido, 405.
+  - Las tablas de errores, alcances y límites de la documentación salen del mismo catálogo que usa el código.
+- **Aplicado:** las ocho operaciones de `/public/v1`, el contrato OpenAPI, las guías de developers.katuq.com y el asistente de IA. Se hizo sin compatibilidad con la versión anterior porque todavía no se ha entregado ninguna llave.
+- **Índice de productos:** para que el total de productos sea exacto, el índice de búsqueda de productos (compartido con el Seller) calcula además el precio público. Es un dato nuevo; no cambia ninguno de los existentes. Medido en la copia de desarrollo con 8.608 productos: la recarga pasa de 3,1 a 3,4 segundos, una vez cada cinco minutos por empresa.
+- **Verificación:** 376 pruebas locales (D-566), dos revisiones adversariales y comprobación en producción de la API, las páginas y el asistente.
+- **Queda para después (ideas, sin aprobar):** cotizar antes de crear el pedido, cancelar un pedido, filtros por categoría o marca, listar los pedidos de un cliente y avisos automáticos de cambio de estado.
+- **Artefactos:** convenciones y hallazgos de la auditoría, solo en la copia local de quien los escribió (D-705).
+
 ### 2026-12-14 — D-823: datos mínimos como política explícita de las APIs para terceros — APLICADA
 
 - **Decisión de Daniel:** «en la api hay que ser enfático en que se pide lo mínimo, la comunicación es importante, y así es nuestra política».
@@ -15318,7 +15335,7 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Pendiente (decisión de Daniel):** un servicio de protección delante de katuq.com para ataques desde muchas direcciones a la vez.
 - **Detalle técnico:** fuera de este repositorio, que es público.
 
-### 2026-12-14 — D-820: API pública de Katuq para aliados y su sitio de documentación — PUBLICADA (backend a9eacc12)
+### 2026-12-14 — D-820: API pública de Katuq para aliados y su sitio de documentación — PUBLICADA (backend a9eacc12; contrato rehecho en D-824)
 
 - **Origen:** el chatbot de WhatsApp de OH MY STORE (Héctor Vinasco, 9-dic) pidió documentación de APIs para cuatro cosas: identificar clientes (mayorista o modelo), consultar precios según el tipo de cliente, ver existencias por ciudad y crear pedidos en Katuq. Daniel (14-dic):
   - Las APIs para terceros se crean de verdad si no existen.
