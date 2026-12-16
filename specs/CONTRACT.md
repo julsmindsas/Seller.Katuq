@@ -15455,3 +15455,15 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Pendiente:** Baudio no tiene zonas de envío creadas y por eso sigue sin cobertura en la API; se crean en el Seller. OH MY STORE tiene una zona de $0 que un integrador puede elegir; lo decide el comercio. Avisar a los aliados del paso nuevo.
 - **Nota de despliegue:** con este reinicio quedó activo también `f8489f5b` (D-828 parte 2, ticket 1718), con el sí de Daniel.
 - **Siguiente D libre:** D-831.
+
+### 2026-12-16 — Ticket 1712 (OH MY STORE, D-718): el producto de DistriSex que vuelve con existencia llega a la tienda con su cantidad real — PUBLICADO (backend e7c659b5) y encendido en `distrisex-stock-to-shopify-oms`
+
+- **Qué pasó:** la corrida del catálogo del 16-dic (3:15 a. m.) creó en Shopify los productos que nacieron agotados y ya tenían existencia, pero 31 quedaron en 0 en la tienda. El flow de producto manda con la ficha la cantidad guardada en el producto, y en un sencillo usa la de su variante «Default Title», que seguía en 0 desde que nació. El camino solo-stock publica por cambio de inventario, así que no lo corregía hasta el siguiente cambio en DistriSex.
+- **Medido en producción:** en 696 de 957 productos de DistriSex con ficha, `disponibilidad.cantidadDisponible` no coincide con el inventario. Cualquier reenvío (precio, edición del comercio) publicaba ese número viejo.
+- **Corrección de datos (Daniel, 16-dic):** se publicó la existencia real de los 31 por el mismo camino del flow (`shopify-inventory-adjust` con los params del nodo); 31 de 31, auditado en `inventory_audit`.
+- **Código (Daniel aprobó, 16-dic):**
+  1. `distrisexProductMapper`: al reenviar un sencillo, su variante lleva la cantidad que DistriSex acaba de entregar. Sin cantidad conocida no se toca.
+  2. `katuq-inventory-changed`: opción `seguirFichas`, apagada por defecto. Encendida, emite también el total real de cada producto cuya ficha acaba de escribirse en Shopify (`integrations.shopify.lastSyncedAt`), con su cursor propio (`cursorFichas`). La primera corrida solo fija el cursor. El nodo sigue escribiendo solo su estado de polling (D-134).
+- **Encendido:** `seguirFichas: true` solo en el disparador de `distrisex-stock-to-shopify-oms`. Para apagarlo: quitar ese parámetro del nodo del flow.
+- **No cubre:** los flows de Cereza (su sincronización mantiene la cantidad al día) ni los productos propios del comercio, que los publica `katuq-web-to-shopify` con `stockDesdeInventario` en sombra; esa decisión sigue pendiente.
+- **Pruebas:** `tests/flows` 23/23 con casos nuevos del cursor de fichas; locales de DistriSex (D-566) en verde, con el caso del ticket y el disparador de punta a punta.
