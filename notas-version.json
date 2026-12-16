@@ -350,5 +350,6 @@
   {"fecha": "2026-12-15T12:00:00Z", "tipo": "NUEVO", "modulos": ["integrations"], "texto": "Ahora puedes crear y revocar tú mismo las llaves de la API de Katuq en Integraciones, para conectar un chatbot u otra aplicación con tu empresa."},
   {"fecha": "2026-12-16T16:23:59Z", "tipo": "CORRIGE", "texto": "Los comprobantes de pago, los adjuntos de soporte y las demás subidas de archivos vuelven a funcionar, y si una falla la ventana te explica qué pasó en vez de quedarse en «Subiendo…»."},
   {"fecha": "2026-12-16T16:23:59Z", "tipo": "CORRIGE", "modulos": ["ventas"], "texto": "Al editar un pedido, el producto que agregas sale de la bodega que escogiste y se revisa que tenga existencias."},
-  {"fecha": "2026-12-16T16:23:59Z", "tipo": "NUEVO", "texto": "Opttia puede proponerte en el chat cambiar el estado de un pedido, y solo lo cambia cuando tú lo apruebas."}
+  {"fecha": "2026-12-16T16:23:59Z", "tipo": "NUEVO", "texto": "Opttia puede proponerte en el chat cambiar el estado de un pedido, y solo lo cambia cuando tú lo apruebas."},
+  {"fecha": "2026-12-16T18:27:25Z", "tipo": "MEJORA", "modulos": ["productos"], "texto": "En el listado de productos, la etiqueta Shopify y el filtro por canal Shopify ahora muestran solo los productos que están a la venta en tu tienda de Shopify."}
 ]

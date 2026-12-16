@@ -687,12 +687,14 @@
                                             ngbTooltip="Catálogo Web">
                                             <i class="pi pi-globe"></i>Web
                                         </span>
-                                        <span *ngIf="row.integrations?.shopify?.id"
+                                        <!-- Ticket 1720: «Shopify» = a la venta en la tienda: enlazado y activo en Katuq
+                                             (un inactivo sale de la tienda, D-835). Antes bastaba con el enlace. -->
+                                        <span *ngIf="row.exposicion?.activar && (row.integrations?.shopify?.productId || row.integrations?.shopify?.id)"
                                             class="pk-pill pk-pill-success"
-                                            ngbTooltip="Sincronizado con Shopify">
+                                            ngbTooltip="A la venta en la tienda de Shopify">
                                             <i class="pi pi-shopping-cart"></i>Shopify
                                         </span>
-                                        <span *ngIf="!row.exposicion?.activar && !row.exposicion?.soloPos && !row.integrations?.shopify?.id"
+                                        <span *ngIf="!row.exposicion?.activar && !row.exposicion?.soloPos"
                                             class="text-muted small">—</span>
                                     </div>
                                 </td>
