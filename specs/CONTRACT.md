@@ -15096,7 +15096,6 @@ Revisión de la tienda de Baudio (tres agentes de solo lectura; Daniel: «sí» 
 - **Cómo:** con la misma escritura de `set-company-feature.js`, simulación primero (sin fallas) y foto previa de las banderas de cada comercio guardada fuera de git para poder devolver. Solo se escribió `featureFlags.<bandera>`.
 - **Antes de encender** se revisó qué le cambia a un comercio que nunca las tuvo: sin colas ni reparto configurados no hay reparto ni cierre automático ni mensajes al cliente; cambia el menú de Chats a «Bandeja» y aparecen los avisos de chats en la campana. El bot de Opttia sigue igual.
 - **7-dic:** Daniel confirmó que Meta ya aprobó la app; `whatsappMetaDirecto` quedó encendida para todos (143 comercios, con los dos nuevos), con simulación previa y sin fallas. Las empresas nuevas nacen con las cuatro banderas (servidor `af4695fd`, publicado el 7-dic); las que se crean desde el CRM siguen naciendo sin banderas, como antes. Falta retirar las banderas del código en un cambio aparte.
-||||||| parent of 124343d0 (feat(sitios): casilla para mostrar pedidos entregados y calificación en la página (ticket 1397, KLAN-E3.7))
 - **Pendiente:** `whatsappMetaDirecto` sigue en 3 comercios, a la espera de confirmar con Daniel el estado de la aprobación de Meta. Los comercios nuevos aún nacen sin estas banderas: falta retirarlas del código (que valgan encendidas siempre) en un cambio aparte. Quien tenga sesión abierta ve el cambio al volver a entrar.
 
 - **Pendiente:** `whatsappMetaDirecto` sigue en 3 comercios, a la espera de confirmar con Daniel el estado de la aprobación de Meta. Los comercios nuevos aún nacen sin estas banderas: falta retirarlas del código (que valgan encendidas siempre) en un cambio aparte. Quien tenga sesión abierta ve el cambio al volver a entrar.
@@ -15504,3 +15503,15 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
   - **1647 (checklist interno):** solo tiene la parte del servidor; la pantalla va en la app de Soporte. Lo lleva Santiago.
   - **Sin integrar a propósito:** `feature/baudio-cat` y el respaldo `wip` de DistriSex.
   - **`feature/i18n-ingles` del Seller:** es de jlbatty y falta decidir qué pasa con ella.
+
+### 2026-12-16 — D-835: el producto inactivo en Katuq sale de la tienda de Shopify y vuelve al reactivarlo (ticket 1720, OH MY STORE) — PUBLICADO (backend 2c523404) y encendido en los tres flows de existencias
+
+- **Qué pasaba:** el flujo Katuq → Shopify solo emite productos activos. Al inactivar un producto en Katuq dejaba de enviarse y seguía a la venta en la tienda.
+- **Decisión (Daniel, 16-dic):** reutilizar el camino solo-stock que ya oculta agotados (D-640), sin tocar el flujo mixto de producto (D-134). Un producto inactivo se trata como agotado: se le pone la etiqueta `katuq-agotado` y se retira del canal, sin escribir cantidad. Al reactivarlo vuelve por el camino de siempre si tiene existencia y la etiqueta. No cambia el estado del producto en Shopify (no pasa a Borrador). Lo que el comercio oculte o deje en borrador por su cuenta no se toca.
+- **Cómo:** dos opciones, apagadas por defecto: `katuq-inventory-changed.seguirEstado` (emite los productos que cambiaron de activo a inactivo o al revés; la primera corrida solo anota) y `shopify-inventory-adjust.ocultarInactivos`.
+- **Encendido:** en `oms-cereza-stock-sombra`, `distrisex-stock-to-shopify-oms` y `oms-otros-visibilidad`. Para apagarlo, quitar las dos opciones de los nodos.
+- **Datos:** con el sí de Daniel se retiraron de la tienda 12 productos inactivos que seguían visibles. Recuento posterior: 0 inactivos visibles.
+- **Verificado:** los tres flows anotaron su primera lista de inactivos (589 en total). Sin ver todavía: un producto real inactivado o reactivado después del encendido.
+- **No cubre:** los 4 productos de DistriSex que conservaron el canal Shopify ni la ficha copiada del Torso Landon Café.
+- **Pruebas:** `tests/flows` 23/23 con casos nuevos de `seguirEstado`; locales (D-566) del camino solo-stock y la nueva de inactivos en verde.
+- **Seguimiento (16-dic, con el sí de Daniel):** en Productos › Listado la etiqueta «Shopify» y el filtro «Canal: Shopify» pasan a significar «a la venta en la tienda»: enlazado (`integrations.shopify.productId` o `id`) y activo en Katuq. Antes bastaba con `integrations.shopify.id`, que los enlaces nuevos no guardan. Seller (sin publicar) y backend (sin desplegar). Datos: el Torso Landon Café (CT-JTR-LANDON-CAF) ya no usa en Shopify la dirección del producto copiado; la vieja redirige a la nueva.
