@@ -15456,6 +15456,15 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Nota de despliegue:** con este reinicio quedó activo también `f8489f5b` (D-828 parte 2, ticket 1718), con el sí de Daniel.
 - **Siguiente D libre:** D-831.
 
+### 2026-12-16 — D-831: ambiente de pruebas de la API para terceros, con datos fijos — PUBLICADA (backend 2e578041)
+
+- **Pedido (Daniel, 16-dic):** un sandbox con datos quemados para que los aliados prueben sin pedir llave y sin cargar el servidor. Reemplaza la línea «Sin sandbox» de D-830, que fue una mala lectura de su mensaje.
+- **Decisión:** una llave pública de pruebas, visible en la documentación (Inicio rápido y Autenticación). Con ella la API responde un catálogo fijo de ejemplo con la misma forma, validación y errores que producción, también por MCP. No consulta ni escribe la base, no descuenta inventario ni gasta consecutivos; los pedidos de prueba viven en memoria y se pierden al reiniciar. El límite por minuto se cuenta por visitante.
+- **Sin bandera ni configuración nueva:** no se creó empresa de pruebas ni datos en la base.
+- **Límite conocido:** no muestra productos reales de ningún comercio; para eso sigue la llave que el comercio crea en el Seller.
+- **Evidencia:** suite de la API pública 405/405; en vivo, con la llave de pruebas: catálogo, zonas, pedido creado y consultado, MCP con nueve herramientas; una llave parecida pero distinta recibe 401.
+- **Siguiente D libre:** D-832.
+
 ### 2026-12-16 — Ticket 1712 (OH MY STORE, D-718): el producto de DistriSex que vuelve con existencia llega a la tienda con su cantidad real — PUBLICADO (backend e7c659b5) y encendido en `distrisex-stock-to-shopify-oms`
 
 - **Qué pasó:** la corrida del catálogo del 16-dic (3:15 a. m.) creó en Shopify los productos que nacieron agotados y ya tenían existencia, pero 31 quedaron en 0 en la tienda. El flow de producto manda con la ficha la cantidad guardada en el producto, y en un sencillo usa la de su variante «Default Title», que seguía en 0 desde que nació. El camino solo-stock publica por cambio de inventario, así que no lo corregía hasta el siguiente cambio en DistriSex.
