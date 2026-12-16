@@ -121,6 +121,27 @@ export class ImagenService {
         return firstValueFrom(this.http.post<{ url: string; path: string }>(`${this.urlApi}/v1/media/video/confirmar`, { ruta: firma.ruta }));
     }
 
+    /**
+     * Archivos de soporte e ideas de más de 15 MB (hasta 50 MB): el navegador los sube directo al almacén
+     * con una dirección firmada y el servidor los confirma. El PUT va con XMLHttpRequest, sin interceptor.
+     */
+    async subirArchivoGrande(file: File, nombre: string, carpeta: string, onProgreso?: (porcentaje: number) => void): Promise<{ url: string; path: string; name: string }> {
+        const firma: any = await firstValueFrom(this.http.post(`${this.urlApi}/v1/media/archivo/firmar`, {
+            carpeta, nombre, contentType: file.type, bytes: file.size,
+        }));
+        await new Promise<void>((resolve, reject) => {
+            const fallo = () => reject(new Error('No pudimos subir el archivo. Revisa tu conexión e intenta de nuevo.'));
+            const xhr = new XMLHttpRequest();
+            xhr.open('PUT', firma.uploadUrl);
+            Object.entries(firma.encabezados || {}).forEach(([k, v]) => xhr.setRequestHeader(k, String(v)));
+            xhr.upload.onprogress = (e) => { if (e.lengthComputable && onProgreso) onProgreso(Math.round((e.loaded / e.total) * 100)); };
+            xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : fallo());
+            xhr.onerror = fallo;
+            xhr.send(file);
+        });
+        return firstValueFrom(this.http.post<{ url: string; path: string; name: string }>(`${this.urlApi}/v1/media/archivo/confirmar`, { ruta: firma.ruta }));
+    }
+
     private buildForm(file: File, nombre?: string, carpeta?: string): FormData {
         const formData = new FormData();
         formData.append('file', file, nombre || file.name);

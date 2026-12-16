@@ -168,7 +168,8 @@ export function nombreAdjunto(url: string): string {
   let ruta = String(url).split('?')[0];
   try { ruta = decodeURIComponent(ruta); } catch { /* se usa tal cual */ }
   const archivo = ruta.substring(ruta.lastIndexOf('/') + 1);
-  return archivo.replace(/^\d{10,}_/, '').replace(/^idea_\d+_\d+_/, '').replace(/^ticket_\d+_\d+_/, '');
+  // El almacén nuevo antepone 32 caracteres al azar (hex) al nombre; se quitan para mostrar el nombre original.
+  return archivo.replace(/^[0-9a-f]{32}[-_]/i, '').replace(/^\d{10,}_/, '').replace(/^idea_\d+_\d+_/, '').replace(/^ticket_\d+_\d+_/, '');
 }
 
 export function inicialesDe(nombre: string): string {

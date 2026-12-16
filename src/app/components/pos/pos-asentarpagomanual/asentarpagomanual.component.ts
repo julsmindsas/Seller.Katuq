@@ -3,8 +3,7 @@ import { FormGroup, FormControl, Validators, AbstractControl, ValidatorFn } from
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { MaestroService } from '../../../shared/services/maestros/maestro.service';
 import Swal from 'sweetalert2';
-import { AngularFireStorage } from '@angular/fire/compat/storage';
-import { finalize } from 'rxjs/operators';
+import { AlmacenServidorService } from 'src/app/shared/services/almacen-servidor.service';
 import { EstadoPago, Pago, Pedido } from '../../ventas/modelo/pedido';
 import { User } from '../../../shared/services/firebase/auth.service';
 import { UserLite } from '../../../shared/models/User/UserLite';
@@ -31,7 +30,7 @@ export class POSAsentarpagomanualComponent implements OnInit {
   readonly tooltipPagoTesoreria =
     'Con tesorería activa, la gestión de pagos se hace desde el módulo Tesorería';
 
-  constructor(private formasPagoService: MaestroService, private storage: AngularFireStorage, private modalService: NgbModal, private treasuryService: TreasuryService) { }
+  constructor(private formasPagoService: MaestroService, private storage: AlmacenServidorService, private modalService: NgbModal, private treasuryService: TreasuryService) { }
 
   ngOnInit(): void {
     // Spec 013 — consulta el flag de tesorería (cacheado en el servicio, un solo GET por sesión).
@@ -157,8 +156,9 @@ export class POSAsentarpagomanualComponent implements OnInit {
         const task = this.storage.upload(filePath, this.selectedFile);
 
         // Obtiene la URL de descarga una vez que la subida se ha completado
-        task.snapshotChanges().pipe(
-          finalize(() => {
+        task.snapshotChanges().subscribe({
+          error: (error) => this.falloSubida(error),
+          complete: () => {
             fileRef.getDownloadURL().subscribe(url => {
               this.transaccionForm.get('archivo').setValue(url);
 
@@ -200,8 +200,8 @@ export class POSAsentarpagomanualComponent implements OnInit {
               // Cierra la alerta cuando la subida se ha completado
               Swal.close();
             });
-          })
-        ).subscribe();
+          }
+        });
       }
       else {
         Swal.fire({
@@ -340,12 +340,16 @@ export class POSAsentarpagomanualComponent implements OnInit {
       const fileRef = this.storage.ref(filePath);
       const task = this.storage.upload(filePath, this.selectedFile);
 
-      task.snapshotChanges().pipe(
-        finalize(() => {
-          fileRef.getDownloadURL().subscribe(url => enviarATesoreria(url, hash));
-        })
-      ).subscribe();
+      task.snapshotChanges().subscribe({
+        error: (error) => this.falloSubida(error),
+        complete: () => fileRef.getDownloadURL().subscribe(url => enviarATesoreria(url, hash)),
+      });
     });
+  }
+
+  /** La subida falló: se cierra el «Subiendo…» y se avisa (antes la pantalla se quedaba colgada). */
+  private falloSubida(error: any): void {
+    Swal.fire({ icon: 'error', title: 'No se pudo subir el archivo', text: this.storage.mensajeDe(error) });
   }
 
   /**
@@ -438,14 +442,15 @@ export class POSAsentarpagomanualComponent implements OnInit {
       cancelButtonText: 'Cancelar'
     }).then((result) => {
       if (result.isConfirmed) {
-        // Elimina el archivo de Firebase Storage
-        this.storage.refFromURL(pago.archivo).delete().subscribe(() => {
+        // Elimina el archivo del almacén (nuevo o viejo); si no se puede borrar, la pantalla sigue igual
+        const actualizarPagos = () => {
           // Actualiza los PagosAsentados una vez que el archivo se ha eliminado
           this.pedido.PagosAsentados = this.pedido.PagosAsentados.filter(x => x.fechaHoraCarga != pago.fechaHoraCarga && x.valor != pago.valor && x.numeroComprobante != pago.numeroComprobante);
           this.pedido.faltaPorPagar = this.pedido.totalPedididoConDescuento - this.pedido.PagosAsentados.reduce((acc, pago) => acc + pago.valor, 0);
           this.pedido.anticipo = this.pedido.PagosAsentados.reduce((acc, pago) => acc + pago.valor, 0);
           this.modalService.dismissAll(this.pedido);
-        });
+        };
+        this.storage.refFromURL(pago.archivo).delete().subscribe({ next: actualizarPagos, error: actualizarPagos });
       }
     });
   }

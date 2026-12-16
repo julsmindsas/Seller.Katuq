@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { AngularFireStorage } from '@angular/fire/compat/storage';
+import { AlmacenServidorService } from 'src/app/shared/services/almacen-servidor.service';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ToastrService } from 'ngx-toastr';
 import { TreasuryService } from '../../services/treasury/treasury.service';
@@ -88,7 +88,7 @@ export class PagoGrupoModalComponent implements OnInit {
     public activeModal: NgbActiveModal,
     private treasury: TreasuryService,
     private maestro: MaestroService,
-    private storage: AngularFireStorage,
+    private storage: AlmacenServidorService,
     private translate: TranslateService,
     private toastr: ToastrService,
   ) {}
@@ -373,8 +373,8 @@ export class PagoGrupoModalComponent implements OnInit {
   private subirArchivo(file: File): Promise<string> {
     const doc = String(this.documento || 'cliente').replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 40);
     const path = `comprobatensPago/grupo_${doc}/${Date.now()}_${file.name}`;
-    const ref = this.storage.ref(path);
-    return this.storage.upload(path, file).then(() => ref.getDownloadURL().toPromise());
+    // La dirección es la que devuelve el servidor (el nombre final lo decide él).
+    return Promise.resolve(this.storage.upload(path, file)).then((guardado) => guardado.url);
   }
 }
 

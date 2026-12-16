@@ -1,6 +1,5 @@
 import { FormGroup } from '@angular/forms';
-import { AngularFireStorage } from '@angular/fire/compat/storage';
-import { finalize } from 'rxjs/operators';
+import { AlmacenServidorService } from '../almacen-servidor.service';
 
 import { LecturaComprobanteResponse } from './treasury.models';
 
@@ -113,21 +112,8 @@ export function esImagenLegible(file: File | null): boolean {
  * Sube el comprobante a la carpeta del pedido (`comprobatensPago/<nroPedido>/`), la misma de siempre: el servidor
  * solo lee archivos de la carpeta del pedido de la sesión. Devuelve la URL de descarga.
  */
-export function subirComprobante(storage: AngularFireStorage, nroPedido: any, file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const path = `comprobatensPago/${nroPedido}/${Date.now()}_${file.name}`;
-    const ref = storage.ref(path);
-    const task = storage.upload(path, file);
-    task
-      .snapshotChanges()
-      .pipe(
-        finalize(() => {
-          ref.getDownloadURL().subscribe(
-            (url) => resolve(url),
-            (err) => reject(err),
-          );
-        }),
-      )
-      .subscribe({ error: (e) => reject(e) });
-  });
+export function subirComprobante(storage: AlmacenServidorService, nroPedido: any, file: File): Promise<string> {
+  const path = `comprobatensPago/${nroPedido}/${Date.now()}_${file.name}`;
+  // Sube por el servidor al almacén de AWS (D-815). La dirección es la que devuelve el servidor; un fallo rechaza la promesa.
+  return Promise.resolve(storage.upload(path, file)).then((guardado) => guardado.url);
 }

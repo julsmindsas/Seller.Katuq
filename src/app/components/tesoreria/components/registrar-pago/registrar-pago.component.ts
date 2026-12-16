@@ -1,7 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { AngularFireStorage } from '@angular/fire/compat/storage';
+import { AlmacenServidorService } from 'src/app/shared/services/almacen-servidor.service';
 import { ToastrService } from 'ngx-toastr';
 import Swal from 'sweetalert2';
 
@@ -67,7 +67,7 @@ export class RegistrarPagoComponent implements OnInit {
   constructor(
     public activeModal: NgbActiveModal,
     private fb: FormBuilder,
-    private storage: AngularFireStorage,
+    private storage: AlmacenServidorService,
     private maestro: MaestroService,
     private treasury: TreasuryService,
     private toastr: ToastrService,

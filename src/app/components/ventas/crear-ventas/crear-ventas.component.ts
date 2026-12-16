@@ -3713,6 +3713,10 @@ export class CrearVentasComponent
     if (err?.error?.error === "SIN_EXISTENCIAS" && err.error.msg) {
       return { titulo: "Sin existencias en esta bodega", texto: err.error.msg, icono: "warning" };
     }
+    // La bodega de DistriSex solo recibe productos de su catálogo. El pedido no se creó.
+    if (err?.error?.error === "BODEGA_DISTRISEX_PRODUCTO_AJENO" && err.error.msg) {
+      return { titulo: "Cambia la bodega del pedido", texto: err.error.msg, icono: "warning" };
+    }
     // Pasarela-bold, tarea 2: forma de pago «Bold» sin Bold conectado. El pedido no se creó.
     if (err?.error?.error === "PASARELA_NO_CONECTADA" && err.error.msg) {
       return { titulo: "El pedido no se creó", texto: err.error.msg, icono: "warning" };

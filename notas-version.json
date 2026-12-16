@@ -347,5 +347,8 @@
   {"fecha": "2026-12-14T18:46:01Z", "tipo": "CORRIGE", "modulos": ["ventas/pedidos"], "texto": "Al editar un pedido ya creado, el producto que agregas o la cantidad que subes ahora sí se descuenta del inventario y queda la salida en Movimientos."},
   {"fecha": "2026-12-14T22:57:57Z", "tipo": "NUEVO", "modulos": ["comunicaciones/bandeja"], "texto": "En los chats ahora tienes el botón «Compartir catálogo»: eliges uno de tus catálogos web o por link y su enlace queda en el mensaje, listo para enviar."},
   {"fecha": "2026-12-15T15:26:22Z", "tipo": "CORRIGE", "modulos": ["inventario/recepcion-mercancia"], "texto": "En Ajustes de inventario ya puedes agregar más de 10 productos y pasar de página para verlos todos antes de guardar."},
-  {"fecha": "2026-12-15T12:00:00Z", "tipo": "NUEVO", "modulos": ["integrations"], "texto": "Ahora puedes crear y revocar tú mismo las llaves de la API de Katuq en Integraciones, para conectar un chatbot u otra aplicación con tu empresa."}
+  {"fecha": "2026-12-15T12:00:00Z", "tipo": "NUEVO", "modulos": ["integrations"], "texto": "Ahora puedes crear y revocar tú mismo las llaves de la API de Katuq en Integraciones, para conectar un chatbot u otra aplicación con tu empresa."},
+  {"fecha": "2026-12-16T16:23:59Z", "tipo": "CORRIGE", "texto": "Los comprobantes de pago, los adjuntos de soporte y las demás subidas de archivos vuelven a funcionar, y si una falla la ventana te explica qué pasó en vez de quedarse en «Subiendo…»."},
+  {"fecha": "2026-12-16T16:23:59Z", "tipo": "CORRIGE", "modulos": ["ventas"], "texto": "Al editar un pedido, el producto que agregas sale de la bodega que escogiste y se revisa que tenga existencias."},
+  {"fecha": "2026-12-16T16:23:59Z", "tipo": "NUEVO", "texto": "Opttia puede proponerte en el chat cambiar el estado de un pedido, y solo lo cambia cuando tú lo apruebas."}
 ]

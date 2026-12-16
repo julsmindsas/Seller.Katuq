@@ -1,11 +1,11 @@
 import { Component, Output, EventEmitter, Input } from '@angular/core';
-import { AngularFireStorage, AngularFireUploadTask } from '@angular/fire/compat/storage';
+import { AlmacenServidorService, TareaDeSubida } from '../../services/almacen-servidor.service';
 import Swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
 
 interface UploadFile {
   file: File;
-  task: AngularFireUploadTask;
+  task: TareaDeSubida;
   progress: number;
   url: string | null;
 }
@@ -23,7 +23,7 @@ export class ImagesManagerComponent {
   @Input() initialFiles: { name: string; url: string }[] = []; // Archivos iniciales
   @Output() fileDeleted = new EventEmitter<string>();
 
-  constructor(private storage: AngularFireStorage, private translate: TranslateService) { }
+  constructor(private storage: AlmacenServidorService, private translate: TranslateService) { }
 
   uploadFiles(event: Event): void {
     const target = event.target as HTMLInputElement;
@@ -50,7 +50,8 @@ export class ImagesManagerComponent {
   }
 
   private startUpload(file: File): void {
-    const filePath = `files/${new Date().getTime()}_${file.name}`;
+    // Carpeta donde el servidor admite los documentos de marca (PDF, texto, Office) además de imágenes.
+    const filePath = `Conocimiento/${new Date().getTime()}_${file.name}`;
     const task = this.storage.upload(filePath, file);
     const uploadFile: UploadFile = { file, task, progress: 0, url: null };
 
@@ -61,15 +62,17 @@ export class ImagesManagerComponent {
         }
       },
       error: (error) => {
-        Swal.fire(this.translate.instant('comun.error'), this.translate.instant('asistentes.imagesManager.errorAlSubirArchivo', { archivo: file.name, mensaje: error.message }), 'error');
+        // El que falló sale de la lista: si se queda, el avance total nunca llega a 100.
+        this.files = this.files.filter((f) => f !== uploadFile);
+        Swal.fire(this.translate.instant('comun.error'), this.translate.instant('asistentes.imagesManager.errorAlSubirArchivo', { archivo: file.name, mensaje: this.storage.mensajeDe(error) }), 'error');
       },
     });
 
-    task.then(async () => {
-      uploadFile.url = await this.storage.ref(filePath).getDownloadURL().toPromise();
+    task.then((guardado) => {
+      uploadFile.url = guardado.url;
       Swal.fire(this.translate.instant('comun.exito'), this.translate.instant('asistentes.imagesManager.archivoSubido', { archivo: file.name }), 'success');
       this.emitUrls();
-    });
+    }, () => undefined);
 
     this.files.push(uploadFile);
   }
@@ -84,13 +87,13 @@ export class ImagesManagerComponent {
   private monitorOverallProgress(): void {
     const updateProgress = () => {
       const totalProgress = this.files.reduce((sum, file) => sum + file.progress, 0);
-      this.overallProgress = totalProgress / this.files.length;
+      this.overallProgress = this.files.length ? totalProgress / this.files.length : 0;
     };
 
     const interval = setInterval(() => {
       updateProgress();
 
-      if (this.files.every(file => file.progress === 100)) {
+      if (!this.files.length || this.files.every(file => file.progress === 100)) {
         clearInterval(interval);
       }
     }, 500);
