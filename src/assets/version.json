@@ -1,8 +1,61 @@
 {
-  "version": "2026.12.15.3 - 15 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-15T20:27:26.241Z",
-  "notas": [],
+  "version": "2026.12.16.1 - 16 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-16T22:52:19.250Z",
+  "notas": [
+    {
+      "fecha": "2026-12-16T16:23:59Z",
+      "tipo": "CORRIGE",
+      "texto": "Los comprobantes de pago, los adjuntos de soporte y las demás subidas de archivos vuelven a funcionar, y si una falla la ventana te explica qué pasó en vez de quedarse en «Subiendo…»."
+    },
+    {
+      "fecha": "2026-12-16T16:23:59Z",
+      "tipo": "CORRIGE",
+      "texto": "Al editar un pedido, el producto que agregas sale de la bodega que escogiste y se revisa que tenga existencias.",
+      "modulos": [
+        "ventas"
+      ]
+    },
+    {
+      "fecha": "2026-12-16T16:23:59Z",
+      "tipo": "NUEVO",
+      "texto": "Opttia puede proponerte en el chat cambiar el estado de un pedido, y solo lo cambia cuando tú lo apruebas."
+    },
+    {
+      "fecha": "2026-12-16T18:27:25Z",
+      "tipo": "MEJORA",
+      "texto": "En el listado de productos, la etiqueta Shopify y el filtro por canal Shopify ahora muestran solo los productos que están a la venta en tu tienda de Shopify.",
+      "modulos": [
+        "productos"
+      ]
+    }
+  ],
   "recientes": [
+    {
+      "fecha": "2026-12-16T18:27:25Z",
+      "tipo": "MEJORA",
+      "texto": "En el listado de productos, la etiqueta Shopify y el filtro por canal Shopify ahora muestran solo los productos que están a la venta en tu tienda de Shopify.",
+      "modulos": [
+        "productos"
+      ]
+    },
+    {
+      "fecha": "2026-12-16T16:23:59Z",
+      "tipo": "CORRIGE",
+      "texto": "Los comprobantes de pago, los adjuntos de soporte y las demás subidas de archivos vuelven a funcionar, y si una falla la ventana te explica qué pasó en vez de quedarse en «Subiendo…»."
+    },
+    {
+      "fecha": "2026-12-16T16:23:59Z",
+      "tipo": "CORRIGE",
+      "texto": "Al editar un pedido, el producto que agregas sale de la bodega que escogiste y se revisa que tenga existencias.",
+      "modulos": [
+        "ventas"
+      ]
+    },
+    {
+      "fecha": "2026-12-16T16:23:59Z",
+      "tipo": "NUEVO",
+      "texto": "Opttia puede proponerte en el chat cambiar el estado de un pedido, y solo lo cambia cuando tú lo apruebas."
+    },
     {
       "fecha": "2026-12-15T15:26:22Z",
       "tipo": "CORRIGE",
@@ -449,40 +502,8 @@
       "modulos": [
         "centro-de-ayuda"
       ]
-    },
-    {
-      "fecha": "2026-12-10T21:06:08Z",
-      "tipo": "MEJORA",
-      "texto": "Ahora encuentras el Centro de ayuda en el menú de Opttia: buscas cómo hacer algo sin salir de la pantalla en la que estás y te sugiere artículos de esa pantalla. Y al escribir el asunto de un ticket de soporte, te muestra artículos que te pueden servir antes de enviarlo.",
-      "modulos": [
-        "centro-de-ayuda"
-      ]
-    },
-    {
-      "fecha": "2026-12-10T20:55:35Z",
-      "tipo": "MEJORA",
-      "texto": "En modo oscuro, el panel de cada integración (pedidos con problemas y resumen) ya no muestra recuadros blancos: se ve oscuro como el resto de la pantalla.",
-      "modulos": [
-        "integrations"
-      ]
-    },
-    {
-      "fecha": "2026-12-10T20:41:51Z",
-      "tipo": "MEJORA",
-      "texto": "Los reportes que exportas a Excel, PDF o imagen ahora salen con un nombre que dice qué son y de qué período, por ejemplo «Ventas-por-producto_may-2026». Y si todavía no se pueden exportar, te dice por qué.",
-      "modulos": [
-        "dashboards"
-      ]
-    },
-    {
-      "fecha": "2026-12-10T20:37:13Z",
-      "tipo": "MEJORA",
-      "texto": "Si guardas un reporte sin escribirle nombre, Katuq le pone uno que dice qué muestra, por ejemplo «Total pedido por mes · 2026», y ya no quedan varios llamados «Nuevo reporte».",
-      "modulos": [
-        "dashboards"
-      ]
     }
   ],
-  "commit": "02d288b17ba73415d819c88fe43d0680afd4d09f",
+  "commit": "08dd34621acde276734258e4bffdb31090be5b12",
   "cambiosSinCommit": 0
 }
