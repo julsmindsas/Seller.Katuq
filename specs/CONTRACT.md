@@ -15486,3 +15486,14 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Verificado en producción:** las 59 siguen inactivas y un aviso real de Cereza sobre una de ellas no la reactivó. Sin ver todavía: un producto que Cereza descontinúa y después devuelve.
 - **No cubre:** inactivar en Katuq → borrador en Shopify (ticket 1720) ni el historial del producto en OH MY STORE (punto 4 del ticket).
 - **Pruebas:** local nueva (D-566) de regla, nodo y servicio en verde; las de Cereza y `tests/flows` 23/23 en verde. Ya fallaban antes: `writersRegistry`, `nodosQueExcluyen` e `importStoreProducts.lote`.
+
+### 2026-12-16 — D-835: el producto inactivo en Katuq sale de la tienda de Shopify y vuelve al reactivarlo (ticket 1720, OH MY STORE) — PUBLICADO (backend 2c523404) y encendido en los tres flows de existencias
+
+- **Qué pasaba:** el flujo Katuq → Shopify solo emite productos activos. Al inactivar un producto en Katuq dejaba de enviarse y seguía a la venta en la tienda.
+- **Decisión (Daniel, 16-dic):** reutilizar el camino solo-stock que ya oculta agotados (D-640), sin tocar el flujo mixto de producto (D-134). Un producto inactivo se trata como agotado: se le pone la etiqueta `katuq-agotado` y se retira del canal, sin escribir cantidad. Al reactivarlo vuelve por el camino de siempre si tiene existencia y la etiqueta. No cambia el estado del producto en Shopify (no pasa a Borrador). Lo que el comercio oculte o deje en borrador por su cuenta no se toca.
+- **Cómo:** dos opciones, apagadas por defecto: `katuq-inventory-changed.seguirEstado` (emite los productos que cambiaron de activo a inactivo o al revés; la primera corrida solo anota) y `shopify-inventory-adjust.ocultarInactivos`.
+- **Encendido:** en `oms-cereza-stock-sombra`, `distrisex-stock-to-shopify-oms` y `oms-otros-visibilidad`. Para apagarlo, quitar las dos opciones de los nodos.
+- **Datos:** con el sí de Daniel se retiraron de la tienda 12 productos inactivos que seguían visibles. Recuento posterior: 0 inactivos visibles.
+- **Verificado:** los tres flows anotaron su primera lista de inactivos (589 en total). Sin ver todavía: un producto real inactivado o reactivado después del encendido.
+- **No cubre:** los 4 productos de DistriSex que conservaron el canal Shopify ni la ficha copiada del Torso Landon Café.
+- **Pruebas:** `tests/flows` 23/23 con casos nuevos de `seguirEstado`; locales (D-566) del camino solo-stock y la nueva de inactivos en verde.
