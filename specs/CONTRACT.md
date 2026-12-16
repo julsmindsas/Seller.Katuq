@@ -15476,3 +15476,13 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Encendido:** `seguirFichas: true` solo en el disparador de `distrisex-stock-to-shopify-oms`. Para apagarlo: quitar ese parámetro del nodo del flow.
 - **No cubre:** los flows de Cereza (su sincronización mantiene la cantidad al día) ni los productos propios del comercio, que los publica `katuq-web-to-shopify` con `stockDesdeInventario` en sombra; esa decisión sigue pendiente.
 - **Pruebas:** `tests/flows` 23/23 con casos nuevos del cursor de fichas; locales de DistriSex (D-566) en verde, con el caso del ticket y el disparador de punta a punta.
+
+### 2026-12-16 — D-833: la sincronización de Guía Cereza respeta el producto inactivado a mano (ticket 1721, OH MY STORE) — PUBLICADO (backend 3e8aa349)
+
+- **Qué pasaba:** cada aviso de Guía Cereza copiaba su estado al producto de Katuq y le reescribía los canales. Un producto que el comercio inactivaba volvía a quedar activo con el siguiente cambio en Cereza. De 59 referencias inactivadas el 15-dic, 38 ya estaban activas otra vez.
+- **Decisión (Daniel, 16-dic):** en un producto que ya existe, el estado y los canales son del comercio. Cereza solo lo apaga cuando ella lo desactiva, y solo lo vuelve a prender si lo había apagado ella. Los canales solo se ponen al crear.
+- **Cómo:** regla pura en `services/productos/estadoDelProveedor.js`, aplicada en `osmosisProductSyncService` y en el nodo `katuq-product-upsert` (solo productos de Cereza; los demás orígenes siguen igual). Una sola propiedad nueva: `integrations.osmosis.apagadoPorProveedor`. La huella de reanuncios no cambió, así que no se reescribió el catálogo.
+- **Datos:** con el sí de Daniel, 38 productos de OH MY STORE quedaron inactivos otra vez (`exposicion.activar = false`, lo mismo que «Desactivar»).
+- **Verificado en producción:** las 59 siguen inactivas y un aviso real de Cereza sobre una de ellas no la reactivó. Sin ver todavía: un producto que Cereza descontinúa y después devuelve.
+- **No cubre:** inactivar en Katuq → borrador en Shopify (ticket 1720) ni el historial del producto en OH MY STORE (punto 4 del ticket).
+- **Pruebas:** local nueva (D-566) de regla, nodo y servicio en verde; las de Cereza y `tests/flows` 23/23 en verde. Ya fallaban antes: `writersRegistry`, `nodosQueExcluyen` e `importStoreProducts.lote`.
