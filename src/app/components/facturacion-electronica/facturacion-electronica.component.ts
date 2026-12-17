@@ -1735,6 +1735,8 @@ export class FacturacionElectronicaComponent implements OnInit, OnDestroy {
     if (!order || order.nroFactura || order.facturacionElectronica?.invoiceId) return false;
     // Ticket 1478: los pedidos del set de habilitación DIAN no son ventas por facturar.
     if (order.dianTestData === true || order.typeOrder === 'Prueba DIAN') return false;
+    // Ticket 1729: un pedido anulado no está por facturar; no se lista ni suma en «Desde pedidos».
+    if (['Cancelado', 'Precancelado'].includes(order.estadoPago)) return false;
     if (!Array.isArray(order.carrito) || order.carrito.length === 0) return false;
     return true;
   }
