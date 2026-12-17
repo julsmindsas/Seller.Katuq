@@ -15565,3 +15565,19 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Sin comprobar en pantalla:** falta ver la ventana con una emisión real y abrir un pedido de membresía con la sesión de Julsmind. Los dos tickets siguen en Haciendo hasta esa prueba. El ticket 1729 dice que los pedidos de membresía no salen en Pedidos ni con fechas amplias: se confirma en esa misma prueba.
 - **Cómo se publicó:** desde una copia limpia de la rama remota más este commit. La copia principal tiene sin subir la portada nueva del ingreso (adendas D-398 del 13-dic, «sin publicar») y cambios sin commitear de otras sesiones; nada de eso salió.
 - **Sin tocar del mismo grupo de tickets:** 1725 (publicado en D-834, ticket sin cerrar), 1729 (anular cuatro cuentas de cobro: no existe la operación y toca datos de producción) y las ideas 1726, 1727, 1730, 1731 y 1732, que necesitan propuesta aprobada.
+
+### 2026-12-17 — D-838: precio Modelos al 87 % del público para los productos de DistriSex (ticket 1712, OH MY STORE; Santiago con Claude) — SUBIDO, SIN DESPLEGAR: backend af1ee40c
+
+- **Pedido:** 861 de las 862 referencias de DistriSex no tienen precio para el tipo de cliente Modelos. La integración de DistriSex (D-718) solo trae Público y Mayoristas. La lista Modelos es manual en Katuq: ni Cereza ni DistriSex la traen.
+- **Decisión sin preguntarle al comercio:** se toma el 87 % del público (13 % de descuento). En la copia `katuq_dev` (al 1-nov), 8.315 de 8.428 productos de OMS con Modelos están al 87 %, entre ellos los 41 de DistriSex que ya lo tenían. Los 84 al 75 % son la familia `JCR4xxx` (varios `-OFF`), y ninguno es de DistriSex. Regla: Modelos con IVA = round(público con IVA × 0,87), con IVA del 19 %.
+- **Código:**
+  1. `scripts/cargar-modelos-distrisex.js`: carga única para los productos de DistriSex sin fila Modelos (Cereza queda fuera). Simula por defecto y escribe con `--execute`. Escribe solo `preciosPorTipoCliente`, en una transacción por producto, y no toca `date_edit`, así que no republica en Shopify. Deja historial por lote si la empresa tiene `productHistoryLog`.
+  2. Nodo `distrisex-catalog-to-product`: parámetros opcionales `tipoPrecioModelosId` y `porcentajeModelos`. Con los dos, el producto nuevo nace con Modelos y el que no la tenga la recibe. Una fila Modelos existente nunca se toca. Sin parámetros, nada cambia.
+- **Propuesta:** `openspec/changes/modelos-distrisex/` en el backend.
+- **Pruebas:** locales (D-566): `modelosDistrisex` 9/9 y `vuelveConExistencia1712` 8/8; `tests/flows` 23/23.
+- **También del 1712 (17-dic):** los SKU «distintos» no son duplicados. En Shopify cada color tiene su SKU de DistriSex (Nala: piel 41206, gris 41207 y azul 41208) y Katuq guarda la referencia del producto. No hay nada que unificar.
+- **Para desplegar (máquina principal, con el sí de Santiago):**
+  1. Backend normal.
+  2. `node scripts/cargar-modelos-distrisex.js "OH MY STORE" --porcentaje 87`: revisar el resumen (unos 861) y repetir con `--execute`.
+  3. Después, poner `tipoPrecioModelosId: rUz68bzs4B1ZMycX870I` y `porcentajeModelos: 87` en los nodos del catálogo de DistriSex de OMS. Va en ese orden para que la regla no republique los productos existentes.
+  4. Avisarle a Jefferson y cerrar el 1712.
