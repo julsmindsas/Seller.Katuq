@@ -120,6 +120,57 @@ export async function crearDocumentoAislado(contenido: string, titulo: string): 
   }
 }
 
+/**
+ * Hosts que sirven imágenes SIN la cabecera CORS (ticket 1740): html2canvas con `useCORS` las vuelve a
+ * pedir como CORS y el navegador las bloquea, así que salían en blanco en el PDF descargado. Son los
+ * mismos que el proxy del servidor tiene como conocidos. CloudFront (almacén nuevo de AWS) sí manda CORS.
+ */
+const HOSTS_SIN_CORS = ['firebasestorage.googleapis.com', 'storage.googleapis.com', 'images2.guiacereza.com'];
+
+/** ¿Esta imagen hay que traerla por el servidor para que entre al PDF? */
+export function necesitaProxy(src: string | null | undefined): boolean {
+  if (!src || src.startsWith('data:') || src.startsWith('blob:')) return false;
+  try {
+    return HOSTS_SIN_CORS.includes(new URL(src).hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+/** Cuántas imágenes se piden al servidor a la vez. */
+const PROXY_EN_PARALELO = 4;
+
+/**
+ * Cambia el `src` de las imágenes sin CORS por su data URL traída por el servidor. Una misma dirección se
+ * pide una sola vez. La que falle se queda como estaba (sale en blanco, como antes). Nunca rechaza y
+ * tiene tope de tiempo.
+ */
+export async function incrustarImagenesSinCors(
+  doc: Document,
+  aDataUrl: (url: string) => Promise<string>,
+  maxMs: number = ESPERA_IMAGENES_MS,
+): Promise<number> {
+  const imagenes = Array.from(doc.images || []).filter((img) => necesitaProxy(img.getAttribute('src')));
+  if (!imagenes.length) return 0;
+  const urls = Array.from(new Set(imagenes.map((img) => img.getAttribute('src') as string)));
+  const datos = new Map<string, string>();
+  const trabajo = (async () => {
+    for (let i = 0; i < urls.length; i += PROXY_EN_PARALELO) {
+      const lote = urls.slice(i, i + PROXY_EN_PARALELO);
+      const resultados = await Promise.all(lote.map((u) => aDataUrl(u).catch(() => '')));
+      lote.forEach((u, j) => { if (resultados[j]) datos.set(u, resultados[j]); });
+    }
+  })();
+  await conTope(trabajo, maxMs, 'imagenes-proxy').catch(() => undefined);
+  let cambiadas = 0;
+  imagenes.forEach((img) => {
+    const dato = datos.get(img.getAttribute('src') as string);
+    if (dato) { img.setAttribute('src', dato); cambiadas++; }
+  });
+  if (cambiadas) await esperarImagenes(doc);
+  return cambiadas;
+}
+
 /** Quita iframes de impresiones anteriores que el navegador no alcanzó a limpiar. */
 function limpiarImpresionesAnteriores(): void {
   document.querySelectorAll(`iframe[${ATRIBUTO_IFRAME}]`).forEach((el) => el.parentNode?.removeChild(el));
@@ -159,6 +210,7 @@ export async function descargarPdfAislado(
   titulo: string,
   nombreArchivo: string,
   maxMs: number = 45000,
+  opciones: { aDataUrl?: (url: string) => Promise<string> } = {},
 ): Promise<void> {
   let aislado: DocumentoAislado | null = null;
   let agotado = false;
@@ -167,6 +219,9 @@ export async function descargarPdfAislado(
   const trabajo = (async () => {
     const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
     aislado = await crearDocumentoAislado(contenido, titulo);
+    if (agotado) return;
+    // Ticket 1740: las imágenes de Google no traen CORS y html2canvas las dejaba en blanco.
+    if (opciones.aDataUrl) await incrustarImagenesSinCors(aislado.doc, opciones.aDataUrl);
     if (agotado) return;
     const cuerpo = aislado.doc.body;
     const canvas = await html2canvas(cuerpo, {

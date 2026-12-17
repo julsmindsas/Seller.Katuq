@@ -4,6 +4,7 @@ import { PaymentService } from '../../../../shared/services/ventas/payment.servi
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ToastrService } from 'ngx-toastr';
 import { descargarPdfAislado, imprimirAislado, TiempoAgotadoError } from '../../../../shared/utils/impresion-aislada';
+import { ImagenProxyService } from '../../../../shared/services/imagen-proxy.service';
 
 @Component({
   selector: 'app-imprimir-pdf',
@@ -29,7 +30,8 @@ export class ImprimirPdfComponent implements OnInit, OnChanges {
   constructor(
     private paymentService: PaymentService,
     private sanitizer: DomSanitizer,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private imagenProxy: ImagenProxyService
   ) { }
 
   ngOnInit(): void {
@@ -154,7 +156,10 @@ export class ImprimirPdfComponent implements OnInit, OnChanges {
 
     this.isGeneratingPDF = true;
     try {
-      await descargarPdfAislado(contenido, this.tituloDocumento, `${this.tituloDocumento}.pdf`);
+      // Ticket 1740: las imágenes de Google entran al PDF traídas por el servidor (no tienen CORS).
+      await descargarPdfAislado(contenido, this.tituloDocumento, `${this.tituloDocumento}.pdf`, undefined, {
+        aDataUrl: (url) => this.imagenProxy.aDataUrl(url),
+      });
       this.onPrint.emit();
     } catch (error) {
       console.error('Error generando PDF:', error);
