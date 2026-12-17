@@ -15549,9 +15549,12 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
   - **Catálogo:** `scripts/aliaddo-subir-catalogo.js` simula por defecto y crea de a muestras.
 - **Comprobado:** 20 pruebas nuevas (locales, D-566). Las pruebas de facturación y del pago de la tienda que pasaban siguen pasando. Compilación de producción del Seller sin errores y `i18n:check` sin errores nuevos.
 - **Publicado (17-dic, Daniel: «si»):** sin encender nada. No hay conexión guardada, banderas, flujo, productos creados en Aliaddo ni facturas.
+- **Conectado y catálogo subido (17-dic, Daniel: «si»):**
+  - Token guardado desde Conexiones con un usuario administrador de Baudio. Sucursal, bodega y centro de costos «Principal». Factura automática apagada.
+  - Al guardar salía «prueba la conexión» aunque la prueba había pasado: la firma de la prueba incluía sucursal, bodega y centro, que la misma prueba llena sola. Corregido en el Seller `2168e9df` (la firma es solo el token; el servidor vuelve a probar al guardar), sin publicar. Mientras tanto se elige y se vuelve a «Probar» antes de guardar.
+  - Catálogo: simulación limpia (794 por crear, 0 omitidos), muestra de 5 revisada y luego los 789 restantes, sin fallos. Revisión completa contra Aliaddo: 794 de 794 con la misma referencia, precio sin IVA, IVA 19 % e inventariables, sin códigos repetidos. En 3 televisores Aliaddo quitó el signo de pulgadas (") del nombre. Los 11 productos que Baudio ya tenía en Aliaddo no se tocaron.
 - **Pendiente, cada paso con el sí de Daniel:**
-  - Guardar el token desde la pantalla con la usuaria de Baudio.
-  - Subir 5 productos de muestra y luego el resto.
+  - Publicar el arreglo del guardado (`2168e9df`).
   - Emitir una primera factura a mano: cada factura de Aliaddo es un documento real ante la DIAN.
   - Encender la elección de proveedor y la factura automática.
   - Prender el flujo de existencias.
