@@ -15675,3 +15675,10 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Ticket 1624 (app de mensajeros):** la app de iPhone compila con el aviso «¿Cobraste el saldo?» (`8b5d155`). Falta publicarla en las tiendas y probarla en un celular.
 - **Sin verificar en pantalla:** 1724, 1728 y el PDF de Envíos (hace falta una sesión abierta en el Seller) y las métricas nuevas de Support (la sesión de Support estaba vencida).
 - **Backend:** `08185b29` y `ed2fe3ba` siguen sin desplegar.
+
+### 2026-12-17 — Backend `ed2fe3ba` desplegado: historial de asignación de los tickets (D-842) (Daniel con Claude) — EN PRODUCCIÓN
+
+- Producción pasó de `5c52c761` a `ed2fe3ba` a las 21:44 UTC (`08185b29`, historial de asignación, y `ed2fe3ba`, script `sync-b2b-companies`). El API quedó arriba y sin errores en el registro tras el reinicio.
+- Verificado en producción sin guardar nada: con el ticket 1729, reasignar deja dos tramos (el responsable que tenía, como «anterior» y sin fecha de inicio, y el nuevo con quién lo asignó y origen `mcp`); un cambio que no toca al responsable no agrega historial.
+- Ningún ticket tiene historial todavía (0 de 786): empieza a llenarse con la próxima asignación. Hasta entonces «hasta tomarlo», «en sus manos» y las reasignaciones de Support salen vacías.
+- Con esto queda completo lo de Santiago de la entrada anterior. Siguen sin correr la bandera `soporteEsperandoComercio` de OH MY STORE (D-829) y la carga real de D-838.
