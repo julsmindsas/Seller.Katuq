@@ -1,20 +1,25 @@
 {
-  "version": "2026.12.17.4 - 17 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-17T19:21:09.173Z",
+  "version": "2026.12.17.5 - 17 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-17T20:00:26.269Z",
   "notas": [
     {
-      "fecha": "2026-12-17T19:20:34Z",
+      "fecha": "2026-12-17T20:00:10Z",
       "tipo": "CORRIGE",
-      "texto": "Al registrar un pago ya queda guardada la forma de pago que escogiste, aunque tengas dos formas de pago con el mismo código. Y al crear una forma de pago, Katuq te avisa si ese código ya lo tiene otra.",
+      "texto": "Al imprimir un pedido o ver su resumen, si la foto de un producto no carga ahora sale la imagen de «sin foto» en vez de un espacio en blanco.",
       "modulos": [
-        "ventas/pedidos",
-        "tesoreria",
-        "cartera",
-        "extras/formasPago"
+        "ventas/pedidos"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-17T20:00:10Z",
+      "tipo": "CORRIGE",
+      "texto": "Al imprimir un pedido o ver su resumen, si la foto de un producto no carga ahora sale la imagen de «sin foto» en vez de un espacio en blanco.",
+      "modulos": [
+        "ventas/pedidos"
+      ]
+    },
     {
       "fecha": "2026-12-17T19:20:34Z",
       "tipo": "CORRIGE",
@@ -488,16 +493,8 @@
       "modulos": [
         "cotizaciones/catalogos"
       ]
-    },
-    {
-      "fecha": "2026-12-10T21:37:51Z",
-      "tipo": "NUEVO",
-      "texto": "Ahora puedes descargar el código QR de tu catálogo por link, junto a Copiar y WhatsApp, para imprimirlo en tu vitrina, empaques o volantes. Lleva al mismo link.",
-      "modulos": [
-        "cotizaciones/catalogos"
-      ]
     }
   ],
-  "commit": "46e45b477c0aed3ffbec438283db0c9dcf1201cd",
+  "commit": "15f9ab62d7c8048fb7965036504465b9be7ef5cc",
   "cambiosSinCommit": 0
 }
