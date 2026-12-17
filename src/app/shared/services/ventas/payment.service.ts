@@ -5,7 +5,7 @@ import { HttpClient } from "@angular/common/http";
 import { environment } from "../../../../environments/environment";
 import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
 import { DatePipe } from "@angular/common";
-import { urlImagenAbsoluta } from "../../utils/imagen-producto";
+import { IMAGEN_PRODUCTO_POR_DEFECTO, urlImagenAbsoluta } from "../../utils/imagen-producto";
 import { PedidosUtilService } from "../../../components/ventas/service/pedidos.util.service";
 import { MaestroService } from "../../../shared/services/maestros/maestro.service";
 import { POSPedido } from "../../../components/pos/pos-modelo/pedido";
@@ -319,6 +319,23 @@ export class PaymentService extends BaseService {
     }
 
     return absoluta;
+  }
+
+  /**
+   * Imagen de «sin foto» con la dirección completa, para la impresión y el
+   * resumen del pedido. Ticket 1740 (ALMARA): el respaldo apuntaba a un archivo
+   * de `assets/images/` que no existe, y al fallar una foto quedaba un hueco.
+   */
+  private imagenSinFoto(): string {
+    return this.getValidImageUrl(IMAGEN_PRODUCTO_POR_DEFECTO) ?? IMAGEN_PRODUCTO_POR_DEFECTO;
+  }
+
+  /**
+   * Valor del `onerror` de una foto: la cambia por la de «sin foto» una sola vez
+   * (`this.onerror=null`), para que no reintente sin fin si esa tampoco carga.
+   */
+  private alFallarFoto(): string {
+    return `this.onerror=null;this.src='${this.imagenSinFoto()}'`;
   }
 
   /**
@@ -1196,7 +1213,7 @@ export class PaymentService extends BaseService {
             if (archivo.tipo === 'imagen') {
               archivosHtml += `
                 <div style="position: relative; display: inline-block;">
-                  <img src="${archivo.url}" onerror="this.src='assets/images/default-product.png'" alt="${archivo.nombre}"
+                  <img src="${archivo.url}" onerror="${this.alFallarFoto()}" alt="${archivo.nombre}"
                        style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid #dee2e6;">
                   <div style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7); color: white; font-size: 9px; padding: 2px 4px; text-align: center; border-radius: 0 0 4px 4px;">
                     ${archivo.nombre.length > 15 ? archivo.nombre.substring(0, 15) + '...' : archivo.nombre}
@@ -1474,7 +1491,7 @@ export class PaymentService extends BaseService {
       // producto suele venir relativa y sin resolver el PDF sale con el hueco.
       const imagenUrl =
         this.getValidImageUrl(producto?.crearProducto?.imagenesPrincipales?.[0]?.urls) ??
-        this.getValidImageUrl("assets/images/default-product.png");
+        this.imagenSinFoto();
       const tituloProducto =
         producto?.crearProducto?.titulo ?? "Producto no disponible";
       const referenciaProducto = producto?.identificacion?.referencia ?? "N/A";
@@ -1594,7 +1611,7 @@ export class PaymentService extends BaseService {
         carritoHtml += `
           <tr style="border-bottom: 1px solid #333;">
             <td style="padding: 4px; vertical-align: top;">
-              <img src="${imagenUrl}" onerror="this.src='assets/images/default-product.png'" width="40" height="40" style="display: block;">
+              <img src="${imagenUrl}" onerror="${this.alFallarFoto()}" width="40" height="40" style="display: block;">
             </td>
             <td style="padding: 4px; font-size: 10px; vertical-align: top;">
               <div style="font-weight: bold; color: #000; margin-bottom: 2px;">${tituloProducto}</div>
@@ -1695,7 +1712,7 @@ export class PaymentService extends BaseService {
                 carritoHtml += `<div style="margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px;">`;
                 nota.archivos.forEach((archivo) => {
                   if (archivo.tipo === 'imagen') {
-                    carritoHtml += `<img src="${archivo.url}" onerror="this.src='assets/images/default-product.png'" alt="${archivo.nombre}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 3px; border: 1px solid #dee2e6;">`;
+                    carritoHtml += `<img src="${archivo.url}" onerror="${this.alFallarFoto()}" alt="${archivo.nombre}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 3px; border: 1px solid #dee2e6;">`;
                   } else if (archivo.tipo === 'video') {
                     carritoHtml += `<video src="${archivo.url}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 3px; border: 1px solid #dee2e6;"></video>`;
                   } else {
@@ -1846,7 +1863,7 @@ export class PaymentService extends BaseService {
           </tr>
           <tr style="border-bottom: 1px solid ${styles.colors.divider};">
             <td style="padding: ${styles.spacing.lg} ${styles.spacing.md};">
-              <img src="${imagenUrl}" onerror="this.src='assets/images/default-product.png'" width="60" height="60" style="border-radius: ${styles.borderRadius.md}; vertical-align: middle; margin-right: ${styles.spacing.md};">
+              <img src="${imagenUrl}" onerror="${this.alFallarFoto()}" width="60" height="60" style="border-radius: ${styles.borderRadius.md}; vertical-align: middle; margin-right: ${styles.spacing.md};">
               <div style="display: inline-block; vertical-align: middle;">
                 <div style="font-size: ${styles.typography.body}; color: ${styles.colors.black}; font-weight: ${styles.typography.semibold}; line-height: 1.4;">
                   <!-- Ticket 1226: la cantidad va al lado del producto y grande, para no despachar de más o de menos -->
