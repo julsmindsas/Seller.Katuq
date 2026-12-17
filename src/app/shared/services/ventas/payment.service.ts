@@ -2225,7 +2225,7 @@ export class PaymentService extends BaseService {
     const encabezadoUrl = empresaActual.imageEmail?.encabezado || ""; // URL por defecto si no existe
     const pieDePaginaUrl = empresaActual.imageEmail?.piepagina || ""; // URL por defecto si no existe
     const imgPublicidad =
-      "https://firebasestorage.googleapis.com/v0/b/julsmind-katuq.appspot.com/o/Empresas%2FJulsmind%2Fimagenes%2FEmail%2FPublicidad%2FContactanos.png?alt=media&token=5df01a71-6869-40cb-a4c4-d2a2675c1a0f";
+      "https://d938ooj87gmqs.cloudfront.net/Empresas/Julsmind/imagenes/Email/Publicidad/Contactanos.png";
 
     const textoEncabezado = !isComanda
       ? `¡Tu pedido ha sido registrado con éxito!`

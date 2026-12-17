@@ -1882,7 +1882,7 @@ export class CotizacionEditorComponent implements OnInit, OnDestroy {
   // Encabezado y pie de página de la empresa + publicidad de Katuq al final,
   // tomados de `currentCompany.imageEmail` (igual que payment.service.ts).
   private readonly KATUQ_AD_URL =
-    "https://firebasestorage.googleapis.com/v0/b/julsmind-katuq.appspot.com/o/Empresas%2FJulsmind%2Fimagenes%2FEmail%2FPublicidad%2FContactanos.png?alt=media&token=5df01a71-6869-40cb-a4c4-d2a2675c1a0f";
+    "https://d938ooj87gmqs.cloudfront.net/Empresas/Julsmind/imagenes/Email/Publicidad/Contactanos.png";
 
   private get _companyImageEmail(): any {
     const e: any = this.security.getCompanyInformationLogged();
