@@ -1,35 +1,41 @@
 {
-  "version": "2026.12.16.1 - 16 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-16T22:52:19.250Z",
+  "version": "2026.12.17.1 - 17 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-17T15:25:51.960Z",
   "notas": [
     {
-      "fecha": "2026-12-16T16:23:59Z",
+      "fecha": "2026-12-17T13:55:43Z",
       "tipo": "CORRIGE",
-      "texto": "Los comprobantes de pago, los adjuntos de soporte y las demás subidas de archivos vuelven a funcionar, y si una falla la ventana te explica qué pasó en vez de quedarse en «Subiendo…»."
-    },
-    {
-      "fecha": "2026-12-16T16:23:59Z",
-      "tipo": "CORRIGE",
-      "texto": "Al editar un pedido, el producto que agregas sale de la bodega que escogiste y se revisa que tenga existencias.",
+      "texto": "Al emitir una factura electrónica ahora ves una ventana que confirma que la DIAN la aceptó, con su número, y el formulario ya no se queda lleno y bloqueado.",
       "modulos": [
-        "ventas"
+        "facturacion-electronica"
       ]
     },
     {
-      "fecha": "2026-12-16T16:23:59Z",
-      "tipo": "NUEVO",
-      "texto": "Opttia puede proponerte en el chat cambiar el estado de un pedido, y solo lo cambia cuando tú lo apruebas."
-    },
-    {
-      "fecha": "2026-12-16T18:27:25Z",
-      "tipo": "MEJORA",
-      "texto": "En el listado de productos, la etiqueta Shopify y el filtro por canal Shopify ahora muestran solo los productos que están a la venta en tu tienda de Shopify.",
+      "fecha": "2026-12-17T13:55:43Z",
+      "tipo": "CORRIGE",
+      "texto": "En Facturación electrónica, el enlace al pedido ahora abre ese pedido aunque sea de otro día, en vez de mostrar la lista vacía.",
       "modulos": [
-        "productos"
+        "facturacion-electronica"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-17T13:55:43Z",
+      "tipo": "CORRIGE",
+      "texto": "Al emitir una factura electrónica ahora ves una ventana que confirma que la DIAN la aceptó, con su número, y el formulario ya no se queda lleno y bloqueado.",
+      "modulos": [
+        "facturacion-electronica"
+      ]
+    },
+    {
+      "fecha": "2026-12-17T13:55:43Z",
+      "tipo": "CORRIGE",
+      "texto": "En Facturación electrónica, el enlace al pedido ahora abre ese pedido aunque sea de otro día, en vez de mostrar la lista vacía.",
+      "modulos": [
+        "facturacion-electronica"
+      ]
+    },
     {
       "fecha": "2026-12-16T18:27:25Z",
       "tipo": "MEJORA",
@@ -489,21 +495,8 @@
       "fecha": "2026-12-10T21:30:00Z",
       "tipo": "NUEVO",
       "texto": "En el menú de tu perfil, arriba a la derecha, está «Lleva Katuq en tu celular»: escanea el código con tu iPhone o iPad y descarga la app de Katuq."
-    },
-    {
-      "fecha": "2026-12-10T21:16:28Z",
-      "tipo": "MEJORA",
-      "texto": "Mientras terminas de configurar tu negocio, el Inicio te muestra qué te falta para empezar a vender, cuánto llevas y te lleva directo a la pantalla de cada cosa."
-    },
-    {
-      "fecha": "2026-12-10T21:09:09Z",
-      "tipo": "NUEVO",
-      "texto": "En el chat de Opttia ahora tienes el botón «¿Cómo funciona esto?»: Opttia te explica la pantalla en la que estás con el Centro de ayuda, y los artículos que te cite se abren sin salir de Katuq.",
-      "modulos": [
-        "centro-de-ayuda"
-      ]
     }
   ],
-  "commit": "08dd34621acde276734258e4bffdb31090be5b12",
+  "commit": "897bb74d23be6bc5b0c5e6c98a992c8ee9e56364",
   "cambiosSinCommit": 0
 }
