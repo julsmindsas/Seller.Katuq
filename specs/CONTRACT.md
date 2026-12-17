@@ -15714,3 +15714,16 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Después:** apagar Google Storage, con el sí de Daniel porque no tiene vuelta atrás. Siguen en Google: Realtime Database, notificaciones push, el Hosting del Seller y Maps.
 - **Decisión de Daniel, 17-dic:** no se le baja el plan a ningún comercio por la membresía vencida (CAFE ESCOBAR, MUNDO SORPRESA, Baudio).
 - **Siguiente D libre:** D-844.
+
+### 2026-12-17 — Tickets 1718, 1729 y 1741 publicados: backend `d7e1b799` y Seller 2026.12.17.8 (Daniel con Claude)
+
+- **Sí de Daniel** («has git pull y publica todo») a los tres arreglos que estaban listos sin subir. Pull hecho en Seller, backend y Support (merge, sin rebase); lo que otras sesiones tenían sin commitear quedó igual.
+- **Backend, tres commits sobre `2db1838a`, desplegados a las 5:58 p. m.** (producción pasó de `b67ab23a` a `d7e1b799`; el despliegue también llevó `ddfbe82e` y `2db1838a`, que solo traen scripts):
+  - `7412e24f` ticket 1718: el pedido de Shopify que crea el flujo queda ligado a la ficha de su cliente y conserva la liga si Shopify lo reenvía (`services/shopify/helpers/customer.js`, `services/flows/nodes/internal/katuq-order-upsert.action.js`).
+  - `2eb7de5e` ticket 1729: una cuenta de cobro con el pedido anulado no sale en «Membresías por enviar», no se edita y no se le emite factura (`services/billing/carteraMembresias.js`).
+  - `d7e1b799` ticket 1741: «C/ Saldo» no cuenta saldos menores a $1 (`controllers/orders.js`, misma tolerancia de Tesorería).
+- **Pruebas con los tres juntos:** nodo de Shopify 10/10, cuentas anuladas 10/10, orderSplitFlow 3/3, orderSplit 8/8, historialPedido.creacionLlamadores 4/4, warehouseAllocationShadow 6/6, las 23 de flows, membershipInvoicing 34/34, cicloFacturacion 20 y avisoPrevioCorte 13. Las dos pruebas nuevas quedan locales (D-566).
+- **Seller 2026.12.17.8**, compilado en copia limpia desde `bcb9260e`, sin errores: `266835fb` (los pedidos cancelados no salen ni suman en «Desde pedidos» de Facturación, ticket 1729), `350c2e97` («C/ Saldo» no cuenta ni filtra saldos menores a $1, ticket 1741) y sus dos notas de versión.
+- **Verificado en producción, solo lectura:** «Membresías por enviar» lista 4 cuentas (ind-000002, 4, 6 y 13; antes 9); el nodo que crea los pedidos de Shopify carga con el ligado; el API reinició sin errores. Desde el despliegue no ha entrado ningún pedido de Shopify de OH MY STORE: el 1718 se confirma con el primero que entre ligado.
+- **Falta:** ver en pantalla los cambios del Seller (no hay sesión abierta en Chrome); las tres decisiones del 1741 (los 101 saldos que ya existen, «Ajuste al peso» menor a $1 y redondear al peso los pedidos nuevos); el próximo cobro de Mundo Sorpresa antes del 19-dic 6:53 a. m.; ligar los 22 pedidos viejos de Shopify que encuentran su ficha (cambio de datos, primero simulación).
+- **No se subió** lo de TikTok Shop de la otra sesión (sigue local, espera su propio sí).

@@ -1,8 +1,41 @@
 {
-  "version": "2026.12.17.7 - 17 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-17T22:30:33.174Z",
-  "notas": [],
+  "version": "2026.12.17.8 - 17 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-17T23:00:17.946Z",
+  "notas": [
+    {
+      "fecha": "2026-12-17T23:00:09Z",
+      "tipo": "CORRIGE",
+      "texto": "En Facturación, los pedidos cancelados ya no salen en «Desde pedidos» ni cuentan como pendientes por facturar.",
+      "modulos": [
+        "facturacion-electronica"
+      ]
+    },
+    {
+      "fecha": "2026-12-17T23:00:09Z",
+      "tipo": "CORRIGE",
+      "texto": "En Pedidos, «C/ Saldo» ya no cuenta los pedidos a los que solo les faltan centavos (menos de $1).",
+      "modulos": [
+        "ventas/pedidos"
+      ]
+    }
+  ],
   "recientes": [
+    {
+      "fecha": "2026-12-17T23:00:09Z",
+      "tipo": "CORRIGE",
+      "texto": "En Facturación, los pedidos cancelados ya no salen en «Desde pedidos» ni cuentan como pendientes por facturar.",
+      "modulos": [
+        "facturacion-electronica"
+      ]
+    },
+    {
+      "fecha": "2026-12-17T23:00:09Z",
+      "tipo": "CORRIGE",
+      "texto": "En Pedidos, «C/ Saldo» ya no cuenta los pedidos a los que solo les faltan centavos (menos de $1).",
+      "modulos": [
+        "ventas/pedidos"
+      ]
+    },
     {
       "fecha": "2026-12-17T21:27:53Z",
       "tipo": "CORRIGE",
@@ -468,24 +501,8 @@
       "modulos": [
         "comunicaciones/bandeja"
       ]
-    },
-    {
-      "fecha": "2026-12-10T22:03:08Z",
-      "tipo": "MEJORA",
-      "texto": "Al conectar Instagram o Facebook, si la conexión no se completa ahora te decimos si la cancelaste o si Meta no la aprobó, y qué hacer para intentarlo de nuevo.",
-      "modulos": [
-        "integrations"
-      ]
-    },
-    {
-      "fecha": "2026-12-10T22:01:19Z",
-      "tipo": "CORRIGE",
-      "texto": "En Integraciones, la tarjeta de WhatsApp Business ya muestra tu número conectado en vez de «el número de Katuq».",
-      "modulos": [
-        "integrations"
-      ]
     }
   ],
-  "commit": "49925e0fe03d29e2ccbd65dbae61bbbf0110a4a8",
+  "commit": "bcb9260ec56481c01f10606b11036f9e3368d41e",
   "cambiosSinCommit": 0
 }
