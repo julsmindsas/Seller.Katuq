@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { defer, Subscription } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 import Swal from 'sweetalert2';
@@ -21,9 +21,13 @@ export class InvoiceComposerComponent implements OnInit, OnDestroy {
   @Output() issued = new EventEmitter<void>();
   @Output() documentsRequested = new EventEmitter<void>();
   @ViewChild(ManualInvoiceFormComponent) manualForm?: ManualInvoiceFormComponent;
+  /** Ticket 1724: el aviso del resultado, para llevar la vista hasta él después de emitir. */
+  @ViewChild('statusBox') statusBox?: ElementRef<HTMLElement>;
   mode: 'manual' | 'order' = 'manual';
   companyId: string;
   loading = false;
+  /** Ticket 1724: la factura va camino a la DIAN (distinto de revisar o consultar). */
+  emitting = false;
   preview: InvoicePreview | null = null;
   selection: InvoiceSelection | null = null;
   record: InvoiceRequest | null = null;
@@ -295,17 +299,55 @@ export class InvoiceComposerComponent implements OnInit, OnDestroy {
     if (!this.canEmit || !this.preview) return;
     this.phase = 'submit';
     if (!this.remember()) return;
-    this.loading = true; this.confirmed = false; this.error = '';
+    this.loading = true; this.emitting = true; this.confirmed = false; this.error = '';
     this.request = defer(() => this.invoices.submit(this.requestId, this.preview!.fingerprint))
-      .pipe(finalize(() => this.loading = false)).subscribe({
-        next: record => this.adopt(record),
+      .pipe(finalize(() => { this.loading = false; this.emitting = false; })).subscribe({
+        next: record => { this.adopt(record); this.showResult(record); },
         error: error => {
           if (this.companyChanged) return;
           this.error = this.message(error);
           // Sólo un rechazo explícito antes del envío permite revisar; timeout/5xx son inciertos.
           if (!(error?.status >= 400 && error?.status < 500)) this.unknown = true;
+          this.scrollToStatus();
         },
       });
+  }
+  /** Ticket 1724: la factura ya salió; el formulario lleno y bloqueado se oculta para que no parezca congelado. */
+  get issuedHere(): boolean { return this.record?.status === 'accepted'; }
+  /**
+   * Ticket 1724: el resultado de emitir se ve donde el usuario está mirando. Aceptada: ventana con el número
+   * y qué sigue. Cualquier otro resultado: la vista baja hasta el aviso, que ya trae el mensaje y las acciones.
+   */
+  private showResult(record: InvoiceRequest): void {
+    if (this.companyChanged || record.requestId !== this.requestId) return;
+    this.scrollToStatus();
+    if (record.status !== 'accepted') return;
+    const invoice = record.invoice;
+    const delivery = invoice?.emailDelivery;
+    const lines = [
+      this.translate.instant(invoice?.artifactsAvailable ? 'facturacionElectronica.invoiceComposer.pdfYXmlGuardadosPuedes' : 'facturacionElectronica.invoiceComposer.laFacturaEstaAceptadaPero'),
+      delivery?.sent ? this.translate.instant('facturacionElectronica.invoiceComposer.correoEnviadoAReferenciaEl', { recipient: delivery.recipient, messageId: delivery.messageId })
+        : delivery?.requested ? this.translate.instant('facturacionElectronica.invoiceComposer.noSePudoEnviarEl', { error: delivery.error })
+        : delivery ? this.translate.instant('facturacionElectronica.invoiceComposer.noSeSolicitoEnvioPor') : '',
+    ].filter(Boolean);
+    Swal.fire({
+      icon: 'success',
+      title: this.translate.instant('facturacionElectronica.composer.facturaAceptadaPorLaDian') + (invoice?.number ? ' · ' + invoice.number : ''),
+      text: lines.join(' '),
+      showDenyButton: true, showCancelButton: true,
+      confirmButtonText: this.translate.instant('facturacionElectronica.invoiceComposer.prepararOtraFactura'),
+      denyButtonText: this.translate.instant('facturacionElectronica.invoiceComposer.verFacturasYNotas'),
+      cancelButtonText: this.translate.instant('comun.cerrar'),
+      confirmButtonColor: '#6c4ce0', denyButtonColor: '#6B6880',
+    }).then(result => {
+      // Si mientras tanto cambió de factura o de comercio, la ventana ya no manda.
+      if (this.companyChanged || this.record?.requestId !== record.requestId) return;
+      if (result.isConfirmed) this.startNew();
+      else if (result.isDenied) this.documentsRequested.emit();
+    });
+  }
+  private scrollToStatus(): void {
+    setTimeout(() => this.statusBox?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   }
   refreshStatus(): void {
     if (this.loading || this.companyChanged || !this.requestId) return;

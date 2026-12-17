@@ -24,7 +24,7 @@
       <div class="composer-message composer-message--error" role="alert" *ngIf="error">{{ error }}</div>
       <div class="composer-message composer-message--error" role="alert" *ngIf="storageError">{{ storageError }}</div>
 
-      <div class="composer-message composer-message--status" *ngIf="record || unknown" [class.composer-message--error]="record?.status === 'rejected' || record?.status === 'failed'" [class.composer-message--ok]="record?.status === 'accepted'" [attr.role]="record?.status === 'rejected' || record?.status === 'failed' ? 'alert' : 'status'">
+      <div #statusBox class="composer-message composer-message--status" *ngIf="record || unknown" [class.composer-message--error]="record?.status === 'rejected' || record?.status === 'failed'" [class.composer-message--ok]="record?.status === 'accepted'" [attr.role]="record?.status === 'rejected' || record?.status === 'failed' ? 'alert' : 'status'">
         <strong>{{ statusTitle }}{{ record?.invoice?.number ? ' · ' + record?.invoice?.number : '' }}</strong>
         <p *ngIf="record?.message">{{ record?.message }}</p>
         <p *ngIf="record?.status === 'ready' && record?.delivery" [class.composer-message--error]="!record.delivery.ready">{{ record.delivery.message }}</p>
@@ -73,11 +73,11 @@
         </section>
       </ng-template>
 
-      <app-manual-invoice-form [hidden]="mode !== 'manual' || restored" [companyId]="companyId" [disabled]="editorDisabled" (saveDraft)="saveDraft($event)" (review)="reviewManual($event)" (edited)="invalidate()">
+      <app-manual-invoice-form [hidden]="mode !== 'manual' || restored || issuedHere" [companyId]="companyId" [disabled]="editorDisabled" (saveDraft)="saveDraft($event)" (review)="reviewManual($event)" (edited)="invalidate()">
         <ng-container *ngIf="mode === 'manual' && !restored"><ng-container *ngTemplateOutlet="observationsField"></ng-container></ng-container>
       </app-manual-invoice-form>
-      <ng-container *ngIf="mode === 'order' && !restored"><ng-container *ngTemplateOutlet="observationsField"></ng-container></ng-container>
-      <app-invoice-order-picker *ngIf="mode === 'order' && !restored" [companyId]="companyId" [disabled]="editorDisabled" (selected)="reviewOrder($event)"></app-invoice-order-picker>
+      <ng-container *ngIf="mode === 'order' && !restored && !issuedHere"><ng-container *ngTemplateOutlet="observationsField"></ng-container></ng-container>
+      <app-invoice-order-picker *ngIf="mode === 'order' && !restored && !issuedHere" [companyId]="companyId" [disabled]="editorDisabled" (selected)="reviewOrder($event)"></app-invoice-order-picker>
 
       <div class="invoice-panel" *ngIf="restored">
         <ng-container *ngIf="pending; else savedInvoice">
@@ -120,7 +120,7 @@
           </ng-template>
         </ng-container>
 
-        <div class="composer-empty" *ngIf="loading" role="status"><i class="pi pi-spin pi-spinner"></i><p>{{ 'facturacionElectronica.invoiceComposer.validandoDatosYCalculandoEl' | translate }}</p></div>
+        <div class="composer-empty" *ngIf="loading" role="status"><i class="pi pi-spin pi-spinner"></i><p>{{ (emitting ? 'facturacionElectronica.invoiceComposer.enviandoLaFacturaALaDian' : 'facturacionElectronica.invoiceComposer.validandoDatosYCalculandoEl') | translate }}</p></div>
 
         <!-- Revisado -->
         <ng-container *ngIf="preview && !loading">

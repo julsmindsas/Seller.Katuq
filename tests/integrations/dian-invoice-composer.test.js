@@ -31,6 +31,8 @@ function loadClass(file, extras = {}) {
     Component: () => value => value, Input: () => () => {}, Output: () => () => {}, ViewChild: () => () => {},
     ManualInvoiceFormComponent: {}, InvoiceCustomerPickerComponent: {},
     crypto: require('node:crypto').webcrypto, localStorage: storageFixture(),
+    // Ticket 1724: llevar la vista al aviso espera un turno; en las pruebas no hay pantalla que mover.
+    setTimeout: () => 0,
     defer, finalize, Date, ...extras };
   vm.runInNewContext(js, globals);
   const Cls = Object.values(globals.exports)[0];
@@ -115,7 +117,7 @@ test('una revisión perdida que nunca se envió permite abrir una nueva, sin rei
 });
 
 test('un clic durante un envío real no lo cancela ni borra su resultado al terminar', () => {
-  const Composer=loadClass('invoice-composer.component.ts');const response=new Subject();let sends=0;
+  const Composer=loadClass('invoice-composer.component.ts',{Swal:{fire:()=>new Promise(()=>{})}});const response=new Subject();let sends=0;
   const composer=new Composer({submit:()=>{sends++;return response;}},{getActiveCompanyId:()=> 'ShopA'});
   composer.integration={enabled:true,config:{environment:'produccion'}};
   composer.requestId='current-invoice-0001';composer.record={status:'ready'};composer.preview={fingerprint:'unit'};composer.confirmed=true;
@@ -123,6 +125,58 @@ test('un clic durante un envío real no lo cancela ni borra su resultado al term
   assert.equal(sends,1);assert.equal(composer.loading,true);
   response.next({requestId:'current-invoice-0001',status:'accepted',source:'manual',preview:{},invoice:{number:'UNIT1'}});response.complete();
   assert.equal(composer.record.status,'accepted');assert.equal(composer.requestId,'current-invoice-0001');
+});
+
+// Ticket 1724: al emitir no se veía la confirmación y el formulario lleno y bloqueado parecía congelado.
+function emisionFixture(resultado, respuestaVentana) {
+  const ventanas=[];let abiertos=0,resets=0;
+  const Composer=loadClass('invoice-composer.component.ts',{Swal:{fire:opciones=>{ventanas.push(opciones);return Promise.resolve(respuestaVentana);}}});
+  const composer=new Composer({submit:id=>of({requestId:id,source:'manual',preview:{},...resultado})},{getActiveCompanyId:()=> 'ShopA'});
+  composer.integration={enabled:true,config:{environment:'produccion'}};
+  composer.manualForm={form:{dirty:false},resetDraft(){resets++;}};
+  composer.documentsRequested={emit:()=>{abiertos++;}};
+  composer.requestId='emision-unit-0001';composer.record={requestId:'emision-unit-0001',status:'ready'};composer.preview={fingerprint:'unit'};composer.confirmed=true;
+  return {composer,ventanas,abiertos:()=>abiertos,resets:()=>resets};
+}
+test('al aceptar la DIAN se abre una ventana con el número y el correo, y el formulario deja de verse', async () => {
+  const aceptada={status:'accepted',invoice:{number:'JULS52',artifactsAvailable:true,emailDelivery:{requested:true,sent:true,recipient:'cliente@example.invalid',messageId:'m-1'}}};
+  const f=emisionFixture(aceptada,{isConfirmed:false,isDenied:false});
+  assert.equal(f.composer.issuedHere,false);
+  f.composer.emitInvoice();
+  assert.equal(f.ventanas.length,1);assert.equal(f.ventanas[0].icon,'success');
+  assert.match(f.ventanas[0].title,/Factura aceptada por la DIAN · JULS52/);
+  assert.match(f.ventanas[0].text,/PDF y XML guardados/);assert.match(f.ventanas[0].text,/cliente@example\.invalid/);
+  assert.equal(f.ventanas[0].html,undefined);
+  assert.equal(f.composer.issuedHere,true);assert.equal(f.composer.emitting,false);assert.equal(f.composer.loading,false);
+  await Promise.resolve();await Promise.resolve();
+  // Cerrar la ventana no borra la factura emitida ni abre otra pantalla.
+  assert.equal(f.composer.record.status,'accepted');assert.equal(f.resets(),0);assert.equal(f.abiertos(),0);
+});
+test('la ventana de factura aceptada lleva a preparar otra o a Facturas y notas', async () => {
+  const aceptada={status:'accepted',invoice:{number:'JULS52'}};
+  const otra=emisionFixture(aceptada,{isConfirmed:true,isDenied:false});
+  otra.composer.emitInvoice();await Promise.resolve();await Promise.resolve();
+  assert.equal(otra.resets(),1);assert.equal(otra.composer.record,null);assert.equal(otra.composer.requestId,'');assert.equal(otra.abiertos(),0);
+  const lista=emisionFixture(aceptada,{isConfirmed:false,isDenied:true});
+  lista.composer.emitInvoice();await Promise.resolve();await Promise.resolve();
+  assert.equal(lista.abiertos(),1);assert.equal(lista.resets(),0);assert.equal(lista.composer.record.status,'accepted');
+});
+test('un resultado que no es aceptación no abre la ventana de éxito ni oculta el formulario', () => {
+  for (const status of ['processing','uncertain','rejected','failed']) {
+    const f=emisionFixture({status,message:'Unit'},{isConfirmed:true});
+    f.composer.emitInvoice();
+    assert.equal(f.ventanas.length,0,status);assert.equal(f.composer.issuedHere,false,status);assert.equal(f.composer.emitting,false,status);
+  }
+});
+test('la pantalla de factura lleva la vista al aviso y distingue «enviando» de «validando»', () => {
+  const html=fs.readFileSync(path.resolve(__dirname,'../../src/app/components/facturacion-electronica/composer/invoice-composer.component.html'),'utf8');
+  assert.match(html,/<div #statusBox class="composer-message composer-message--status"/);
+  assert.match(html,/emitting \? 'facturacionElectronica\.invoiceComposer\.enviandoLaFacturaALaDian'/);
+  assert.match(html,/<app-manual-invoice-form \[hidden\]="mode !== 'manual' \|\| restored \|\| issuedHere"/);
+  for (const lang of ['es','en','pt','de']) {
+    const dic=JSON.parse(fs.readFileSync(path.resolve(__dirname,`../../src/assets/i18n/${lang}.json`),'utf8'));
+    assert.ok(dic['facturacionElectronica.invoiceComposer.enviandoLaFacturaALaDian'],lang);
+  }
 });
 
 test('Nueva factura protege datos sin guardar y limpia sólo después de confirmar', () => {

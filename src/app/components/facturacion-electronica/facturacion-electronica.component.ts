@@ -431,9 +431,13 @@ export class FacturacionElectronicaComponent implements OnInit, OnDestroy {
     this.abrirPedido(document.pedido?.numero);
   }
 
-  /** Ticket 1277: «Desde pedidos» también abre el pedido antes de facturarlo. */
+  /**
+   * Ticket 1277: «Desde pedidos» también abre el pedido antes de facturarlo.
+   * Ticket 1728: va con `buscar`, que abre la lista en el día del pedido y con su número buscado.
+   * Con `nroPedido` la lista quedaba en la fecha de hoy y un pedido de otro día salía en 0 resultados.
+   */
   abrirPedido(numero?: string | null): void {
-    if (numero) this.router.navigate(['/ventas/pedidos'], { queryParams: { nroPedido: numero } });
+    if (numero) this.router.navigate(['/ventas/pedidos'], { queryParams: { buscar: numero } });
   }
 
   get selectableOrders(): any[] {

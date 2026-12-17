@@ -3612,6 +3612,7 @@
     "facturacionElectronica.invoiceComposer.conObservacionesParaElCliente": "Mit Bemerkungen für den Kunden",
     "facturacionElectronica.invoiceComposer.revisaAntesDeEnviar": "Vor dem Senden prüfen",
     "facturacionElectronica.invoiceComposer.validandoDatosYCalculandoEl": "Daten werden geprüft und die Zusammenfassung berechnet…",
+    "facturacionElectronica.invoiceComposer.enviandoLaFacturaALaDian": "Die Rechnung wird an die DIAN gesendet… Diese Seite nicht schliessen oder neu laden.",
     "facturacionElectronica.invoiceComposer.noSeConfirmoAceptacionNi": "Weder die Akzeptanz noch der E-Mail-Versand wurden bestätigt. Die Statusabfrage sendet die Rechnung nicht erneut.",
     "facturacionElectronica.invoiceComposer.laFacturaLlegaraA": "Die Rechnung geht an",
     "facturacionElectronica.invoiceComposer.iva2": "× {{unitPrice}} · MWST {{ivaPct}} %",

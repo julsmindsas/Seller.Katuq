@@ -3792,6 +3792,7 @@
   "facturacionElectronica.invoiceComposer.conObservacionesParaElCliente": "With notes for the customer",
   "facturacionElectronica.invoiceComposer.revisaAntesDeEnviar": "Review before sending",
   "facturacionElectronica.invoiceComposer.validandoDatosYCalculandoEl": "Validating data and calculating the summary…",
+  "facturacionElectronica.invoiceComposer.enviandoLaFacturaALaDian": "Sending the invoice to DIAN… Do not close or reload this page.",
   "facturacionElectronica.invoiceComposer.noSeConfirmoAceptacionNi": "Neither acceptance nor email delivery was confirmed. Checking the status doesn't resend the invoice.",
   "facturacionElectronica.invoiceComposer.laFacturaLlegaraA": "The invoice will be sent to",
   "facturacionElectronica.invoiceComposer.iva2": "× {{unitPrice}} · VAT {{ivaPct}} %",

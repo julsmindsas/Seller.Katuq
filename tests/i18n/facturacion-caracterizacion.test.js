@@ -44,7 +44,7 @@ function cargarClase(archivo, extras = {}) {
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     window: { confirm: () => true },
     MONTHS: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
-    Swal: { fire: () => Promise.resolve({ isConfirmed: true }) }, defer, finalize, Date, ...extras };
+    Swal: { fire: () => Promise.resolve({ isConfirmed: true }) }, setTimeout: () => 0, defer, finalize, Date, ...extras };
   vm.runInNewContext(js, globales);
   return Object.values(globales.exports)[0];
 }

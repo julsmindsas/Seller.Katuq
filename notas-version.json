@@ -351,5 +351,7 @@
   {"fecha": "2026-12-16T16:23:59Z", "tipo": "CORRIGE", "texto": "Los comprobantes de pago, los adjuntos de soporte y las demás subidas de archivos vuelven a funcionar, y si una falla la ventana te explica qué pasó en vez de quedarse en «Subiendo…»."},
   {"fecha": "2026-12-16T16:23:59Z", "tipo": "CORRIGE", "modulos": ["ventas"], "texto": "Al editar un pedido, el producto que agregas sale de la bodega que escogiste y se revisa que tenga existencias."},
   {"fecha": "2026-12-16T16:23:59Z", "tipo": "NUEVO", "texto": "Opttia puede proponerte en el chat cambiar el estado de un pedido, y solo lo cambia cuando tú lo apruebas."},
-  {"fecha": "2026-12-16T18:27:25Z", "tipo": "MEJORA", "modulos": ["productos"], "texto": "En el listado de productos, la etiqueta Shopify y el filtro por canal Shopify ahora muestran solo los productos que están a la venta en tu tienda de Shopify."}
+  {"fecha": "2026-12-16T18:27:25Z", "tipo": "MEJORA", "modulos": ["productos"], "texto": "En el listado de productos, la etiqueta Shopify y el filtro por canal Shopify ahora muestran solo los productos que están a la venta en tu tienda de Shopify."},
+  {"fecha": "2026-12-17T13:55:43Z", "tipo": "CORRIGE", "modulos": ["facturacion-electronica"], "texto": "Al emitir una factura electrónica ahora ves una ventana que confirma que la DIAN la aceptó, con su número, y el formulario ya no se queda lleno y bloqueado."},
+  {"fecha": "2026-12-17T13:55:43Z", "tipo": "CORRIGE", "modulos": ["facturacion-electronica"], "texto": "En Facturación electrónica, el enlace al pedido ahora abre ese pedido aunque sea de otro día, en vez de mostrar la lista vacía."}
 ]

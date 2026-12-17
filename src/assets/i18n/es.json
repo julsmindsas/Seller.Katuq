@@ -3612,6 +3612,7 @@
   "facturacionElectronica.invoiceComposer.conObservacionesParaElCliente": "Con observaciones para el cliente",
   "facturacionElectronica.invoiceComposer.revisaAntesDeEnviar": "Revisa antes de enviar",
   "facturacionElectronica.invoiceComposer.validandoDatosYCalculandoEl": "Validando datos y calculando el resumen…",
+  "facturacionElectronica.invoiceComposer.enviandoLaFacturaALaDian": "Enviando la factura a la DIAN… No cierres ni recargues esta página.",
   "facturacionElectronica.invoiceComposer.noSeConfirmoAceptacionNi": "No se confirmó aceptación ni envío de correo. Consultar estado no reenvía la factura.",
   "facturacionElectronica.invoiceComposer.laFacturaLlegaraA": "La factura llegará a",
   "facturacionElectronica.invoiceComposer.iva2": "× {{unitPrice}} · IVA {{ivaPct}} %",

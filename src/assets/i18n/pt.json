@@ -3780,6 +3780,7 @@
   "facturacionElectronica.invoiceComposer.conObservacionesParaElCliente": "Com observações para o cliente",
   "facturacionElectronica.invoiceComposer.revisaAntesDeEnviar": "Revise antes de enviar",
   "facturacionElectronica.invoiceComposer.validandoDatosYCalculandoEl": "Validando dados e calculando o resumo…",
+  "facturacionElectronica.invoiceComposer.enviandoLaFacturaALaDian": "Enviando a fatura para a DIAN… Não feche nem recarregue esta página.",
   "facturacionElectronica.invoiceComposer.noSeConfirmoAceptacionNi": "Não foi confirmada a aceitação nem o envio do e-mail. Consultar o status não reenvia a fatura.",
   "facturacionElectronica.invoiceComposer.laFacturaLlegaraA": "A fatura chegará a",
   "facturacionElectronica.invoiceComposer.iva2": "× {{unitPrice}} · IVA {{ivaPct}} %",
