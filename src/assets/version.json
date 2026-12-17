@@ -1,25 +1,31 @@
 {
-  "version": "2026.12.17.3 - 17 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-17T18:21:27.484Z",
+  "version": "2026.12.17.4 - 17 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-17T19:21:09.173Z",
   "notas": [
     {
-      "fecha": "2026-12-17T15:58:28Z",
-      "tipo": "NUEVO",
-      "texto": "Si llevas tu contabilidad en Aliaddo, ahora puedes conectarlo en Conexiones: Katuq factura allá tus pedidos pagados, trae el inventario que registras en Aliaddo y usa tus centros de costos.",
-      "modulos": [
-        "integrations"
-      ]
-    },
-    {
-      "fecha": "2026-12-17T18:14:07Z",
+      "fecha": "2026-12-17T19:20:34Z",
       "tipo": "CORRIGE",
-      "texto": "Las facturas de SIIGO que salen solas al crear el pedido ya no se rechazan por no llevar el tipo de factura, y si una no sale, el aviso te dice de qué pedido es y qué hacer.",
+      "texto": "Al registrar un pago ya queda guardada la forma de pago que escogiste, aunque tengas dos formas de pago con el mismo código. Y al crear una forma de pago, Katuq te avisa si ese código ya lo tiene otra.",
       "modulos": [
-        "ventas"
+        "ventas/pedidos",
+        "tesoreria",
+        "cartera",
+        "extras/formasPago"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-17T19:20:34Z",
+      "tipo": "CORRIGE",
+      "texto": "Al registrar un pago ya queda guardada la forma de pago que escogiste, aunque tengas dos formas de pago con el mismo código. Y al crear una forma de pago, Katuq te avisa si ese código ya lo tiene otra.",
+      "modulos": [
+        "ventas/pedidos",
+        "tesoreria",
+        "cartera",
+        "extras/formasPago"
+      ]
+    },
     {
       "fecha": "2026-12-17T18:14:07Z",
       "tipo": "CORRIGE",
@@ -490,16 +496,8 @@
       "modulos": [
         "cotizaciones/catalogos"
       ]
-    },
-    {
-      "fecha": "2026-12-10T21:34:00Z",
-      "tipo": "MEJORA",
-      "texto": "Al abrir un pedido que llegó por tu sitio web ves de qué publicidad vino: la fuente (por ejemplo Meta o Google), la campaña y el anuncio.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
     }
   ],
-  "commit": "97a61bcfebd71c1208694096b5c8bcf5e8c8e22d",
+  "commit": "46e45b477c0aed3ffbec438283db0c9dcf1201cd",
   "cambiosSinCommit": 0
 }
