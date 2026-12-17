@@ -6534,8 +6534,9 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
     // Fallback: cálculo local (solo página actual)
     return this.getFilteredOrders().filter((pedido) => {
       const tieneAnticipo = pedido.anticipo && pedido.anticipo > 0;
+      // Ticket 1741: un saldo menor a $1 ya cuenta como pagado (tolerancia de Tesorería).
       const tieneSaldoPendiente =
-        pedido.faltaPorPagar && pedido.faltaPorPagar > 0;
+        pedido.faltaPorPagar && pedido.faltaPorPagar >= 1;
       return tieneAnticipo && tieneSaldoPendiente;
     }).length;
   }
@@ -6662,7 +6663,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
           pedido.anticipo &&
           pedido.anticipo > 0 &&
           pedido.faltaPorPagar &&
-          pedido.faltaPorPagar > 0
+          pedido.faltaPorPagar >= 1
         );
       });
 
