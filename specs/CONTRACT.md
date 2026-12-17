@@ -15655,3 +15655,11 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **No-goals:** reconstruir el pasado, cambiar la atribución de los tiempos actuales, historial de apoyos.
 - **Pendiente:** commit y push (backend a `backend-aws-security`, Support a `main`) con el sí de Santiago; despliegue por la máquina principal, primero el backend (`pm2 restart katuq-api`) y luego Support (`npm run deploy`); verificar en producción reasignando un ticket. Sin índices, datos ni banderas.
 - **Siguiente D libre:** D-843.
+
+### 2026-12-17 — Publicación de lo de Santiago: Seller 2026.12.17.6 (PDF de envíos con fotos, ticket 1740) y Support con «Esperando al comercio» y métricas por responsable (D-829, D-841, D-842) (Daniel con Claude) — PUBLICADO: Seller y Support; backend `08185b29` SIN DESPLEGAR
+
+- **Seller 2026.12.17.6** (`e51a7010`): lleva `c54a779d` (Santiago), «Descargar PDF» en Envíos incluye las fotos guardadas en Google. Se agregó su nota de versión, que faltaba. Build de producción sin errores, `cambiosSinCommit` 0, el candado pasó y la versión viva quedó confirmada en `sellercenter.katuq.com`.
+- **Support** (`f4ae4bb`, `support.katuq.com`): estado «Esperando al comercio» (D-829), métricas por responsable (D-841) y «hasta tomarlo», «en sus manos» y reasignaciones (D-842). La pantalla tolera los tickets sin historial (`metricas-soporte.ts`), por eso salió antes que el backend; mientras tanto esas columnas salen vacías.
+- **Backend, falta desplegar:** `08185b29` (historial de asignación, D-842) y `ed2fe3ba` (script `sync-b2b-companies`). El diff quedó revisado y las pruebas de soporte en verde: comerciosAfectados 6/6, multiAsignacion 7/7, equipoTicket 13/13, crearTicketSesion 10/10, updateSupportTicketResolucion 10/10, comerciosAfectadosMcp 11/11, ticketWriteSet 11/11 y `test:soporte-confirmacion` completo. Después de desplegar se verifica reasignando un ticket.
+- **No va incluido:** TikTok Shop (D-819), que sigue en commits locales de otra sesión, sin aprobar.
+- **Sigue pendiente de Santiago:** encender `soporteEsperandoComercio` en OH MY STORE (D-829) y la carga de precios Modelos de DistriSex (D-838, primero la simulación). Ninguna de las dos se corrió.

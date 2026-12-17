@@ -1,17 +1,25 @@
 {
-  "version": "2026.12.17.5 - 17 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-17T20:00:26.269Z",
+  "version": "2026.12.17.6 - 17 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-17T21:28:04.373Z",
   "notas": [
     {
-      "fecha": "2026-12-17T20:00:10Z",
+      "fecha": "2026-12-17T21:27:53Z",
       "tipo": "CORRIGE",
-      "texto": "Al imprimir un pedido o ver su resumen, si la foto de un producto no carga ahora sale la imagen de «sin foto» en vez de un espacio en blanco.",
+      "texto": "En Envíos, al descargar el PDF de un pedido ya salen las fotos de los productos, también las más antiguas.",
       "modulos": [
-        "ventas/pedidos"
+        "despachos"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-17T21:27:53Z",
+      "tipo": "CORRIGE",
+      "texto": "En Envíos, al descargar el PDF de un pedido ya salen las fotos de los productos, también las más antiguas.",
+      "modulos": [
+        "despachos"
+      ]
+    },
     {
       "fecha": "2026-12-17T20:00:10Z",
       "tipo": "CORRIGE",
@@ -485,16 +493,8 @@
       "modulos": [
         "integrations"
       ]
-    },
-    {
-      "fecha": "2026-12-10T21:50:00Z",
-      "tipo": "NUEVO",
-      "texto": "Ahora puedes duplicar un catálogo por link con el botón «Duplicar»: la copia sale con los mismos productos y lista para cambiarle lo que necesites y compartirla con un link nuevo.",
-      "modulos": [
-        "cotizaciones/catalogos"
-      ]
     }
   ],
-  "commit": "15f9ab62d7c8048fb7965036504465b9be7ef5cc",
+  "commit": "e51a70104defc8fd82f8171b9093e6a299b21291",
   "cambiosSinCommit": 0
 }
