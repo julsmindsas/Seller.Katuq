@@ -417,7 +417,10 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
   /** Campos de conexión del proveedor a cuotas (sin nombre ni reglas). */
   private camposConexionCuotas(): string[] {
     if (this.esBold) return ['environment', 'identityKey', 'secretKey'];
-    if (this.esAliaddo) return ['apiToken', 'branchId', 'warehouseId', 'costCenterId'];
+    // Aliaddo: solo el token. La sucursal, la bodega y el centro de costos salen de la
+    // misma prueba (y se eligen solos si hay uno); con ellos en la firma, guardar pedía
+    // probar otra vez aunque la prueba acabara de pasar.
+    if (this.esAliaddo) return ['apiToken'];
     return this.selectedIntegrationType === 'sistecredito'
       ? ['environment', 'subscriptionKey', 'applicationKey', 'applicationToken']
       : ['environment', 'clientId', 'clientSecret', 'allySlug', 'callbackUser', 'callbackPassword'];
