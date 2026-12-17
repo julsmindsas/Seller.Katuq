@@ -1,16 +1,7 @@
 {
-  "version": "2026.12.17.6 - 17 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-17T21:28:04.373Z",
-  "notas": [
-    {
-      "fecha": "2026-12-17T21:27:53Z",
-      "tipo": "CORRIGE",
-      "texto": "En Envíos, al descargar el PDF de un pedido ya salen las fotos de los productos, también las más antiguas.",
-      "modulos": [
-        "despachos"
-      ]
-    }
-  ],
+  "version": "2026.12.17.7 - 17 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-17T22:30:33.174Z",
+  "notas": [],
   "recientes": [
     {
       "fecha": "2026-12-17T21:27:53Z",
@@ -495,6 +486,6 @@
       ]
     }
   ],
-  "commit": "e51a70104defc8fd82f8171b9093e6a299b21291",
+  "commit": "49925e0fe03d29e2ccbd65dbae61bbbf0110a4a8",
   "cambiosSinCommit": 0
 }
