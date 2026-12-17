@@ -15528,6 +15528,6 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
   - Wompi valida la forma de las cuatro piezas, un solo ambiente y que coincida con el interruptor. Los mensajes no repiten las llaves.
   - «Probar» consulta a Wompi el comercio (llave pública) y la API (llave privada) sin cobrar. Al editar, lo que no se reescribe se toma de lo guardado.
 - **Resultado:** Wompi de Baudio quedó conectado en **pruebas** desde la pantalla. Las 4 piezas descifran igual a las entregadas, los 3 secretos van cifrados y la tienda resuelve Wompi sandbox.
-- **Pendiente:**
-  - Compra de prueba completa en el sitio.
-  - Pasar a las llaves de producción y poner la URL de eventos en el panel de Wompi.
+- **Compra de prueba (17-dic):** pedido SAS-000005 de $122.300 pagado con tarjeta de prueba en el sitio de Baudio. El aviso de Wompi llegó y fue aceptado: el pedido pasó a Aprobado y salió el correo de pago confirmado. La URL de eventos del sandbox ya estaba puesta.
+  - Con el sí de Daniel, el pedido se anuló por el camino de la edición de pedidos: pago Cancelado, con un motivo. El producto no maneja inventario (`inventariable=false`): la salida fue solo de registro y no había unidad que devolver.
+- **Pendiente:** pasar a las llaves de producción de Wompi.
