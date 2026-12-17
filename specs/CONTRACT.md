@@ -15533,6 +15533,30 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Producción (17-dic):** las llaves de producción se guardaron desde la pantalla con la usuaria de Baudio. «Probar» confirmó el comercio, las 4 piezas descifran igual a las entregadas y la tienda resuelve Wompi de producción.
 - **Pendiente:** confirmar la URL de eventos en el panel de producción de Wompi y revisar el primer pago real.
 
+### D-837 — Aliaddo contable para Baudio: facturación, inventario y centros de costos (17-dic-2026, Daniel: «si»)
+
+- **Contexto:** Baudio lleva su contabilidad en Aliaddo y pidió integrarlo con alcance de facturación, inventario y centros de costos. Daniel entregó el token de la API y aprobó el diseño de tres partes. La propuesta completa está en `openspec/changes/integracion-aliaddo-baudio/` (local, D-705).
+- **Medido en Aliaddo (solo lectura, 17-dic):** una sucursal, una bodega y un centro de costos («Principal»). Tiene 11 productos sin control de inventario y ninguno coincide con las referencias de Katuq. Hay una factura emitida, impuestos IVA 0/5/16/19 % e INC, y 150 consultas por minuto.
+- **Medido en Katuq (solo lectura):** los 794 productos de Baudio tienen referencia única, precio e IVA del 19 %. Todos se pueden crear en Aliaddo.
+- **Decisión (backend `99be6fe4` en `feature/aliaddo-baudio`, sin desplegar):**
+  - **Facturación:** Aliaddo es un proveedor más del centro de facturación (D-500), elegible solo si está conectado.
+    - Las reglas de precio, IVA (D-239) y envío son las de SIIGO. Cliente y producto se crean en Aliaddo si faltan; el código del producto es la referencia de Katuq.
+    - Si la respuesta de una factura se pierde, se busca en Aliaddo antes de dar error: nunca se envía dos veces.
+    - La factura automática sale al aprobarse el pago, también en la tienda en línea. Solo aplica a este proveedor: Siigo, DIAN y World Office no cambian.
+  - **Inventario:** Aliaddo manda. El nodo `aliaddo-stock-changed` lee sus existencias y las pasa a la bodega de Katuq por `katuq-inventory-adjust`. Inventario no toca productos ni precios (D-134).
+  - **Centros de costos:** se leen de Aliaddo. Cada factura lleva el general o el de su canal (tienda, punto de venta, venta asistida).
+  - **Pantalla:** tarjeta «Aliaddo contable» en Conexiones, con el token cifrado. «Probar» es obligatorio y trae sucursal, bodega y centros de costos para elegir. La tarjeta vieja de despachos de Aliaddo no cambia.
+  - **Catálogo:** `scripts/aliaddo-subir-catalogo.js` simula por defecto y crea de a muestras.
+- **Comprobado:** 20 pruebas nuevas (locales, D-566). Las pruebas de facturación y del pago de la tienda que pasaban siguen pasando. Compilación de producción del Seller sin errores y `i18n:check` sin errores nuevos.
+- **Pendiente, cada paso con el sí de Daniel:**
+  - Publicar el backend y el Seller.
+  - Guardar el token desde la pantalla con la usuaria de Baudio.
+  - Subir 5 productos de muestra y luego el resto.
+  - Emitir una primera factura a mano: cada factura de Aliaddo es un documento real ante la DIAN.
+  - Encender la elección de proveedor y la factura automática.
+  - Prender el flujo de existencias.
+  - Pedirle a Baudio que cargue su inventario inicial en Aliaddo antes de que la tienda empiece a controlar existencias.
+
 ### 2026-12-17 — Tickets 1724 y 1728 (Julsmind): la factura emitida se confirma en una ventana y el enlace al pedido lo abre aunque sea de otro día — PUBLICADO (Seller 2026.12.17.1, `897bb74d`)
 
 - **1724:** al emitir una factura libre, el aviso de aceptación quedaba arriba del formulario, fuera de la vista, y el formulario seguía lleno y bloqueado: parecía que no había pasado nada. Ahora sale una ventana con el número de la factura, el estado del PDF y del correo, y dos caminos: preparar otra o ir a «Facturas y notas». En los demás resultados la vista baja hasta el aviso. El formulario emitido se oculta y el texto de espera dice «Enviando la factura a la DIAN…».
