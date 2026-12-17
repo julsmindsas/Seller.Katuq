@@ -358,5 +358,7 @@
   {"fecha": "2026-12-17T18:14:07Z", "tipo": "CORRIGE", "modulos": ["ventas"], "texto": "Las facturas de SIIGO que salen solas al crear el pedido ya no se rechazan por no llevar el tipo de factura, y si una no sale, el aviso te dice de qué pedido es y qué hacer."},
   {"fecha": "2026-12-17T19:20:34Z", "tipo": "CORRIGE", "modulos": ["ventas/pedidos", "tesoreria", "cartera", "extras/formasPago"], "texto": "Al registrar un pago ya queda guardada la forma de pago que escogiste, aunque tengas dos formas de pago con el mismo código. Y al crear una forma de pago, Katuq te avisa si ese código ya lo tiene otra."},
   {"fecha": "2026-12-17T20:00:10Z", "tipo": "CORRIGE", "modulos": ["ventas/pedidos"], "texto": "Al imprimir un pedido o ver su resumen, si la foto de un producto no carga ahora sale la imagen de «sin foto» en vez de un espacio en blanco."},
-  {"fecha": "2026-12-17T21:27:53Z", "tipo": "CORRIGE", "modulos": ["despachos"], "texto": "En Envíos, al descargar el PDF de un pedido ya salen las fotos de los productos, también las más antiguas."}
+  {"fecha": "2026-12-17T21:27:53Z", "tipo": "CORRIGE", "modulos": ["despachos"], "texto": "En Envíos, al descargar el PDF de un pedido ya salen las fotos de los productos, también las más antiguas."},
+  { "fecha": "2026-12-17T23:00:09Z", "tipo": "CORRIGE", "modulos": ["facturacion-electronica"], "texto": "En Facturación, los pedidos cancelados ya no salen en «Desde pedidos» ni cuentan como pendientes por facturar." },
+  { "fecha": "2026-12-17T23:00:09Z", "tipo": "CORRIGE", "modulos": ["ventas/pedidos"], "texto": "En Pedidos, «C/ Saldo» ya no cuenta los pedidos a los que solo les faltan centavos (menos de $1)." }
 ]
