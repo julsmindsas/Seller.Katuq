@@ -15530,4 +15530,5 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Resultado:** Wompi de Baudio quedó conectado en **pruebas** desde la pantalla. Las 4 piezas descifran igual a las entregadas, los 3 secretos van cifrados y la tienda resuelve Wompi sandbox.
 - **Compra de prueba (17-dic):** pedido SAS-000005 de $122.300 pagado con tarjeta de prueba en el sitio de Baudio. El aviso de Wompi llegó y fue aceptado: el pedido pasó a Aprobado y salió el correo de pago confirmado. La URL de eventos del sandbox ya estaba puesta.
   - Con el sí de Daniel, el pedido se anuló por el camino de la edición de pedidos: pago Cancelado, con un motivo. El producto no maneja inventario (`inventariable=false`): la salida fue solo de registro y no había unidad que devolver.
-- **Pendiente:** pasar a las llaves de producción de Wompi.
+- **Producción (17-dic):** las llaves de producción se guardaron desde la pantalla con la usuaria de Baudio. «Probar» confirmó el comercio, las 4 piezas descifran igual a las entregadas y la tienda resuelve Wompi de producción.
+- **Pendiente:** confirmar la URL de eventos en el panel de producción de Wompi y revisar el primer pago real.
