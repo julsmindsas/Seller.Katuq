@@ -15515,3 +15515,19 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **No cubre:** los 4 productos de DistriSex que conservaron el canal Shopify ni la ficha copiada del Torso Landon Café.
 - **Pruebas:** `tests/flows` 23/23 con casos nuevos de `seguirEstado`; locales (D-566) del camino solo-stock y la nueva de inactivos en verde.
 - **Seguimiento (16-dic, con el sí de Daniel):** en Productos › Listado la etiqueta «Shopify» y el filtro «Canal: Shopify» pasan a significar «a la venta en la tienda»: enlazado (`integrations.shopify.productId` o `id`) y activo en Katuq. Antes bastaba con `integrations.shopify.id`, que los enlaces nuevos no guardan. Seller (sin publicar) y backend (sin desplegar). Datos: el Torso Landon Café (CT-JTR-LANDON-CAF) ya no usa en Shopify la dirección del producto copiado; la vieja redirige a la nueva.
+
+### D-836 — Conexiones › Wompi: rol «Administradores – …», llaves validadas y «Probar» real (17-dic-2026, Daniel: «si»)
+
+- **Contexto:** Daniel pidió conectar Wompi de Baudio desde la pantalla Conexiones (no directo a la base) y revisar que esa pantalla guarde y valide bien. Prueba en vivo con la usuaria de Baudio que tiene el rol de integraciones.
+- **Hallazgos:**
+  - La pantalla deja entrar al rol «Administradores – Plataforma e integraciones», pero el guardado respondía 403: la familia Administrador solo reconocía el singular. Era la única usuaria de Katuq en ese caso.
+  - «Probar» respondía éxito con cualquier llave de Wompi.
+  - Solo se revisaba que la pública empezara por `pub_`: se podían guardar llaves cruzadas, mezcladas o de pruebas con el interruptor en Producción.
+- **Decisión (backend `0a4a45c7`, desplegado):**
+  - La familia Administrador incluye el plural.
+  - Wompi valida la forma de las cuatro piezas, un solo ambiente y que coincida con el interruptor. Los mensajes no repiten las llaves.
+  - «Probar» consulta a Wompi el comercio (llave pública) y la API (llave privada) sin cobrar. Al editar, lo que no se reescribe se toma de lo guardado.
+- **Resultado:** Wompi de Baudio quedó conectado en **pruebas** desde la pantalla. Las 4 piezas descifran igual a las entregadas, los 3 secretos van cifrados y la tienda resuelve Wompi sandbox.
+- **Pendiente:**
+  - Compra de prueba completa en el sitio.
+  - Pasar a las llaves de producción y poner la URL de eventos en el panel de Wompi.
