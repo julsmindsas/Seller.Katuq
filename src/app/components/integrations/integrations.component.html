@@ -3226,6 +3226,108 @@
           </div>
         </ng-container>
 
+        <!-- ===== ALIADDO CONTABLE (facturación, inventario y centros de costos) ===== -->
+        <ng-container *ngIf="selectedIntegrationType === 'aliaddo'">
+          <div class="integration-info-box">
+            <i class="fa fa-info-circle"></i>
+            <span>{{ 'integrations.aliaddo.queHace' | translate }}</span>
+          </div>
+
+          <!-- Token -->
+          <div class="form-group">
+            <label for="aliaddoApiToken">
+              <i class="fa fa-key"></i> {{ 'integrations.aliaddo.token' | translate }}
+              <span class="field-required" *ngIf="!editingIntegrationId">*</span>
+            </label>
+            <div class="input-with-icon password-field">
+              <i class="fa fa-lock prefix-icon"></i>
+              <input [type]="showApiKey ? 'text' : 'password'" id="aliaddoApiToken" formControlName="apiToken"
+                     [placeholder]="editingIntegrationId ? ('integrations.integrations.guardadaDejalaVaciaParaConservarla' | translate) : ('integrations.aliaddo.tokenPlaceholder' | translate)" autocomplete="off">
+              <i class="fa fa-eye suffix-icon" [title]="'integrations.integrations.mostrarOcultar' | translate" (click)="toggleApiKeyVisibility()"></i>
+            </div>
+            <div *ngIf="integrationForm.get('apiToken')?.invalid && integrationForm.get('apiToken')?.touched" class="text-danger">
+              <i class="fa fa-exclamation-triangle"></i> {{ 'integrations.aliaddo.tokenInvalido' | translate }}
+            </div>
+            <small class="form-text text-muted">{{ 'integrations.aliaddo.tokenAyuda' | translate }}</small>
+          </div>
+
+          <div class="integration-info-box" *ngIf="!aliaddoMaestros">
+            <i class="fa" [ngClass]="cargandoMaestrosAliaddo ? 'fa-spinner fa-spin' : 'fa-bolt'"></i>
+            <span>{{ (cargandoMaestrosAliaddo ? 'integrations.aliaddo.cargando' : 'integrations.aliaddo.pruebaPrimero') | translate }}</span>
+          </div>
+
+          <ng-container *ngIf="aliaddoMaestros">
+            <!-- Sucursal -->
+            <div class="form-group">
+              <label for="aliaddoBranch"><i class="fa fa-building"></i> {{ 'integrations.aliaddo.sucursal' | translate }} <span class="field-required">*</span></label>
+              <select id="aliaddoBranch" formControlName="branchId" class="form-control">
+                <option value="">{{ 'integrations.aliaddo.elige' | translate }}</option>
+                <option *ngFor="let b of aliaddoMaestros.branches" [value]="b.id">{{ b.name }}</option>
+              </select>
+            </div>
+
+            <!-- Bodega -->
+            <div class="form-group">
+              <label for="aliaddoWarehouse"><i class="fa fa-warehouse"></i> {{ 'integrations.aliaddo.bodega' | translate }}</label>
+              <select id="aliaddoWarehouse" formControlName="warehouseId" class="form-control">
+                <option value="">{{ 'integrations.aliaddo.elige' | translate }}</option>
+                <option *ngFor="let w of aliaddoMaestros.warehouses" [value]="w.id">{{ w.name }}</option>
+              </select>
+              <small class="form-text text-muted">{{ 'integrations.aliaddo.bodegaAyuda' | translate }}</small>
+            </div>
+
+            <!-- Centro de costos general -->
+            <div class="form-group">
+              <label for="aliaddoCostCenter"><i class="fa fa-sitemap"></i> {{ 'integrations.aliaddo.centroCostos' | translate }}</label>
+              <select id="aliaddoCostCenter" formControlName="costCenterId" class="form-control">
+                <option value="">{{ 'integrations.aliaddo.ninguno' | translate }}</option>
+                <option *ngFor="let c of aliaddoMaestros.costCenters" [value]="c.id">{{ c.name }}</option>
+              </select>
+              <small class="form-text text-muted">{{ 'integrations.aliaddo.centroCostosAyuda' | translate }}</small>
+            </div>
+
+            <!-- Centro de costos por canal: solo si Aliaddo tiene más de uno -->
+            <div class="form-group" *ngIf="aliaddoMaestros.costCenters.length > 1">
+              <label><i class="fa fa-random"></i> {{ 'integrations.aliaddo.porCanal' | translate }}</label>
+              <div class="row g-2">
+                <div class="col-md-4">
+                  <label class="form-text text-muted" for="aliaddo-ccTienda">{{ 'integrations.aliaddo.canalTienda' | translate }}</label>
+                  <select id="aliaddo-ccTienda" formControlName="ccTienda" class="form-control">
+                    <option value="">{{ 'integrations.aliaddo.igualAlGeneral' | translate }}</option>
+                    <option *ngFor="let c of aliaddoMaestros.costCenters" [value]="c.id">{{ c.name }}</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-text text-muted" for="aliaddo-ccPos">{{ 'integrations.aliaddo.canalPos' | translate }}</label>
+                  <select id="aliaddo-ccPos" formControlName="ccPos" class="form-control">
+                    <option value="">{{ 'integrations.aliaddo.igualAlGeneral' | translate }}</option>
+                    <option *ngFor="let c of aliaddoMaestros.costCenters" [value]="c.id">{{ c.name }}</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-text text-muted" for="aliaddo-ccVentaAsistida">{{ 'integrations.aliaddo.canalVentaAsistida' | translate }}</label>
+                  <select id="aliaddo-ccVentaAsistida" formControlName="ccVentaAsistida" class="form-control">
+                    <option value="">{{ 'integrations.aliaddo.igualAlGeneral' | translate }}</option>
+                    <option *ngFor="let c of aliaddoMaestros.costCenters" [value]="c.id">{{ c.name }}</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Factura automática -->
+            <div class="form-group form-check">
+              <input type="checkbox" class="form-check-input" id="aliaddoAuto" formControlName="enableAutoInvoicing">
+              <label class="form-check-label" for="aliaddoAuto">{{ 'integrations.aliaddo.facturaAutomatica' | translate }}</label>
+              <small class="form-text text-muted d-block">{{ 'integrations.aliaddo.facturaAutomaticaAyuda' | translate }}</small>
+            </div>
+          </ng-container>
+
+          <div class="integration-info-box">
+            <i class="fa fa-lightbulb"></i>
+            <span><strong>{{ 'integrations.integrations.importante' | translate }}</strong> {{ 'integrations.aliaddo.importante' | translate }}</span>
+          </div>
+        </ng-container>
+
         <!-- ===== FORMULARIO DINÁMICO BASADO EN ESQUEMA ===== -->
         <ng-container *ngIf="isDynamicForm && currentSchema">
           <div class="dynamic-form-container">

@@ -42,6 +42,7 @@ const CLAVES_GUARDADAS: { [proveedor: string]: string[] } = {
   osmosis: ['clientId', 'clientSecret'],
   fullpi: ['secret'],
   distrisex: ['apiSecret', 'webhookSecret'],
+  aliaddo: ['apiToken'],
 };
 
 // Nombres que entiende el comercio para los campos que nombran los mensajes del backend.
@@ -387,12 +388,13 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
 
   /** Proveedores que solo se guardan con una prueba de conexión exitosa (D-518, D-801). */
   get pruebaObligatoria(): boolean {
-    return this.esPagoACuotas || this.esBold;
+    return this.esPagoACuotas || this.esBold || this.esAliaddo;
   }
 
   /** Nombre del proveedor elegido, para los textos de ayuda y de la prueba obligatoria. */
   get nombreProveedorCuotas(): string {
     if (this.esBold) return 'Bold';
+    if (this.esAliaddo) return 'Aliaddo';
     return this.selectedIntegrationType === 'sistecredito' ? 'Sistecrédito' : 'Addi';
   }
 
@@ -415,6 +417,7 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
   /** Campos de conexión del proveedor a cuotas (sin nombre ni reglas). */
   private camposConexionCuotas(): string[] {
     if (this.esBold) return ['environment', 'identityKey', 'secretKey'];
+    if (this.esAliaddo) return ['apiToken', 'branchId', 'warehouseId', 'costCenterId'];
     return this.selectedIntegrationType === 'sistecredito'
       ? ['environment', 'subscriptionKey', 'applicationKey', 'applicationToken']
       : ['environment', 'clientId', 'clientSecret', 'allySlug', 'callbackUser', 'callbackPassword'];
@@ -866,6 +869,10 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
       case 'distrisex':
         this.integrationForm = this.createDistrisexForm();
         break;
+      case 'aliaddo':
+        this.integrationForm = this.createAliaddoForm();
+        this.aliaddoMaestros = null;
+        break;
       case 'whatsapp_kapso':
         // WhatsApp Business (Kapso) usa el componente dedicado
         // <app-whatsapp-kapso-config>. Creamos un FormGroup minimal para
@@ -991,6 +998,10 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
       case 'distrisex':
         this.integrationForm = this.createDistrisexForm();
         break;
+      case 'aliaddo':
+        this.integrationForm = this.createAliaddoForm();
+        this.aliaddoMaestros = null;
+        break;
       case 'whatsapp_kapso':
         // WhatsApp Business (Kapso) usa el componente dedicado
         // <app-whatsapp-kapso-config>. Creamos un FormGroup minimal para
@@ -1040,6 +1051,16 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
             this.updateDianSecretValidators();
             this.integrationForm.markAsPristine();
             return;
+          }
+
+          if (integration.type === 'aliaddo') {
+            const porCanal = config.costCentersByChannel || {};
+            this.integrationForm.patchValue({
+              ccTienda: porCanal.tienda || '',
+              ccPos: porCanal.pos || '',
+              ccVentaAsistida: porCanal.ventaAsistida || ''
+            }, { emitEvent: false });
+            this.cargarMaestrosAliaddo();
           }
 
           // Para campos que el backend NO devuelve por seguridad (ej. accessKey encriptado),
@@ -1934,6 +1955,64 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
     });
   }
 
+  /**
+   * Aliaddo contable (propuesta integracion-aliaddo-baudio). El token lo cifra el backend
+   * (PROVIDER_SCHEMAS.aliaddo.sensitive) y nunca vuelve al navegador. Sucursal, bodega y centros
+   * de costos se eligen de lo que devuelve «Probar» con ese token.
+   */
+  createAliaddoForm(): FormGroup {
+    return this.fb.group({
+      name: ['Aliaddo contable', Validators.required],
+      enabled: [true],
+      apiToken: ['', [Validators.required, Validators.pattern(/^\s*[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\s*$/)]],
+      branchId: [''],
+      warehouseId: [''],
+      costCenterId: [''],
+      ccTienda: [''],
+      ccPos: [''],
+      ccVentaAsistida: [''],
+      enableAutoInvoicing: [false]
+    });
+  }
+
+  /** Sucursales, bodegas y centros de costos de Aliaddo, de la última prueba que funcionó. */
+  aliaddoMaestros: { branches: any[]; warehouses: any[]; costCenters: any[] } | null = null;
+  cargandoMaestrosAliaddo = false;
+
+  get esAliaddo(): boolean {
+    return this.selectedIntegrationType === 'aliaddo';
+  }
+
+  /** Guarda los maestros y, si hay una sola opción y el campo está vacío, la deja elegida. */
+  private recibirMaestrosAliaddo(datos: any): void {
+    if (!datos) return;
+    this.aliaddoMaestros = {
+      branches: datos.branches || [],
+      warehouses: datos.warehouses || [],
+      costCenters: datos.costCenters || []
+    };
+    const elegirUnico = (campo: string, lista: any[]) => {
+      const ctrl = this.integrationForm.get(campo);
+      if (ctrl && !ctrl.value && lista.length === 1) ctrl.setValue(lista[0].id);
+    };
+    elegirUnico('branchId', this.aliaddoMaestros.branches);
+    elegirUnico('warehouseId', this.aliaddoMaestros.warehouses);
+    elegirUnico('costCenterId', this.aliaddoMaestros.costCenters);
+  }
+
+  /** Al editar: el backend prueba con el token guardado y devuelve los maestros para los selectores. */
+  cargarMaestrosAliaddo(): void {
+    if (!this.esAliaddo) return;
+    this.cargandoMaestrosAliaddo = true;
+    this.integrationsService.testIntegration('aliaddo', {}).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (r: any) => {
+        this.cargandoMaestrosAliaddo = false;
+        if (r && r.success) this.recibirMaestrosAliaddo(r.data);
+      },
+      error: () => { this.cargandoMaestrosAliaddo = false; }
+    });
+  }
+
   createWorldOfficeForm(): FormGroup {
     return this.fb.group({
       name: ['World Office', Validators.required],
@@ -2144,7 +2223,8 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
     // Al editar, las claves guardadas no llegan al navegador: probar con los
     // campos vacíos siempre fallaba aunque la conexión funcionara.
     // Bold (D-801) prueba solo con la llave de identidad: la secreta guardada no hace falta.
-    const faltan = this.esBold ? [] : this.clavesVaciasAlEditar();
+    // Aliaddo: si no se escribe otro token, el backend prueba con el guardado.
+    const faltan = this.esBold || this.esAliaddo ? [] : this.clavesVaciasAlEditar();
     if (faltan.length) {
       this.pruebaConexion = 'idle';
       this.mensajePrueba = `Para probar, vuelve a escribir ${this.unirNombres(faltan)}. Si no las cambias, al guardar se conservan las que ya tienes.`;
@@ -2174,6 +2254,8 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
           (result.success ? 'Los datos responden bien.' : 'El servicio no aceptó estos datos.');
         if (result.success) {
           this.showStatus('success', '✅ Conexión exitosa: ' + result.message);
+
+          if (this.esAliaddo) this.recibirMaestrosAliaddo((result as any).data);
 
           // Cargar datos maestros de World Office tras conexión exitosa
           if (this.selectedIntegrationType === 'world_office') {
@@ -2640,6 +2722,21 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
           environment:   formData.environment || 'staging'
         };
         break;
+      case 'aliaddo': {
+        const porCanal: { [canal: string]: string } = {};
+        if (formData.ccTienda) porCanal['tienda'] = formData.ccTienda;
+        if (formData.ccPos) porCanal['pos'] = formData.ccPos;
+        if (formData.ccVentaAsistida) porCanal['ventaAsistida'] = formData.ccVentaAsistida;
+        credentials = {
+          apiToken: String(formData.apiToken || '').trim(),
+          branchId: formData.branchId || '',
+          warehouseId: formData.warehouseId || '',
+          costCenterId: formData.costCenterId || '',
+          costCentersByChannel: porCanal,
+          enableAutoInvoicing: formData.enableAutoInvoicing === true
+        };
+        break;
+      }
       case 'world_office':
         credentials = {
           apiToken: formData.apiToken,

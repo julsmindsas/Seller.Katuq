@@ -153,6 +153,8 @@ export const DIRECTORIO_INTEGRACIONES: GrupoDirectorio[] = [
       },
       { id: 'siigo', nombre: 'SIIGO', queHace: 'Envía tus facturas y tus clientes a SIIGO.', estado: 'conectable', categoria: C.ACCOUNTING, fuente: 'config', logo: L + 'siigo.svg' },
       { id: 'world_office', nombre: 'World Office', queHace: 'Envía tus facturas y consulta tu cartera en World Office.', estado: 'conectable', categoria: C.ACCOUNTING, fuente: 'config', logo: L + 'world-office.svg' },
+      // Aliaddo contable: no lo reemplaza la tarjeta de Facturación porque también trae inventario y centros de costos.
+      { id: 'aliaddo', nombre: 'Aliaddo contable', queHace: 'Factura en Aliaddo, trae su inventario y usa sus centros de costos.', estado: 'conectable', categoria: C.ACCOUNTING, fuente: 'config' },
       { id: 'dian', nombre: 'Factura electrónica DIAN', queHace: 'Factura directo ante la DIAN, sin otro programa.', estado: 'conectable', categoria: C.ACCOUNTING, fuente: 'config', ruta: '/integrations/configure?provider=dian' },
       { id: 'alegra', nombre: 'Alegra', queHace: 'Envía tus facturas a Alegra.', estado: 'pronto', categoria: C.ACCOUNTING, fuente: 'ninguna' },
     ],

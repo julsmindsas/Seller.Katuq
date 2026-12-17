@@ -804,6 +804,7 @@ export class IntegrationsService {
       enviame:           'Envíame.io',
       partners_logistics:'Partners Logística',
       aliaddo_fulfillment:'Aliaddo Fulfillment',
+      aliaddo:           'Aliaddo contable',
       fedex:             'FedEx',
       dhl:               'DHL',
       servientrega:      'Servientrega',
@@ -871,6 +872,7 @@ export class IntegrationsService {
       case "dian":
       case "siigo":
       case "world_office":
+      case "aliaddo": // Contable: facturación, inventario y centros de costos
         return IntegrationCategory.ACCOUNTING;
       case "multiop":
         return IntegrationCategory.OTHER;
@@ -1858,6 +1860,14 @@ export class IntegrationsService {
           name: "World Office",
           description: "Software contable y de facturación electrónica colombiano con soporte DIAN",
           logo: "assets/images/logos/world-office.svg",
+          active: true,
+        },
+        {
+          // Aliaddo contable: factura electrónica, inventario (Aliaddo manda) y centros de costos.
+          id: "aliaddo",
+          name: "Aliaddo contable",
+          description: "Factura en Aliaddo, trae su inventario a Katuq y usa sus centros de costos.",
+          logo: "assets/images/integrations/aliaddo-logo.png",
           active: true,
         },
       ],
