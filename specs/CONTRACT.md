@@ -15728,3 +15728,18 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Verificado en producción, solo lectura:** «Membresías por enviar» lista 4 cuentas (ind-000002, 4, 6 y 13; antes 9); el nodo que crea los pedidos de Shopify carga con el ligado; el API reinició sin errores. Desde el despliegue no ha entrado ningún pedido de Shopify de OH MY STORE: el 1718 se confirma con el primero que entre ligado.
 - **Falta:** ver en pantalla los cambios del Seller (no hay sesión abierta en Chrome); las tres decisiones del 1741 (los 101 saldos que ya existen, «Ajuste al peso» menor a $1 y redondear al peso los pedidos nuevos); el próximo cobro de Mundo Sorpresa antes del 19-dic 6:53 a. m.; ligar los 22 pedidos viejos de Shopify que encuentran su ficha (cambio de datos, primero simulación).
 - **No se subió** lo de TikTok Shop de la otra sesión (sigue local, espera su propio sí).
+
+### 2026-12-17 — D-844: el historial del producto anota lo que prenden y apagan Cereza, DistriSex y los flujos (D-548 F2, ticket 1734) y filtro por proveedor en Productos (ticket 1733), OH MY STORE (Daniel con Claude) — SUBIDO, SIN DESPLEGAR: backend `6fd14ff7` y `4a396eba`, Seller `439df44f`
+
+- **Por qué (1734):** OH MY STORE no sabía quién o qué proceso cambió el estado y los canales de un producto. Daniel escogió «Prender + anotar Cereza»: la pestaña del historial hoy y las sincronizaciones anotadas, una semana en sombra primero.
+- **Hecho en producción:** bandera `productHistoryLog` encendida para OH MY STORE (`scripts/set-company-feature.js`, simulado y luego escrito y verificado).
+- **D-844 (F2 de D-548, con sus desvíos):**
+  - `historialProducto/sincronizaciones.js`: compara solo empresa, referencia, nombre, «se puede vender», «disponible» y canales; solo cambios reales; autor «Sincronización de Guía Cereza», «Sincronización de DistriSex» o del flujo. Nunca lanza ni se espera.
+  - Enganches después de escribir: `osmosisProductSyncService`, `katuq-product-upsert` (antes de la relectura) y `distrisex-catalog-to-product` (vuelve a disponible, sin lecturas de más).
+  - Interruptor global `config/feature_flags.productHistorySync` (`off | sombra | on`, catálogo de `platformFlags`; nace off). En sombra deja la línea `producto.historial.sombra` para medir volumen. Además exige la bandera de la empresa.
+  - Desvíos del diseño: los eventos de Cereza no llevan id de corrida (la huella es del contenido y chocaba al prender y apagar varias veces); no se agrupan por corrida (sin `lote`).
+  - Campo nuevo «Canales de venta» (`marketplace`) en el historial, también para las personas; un canal cuenta solo si los dos lados lo tienen guardado. Un estado que queda vacío es «editado».
+  - Revisión independiente (Sonnet): sin graves; corregidos los medios y los menores 5, 6 y 9. Pruebas del historial 164/164.
+- **Ticket 1733 (D-826):** filtro por proveedor (principal o cualquiera) en Productos › Listado, columnas «Proveedor principal» y «Proveedores secundarios» en el Excel (solo salida) y, al cambiar el principal en Compras, ofrece pasar su costo de compra al producto con confirmación (fuente `proveedor_principal`, ruta de costos de siempre). Todo con `comprasV2`. Pruebas locales 23/23; build de producción sin errores. Notas de versión agregadas.
+- **Falta:** desplegar backend y Seller; poner `productHistorySync` en `sombra` con el script de interruptores; ver en pantalla el filtro, el Excel y la ventana del costo; contar una semana las líneas `producto.historial.sombra` y pasar a `on`; cerrar los tickets 1734 y 1733 después de verificar.
+- **Siguiente D libre:** D-845.
