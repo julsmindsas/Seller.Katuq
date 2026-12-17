@@ -226,6 +226,13 @@ export interface TableroProductosProveedores {
   offset: number;
   limite: number;
   filas: FilaProductoProveedores[];
+  /** Ticket 1733: si la sesión puede ver costos. Sin este permiso no se ofrece pasar el costo del proveedor al producto. */
+  puedeVerCostos?: boolean;
+}
+
+/** Quién surte cada producto, solo con nombres (sin costos): para las columnas de proveedor del Excel de Productos. */
+export interface ResumenProveedoresPorProducto {
+  productos: Record<string, { principal: string; secundarios: string[] }>;
 }
 
 /** Una fila de la asignación masiva o del Excel: producto por id o referencia; proveedor por id, NIT o nombre. */
@@ -1157,6 +1164,11 @@ export class InventarioService {
       if (v !== undefined && v !== null && v !== '' && v !== false) params = params.set(k, String(v));
     });
     return this.http.get<TableroProductosProveedores>(`${this.apiUrl}/ordenes-compra/productos-proveedores`, { params });
+  }
+
+  /** Quién surte cada producto (solo nombres, sin costos), para las columnas de proveedor del Excel de Productos. Solo lee. */
+  resumenProveedoresPorProducto(): Observable<ResumenProveedoresPorProducto> {
+    return this.http.get<ResumenProveedoresPorProducto>(`${this.apiUrl}/ordenes-compra/producto-proveedor/resumen`);
   }
 
   /** Marca el proveedor principal de un producto. No cambia el costo del producto. */

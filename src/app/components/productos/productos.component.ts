@@ -28,12 +28,16 @@ import { TranslateService } from '@ngx-translate/core';
 import { CatalogAttributesService, EsquemasRespuesta } from '../../shared/services/catalogo/catalog-attributes.service';
 import { HOJA_ESPECIFICACIONES, hojaDeExportacion } from '../../shared/services/catalogo/hoja-especificaciones';
 import { RutaDePlantilla, rutasParaPlantilla } from '../../shared/services/catalogo/importacion-especificaciones';
+// Ticket 1733: filtro y columnas por proveedor de Compras (solo con la bandera `comprasV2`).
+import { InventarioService, Proveedor as ProveedorDeCompras } from '../../shared/services/inventarios/inventario.service';
 
 const FILTROS_SESSION_KEY = 'productos_filtros';
 /** D-501: bandera por comercio de «Uniformar fotos» (nace apagada, D-385). */
 const BANDERA_FOTOS_UNIFORMES: CompanyFeatureFlag = 'productPhotoUniform';
 /** D-495: bandera por comercio de los atributos por categoría (nace apagada, D-505). */
 const BANDERA_ATRIBUTOS: CompanyFeatureFlag = 'categoryAttributes';
+/** Ticket 1733: bandera de Compras V2; con ella el listado filtra y exporta por proveedor. */
+const BANDERA_COMPRAS: CompanyFeatureFlag = 'comprasV2';
 
 @Component({
   selector: 'app-productos',
@@ -114,7 +118,12 @@ export class ProductosComponent implements OnInit, OnDestroy {
     aceptaAdiciones: '',     // si | no
     aceptaCalendario: '',    // si | no
     permitePrecioManual: '', // si | no
+    // Ticket 1733: proveedor de Compras (id) y si se busca solo donde es el principal o en cualquier rol.
+    proveedorId: '',
+    proveedorRol: 'cualquiera' as 'cualquiera' | 'principal',
   };
+  /** Proveedores de Compras para el filtro (solo con `comprasV2`). Aparte de `proveedores`, que es de dropshipping. */
+  proveedoresCompras: ProveedorDeCompras[] = [];
   tiposEntrega: any[] = [];
   tiemposEntrega: any[] = [];
   categoriasList: { label: string; children: { label: string }[] }[] = [];
@@ -171,7 +180,8 @@ export class ProductosComponent implements OnInit, OnDestroy {
   }
 
   loadView(view: { name: string; filtros: any }): void {
-    this.filtros = { ...this.filtros, ...view.filtros };
+    // Las vistas guardadas antes del filtro por proveedor no lo traen: no deben heredar el que esté puesto.
+    this.filtros = { ...this.filtros, proveedorId: '', proveedorRol: 'cualquiera', ...view.filtros };
     this.activeViewName = view.name;
     this.resetPaginacion();
     this.cargarConFiltros();
@@ -250,8 +260,13 @@ export class ProductosComponent implements OnInit, OnDestroy {
    *
    * Todas arrancan seleccionadas porque reimportar un export PARCIAL pisa los
    * campos ausentes con los valores por defecto — ver la advertencia del diálogo.
+   *
+   * Ticket 1733: con la bandera `comprasV2` se suman al final «Proveedor principal» y «Proveedores
+   * secundarios» (`soloSalida`: el importador no las lee, así que al reimportar el archivo se
+   * ignoran —el importador solo mapea los encabezados de su plantilla— y no cuentan como columnas
+   * que falten). Los proveedores se asignan en Compras › Productos y proveedores.
    */
-  exportColumnas = [
+  exportColumnas: { label: string; key: string; selected: boolean; getValue: (r: any) => any; soloSalida?: boolean }[] = [
     { label: 'Referencia (SKU)',                key: 'referencia',         selected: true, getValue: (r: any) => r.identificacion?.referencia || '' },
     { label: 'Código de Barras',                key: 'codigoBarras',       selected: true, getValue: (r: any) => r.identificacion?.codigoBarras || '' },
     { label: 'Título',                          key: 'titulo',             selected: true, getValue: (r: any) => r.crearProducto?.titulo || '' },
@@ -479,7 +494,9 @@ export class ProductosComponent implements OnInit, OnDestroy {
     private features: CompanyFeaturesService,
     // Solo se usan con la bandera `categoryAttributes` (hoja «Especificaciones» del export).
     private atributos: CatalogAttributesService,
-    private translate: TranslateService
+    private translate: TranslateService,
+    // Ticket 1733: proveedores de Compras para el filtro y las columnas del Excel.
+    private inventarioService: InventarioService
   ) { }
 
   // ---- F5-30: «Traer mi tienda» (solo con la bandera storeMigrationImport) ----
@@ -519,6 +536,34 @@ export class ProductosComponent implements OnInit, OnDestroy {
   cerrarFotosUniformes(evento: { cambio: boolean }): void {
     this.fotosUniformes = null;
     if (evento && evento.cambio) this.cargarConFiltros();
+  }
+
+  // ---- Ticket 1733: filtro y columnas por proveedor (solo con la bandera comprasV2) ----
+  get filtroProveedorActivo(): boolean {
+    return this.features.isEnabled(BANDERA_COMPRAS);
+  }
+
+  /** Nombre del proveedor elegido en el filtro (para el chip). */
+  private nombreProveedorFiltrado(): string {
+    const p = this.proveedoresCompras.find(x => x.id === this.filtros.proveedorId);
+    return p ? p.nombre : 'elegido';
+  }
+
+  /** Lista de proveedores de Compras para el filtro. Si falla, el filtro queda vacío y el listado sigue igual. */
+  private cargarProveedoresDeCompras(): void {
+    if (!this.filtroProveedorActivo) return;
+    this.inventarioService.listarProveedores({ incluirInactivos: true }).subscribe({
+      next: (r) => {
+        this.proveedoresCompras = (r?.proveedores || []).slice().sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es'));
+      },
+      error: () => { this.proveedoresCompras = []; },
+    });
+  }
+
+  /** Al cambiar el proveedor del filtro: sin proveedor, el rol vuelve a «cualquiera». */
+  onProveedorCompraChange(): void {
+    if (!this.filtros.proveedorId) this.filtros.proveedorRol = 'cualquiera';
+    this.onFiltroChange();
   }
 
   ngOnInit(): void {
@@ -682,6 +727,8 @@ export class ProductosComponent implements OnInit, OnDestroy {
 
     this.cargarConFiltros();
     this.cargarProveedores();
+    this.cargarProveedoresDeCompras();
+    this.agregarColumnasDeProveedorAlExport();
     this.checkIntegrationsConfig();
   }
 
@@ -750,6 +797,12 @@ export class ProductosComponent implements OnInit, OnDestroy {
     if (this.filtros.aceptaAdiciones) chips.push({ label: `Adiciones: ${this.filtros.aceptaAdiciones === 'si' ? 'Sí' : 'No'}`, key: 'aceptaAdiciones' });
     if (this.filtros.aceptaCalendario) chips.push({ label: `Calendario: ${this.filtros.aceptaCalendario === 'si' ? 'Sí' : 'No'}`, key: 'aceptaCalendario' });
     if (this.filtros.permitePrecioManual) chips.push({ label: `Precio manual: ${this.filtros.permitePrecioManual === 'si' ? 'Sí' : 'No'}`, key: 'permitePrecioManual' });
+    if (this.filtros.proveedorId && this.filtroProveedorActivo) {
+      chips.push({
+        label: `Proveedor: ${this.nombreProveedorFiltrado()}${this.filtros.proveedorRol === 'principal' ? ' (principal)' : ''}`,
+        key: 'proveedor',
+      });
+    }
     return chips;
   }
 
@@ -801,6 +854,7 @@ export class ProductosComponent implements OnInit, OnDestroy {
     if (this.filtros.aceptaAdiciones) count++;
     if (this.filtros.aceptaCalendario) count++;
     if (this.filtros.permitePrecioManual) count++;
+    if (this.filtros.proveedorId && this.filtroProveedorActivo) count++;
     return count;
   }
 
@@ -825,6 +879,7 @@ export class ProductosComponent implements OnInit, OnDestroy {
     else if (key === 'aceptaAdiciones') this.filtros.aceptaAdiciones = '';
     else if (key === 'aceptaCalendario') this.filtros.aceptaCalendario = '';
     else if (key === 'permitePrecioManual') this.filtros.permitePrecioManual = '';
+    else if (key === 'proveedor') { this.filtros.proveedorId = ''; this.filtros.proveedorRol = 'cualquiera'; }
     this.resetPaginacion();
     this.cargarConFiltros();
   }
@@ -1001,6 +1056,8 @@ export class ProductosComponent implements OnInit, OnDestroy {
       aceptaAdiciones: '',
       aceptaCalendario: '',
       permitePrecioManual: '',
+      proveedorId: '',
+      proveedorRol: 'cualquiera',
     };
     this.subcategoriasList = [];
     this.selectedProductos = [];
@@ -1761,6 +1818,36 @@ export class ProductosComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Quién surte cada producto (nombres), traído solo cuando el archivo lleva las columnas de proveedor. */
+  private proveedoresDeExport: Record<string, { principal: string; secundarios: string[] }> = {};
+
+  /** Ticket 1733: suma las dos columnas de proveedor al export, solo con `comprasV2` y una sola vez. */
+  private agregarColumnasDeProveedorAlExport(): void {
+    if (!this.filtroProveedorActivo || this.exportColumnas.some(c => c.key === 'proveedorPrincipal')) return;
+    const de = (r: any) => this.proveedoresDeExport[this.rowId(r)];
+    this.exportColumnas.push(
+      { label: 'Proveedor principal', key: 'proveedorPrincipal', selected: true, soloSalida: true, getValue: (r: any) => de(r)?.principal || '' },
+      { label: 'Proveedores secundarios (separados por coma)', key: 'proveedoresSecundarios', selected: true, soloSalida: true, getValue: (r: any) => (de(r)?.secundarios || []).join(', ') },
+    );
+  }
+
+  /**
+   * Trae quién surte cada producto (una sola consulta) si el archivo lleva columnas de proveedor.
+   * Devuelve false si no se pudo: en ese caso NO se exporta, porque un archivo con esas columnas
+   * vacías diría «sin proveedor» de productos que sí lo tienen.
+   */
+  private async prepararProveedoresParaExport(cols: { soloSalida?: boolean }[]): Promise<boolean> {
+    if (!cols.some(c => c.soloSalida)) return true;
+    try {
+      const r = await firstValueFrom(this.inventarioService.resumenProveedoresPorProducto());
+      this.proveedoresDeExport = r?.productos || {};
+      return true;
+    } catch {
+      this.toastr.error('No se pudo traer qué proveedor surte cada producto. Intenta de nuevo o desmarca las columnas de proveedor.', 'Exportar');
+      return false;
+    }
+  }
+
   doExport(): void {
     const cols = this.exportColumnas.filter(c => c.selected);
     if (!cols.length) {
@@ -1770,7 +1857,9 @@ export class ProductosComponent implements OnInit, OnDestroy {
 
     // Caso 1: hay productos seleccionados → exportar solo esos (ya están en memoria).
     if (this.selectedProductos?.length > 0) {
-      this.generarExcelExport(this.selectedProductos, cols, true);
+      this.prepararProveedoresParaExport(cols).then(ok => {
+        if (ok) this.generarExcelExport(this.selectedProductos, cols, true);
+      });
       return;
     }
 
@@ -1780,9 +1869,11 @@ export class ProductosComponent implements OnInit, OnDestroy {
     this.exportando = true;
     this.exportProgress = 0;
     this.exportTotal = this.totalItems || 0;
-    this.fetchAllProductosParaExport()
+    this.prepararProveedoresParaExport(cols)
+      .then(ok => (ok ? this.fetchAllProductosParaExport() : null))
       .then(todos => {
         this.exportando = false;
+        if (todos === null) return;
         if (!todos.length) {
           this.toastr.warning('No hay productos para exportar.', 'Exportar');
           return;
@@ -2007,7 +2098,8 @@ export class ProductosComponent implements OnInit, OnDestroy {
    * parcial pisa los campos ausentes.
    */
   get columnasSinMarcar(): number {
-    return this.exportColumnas.filter(c => !c.selected).length;
+    // Las columnas de solo salida (proveedores) no son del contrato de importación: dejarlas fuera no pierde nada al reimportar.
+    return this.exportColumnas.filter(c => !c.selected && !c.soloSalida).length;
   }
 
   trackById(index: number, item: any): any {

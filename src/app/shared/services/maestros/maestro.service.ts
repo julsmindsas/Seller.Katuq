@@ -292,6 +292,11 @@ export class MaestroService {
     if (filtros.aceptaAdiciones) params = params.set('aceptaAdiciones', filtros.aceptaAdiciones);
     if (filtros.aceptaCalendario) params = params.set('aceptaCalendario', filtros.aceptaCalendario);
     if (filtros.permitePrecioManual) params = params.set('permitePrecioManual', filtros.permitePrecioManual);
+    // Ticket 1733: filtro por proveedor (principal o en cualquier rol). Solo lo manda el listado cuando la empresa tiene Compras V2.
+    if (filtros.proveedorId) {
+      params = params.set('proveedorId', filtros.proveedorId);
+      if (filtros.proveedorRol) params = params.set('proveedorRol', filtros.proveedorRol);
+    }
     if (lastDocId) params = params.set('lastDocId', lastDocId);
     if (sortField) params = params.set('sortField', sortField).set('sortOrder', String(sortOrder ?? 1));
 

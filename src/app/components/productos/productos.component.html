@@ -291,6 +291,22 @@
                                 <option value="shopify">Shopify</option>
                             </select>
 
+                            <!-- Proveedor de Compras (ticket 1733): solo con Compras V2. Principal o secundario. -->
+                            <ng-container *ngIf="filtroProveedorActivo">
+                                <select class="fs-select" [class.fs-active]="filtros.proveedorId"
+                                    [(ngModel)]="filtros.proveedorId" (change)="onProveedorCompraChange()"
+                                    aria-label="Proveedor">
+                                    <option value="">Proveedor</option>
+                                    <option *ngFor="let prov of proveedoresCompras" [value]="prov.id">{{ prov.nombre }}{{ prov.estado === 'inactivo' ? ' (inactivo)' : '' }}</option>
+                                </select>
+                                <select *ngIf="filtros.proveedorId" class="fs-select fs-active"
+                                    [(ngModel)]="filtros.proveedorRol" (change)="onFiltroChange()"
+                                    aria-label="Rol del proveedor">
+                                    <option value="cualquiera">Principal o secundario</option>
+                                    <option value="principal">Solo principal</option>
+                                </select>
+                            </ng-container>
+
                             <span class="fs-divider"></span>
 
                             <!-- Proceso -->

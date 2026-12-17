@@ -13,6 +13,7 @@ import {
   ResultadoAsignacionMasiva,
 } from '../../../shared/services/inventarios/inventario.service';
 import { CompanyFeaturesService } from '../../../shared/services/company-features.service';
+import { ProductCostsService } from '../../../shared/services/lista-precios/product-costs.service';
 import { colorDeAvatar, inicialDe } from '../compras-avatar';
 
 /** Columnas del Excel: las mismas para exportar e importar. */
@@ -60,6 +61,8 @@ export class ProductosProveedoresComponent implements OnInit {
   proveedores: Proveedor[] = [];
   filas: FilaProductoProveedores[] = [];
   total = 0;
+  /** Ticket 1733: solo quien puede ver costos recibe el costo de compra y se le ofrece pasarlo al producto. */
+  puedeVerCostos = false;
 
   // Filtros
   busqueda = '';
@@ -90,6 +93,7 @@ export class ProductosProveedoresComponent implements OnInit {
   constructor(
     private inventarioService: InventarioService,
     private features: CompanyFeaturesService,
+    private costosService: ProductCostsService,
   ) {}
 
   ngOnInit(): void {
@@ -123,6 +127,7 @@ export class ProductosProveedoresComponent implements OnInit {
       next: (r) => {
         this.filas = r.filas || [];
         this.total = r.total || 0;
+        this.puedeVerCostos = r.puedeVerCostos === true;
         this.cargando = false;
       },
       error: (err) => {
@@ -208,20 +213,81 @@ export class ProductosProveedoresComponent implements OnInit {
       });
   }
 
+  /** Cuánto cuesta comprarle al proveedor, si se le puede ofrecer al producto: hay permiso de costos y el proveedor tiene uno. */
+  private costoParaOfrecer(proveedor: ProveedorDeProducto): number | null {
+    const costo = Number(proveedor.costoCompra);
+    return this.puedeVerCostos && Number.isFinite(costo) && costo > 0 ? costo : null;
+  }
+
+  private pesos(valor: number): string {
+    return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(valor);
+  }
+
+  private esc(texto: string | null | undefined): string {
+    return String(texto ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+  }
+
+  /**
+   * Cambia el proveedor principal. Si el nuevo tiene costo de compra y quien lo hace puede ver costos, pregunta
+   * antes si el costo del producto pasa a ser ese (ticket 1733). Son dos pasos: primero el principal y después el
+   * costo, que va por la misma ruta de siempre (Lista de precios › Costos), con su historial. Si el segundo falla,
+   * el principal ya quedó cambiado y se le dice claro al comercio.
+   */
   async hacerPrincipal(fila: FilaProductoProveedores, proveedor: ProveedorDeProducto): Promise<void> {
+    const costo = this.costoParaOfrecer(proveedor);
+    const anterior = this.esc(fila.principal?.proveedorNombre || 'El actual');
+    const nuevo = this.esc(proveedor.proveedorNombre);
+    const sinCostoNuevo = this.puedeVerCostos && costo === null;
     const r = await Swal.fire({
-      title: `¿${proveedor.proveedorNombre} pasa a ser el principal?`,
-      text: `${fila.principal?.proveedorNombre || 'El actual'} queda como secundario. El costo del producto no cambia.`,
+      title: `¿${nuevo} pasa a ser el principal?`,
+      html: costo !== null
+        ? `<p style="margin:0 0 8px">${anterior} queda como secundario.</p>` +
+          `<p style="margin:0 0 8px">El costo de compra de ${nuevo} es <b>${this.pesos(costo)}</b>.</p>` +
+          '<p style="margin:0">¿Quieres que ese sea también el costo del producto?</p>'
+        : `<p style="margin:0 0 8px">${anterior} queda como secundario.</p>` +
+          `<p style="margin:0">${sinCostoNuevo ? `${nuevo} no tiene costo de compra registrado, así que el` : 'El'} costo del producto no cambia.</p>`,
       icon: 'question',
       showCancelButton: true,
-      confirmButtonText: 'Sí, hacerlo principal',
+      showDenyButton: costo !== null,
+      confirmButtonText: costo !== null ? 'Sí, y cambiar el costo' : 'Sí, hacerlo principal',
+      denyButtonText: 'Solo el principal',
       cancelButtonText: 'Cancelar',
       confirmButtonColor: '#5F3FE0',
+      denyButtonColor: '#6B6788',
     });
-    if (!r.isConfirmed) return;
+    if (r.isDismissed) return;
+    const cambiarCosto = costo !== null && r.isConfirmed;
     this.trabajando = true;
     this.inventarioService.marcarProveedorPrincipal(fila.productoId, proveedor.proveedorId).subscribe({
-      next: () => { this.trabajando = false; this.cargar(); },
+      next: () => {
+        if (!cambiarCosto || costo === null) { this.trabajando = false; this.cargar(); return; }
+        this.costosService.updateProductCost(fila.productoId, { costoUnitario: costo, fuente: 'proveedor_principal' }).subscribe({
+          next: (res) => {
+            this.trabajando = false;
+            this.cargar();
+            Swal.fire({
+              toast: true,
+              position: 'top-end',
+              icon: 'success',
+              title: res.delta === 0
+                ? `Listo. El costo del producto ya era ${this.pesos(costo)}.`
+                : `Listo. El costo del producto pasó de ${this.pesos(res.costoAnterior)} a ${this.pesos(res.costoNuevo)}.`,
+              showConfirmButton: false,
+              timer: 4500,
+            });
+          },
+          error: () => {
+            this.trabajando = false;
+            this.cargar();
+            Swal.fire({
+              icon: 'warning',
+              title: 'El principal cambió, pero el costo no',
+              text: `${proveedor.proveedorNombre} ya es el proveedor principal, pero no se pudo cambiar el costo del producto. Puedes cambiarlo en Lista de precios, pestaña Costos.`,
+              confirmButtonColor: '#5F3FE0',
+            });
+          },
+        });
+      },
       error: (err) => this.fallo(err, 'No se pudo cambiar el principal.'),
     });
   }
