@@ -1,25 +1,41 @@
 {
-  "version": "2026.12.17.1 - 17 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-17T15:25:51.960Z",
+  "version": "2026.12.17.3 - 17 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-17T18:21:27.484Z",
   "notas": [
     {
-      "fecha": "2026-12-17T13:55:43Z",
-      "tipo": "CORRIGE",
-      "texto": "Al emitir una factura electrónica ahora ves una ventana que confirma que la DIAN la aceptó, con su número, y el formulario ya no se queda lleno y bloqueado.",
+      "fecha": "2026-12-17T15:58:28Z",
+      "tipo": "NUEVO",
+      "texto": "Si llevas tu contabilidad en Aliaddo, ahora puedes conectarlo en Conexiones: Katuq factura allá tus pedidos pagados, trae el inventario que registras en Aliaddo y usa tus centros de costos.",
       "modulos": [
-        "facturacion-electronica"
+        "integrations"
       ]
     },
     {
-      "fecha": "2026-12-17T13:55:43Z",
+      "fecha": "2026-12-17T18:14:07Z",
       "tipo": "CORRIGE",
-      "texto": "En Facturación electrónica, el enlace al pedido ahora abre ese pedido aunque sea de otro día, en vez de mostrar la lista vacía.",
+      "texto": "Las facturas de SIIGO que salen solas al crear el pedido ya no se rechazan por no llevar el tipo de factura, y si una no sale, el aviso te dice de qué pedido es y qué hacer.",
       "modulos": [
-        "facturacion-electronica"
+        "ventas"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-17T18:14:07Z",
+      "tipo": "CORRIGE",
+      "texto": "Las facturas de SIIGO que salen solas al crear el pedido ya no se rechazan por no llevar el tipo de factura, y si una no sale, el aviso te dice de qué pedido es y qué hacer.",
+      "modulos": [
+        "ventas"
+      ]
+    },
+    {
+      "fecha": "2026-12-17T15:58:28Z",
+      "tipo": "NUEVO",
+      "texto": "Si llevas tu contabilidad en Aliaddo, ahora puedes conectarlo en Conexiones: Katuq factura allá tus pedidos pagados, trae el inventario que registras en Aliaddo y usa tus centros de costos.",
+      "modulos": [
+        "integrations"
+      ]
+    },
     {
       "fecha": "2026-12-17T13:55:43Z",
       "tipo": "CORRIGE",
@@ -482,21 +498,8 @@
       "modulos": [
         "ventas/pedidos"
       ]
-    },
-    {
-      "fecha": "2026-12-10T21:30:52Z",
-      "tipo": "NUEVO",
-      "texto": "En el editor de tu sitio, en Ajustes → «Historial de versiones», ahora puedes tocar «Ver qué cambió» en una versión anterior y ver, página por página, qué cambiaría si la restauras, antes de hacerlo.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-12-10T21:30:00Z",
-      "tipo": "NUEVO",
-      "texto": "En el menú de tu perfil, arriba a la derecha, está «Lleva Katuq en tu celular»: escanea el código con tu iPhone o iPad y descarga la app de Katuq."
     }
   ],
-  "commit": "897bb74d23be6bc5b0c5e6c98a992c8ee9e56364",
+  "commit": "97a61bcfebd71c1208694096b5c8bcf5e8c8e22d",
   "cambiosSinCommit": 0
 }

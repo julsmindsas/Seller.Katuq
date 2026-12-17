@@ -15538,7 +15538,7 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Contexto:** Baudio lleva su contabilidad en Aliaddo y pidió integrarlo con alcance de facturación, inventario y centros de costos. Daniel entregó el token de la API y aprobó el diseño de tres partes. La propuesta completa está en `openspec/changes/integracion-aliaddo-baudio/` (local, D-705).
 - **Medido en Aliaddo (solo lectura, 17-dic):** una sucursal, una bodega y un centro de costos («Principal»). Tiene 11 productos sin control de inventario y ninguno coincide con las referencias de Katuq. Hay una factura emitida, impuestos IVA 0/5/16/19 % e INC, y 150 consultas por minuto.
 - **Medido en Katuq (solo lectura):** los 794 productos de Baudio tienen referencia única, precio e IVA del 19 %. Todos se pueden crear en Aliaddo.
-- **Decisión (backend `99be6fe4` en `feature/aliaddo-baudio`, sin desplegar):**
+- **Decisión (backend `99be6fe4`, desplegado el 17-dic; Seller 2026.12.17.3, `57c282ef`):**
   - **Facturación:** Aliaddo es un proveedor más del centro de facturación (D-500), elegible solo si está conectado.
     - Las reglas de precio, IVA (D-239) y envío son las de SIIGO. Cliente y producto se crean en Aliaddo si faltan; el código del producto es la referencia de Katuq.
     - Si la respuesta de una factura se pierde, se busca en Aliaddo antes de dar error: nunca se envía dos veces.
@@ -15548,8 +15548,8 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
   - **Pantalla:** tarjeta «Aliaddo contable» en Conexiones, con el token cifrado. «Probar» es obligatorio y trae sucursal, bodega y centros de costos para elegir. La tarjeta vieja de despachos de Aliaddo no cambia.
   - **Catálogo:** `scripts/aliaddo-subir-catalogo.js` simula por defecto y crea de a muestras.
 - **Comprobado:** 20 pruebas nuevas (locales, D-566). Las pruebas de facturación y del pago de la tienda que pasaban siguen pasando. Compilación de producción del Seller sin errores y `i18n:check` sin errores nuevos.
+- **Publicado (17-dic, Daniel: «si»):** sin encender nada. No hay conexión guardada, banderas, flujo, productos creados en Aliaddo ni facturas.
 - **Pendiente, cada paso con el sí de Daniel:**
-  - Publicar el backend y el Seller.
   - Guardar el token desde la pantalla con la usuaria de Baudio.
   - Subir 5 productos de muestra y luego el resto.
   - Emitir una primera factura a mano: cada factura de Aliaddo es un documento real ante la DIAN.
