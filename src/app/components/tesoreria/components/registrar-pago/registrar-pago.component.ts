@@ -23,6 +23,7 @@ import {
 } from '../../../../shared/services/treasury/comprobante-lectura';
 
 import { TranslateService } from '@ngx-translate/core';
+import { claveFormaPago, nombreFormaPago as nombreDeLaForma } from 'src/app/shared/utils/forma-de-pago';
 /**
  * Spec 013 — Tesorería MVP. Modal "Registrar Pago" del tesorero (T-17, CA-08).
  * Pago desde cero, aprobado directo (origen "tesorero"). Calcula SHA-256 del
@@ -44,6 +45,8 @@ export class RegistrarPagoComponent implements OnInit {
 
   form!: FormGroup;
   formasPago: any[] = [];
+  /** Ticket 1735: la opción del selector se identifica por el id del documento, no por el código. */
+  claveFormaPago = claveFormaPago;
   selectedFile: File | null = null;
   isDragOver = false;
   submitting = false;
@@ -135,9 +138,7 @@ export class RegistrarPagoComponent implements OnInit {
   }
 
   private nombreFormaPago(): string {
-    const sel = this.form?.get('formaPago')?.value;
-    const obj = (this.formasPago || []).find((f: any) => f?.id == sel);
-    return (obj?.nombre || sel || '').toString();
+    return nombreDeLaForma(this.formasPago, this.form?.get('formaPago')?.value);
   }
 
   /** «Verificado en banco» solo tiene sentido sin comprobante y cuando el comercio no lo exige. */
@@ -302,8 +303,7 @@ export class RegistrarPagoComponent implements OnInit {
 
       const user = JSON.parse(localStorage.getItem('user') || '{}');
       const formaSeleccionada = this.form.get('formaPago')?.value;
-      const formaObj = (this.formasPago || []).find((f: any) => f?.id == formaSeleccionada);
-      const formaPagoNombre = (formaObj?.nombre || formaSeleccionada || '').toString();
+      const formaPagoNombre = nombreDeLaForma(this.formasPago, formaSeleccionada);
 
       const payload: SubmitPaymentPayload = {
         orderId: this.pedido?._id,

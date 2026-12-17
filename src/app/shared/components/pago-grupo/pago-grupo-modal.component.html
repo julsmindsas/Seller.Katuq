@@ -40,7 +40,7 @@
           <label class="pgv-etiqueta" for="pgv-forma">{{ 'tesoreria.registrarPago.formaDePago' | translate }} *</label>
           <select id="pgv-forma" class="pgv-input" [(ngModel)]="pago.formaPago" name="pgvForma">
             <option value="">{{ 'tesoreria.registrarPago.seleccionar' | translate }}</option>
-            <option *ngFor="let fp of formasPago" [value]="fp?.id">{{ fp?.nombre }}</option>
+            <option *ngFor="let fp of formasPago" [value]="claveFormaPago(fp)">{{ fp?.nombre }}</option>
           </select>
         </div>
         <div class="pgv-campo">

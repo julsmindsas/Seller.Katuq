@@ -17,6 +17,7 @@ import {
 import { CENTAVO, redondear2, repartirPago } from '../../utils/reparto-pago';
 import { metaEstado } from '../../../components/tesoreria/tesoreria.constants';
 
+import { claveFormaPago, nombreFormaPago } from 'src/app/shared/utils/forma-de-pago';
 /** Qué se le pide a la ventana de «Registrar pago a varios pedidos». */
 export interface OpcionesPagoGrupo {
   /** Documento del cliente TAL COMO viene en sus pedidos (el servidor compara el documento exacto). */
@@ -62,6 +63,8 @@ export class PagoGrupoModalComponent implements OnInit {
   manual = false;
 
   formasPago: any[] = [];
+  /** Ticket 1735: la opción del selector se identifica por el id del documento, no por el código. */
+  claveFormaPago = claveFormaPago;
   pago: { fecha: string; formaPago: string; valor: number | null; referencia: string; notas: string } = {
     fecha: this.fechaLocal(new Date()),
     formaPago: '',
@@ -264,11 +267,10 @@ export class PagoGrupoModalComponent implements OnInit {
       this.error = this.translate.instant('tesoreria.pagoGrupo.errorArchivo');
       return;
     }
-    const forma = this.formasPago.find((f: any) => f?.id == this.pago.formaPago);
     const payload: PagoGrupoPayload = {
       documento: this.documento,
       valor: this.valor,
-      formaPago: (forma?.nombre || this.pago.formaPago || '').toString(),
+      formaPago: nombreFormaPago(this.formasPago, this.pago.formaPago),
       referencia: this.pago.referencia.trim(),
       fechaTransaccion: new Date().toISOString(),
       fecha: this.pago.fecha,

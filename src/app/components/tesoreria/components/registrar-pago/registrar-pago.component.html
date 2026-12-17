@@ -55,7 +55,7 @@
       <label class="form-label" for="tk-reg-forma">{{ 'tesoreria.registrarPago.formaDePago' | translate }} <span class="text-danger">*</span></label>
       <select id="tk-reg-forma" class="form-select" formControlName="formaPago">
         <option value="">{{ 'tesoreria.registrarPago.seleccionar' | translate }}</option>
-        <option *ngFor="let fp of formasPago" [value]="fp?.id">{{ fp?.nombre }}</option>
+        <option *ngFor="let fp of formasPago" [value]="claveFormaPago(fp)">{{ fp?.nombre }}</option>
       </select>
     </div>
 

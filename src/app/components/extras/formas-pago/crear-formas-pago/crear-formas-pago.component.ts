@@ -57,6 +57,41 @@ export class CrearFormasPagoComponent implements OnInit {
   }
   
   guardar(){
+    this.conCodigoLibre(() => this.guardarForma());
+  }
+
+  editar(){
+    this.conCodigoLibre(() => this.editarForma());
+  }
+
+  /**
+   * Ticket 1735: el código de una forma de pago no se puede repetir. El formulario lo pide
+   * «único» pero no lo revisaba, y con dos formas con el mismo código los pagos quedaban
+   * guardados con la forma equivocada. Editar una forma que ya lo tenía repetido no se frena.
+   */
+  private conCodigoLibre(seguir: () => void): void {
+    const codigo = String(this.fomrasPagoForm.value.id ?? '').trim();
+    const propio = this.editando ? this.payEditData?.cd : null;
+    // Sin código, o editando sin cambiarlo, no hay nada que revisar.
+    if (!codigo || (this.editando && String(this.payEditData?.id ?? '').trim() === codigo)) { seguir(); return; }
+    this.service.consultarFormaPago().subscribe({
+      next: (formas: any) => {
+        const otra = (Array.isArray(formas) ? formas : [])
+          .find((f: any) => f && f.cd !== propio && String(f.id ?? '').trim() === codigo);
+        if (!otra) { seguir(); return; }
+        Swal.fire({
+          title: 'Ese código ya está en uso',
+          text: `Ya tienes la forma de pago «${otra.nombre}» con el código ${codigo}. Escribe un código distinto y vuelve a guardar.`,
+          icon: 'warning',
+          confirmButtonText: 'Entendido'
+        });
+      },
+      // Si no se pudo consultar, se guarda como antes.
+      error: () => seguir(),
+    });
+  }
+
+  private guardarForma(){
     this.service.crearFormaPago(this.fomrasPagoForm.value).subscribe(r => {
       console.log(r)
       Swal.fire({
@@ -68,7 +103,7 @@ export class CrearFormasPagoComponent implements OnInit {
     });
   }
   
-  editar(){
+  private editarForma(){
     const formValue = this.fomrasPagoForm.value;
     formValue['cd'] = this.payEditData.cd;
     this.service.editFormaPago(formValue).subscribe(r => {

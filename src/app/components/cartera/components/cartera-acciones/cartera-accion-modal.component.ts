@@ -8,6 +8,7 @@ import { debounceTime } from 'rxjs/operators';
 import { CarteraService } from '../../../../shared/services/cartera/cartera.service';
 import { TreasuryService } from '../../../../shared/services/treasury/treasury.service';
 import { MaestroService } from '../../../../shared/services/maestros/maestro.service';
+import { claveFormaPago, nombreFormaPago } from 'src/app/shared/utils/forma-de-pago';
 import {
   CanalGestion,
   CarteraCliente,
@@ -90,6 +91,8 @@ export class CarteraAccionModalComponent implements OnInit {
 
   // ── Registrar pago ────────────────────────────────────────────────────────
   formasPago: any[] = [];
+  /** Ticket 1735: la opción del selector se identifica por el id del documento, no por el código. */
+  claveFormaPago = claveFormaPago;
   pago = { fecha: this.fechaLocal(new Date()), formaPago: '', valor: 0, numeroComprobante: '', notas: '' };
   archivo: File | null = null;
   pedidoPago = '';
@@ -558,12 +561,11 @@ export class CarteraAccionModalComponent implements OnInit {
         archivoUrl = await this.subirArchivo(this.archivo, pedido.nroPedido);
       }
       const user = JSON.parse(localStorage.getItem('user') || '{}');
-      const forma = this.formasPago.find((f: any) => f?.id == this.pago.formaPago);
       this.treasury.submitPayment({
         orderId: pedido.orderId,
         pago: {
           valor: Number(this.pago.valor) || 0,
-          formaPago: (forma?.nombre || this.pago.formaPago || '').toString(),
+          formaPago: nombreFormaPago(this.formasPago, this.pago.formaPago),
           numeroComprobante: this.pago.numeroComprobante,
           fechaTransaccion: new Date().toISOString(),
           archivo: archivoUrl,

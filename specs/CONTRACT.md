@@ -15603,3 +15603,17 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
   - Los 30 pedidos rechazados siguen sin factura (ORE-002502 a ORE-002694). No se facturaron desde aquí: emitirlos es decisión del comercio.
   - Las facturas automáticas de OH MY STORE salen con la forma de pago «Clientes Nacionales»; la contadora escoge «Crédito» en la ventana. Si deben salir igual, se guarda en «Tipo de pago por defecto» de la conexión.
   - La caja de texto «Tipo de documento» de la ventana de la conexión con SIIGO sigue igual. Ya no hace daño, pero conviene cambiarla por la lista de tipos del comercio.
+
+### 2026-12-17 — D-840: el pago se guarda con la forma de pago escogida, no con la primera que tenga su código (ticket 1735, ALMARA FELICIDAD; Daniel con Claude)
+
+- **Qué pasaba:** el código de una forma de pago («Id» en Medios de pago) lo escribe el comercio a mano y nadie revisaba que no se repitiera. Las pantallas donde se registra un pago identificaban la opción escogida por ese código y tomaban la primera forma que lo tuviera. En ALMARA el 100 lo tienen «CXC MARKETPLACE» y «Ajuste al peso», y el 2 lo tienen «Nequi», «Daviplata» y «Efectivo»: un ajuste al peso quedaba como CXC MARKETPLACE y un pago en efectivo como Nequi. 25 de 152 comercios tienen códigos repetidos o vacíos.
+- **Decisión (D-840):** en los formularios de pago la forma se identifica por el id de su documento (`cd`), que es único. El código ya no decide entre dos formas (misma regla del ticket 1223 en el checkout). El pago se sigue guardando con el nombre de la forma. Al crear una forma de pago o cambiarle el código, Katuq no deja usar uno que ya tenga otra.
+- **Código (solo Seller):**
+  1. `shared/utils/forma-de-pago.ts` (nuevo): la regla, en funciones puras.
+  2. La usan los cinco formularios donde se registra un pago: el de un pedido (Pedidos y POS), el de Cartera, el pago en grupo y «Registrar pago» de Tesorería. El camino viejo del formulario de POS (sin Tesorería) guardaba el código en vez del nombre; ahora guarda el nombre.
+  3. `extras/formas-pago/crear-formas-pago`: aviso «Ese código ya está en uso», con el nombre de la forma que lo tiene. Editar una forma sin cambiarle el código no se frena.
+- **Comprobado:** prueba local (D-566) de la regla con las formas de pago reales de ALMARA, 6/6. Compilación de producción sin errores.
+- **Medido en producción (solo lectura), ALMARA:**
+  - Desde el 21-jul-2026 no hay ningún pago guardado como «Efectivo» ni como «Daviplata» (antes de esa fecha, 995 y 49). Quedaron como «Nequi» y no se distinguen de un Nequi real.
+  - Desde el 6-oct-2026, día en que se creó «CXC MARKETPLACE» con el código 100, no hay ninguno guardado como «Ajuste al peso» (antes, 352). 36 pagos guardados como CXC MARKETPLACE dicen que son un ajuste al peso en el comprobante o en la nota.
+- **Pendiente:** los pagos viejos no se corrigieron; lo decide Daniel con el comercio. Los códigos repetidos que ya existen se quedan como están: ya no cambian el pago.

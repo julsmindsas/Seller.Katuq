@@ -31,6 +31,7 @@ import {
 } from "src/app/shared/services/treasury/comprobante-lectura";
 import { TranslateService } from "@ngx-translate/core";
 
+import { claveFormaPago, nombreFormaPago } from 'src/app/shared/utils/forma-de-pago';
 @Component({
   selector: "app-asentarpagomanual",
   templateUrl: "./asentarpagomanual.component.html",
@@ -39,6 +40,8 @@ import { TranslateService } from "@ngx-translate/core";
 export class AsentarpagomanualComponent implements OnInit {
   transaccionForm: FormGroup;
   formasPago: any;
+  /** Ticket 1735: la opción del selector se identifica por el id del documento, no por el código. */
+  claveFormaPago = claveFormaPago;
   selectedFile: File;
   @Input() pedido: Pedido;
 
@@ -340,10 +343,7 @@ export class AsentarpagomanualComponent implements OnInit {
         faltaPorPagarAnterior: this.pedido.faltaPorPagar
       });
       const formaPagoSeleccionada = this.transaccionForm.get("formaPago")?.value;
-      const formaPagoObj = Array.isArray(this.formasPago)
-        ? this.formasPago.find((f: any) => f?.id == formaPagoSeleccionada)
-        : null;
-      const formaPagoNombre: string = (formaPagoObj?.nombre || formaPagoSeleccionada || '').toString();
+      const formaPagoNombre: string = nombreFormaPago(this.formasPago, formaPagoSeleccionada);
 
       const crearYAplicarTransaccion = (archivoUrl?: string) => {
         const transacionPago: Pago = {
@@ -502,12 +502,7 @@ export class AsentarpagomanualComponent implements OnInit {
     const valorNuevoPago =
       parseFloat(String(this.transaccionForm.get("valor")?.value)) || 0;
     const formaPagoSeleccionada = this.transaccionForm.get("formaPago")?.value;
-    const formaPagoObj = Array.isArray(this.formasPago)
-      ? this.formasPago.find((f: any) => f?.id == formaPagoSeleccionada)
-      : null;
-    const formaPagoNombre: string = (
-      formaPagoObj?.nombre || formaPagoSeleccionada || ""
-    ).toString();
+    const formaPagoNombre: string = nombreFormaPago(this.formasPago, formaPagoSeleccionada);
 
     const enviarATesoreria = (archivoUrl: string, archivoHash: string) => {
       const payload: SubmitPaymentPayload = {

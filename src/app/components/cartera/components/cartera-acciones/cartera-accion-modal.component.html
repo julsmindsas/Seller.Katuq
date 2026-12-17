@@ -248,7 +248,7 @@
           <label class="ca-etiqueta" for="ca-pag-forma">{{ 'tesoreria.registrarPago.formaDePago' | translate }} *</label>
           <select id="ca-pag-forma" class="ca-input" [(ngModel)]="pago.formaPago" name="pagForma">
             <option value="">{{ 'tesoreria.registrarPago.seleccionar' | translate }}</option>
-            <option *ngFor="let fp of formasPago" [value]="fp?.id">{{ fp?.nombre }}</option>
+            <option *ngFor="let fp of formasPago" [value]="claveFormaPago(fp)">{{ fp?.nombre }}</option>
           </select>
         </div>
       </div>

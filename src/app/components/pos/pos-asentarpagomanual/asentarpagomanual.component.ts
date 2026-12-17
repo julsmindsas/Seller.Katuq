@@ -10,6 +10,7 @@ import { UserLite } from '../../../shared/models/User/UserLite';
 import { TreasuryService } from '../../../shared/services/treasury/treasury.service';
 import { SubmitPaymentPayload } from '../../../shared/services/treasury/treasury.models';
 
+import { claveFormaPago, nombreFormaPago } from 'src/app/shared/utils/forma-de-pago';
 @Component({
   selector: 'app-asentarpagomanual',
   templateUrl: './asentarpagomanual.component.html',
@@ -19,6 +20,8 @@ export class POSAsentarpagomanualComponent implements OnInit {
 
   transaccionForm: FormGroup;
   formasPago: any;
+  /** Ticket 1735: la opción del selector se identifica por el id del documento, no por el código. */
+  claveFormaPago = claveFormaPago;
   selectedFile: File;
   @Input() pedido: Pedido;
 
@@ -164,7 +167,7 @@ export class POSAsentarpagomanualComponent implements OnInit {
 
               const transacionPago: Pago = {
                 fecha: this.transaccionForm.get('fecha').value,
-                formaPago: this.transaccionForm.get('formaPago').value,
+                formaPago: nombreFormaPago(this.formasPago, this.transaccionForm.get('formaPago').value),
                 valor: this.transaccionForm.get('valor').value,
                 numeroPedido: this.pedido.nroPedido,
                 numeroComprobante: this.transaccionForm.get('numeroComprobante').value,
@@ -240,10 +243,7 @@ export class POSAsentarpagomanualComponent implements OnInit {
 
     const valorNuevoPago = parseFloat(String(this.transaccionForm.get('valor')?.value)) || 0;
     const formaPagoSeleccionada = this.transaccionForm.get('formaPago')?.value;
-    const formaPagoObj = Array.isArray(this.formasPago)
-      ? this.formasPago.find((f: any) => f?.id == formaPagoSeleccionada)
-      : null;
-    const formaPagoNombre: string = (formaPagoObj?.nombre || formaPagoSeleccionada || '').toString();
+    const formaPagoNombre: string = nombreFormaPago(this.formasPago, formaPagoSeleccionada);
 
     const enviarATesoreria = (archivoUrl: string, archivoHash: string) => {
       const payload: SubmitPaymentPayload = {
