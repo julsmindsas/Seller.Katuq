@@ -15581,3 +15581,25 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
   2. `node scripts/cargar-modelos-distrisex.js "OH MY STORE" --porcentaje 87`: revisar el resumen (unos 861) y repetir con `--execute`.
   3. Después, poner `tipoPrecioModelosId: rUz68bzs4B1ZMycX870I` y `porcentajeModelos: 87` en los nodos del catálogo de DistriSex de OMS. Va en ese orden para que la regla no republique los productos existentes.
   4. Avisarle a Jefferson y cerrar el 1712.
+
+### 2026-12-17 — D-839: ninguna factura sale hacia SIIGO sin tipo de factura (OH MY STORE; Daniel con Claude) — PUBLICADO: backend `5c52c761`
+
+- **Qué pasaba:** en OH MY STORE, la factura que se dispara sola al crear el pedido en venta asistida («generar factura electrónica») no pasa por la ventana de facturar y sale con lo guardado en la conexión de SIIGO. Allí el tipo de factura estaba vacío y Katuq le mandaba a SIIGO el tipo «0»: 30 rechazos de 31 intentos del 7 al 17-dic (registros del servidor). El aviso mandaba al comercio a revisar el cliente y no decía de qué pedido era. La facturación en lote desde Pedidos siempre funcionó, porque la ventana obliga a escoger el tipo.
+- **No era solo OH MY STORE:** ALMARA y ALMACEN BOMBAS tienen guardado el texto «FV» en ese campo (la ventana de la conexión lo pide en una caja de texto con ese ejemplo), que tampoco es un tipo de factura.
+- **Decisión (D-839):** el tipo de factura sale, en este orden, de la ventana de facturar, de la conexión (solo si es un número de SIIGO) o del único tipo de factura electrónica activo que tenga el comercio en su SIIGO. Con varios (ALMACEN BOMBAS tiene uno por sede) no se adivina: la factura no se envía y el aviso dice que se facture desde Pedidos escogiendo el tipo. Sin un tipo de verdad, el envío a SIIGO no se hace.
+- **Código (backend):**
+  1. `services/accounting/utils/tipoDeFactura.js` (nuevo): la regla, en funciones puras.
+  2. `accountingManager`: una costura al facturar y otra en la vista previa. El rechazo de SIIGO por el tipo de factura ya no habla del cliente.
+  3. `siigoProvider`: lee los tipos sin la caché de 7 días y frena el envío si no hay tipo.
+  4. `accountingController`: el aviso de la facturación en segundo plano dice el número del pedido y el enlace lo busca por ese número.
+- **Datos en producción:** se guardó el tipo 42267 (factura electrónica de venta) en la conexión de SIIGO de OH MY STORE, con el sí de Daniel. Es un solo campo, con ensayo previo y registro en `config_audit`.
+- **Comprobado:**
+  - Pruebas locales (D-566): `tipoDeFactura` 8/8. Las de facturación que ya existían, sin cambios (entre ellas `vistaPreviaProductosSiigo` 125 y `emisionManager.contract`).
+  - En producción, con la vista previa (solo lectura, no emite): OH MY STORE sale con el 42267 y cuadra con el pedido ORE-002694; ALMARA sale con su única factura electrónica (27391) y cuadra; ALMACEN BOMBAS recibe el aviso de escoger entre sus 3 tipos.
+  - El servidor arrancó bien, sin errores nuevos ni respuestas 5xx después del reinicio (18:11 UTC).
+- **Sin comprobar:** una venta real de OH MY STORE con factura automática después del cambio. No hubo ninguna entre el cambio y el cierre de esta entrada.
+- **Con este despliegue salió también el código de D-838** (`af1ee40c`, precio Modelos de DistriSex), que estaba subido y sin desplegar. Sin sus parámetros no hace nada. Los pasos 2 a 4 de D-838 (la carga, los parámetros de los nodos y el aviso al comercio) siguen sin hacer y esperan el sí de Santiago.
+- **Pendiente:**
+  - Los 30 pedidos rechazados siguen sin factura (ORE-002502 a ORE-002694). No se facturaron desde aquí: emitirlos es decisión del comercio.
+  - Las facturas automáticas de OH MY STORE salen con la forma de pago «Clientes Nacionales»; la contadora escoge «Crédito» en la ventana. Si deben salir igual, se guarda en «Tipo de pago por defecto» de la conexión.
+  - La caja de texto «Tipo de documento» de la ventana de la conexión con SIIGO sigue igual. Ya no hace daño, pero conviene cambiarla por la lista de tipos del comercio.
