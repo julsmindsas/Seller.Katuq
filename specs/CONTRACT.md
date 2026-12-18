@@ -15765,3 +15765,11 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Evidencia:** build de producción sin errores, cero gradientes en el SCSS; tarjetas pintadas con cifras de ejemplo sobre el build local a 1440, 1200 y 390 px, sin scroll horizontal ni texto cortado. No se revisó con el inventario real de un comercio.
 - **Publicado:** Seller 2026.12.18.2 (commit 3e8a2c59).
 - **Siguiente D libre:** D-847.
+
+### 2026-12-18 — D-847: Existencias sin el botón de eliminar todo el inventario (Daniel con Claude) — PUBLICADO
+
+- **Qué pidió Daniel:** esconder el botón rojo de «Eliminar todo el inventario» de Existencias, por peligroso.
+- **Qué cambió:** se quitó el botón de la cabecera para todos los usuarios. El método del componente y la ruta del servidor (solo administradores) no cambian.
+- **Evidencia:** build de producción sin errores; el texto del botón ya no está en el build publicado.
+- **Publicado:** Seller 2026.12.18.3 (commit 58574958).
+- **Siguiente D libre:** D-848.

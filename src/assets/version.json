@@ -1,17 +1,25 @@
 {
-  "version": "2026.12.18.2 - 18 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-18T13:58:42.141Z",
+  "version": "2026.12.18.3 - 18 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-18T14:17:40.574Z",
   "notas": [
     {
-      "fecha": "2026-12-18T13:54:00Z",
+      "fecha": "2026-12-18T14:16:23Z",
       "tipo": "MEJORA",
-      "texto": "En Existencias, los indicadores de arriba (valor, unidades, stock bajo, agotados) ahora son tarjetas limpias y el valor del inventario se lee con separador de miles.",
+      "texto": "En Existencias ya no aparece el botón rojo de eliminar todo el inventario, para que nadie lo toque por error.",
       "modulos": [
         "inventario/inventario-catalogo"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-18T14:16:23Z",
+      "tipo": "MEJORA",
+      "texto": "En Existencias ya no aparece el botón rojo de eliminar todo el inventario, para que nadie lo toque por error.",
+      "modulos": [
+        "inventario/inventario-catalogo"
+      ]
+    },
     {
       "fecha": "2026-12-18T13:54:00Z",
       "tipo": "MEJORA",
@@ -489,16 +497,8 @@
         "comunicaciones/bandeja",
         "notificaciones/whatsapp/inbox"
       ]
-    },
-    {
-      "fecha": "2026-12-10T22:30:00Z",
-      "tipo": "MEJORA",
-      "texto": "En Informes de atención ahora ves a qué horas del día y en qué días de la semana se demora más la primera respuesta a los clientes, con cuántos chats llegaron en cada franja.",
-      "modulos": [
-        "comunicaciones/informes"
-      ]
     }
   ],
-  "commit": "3e8a2c597f2282a1c0ec8621bfcbbefff4b603f0",
+  "commit": "58574958f46e7bc2cca5cd1a0af970e59da0f0a9",
   "cambiosSinCommit": 0
 }
