@@ -13,7 +13,7 @@ import {
   InventarioService,
   ProductoConsolidado,
   BodegaConsolidada,
-  InventarioCorteEstado,
+  InventarioCorteConfianza,
   InventarioCorteFila,
   InventarioCorteResponse,
 } from "../../../shared/services/inventarios/inventario.service";
@@ -246,13 +246,12 @@ export class InventarioCatalogoComponent implements OnInit, OnDestroy {
   cutoffExportando = false;
   fechaCorteInventario = '';
   maxFechaCorteInventario = '';
-  cutoffStatusFilter: InventarioCorteEstado | '' = '';
-  cutoffStatusOptions = [
-    { label: 'Todos', value: '' },
-    { label: 'Certificado', value: 'certified' },
-    { label: 'Ambiguo', value: 'ambiguous' },
-    { label: 'Incompleto', value: 'incomplete' },
-  ];
+  /** Filtro de las tarjetas de arriba; se aplica en pantalla, sin volver a consultar. */
+  cutoffConfianzaFilter: InventarioCorteConfianza | '' = '';
+  cutoffConteo = { confirmada: 0, estimada: 0, sin_dato: 0 };
+  /** Todo lo que devolvió el servidor para esa fecha, antes del filtro de las tarjetas. */
+  private cutoffTodas: InventarioCorteFila[] = [];
+  cutoffHayExplicaciones = false;
   cutoffReport: InventarioCorteResponse | null = null;
   cutoffPageIndex = 0;
   cutoffAllRows: InventarioCorteFila[] = [];
@@ -1034,7 +1033,6 @@ export class InventarioCatalogoComponent implements OnInit, OnDestroy {
       fechaCorte: this.fechaCorteInventario,
       bodega: this.filtrosConsolidados.bodegaId || undefined,
       search: this.filtrosConsolidados.busqueda?.trim() || undefined,
-      status: this.cutoffStatusFilter || undefined,
       // El backend hace la reconstrucción costosa una sola vez. Las páginas
       // siguientes se muestran desde esta respuesta, sin volver a leer Firestore.
       paginate: false,
@@ -1042,15 +1040,18 @@ export class InventarioCatalogoComponent implements OnInit, OnDestroy {
     .pipe(takeUntil(this.destroy$))
     .subscribe({
       next: (report) => {
-        this.cutoffAllRows = [...(report.rows || [])];
+        this.cutoffTodas = (report.rows || []).map((row) => this.conConfianzaCorte(row));
+        this.cutoffConteo = { confirmada: 0, estimada: 0, sin_dato: 0 };
+        for (const row of this.cutoffTodas) this.cutoffConteo[row.confianza] += 1;
         this.cutoffReport = report;
-        this.actualizarPaginaCorte();
+        this.aplicarFiltroCorte();
         this.cutoffLoading = false;
       },
       error: (error) => {
         this.cutoffLoading = false;
         this.cutoffReport = null;
         this.cutoffAllRows = [];
+        this.cutoffTodas = [];
         this.toastr.error(
           error?.error?.error || 'No se pudo reconstruir el inventario para esa fecha',
           'Inventario por fecha',
@@ -1080,7 +1081,7 @@ export class InventarioCatalogoComponent implements OnInit, OnDestroy {
 
     const inicio = this.cutoffPageIndex * this.cutoffPageSize;
     const rows = this.cutoffAllRows.slice(inicio, inicio + this.cutoffPageSize);
-    this.calcularNovedadesPaginaCorte(rows);
+    this.cutoffHayExplicaciones = rows.some((row) => !!row.explicacion);
     this.cutoffReport = {
       ...this.cutoffReport,
       rows,
@@ -1101,7 +1102,7 @@ export class InventarioCatalogoComponent implements OnInit, OnDestroy {
       fechaCorte: this.fechaCorteInventario,
       bodega: this.filtrosConsolidados.bodegaId || undefined,
       search: this.filtrosConsolidados.busqueda?.trim() || undefined,
-      status: this.cutoffStatusFilter || undefined,
+      confianza: this.cutoffConfianzaFilter || undefined,
     })
     .pipe(takeUntil(this.destroy$))
     .subscribe({
@@ -1115,7 +1116,7 @@ export class InventarioCatalogoComponent implements OnInit, OnDestroy {
         document.body.removeChild(anchor);
         URL.revokeObjectURL(url);
         this.cutoffExportando = false;
-        this.toastr.success('El Excel conserva la confianza y las causas de cada fila', 'Corte exportado');
+        this.toastr.success('Trae las mismas cantidades y explicaciones de la pantalla', 'Excel descargado');
       },
       error: (error) => {
         this.cutoffExportando = false;
@@ -1127,68 +1128,55 @@ export class InventarioCatalogoComponent implements OnInit, OnDestroy {
     });
   }
 
-  etiquetaEstadoCorte(status: InventarioCorteEstado): string {
-    if (status === 'certified') return 'Certificado';
-    if (status === 'ambiguous') return 'Ambiguo';
-    return 'Incompleto';
+  /** Filtra por la tarjeta tocada; tocar la misma otra vez vuelve a mostrar todo. */
+  filtrarCorte(confianza: InventarioCorteConfianza | ''): void {
+    this.cutoffConfianzaFilter = this.cutoffConfianzaFilter === confianza ? '' : confianza;
+    this.cutoffPageIndex = 0;
+    this.aplicarFiltroCorte();
   }
 
-  claseEstadoCorte(status: InventarioCorteEstado): string {
-    if (status === 'certified') return 'is-cert';
-    if (status === 'ambiguous') return 'is-amb';
+  private aplicarFiltroCorte(): void {
+    this.cutoffAllRows = this.cutoffConfianzaFilter
+      ? this.cutoffTodas.filter((row) => row.confianza === this.cutoffConfianzaFilter)
+      : [...this.cutoffTodas];
+    this.actualizarPaginaCorte();
+  }
+
+  etiquetaConfianzaCorte(confianza: InventarioCorteConfianza): string {
+    if (confianza === 'confirmada') return 'Confirmada';
+    if (confianza === 'estimada') return 'Estimada';
+    return 'Sin dato';
+  }
+
+  claseConfianzaCorte(confianza: InventarioCorteConfianza): string {
+    if (confianza === 'confirmada') return 'is-cert';
+    if (confianza === 'estimada') return 'is-amb';
     return 'is-inc';
   }
 
-  /**
-   * La explicación mayoritaria de la página se dice UNA vez encima de la tabla;
-   * en las filas solo se señala lo que se aparta de ella. Se calcula UNA sola
-   * vez al armar cada página (nunca desde la plantilla: con 100 filas, una
-   * función en el template se re-ejecuta miles de veces por ciclo de cambio
-   * y congela la pestaña).
-   */
-  cutoffCausaComun: { texto: string; cuenta: number; total: number; hayDistintas: boolean } | null = null;
-  cutoffNovedadesFila: string[] = [];
-
-  private calcularNovedadesPaginaCorte(rows: Array<{ causes?: string[] }>): void {
-    this.cutoffCausaComun = null;
-    const textos = rows.map((row) => this.causasCorteEnTexto(row?.causes));
-    this.cutoffNovedadesFila = textos;
-    if (rows.length < 2) return;
-
-    const conteo = new Map<string, number>();
-    for (const texto of textos) {
-      if (!texto) continue;
-      conteo.set(texto, (conteo.get(texto) || 0) + 1);
-    }
-    let moda = '';
-    let cuenta = 0;
-    for (const [texto, n] of conteo) {
-      if (n > cuenta) { moda = texto; cuenta = n; }
-    }
-    if (!moda || cuenta < 2) return;
-
-    this.cutoffCausaComun = { texto: moda, cuenta, total: rows.length, hayDistintas: cuenta < rows.length };
-    // La columna solo marca lo que se aparta de la mayoría.
-    this.cutoffNovedadesFila = textos.map((texto) => (texto === moda ? '' : texto));
+  /** «2026-12-17» → «17 de diciembre de 2026». */
+  fechaCorteEnPalabras(fecha: string): string {
+    const d = new Date(`${fecha}T12:00:00-05:00`);
+    return Number.isNaN(d.getTime()) ? fecha : d.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Bogota' });
   }
 
-  causasCorteEnTexto(causes: string[]): string {
-    const labels: { [key: string]: string } = {
-      ANCHOR_NOT_VERIFIED: 'La foto base todavía no está certificada',
-      CERTIFIED_FROM_NOT_DEFINED: 'No se ha definido desde cuándo la historia está completa',
-      CUTOFF_BEFORE_CERTIFIED_FROM: 'La fecha es anterior al período confiable',
-      DUPLICATE_INVENTORY_CONFLICT: 'Hay dos saldos distintos para el mismo producto y bodega',
-      DUPLICATE_WAREHOUSE_CODE: 'El código de bodega está repetido',
-      FIRESTORE_WAREHOUSE_ID_IN_LEDGER: 'Un movimiento guardó el identificador interno de la bodega',
-      MOVEMENT_CHAIN_GAP: 'La cadena de movimientos tiene un salto',
-      MOVEMENT_DELTA_MISMATCH: 'Un movimiento no coincide con su antes y después',
-      MOVEMENT_MISSING_BEFORE_AFTER: 'Falta el saldo anterior o posterior de un movimiento',
-      MOVEMENT_MISSING_DATE: 'Hay un movimiento sin fecha',
-      MOVEMENT_MISSING_REASON: 'Hay un movimiento sin motivo',
-      UNKNOWN_PRODUCT: 'El producto no se pudo identificar',
-      UNKNOWN_WAREHOUSE_CODE: 'La bodega no se pudo identificar',
+  /**
+   * La confianza y su explicación vienen del servidor. Si responde una versión anterior
+   * (sin esos campos), se deducen aquí con la misma regla: no cuentan las causas del
+   * informe entero, solo las de la fila.
+   */
+  private conConfianzaCorte(row: InventarioCorteFila): InventarioCorteFila & { confianza: InventarioCorteConfianza } {
+    if (row.confianza) return row as InventarioCorteFila & { confianza: InventarioCorteConfianza };
+    const globales = ['ANCHOR_NOT_VERIFIED', 'CERTIFIED_FROM_NOT_DEFINED', 'CUTOFF_BEFORE_CERTIFIED_FROM', 'MOVEMENT_MISSING_REASON'];
+    const propias = (row.causes || []).filter((cause) => !globales.includes(cause));
+    const confianza: InventarioCorteConfianza = row.quantityAtCutoff === null || row.quantityAtCutoff === undefined
+      ? 'sin_dato'
+      : propias.length ? 'estimada' : 'confirmada';
+    return {
+      ...row,
+      confianza,
+      explicacion: confianza === 'confirmada' ? '' : 'Algún movimiento posterior a esa fecha no cuadra o falta.',
     };
-    return (causes || []).map((cause) => labels[cause] || cause).join('. ');
   }
 
   /** Suma del valor a costo (stock × costoUnitario) respetando los filtros activos. */

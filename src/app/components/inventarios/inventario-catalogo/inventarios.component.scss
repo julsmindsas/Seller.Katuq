@@ -2709,7 +2709,7 @@ th.text-center .d-flex.align-items-center.justify-content-center {
     grid-area: cant;
     font-size: 15px;
     white-space: nowrap;
-    &::before { content: "Al corte "; font-family: var(--kc-font-body); font-size: 11px; font-weight: 600; color: $cfg-muted; }
+    &::before { content: "Había "; font-family: var(--kc-font-body); font-size: 11px; font-weight: 600; color: $cfg-muted; }
   }
   .corte-td-bodega { grid-area: bodega; font-size: 12px; color: $cfg-muted; }
   .corte-td-nota { grid-area: nota; font-size: 12px; }
@@ -2773,3 +2773,33 @@ th.text-center .d-flex.align-items-center.justify-content-center {
 .inv-dlg-summary span { color: $cfg-muted; font-size: 13px; }
 .inv-dlg-warn { background: $cfg-err-soft; border-color: #f3c9c9; color: $cfg-err; letter-spacing: normal; i { color: $cfg-err; } }
 .inv-dlg-product { border-radius: 11px; }
+
+// ── Inventario en una fecha: las tarjetas son también el filtro (D-850) ──
+button.corte-stat {
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color .15s ease, box-shadow .15s ease;
+
+  &:hover { border-color: $cfg-accent; }
+  &.is-activa { border-color: $cfg-accent; box-shadow: 0 0 0 2px rgba(95, 63, 224, .18); }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+}
+.corte-stat-ayuda { font-size: 12px; color: $cfg-body; letter-spacing: normal; }
+.corte-filtro-aviso { margin: -4px 0 12px; }
+.corte-link {
+  background: none; border: 0; padding: 0; margin-left: 6px;
+  color: $cfg-accent-ink; font-weight: 700; font-size: inherit; cursor: pointer; text-decoration: underline;
+}
+.corte-td-hoy { color: $cfg-body; white-space: nowrap; }
+
+@media (max-width: 768px) {
+  .corte-stat-ayuda { display: none; }
+  .corte-tabla ::ng-deep .p-datatable-tbody > tr { grid-template-areas: "nombre estado" "ref cant" "bodega hoy" "nota nota" !important; }
+  .corte-td-hoy { grid-area: hoy; text-align: right; font-size: 12.5px; }
+  .corte-td-hoy::before { content: "Hoy hay "; }
+  .corte-td-nota:empty { display: none; }
+}

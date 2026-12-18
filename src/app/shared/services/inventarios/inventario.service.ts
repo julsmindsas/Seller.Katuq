@@ -777,6 +777,8 @@ export interface InventarioConsolidadoResponse {
 }
 
 export type InventarioCorteEstado = 'certified' | 'ambiguous' | 'incomplete';
+/** Lo que ve el comercio: si la cantidad cuadra con los movimientos, es una cuenta aproximada o no se pudo calcular. */
+export type InventarioCorteConfianza = 'confirmada' | 'estimada' | 'sin_dato';
 
 export interface InventarioCorteFila {
   key: string;
@@ -789,6 +791,8 @@ export interface InventarioCorteFila {
   quantityAtCutoff: number | null;
   quantityMode: 'chained' | 'estimate';
   status: InventarioCorteEstado;
+  confianza?: InventarioCorteConfianza;
+  explicacion?: string;
   causes: string[];
   warnings: string[];
   movementCount: number;
@@ -988,6 +992,7 @@ export class InventarioService {
     soloInventariables?: boolean;
     fechaCorte?: string;
     status?: InventarioCorteEstado;
+    confianza?: InventarioCorteConfianza;
     categoria?: string;
     subcategoria?: string;
   } = {}): Observable<Blob> {
@@ -1000,6 +1005,7 @@ export class InventarioService {
     if (options.soloInventariables !== undefined) params = params.set('soloInventariables', String(options.soloInventariables));
     if (options.fechaCorte) params = params.set('fechaCorte', options.fechaCorte);
     if (options.status) params = params.set('status', options.status);
+    if (options.confianza) params = params.set('confianza', options.confianza);
     if (options.categoria) params = params.set('categoria', options.categoria);
     if (options.subcategoria) params = params.set('subcategoria', options.subcategoria);
 
