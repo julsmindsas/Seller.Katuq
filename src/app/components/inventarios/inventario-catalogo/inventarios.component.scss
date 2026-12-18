@@ -2524,3 +2524,85 @@ th.text-center .d-flex.align-items-center.justify-content-center {
   border-radius: 8px;
   overflow: hidden;
 }
+
+// ── Indicadores planos (D-846) ────────────────────────────────────────────
+// Tarjetas blancas en una sola fila: etiqueta arriba, cifra grande en tinta y el ícono en
+// una ficha suave. El color queda solo donde avisa algo (stock bajo, agotados).
+.inv-stats {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+
+  @media (max-width: 1360px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 640px)  { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+}
+.inv-stat {
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--ds-surface);
+  border: 1px solid $cfg-line;
+  box-shadow: $cfg-shadow-panel;
+
+  > i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 11px;
+    font-size: 15px;
+    opacity: 1;
+    background: var(--inv-wash, #{$cfg-tint});
+    color: var(--inv-fg, #{$cfg-body});
+  }
+
+  &.is-clickable {
+    transition: border-color .12s ease;
+    &:hover { filter: none; border-color: $cfg-accent; }
+  }
+
+  @media (max-width: 640px) {
+    padding: 12px;
+    > i { display: none; }
+  }
+}
+.inv-stat-body {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6px;
+  flex: 1;
+}
+.inv-stat-value {
+  font-size: 22px;
+  letter-spacing: -.01em;
+  color: $cfg-ink;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.inv-stat-label {
+  margin-top: 0;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: $cfg-muted;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.inv-stat.is-accent { --inv-wash: #{$cfg-accent-soft}; --inv-fg: #{$cfg-accent}; }
+.inv-stat.is-blue,
+.inv-stat.is-green,
+.inv-stat.is-gray   { --inv-wash: #{$cfg-tint}; --inv-fg: #{$cfg-body}; }
+.inv-stat.is-amber .inv-stat-value { color: $cfg-warn; }
+.inv-stat.is-red .inv-stat-value   { color: $cfg-err; }
+
+// La cifra del total no se parte en dos renglones.
+.inv-total-pill { white-space: nowrap; }
+
+// El ícono va fijo en la esquina para que la cifra use todo el ancho de la tarjeta.
+.inv-stat {
+  position: relative;
+  > i { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; font-size: 13px; }
+}
+.inv-stat-label { padding-right: 34px; @media (max-width: 640px) { padding-right: 0; } }
+.inv-stat-value { font-size: clamp(18px, 1.5vw, 22px); }

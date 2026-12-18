@@ -1261,12 +1261,16 @@ export class InventarioCatalogoComponent implements OnInit, OnDestroy {
    * Formatea valores grandes de forma abreviada (ej: 12500000 -> "12.5M")
    */
   formatearValorAbreviado(valor: number): string {
+    // Con separador de miles: «$37.886 M» se lee; «$37886.4M» no.
+    const miles = (n: number, decimales = 0) =>
+      n.toLocaleString("es-CO", { maximumFractionDigits: decimales });
     if (valor >= 1000000) {
-      return "$" + (valor / 1000000).toFixed(1) + "M";
+      const millones = valor / 1000000;
+      return "$" + miles(millones, millones >= 100 ? 0 : 1) + " M";
     } else if (valor >= 1000) {
-      return "$" + (valor / 1000).toFixed(0) + "K";
+      return "$" + miles(valor / 1000) + " K";
     }
-    return "$" + valor.toLocaleString();
+    return "$" + miles(valor || 0);
   }
 
   // ============== ANÁLISIS IA ==============
