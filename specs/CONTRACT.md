@@ -15834,3 +15834,12 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Queda anotado, sin tocar:** el mismo corte por tope de respuesta afecta a otras funciones que llaman a Opttia con topes bajos: en tres días, 100 de 244 peticiones a `/api/ai/json` fallaron. El informe de corte lee todos los movimientos de la empresa en cada consulta.
 - **Publicado:** backend `3b981384`, Seller 2026.12.18.7 (commit ddb7a344). Los comentarios del código dicen D-850 porque el número se tomó antes de que otra sesión lo usara; la decisión es esta, D-851.
 - **Siguiente D libre:** D-852.
+
+### 2026-12-18 — Tickets 1728 y 1729 (Julsmind): cerrados; a MUNDO SORPRESA se le corrió el próximo cobro de la membresía a enero (Daniel con Claude)
+
+- **1729, dato de cobro cambiado en producción (con el sí de Daniel):** MUNDO SORPRESA tenía el corte en 14-dic-2026 y una cuenta manual pendiente de $94.691 con gracia hasta el 19-dic 6:53 a. m.; el cobro diario la habría pasado a plan Gratis. Se le puso el próximo cobro en **14-ene-2027** con el mismo cambio de plan de la Consola (`adminUpgrade`, plan premium + fecha), simulado antes. Solo cambiaron `nextBillingDate` y `lastPlanUpdate`; sigue en premium con cobro manual administrado. No se corrió ningún cobro ni se tocó la cuenta vieja.
+- **Por qué alcanza:** el cobro diario usa el corte como única fuente de verdad: con el corte en el futuro salta al comercio, y el paso que baja a Gratis busca la cuenta del ciclo vigente (`…_20270114`), que no existe. Comprobado en solo lectura con los datos ya cambiados.
+- **Qué se cobra en enero:** el período 14-dic → 14-ene. La fecha de inicio fijada (14-nov) ya quedó cubierta por el ciclo anterior y no se vuelve a medir (regla del ticket 1725).
+- **Sigue abierto (ticket 1726):** la cuenta vieja de MUNDO SORPRESA ($94.691, `pending_manual`) y las de Baudio y Punto Verde Vidagas siguen figurando como pendientes o vencidas; hoy no hay forma de anular un cobro de membresía.
+- **1728:** verificado y cerrado. En pantalla, desde «Desde pedidos», el enlace de un pedido de otro día abre Pedidos con 1 resultado; con los datos de Julsmind, las cuentas ind-000003, 000005, 000007 y 000011 aparecen en esa búsqueda. Observación: en esa prueba la lista abrió con el rango de 2 años y no en el día del pedido (el pedido sí salió); queda por revisar si la consulta directa por número falla para ese usuario.
+- **1724:** sigue abierto; verlo en pantalla exige emitir una factura real ante la DIAN.
