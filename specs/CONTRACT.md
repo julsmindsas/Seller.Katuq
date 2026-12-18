@@ -15868,7 +15868,7 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
   - Seller: 21 pruebas en verde, compilación de producción sin errores y revisión en navegador a 1440 y 390 px con datos inventados.
 - **Queda fuera:** el orden entre «Para despachar» y «Empacado». Después de «Empacado» el pedido solo puede pasar a despachado o en despacho, igual que hoy.
 - **Publicado (18-dic-2026, 21:00 UTC; Daniel: «si» a «¿Lo publico?»):** servidor `93a6bc5a` en producción (katuq-api en línea, la ruta nueva pide sesión) y Seller **2026.12.18.10** (`20fb82d3`). El candado frenó el primer intento porque la versión viva 2026.12.18.7 salió de `ddb7a344`, que otra sesión rebasó antes de subir (su contenido ya estaba como `7add15ee`/`da1552f9`). Se integró con un merge sin cambios de archivos, sin forzar. Sin nota de versión: sin la bandera nadie ve cambios.
-- **Encendido:** la bandera sigue apagada en todos los comercios. Encenderla en un piloto es un cambio de datos que espera el sí de Daniel.
+- **Encendido (18-dic-2026; Daniel: «si» a encenderla en FLORECER):** `pickingAlistamiento` prendida solo en FLORECER con `scripts/set-company-feature.js`, simulación antes (solo cambió esa bandera; las otras 33 quedaron igual). Comprobado en solo lectura: la lista responde en 134 ms y hoy sale vacía porque FLORECER no tiene pedidos por alistar. Los demás comercios siguen con la bandera apagada.
 - **Siguiente D libre:** D-853.
 
 ### 2026-12-18 — Ticket 1733 cerrado: OH MY STORE con sus proveedores de Compras y cada producto con su principal (Daniel con Claude) — DATOS EN PRODUCCIÓN
