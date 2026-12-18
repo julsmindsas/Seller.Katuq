@@ -1656,7 +1656,7 @@
 <!-- Inventario histórico: consulta estrictamente de solo lectura -->
 <p-dialog
     [(visible)]="cutoffDialogVisible"
-    header="Inventario por fecha de corte"
+    header="Inventario en una fecha"
     [modal]="true"
     appendTo="body"
     [draggable]="false"
@@ -1667,25 +1667,13 @@
 
     <div class="corte-controles">
         <div class="corte-campo">
-            <label class="corte-label">Fecha de corte</label>
+            <label class="corte-label">Fecha</label>
             <input type="date"
                    class="form-control"
                    [(ngModel)]="fechaCorteInventario"
                    [max]="maxFechaCorteInventario"
                    [disabled]="cutoffLoading">
-            <small class="corte-hint">Se toma al terminar el día, hora de Colombia.</small>
-        </div>
-        <div class="corte-campo">
-            <label class="corte-label">Qué confianza mostrar</label>
-            <p-dropdown
-                [options]="cutoffStatusOptions"
-                [(ngModel)]="cutoffStatusFilter"
-                optionLabel="label"
-                optionValue="value"
-                [style]="{width: '100%'}"
-                [appendTo]="'body'"
-                [disabled]="cutoffLoading">
-            </p-dropdown>
+            <small class="corte-hint">Verás cuánto había al terminar ese día.</small>
         </div>
         <div class="corte-campo corte-botones">
             <button pButton type="button"
@@ -1708,7 +1696,7 @@
 
     <p class="corte-nota">
         <i class="pi pi-lock"></i>
-        Consulta de solo lectura: no cambia existencias. Si la historia tiene huecos, se dicen claramente y la cifra no se presenta como exacta.
+        Es solo una consulta: no cambia tus existencias. Se calcula partiendo de lo que hay hoy y devolviendo los movimientos hechos después de esa fecha.
     </p>
 
     <div *ngIf="filtrosConsolidados.bodegaId || filtrosConsolidados.busqueda" class="corte-hint mb-3">
@@ -1719,38 +1707,40 @@
     </div>
 
     <ng-container *ngIf="cutoffReport as report">
-        <div class="corte-banner" [ngClass]="report.certified ? 'is-cert' : 'is-warn'">
-            <i class="pi" [ngClass]="report.certified ? 'pi-verified' : 'pi-exclamation-triangle'"></i>
+        <div class="corte-banner" [ngClass]="cutoffConteo.estimada || cutoffConteo.sin_dato ? 'is-warn' : 'is-cert'">
+            <i class="pi" [ngClass]="cutoffConteo.estimada || cutoffConteo.sin_dato ? 'pi-info-circle' : 'pi-check-circle'"></i>
             <div>
-                <strong>{{ report.certified ? 'Corte certificado.' : 'Corte informativo, todavía no certificado.' }}</strong>
-                <span *ngIf="!report.certified">
-                    No lo use como cifra contable hasta cerrar la foto base y los huecos indicados.
+                <strong>Así estaba tu inventario al terminar el {{ fechaCorteEnPalabras(fechaCorteInventario) }}.</strong>
+                <span *ngIf="cutoffConteo.estimada || cutoffConteo.sin_dato; else corteTodoCuadra">
+                    Algunas cantidades son una cuenta aproximada, porque un movimiento no cuadra o falta; en cada una dice por qué.
                 </span>
+                <ng-template #corteTodoCuadra><span>Todas las cantidades cuadran con los movimientos registrados.</span></ng-template>
             </div>
         </div>
 
         <div class="corte-stats">
-            <div class="corte-stat is-cert">
-                <span class="corte-stat-label">Certificadas</span>
-                <span class="corte-stat-valor">{{ report.statusCounts.certified | number }}</span>
-            </div>
-            <div class="corte-stat is-amb">
-                <span class="corte-stat-label">Ambiguas</span>
-                <span class="corte-stat-valor">{{ report.statusCounts.ambiguous | number }}</span>
-            </div>
-            <div class="corte-stat is-inc">
-                <span class="corte-stat-label">Incompletas</span>
-                <span class="corte-stat-valor">{{ report.statusCounts.incomplete | number }}</span>
-            </div>
+            <button type="button" class="corte-stat is-cert" [class.is-activa]="cutoffConfianzaFilter === 'confirmada'"
+                    (click)="filtrarCorte('confirmada')" title="Los movimientos cuadran: es la cantidad que había">
+                <span class="corte-stat-label">Confirmadas</span>
+                <span class="corte-stat-valor">{{ cutoffConteo.confirmada | number }}</span>
+                <span class="corte-stat-ayuda">Cuadran con los movimientos</span>
+            </button>
+            <button type="button" class="corte-stat is-amb" [class.is-activa]="cutoffConfianzaFilter === 'estimada'"
+                    (click)="filtrarCorte('estimada')" title="Un movimiento no cuadra o falta: es la mejor cuenta posible">
+                <span class="corte-stat-label">Estimadas</span>
+                <span class="corte-stat-valor">{{ cutoffConteo.estimada | number }}</span>
+                <span class="corte-stat-ayuda">Cuenta aproximada</span>
+            </button>
+            <button type="button" class="corte-stat is-inc" [class.is-activa]="cutoffConfianzaFilter === 'sin_dato'"
+                    (click)="filtrarCorte('sin_dato')" title="No hay información suficiente para calcularla">
+                <span class="corte-stat-label">Sin dato</span>
+                <span class="corte-stat-valor">{{ cutoffConteo.sin_dato | number }}</span>
+                <span class="corte-stat-ayuda">No se pudo calcular</span>
+            </button>
         </div>
-
-        <p *ngIf="cutoffCausaComun as causaComun" class="corte-causa-comun">
-            <i class="pi pi-info-circle"></i>
-            <span>
-                {{ causaComun.cuenta === causaComun.total ? 'Todas las filas de esta página comparten la misma novedad' : causaComun.cuenta + ' de ' + causaComun.total + ' filas comparten la misma novedad' }}:
-                <strong>{{ causaComun.texto }}</strong>.
-                <ng-container *ngIf="causaComun.hayDistintas"> Abajo solo se señalan las filas que se apartan.</ng-container>
-            </span>
+        <p class="corte-hint corte-filtro-aviso" *ngIf="cutoffConfianzaFilter">
+            Viendo solo las {{ etiquetaConfianzaCorte(cutoffConfianzaFilter) === 'Sin dato' ? 'que no tienen dato' : etiquetaConfianzaCorte(cutoffConfianzaFilter).toLowerCase() + 's' }}.
+            <button type="button" class="corte-link" (click)="filtrarCorte('')">Ver todas</button>
         </p>
 
         <div class="corte-tabla">
@@ -1760,32 +1750,32 @@
                         <th>Referencia</th>
                         <th>Producto</th>
                         <th>Bodega</th>
-                        <th class="text-end">Cantidad al corte</th>
-                        <th>Confianza</th>
-                        <th *ngIf="!cutoffCausaComun || cutoffCausaComun.hayDistintas">{{ cutoffCausaComun ? 'Novedad distinta' : 'Explicación' }}</th>
+                        <th class="text-end">Había</th>
+                        <th class="text-end">Hoy hay</th>
+                        <th>Qué tan segura</th>
+                        <th *ngIf="cutoffHayExplicaciones">Por qué</th>
                     </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-row let-i="rowIndex">
                     <tr>
                         <td class="corte-ref corte-td-ref">{{ row.referencia || row.productId || 'Sin identificar' }}</td>
-                        <td class="corte-td-nombre">{{ row.nombre || 'Producto sin nombre disponible' }}</td>
+                        <td class="corte-td-nombre">{{ row.nombre || 'Producto que ya no está en el catálogo' }}</td>
                         <td class="corte-td-bodega">{{ row.bodegaNombre || row.idBodega || 'Sin bodega' }}</td>
                         <td class="text-end corte-cantidad corte-td-cant">
                             <span *ngIf="row.quantityAtCutoff !== null; else sinCantidadCorte">{{ row.quantityAtCutoff | number }}</span>
                             <ng-template #sinCantidadCorte>—</ng-template>
                         </td>
+                        <td class="text-end corte-td-hoy">{{ row.anchorQuantity !== null ? (row.anchorQuantity | number) : '—' }}</td>
                         <td class="corte-td-estado">
-                            <span class="corte-chip" [ngClass]="claseEstadoCorte(row.status)">
-                                {{ etiquetaEstadoCorte(row.status) }}
+                            <span class="corte-chip" [ngClass]="claseConfianzaCorte(row.confianza)">
+                                {{ etiquetaConfianzaCorte(row.confianza) }}
                             </span>
                         </td>
-                        <td *ngIf="!cutoffCausaComun || cutoffCausaComun.hayDistintas" class="corte-explicacion corte-td-nota">
-                            {{ cutoffNovedadesFila[i] || (cutoffCausaComun ? '—' : 'Sin novedades') }}
-                        </td>
+                        <td *ngIf="cutoffHayExplicaciones" class="corte-explicacion corte-td-nota">{{ row.explicacion || '' }}</td>
                     </tr>
                 </ng-template>
                 <ng-template pTemplate="emptymessage">
-                    <tr><td colspan="6" class="text-center corte-hint py-4">No hay filas para esos filtros.</td></tr>
+                    <tr><td colspan="7" class="text-center corte-hint py-4">No hay productos para mostrar.</td></tr>
                 </ng-template>
             </p-table>
         </div>
@@ -1793,7 +1783,7 @@
         <div class="corte-paginacion">
             <small class="corte-hint">
                 Página {{ cutoffPageIndex + 1 }} de {{ cutoffTotalPages }}
-                · {{ report.pagination.total | number }} fila(s)
+                · {{ report.pagination.total | number }} {{ report.pagination.total === 1 ? 'producto' : 'productos' }}
             </small>
             <div class="d-flex gap-2">
                 <button pButton type="button" label="Anterior" icon="pi pi-chevron-left"
