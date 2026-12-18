@@ -1,17 +1,61 @@
 {
-  "version": "2026.12.18.4 - 18 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-18T15:20:40.693Z",
+  "version": "2026.12.18.5 - 18 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-18T16:51:48.877Z",
   "notas": [
     {
-      "fecha": "2026-12-18T15:20:31Z",
+      "fecha": "2026-12-18T16:51:43Z",
       "tipo": "CORRIGE",
-      "texto": "En Venta asistida, si se te cierra la sesión o falla el internet mientras cargan las formas y tiempos de entrega, Katuq los vuelve a cargar solo; ya no te queda el aviso «Error de Configuración» al escoger un producto.",
+      "texto": "En Existencias, «Ver inventario por fecha» ya no se abre tapado por el menú, y en el celular ocupa toda la pantalla con cada producto en su tarjeta.",
       "modulos": [
-        "ventas/venta-asistida"
+        "inventario/inventario-catalogo"
+      ]
+    },
+    {
+      "fecha": "2026-12-18T15:29:32Z",
+      "tipo": "MEJORA",
+      "texto": "En Existencias, las ventanas de ingresar y retirar stock ya no quedan tapadas por el menú, muestran cuántas unidades hay en cada bodega y en el celular se abren abajo con los botones a la mano.",
+      "modulos": [
+        "inventario/inventario-catalogo"
+      ]
+    },
+    {
+      "fecha": "2026-12-18T15:29:32Z",
+      "tipo": "CORRIGE",
+      "texto": "En la ventana de importar desde Excel, los botones «Descargar plantilla» y «Cancelar» ya se leen bien, y en el celular la ventana ocupa toda la pantalla.",
+      "modulos": [
+        "inventario/inventario-catalogo",
+        "productos",
+        "ventas/clienteslista"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-18T16:51:43Z",
+      "tipo": "CORRIGE",
+      "texto": "En Existencias, «Ver inventario por fecha» ya no se abre tapado por el menú, y en el celular ocupa toda la pantalla con cada producto en su tarjeta.",
+      "modulos": [
+        "inventario/inventario-catalogo"
+      ]
+    },
+    {
+      "fecha": "2026-12-18T15:29:32Z",
+      "tipo": "MEJORA",
+      "texto": "En Existencias, las ventanas de ingresar y retirar stock ya no quedan tapadas por el menú, muestran cuántas unidades hay en cada bodega y en el celular se abren abajo con los botones a la mano.",
+      "modulos": [
+        "inventario/inventario-catalogo"
+      ]
+    },
+    {
+      "fecha": "2026-12-18T15:29:32Z",
+      "tipo": "CORRIGE",
+      "texto": "En la ventana de importar desde Excel, los botones «Descargar plantilla» y «Cancelar» ya se leen bien, y en el celular la ventana ocupa toda la pantalla.",
+      "modulos": [
+        "inventario/inventario-catalogo",
+        "productos",
+        "ventas/clienteslista"
+      ]
+    },
     {
       "fecha": "2026-12-18T15:20:31Z",
       "tipo": "CORRIGE",
@@ -471,33 +515,8 @@
       "modulos": [
         "integrations"
       ]
-    },
-    {
-      "fecha": "2026-12-10T22:44:46Z",
-      "tipo": "NUEVO",
-      "texto": "En la Bandeja, el botón «Nuevos» te muestra de una vez los chats abiertos que todavía no tienen asesor, con cuántos hay.",
-      "modulos": [
-        "comunicaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-12-10T22:42:23Z",
-      "tipo": "NUEVO",
-      "texto": "En la ficha del cliente dentro del chat ahora ves las etiquetas que le pusiste en Clientes (por ejemplo «Cliente VIP» o «Proveedor»), con sus mismos colores.",
-      "modulos": [
-        "comunicaciones/bandeja",
-        "notificaciones/whatsapp/inbox"
-      ]
-    },
-    {
-      "fecha": "2026-12-10T22:36:45Z",
-      "tipo": "CORRIGE",
-      "texto": "En Integraciones › WhatsApp, si tu número ya está conectado en Canales de atención, ya no te sale «Sin conectar» ni te pide una clave: te dice que está conectado y que los avisos de pedidos siguen saliendo por el número de Katuq.",
-      "modulos": [
-        "integrations"
-      ]
     }
   ],
-  "commit": "ba09a83d3f4f30b159a4bae0289687598e878cef",
+  "commit": "8c45fba9845af70db33133741c7ad813ef003207",
   "cambiosSinCommit": 0
 }
