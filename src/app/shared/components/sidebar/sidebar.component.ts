@@ -443,8 +443,11 @@ export class SidebarComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // Convierte el menú filtrado en secciones con sus filas (D-546: `construirVistaMenu`).
   private processMenuItems(menuItems: Menu[]): void {
-    // Ocultar rutas y títulos de Empresa/Usuarios/Roles (viven en Configuración de empresa)
+    // Ocultar rutas y títulos de Empresa/Usuarios/Roles (viven en Configuración de empresa).
+    // D-854: el menú de plataforma no oculta nada: su sección «Equipo» lleva Usuarios y Roles a propósito.
+    const modoKatuq = this.navServices.enModoKatuq();
     const shouldHide = (mi: Menu): boolean => {
+      if (modoKatuq) return false;
       const path = (mi.path || '').toLowerCase();
       const title = (mi.title || '').toLowerCase();
       if (path.includes('/empresas') || path.includes('/usuarios') || path.includes('/rol')) return true;
@@ -1605,6 +1608,23 @@ export class SidebarComponent implements OnInit, OnDestroy, AfterViewInit {
   /** D-546: un grupo marca el punto en el ícono solo si algún hijo tiene NUEVO vigente (PRONTO no cuenta). */
   public hasNewChild(item: Menu): boolean {
     return tieneHijoNuevo(item);
+  }
+
+  // ===================== D-854: menú de plataforma o de comercio (solo Super Administrador de Julsmind) =====================
+  get sesionDePlataforma(): boolean {
+    return this.navServices.esSesionDePlataforma();
+  }
+
+  get modoKatuq(): boolean {
+    return this.navServices.modoKatuq$.getValue();
+  }
+
+  cambiarModoPlataforma(modo: 'katuq' | 'comercio'): void {
+    if ((modo === 'katuq') === this.modoKatuq) return;
+    this.searchTerm = '';
+    this.isSearchActive = false;
+    this.searchResults = [];
+    this.navServices.cambiarModoPlataforma(modo);
   }
 
   /**

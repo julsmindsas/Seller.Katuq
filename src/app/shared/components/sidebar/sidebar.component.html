@@ -92,6 +92,33 @@
 
   </header>
 
+  <!-- D-854: el Super Administrador de Julsmind elige entre el menú de Katuq (plataforma) y el de comercio. -->
+  <div class="modo-katuq" *ngIf="sesionDePlataforma" [class.modo-katuq--riel]="compacto"
+       role="group" [attr.aria-label]="'shell.sidebar.modoPlataformaAria' | translate">
+    <ng-container *ngIf="!compacto; else modoKatuqRiel">
+      <button type="button" class="modo-katuq__opcion" [class.modo-katuq__opcion--activa]="modoKatuq"
+              [attr.aria-pressed]="modoKatuq" (click)="cambiarModoPlataforma('katuq')"
+              [title]="'shell.sidebar.irAModoKatuq' | translate">
+        <app-icono-tabler nombre="adjustments" [tamano]="15"></app-icono-tabler>
+        <span class="modo-katuq__texto">{{ 'shell.sidebar.modoKatuq' | translate }}</span>
+      </button>
+      <button type="button" class="modo-katuq__opcion" [class.modo-katuq__opcion--activa]="!modoKatuq"
+              [attr.aria-pressed]="!modoKatuq" (click)="cambiarModoPlataforma('comercio')"
+              [title]="'shell.sidebar.irAModoComercio' | translate">
+        <app-icono-tabler nombre="shopping-bag" [tamano]="15"></app-icono-tabler>
+        <span class="modo-katuq__texto">{{ 'shell.sidebar.modoComercio' | translate }}</span>
+      </button>
+    </ng-container>
+    <ng-template #modoKatuqRiel>
+      <button type="button" class="modo-katuq__alternar"
+              (click)="cambiarModoPlataforma(modoKatuq ? 'comercio' : 'katuq')"
+              [attr.aria-label]="(modoKatuq ? 'shell.sidebar.irAModoComercio' : 'shell.sidebar.irAModoKatuq') | translate"
+              [title]="(modoKatuq ? 'shell.sidebar.irAModoComercio' : 'shell.sidebar.irAModoKatuq') | translate">
+        <app-icono-tabler [nombre]="modoKatuq ? 'shopping-bag' : 'adjustments'" [tamano]="18"></app-icono-tabler>
+      </button>
+    </ng-template>
+  </div>
+
   <!-- Barra de Búsqueda -->
   <div class="search-section"
        [class.hidden]="compacto"

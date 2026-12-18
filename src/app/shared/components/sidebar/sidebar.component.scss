@@ -260,6 +260,83 @@
 }
 
 // =====================================================================
+// D-854: MENÚ DE KATUQ O DE COMERCIO (solo Super Administrador de Julsmind)
+// Control segmentado plano: fondo del input, opción activa blanca con el acento.
+// =====================================================================
+.modo-katuq {
+  display: flex;
+  gap: 4px;
+  margin: 0 14px 10px;
+  padding: 4px;
+  background: var(--ktq-input);
+  border: 1px solid var(--ktq-border);
+  border-radius: 11px;
+  flex-shrink: 0;
+
+  &--riel {
+    margin: 0 auto 10px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    justify-content: center;
+  }
+
+  &__opcion {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ktq-muted);
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+
+    &:hover { color: var(--ktq-ink); background: var(--ktq-hover); }
+
+    &--activa,
+    &--activa:hover {
+      background: var(--ktq-card);
+      border-color: var(--ktq-border);
+      color: var(--ktq-primary);
+      box-shadow: var(--ktq-shadow-card);
+    }
+  }
+
+  // `span.ng-star-inserted` y `[class*="p-"]` del CSS global: color y tamaño propios.
+  &__texto {
+    color: inherit !important;
+    font-size: 12.5px !important;
+    font-weight: 600;
+    letter-spacing: normal;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  &__alternar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--ktq-border);
+    border-radius: 11px;
+    background: var(--ktq-card);
+    color: var(--ktq-primary);
+    cursor: pointer;
+
+    &:hover { background: var(--ktq-hover); }
+  }
+
+  &__opcion:focus-visible,
+  &__alternar:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 1px; }
+}
+
+// =====================================================================
 // BÚSQUEDA DE MENÚ
 // =====================================================================
 .search-section {
@@ -1593,6 +1670,21 @@ body.dark-only {
   .search-section .search-results {
     background: var(--ds-surface);
     border-color: var(--ds-connector);
+  }
+
+  // D-854: el selector Katuq / Comercio, con los mismos pares oscuros de la búsqueda y de las filas.
+  .modo-katuq:not(.modo-katuq--riel) { background: var(--ds-surface-2); border-color: var(--ds-connector); }
+  .modo-katuq__opcion {
+    color: #a9a5bf;
+    &:hover { background: var(--ds-row-hover); color: #cfc5ff; }
+    &.modo-katuq__opcion--activa,
+    &.modo-katuq__opcion--activa:hover { background: var(--ds-tile); border-color: var(--ds-connector); color: #cfc5ff; box-shadow: none; }
+  }
+  .modo-katuq__alternar {
+    background: var(--ds-surface-2);
+    border-color: var(--ds-connector);
+    color: #cfc5ff;
+    &:hover { background: var(--ds-row-hover); }
   }
 
   .section-header {

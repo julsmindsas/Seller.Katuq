@@ -4,7 +4,8 @@ import { takeUntil, debounceTime, switchMap } from "rxjs/operators";
 import { Router } from "@angular/router";
 import { ENLACE_PLATAFORMA_ACTIVO } from "../../components/plataforma/plataforma.enlace";
 import { PlataformaService } from "../../components/plataforma/servicios/plataforma.service";
-import { mobileCampaignAccess } from "../../modules/marketing/guards/plataforma.guard";
+import { esPlataformaKatuq, mobileCampaignAccess } from "../../modules/marketing/guards/plataforma.guard";
+import { filtrarMenuPlataforma, guardarModoPlataforma, leerModoPlataforma, menuPlataformaCompleto, ModoPlataforma } from "./menu-plataforma";
 import { CartSingletonService } from "./ventas/cart.singleton.service";
 import { UtilsService } from "./utils.service";
 import { CompanyFeatureFlag, CompanyFeaturesService } from "./company-features.service";
@@ -431,8 +432,46 @@ export class NavService implements OnDestroy {
   }
 
   filterMenuItemsByAuthorization() {
-    this.MENUITEMS = this.calcularMenu(false);
+    // El menú de comercio se calcula siempre: además de dibujarse, deja al día el estado de las banderas.
+    const menuDeComercio = this.calcularMenu(false);
+    const enModoKatuq = this.enModoKatuq();
+    this.MENUITEMS = enModoKatuq ? this.menuDePlataforma() : menuDeComercio;
+    if (this.modoKatuq$.getValue() !== enModoKatuq) this.modoKatuq$.next(enModoKatuq);
     this.items.next(this.MENUITEMS);
+  }
+
+  /** D-854: ¿la sesión es de plataforma (Super Administrador de Julsmind)? Solo ella tiene los dos modos. */
+  esSesionDePlataforma(): boolean {
+    return esPlataformaKatuq();
+  }
+
+  /** D-854: ¿se dibuja el menú de plataforma? Sesión de plataforma y modo «katuq» (el de llegada). */
+  enModoKatuq(): boolean {
+    return this.esSesionDePlataforma() && leerModoPlataforma(localStorage, this.correoDeLaSesion()) === "katuq";
+  }
+
+  /** D-854: cambia entre el menú de plataforma y el de comercio, y lo recuerda para esta persona. */
+  cambiarModoPlataforma(modo: ModoPlataforma): void {
+    if (!this.esSesionDePlataforma()) return;
+    guardarModoPlataforma(localStorage, this.correoDeLaSesion(), modo);
+    this.filterMenuItemsByAuthorization();
+  }
+
+  private correoDeLaSesion(): string {
+    try { return String(JSON.parse(localStorage.getItem("user") || "{}")?.email || ""); } catch { return ""; }
+  }
+
+  /**
+   * D-854: el menú de plataforma. Un enlace sale solo si la ruta deja abrir la pantalla (mismo cálculo del
+   * guard de pantallas, ticket 1637) y con las mismas condiciones que tiene en el menú de comercio.
+   */
+  private menuDePlataforma(): Menu[] {
+    const pantallas = this.pantallasDelRol();
+    return filtrarMenuPlataforma(menuPlataformaCompleto(), (ruta) => {
+      if (ruta === "/marketing/campanas/app" && !this.mobileCampaignsEnabled) return false;
+      if (ruta.startsWith("centro-de-ayuda") && !this.ayudaPrendida) return false;
+      return this.pantallaPermitida(ruta, pantallas);
+    });
   }
 
   /** Ticket 1637: rutas que no son de ninguna pantalla y nunca se bloquean. */
@@ -537,7 +576,7 @@ export class NavService implements OnDestroy {
    * (`dropshipping/dashboard/123` es `dropshipping/dashboard`). Lo que no es de ninguna pantalla del
    * menú (detalle, crear, Bienvenida, Cambiar contraseña) se abre como siempre.
    */
-  pantallaPermitida(url: string): boolean {
+  pantallaPermitida(url: string, pantallasDelRol?: Set<string>): boolean {
     const ruta = NavService.normalizarRuta(url);
     if (!ruta) return true;
     const primerSegmento = ruta.split("/")[0];
@@ -550,7 +589,7 @@ export class NavService implements OnDestroy {
       if (p && (ruta === p || ruta.startsWith(p + "/")) && p.length > pantalla.length) pantalla = p;
     }
     if (!pantalla) return true;
-    if (this.pantallasDelRol().has(pantalla)) return true;
+    if ((pantallasDelRol || this.pantallasDelRol()).has(pantalla)) return true;
     // Un permiso guardado en el rol que no es del menú (p. ej. «Creación rápida», productos/crear-rapido,
     // que ofrece el editor de Roles) abre su dirección aunque caiga dentro de otra pantalla.
     return this.rutasGuardadasDelRol().some((p) => p && (ruta === p || ruta.startsWith(p + "/")));
@@ -1853,6 +1892,8 @@ export class NavService implements OnDestroy {
 
   // Array
   items = new BehaviorSubject<Menu[]>(this.MENUITEMS);
+  /** D-854: true mientras se dibuja el menú de plataforma (el selector Katuq / Comercio del menú lo lee). */
+  modoKatuq$ = new BehaviorSubject<boolean>(false);
   megaItems = new BehaviorSubject<Menu[]>(this.MEGAMENUITEMS);
   levelmenuitems = new BehaviorSubject<Menu[]>(this.LEVELMENUITEMS);
 
