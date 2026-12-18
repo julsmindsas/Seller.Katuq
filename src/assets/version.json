@@ -1,25 +1,57 @@
 {
-  "version": "2026.12.18.6 - 18 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-18T17:09:22.352Z",
+  "version": "2026.12.18.7 - 18 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-18T17:31:53.824Z",
   "notas": [
     {
-      "fecha": "2026-12-18T17:08:53Z",
-      "tipo": "MEJORA",
-      "texto": "En Órdenes de compra, recibir mercancía o devolverla al proveedor ahora se hace en un solo paso: si algo falla no queda nada a medias, y aunque lo intentes de nuevo no entra ni sale dos veces.",
+      "fecha": "2026-12-18T17:18:32Z",
+      "tipo": "CORRIGE",
+      "texto": "En tu tienda, cobrar el domicilio «Por ciudad, con mis zonas de cobro» ya reconoce las zonas que creas hoy en Zonas de cobro; antes el editor decía que no tenías ninguna.",
       "modulos": [
-        "inventario/ordenes-compra"
+        "sitios"
       ]
     },
     {
-      "fecha": "2026-12-18T17:08:53Z",
-      "tipo": "MEJORA",
-      "texto": "En Conteos, ajustar las diferencias ahora se hace de una vez: o se ajustan todos los productos o ninguno, y el conteo no se puede aplicar dos veces aunque lo tengas abierto en dos pestañas.",
+      "fecha": "2026-12-18T17:21:30Z",
+      "tipo": "CORRIGE",
+      "texto": "En Existencias, «Ver inventario por fecha» ya no marca todo como «Incompleto»: ahora te dice cuánto había ese día, cuánto hay hoy y si la cantidad está confirmada por los movimientos o es una cuenta aproximada, con la razón en palabras sencillas. El Excel sale igual.",
       "modulos": [
-        "inventario/conteos"
+        "inventario/inventario-catalogo"
+      ]
+    },
+    {
+      "fecha": "2026-12-18T17:21:30Z",
+      "tipo": "NUEVO",
+      "texto": "En Existencias, el botón «Plan de la semana» reemplaza al de IA: Opttia revisa tus ventas y existencias y te dice qué hacer, en orden: qué pedirle a cada proveedor, qué mover entre bodegas, qué se está vendiendo más rápido, qué dejó de venderse y dónde tienes plata quieta, con el botón para hacerlo.",
+      "modulos": [
+        "inventario/inventario-catalogo"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-18T17:21:30Z",
+      "tipo": "CORRIGE",
+      "texto": "En Existencias, «Ver inventario por fecha» ya no marca todo como «Incompleto»: ahora te dice cuánto había ese día, cuánto hay hoy y si la cantidad está confirmada por los movimientos o es una cuenta aproximada, con la razón en palabras sencillas. El Excel sale igual.",
+      "modulos": [
+        "inventario/inventario-catalogo"
+      ]
+    },
+    {
+      "fecha": "2026-12-18T17:21:30Z",
+      "tipo": "NUEVO",
+      "texto": "En Existencias, el botón «Plan de la semana» reemplaza al de IA: Opttia revisa tus ventas y existencias y te dice qué hacer, en orden: qué pedirle a cada proveedor, qué mover entre bodegas, qué se está vendiendo más rápido, qué dejó de venderse y dónde tienes plata quieta, con el botón para hacerlo.",
+      "modulos": [
+        "inventario/inventario-catalogo"
+      ]
+    },
+    {
+      "fecha": "2026-12-18T17:18:32Z",
+      "tipo": "CORRIGE",
+      "texto": "En tu tienda, cobrar el domicilio «Por ciudad, con mis zonas de cobro» ya reconoce las zonas que creas hoy en Zonas de cobro; antes el editor decía que no tenías ninguna.",
+      "modulos": [
+        "sitios"
+      ]
+    },
     {
       "fecha": "2026-12-18T17:08:53Z",
       "tipo": "MEJORA",
@@ -481,32 +513,8 @@
         "integrations/canales-de-atencion",
         "notificaciones/whatsapp/inbox"
       ]
-    },
-    {
-      "fecha": "2026-12-10T23:15:00Z",
-      "tipo": "MEJORA",
-      "texto": "Cuando refacturas un pedido con SIIGO o World Office, en su detalle ahora ves qué factura reemplazó la nueva y en qué fecha.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
-    },
-    {
-      "fecha": "2026-12-10T23:14:41Z",
-      "tipo": "MEJORA",
-      "texto": "En Facturación electrónica, en «Desde pedidos», ahora puedes tocar el número de un pedido para abrirlo y revisarlo antes de facturarlo.",
-      "modulos": [
-        "facturacion-electronica"
-      ]
-    },
-    {
-      "fecha": "2026-12-10T22:57:01Z",
-      "tipo": "NUEVO",
-      "texto": "En Canales de atención › Atención ahora ves una guía con los pasos para dejar lista la atención de tus chats y cuántos llevas. Cada paso te lleva a donde se configura, y puedes cargar respuestas rápidas y etiquetas sugeridas con un clic.",
-      "modulos": [
-        "integrations"
-      ]
     }
   ],
-  "commit": "1bbfbc57216227f2c1fc617b89eeb8b2d2ea4339",
+  "commit": "ddb7a34484c195b6e1612a90ab02e3d791be2bf1",
   "cambiosSinCommit": 0
 }
