@@ -1,17 +1,25 @@
 {
-  "version": "2026.12.18.3 - 18 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-18T14:17:40.574Z",
+  "version": "2026.12.18.4 - 18 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-18T15:20:40.693Z",
   "notas": [
     {
-      "fecha": "2026-12-18T14:16:23Z",
-      "tipo": "MEJORA",
-      "texto": "En Existencias ya no aparece el botón rojo de eliminar todo el inventario, para que nadie lo toque por error.",
+      "fecha": "2026-12-18T15:20:31Z",
+      "tipo": "CORRIGE",
+      "texto": "En Venta asistida, si se te cierra la sesión o falla el internet mientras cargan las formas y tiempos de entrega, Katuq los vuelve a cargar solo; ya no te queda el aviso «Error de Configuración» al escoger un producto.",
       "modulos": [
-        "inventario/inventario-catalogo"
+        "ventas/venta-asistida"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-18T15:20:31Z",
+      "tipo": "CORRIGE",
+      "texto": "En Venta asistida, si se te cierra la sesión o falla el internet mientras cargan las formas y tiempos de entrega, Katuq los vuelve a cargar solo; ya no te queda el aviso «Error de Configuración» al escoger un producto.",
+      "modulos": [
+        "ventas/venta-asistida"
+      ]
+    },
     {
       "fecha": "2026-12-18T14:16:23Z",
       "tipo": "MEJORA",
@@ -488,17 +496,8 @@
       "modulos": [
         "integrations"
       ]
-    },
-    {
-      "fecha": "2026-12-10T22:36:07Z",
-      "tipo": "MEJORA",
-      "texto": "En la ficha del cliente dentro del chat de WhatsApp ahora ves el final de su identificador de WhatsApp («Identificador de Meta ···1234») cuando WhatsApp lo envía junto con su número, para reconocerlo si más adelante te escribe sin mostrar su número.",
-      "modulos": [
-        "comunicaciones/bandeja",
-        "notificaciones/whatsapp/inbox"
-      ]
     }
   ],
-  "commit": "58574958f46e7bc2cca5cd1a0af970e59da0f0a9",
+  "commit": "ba09a83d3f4f30b159a4bae0289687598e878cef",
   "cambiosSinCommit": 0
 }
