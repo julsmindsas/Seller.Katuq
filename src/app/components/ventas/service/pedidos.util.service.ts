@@ -21,6 +21,8 @@ interface MaestrosData {
     categorias: any[];
     adiciones: any[];
     combos: any[];
+    /** Ticket 1742: alguna lista no cargó (sin red, sesión vencida o petición cortada). */
+    cargaIncompleta?: boolean;
 }
 
 interface RawMaestrosData {
@@ -72,6 +74,13 @@ export class PedidosUtilService {
     private categorias: any[] = [];
     private adiciones: any[] = [];
     private combos: any[] = [];
+
+    // Ticket 1742: una carga a la que le falló alguna lista no se guarda ni se da por
+    // buena. Antes quedaba en caché 5 minutos y en memoria hasta recargar la pestaña, y
+    // Venta asistida mostraba «Error de Configuración» aunque el comercio tuviera todo.
+    private maestrosCompletos = false;
+    private reintentarMaestrosDesde = 0;
+    private readonly ESPERA_REINTENTO_MAESTROS = 30 * 1000;
     
     // Observable para controlar la limpieza de recursos
     private destroy$ = new BehaviorSubject<boolean>(false);
@@ -206,58 +215,68 @@ export class PedidosUtilService {
         const cacheKey = `${this.CACHE_KEY}_${this.empresaActual?.nomComercial}`;
 
         const fetchFreshData = (): Observable<MaestrosData> => {
+            const fallidos: string[] = [];
             return forkJoin({
                 formaEntrega: this.maestroService.getFormaEntrega().pipe(
                     catchError(error => {
                         console.warn('Error cargando formaEntrega:', error);
+                        fallidos.push('formaEntrega');
                         return of([]);
                     })
                 ),
                 tiempoEntrega: this.maestroService.getTiempoEntrega().pipe(
                     catchError(error => {
                         console.warn('Error cargando tiempoEntrega:', error);
+                        fallidos.push('tiempoEntrega');
                         return of([]);
                     })
                 ),
                 tipoEntrega: this.maestroService.getTipoEntrega().pipe(
                     catchError(error => {
                         console.warn('Error cargando tipoEntrega:', error);
+                        fallidos.push('tipoEntrega');
                         return of([]);
                     })
                 ),
                 ocasiones: this.maestroService.consultarOcasion().pipe(
                     catchError(error => {
                         console.warn('Error cargando ocasiones:', error);
+                        fallidos.push('ocasiones');
                         return of([]);
                     })
                 ),
                 generos: this.maestroService.consultarGenero().pipe(
                     catchError(error => {
                         console.warn('Error cargando generos:', error);
+                        fallidos.push('generos');
                         return of([]);
                     })
                 ),
                 formasPago: this.maestroService.consultarFormaPago().pipe(
                     catchError(error => {
                         console.warn('Error cargando formasPago:', error);
+                        fallidos.push('formasPago');
                         return of([]);
                     })
                 ),
                 categorias: this.maestroService.getCategorias().pipe(
                     catchError(error => {
                         console.warn('Error cargando categorias:', error);
+                        fallidos.push('categorias');
                         return of([]);
                     })
                 ),
                 adiciones: this.maestroService.getAdiciones().pipe(
                     catchError(error => {
                         console.warn('Error cargando adiciones:', error);
+                        fallidos.push('adiciones');
                         return of([]);
                     })
                 ),
                 combos: this.maestroService.getCombos().pipe(
                     catchError(error => {
                         console.warn('Error cargando combos:', error);
+                        fallidos.push('combos');
                         return of([]);
                     })
                 )
@@ -272,7 +291,8 @@ export class PedidosUtilService {
                     formasPago: Array.isArray(results.formasPago) ? results.formasPago : [],
                     adiciones: Array.isArray(results.adiciones) ? results.adiciones : [],
                     combos: Array.isArray(results.combos) ? results.combos : [],
-                    categorias: []
+                    categorias: [],
+                    cargaIncompleta: fallidos.length > 0
                 };
 
                 try {
@@ -301,6 +321,14 @@ export class PedidosUtilService {
             this.CACHE_EXPIRY
         ).pipe(
             map((results: MaestrosData) => {
+                // Ticket 1742: si alguna lista falló, se saca de la caché y se vuelve a
+                // pedir la próxima vez que una pantalla la necesite (pasada una espera corta).
+                this.maestrosCompletos = !results.cargaIncompleta;
+                if (results.cargaIncompleta) {
+                    this.reintentarMaestrosDesde = Date.now() + this.ESPERA_REINTENTO_MAESTROS;
+                    this.cacheService.clearCacheEntry(cacheKey);
+                }
+
                 // Actualizar las propiedades del servicio
                 this.formaEntrega = results.formaEntrega || [];
                 this.tiempoEntrega = results.tiempoEntrega || [];
@@ -409,6 +437,11 @@ export class PedidosUtilService {
      * Verifica si los datos maestros están completos
      */
     private areMaestrosDataComplete(): boolean {
+        // Ticket 1742: una carga con fallas no cuenta como completa; pasada la espera se reintenta.
+        if (!this.maestrosCompletos && Date.now() >= this.reintentarMaestrosDesde) {
+            return false;
+        }
+
         const requiredArrays = [
             this.formaEntrega,
             this.tiempoEntrega,
