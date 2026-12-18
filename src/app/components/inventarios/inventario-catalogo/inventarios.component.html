@@ -1435,6 +1435,7 @@
           [modal]="true"
           [closable]="true"
           [style]="{width: '500px'}"
+          appendTo="body" [draggable]="false" [resizable]="false"
           styleClass="inv-dialog"
           [header]="'Sincronizar con ' + fulfillmentProviderName"
           (onHide)="closeSyncModal()">
@@ -1550,6 +1551,7 @@
           [modal]="true"
           [closable]="true"
           [style]="{width: '820px', maxHeight: '90vh'}"
+          appendTo="body" [draggable]="false" [resizable]="false"
           styleClass="inv-dialog"
           [header]="'Sincronizar bodega: ' + (bodegaSyncSeleccionada?.nombre || '')"
           (onHide)="cerrarModalSyncBodega()">
@@ -1817,8 +1819,9 @@
     [(visible)]="ajusteVisible"
     [header]="ajusteTipo === 'INGRESO' ? 'Ingresar stock' : 'Retirar stock'"
     [modal]="true"
-    [style]="{width: '440px'}"
-    styleClass="inv-dialog"
+    [style]="{width: '460px'}"
+    appendTo="body" [draggable]="false" [resizable]="false"
+    styleClass="inv-dialog inv-dialog-ajuste"
     [closable]="!ajusteGuardando">
 
     <div *ngIf="ajusteProducto">
@@ -1843,7 +1846,7 @@
             <select id="ajuste-bodega" [(ngModel)]="ajusteBodegaId" [disabled]="ajusteGuardando">
                 <option value="">Seleccionar bodega</option>
                 <option *ngFor="let b of bodegas" [value]="b.idBodega">
-                    {{ b.nombre }} ({{ b.idBodega }})
+                    {{ b.nombre }} ({{ b.idBodega }}) · {{ getStockBodega(ajusteProducto, b.idBodega) | number }} und
                 </option>
             </select>
         </div>

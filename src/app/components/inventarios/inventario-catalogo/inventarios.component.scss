@@ -1975,7 +1975,12 @@ th.text-center .d-flex.align-items-center.justify-content-center {
 }
 
 // ── Diálogos (ajuste rápido + sincronización) ─────────────────────────────
-:host ::ng-deep .inv-dialog.p-dialog {
+// Los diálogos se pintan en <body> (appendTo) para salir encima del menú lateral y del encabezado
+// (D-848). Fuera de :host no llegan las variables --kc-*: se declaran en el propio diálogo.
+::ng-deep .inv-dialog.p-dialog {
+  @include inv-kc-oscuro;
+  --kc-font-head: "Baloo 2", "Plus Jakarta Sans", system-ui, sans-serif;
+  --kc-font-body: "Nunito", "Inter", system-ui, -apple-system, sans-serif;
   border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 18px 48px rgba(30, 35, 60, 0.18);
@@ -2727,3 +2732,44 @@ th.text-center .d-flex.align-items-center.justify-content-center {
     ::ng-deep .p-button .p-button-label { display: none; }
   }
 }
+
+// ── Diálogos de Existencias: marco común y hoja inferior en celular (D-848) ──
+::ng-deep .inv-dialog.p-dialog {
+  max-width: calc(100vw - 24px);
+
+  .p-dialog-header .p-dialog-title { font-size: 18px !important; line-height: 1.25; }
+  .p-dialog-header .p-dialog-header-icon { width: 36px; height: 36px; }
+  .p-dialog-footer { background: var(--ds-surface); }
+  .p-dialog-footer button { margin: 0; }
+}
+@media (max-width: 640px) {
+  // Hoja pegada abajo, a todo el ancho: los botones quedan al alcance del pulgar.
+  ::ng-deep .inv-dialog.p-dialog:not(.corte-dialog) {
+    align-self: flex-end;
+    width: 100vw !important;
+    max-width: 100vw;
+    max-height: 92vh !important;
+    max-height: 92dvh !important;
+    margin: 0;
+    border-radius: 20px 20px 0 0;
+
+    .p-dialog-header { padding: 14px 16px; }
+    .p-dialog-content { padding: 16px; }
+    .p-dialog-footer {
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      button { flex: 1; justify-content: center; min-height: 46px; }
+    }
+  }
+  // 16 px evita que el celular haga zoom al tocar el campo.
+  .inv-field input, .inv-field select { font-size: 16px; height: 48px; }
+  .inv-dlg-summary { flex-wrap: wrap; gap: 8px 14px; }
+  .inv-dlg-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+}
+
+// Ajuste rápido: semánticos del canon y selector que no se sale.
+.inv-field select { max-width: 100%; min-width: 0; margin: 0; text-overflow: ellipsis; }
+.inv-dlg-tipo.is-salida { background: $cfg-err-soft; color: $cfg-err; }
+.inv-dlg-summary strong.is-negative { color: $cfg-err; }
+.inv-dlg-summary span { color: $cfg-muted; font-size: 13px; }
+.inv-dlg-warn { background: $cfg-err-soft; border-color: #f3c9c9; color: $cfg-err; letter-spacing: normal; i { color: $cfg-err; } }
+.inv-dlg-product { border-radius: 11px; }
