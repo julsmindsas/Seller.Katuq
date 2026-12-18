@@ -219,6 +219,15 @@
                                 (onQuickStateChange)="onQuickStateChange($event)"
                                 (onBatchStateChange)="onBatchStateChange($event)"
                             ></app-tabla-pedidos>
+                            <!-- Empacar con formulario (bandera pickingAlistamiento): paquetes y peso. -->
+                            <app-packing-formulario
+                                *ngIf="pedidoEmpacando"
+                                [ordenId]="pedidoEmpacando._id"
+                                [nroPedido]="pedidoEmpacando.nroPedido"
+                                [enVentana]="true"
+                                (terminado)="alEmpacar()"
+                                (cerrado)="cancelarEmpaques()"
+                            ></app-packing-formulario>
                         </div>
                     </p-tabPanel>
 

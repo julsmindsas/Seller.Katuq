@@ -10,7 +10,8 @@
  *  3. El guard: sin bandera avisa con claridad y lleva a la página de inicio; con bandera deja pasar.
  *  4. El menú: sin la bandera NO aparece "Picking y packing"; con ella sí; si la bandera llega
  *     después del inicio de sesión, el menú se recalcula; si no cambia, no se recalcula nada.
- *  5. La pantalla de detalle reconoce "picking/nuevo" por su RUTA (no tiene :id).
+ *  5. Las pantallas nuevas (alistamiento-flujo-completo): lista para Picking y para Packing, hoja
+ *     de picking por pedido y página de empaque por pedido, todas bajo el guard.
  *
  * Correr desde la raíz del repo:
  *   node --test tests/picking-packing/picking-alistamiento-bandera.test.js
@@ -39,7 +40,6 @@ new Function('require', 'module', 'exports', compilar('src/app/components/pickin
   mensajes,
   mensajes.exports,
 );
-const { destinoDelDetalle } = mensajes.exports;
 
 // ── 1. Catálogo ───────────────────────────────────────────────────────────────────────────
 test('la bandera pickingAlistamiento está en el catálogo del front', () => {
@@ -87,24 +87,22 @@ test('todas las rutas del módulo cuelgan de UNA ruta con el guard del alistamie
   assert.equal(rutas.length, 1, 'la única ruta de primer nivel es la que lleva el guard');
   assert.equal(rutas[0].path, '');
   assert.deepEqual(rutas[0].canActivate, [{ ref: 'PickingAlistamientoGuard' }]);
-  assert.deepEqual(rutas[0].children.map((r) => r.path), ['picking', 'packing']);
+  assert.deepEqual(rutas[0].children.map((r) => r.path), ['picking', 'packing', '']);
+  assert.equal(rutas[0].children[2].redirectTo, 'picking', 'la raíz del módulo lleva a Picking');
 
   const conComponente = aplanar(rutas).filter((r) => r.component);
-  assert.ok(conComponente.length >= 8, 'las pantallas de picking y de packing');
   // Ninguna pantalla queda fuera del padre con el guard (aplanar solo recorre lo que cuelga de él)
   assert.deepEqual(
-    conComponente.map((r) => r.completa).sort(),
+    conComponente.map((r) => `${r.completa} -> ${r.component.ref}`).sort(),
     [
-      'picking',
-      'picking/:id',
-      'picking/nuevo',
-      'picking/orden/:id',
-      'packing',
-      'packing/:id',
-      'packing/nuevo',
-      'packing/orden/:id',
+      'picking -> AlistamientoListaComponent',
+      'picking/:ordenId -> PickingHojaComponent',
+      'packing -> AlistamientoListaComponent',
+      'packing/:ordenId -> PackingPaginaComponent',
     ].sort(),
   );
+  const listas = conComponente.filter((r) => r.component.ref === 'AlistamientoListaComponent');
+  assert.deepEqual(listas.map((r) => r.data && r.data.modo).sort(), ['packing', 'picking'], 'la lista sabe si es Picking o Packing');
 });
 
 test('el guard está en el módulo de rutas y se declara una sola vez', () => {
@@ -182,6 +180,15 @@ function crearMenu({ prendida }) {
     ...rxjs,
     ...operators,
     Injectable: () => (objetivo) => objetivo,
+    // Lo que el menú importa de otros archivos (aquí solo se compila la clase).
+    esSuperAdministrador: (rol) => rol === 'Super Administrador',
+    esFamiliaAdministrador: (rol) => /Administrador/.test(String(rol || '')),
+    esRolSupervisor: () => false,
+    ENLACE_PLATAFORMA_ACTIVO: false,
+    mobileCampaignAccess: () => false,
+    dropshippingHabilitadoEnLaSesion: () => false,
+    npsDisponible: () => false,
+    canalesFuturosVisibles: () => [],
     window: viewport,
     localStorage: { getItem: (clave) => (clave in almacen ? almacen[clave] : null) },
   };
@@ -199,6 +206,8 @@ function crearMenu({ prendida }) {
     { refreshCart: () => rxjs.of([]) },
     { deepClone: (valor) => JSON.parse(JSON.stringify(valor)) },
     features,
+    { companyInformation$: new rxjs.BehaviorSubject(null) },
+    null,
   );
   const prender = (valor) => {
     estado.prendida = valor;
@@ -211,7 +220,7 @@ const grupo = (nav, titulo) => nav.getMenuItems().find((item) => item.title === 
 
 test('el menú SIN la bandera no ofrece Picking y packing (pero el resto del menú sigue igual)', () => {
   const { nav, consultas } = crearMenu({ prendida: false });
-  assert.equal(grupo(nav, 'Picking y packing'), undefined);
+  assert.equal(grupo(nav, 'Alistamiento'), undefined);
   assert.ok(grupo(nav, 'Productos'), 'los demás grupos autorizados siguen');
   assert.ok(grupo(nav, 'Logística') || JSON.stringify(nav.getMenuItems()).includes('despachos'));
   assert.doesNotMatch(JSON.stringify(nav.getMenuItems()), /picking-packing/);
@@ -221,7 +230,7 @@ test('el menú SIN la bandera no ofrece Picking y packing (pero el resto del men
 
 test('el menú CON la bandera ofrece las dos entradas del alistamiento', () => {
   const { nav } = crearMenu({ prendida: true });
-  const alistamiento = grupo(nav, 'Picking y packing');
+  const alistamiento = grupo(nav, 'Alistamiento');
   assert.ok(alistamiento);
   assert.deepEqual(alistamiento.children.map((hijo) => hijo.path), ['picking-packing/picking', 'picking-packing/packing']);
   nav.ngOnDestroy();
@@ -235,37 +244,35 @@ test('si la bandera llega después de iniciar sesión, el menú se recalcula; si
 
   prender(false); // la empresa se carga y la bandera sigue apagada: nada que recalcular
   assert.equal(emisiones, base, 'sin cambio de bandera no se vuelve a calcular el menú');
-  assert.equal(grupo(nav, 'Picking y packing'), undefined);
+  assert.equal(grupo(nav, 'Alistamiento'), undefined);
 
   prender(true); // la empresa llegó con la bandera prendida
   assert.equal(emisiones, base + 1);
-  assert.ok(grupo(nav, 'Picking y packing'));
+  assert.ok(grupo(nav, 'Alistamiento'));
 
   prender(false); // se apagó
   assert.equal(emisiones, base + 2);
-  assert.equal(grupo(nav, 'Picking y packing'), undefined);
+  assert.equal(grupo(nav, 'Alistamiento'), undefined);
   nav.ngOnDestroy();
 });
 
-// ── 5. "picking/nuevo" se reconoce por su ruta ────────────────────────────────────────────
-test('el detalle reconoce picking/nuevo por la ruta y todas las rutas del componente tienen destino', () => {
-  const rutas = aplanar(leerRutas()).filter((r) => r.component && r.component.ref === 'PickingDetailComponent');
-  assert.deepEqual(rutas.map((r) => r.path).sort(), [':id', 'nuevo', 'orden/:id']);
-
-  for (const ruta of rutas) {
-    // En "nuevo" Angular no entrega ningún :id; en las otras dos entrega el número del pedido
-    const id = ruta.path === 'nuevo' ? undefined : 'FLO-000001';
-    const destino = destinoDelDetalle(ruta.path, id);
-    if (ruta.path === 'nuevo') {
-      assert.deepEqual(destino, { eligePedido: true, nroPedido: '' }, 'nuevo -> elegir el pedido');
-    } else {
-      assert.deepEqual(destino, { eligePedido: false, nroPedido: 'FLO-000001' }, `${ruta.path} -> el pedido de la URL`);
-    }
+// ── 5. Despachos y roles respetan la bandera ─────────────────────────────────────────────
+test('«Empacar» en Despachos abre el formulario solo con la bandera', () => {
+  const fuente = leer('src/app/components/despachos/despachos/despachos.component.ts');
+  assert.match(fuente, /nuevoEstado === 'Empacado' && this\.companyFeaturesCredito\.isEnabled\('pickingAlistamiento'\)/);
+  for (const metodo of ['onQuickStateChange(event', 'onBatchStateChange(event', 'cambiarEstado(order: Pedido']) {
+    const inicio = fuente.indexOf(metodo);
+    assert.ok(inicio >= 0, metodo);
+    const primeras = fuente.slice(inicio, inicio + 1400);
+    assert.match(primeras, /this\.empaqueConFormulario\(/, `${metodo} pregunta por el formulario antes de cambiar el estado`);
   }
+  assert.match(leer('src/app/components/despachos/despachos.module.ts'), /PackingFormularioModule/);
 });
 
-test('el componente decide "nuevo" con la ruta, no solo con :id', () => {
-  const fuente = leer('src/app/components/picking-packing/picking-detail/picking-detail.component.ts');
-  assert.match(fuente, /destinoDelDetalle\(this\.route\.snapshot\.routeConfig\?\.path, params\['id'\]\)/);
-  assert.doesNotMatch(fuente, /id === 'nuevo'/, 'la comparación con :id sola nunca se cumple en picking/nuevo');
+test('los permisos del alistamiento en Roles solo salen con la bandera', () => {
+  const fuente = leer('src/app/components/rol/roles/roles.component.ts');
+  assert.match(fuente, /this\.companyFeatures\.isEnabled\('pickingAlistamiento'\) && !this\.esRolAdministrador/);
+  const html = leer('src/app/components/rol/roles/roles.component.html');
+  assert.match(html, /tienePermiso\('alistamiento', 'alistar'\)/);
+  assert.match(html, /tienePermiso\('alistamiento', 'empacar'\)/);
 });

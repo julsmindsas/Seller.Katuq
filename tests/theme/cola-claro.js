@@ -10,6 +10,7 @@ const sass = require('sass');
 const { normalizarCss, leerTokens } = require('./comparar-claro');
 
 const RAIZ = path.resolve(__dirname, '../..');
+// Las cuatro hojas viejas de picking-packing salieron con el alistamiento completo (sus pantallas se reemplazaron).
 const ARCHIVOS = [
   'src/app/components/crm/components/crm-list/crm-list.component.scss',
   'src/app/components/produccion/dashboard/dashboard.component.scss',
@@ -17,9 +18,7 @@ const ARCHIVOS = [
   'src/app/components/dashboard/legacy-dashboard.component.scss',
   'src/app/components/dashboard/builder/report-builder.component.scss',
   'src/app/components/productos/productos.component.scss',
-  'src/app/components/picking-packing/packing-detail/packing-detail.component.scss',
   'src/app/components/prospect-manager/prospect-manager.component.scss',
-  'src/app/components/picking-packing/picking-detail/picking-detail.component.scss',
   'src/app/components/crm/components/crm-seguimiento/crm-seguimiento.component.scss',
   'src/app/components/crm/components/crm-detail/crm-detail.component.scss',
   'src/app/components/dropshipping/ordenes-dropshipping/lista-ordenes.component.scss',
@@ -29,8 +28,6 @@ const ARCHIVOS = [
   'src/app/components/notificaciones/notificaciones.component.scss',
   'src/app/components/productos/crear-producto-lite/crear-producto-lite.component.scss',
   'src/app/components/rol/rol.component.scss',
-  'src/app/components/picking-packing/packing-list/packing-list.component.scss',
-  'src/app/components/picking-packing/picking-list/picking-list.component.scss',
   'src/app/components/dashboard/view/report-view.component.scss',
   'src/app/components/notificaciones/whatsapp-inbox/components/new-conversation-dialog/new-conversation-dialog.component.scss',
   'src/app/components/produccion/dashboard/tracking/proceso-tracking.component.scss',

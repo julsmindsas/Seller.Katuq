@@ -1,84 +1,71 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable } from 'rxjs';
 import { BaseService } from '../base.service';
-import { PickingAccionRespuesta, PickingCompletarRequest, PickingRequest, PickingResponse } from '../../../components/picking-packing/models/picking.model';
-import { Order, OrderListResponse } from '../../../components/picking-packing/models/order.model';
-import { desdeEstadoServidor, EstadoPickingServidor } from '../../../components/picking-packing/picking-mensajes';
-import { catchError, map } from 'rxjs/operators';
+import {
+  DetalleAlistamiento,
+  InformacionEmbalaje,
+  PedidoAlistamiento,
+  PickingVista,
+} from '../../../components/picking-packing/picking-mensajes';
 
+export interface PaginaAlistamiento {
+  pedidos: PedidoAlistamiento[];
+  pagina: number;
+  hayMas: boolean;
+  porPagina: number;
+  rango: { desde: string; hasta: string } | null;
+}
+
+/**
+ * Alistamiento (picking y packing) — openspec/changes/alistamiento-flujo-completo. Todo pasa por el
+ * servidor, que decide la empresa por la sesión, pide la bandera `pickingAlistamiento` y el permiso
+ * del rol (`alistamiento: alistar` / `alistamiento: empacar`).
+ */
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root'
 })
 export class PickingPackingService extends BaseService {
-    constructor(http: HttpClient) {
-        super(http);
-    }
+  constructor(http: HttpClient) {
+    super(http);
+  }
 
-    // Pedidos
-    getOrders(): Observable<OrderListResponse> {
-        return this.get<OrderListResponse>('/v1/orders/all');
-    }
+  /** Pedidos listos para alistar (Producido totalmente o Para despachar), del más viejo al más nuevo. */
+  pendientes(filtro: { desde?: string; hasta?: string; pagina?: number; buscar?: string }): Observable<PaginaAlistamiento> {
+    const partes = Object.entries(filtro)
+      .filter(([, v]) => v !== undefined && v !== null && v !== '')
+      .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`);
+    return this.get<PaginaAlistamiento>(`/v1/inventory/alistamiento/pendientes${partes.length ? '?' + partes.join('&') : ''}`);
+  }
 
-    /** Un pedido por su número exacto (ej. ORE-001393). */
-    getOrderByNroPedido(nroPedido: string): Observable<Order> {
-        return this.get<{ success: boolean; data: Order }>(
-            '/v1/orders/getOrderByNroPedido/' + encodeURIComponent(nroPedido)
-        ).pipe(map(respuesta => respuesta.data));
-    }
+  /** La hoja del pedido (productos con su ubicación), su picking y su empaque. */
+  detalle(ordenId: string): Observable<DetalleAlistamiento> {
+    return this.get<DetalleAlistamiento>('/v1/inventory/alistamiento/pedido/' + encodeURIComponent(ordenId));
+  }
 
-    /** Búsqueda por número de pedido, completo o parcial. Sin resultados: lista vacía. */
-    buscarPedidos(texto: string): Observable<Order[]> {
-        return this.get<Order[]>('/v1/orders/byNroPedido/' + encodeURIComponent(texto)).pipe(
-            catchError(error => (error && error.status === 404 ? of([] as Order[]) : throwError(() => error)))
-        );
-    }
+  /** Empieza el picking; si ya hay uno en curso, el servidor devuelve ese. */
+  iniciarPicking(ordenId: string): Observable<{ pickingId: string; yaEnCurso: boolean }> {
+    return this.post('/v1/inventory/picking/iniciar', { ordenId });
+  }
 
-    // Picking
-    // El servidor consulta el alistamiento POR PEDIDO (no hay consulta por id de picking).
-    // Un pedido al que todavía no se le inició el alistamiento responde 404: aquí es `null`.
-    getEstadoPicking(ordenId: string): Observable<PickingResponse | null> {
-        return this.get<EstadoPickingServidor>(
-            '/v1/inventory/picking/estado/' + encodeURIComponent(ordenId)
-        ).pipe(
-            map(servidor => desdeEstadoServidor(servidor) as PickingResponse),
-            catchError(error => (error && error.status === 404 ? of(null) : throwError(() => error)))
-        );
-    }
+  completarPicking(
+    pickingId: string,
+    productos: { productoId: string; idBodega: string | null; cantidadRecolectada: number; motivo: string }[],
+    operationKey: string,
+  ): Observable<{ pickingId: string; estado: PickingVista['estado']; faltantes: PickingVista['faltantes']; duplicado: boolean }> {
+    return this.post('/v1/inventory/picking/completar', { pickingId, productos, operationKey });
+  }
 
-    iniciarPicking(data: PickingRequest): Observable<PickingAccionRespuesta> {
-        return this.post<PickingAccionRespuesta>('/v1/inventory/picking/iniciar', data);
-    }
+  cancelarPicking(pickingId: string): Observable<{ pickingId: string }> {
+    return this.post('/v1/inventory/picking/cancelar', { pickingId });
+  }
 
-    completarPicking(data: PickingCompletarRequest): Observable<PickingAccionRespuesta> {
-        return this.post<PickingAccionRespuesta>('/v1/inventory/picking/completar', data);
-    }
-
-    // Datos auxiliares
-    // Las bodegas de la empresa menos las desactivadas. Una bodega sin el campo `active` cuenta como
-    // activa (así la trata el servidor al crear bodegas); por eso no se usa /bodegas/active.
-    getBodegasDisponibles(): Observable<any[]> {
-        return this.get<any[]>('/v1/bodegas/all').pipe(
-            map(bodegas => bodegas.filter(bodega => bodega.active !== false))
-        );
-    }
-
-    getOrdenesPendientes(): Observable<Order[]> {
-        return this.get<OrderListResponse>('/v1/orders/pending').pipe(
-            map(response => response.orders)
-        );
-    }
-
-    // Servicios de Packing
-    iniciarPacking(data: { ordenId: string, bodegaId: string }): Observable<any> {
-        return this.post<any>('/v1/inventory/packing/iniciar', data);
-    }
-
-    completarPacking(data: { packingId: string, informacionEmbalaje: any }): Observable<any> {
-        return this.post<any>('/v1/inventory/packing/completar', data);
-    }
-
-    getEstadoPacking(ordenId: string): Observable<any> {
-        return this.get<any>('/v1/inventory/packing/estado/' + ordenId);
-    }
+  /** Guarda el empaque y deja el pedido «Empacado», en un solo paso del servidor. */
+  completarPacking(
+    ordenId: string,
+    informacionEmbalaje: InformacionEmbalaje,
+    operationKey: string,
+  ): Observable<{ packingId: string; duplicado: boolean; estadoProceso: string }> {
+    return this.post('/v1/inventory/packing/completar', { ordenId, informacionEmbalaje, operationKey });
+  }
 }

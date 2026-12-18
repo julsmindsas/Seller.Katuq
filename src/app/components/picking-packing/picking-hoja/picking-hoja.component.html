@@ -1,0 +1,106 @@
+<div class="cfg-pagina hoja">
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <button type="button" class="hoja-volver" (click)="volver()">
+        <i class="pi pi-arrow-left" aria-hidden="true"></i><span class="hoja-volver__texto">Pedidos para alistar</span>
+      </button>
+      <h1 class="cfg-titulo">Picking {{ detalle?.pedido?.nroPedido || '' }}</h1>
+      <p class="cfg-sub" *ngIf="detalle">
+        {{ detalle.pedido.cliente || 'Sin nombre de cliente' }} · {{ textoEstado(detalle.pedido.estadoProceso) }}
+        <ng-container *ngIf="detalle.pedido.bodegaId"> · Bodega {{ detalle.pedido.bodegaId }}</ng-container>
+      </p>
+    </div>
+    <div class="cfg-acciones" *ngIf="abierto">
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="cancelar()" [disabled]="guardando">Cancelar picking</button>
+    </div>
+  </header>
+
+  <div class="cfg-aviso cfg-aviso--error" *ngIf="error" role="alert">{{ error }}</div>
+
+  <div class="hoja-cargando" *ngIf="cargando && !detalle">
+    <i class="pi pi-spin pi-spinner" aria-hidden="true"></i><span class="hoja-texto">Cargando el pedido…</span>
+  </div>
+
+  <ng-container *ngIf="detalle">
+    <div class="cfg-aviso cfg-aviso--warn" *ngIf="picking?.estado === 'con_faltantes'">
+      Este pedido quedó con faltantes. Cuando los consigas, márcalos y completa el picking otra vez.
+    </div>
+    <div class="cfg-aviso cfg-aviso--ok" *ngIf="completo">
+      Picking completo{{ picking?.usuarioCompletado ? ' por ' + picking?.usuarioCompletado : '' }}.
+      <button type="button" class="cfg-btn hoja-aviso-btn" *ngIf="detalle.puedeEmpacar" (click)="empacando = true">Empacar</button>
+    </div>
+    <div class="cfg-aviso" *ngIf="!detalle.puedeEmpacar && !completo">
+      Este pedido ya está empacado, despachado o cancelado.
+    </div>
+
+    <section class="cfg-card hoja-inicio" *ngIf="!picking || picking.estado === 'cancelado'">
+      <p class="hoja-texto">
+        {{ lineas.length }} {{ lineas.length === 1 ? 'producto' : 'productos' }} para recoger. Al empezar, la hoja queda a tu nombre y
+        otros la ven como «En picking».
+      </p>
+      <button type="button" class="cfg-btn hoja-grande" (click)="iniciar()" [disabled]="guardando || !detalle.puedeEmpacar || lineas.length === 0">
+        Empezar picking
+      </button>
+    </section>
+
+    <section class="cfg-card">
+      <div class="hoja-resumen" *ngIf="abierto">
+        <span class="hoja-texto"><strong>{{ totalRecogido }}</strong> de {{ lineas.length }} listos</span>
+        <button type="button" class="cfg-btn cfg-btn--sec" (click)="marcarTodo()" [disabled]="guardando">Marcar todo</button>
+      </div>
+
+      <div class="cfg-vacio" *ngIf="lineas.length === 0">
+        <i class="cfg-vacio__icono pi pi-box" aria-hidden="true"></i>
+        <h3 class="cfg-vacio__titulo">Nada que recoger</h3>
+        <p class="cfg-vacio__texto">El pedido no tiene productos físicos (solo servicios o líneas sin cantidad).</p>
+      </div>
+
+      <ul class="hoja-lineas">
+        <li class="hoja-linea" *ngFor="let l of lineas; trackBy: trackPorClave" [class.hoja-linea--lista]="!falta(l)">
+          <div class="hoja-linea__ubicacion" [class.hoja-linea__ubicacion--sin]="!l.ubicacion">
+            <span class="hoja-ubicacion">{{ l.ubicacion || 'Sin ubicación' }}</span>
+          </div>
+          <div class="hoja-linea__producto">
+            <strong class="hoja-nombre">{{ l.nombre }}</strong>
+            <span class="hoja-texto hoja-texto--suave">
+              {{ l.referencia || l.productoId }}<ng-container *ngIf="l.idBodega && l.idBodega !== detalle.pedido.bodegaId"> · {{ l.idBodega }}</ng-container>
+            </span>
+          </div>
+          <div class="hoja-linea__cantidad" *ngIf="abierto; else soloLectura">
+            <button type="button" class="hoja-paso" (click)="sumar(l, -1)" [disabled]="guardando" aria-label="Uno menos">−</button>
+            <span class="hoja-cuenta" aria-live="polite">{{ recogidas[clave(l)] || 0 }} / {{ l.cantidad }}</span>
+            <button type="button" class="hoja-paso" (click)="sumar(l, 1)" [disabled]="guardando" aria-label="Uno más">+</button>
+            <button type="button" class="cfg-btn cfg-btn--sec hoja-todo" (click)="todo(l)" [disabled]="guardando || !falta(l)">Listo</button>
+          </div>
+          <ng-template #soloLectura>
+            <div class="hoja-linea__cantidad">
+              <span class="hoja-cuenta">{{ l.cantidadRecolectada ?? 0 }} / {{ l.cantidad }}</span>
+            </div>
+          </ng-template>
+          <div class="hoja-linea__motivo" *ngIf="abierto ? pideMotivo(l) : (falta(l) && l.motivo)">
+            <label class="hoja-motivo">
+              <span class="cfg-label">¿Por qué falta?</span>
+              <input type="text" [(ngModel)]="motivos[clave(l)]" [disabled]="!abierto || guardando" maxlength="300"
+                     placeholder="Ej. no está en el estante" />
+            </label>
+          </div>
+        </li>
+      </ul>
+
+      <div class="hoja-pie" *ngIf="abierto">
+        <button type="button" class="cfg-btn hoja-grande" (click)="completar()" [disabled]="guardando">
+          {{ guardando ? 'Guardando…' : 'Terminar picking' }}
+        </button>
+      </div>
+    </section>
+  </ng-container>
+</div>
+
+<app-packing-formulario
+  *ngIf="empacando && detalle"
+  [ordenId]="detalle.pedido.id"
+  [nroPedido]="detalle.pedido.nroPedido"
+  [enVentana]="true"
+  (terminado)="alTerminarEmpaque()"
+  (cerrado)="empacando = false">
+</app-packing-formulario>

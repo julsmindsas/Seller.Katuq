@@ -1,0 +1,98 @@
+<div class="cfg-pagina alis">
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">Alistamiento</span>
+      <h1 class="cfg-titulo">{{ titulo }}</h1>
+      <p class="cfg-sub" *ngIf="modo === 'picking'">
+        Pedidos producidos o listos para despachar, del más viejo al más nuevo. Toma uno para ver qué recoger y dónde está.
+      </p>
+      <p class="cfg-sub" *ngIf="modo === 'packing'">
+        Anota cuántos paquetes y cuánto pesa cada pedido. Al guardar, el pedido queda «Empacado» en Despachos.
+      </p>
+    </div>
+  </header>
+
+  <section class="cfg-card alis-filtros">
+    <form class="alis-filtros__fila" (ngSubmit)="cargar(1)">
+      <label class="alis-campo">
+        <span class="cfg-label">Desde</span>
+        <input type="date" name="desde" [(ngModel)]="desde" [disabled]="!!buscar.trim()" />
+      </label>
+      <label class="alis-campo">
+        <span class="cfg-label">Hasta</span>
+        <input type="date" name="hasta" [(ngModel)]="hasta" [disabled]="!!buscar.trim()" />
+      </label>
+      <label class="alis-campo alis-campo--ancho">
+        <span class="cfg-label">Número de pedido</span>
+        <input type="search" name="buscar" [(ngModel)]="buscar" placeholder="Ej. FLO-000123" autocomplete="off" />
+      </label>
+      <div class="alis-filtros__botones">
+        <button type="submit" class="cfg-btn" [disabled]="cargando">Buscar</button>
+        <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="buscar" (click)="limpiarBusqueda()">Ver todos</button>
+      </div>
+    </form>
+  </section>
+
+  <div class="cfg-aviso cfg-aviso--error" *ngIf="error" role="alert">{{ error }}</div>
+
+  <section class="cfg-card alis-lista" [class.alis-lista--cargando]="cargando">
+    <div class="alis-cargando" *ngIf="cargando && pedidos.length === 0">
+      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+      <span class="alis-texto">Cargando pedidos…</span>
+    </div>
+
+    <div class="cfg-vacio" *ngIf="!cargando && !error && pedidos.length === 0">
+      <i class="cfg-vacio__icono pi pi-inbox" aria-hidden="true"></i>
+      <h3 class="cfg-vacio__titulo">No hay pedidos para alistar</h3>
+      <p class="cfg-vacio__texto" *ngIf="!buscar">
+        No hay pedidos producidos o para despachar entre estas fechas. Prueba con un rango más amplio.
+      </p>
+      <p class="cfg-vacio__texto" *ngIf="buscar">
+        Ese número no está producido ni para despachar, o ya se empacó.
+      </p>
+    </div>
+
+    <ul class="alis-pedidos" *ngIf="pedidos.length > 0">
+      <li class="alis-pedido" *ngFor="let p of pedidos; trackBy: trackPorId">
+        <div class="alis-pedido__datos">
+          <div class="alis-pedido__fila">
+            <strong class="alis-pedido__numero">{{ p.nroPedido || p.id }}</strong>
+            <span class="cfg-pill cfg-pill--neutro">{{ textoEstado(p.estadoProceso) }}</span>
+            <span *ngIf="marca(p.picking) as m" class="cfg-pill" [class.cfg-pill--info]="m.tono === 'info'" [class.cfg-pill--warn]="m.tono === 'warn'">{{ m.texto }}</span>
+          </div>
+          <div class="alis-pedido__fila alis-pedido__fila--sec">
+            <span class="alis-texto">{{ p.cliente || 'Sin nombre de cliente' }}</span>
+            <span class="alis-texto alis-texto--suave">· {{ p.lineas }} {{ p.lineas === 1 ? 'línea' : 'líneas' }}</span>
+            <span class="alis-texto alis-texto--suave" *ngIf="p.fechaCreacion">· {{ p.fechaCreacion | date: 'd MMM, h:mm a' }}</span>
+            <span class="alis-texto alis-texto--suave" *ngIf="p.formaEntrega">· {{ p.formaEntrega }}</span>
+          </div>
+        </div>
+        <div class="alis-pedido__acciones">
+          <button type="button" class="cfg-btn" [class.cfg-btn--sec]="modo === 'packing'" (click)="alistar(p)">
+            {{ p.picking ? 'Seguir picking' : 'Alistar' }}
+          </button>
+          <button type="button" class="cfg-btn" [class.cfg-btn--sec]="modo === 'picking'" (click)="empacar(p)"
+                  [disabled]="p.picking?.estado === 'con_faltantes' || p.picking?.estado === 'iniciado'"
+                  [title]="p.picking ? 'Termina o cancela el picking antes de empacar' : ''">
+            Empacar
+          </button>
+        </div>
+      </li>
+    </ul>
+
+    <nav class="alis-paginas" *ngIf="!buscar && (pagina > 1 || hayMas)" aria-label="Páginas">
+      <button type="button" class="cfg-btn cfg-btn--sec" [disabled]="pagina <= 1 || cargando" (click)="cargar(pagina - 1)">Anteriores</button>
+      <span class="alis-texto">Página {{ pagina }}</span>
+      <button type="button" class="cfg-btn cfg-btn--sec" [disabled]="!hayMas || cargando" (click)="cargar(pagina + 1)">Siguientes</button>
+    </nav>
+  </section>
+</div>
+
+<app-packing-formulario
+  *ngIf="empacando"
+  [ordenId]="empacando.id"
+  [nroPedido]="empacando.nroPedido"
+  [enVentana]="true"
+  (terminado)="alTerminarEmpaque()"
+  (cerrado)="empacando = null">
+</app-packing-formulario>

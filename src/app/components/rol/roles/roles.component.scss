@@ -412,3 +412,34 @@ $rl-err: #D64545;
   line-height: 1.45;
   letter-spacing: normal;
 }
+
+// Alistamiento: casillas de permisos (alistamiento-flujo-completo).
+.rol-permisos-alis {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rol-permiso {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+  cursor: pointer;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: $cfg-accent;
+  }
+
+  input:focus-visible {
+    outline: 3px solid #7C5CFF !important;
+  }
+}
+
+.rol-permiso__texto {
+  color: $rl-ink;
+  font-size: 14px;
+  letter-spacing: normal;
+}

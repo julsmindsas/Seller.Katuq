@@ -1,416 +1,182 @@
 /**
- * Textos y conversiones del alistamiento (picking).
+ * Alistamiento (picking y packing) — lógica PURA de las pantallas, sin Angular, para poder probarla con
+ * Node (tests/picking-packing/). openspec/changes/alistamiento-flujo-completo.
  *
- * Son funciones puras, sin Angular, para poder probarlas con Node
- * (tests/picking-packing/picking-mensajes.test.js).
- *
- * Regla de la casa: todo lo que ve el comercio dice qué pasó y qué hacer, nombra el
- * pedido y el producto, y no usa jerga ni códigos (nada de SKU, id, JSON ni estados HTTP).
+ * El flujo no inventa estados: el picking vive en su propio registro y el packing deja el pedido
+ * «Empacado», el mismo estado que pone el botón «Empacar» de Despachos.
  */
 
-// ── Tipos mínimos (estructurales, para no depender de los modelos de Angular) ─────────
-
-/** Línea del carrito de un pedido, tal cual la guarda el servidor. */
-export interface LineaDeCarrito {
-  cantidad?: number;
-  producto?: {
-    cd?: string;
-    id?: string;
-    crearProducto?: { titulo?: string; referencia?: string };
-    identificacion?: { referencia?: string };
-    disponibilidad?: { inventariable?: boolean };
-  };
-}
-
-/** Lo que se manda a alistar por cada producto del pedido. */
-export interface LineaDeAlistamiento {
+/** Una línea de la hoja de recolección, como la manda el servidor. */
+export interface LineaAlistamiento {
   productoId: string;
+  referencia?: string | null;
   nombre: string;
-  /** Referencia del producto (la que el comercio conoce). El servidor la guarda como `sku`. */
-  sku: string;
   cantidad: number;
+  idBodega?: string | null;
+  ubicacion?: string | null;
+  cantidadRecolectada?: number;
+  motivo?: string;
 }
 
-export type EstadoAlistamiento = 'pendiente' | 'en_proceso' | 'completado' | 'cancelado';
-
-/** Respuesta de GET /v1/inventory/picking/estado/:ordenId, tal cual sale del servidor. */
-export interface EstadoPickingServidor {
-  picking: {
-    id: string;
-    ordenId: string;
-    bodegaId?: string;
-    estado?: string;
-    fechaInicio?: any;
-    fechaCompletado?: any;
-    productos?: {
-      productoId: string;
-      nombre?: string;
-      sku?: string;
-      ubicacion?: string;
-      cantidad?: number;
-      cantidadSolicitada?: number;
-      cantidadRecolectada?: number;
-      estado?: string;
-    }[];
-  };
-  pedido?: { id?: string; nroPedido?: string; estadoProceso?: string };
+export interface PickingVista {
+  id: string;
+  estado: 'iniciado' | 'completado' | 'con_faltantes' | 'cancelado';
+  productos: LineaAlistamiento[];
+  faltantes: { productoId: string; nombre: string; solicitada: number; recogida: number; motivo: string }[];
+  usuarioInicio?: string | null;
+  usuarioCompletado?: string | null;
 }
 
-// ── Estados ──────────────────────────────────────────────────────────────────────────
-
-/** Estados del pedido en los que tiene sentido empezar a alistar. */
-const ESTADOS_ALISTABLES = [
-  'SinProducir',
-  'EnProduccion',
-  'ProducidoParcialmente',
-  'ProducidoTotalmente',
-  'Producido',
-  'ParaDespachar',
-];
-
-export function puedeAlistarse(estadoProceso: string | null | undefined): boolean {
-  return ESTADOS_ALISTABLES.indexOf(String(estadoProceso || '').trim()) !== -1;
+export interface PackingVista {
+  id: string;
+  estado: string;
+  pedidoEmpacado: boolean;
+  informacionEmbalaje: InformacionEmbalaje | null;
+  usuarioCompletado?: string | null;
 }
 
-const ETIQUETAS_ESTADO_PEDIDO: { [estado: string]: string } = {
+export interface InformacionEmbalaje {
+  cantidadPaquetes: number;
+  peso?: number | null;
+  dimensiones?: { alto: number | null; ancho: number | null; largo: number | null } | null;
+  observaciones?: string | null;
+}
+
+export interface PedidoAlistamiento {
+  id: string;
+  nroPedido: string | null;
+  cliente: string | null;
+  fechaCreacion: string | null;
+  fechaEntrega: string | null;
+  estadoProceso: string | null;
+  bodegaId: string | null;
+  formaEntrega: string | null;
+  lineas: number;
+  picking?: { pickingId: string; estado: string; faltantes: number; usuarioInicio: string | null } | null;
+}
+
+export interface DetalleAlistamiento {
+  pedido: PedidoAlistamiento;
+  lineas: LineaAlistamiento[];
+  picking: PickingVista | null;
+  packing: PackingVista | null;
+  puedeEmpacar: boolean;
+}
+
+const ESTADOS: { [k: string]: string } = {
   SinProducir: 'Sin producir',
   EnProduccion: 'En producción',
   ProducidoParcialmente: 'Producido parcialmente',
   ProducidoTotalmente: 'Producido totalmente',
-  Producido: 'Producido',
   ParaDespachar: 'Para despachar',
   EnDespacho: 'En despacho',
+  Empacado: 'Empacado',
   Despachado: 'Despachado',
   Entregado: 'Entregado',
   Cerrado: 'Cerrado',
-  Empacado: 'Empacado',
-  Rechazado: 'Rechazado',
-  Cancelado: 'Cancelado',
-  EnPicking: 'En alistamiento',
-  ListoParaPacking: 'Listo para empacar',
-  EnPacking: 'Empacando',
-  ListoParaDespacho: 'Listo para despachar',
 };
 
-/** "SinProducir" -> "Sin producir". Un estado desconocido se muestra separado por palabras. */
-export function textoDeEstadoPedido(estado: string | null | undefined): string {
-  const valor = String(estado || '').trim();
-  if (!valor) return '';
-  if (ETIQUETAS_ESTADO_PEDIDO[valor]) return ETIQUETAS_ESTADO_PEDIDO[valor];
-  const separado = valor.replace(/([a-záéíóúñ])([A-Z])/g, '$1 $2').toLowerCase();
-  return separado.charAt(0).toUpperCase() + separado.slice(1);
+/** El estado del pedido en palabras del comercio. */
+export function textoEstadoPedido(estado: string | null | undefined): string {
+  return (estado && ESTADOS[estado]) || estado || '';
 }
 
-/** El servidor guarda "iniciado" (y a veces "en_proceso"); a la pantalla le sirve uno solo. */
-export function normalizarEstadoAlistamiento(estado: string | null | undefined): EstadoAlistamiento {
-  switch (String(estado || '').trim().toLowerCase()) {
-    case 'completado':
-      return 'completado';
-    case 'cancelado':
-      return 'cancelado';
-    case 'pendiente':
-      return 'pendiente';
-    default:
-      return 'en_proceso';
+/** La marca de la lista: «En picking» o «Faltan N». Sin picking activo, null. */
+export function marcaDePicking(picking: PedidoAlistamiento['picking']): { texto: string; tono: 'info' | 'warn' } | null {
+  if (!picking) return null;
+  if (picking.estado === 'con_faltantes') {
+    return { texto: picking.faltantes === 1 ? 'Falta 1 producto' : `Faltan ${picking.faltantes} productos`, tono: 'warn' };
   }
+  return { texto: 'En picking', tono: 'info' };
 }
 
-export function textoDeEstadoAlistamiento(estado: string | null | undefined): string {
-  switch (normalizarEstadoAlistamiento(estado)) {
-    case 'completado':
-      return 'Completado';
-    case 'cancelado':
-      return 'Cancelado';
-    case 'pendiente':
-      return 'Pendiente';
-    default:
-      return 'En proceso';
-  }
-}
-
-// ── Fechas ───────────────────────────────────────────────────────────────────────────
+/** Clave de una línea (producto + bodega): la misma con la que el servidor cruza lo recogido. */
+export const claveDeLinea = (l: { productoId: string; idBodega?: string | null }) => `${l.productoId}|${l.idBodega || ''}`;
 
 /**
- * Las fechas de Firestore llegan por JSON como { _seconds, _nanoseconds }, y el pipe `date`
- * de Angular no las entiende. Se pasan a texto ISO.
+ * Lo que se le manda al servidor al completar el picking y lo que falta sin motivo. Una cantidad
+ * recogida se recorta entre 0 y lo pedido; lo vacío cuenta como 0.
  */
-export function aFechaIso(valor: any): string | undefined {
-  if (valor === null || valor === undefined || valor === '') return undefined;
-  if (valor instanceof Date) return isNaN(valor.getTime()) ? undefined : valor.toISOString();
-  if (typeof valor === 'string') return valor;
-  if (typeof valor === 'number') return new Date(valor).toISOString();
-  const segundos = valor._seconds !== undefined ? valor._seconds : valor.seconds;
-  if (typeof segundos === 'number') {
-    const nanos = valor._nanoseconds !== undefined ? valor._nanoseconds : valor.nanoseconds || 0;
-    return new Date(segundos * 1000 + Math.floor(nanos / 1e6)).toISOString();
+export function productosParaCompletar(
+  lineas: LineaAlistamiento[],
+  recogidas: { [clave: string]: number | null | undefined },
+  motivos: { [clave: string]: string | null | undefined },
+): { productos: { productoId: string; idBodega: string | null; cantidadRecolectada: number; motivo: string }[]; sinMotivo: string[]; faltantes: number } {
+  const productos = [];
+  const sinMotivo: string[] = [];
+  let faltantes = 0;
+  for (const l of lineas || []) {
+    const clave = claveDeLinea(l);
+    const bruto = Number(recogidas[clave]);
+    const cantidadRecolectada = Number.isFinite(bruto) ? Math.max(0, Math.min(l.cantidad, Math.floor(bruto))) : 0;
+    const motivo = String(motivos[clave] || '').trim();
+    if (cantidadRecolectada < l.cantidad) {
+      faltantes++;
+      if (!motivo) sinMotivo.push(l.nombre);
+    }
+    productos.push({ productoId: l.productoId, idBodega: l.idBodega || null, cantidadRecolectada, motivo });
   }
-  return undefined;
+  return { productos, sinMotivo, faltantes };
 }
 
-// ── Pedido -> líneas a alistar ───────────────────────────────────────────────────────
-
-/**
- * Las líneas a alistar salen del carrito del pedido, nunca de una lista libre.
- *  - Productos repetidos en varias líneas se suman en una sola (el servidor busca el
- *    inventario por producto).
- *  - Los que no se guardan en bodega (servicios, digitales) y las líneas sin producto o
- *    sin cantidad se dejan por fuera y se cuentan en `omitidas`.
- */
-export function lineasDePicking(pedido: { carrito?: LineaDeCarrito[] } | null | undefined): {
-  lineas: LineaDeAlistamiento[];
-  omitidas: number;
-} {
-  const lineas: LineaDeAlistamiento[] = [];
-  const indicePorProducto: { [productoId: string]: number } = {};
-  let omitidas = 0;
-
-  const carrito = (pedido && pedido.carrito) || [];
-  for (let i = 0; i < carrito.length; i++) {
-    const linea = carrito[i];
-    const producto = linea && linea.producto;
-    const productoId = String((producto && (producto.cd || producto.id)) || '').trim();
-    const cantidad = Number(linea && linea.cantidad);
-
-    if (!productoId || !(cantidad > 0)) {
-      omitidas++;
-      continue;
-    }
-    if (producto && producto.disponibilidad && producto.disponibilidad.inventariable === false) {
-      omitidas++;
-      continue;
-    }
-
-    if (indicePorProducto[productoId] !== undefined) {
-      lineas[indicePorProducto[productoId]].cantidad += cantidad;
-      continue;
-    }
-    indicePorProducto[productoId] = lineas.length;
-    lineas.push({
-      productoId,
-      nombre: String((producto && producto.crearProducto && producto.crearProducto.titulo) || 'Producto sin nombre'),
-      sku: String(
-        (producto && producto.identificacion && producto.identificacion.referencia) ||
-          (producto && producto.crearProducto && producto.crearProducto.referencia) ||
-          '',
-      ),
-      cantidad,
-    });
-  }
-  return { lineas, omitidas };
+/** Errores del formulario de empaque, en palabras del comercio. Vacío = se puede guardar. */
+export function erroresDeEmbalaje(e: { cantidadPaquetes?: any; peso?: any; alto?: any; ancho?: any; largo?: any }): string[] {
+  const errores: string[] = [];
+  const n = Number(e.cantidadPaquetes);
+  if (!Number.isInteger(n) || n < 1 || n > 500) errores.push('Indica cuántos paquetes son (de 1 a 500).');
+  const numeroOpcional = (v: any) => v === null || v === undefined || v === '' || (Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) <= 100000);
+  if (!numeroOpcional(e.peso)) errores.push('El peso tiene que ser un número de 0 en adelante.');
+  if (![e.alto, e.ancho, e.largo].every(numeroOpcional)) errores.push('Las medidas tienen que ser números de 0 en adelante.');
+  return errores;
 }
 
-/**
- * Las tres rutas del detalle apuntan al mismo componente:
- *   picking/nuevo      ruta propia, SIN :id         -> hay que elegir el pedido
- *   picking/orden/:id  :id es el número del pedido
- *   picking/:id        :id es el número del pedido
- * `rutaConfigurada` es el `path` de la ruta que Angular activó (ActivatedRoute.snapshot.routeConfig.path).
- * No se decide mirando solo `:id`: en `nuevo` no existe y llegaría `undefined` (así falló la primera versión).
- */
-export function destinoDelDetalle(
-  rutaConfigurada: string | null | undefined,
-  id: string | null | undefined,
-): { eligePedido: boolean; nroPedido: string } {
-  const ruta = String(rutaConfigurada || '').trim();
-  const valor = String(id === undefined || id === null ? '' : id).trim();
-  const eligePedido = ruta === 'nuevo' || valor === 'nuevo' || valor === '';
-  return { eligePedido, nroPedido: eligePedido ? '' : valor };
-}
-
-/** La bodega con la que se vendió el pedido, si sigue entre las que se pueden escoger. */
-export function bodegaSugerida(bodegas: { idBodega?: string }[] | null | undefined, idBodegaDelPedido?: string): string {
-  const id = String(idBodegaDelPedido || '').trim();
-  const hay = (bodegas || []).some((b) => !!b && b.idBodega === id);
-  return id && hay ? id : '';
-}
-
-// ── Estado del servidor -> modelo de la pantalla ─────────────────────────────────────
-
-export function desdeEstadoServidor(servidor: EstadoPickingServidor) {
-  const picking = servidor.picking;
-  const productos = (picking.productos || []).map((p) => {
-    const recolectada = Number(p.cantidadRecolectada) || 0;
-    return {
-      productoId: p.productoId,
-      nombre: p.nombre || '',
-      sku: p.sku || '',
-      ubicacion: p.ubicacion,
-      // Antes de completar el servidor guarda `cantidad`; al completar la reescribe como `cantidadSolicitada`.
-      cantidad: Number(p.cantidad !== undefined ? p.cantidad : p.cantidadSolicitada) || 0,
-      cantidadRecolectada: recolectada,
-      recolectado: p.estado === 'recolectado',
-    };
-  });
+/** El cuerpo `informacionEmbalaje` a partir del formulario (los vacíos se van como null). */
+export function embalajeDelFormulario(e: { cantidadPaquetes?: any; peso?: any; alto?: any; ancho?: any; largo?: any; observaciones?: any }): InformacionEmbalaje {
+  const num = (v: any) => (v === null || v === undefined || v === '' ? null : Number(v));
+  const alto = num(e.alto);
+  const ancho = num(e.ancho);
+  const largo = num(e.largo);
   return {
-    _id: picking.id,
-    ordenId: picking.ordenId,
-    bodegaId: picking.bodegaId,
-    estado: normalizarEstadoAlistamiento(picking.estado),
-    productos,
-    fechaInicio: aFechaIso(picking.fechaInicio),
-    fechaCompletado: aFechaIso(picking.fechaCompletado),
-    pedido: servidor.pedido,
+    cantidadPaquetes: Number(e.cantidadPaquetes),
+    peso: num(e.peso),
+    dimensiones: alto === null && ancho === null && largo === null ? null : { alto, ancho, largo },
+    observaciones: String(e.observaciones || '').trim() || null,
   };
 }
 
-// ── Textos para el comercio ──────────────────────────────────────────────────────────
-
-export type AccionPicking = 'listar' | 'consultar' | 'iniciar' | 'completar';
-
-export interface ContextoError {
-  nroPedido?: string;
-  /** Nombre del producto por su identificador interno, para nombrarlo en el aviso. */
-  nombresPorId?: { [productoId: string]: string };
-  nombreBodega?: string;
-}
-
-export interface AvisoDeError {
-  titulo: string;
-  mensaje: string;
-}
-
-const TITULOS: { [accion: string]: string } = {
-  listar: 'No se pudieron cargar los pedidos',
-  consultar: 'No se pudo cargar el pedido',
-  iniciar: 'No se pudo iniciar el alistamiento',
-  completar: 'No se pudo completar el alistamiento',
+const PERMISO = 'Tu rol no tiene permiso para esto. Pídele a un administrador que te lo dé en Roles y permisos.';
+const MENSAJES: { [codigo: string]: string } = {
+  FEATURE_DISABLED: 'El alistamiento todavía no está activo para tu empresa. Escríbenos por soporte y te lo activamos.',
+  NOT_FOUND: 'No encontramos ese pedido. Puede que ya no exista o que sea de otra empresa.',
+  YA_EMPACADO: 'Este pedido ya está empacado, despachado o cancelado.',
+  PICKING_CON_FALTANTES: 'Este pedido tiene productos sin recoger. Resuelve los faltantes del picking antes de empacarlo.',
+  PICKING_EN_CURSO: 'El picking de este pedido sigue en curso. Termínalo o cancélalo antes de empacar.',
+  PICKING_CERRADO: 'Este picking ya se cerró. Recarga la página para ver cómo quedó.',
+  NO_SE_PUEDE_EMPACAR: 'Este pedido todavía no está listo para empacar: primero tiene que producirse.',
+  PEDIDO_CAMBIO: 'Alguien cambió el pedido mientras lo empacabas. Vuelve a guardar: el empaque ya quedó anotado.',
+  ROLE_NOT_FOUND: PERMISO,
+  PERMISSION_DENIED: PERMISO,
+  INSUFFICIENT_PERMISSION: PERMISO,
 };
 
-function nombreDeProducto(productoId: string, ctx: ContextoError): string {
-  const nombre = ctx.nombresPorId && ctx.nombresPorId[productoId];
-  return nombre ? '«' + nombre + '»' : 'Un producto del pedido';
-}
-
-function lineasDeExistencias(detalles: any, ctx: ContextoError): string[] {
-  const salida: string[] = [];
-  const lista = Array.isArray(detalles) ? detalles : [];
-  const enBodega = ctx.nombreBodega ? ' «' + ctx.nombreBodega + '»' : ' elegida';
-  for (let i = 0; i < lista.length; i++) {
-    const texto = String(lista[i]);
-    const noEsta = texto.match(/^Producto con ID (.+?) no encontrado en el inventario de la bodega$/);
-    const corto = texto.match(/^Stock insuficiente para el producto (.+?)\. Disponible: (-?[\d.]+), Solicitado: (-?[\d.]+)$/);
-    if (noEsta) {
-      salida.push('• ' + nombreDeProducto(noEsta[1], ctx) + ' no está en la bodega' + enBodega + '.');
-    } else if (corto) {
-      const hay = Math.max(0, Number(corto[2]) || 0);
-      salida.push('• ' + nombreDeProducto(corto[1], ctx) + ': hay ' + hay + ' y el pedido pide ' + corto[3] + '.');
-    }
-  }
-  return salida;
-}
-
 /**
- * Convierte un error del servidor en un aviso que el comercio entiende.
- * Devuelve null cuando el interceptor de la app ya avisó (sin conexión, sesión vencida,
- * permisos, cuenta en solo lectura o función apagada para la empresa, que llega como 403):
- * no se repite el aviso.
+ * El texto que ve el comercio ante un error del servidor. Usa el código conocido; si no hay, el texto
+ * del servidor cuando es un 4xx (ya viene en español y dice qué pasó); si no, uno genérico.
  */
-export function avisoDeErrorPicking(error: any, accion: AccionPicking, ctx: ContextoError = {}): AvisoDeError | null {
-  const estado = Number(error && error.status);
-  if (!estado || estado === 401 || estado === 403 || estado === 423) return null;
-
-  const titulo = TITULOS[accion];
-  const pedido = ctx.nroPedido ? 'el pedido ' + ctx.nroPedido : 'el pedido';
-  const delPedido = ctx.nroPedido ? 'del pedido ' + ctx.nroPedido : 'del pedido';
-  const cuerpo = error && error.error;
-  const texto = String(
-    typeof cuerpo === 'string' ? cuerpo : (cuerpo && (cuerpo.error || cuerpo.message)) || '',
-  ).toLowerCase();
-  const aviso = (mensaje: string): AvisoDeError => ({ titulo, mensaje });
-
-  if (accion === 'listar') {
-    return aviso('No pudimos cargar los pedidos. Inténtalo de nuevo en unos minutos.');
-  }
-
-  if (texto.indexOf('errores de validación en productos') !== -1) {
-    const lineas = lineasDeExistencias(cuerpo && cuerpo.detalles, ctx);
-    const bodega = ctx.nombreBodega ? ' en la bodega «' + ctx.nombreBodega + '»' : ' en la bodega elegida';
-    // Ojo: la venta del pedido YA descontó estas unidades, así que la bodega puede mostrar menos de lo
-    // que hay en realidad (design.md, riesgo R10). Mandar a "corregir el inventario" lo inflaría.
-    const cierre =
-      'Ojo: cuando se vende un pedido, Katuq descuenta sus unidades del inventario, por eso la bodega puede mostrar ' +
-      'menos de lo que hay en realidad. No cambies el inventario por este aviso: elige otra bodega o escríbenos ' +
-      'por soporte con el número del pedido.';
-    if (lineas.length === 0) {
-      return aviso('Algunos productos ' + delPedido + ' no tienen existencias suficientes' + bodega + '. ' + cierre);
-    }
-    return aviso(
-      'No hay existencias suficientes' + bodega + ' para alistar ' + pedido + ':\n' + lineas.join('\n') + '\n' + cierre,
-    );
-  }
-  if (texto.indexOf('no coinciden con el pedido') !== -1) {
-    return aviso('Los productos de este alistamiento no coinciden con ' + pedido + '. Recarga la página y vuelve a intentar.');
-  }
-  if (texto.indexOf('ya existe un proceso de picking activo') !== -1) {
-    return aviso('Ya hay un alistamiento en curso para ' + pedido + '. Recarga la página para continuar donde quedó.');
-  }
-  if (texto.indexOf('entregado o cerrado') !== -1) {
-    return aviso('Ese pedido ya fue entregado o cerrado, por eso no se puede alistar.');
-  }
-  if (texto.indexOf('ya alistado') !== -1) {
-    return aviso('Ese pedido ya se alistó. Recarga la página para ver cómo quedó.');
-  }
-  if (texto.indexOf('bodega no encontrada') !== -1) {
-    return aviso('No encontramos esa bodega. Elige una de la lista y vuelve a intentar.');
-  }
-  if (texto.indexOf('pedido no encontrado') !== -1 || texto.indexOf('no se encontró el pedido') !== -1) {
-    return aviso('No encontramos ese pedido en tu empresa. Vuelve a la lista y ábrelo de nuevo.');
-  }
-  if (texto.indexOf('picking no encontrado') !== -1 || texto.indexOf('no se encontró proceso de picking') !== -1) {
-    return aviso('No encontramos ese alistamiento. Vuelve a la lista y ábrelo de nuevo.');
-  }
-  if (texto.indexOf('que ya está completado') !== -1 || texto.indexOf('que ya está cancelado') !== -1) {
-    return aviso('Este alistamiento ya no se puede completar porque ya estaba cerrado. Recarga la página para ver cómo quedó.');
-  }
-  if (texto.indexOf('no forma parte del picking original') !== -1) {
-    return aviso('Uno de los productos no hace parte de este alistamiento. Recarga la página y vuelve a intentar.');
-  }
-
-  if (estado === 404) {
-    return aviso('No encontramos lo que buscabas. Vuelve a la lista y ábrelo de nuevo.');
-  }
-  if (estado >= 500) {
-    if (accion === 'completar') {
-      return aviso(
-        'No pudimos terminar el alistamiento ' + delPedido + '. Recarga la página para ver en qué estado quedó; ' +
-          'si sigue igual, escríbenos por soporte con el número del pedido.',
-      );
-    }
-    if (accion === 'iniciar') {
-      return aviso(
-        'No pudimos iniciar el alistamiento ' + delPedido + '. Inténtalo de nuevo en unos minutos; ' +
-          'si sigue igual, escríbenos por soporte con el número del pedido.',
-      );
-    }
-    return aviso('No pudimos cargar ' + pedido + '. Inténtalo de nuevo en unos minutos.');
-  }
-  return aviso('No pudimos continuar con el alistamiento ' + delPedido + '. Revisa los datos e inténtalo de nuevo.');
+export function mensajeDeError(err: any, porDefecto = 'No se pudo completar. Inténtalo de nuevo.'): string {
+  const cuerpo = (err && err.error) || {};
+  const codigo = String(cuerpo.code || '');
+  if (MENSAJES[codigo]) return MENSAJES[codigo];
+  if (err && err.status === 403 && /permiso/i.test(String(cuerpo.message || cuerpo.error || ''))) return PERMISO;
+  const texto = String(cuerpo.error || cuerpo.message || '').trim();
+  if (err && err.status >= 400 && err.status < 500 && texto) return texto;
+  if (err && err.status === 0) return 'No hay conexión con Katuq. Revisa el internet e inténtalo de nuevo.';
+  return porDefecto;
 }
 
-function plural(n: number, uno: string, varios: string): string {
-  return n + ' ' + (n === 1 ? uno : varios);
-}
-
-/** Texto de la confirmación antes de completar: dice con claridad que se descuenta inventario. */
-export function textoDeConfirmarCompletar(datos: {
-  nroPedido: string;
-  productos: number;
-  unidades: number;
-  bodega?: string;
-}): string {
-  // Opción B (D-397): completar NO mueve inventario; la venta ya descontó estas unidades.
-  const bodega = datos.bodega ? ' de la bodega «' + datos.bodega + '»' : ' de la bodega';
-  return (
-    'Se marcan como recolectados ' + plural(datos.productos, 'producto', 'productos') +
-    ' (' + plural(datos.unidades, 'unidad', 'unidades') + ') del pedido ' + datos.nroPedido + '. ' +
-    'El inventario' + bodega + ' no cambia: esas unidades ya se descontaron cuando se hizo la venta. ' +
-    'El pedido queda listo para empacar.'
-  );
-}
-
-/** Escapa el texto antes de ponerlo dentro de HTML (los nombres de producto los escribe el comercio). */
-export function escaparHtml(texto: string): string {
-  return String(texto)
+/** Escapa texto para meterlo en el HTML de una ventana de SweetAlert. */
+export function escaparHtml(texto: any): string {
+  return String(texto === undefined || texto === null ? '' : texto)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -418,7 +184,32 @@ export function escaparHtml(texto: string): string {
     .replace(/'/g, '&#39;');
 }
 
-/** Texto con saltos de línea -> HTML seguro (cada salto pasa a <br>). */
-export function mensajeAHtml(mensaje: string): string {
-  return escaparHtml(mensaje).replace(/\n/g, '<br>');
+/** AAAA-MM-DD de hace `dias` días (hora local), para el rango por defecto de la lista. */
+export function fechaHaceDias(dias: number, hoy: Date = new Date()): string {
+  const d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - dias);
+  const dd = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${dd(d.getMonth() + 1)}-${dd(d.getDate())}`;
+}
+
+/**
+ * Llaves de intento: la misma acción sobre lo mismo reusa la llave hasta que sale bien, así un
+ * reintento (se cayó el internet, doble clic) no se aplica dos veces.
+ */
+export class LlavesDeIntento {
+  private llaves = new Map<string, string>();
+  constructor(private generar: () => string = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`) {}
+
+  obtener(accion: string, id: string, firma = ''): string {
+    const clave = `${accion}|${id}|${firma}`;
+    let llave = this.llaves.get(clave);
+    if (!llave) {
+      llave = `${accion}-${this.generar()}`;
+      this.llaves.set(clave, llave);
+    }
+    return llave;
+  }
+
+  olvidar(accion: string, id: string, firma = ''): void {
+    this.llaves.delete(`${accion}|${id}|${firma}`);
+  }
 }

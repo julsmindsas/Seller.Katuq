@@ -1,10 +1,9 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { PickingListComponent } from './picking-list/picking-list.component';
-import { PickingDetailComponent } from './picking-detail/picking-detail.component';
-import { PackingListComponent } from './packing-list/packing-list.component';
-import { PackingDetailComponent } from './packing-detail/packing-detail.component';
 import { PickingAlistamientoGuard } from './picking-alistamiento.guard';
+import { AlistamientoListaComponent } from './alistamiento-lista/alistamiento-lista.component';
+import { PickingHojaComponent } from './picking-hoja/picking-hoja.component';
+import { PackingPaginaComponent } from './packing-pagina/packing-pagina.component';
 
 const routes: Routes = [
   {
@@ -16,27 +15,24 @@ const routes: Routes = [
       {
         path: 'picking',
         children: [
-          { path: '', component: PickingListComponent },
-          { path: 'nuevo', component: PickingDetailComponent },
-          { path: 'orden/:id', component: PickingDetailComponent },
-          { path: ':id', component: PickingDetailComponent }
-        ]
+          { path: '', component: AlistamientoListaComponent, data: { modo: 'picking' } },
+          { path: ':ordenId', component: PickingHojaComponent },
+        ],
       },
       {
         path: 'packing',
         children: [
-          { path: '', component: PackingListComponent },
-          { path: 'nuevo', component: PackingDetailComponent },
-          { path: 'orden/:id', component: PackingDetailComponent },
-          { path: ':id', component: PackingDetailComponent }
-        ]
-      }
-    ]
-  }
+          { path: '', component: AlistamientoListaComponent, data: { modo: 'packing' } },
+          { path: ':ordenId', component: PackingPaginaComponent },
+        ],
+      },
+      { path: '', pathMatch: 'full', redirectTo: 'picking' },
+    ],
+  },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class PickingPackingRoutingModule { } 
+export class PickingPackingRoutingModule {}

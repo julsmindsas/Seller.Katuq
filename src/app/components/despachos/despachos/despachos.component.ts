@@ -16,6 +16,8 @@ import {
 } from "@angular/core";
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { CompanyFeaturesService } from "../../../shared/services/company-features.service";
+import { PickingPackingService } from "../../../shared/services/picking-packig/picking-packing.service";
+import { LlavesDeIntento, escaparHtml, mensajeDeError } from "../../picking-packing/picking-mensajes";
 import { VentasService, UbicacionEntregaGuardada } from "../../../shared/services/ventas/ventas.service";
 import {
   Carrito,
@@ -66,7 +68,7 @@ import { PaginatedOrdersResponse } from "../interfaces/paginated-orders.interfac
 import { ZonaGestionModalComponent } from "../components/zona-gestion-modal/zona-gestion-modal.component";
 import { ToastrService } from 'ngx-toastr';
 import { DispatchRulesService } from '../services/dispatch-rules.service';
-import { Subject, forkJoin } from 'rxjs';
+import { Subject, firstValueFrom, forkJoin } from 'rxjs';
 import { debounceTime, distinctUntilChanged, finalize, takeUntil } from 'rxjs/operators';
 import { mayusculaInicial } from '../../../shared/utils/mayuscula-inicial';
 
@@ -221,6 +223,7 @@ export class DespachosComponent implements OnInit, OnDestroy {
   estadosPago = Object.values(EstadoPago);
   // Ticket 1448: con inject() para no cambiar el constructor.
   private companyFeaturesCredito = inject(CompanyFeaturesService);
+  private alistamientoService = inject(PickingPackingService);
   /** Rutero en el mapa (openspec rutero-envios): solo con la bandera `ruteroEnvios` de la empresa. */
   get ruteroDisponible(): boolean {
     return this.companyFeaturesCredito.isEnabled('ruteroEnvios');
@@ -2637,6 +2640,10 @@ export class DespachosComponent implements OnInit, OnDestroy {
       });
       return;
     }
+    if (this.empaqueConFormulario(nuevoEstado)) {
+      this.abrirEmpaques([order]);
+      return;
+    }
 
     const userLite = this.getCurrentUser();
     if (!userLite) {
@@ -3967,6 +3974,10 @@ export class DespachosComponent implements OnInit, OnDestroy {
 
   // Cambio de estado individual inline (botón next-state)
   onQuickStateChange(event: { pedido: any; nuevoEstado: string }): void {
+    if (this.empaqueConFormulario(event.nuevoEstado)) {
+      this.abrirEmpaques([event.pedido]);
+      return;
+    }
     const order = event.pedido;
     order.estadoProceso = event.nuevoEstado;
     order.date_edit = new Date().toISOString();
@@ -4008,6 +4019,10 @@ export class DespachosComponent implements OnInit, OnDestroy {
 
   // Cambio de estado batch
   onBatchStateChange(event: { pedidos: any[]; nuevoEstado: string }): void {
+    if (this.empaqueConFormulario(event.nuevoEstado)) {
+      this.empacarVarios(event.pedidos);
+      return;
+    }
     for (const pedido of event.pedidos) {
       pedido.estadoProceso = event.nuevoEstado;
       pedido.date_edit = new Date().toISOString();
@@ -4049,6 +4064,97 @@ export class DespachosComponent implements OnInit, OnDestroy {
             finalizar();
           }
         });
+    }
+  }
+
+  // ─── Empacar con formulario (alistamiento-flujo-completo, D7) ───────────────────────────
+  // Con la bandera `pickingAlistamiento`, «Empacar» abre el formulario de empaque (paquetes y peso) y
+  // el servidor deja el pedido «Empacado» por el mismo camino de siempre. Sin la bandera, nada cambia.
+
+  /** Pedido al que se le está mostrando el formulario de empaque. */
+  pedidoEmpacando: any | null = null;
+  private colaDeEmpaque: any[] = [];
+  private llavesDeEmpaque = new LlavesDeIntento();
+
+  private empaqueConFormulario(nuevoEstado: string): boolean {
+    return nuevoEstado === 'Empacado' && this.companyFeaturesCredito.isEnabled('pickingAlistamiento');
+  }
+
+  private empacadosEnCola = 0;
+
+  private abrirEmpaques(pedidos: any[]): void {
+    this.colaDeEmpaque = [...pedidos];
+    this.empacadosEnCola = 0;
+    this.mostrarSiguienteEmpaque();
+  }
+
+  /** El formulario dejó el pedido «Empacado»: sigue con el próximo de la cola. */
+  alEmpacar(): void {
+    this.empacadosEnCola++;
+    this.mostrarSiguienteEmpaque();
+  }
+
+  /** Abre el siguiente pedido de la cola; al vaciarla, recarga la tabla si algo se empacó. */
+  private mostrarSiguienteEmpaque(): void {
+    this.pedidoEmpacando = null;
+    const siguiente = this.colaDeEmpaque.shift();
+    if (siguiente) {
+      // Un ciclo para que la ventana anterior se destruya antes de abrir la nueva.
+      Promise.resolve().then(() => (this.pedidoEmpacando = siguiente));
+    } else if (this.empacadosEnCola > 0) {
+      this.refrescarDatos(false);
+    }
+  }
+
+  cancelarEmpaques(): void {
+    this.colaDeEmpaque = [];
+    this.pedidoEmpacando = null;
+    if (this.empacadosEnCola > 0) this.refrescarDatos(false);
+    this.empacadosEnCola = 0;
+  }
+
+  /** Varios pedidos: uno por uno con el formulario, o todos como 1 paquete sin peso (empaques simples). */
+  private async empacarVarios(pedidos: any[]): Promise<void> {
+    if (pedidos.length <= 1) {
+      this.abrirEmpaques(pedidos);
+      return;
+    }
+    const r = await Swal.fire({
+      title: `Empacar ${pedidos.length} pedidos`,
+      text: '¿Anotas paquetes y peso de cada uno, o los empacas todos como 1 paquete sin peso?',
+      icon: 'question',
+      showDenyButton: true,
+      showCancelButton: true,
+      confirmButtonText: 'Uno por uno',
+      denyButtonText: 'Todos como 1 paquete',
+      cancelButtonText: 'Cancelar',
+    });
+    if (r.isConfirmed) {
+      this.abrirEmpaques(pedidos);
+      return;
+    }
+    if (!r.isDenied) return;
+    let empacados = 0;
+    const fallidos: string[] = [];
+    for (const pedido of pedidos) {
+      const llave = this.llavesDeEmpaque.obtener('packing', pedido._id);
+      try {
+        await firstValueFrom(this.alistamientoService.completarPacking(pedido._id, { cantidadPaquetes: 1, peso: null, dimensiones: null, observaciones: null }, llave));
+        this.llavesDeEmpaque.olvidar('packing', pedido._id);
+        empacados++;
+      } catch (err) {
+        fallidos.push(`${escaparHtml(pedido.nroPedido || pedido._id)}: ${escaparHtml(mensajeDeError(err))}`);
+      }
+    }
+    this.refrescarDatos(false);
+    if (fallidos.length) {
+      Swal.fire({
+        icon: 'warning',
+        title: `${empacados} de ${pedidos.length} empacados`,
+        html: `<p class="text-start small">${fallidos.join('<br>')}</p>`,
+      });
+    } else {
+      this.toastr.success(`${empacados} pedidos empacados`);
     }
   }
 

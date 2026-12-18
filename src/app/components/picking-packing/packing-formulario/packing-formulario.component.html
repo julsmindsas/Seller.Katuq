@@ -1,0 +1,65 @@
+<ng-template #contenido>
+  <form class="empq-form" (ngSubmit)="guardar()" novalidate>
+    <div class="empq-fila">
+      <label class="empq-campo">
+        <span class="cfg-label">Paquetes</span>
+        <input type="number" name="cantidadPaquetes" [(ngModel)]="form.cantidadPaquetes" min="1" max="500" step="1" inputmode="numeric" required />
+      </label>
+      <label class="empq-campo">
+        <span class="cfg-label">Peso total (kg)</span>
+        <input type="number" name="peso" [(ngModel)]="form.peso" min="0" step="0.01" inputmode="decimal" placeholder="Opcional" />
+      </label>
+    </div>
+
+    <button type="button" class="empq-enlace" (click)="verMedidas = !verMedidas" [attr.aria-expanded]="verMedidas">
+      <span class="empq-enlace__texto">{{ verMedidas ? 'Quitar medidas' : 'Agregar medidas (cm)' }}</span>
+    </button>
+    <div class="empq-fila empq-fila--tres" *ngIf="verMedidas">
+      <label class="empq-campo">
+        <span class="cfg-label">Alto</span>
+        <input type="number" name="alto" [(ngModel)]="form.alto" min="0" step="0.1" inputmode="decimal" />
+      </label>
+      <label class="empq-campo">
+        <span class="cfg-label">Ancho</span>
+        <input type="number" name="ancho" [(ngModel)]="form.ancho" min="0" step="0.1" inputmode="decimal" />
+      </label>
+      <label class="empq-campo">
+        <span class="cfg-label">Largo</span>
+        <input type="number" name="largo" [(ngModel)]="form.largo" min="0" step="0.1" inputmode="decimal" />
+      </label>
+    </div>
+
+    <label class="empq-campo">
+      <span class="cfg-label">Observación</span>
+      <textarea name="observaciones" [(ngModel)]="form.observaciones" rows="2" maxlength="500" placeholder="Opcional. Ej. frágil, va en dos cajas"></textarea>
+    </label>
+
+    <div class="cfg-aviso cfg-aviso--error" *ngIf="errores.length" role="alert">
+      <span class="empq-error" *ngFor="let e of errores">{{ e }}</span>
+    </div>
+    <div class="cfg-aviso cfg-aviso--warn" *ngIf="errorServidor" role="alert">{{ errorServidor }}</div>
+
+    <div class="empq-pie">
+      <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="enVentana" (click)="cerrar()" [disabled]="guardando">Cancelar</button>
+      <button type="submit" class="cfg-btn" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Empacar pedido' }}</button>
+    </div>
+  </form>
+</ng-template>
+
+<p-dialog *ngIf="enVentana; else enPagina"
+          [visible]="visible"
+          (visibleChange)="!$event && cerrar()"
+          [modal]="true"
+          [draggable]="false"
+          [resizable]="false"
+          [dismissableMask]="!guardando"
+          [closeOnEscape]="!guardando"
+          styleClass="empq-ventana"
+          [style]="{ width: 'min(520px, 96vw)' }"
+          [header]="'Empacar ' + (nroPedido || 'pedido')">
+  <ng-container *ngTemplateOutlet="contenido"></ng-container>
+</p-dialog>
+
+<ng-template #enPagina>
+  <ng-container *ngTemplateOutlet="contenido"></ng-container>
+</ng-template>

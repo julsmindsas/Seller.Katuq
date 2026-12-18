@@ -113,6 +113,21 @@
             <app-acciones-rol-pedido *ngIf="mostrarAccionesPedido"
                 [roleId]="editingRoleId" [orderActions]="accionesPedidoDelRol"></app-acciones-rol-pedido>
 
+            <!-- Alistamiento: permisos de picking y packing (bandera pickingAlistamiento) -->
+            <div class="cfg-form__grupo rol-permisos-alis" *ngIf="mostrarPermisosAlistamiento">
+              <span class="cfg-label">Alistamiento</span>
+              <label class="rol-permiso">
+                <input type="checkbox" [checked]="tienePermiso('alistamiento', 'alistar')"
+                       (change)="alternarPermiso('alistamiento', 'alistar', $any($event.target).checked)" />
+                <span class="rol-permiso__texto">Alistar pedidos (picking)</span>
+              </label>
+              <label class="rol-permiso">
+                <input type="checkbox" [checked]="tienePermiso('alistamiento', 'empacar')"
+                       (change)="alternarPermiso('alistamiento', 'empacar', $any($event.target).checked)" />
+                <span class="rol-permiso__texto">Empacar pedidos (packing y el botón «Empacar» de Despachos)</span>
+              </label>
+            </div>
+
             <!-- Acciones -->
             <div class="cfg-form__pie">
                 <button class="cfg-btn cfg-btn--sec" type="button" (click)="volver()">

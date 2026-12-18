@@ -80,8 +80,10 @@ import { TotalValorACobrarPipe } from "./pipes/total-valor-cobrar.pipe";
 
 import { ImagenProductoPipe } from '../../shared/pipes/imagen-producto.pipe';
 import { VisorImagenModule } from '../../shared/components/visor-imagen/visor-imagen.module';
+import { PackingFormularioModule } from '../picking-packing/packing-formulario/packing-formulario.module';
 @NgModule({
   imports: [
+    PackingFormularioModule,
     ImagenProductoPipe,
     VisorImagenModule,
     CommonModule,

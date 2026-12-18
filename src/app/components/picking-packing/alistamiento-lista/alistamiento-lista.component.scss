@@ -1,0 +1,148 @@
+@import '../../../shared/styles/config-pagina';
+@include config-pagina;
+
+.alis-filtros__fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.alis-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 150px;
+  margin: 0;
+
+  input {
+    height: 40px;
+    border: 1px solid $cfg-line;
+    border-radius: 11px;
+    padding: 0 12px;
+    color: $cfg-ink;
+    background: $cfg-tile;
+    font-size: 14px;
+  }
+
+  input:focus-visible {
+    outline: 3px solid #7C5CFF !important;
+    outline-offset: 1px;
+  }
+}
+
+.alis-campo--ancho {
+  flex: 1 1 220px;
+}
+
+.alis-filtros__botones {
+  display: flex;
+  gap: 8px;
+}
+
+.alis-texto {
+  color: $cfg-body;
+  font-size: 14px;
+  letter-spacing: normal;
+}
+
+.alis-texto--suave {
+  color: $cfg-muted;
+}
+
+.alis-cargando {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 0;
+  color: $cfg-muted;
+}
+
+.alis-lista--cargando .alis-pedidos {
+  opacity: 0.6;
+}
+
+.alis-pedidos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.alis-pedido {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 4px;
+  border-bottom: 1px solid $cfg-line-soft;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.alis-pedido__datos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.alis-pedido__fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.alis-pedido__numero {
+  color: $cfg-ink;
+  font-size: 15px;
+}
+
+.alis-pedido__acciones {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.alis-paginas {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  padding-top: 16px;
+}
+
+@media (max-width: 640px) {
+  .alis-pedido {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .alis-pedido__acciones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    .cfg-btn {
+      min-height: 44px;
+      justify-content: center;
+    }
+  }
+
+  .alis-campo {
+    flex: 1 1 calc(50% - 6px);
+    min-width: 0;
+  }
+
+  .alis-filtros__botones {
+    width: 100%;
+
+    .cfg-btn {
+      flex: 1;
+      min-height: 44px;
+      justify-content: center;
+    }
+  }
+}

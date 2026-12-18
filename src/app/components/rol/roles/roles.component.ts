@@ -98,6 +98,30 @@ export class RolesComponent implements OnInit {
     return !!this.editingRoleId && this.companyFeatures.isEnabled('orderPinnedActions');
   }
 
+  /**
+   * Alistamiento (alistamiento-flujo-completo, D6): permisos del rol para el picking y el packing. Solo
+   * con la bandera `pickingAlistamiento`; la familia Administrador ya puede todo y no los necesita.
+   */
+  get mostrarPermisosAlistamiento(): boolean {
+    return this.companyFeatures.isEnabled('pickingAlistamiento') && !this.esRolAdministrador;
+  }
+
+  tienePermiso(modulo: string, accion: string): boolean {
+    const permisos = this.roleForm.get('permissions')?.value;
+    return !!permisos && !Array.isArray(permisos) && Array.isArray(permisos[modulo]) && permisos[modulo].includes(accion);
+  }
+
+  alternarPermiso(modulo: string, accion: string, activo: boolean): void {
+    const actual = this.roleForm.get('permissions')?.value;
+    const permisos: Record<string, string[]> = actual && !Array.isArray(actual) ? { ...actual } : {};
+    const acciones = new Set(Array.isArray(permisos[modulo]) ? permisos[modulo] : []);
+    if (activo) acciones.add(accion);
+    else acciones.delete(accion);
+    if (acciones.size) permisos[modulo] = [...acciones];
+    else delete permisos[modulo];
+    this.roleForm.get('permissions')?.setValue(permisos);
+  }
+
   checkCompany(): void {
     const currentCompanyString = localStorage.getItem('currentCompany');
     console.log('🏢 currentCompanyString (localStorage):', currentCompanyString);

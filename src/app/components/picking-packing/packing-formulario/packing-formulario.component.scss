@@ -1,0 +1,141 @@
+@import '../../../shared/styles/config-pagina';
+@include config-pagina;
+
+.empq-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.empq-fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.empq-fila--tres {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.empq-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+
+  input,
+  textarea {
+    border: 1px solid $cfg-line;
+    border-radius: 11px;
+    padding: 8px 12px;
+    background: $cfg-tile;
+    color: $cfg-ink;
+    font-size: 15px;
+    width: 100%;
+  }
+
+  input {
+    height: 44px;
+  }
+
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid #7C5CFF !important;
+  }
+}
+
+.empq-enlace {
+  align-self: flex-start;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid #7C5CFF !important;
+  }
+}
+
+.empq-enlace__texto {
+  color: $cfg-accent-ink;
+  font-size: 14px;
+}
+
+.empq-error {
+  display: block;
+  color: $cfg-err;
+  font-size: 14px;
+}
+
+.empq-pie {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .empq-fila--tres {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .empq-pie .cfg-btn {
+    flex: 1;
+    min-height: 44px;
+    justify-content: center;
+  }
+}
+
+// La ventana: el CSS global achica todo lo que está dentro de .p-dialog (0.7rem !important) y pinta el título.
+::ng-deep .empq-ventana.p-dialog {
+  max-width: calc(100vw - 24px);
+  border-radius: 20px;
+  overflow: hidden;
+
+  .p-dialog-header .p-dialog-title {
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    line-height: 1.25 !important;
+    color: $cfg-ink !important;
+  }
+
+  .p-dialog-header .p-dialog-header-icon {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+.empq-form {
+  .cfg-label {
+    font-size: 11px !important;
+  }
+
+  input,
+  textarea {
+    font-size: 15px !important;
+    line-height: 1.4 !important;
+  }
+
+  .cfg-btn {
+    font-size: 14px !important;
+    min-height: 44px;
+  }
+
+  .cfg-aviso {
+    font-size: 14px !important;
+  }
+}
+
+.empq-enlace__texto,
+.empq-error {
+  font-size: 14px !important;
+}
+
+@media (max-width: 640px) {
+  // En celular va centrada: pegada abajo la taparía la barra de navegación del Seller.
+  ::ng-deep .empq-ventana.p-dialog {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 120px);
+  }
+}

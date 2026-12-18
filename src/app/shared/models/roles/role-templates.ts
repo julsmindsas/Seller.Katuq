@@ -124,6 +124,8 @@ export const ROLE_TEMPLATES: RoleTemplate[] = [
       inventario: ['view', 'create', 'edit', 'adjust'],
       despachos: ['view', 'assign', 'deliver'],
       productos: ['view'],
+      // El servidor lo exige para el picking y el packing (alistamiento-flujo-completo).
+      alistamiento: ['alistar', 'empacar'],
     },
   },
   {
