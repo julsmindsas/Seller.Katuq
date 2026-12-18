@@ -15870,3 +15870,9 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Publicado (18-dic-2026, 21:00 UTC; Daniel: «si» a «¿Lo publico?»):** servidor `93a6bc5a` en producción (katuq-api en línea, la ruta nueva pide sesión) y Seller **2026.12.18.10** (`20fb82d3`). El candado frenó el primer intento porque la versión viva 2026.12.18.7 salió de `ddb7a344`, que otra sesión rebasó antes de subir (su contenido ya estaba como `7add15ee`/`da1552f9`). Se integró con un merge sin cambios de archivos, sin forzar. Sin nota de versión: sin la bandera nadie ve cambios.
 - **Encendido:** la bandera sigue apagada en todos los comercios. Encenderla en un piloto es un cambio de datos que espera el sí de Daniel.
 - **Siguiente D libre:** D-853.
+
+### 2026-12-18 — Ticket 1733 cerrado: OH MY STORE con sus proveedores de Compras y cada producto con su principal (Daniel con Claude) — DATOS EN PRODUCCIÓN
+
+- **Con el sí de Daniel:** se crearon en `proveedores` de OH MY STORE «Guía Cereza» (`ASaIeT410PrTRqWyi5tF`), «DistriSex» (`cUAESTwXw9PqwKHt1KI1`) y «Fullpi» (`MAxiQ8X2OZo97haD8RM6`), sin NIT, y se asignó a cada producto su principal en `productoProveedores` por los servicios oficiales de Compras (`supplierService.crearProveedor` y `productSupplierService.aplicarAsignaciones`, lotes de 500). Simulado antes: 10.014 asignaciones, 0 errores.
+- **Regla usada:** `integrations.distrisex` → DistriSex; `integrations.fulfillment` → Fullpi; `integrations.osmosis` o la marca vieja `integraciones.osmosis` → Guía Cereza. Resultado: 8.436 / 1.484 / 94; 107 sin proveedor (propios o solo de Shopify). No se tocaron `products`, costos ni precios.
+- **Verificado:** el resumen de proveedores devuelve 10.014 productos con esos totales; en pantalla el filtro «Fullpi» da 94 y «Productos y proveedores» muestra el principal. Ticket 1734 sigue abierto: falta encender `productHistorySync` (sombra) con el sí de Daniel.
