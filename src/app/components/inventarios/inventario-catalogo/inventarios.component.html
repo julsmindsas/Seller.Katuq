@@ -42,14 +42,8 @@
                             <i class="pi" [ngClass]="reparandoInventario ? 'pi-spin pi-spinner' : 'pi-wrench'"></i>
                         </button>
 
-                        <!-- Eliminar todo el inventario (admin) -->
-                        <button type="button" class="inv-iconbtn is-danger"
-                                (click)="eliminarTodoElInventario()"
-                                [disabled]="loadingConsolidado"
-                                pTooltip="Eliminar todo el inventario del comercio"
-                                tooltipPosition="bottom">
-                            <i class="pi pi-trash"></i>
-                        </button>
+                        <!-- El botón de «Eliminar todo el inventario» se quitó de la pantalla (D-847): era fácil
+                             tocarlo por error. La función sigue en el componente por si soporte la necesita. -->
 
                         <!-- Importar -->
                         <button type="button" class="cfg-btn cfg-btn--sec"
