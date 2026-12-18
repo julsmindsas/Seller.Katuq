@@ -474,6 +474,8 @@ export interface SesionConteo {
   lineas?: LineaConteo[];
   resumen: ResumenConteo;
   ajustesPropuestos?: AjustePropuesto[];
+  /** Cuántas diferencias ya ajustó un intento anterior (ticket 1701). */
+  ajustesAplicados?: number;
   creadoPor?: string;
   createdAt?: any;
 }
@@ -1244,6 +1246,29 @@ export class InventarioService {
   }
 
   /** Anota lo que llegó contra la orden. La entrada de stock va por su camino. */
+  /**
+   * Recibe mercancía en un solo paso: el servidor suma el inventario, deja el movimiento y anota
+   * la orden juntos. Con la misma `operationKey`, un reintento no vuelve a sumar.
+   */
+  recibirOrden(id: string, recibidas: { productoId: string; cantidad: number }[], operationKey: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/ordenes-compra/${id}/recibir`, { recibidas, operationKey });
+  }
+
+  /** Devuelve al proveedor en un solo paso: sale del inventario y se anota la orden juntos. */
+  devolverOrden(
+    id: string,
+    devueltas: { productoId: string; cantidad: number }[],
+    motivo: string | undefined,
+    operationKey: string,
+  ): Observable<any> {
+    return this.http.post(`${this.apiUrl}/ordenes-compra/${id}/devolver`, { devueltas, motivo, operationKey });
+  }
+
+  /** Aplica las diferencias de un conteo y lo cierra, en un solo paso del servidor. */
+  aplicarConteo(id: string, operationKey: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/inventory/conteos/${id}/aplicar`, { operationKey });
+  }
+
   registrarRecepcionOrden(id: string, recibidas: { productoId: string; cantidad: number }[]): Observable<any> {
     return this.http.put(`${this.apiUrl}/ordenes-compra/${id}/recepcion`, { recibidas });
   }

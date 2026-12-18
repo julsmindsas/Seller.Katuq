@@ -8,7 +8,6 @@ import {
   SesionConteo,
 } from '../../../shared/services/inventarios/inventario.service';
 import { Bodega } from '../../../shared/models/inventarios/bodega.model';
-import { TipoMovimientoInventario } from '../enums/tipos-movimiento.enum';
 
 /** Ticket 1690: valor del filtro para las líneas sin marca, categoría o subcategoría. */
 const SIN_DATO = '__sin__';
@@ -275,14 +274,15 @@ export class ConteosComponent implements OnInit {
   }
 
   /**
-   * Aplica las diferencias por el camino de ajustes de siempre: un movimiento
-   * por producto, con su motivo y su observación apuntando al conteo.
+   * Aplica las diferencias y cierra el conteo en UN paso del servidor: o se ajusta todo y el
+   * conteo queda aplicado, o no se toca nada. El servidor calcula las diferencias desde el
+   * conteo guardado y no ajusta dos veces (dos pestañas, un doble clic, un reintento).
    */
   async aplicarDiferencias(): Promise<void> {
     if (!this.sesion) return;
 
     const ajustes = this.sesion.ajustesPropuestos || [];
-    if (ajustes.length === 0) {
+    if (ajustes.length === 0 && !this.sesion.ajustesAplicados) {
       Swal.fire('Nada que ajustar', 'El conteo no encontró diferencias.', 'info');
       return;
     }
@@ -303,69 +303,28 @@ export class ConteosComponent implements OnInit {
     if (!confirmacion.isConfirmed) return;
 
     this.guardando = true;
-    let aplicados = 0;
-    const fallidos: string[] = [];
-    const motivosFallo = new Set<string>();
-
-    for (const ajuste of ajustes) {
-      const esIngreso = ajuste.diferencia > 0;
-      const tipo = esIngreso
-        ? TipoMovimientoInventario.INGRESO_INVENTARIO_FISICO
-        : TipoMovimientoInventario.SALIDA_INVENTARIO_FISICO;
-
-      try {
-        await this.inventarioService
-          .ingresarProductos(
-            this.sesion.idBodega,
-            [{ productoId: ajuste.productoId, cantidad: Math.abs(ajuste.diferencia) }],
-            tipo,
-            `Conteo cíclico ${this.sesion.id}`,
-          )
-          .toPromise();
-        aplicados++;
-      } catch (error) {
-        // Se conserva el PORQUÉ, no solo cuál falló: un listado de referencias
-        // sin motivo obliga a adivinar qué pasó con cada una.
-        const leido = leerErrorInventario(error);
-        fallidos.push((ajuste as any).nombre || ajuste.referencia || ajuste.productoId);
-        if (leido.motivo) motivosFallo.add(leido.motivo);
-      }
-    }
-
-    // El conteo se cierra como aplicado solo si de verdad se aplicó todo: un
-    // cierre en falso convertiría la evidencia en mentira.
-    if (fallidos.length === 0) {
-      this.inventarioService.cerrarConteo(this.sesion.id, true).subscribe({
-        next: () => {
-          this.guardando = false;
-          Swal.fire('Listo', `${aplicados} productos ajustados.`, 'success');
-          this.cerrarDetalle();
-        },
-        error: () => {
-          this.guardando = false;
-          this.cerrarDetalle();
-        },
-      });
-      return;
-    }
-
-    this.guardando = false;
-    // Ticket 1701: se vuelve a leer el conteo para que un reintento solo lleve
-    // lo que falta; lo ya ajustado no se aplica otra vez.
-    this.inventarioService.obtenerConteo(this.sesion.id).subscribe({
-      next: (sesion) => (this.sesion = sesion),
-      error: () => {},
-    });
-    Swal.fire({
-      icon: 'warning',
-      title: 'Quedó a medias',
-      html:
-        `<p>Se ajustaron ${aplicados} de ${ajustes.length}.</p>` +
-        `<p class="text-muted small">No se pudo con: ${fallidos.join(', ')}.</p>` +
-        (motivosFallo.size
-          ? `<p class="text-muted small mb-0"><strong>Motivo:</strong> ${[...motivosFallo].join(' · ')}</p>`
-          : '') +
-        `<p class="text-muted small mb-0">El conteo sigue abierto para que no se pierda lo contado.</p>`,
+    const id = this.sesion.id;
+    this.inventarioService.aplicarConteo(id, `aplicar-${id}`).subscribe({
+      next: (resp: any) => {
+        this.guardando = false;
+        Swal.fire(
+          'Listo',
+          resp?.duplicado ? 'Este conteo ya estaba aplicado.' : `${resp?.ajustados ?? ajustes.length} productos ajustados.`,
+          'success',
+        );
+        this.cerrarDetalle();
+      },
+      error: (err) => {
+        this.guardando = false;
+        const leido = leerErrorInventario(err);
+        Swal.fire({
+          icon: 'warning',
+          title: 'No se ajustó el inventario',
+          html:
+            `<p>${leido.motivo || err?.error?.message || 'No se pudo aplicar el conteo.'}</p>` +
+            `<p class="text-muted small mb-0">No se movió ningún producto y el conteo sigue abierto, para que no se pierda lo contado.</p>`,
+        });
+      },
     });
   }
 

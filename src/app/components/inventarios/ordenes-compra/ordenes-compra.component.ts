@@ -9,7 +9,6 @@ import {
   Proveedor,
 } from '../../../shared/services/inventarios/inventario.service';
 import { Bodega } from '../../../shared/models/inventarios/bodega.model';
-import { TipoMovimientoInventario } from '../enums/tipos-movimiento.enum';
 
 interface LineaNueva {
   productoId: string;
@@ -66,7 +65,32 @@ export class OrdenesCompraComponent implements OnInit {
   /** Cantidades que el operario dice que llegaron, por producto. */
   recepcion: { [productoId: string]: number | null } = {};
 
+  /**
+   * Llave de cada intento de recibir o devolver, por orden y cantidades. Se conserva hasta que
+   * sale bien: repetir lo mismo después de un error reusa la llave y el servidor no lo hace dos
+   * veces. Cambiar las cantidades es otro acto y lleva otra llave.
+   */
+  private intentosPendientes = new Map<string, string>();
+
   constructor(private inventarioService: InventarioService) {}
+
+  private llaveDeIntento(
+    accion: 'recibir' | 'devolver',
+    ordenId: string,
+    lineas: { productoId: string; cantidad: number }[],
+  ): { clave: string; valor: string } {
+    const firma = lineas
+      .map((l) => `${l.productoId}:${l.cantidad}`)
+      .sort()
+      .join('|');
+    const clave = `${accion}|${ordenId}|${firma}`;
+    let valor = this.intentosPendientes.get(clave);
+    if (!valor) {
+      valor = `${accion}-${ordenId}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      this.intentosPendientes.set(clave, valor);
+    }
+    return { clave, valor };
+  }
 
   /** Mismo avatar que en el resto de las listas de Katuq. */
   inicial = inicialDe;
@@ -251,9 +275,9 @@ export class OrdenesCompraComponent implements OnInit {
   }
 
   /**
-   * Devuelve mercancía al proveedor: primero sale del inventario, después se
-   * anota contra la orden — el mismo orden que en la recepción, y por la misma
-   * razón: si falla lo segundo, el stock ya quedó bien y se dice.
+   * Devuelve mercancía al proveedor en un solo paso del servidor: sale del inventario y se
+   * anota contra la orden juntos. Si en la bodega no hay lo que se quiere devolver, no se hace
+   * nada y se dice cuánto hay.
    */
   async devolverAlProveedor(): Promise<void> {
     if (!this.orden) return;
@@ -307,46 +331,35 @@ export class OrdenesCompraComponent implements OnInit {
     if (!datos) return;
 
     this.guardando = true;
+    const llave = this.llaveDeIntento('devolver', this.orden.id, datos.devueltas);
 
-    try {
-      await this.inventarioService
-        .ingresarProductos(
-          this.orden.idBodega,
-          datos.devueltas,
-          TipoMovimientoInventario.SALIDA_DEVOLUCION_PROVEEDOR,
-          `Devolución al proveedor · orden ${this.orden.id}${datos.motivo ? ' · ' + datos.motivo : ''}`,
-        )
-        .toPromise();
-    } catch (err: any) {
-      this.guardando = false;
-      const leido = leerErrorInventario(err);
-      Swal.fire({
-        icon: 'error',
-        title: 'No salió del inventario',
-        html: leido.motivo ? `<p>${leido.motivo}</p>` : 'No se pudo registrar la salida.',
-        confirmButtonColor: '#5F3FE0',
-      });
-      return;
-    }
-
-    this.inventarioService.registrarDevolucionOrden(this.orden.id, datos.devueltas, datos.motivo).subscribe({
-      next: () => {
+    this.inventarioService.devolverOrden(this.orden.id, datos.devueltas, datos.motivo, llave.valor).subscribe({
+      next: (resp: any) => {
         this.guardando = false;
+        this.intentosPendientes.delete(llave.clave);
         this.abrirOrden(this.orden!.id);
-        Swal.fire({ icon: 'success', title: 'Devolución registrada', timer: 1600, showConfirmButton: false });
+        Swal.fire({
+          icon: 'success',
+          title: resp?.duplicado ? 'Esta devolución ya estaba registrada' : 'Devolución registrada',
+          timer: 1600,
+          showConfirmButton: false,
+        });
       },
       error: (err) => {
         this.guardando = false;
+        const leido = leerErrorInventario(err);
         Swal.fire({
-          icon: 'warning',
-          title: 'Salió del inventario, la orden no se anotó',
-          text:
-            (err?.error?.message || 'Falló al anotar contra la orden.') +
-            ' Revise la orden antes de volver a devolver, para no sacar dos veces.',
+          icon: 'error',
+          title: 'No se hizo la devolución',
+          html:
+            (leido.motivo || err?.error?.message || 'No se pudo registrar la devolución.') +
+            '<p class="text-muted mb-0">No salió nada del inventario ni se anotó la orden.</p>',
+          confirmButtonColor: '#5F3FE0',
         });
       },
     });
   }
+
 
   /** A quién y a cómo se le ha comprado este producto. */
   verPrecios(linea: LineaOrdenCompra): void {
@@ -546,10 +559,10 @@ export class OrdenesCompraComponent implements OnInit {
   }
 
   /**
-   * Dos pasos, en el orden correcto: primero entra el stock por el camino de
-   * recepción de siempre (que deja su movimiento en el libro), y solo si eso
-   * salió bien se anota contra la orden. Al revés, la orden diría que llegó
-   * mercancía que nunca entró.
+   * Un solo paso en el servidor: entra el stock, queda el movimiento y se anota la orden
+   * juntos. Si algo falla no queda nada a medias. La llave del intento se conserva hasta que
+   * salga bien: si el usuario reintenta lo mismo después de un error de red, el servidor
+   * reconoce la llave y no ingresa dos veces.
    */
   async recibir(): Promise<void> {
     if (!this.orden) return;
@@ -574,53 +587,38 @@ export class OrdenesCompraComponent implements OnInit {
     if (!confirmacion.isConfirmed) return;
 
     this.guardando = true;
+    const llave = this.llaveDeIntento('recibir', this.orden.id, recibidas);
 
-    try {
-      await this.inventarioService
-        .ingresarProductos(
-          this.orden.idBodega,
-          recibidas.map((r) => ({
-            productoId: r.productoId,
-            cantidad: r.cantidad,
-            ordenCompraId: this.orden!.id,
-          })),
-          TipoMovimientoInventario.INGRESO_COMPRA,
-          `Recepción orden de compra ${this.orden.id}`,
-        )
-        .toPromise();
-    } catch (err: any) {
-      this.guardando = false;
-      const leido = leerErrorInventario(err);
-      Swal.fire({
-        icon: leido.esNoInventariable ? 'warning' : 'error',
-        title: leido.esNoInventariable ? 'Un producto no lleva inventario' : 'No entró el inventario',
-        html: leido.motivo
-          ? `<p>${leido.motivo}</p>` + (leido.sugerencia ? `<p class="text-muted mb-0">${leido.sugerencia}</p>` : '')
-          : 'No se pudo registrar la entrada.',
-        confirmButtonColor: '#5F3FE0',
-      });
-      return;
-    }
-
-    this.inventarioService.registrarRecepcionOrden(this.orden.id, recibidas).subscribe({
-      next: () => {
+    this.inventarioService.recibirOrden(this.orden.id, recibidas, llave.valor).subscribe({
+      next: (resp: any) => {
         this.guardando = false;
-        Swal.fire({ icon: 'success', title: 'Mercancía recibida', timer: 1800, showConfirmButton: false });
+        this.intentosPendientes.delete(llave.clave);
+        const sinCosto = resp?.costos?.error === 'COSTO_NO_GUARDADO';
+        Swal.fire({
+          icon: sinCosto ? 'warning' : 'success',
+          title: resp?.duplicado ? 'Esta recepción ya estaba registrada' : 'Mercancía recibida',
+          text: sinCosto ? 'La mercancía entró, pero el costo de los productos no se actualizó. Revíselo en Lista de precios.' : undefined,
+          timer: sinCosto ? undefined : 1800,
+          showConfirmButton: sinCosto,
+          confirmButtonColor: '#5F3FE0',
+        });
         this.abrirOrden(this.orden!.id);
       },
       error: (err) => {
         this.guardando = false;
-        // El stock ya entró: decirlo es más útil que un error a secas.
+        const leido = leerErrorInventario(err);
         Swal.fire({
-          icon: 'warning',
-          title: 'El inventario entró, la orden no se anotó',
-          text:
-            (err?.error?.message || 'Falló al anotar contra la orden.') +
-            ' Revise la orden antes de volver a recibir, para no ingresar dos veces.',
+          icon: leido.esNoInventariable ? 'warning' : 'error',
+          title: leido.esNoInventariable ? 'Un producto no lleva inventario' : 'No se recibió la mercancía',
+          html:
+            (leido.motivo || err?.error?.message || 'No se pudo registrar la recepción.') +
+            '<p class="text-muted mb-0">No entró nada al inventario ni se anotó la orden. Puede intentarlo de nuevo.</p>',
+          confirmButtonColor: '#5F3FE0',
         });
       },
     });
   }
+
 
   /** Un borrador pasa a orden abierta: ya se le pide al proveedor. No mueve inventario. */
   confirmarBorrador(): void {
