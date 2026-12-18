@@ -1,32 +1,7 @@
 {
-  "version": "2026.12.18.7 - 18 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-18T17:31:53.824Z",
-  "notas": [
-    {
-      "fecha": "2026-12-18T17:18:32Z",
-      "tipo": "CORRIGE",
-      "texto": "En tu tienda, cobrar el domicilio «Por ciudad, con mis zonas de cobro» ya reconoce las zonas que creas hoy en Zonas de cobro; antes el editor decía que no tenías ninguna.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-12-18T17:21:30Z",
-      "tipo": "CORRIGE",
-      "texto": "En Existencias, «Ver inventario por fecha» ya no marca todo como «Incompleto»: ahora te dice cuánto había ese día, cuánto hay hoy y si la cantidad está confirmada por los movimientos o es una cuenta aproximada, con la razón en palabras sencillas. El Excel sale igual.",
-      "modulos": [
-        "inventario/inventario-catalogo"
-      ]
-    },
-    {
-      "fecha": "2026-12-18T17:21:30Z",
-      "tipo": "NUEVO",
-      "texto": "En Existencias, el botón «Plan de la semana» reemplaza al de IA: Opttia revisa tus ventas y existencias y te dice qué hacer, en orden: qué pedirle a cada proveedor, qué mover entre bodegas, qué se está vendiendo más rápido, qué dejó de venderse y dónde tienes plata quieta, con el botón para hacerlo.",
-      "modulos": [
-        "inventario/inventario-catalogo"
-      ]
-    }
-  ],
+  "version": "2026.12.18.10 - 18 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-18T21:00:43.786Z",
+  "notas": [],
   "recientes": [
     {
       "fecha": "2026-12-18T17:21:30Z",
@@ -515,6 +490,6 @@
       ]
     }
   ],
-  "commit": "ddb7a34484c195b6e1612a90ab02e3d791be2bf1",
+  "commit": "20fb82d3d459115e69f1481f7f54b7c574859f50",
   "cambiosSinCommit": 0
 }

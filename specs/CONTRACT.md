@@ -15845,7 +15845,7 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **1728:** verificado y cerrado. En pantalla, desde «Desde pedidos», el enlace de un pedido de otro día abre Pedidos con 1 resultado; con los datos de Julsmind, las cuentas ind-000003, 000005, 000007 y 000011 aparecen en esa búsqueda. Observación: en esa prueba la lista abrió con el rango de 2 años y no en el día del pedido (el pedido sí salió); queda por revisar si la consulta directa por número falla para ese usuario.
 - **1724:** sigue abierto; verlo en pantalla exige emitir una factura real ante la DIAN.
 
-### 2026-12-18 — D-852: picking y packing completos, sin estados propios; «Empacar» pide paquetes y peso (Daniel con Claude) — SIN PUBLICAR
+### 2026-12-18 — D-852: picking y packing completos, sin estados propios; «Empacar» pide paquetes y peso (Daniel con Claude) — PUBLICADO
 
 - **Qué pidió Daniel:** hacer bien el flujo de picking y packing para los comercios que lo vayan a usar, en vez de dejarlo aparte. Aprobó la propuesta («¿Lo construyo?» → «si»). La propuesta completa (`openspec/changes/alistamiento-flujo-completo`) vive en la copia local (D-705).
 - **Decisión:** el alistamiento no tiene estados propios del pedido. El picking anota qué se recogió y qué falta, con su motivo, y el pedido no cambia de estado. El packing anota paquetes, peso, medidas y observación, y deja el pedido «Empacado» por el mismo camino que el botón «Empacar» de Despachos (`updateOrderInternal`, con historial y la notificación de empacado). El inventario no se toca: ni saldos ni movimientos.
@@ -15867,5 +15867,6 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
   - Servidor: pruebas de rutas (10), aislamiento por empresa (6) y contrato del write-set en verde. La prueba local con emulador (fuera de git) cubre lista, picking concurrente, faltantes, empaque concurrente, reintentos, cambio del pedido en medio y pedido sin producir; inventario y productos quedan iguales.
   - Seller: 21 pruebas en verde, compilación de producción sin errores y revisión en navegador a 1440 y 390 px con datos inventados.
 - **Queda fuera:** el orden entre «Para despachar» y «Empacado». Después de «Empacado» el pedido solo puede pasar a despachado o en despacho, igual que hoy.
+- **Publicado (18-dic-2026, 21:00 UTC; Daniel: «si» a «¿Lo publico?»):** servidor `93a6bc5a` en producción (katuq-api en línea, la ruta nueva pide sesión) y Seller **2026.12.18.10** (`20fb82d3`). El candado frenó el primer intento porque la versión viva 2026.12.18.7 salió de `ddb7a344`, que otra sesión rebasó antes de subir (su contenido ya estaba como `7add15ee`/`da1552f9`). Se integró con un merge sin cambios de archivos, sin forzar. Sin nota de versión: sin la bandera nadie ve cambios.
 - **Encendido:** la bandera sigue apagada en todos los comercios. Encenderla en un piloto es un cambio de datos que espera el sí de Daniel.
 - **Siguiente D libre:** D-853.
