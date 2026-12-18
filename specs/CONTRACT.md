@@ -15796,12 +15796,13 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Publicado:** Seller 2026.12.18.5 (commit 8c45fba9).
 - **Numeración:** D-848 lo tiene otra sesión (inventario sin pasos a medias, aún sin publicar). **Siguiente D libre:** D-850.
 
-### 2026-12-18 — D-848: inventario sin pasos a medias: saldo y movimiento juntos, recibir, devolver y aplicar conteo en un solo paso (Daniel con Claude) — EN RAMA, SIN PUBLICAR
+### 2026-12-18 — D-848: inventario sin pasos a medias: saldo y movimiento juntos, recibir, devolver y aplicar conteo en un solo paso (Daniel con Claude) — PUBLICADO
 
 - **Qué pidió Daniel:** tras la revisión completa del inventario («revisa todo el módulo de inventario y qué tanto de WMS tenemos»), arrancar por las fallas encontradas («si arranca»).
 - **Qué cambió (servidor):** las entradas, ajustes, ediciones y traslados manuales escriben el movimiento en la misma transacción que el saldo. Recibir una orden de compra, devolver al proveedor y aplicar un conteo pasan a ser una sola operación del servidor (rutas nuevas `POST /ordenes-compra/:id/recibir`, `/:id/devolver` y `/inventory/conteos/:id/aplicar`, con el motor `services/inventory/ajusteConDocumento.js`): o se hace todo o nada, y un reintento con la misma llave no mueve dos veces. Respeta el modo del ledger por empresa (legacy, sombra o transaccional). Las rutas viejas de dos pasos siguen para pantallas en caché.
 - **Qué cambió (Seller):** Órdenes de compra y Conteos llaman las rutas nuevas; la llave de cada intento se conserva hasta que sale bien.
 - **Correcciones a la revisión:** la devolución al proveedor sí sacaba del inventario (su falla real era la misma de la recepción: dos pasos). La falla de combos no aplica hoy: un combo no existe como producto en ningún canal; descontar kits es una capacidad futura.
 - **Evidencia:** prueba de emulador local (recibir, reintento, simultáneas, anulada/borrador/otra empresa, devolver con y sin saldo, conteo en dos pestañas, conteo que falla sin escribir, modos transaccional y sombra, los cuatro escritores manuales): todo OK. Unitarias de inventario y compras sin fallas nuevas; tres pruebas de emulador existentes en verde; `tsc` del Seller sin errores.
-- **Commits:** backend `a17f1498` (rama `feature/inventario-cinco-fallas`); Seller en la rama del mismo nombre.
+- **Publicado:** backend `a17f1498` en producción (18-dic, katuq-api reiniciado y atendiendo); Seller 2026.12.18.6 (commit 1bbfbc57).
+- **Pendiente:** encender el ledger transaccional por comercio (dato en la base, necesita el sí de Daniel).
 - **Siguiente D libre:** D-850.

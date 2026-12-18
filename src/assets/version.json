@@ -1,35 +1,41 @@
 {
-  "version": "2026.12.18.5 - 18 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-18T16:51:48.877Z",
+  "version": "2026.12.18.6 - 18 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-18T17:09:22.352Z",
   "notas": [
     {
-      "fecha": "2026-12-18T16:51:43Z",
-      "tipo": "CORRIGE",
-      "texto": "En Existencias, «Ver inventario por fecha» ya no se abre tapado por el menú, y en el celular ocupa toda la pantalla con cada producto en su tarjeta.",
-      "modulos": [
-        "inventario/inventario-catalogo"
-      ]
-    },
-    {
-      "fecha": "2026-12-18T15:29:32Z",
+      "fecha": "2026-12-18T17:08:53Z",
       "tipo": "MEJORA",
-      "texto": "En Existencias, las ventanas de ingresar y retirar stock ya no quedan tapadas por el menú, muestran cuántas unidades hay en cada bodega y en el celular se abren abajo con los botones a la mano.",
+      "texto": "En Órdenes de compra, recibir mercancía o devolverla al proveedor ahora se hace en un solo paso: si algo falla no queda nada a medias, y aunque lo intentes de nuevo no entra ni sale dos veces.",
       "modulos": [
-        "inventario/inventario-catalogo"
+        "inventario/ordenes-compra"
       ]
     },
     {
-      "fecha": "2026-12-18T15:29:32Z",
-      "tipo": "CORRIGE",
-      "texto": "En la ventana de importar desde Excel, los botones «Descargar plantilla» y «Cancelar» ya se leen bien, y en el celular la ventana ocupa toda la pantalla.",
+      "fecha": "2026-12-18T17:08:53Z",
+      "tipo": "MEJORA",
+      "texto": "En Conteos, ajustar las diferencias ahora se hace de una vez: o se ajustan todos los productos o ninguno, y el conteo no se puede aplicar dos veces aunque lo tengas abierto en dos pestañas.",
       "modulos": [
-        "inventario/inventario-catalogo",
-        "productos",
-        "ventas/clienteslista"
+        "inventario/conteos"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-18T17:08:53Z",
+      "tipo": "MEJORA",
+      "texto": "En Órdenes de compra, recibir mercancía o devolverla al proveedor ahora se hace en un solo paso: si algo falla no queda nada a medias, y aunque lo intentes de nuevo no entra ni sale dos veces.",
+      "modulos": [
+        "inventario/ordenes-compra"
+      ]
+    },
+    {
+      "fecha": "2026-12-18T17:08:53Z",
+      "tipo": "MEJORA",
+      "texto": "En Conteos, ajustar las diferencias ahora se hace de una vez: o se ajustan todos los productos o ninguno, y el conteo no se puede aplicar dos veces aunque lo tengas abierto en dos pestañas.",
+      "modulos": [
+        "inventario/conteos"
+      ]
+    },
     {
       "fecha": "2026-12-18T16:51:43Z",
       "tipo": "CORRIGE",
@@ -499,24 +505,8 @@
       "modulos": [
         "integrations"
       ]
-    },
-    {
-      "fecha": "2026-12-10T22:55:53Z",
-      "tipo": "NUEVO",
-      "texto": "En Canales de atención, en «Quién atiende chats» ahora puedes ponerle a cada asesor un máximo de conversaciones abiertas a la vez. Cuando llega a ese número, los chats nuevos se le reparten a otra persona; si lo dejas vacío, no tiene tope.",
-      "modulos": [
-        "integrations"
-      ]
-    },
-    {
-      "fecha": "2026-12-10T22:52:56Z",
-      "tipo": "MEJORA",
-      "texto": "En Canales de atención, en «Quién atiende chats» ahora ves en qué colas está cada persona, sin tener que abrir cada cola.",
-      "modulos": [
-        "integrations"
-      ]
     }
   ],
-  "commit": "8c45fba9845af70db33133741c7ad813ef003207",
+  "commit": "1bbfbc57216227f2c1fc617b89eeb8b2d2ea4339",
   "cambiosSinCommit": 0
 }
