@@ -15881,3 +15881,13 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 
 - **Con el sí de Daniel:** `config/feature_flags.productHistorySync = "sombra"` (`scripts/platform-flags.js`, simulado y luego `--execute`, verificado). Solo aplica a empresas con `productHistoryLog` (hoy OH MY STORE). No escribe en `productHistory`; deja la línea `producto.historial.sombra` por cada cambio real de estado o canales hecho por Guía Cereza, DistriSex o los flujos.
 - **Siguiente:** hacia el 25-dic contar esas líneas en `~/katuq_admin_back_firebase/logs` y pedir el sí para `on`. Apagar: `node scripts/platform-flags.js productHistorySync off --execute`.
+
+### 2026-12-18 — D-853: desde el conector y desde Opttia, facturar, ajustar inventario, crear guías y cambiar estado en Shopify solo con aprobación de la persona (Daniel con Claude) — PUBLICADO
+
+- **Origen:** revisión de dónde Opttia toca operaciones sensibles y dónde la IA generativa aporta (informe local, D-705). Regla que sale de ahí: el código calcula y decide los números; la IA lee lo que no está ordenado, traduce lo que la persona pide y redacta; toda escritura pasa por la tarjeta de aprobación.
+- **Qué cambia (backend `04113f81`):** `invoice_katuq_order_to_siigo` y `adjust_stock` siguen el patrón de pedidos (`mcp-aprobacion-solo-humano`): la primera llamada propone y se aplica solo por `approve_katuq_change`. La factura sale por el emisor de la pantalla (`AccountingManager.createInvoiceFromOrder`), con su candado; un pedido con factura o en facturación no se propone. El ajuste muestra el antes y el después (`previewInventoryAdjustment`).
+- **Qué cambia (Opttia `61df839`):** crear guías de Enviame y cambiar estado en Shopify pasan por el gate central de escritura (modo de escritura y aprobación de la persona). Con el modo apagado, como está hoy, no se ejecutan.
+- **Efecto:** desde un cliente que no muestre la tarjeta, facturar y ajustar inventario se hacen desde Katuq.
+- **Pruebas:** contrato local nuevo 10/10; `aprobacionSoloHumano` 21/21, `confirmarTarjeta` 12/12, `escrituraPorRol` 12/12, `registryPermisos` 9/9; en Opttia 82 pasan (2 de `test_enviame_chain` ya fallaban antes). Sin prueba con Siigo real ni con la tarjeta en un cliente real.
+- **Pendiente de la revisión:** módulos recomendados en el registro, reportes desde Opttia, retirar funciones de IA sin uso o sin motor, y las propuestas de valor (compras desde el documento del proveedor, cuadre de pagos, pedido trabado). Nada de eso está aprobado.
+- **Siguiente D libre:** D-854.
