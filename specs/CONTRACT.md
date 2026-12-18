@@ -15712,7 +15712,7 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Enlaces de pedidos, pagos e inventario cambiados (17-dic, 23:00-23:45 UTC, 0 errores):** pedidos 19.841 de 20.141 (ALMARA 18.030), pagos 5.443, PDF de ALMARA 269, inventario 3.959 de 4.730 y movimientos de inventario 7.677 de 8.832. Los que quedan sin cambiar apuntan a archivos que Google ya no tenía antes de la copia. Enlaces nuevos comprobados al azar en pedidos, pagos y PDF. El script quedó por páginas (`--pagina`, `--grupo`, backend `2db1838a`).
 - **Google ya no recibe archivos:** al terminar, el almacén de Google seguía con 93.534 archivos, todos copiados en AWS.
 - **Sin arreglo:** unos 700 archivos que Google ya había perdido antes de la copia (fotos de FLORECER, ALMARA y otros); el video de la encuesta de diagnóstico, que es de otra cuenta y ya no cargaba.
-- **Después:** apagar Google Storage, con el sí de Daniel porque no tiene vuelta atrás. Siguen en Google: Realtime Database, notificaciones push, el Hosting del Seller y Maps.
+- **Apagar Google Storage:** Daniel aprobó el 17-dic hacerlo el lunes 21-dic si para entonces nada ha fallado (registros del servidor, tickets de archivos que no cargan y la copia completa). Siguen en Google: Realtime Database, notificaciones push, el Hosting del Seller y Maps.
 - **Decisión de Daniel, 17-dic:** no se le baja el plan a ningún comercio por la membresía vencida (CAFE ESCOBAR, MUNDO SORPRESA, Baudio).
 - **Siguiente D libre:** D-844.
 
