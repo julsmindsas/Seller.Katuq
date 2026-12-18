@@ -1,37 +1,25 @@
 {
-  "version": "2026.12.17.9 - 17 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-18T02:13:08.112Z",
+  "version": "2026.12.18.1 - 18 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-18T13:33:35.407Z",
   "notas": [
     {
-      "fecha": "2026-12-17T23:30:00Z",
-      "tipo": "NUEVO",
-      "texto": "En Productos › Listado ahora puedes filtrar por proveedor, como principal o también como secundario, y el Excel de productos trae las columnas de proveedor principal y proveedores secundarios.",
+      "fecha": "2026-12-18T13:33:26Z",
+      "tipo": "CORRIGE",
+      "texto": "Al conectar Aliaddo contable ya puedes guardar apenas la prueba sale bien, sin tener que probarla otra vez.",
       "modulos": [
-        "productos"
-      ]
-    },
-    {
-      "fecha": "2026-12-17T23:30:00Z",
-      "tipo": "MEJORA",
-      "texto": "En Compras › Productos y proveedores, al cambiar el proveedor principal de un producto Katuq te muestra el costo de compra del nuevo proveedor y te pregunta si quieres que ese sea también el costo del producto.",
-      "modulos": [
-        "compras/productos-proveedores"
-      ]
-    },
-    {
-      "fecha": "2026-12-18T02:11:36Z",
-      "tipo": "MEJORA",
-      "texto": "Las pantallas de inventario quedaron más ordenadas: en Traslados y Conteos el selector de bodega ya no se sale de su caja, el Historial muestra la referencia en un solo renglón y las ayudas de Ajustes se leen mejor.",
-      "modulos": [
-        "inventario/traslados",
-        "inventario/conteos",
-        "inventario/ubicaciones",
-        "inventario/historial-movimientos",
-        "inventario/recepcion-mercancia"
+        "integrations"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-18T13:33:26Z",
+      "tipo": "CORRIGE",
+      "texto": "Al conectar Aliaddo contable ya puedes guardar apenas la prueba sale bien, sin tener que probarla otra vez.",
+      "modulos": [
+        "integrations"
+      ]
+    },
     {
       "fecha": "2026-12-18T02:11:36Z",
       "tipo": "MEJORA",
@@ -509,16 +497,8 @@
       "modulos": [
         "comunicaciones/bandeja"
       ]
-    },
-    {
-      "fecha": "2026-12-10T22:22:27Z",
-      "tipo": "CORRIGE",
-      "texto": "El botón de silenciar de la campana ahora también calla el sonido de los avisos de chats.",
-      "modulos": [
-        "comunicaciones/bandeja"
-      ]
     }
   ],
-  "commit": "03558503e4cba2e2f5188069cca429d471e8fe72",
+  "commit": "1599dfc93ca5998915f29b93780f0f32ba2929fa",
   "cambiosSinCommit": 0
 }
