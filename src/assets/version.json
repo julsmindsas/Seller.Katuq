@@ -1,17 +1,25 @@
 {
-  "version": "2026.12.18.1 - 18 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-18T13:33:35.407Z",
+  "version": "2026.12.18.2 - 18 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-18T13:58:42.141Z",
   "notas": [
     {
-      "fecha": "2026-12-18T13:33:26Z",
-      "tipo": "CORRIGE",
-      "texto": "Al conectar Aliaddo contable ya puedes guardar apenas la prueba sale bien, sin tener que probarla otra vez.",
+      "fecha": "2026-12-18T13:54:00Z",
+      "tipo": "MEJORA",
+      "texto": "En Existencias, los indicadores de arriba (valor, unidades, stock bajo, agotados) ahora son tarjetas limpias y el valor del inventario se lee con separador de miles.",
       "modulos": [
-        "integrations"
+        "inventario/inventario-catalogo"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-18T13:54:00Z",
+      "tipo": "MEJORA",
+      "texto": "En Existencias, los indicadores de arriba (valor, unidades, stock bajo, agotados) ahora son tarjetas limpias y el valor del inventario se lee con separador de miles.",
+      "modulos": [
+        "inventario/inventario-catalogo"
+      ]
+    },
     {
       "fecha": "2026-12-18T13:33:26Z",
       "tipo": "CORRIGE",
@@ -489,16 +497,8 @@
       "modulos": [
         "comunicaciones/informes"
       ]
-    },
-    {
-      "fecha": "2026-12-10T22:22:27Z",
-      "tipo": "MEJORA",
-      "texto": "Ahora el aviso de un cliente que te escribe también te puede salir en el computador aunque Katuq esté en otra pestaña. Actívalo en la campana, en Preferencias, con «Activar avisos del navegador»; al tocar el aviso se abre ese chat.",
-      "modulos": [
-        "comunicaciones/bandeja"
-      ]
     }
   ],
-  "commit": "1599dfc93ca5998915f29b93780f0f32ba2929fa",
+  "commit": "3e8a2c597f2282a1c0ec8621bfcbbefff4b603f0",
   "cambiosSinCommit": 0
 }

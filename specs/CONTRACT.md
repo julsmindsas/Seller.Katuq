@@ -15757,3 +15757,11 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Publicado:** backend `e1f2b3f4`; Seller 2026.12.17.9.
 - **Falta:** un rediseño de fondo de alguna pantalla, si Daniel lo pide después de verlas.
 - **Siguiente D libre:** D-846.
+
+### 2026-12-18 — D-846: indicadores de Existencias en tarjetas planas (Daniel con Claude) — PUBLICADO
+
+- **Qué pidió Daniel:** en Existencias (`inventario/inventario-catalogo`) las métricas de arriba se veían viejas; la ronda D-845 no había tocado esa pantalla.
+- **Qué cambió (solo presentación):** las seis tarjetas pasan de fondo de color a tarjeta blanca con etiqueta arriba, cifra en tinta e ícono en la esquina; color solo en Stock bajo y Agotados. Seis columnas, tres hasta 1360 px y dos en celular. El valor se muestra con separador de miles («$37.886 M») y la etiqueta quedó «Valor sin IVA» (el nombre completo va en el `title`). Los clics de filtro no cambian.
+- **Evidencia:** build de producción sin errores, cero gradientes en el SCSS; tarjetas pintadas con cifras de ejemplo sobre el build local a 1440, 1200 y 390 px, sin scroll horizontal ni texto cortado. No se revisó con el inventario real de un comercio.
+- **Publicado:** Seller 2026.12.18.2 (commit 3e8a2c59).
+- **Siguiente D libre:** D-847.
