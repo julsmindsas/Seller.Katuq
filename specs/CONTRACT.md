@@ -15806,3 +15806,18 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Publicado:** backend `a17f1498` en producción (18-dic, katuq-api reiniciado y atendiendo); Seller 2026.12.18.6 (commit 1bbfbc57).
 - **Pendiente:** encender el ledger transaccional por comercio (dato en la base, necesita el sí de Daniel).
 - **Siguiente D libre:** D-850.
+
+### 2026-12-18 — D-850: la tienda lee las zonas de cobro con municipios y Baudio estrena el buscador tolerante (Daniel con Claude) — PUBLICADO
+
+Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
+
+- **Ticket 1744, envío:** la tienda de Baudio cobra con tarifa fija en $0, por eso la página y el asistente decían «envío gratis». Además había una falla: la tienda solo leía las zonas de cobro del formato viejo (ciudad en la raíz). El Seller hoy solo crea zonas con lista de municipios, así que para esas empresas el editor contaba 0 zonas y bloqueaba publicar.
+- **Qué cambió (backend):** la lectura de zonas de la tienda pasó a un módulo propio de funciones puras (`services/sites/zonasDeTienda.js`); `controllers/sites.js` solo lo llama desde `zonasDeEntrega` y `crearPedido`. Cada municipio de una zona es una fila que el comprador elige.
+- **Regla del identificador de fila:** zona de un solo municipio = id del documento (igual que antes, las tiendas viejas no cambian); zona de varios = `<idDocumento>__<códigoDANE>` (o `i<posición>` si no trae código). El pedido valida la fila contra la zona: otra empresa 400, zona inactiva o sin valor 409, fila que ya no existe 400.
+- **Sin cambio de datos:** no se tocó `zonacobro` ni la configuración de la tienda. Cambiar a «Por ciudad, con mis zonas de cobro» y publicar le toca al comercio; se le avisó que con una sola zona nadie de otra ciudad puede comprar. Ticket en «Esperando al comercio».
+- **Ticket 1743, buscador:** el buscador de siempre solo encuentra el texto exacto dentro del título o la referencia, así que «cudy», «router cudy» o «tp link» daban cero. Con el sí de Daniel se encendió por primera vez el buscador tolerante de D-531: `storeMobile.search` en `on` (global) y, solo para Baudio, las banderas de empresa `storeLightIndex` y `storeSmartSearch`. Ninguna otra tienda cambia mientras no tenga esas dos banderas.
+- **Cómo apagarlo:** `set-company-feature.js "<empresa>" storeSmartSearch off --execute` para una tienda, o `platform-flags.js storeMobile.search.modo off --execute` para todas.
+- **Hallazgo que no es falla:** Baudio tiene 12 routers solo en la categoría «WiFi 6», que su tienda tiene desmarcada como visible. Por eso no salen en el menú ni al buscar desde el encabezado; se le explicó cómo marcarla.
+- **Evidencia:** prueba local de zonas 12/12 (zona real de Baudio, zona de varios municipios, formato viejo, inactiva, sin valor, otra empresa, fila vencida). Las pruebas versionadas de pedidos de tienda dan lo mismo con y sin el cambio (ya fallaban contra sus fotos en la punta; quedan pendientes de actualizar con el OK de Daniel). En producción, solo lectura: Baudio 1 fila (Bogotá D.C., $10.000), MUNDO SORPRESA 14, OH MY STORE 3366, ALMARA 3566, todas con id único. En la tienda real: «tp link» 465 productos, «cudy» 1, y el asistente responde que sí hay router Cudy (capturas en el ticket 1743).
+- **Publicado:** backend `2bad4b82` en producción (18-dic, katuq-api recargado). El Seller no cambió.
+- **Siguiente D libre:** D-851.
