@@ -15832,6 +15832,7 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Evidencia:** pruebas `inventoryCutoffReport`, `inventoryInsights`, `inventoryInsightsCalculo` e `inventoryInsightsExplain` en verde; casos de ejemplo de la clasificación nueva; plan de un comercio de ejemplo inventado pedido a Opttia: 6 pasos redactados y validados (28 s). Build de producción sin errores, 0 gradientes; ventana y plan vistos a 1440 y 390 px sobre el build local.
 - **Sin ver:** nada con datos reales de un comercio (el acceso a la copia de desarrollo está vencido en claude-dev); la Central de abastecimiento no cambió de aspecto.
 - **Queda anotado, sin tocar:** el mismo corte por tope de respuesta afecta a otras funciones que llaman a Opttia con topes bajos: en tres días, 100 de 244 peticiones a `/api/ai/json` fallaron. El informe de corte lee todos los movimientos de la empresa en cada consulta.
+- **Opttia, arreglo de fondo (mismo día):** la ruta `/api/ai/json` suma holgura al tope de respuesta para que el modelo piense sin cortar el JSON (kai `c3f43b4`, rama de producción, servicio reiniciado con el sí de Daniel). Las tres peticiones que fallaban (topes de 1.500, 1.800 y 3.000) respondieron bien después.
 - **Publicado:** backend `3b981384`, Seller 2026.12.18.7 (commit ddb7a344). Los comentarios del código dicen D-850 porque el número se tomó antes de que otra sesión lo usara; la decisión es esta, D-851.
 - **Siguiente D libre:** D-852.
 
