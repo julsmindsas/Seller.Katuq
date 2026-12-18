@@ -1656,9 +1656,12 @@
     [(visible)]="cutoffDialogVisible"
     header="Inventario por fecha de corte"
     [modal]="true"
+    appendTo="body"
+    [draggable]="false"
+    [resizable]="false"
+    [blockScroll]="true"
     styleClass="inv-dialog corte-dialog"
-    [style]="{width: '96vw', maxWidth: '1180px'}"
-    [contentStyle]="{maxHeight: '72vh', overflow: 'auto'}">
+    [style]="{width: '96vw', maxWidth: '1180px'}">
 
     <div class="corte-controles">
         <div class="corte-campo">
@@ -1762,19 +1765,19 @@
                 </ng-template>
                 <ng-template pTemplate="body" let-row let-i="rowIndex">
                     <tr>
-                        <td class="corte-ref">{{ row.referencia || row.productId || 'Sin identificar' }}</td>
-                        <td>{{ row.nombre || 'Producto sin nombre disponible' }}</td>
-                        <td>{{ row.bodegaNombre || row.idBodega || 'Sin bodega' }}</td>
-                        <td class="text-end corte-cantidad">
+                        <td class="corte-ref corte-td-ref">{{ row.referencia || row.productId || 'Sin identificar' }}</td>
+                        <td class="corte-td-nombre">{{ row.nombre || 'Producto sin nombre disponible' }}</td>
+                        <td class="corte-td-bodega">{{ row.bodegaNombre || row.idBodega || 'Sin bodega' }}</td>
+                        <td class="text-end corte-cantidad corte-td-cant">
                             <span *ngIf="row.quantityAtCutoff !== null; else sinCantidadCorte">{{ row.quantityAtCutoff | number }}</span>
                             <ng-template #sinCantidadCorte>—</ng-template>
                         </td>
-                        <td>
+                        <td class="corte-td-estado">
                             <span class="corte-chip" [ngClass]="claseEstadoCorte(row.status)">
                                 {{ etiquetaEstadoCorte(row.status) }}
                             </span>
                         </td>
-                        <td *ngIf="!cutoffCausaComun || cutoffCausaComun.hayDistintas" class="corte-explicacion">
+                        <td *ngIf="!cutoffCausaComun || cutoffCausaComun.hayDistintas" class="corte-explicacion corte-td-nota">
                             {{ cutoffNovedadesFila[i] || (cutoffCausaComun ? '—' : 'Sin novedades') }}
                         </td>
                     </tr>

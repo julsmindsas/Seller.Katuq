@@ -2606,3 +2606,124 @@ th.text-center .d-flex.align-items-center.justify-content-center {
 }
 .inv-stat-label { padding-right: 34px; @media (max-width: 640px) { padding-right: 0; } }
 .inv-stat-value { font-size: clamp(18px, 1.5vw, 22px); }
+
+// ── «Inventario por fecha de corte» fuera del menú y a pantalla completa en celular (D-848) ──
+// El diálogo se pinta en <body> (appendTo): antes quedaba metido debajo del menú lateral y del
+// encabezado. Fuera de :host no llegan las variables --kc-*, por eso se declaran aquí otra vez.
+::ng-deep .corte-dialog.p-dialog {
+  @include inv-kc-oscuro;
+  --kc-font-head: "Baloo 2", "Plus Jakarta Sans", system-ui, sans-serif;
+  --kc-font-body: "Nunito", "Inter", system-ui, -apple-system, sans-serif;
+  max-height: 92vh;
+  border: none;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 18px 48px rgba(30, 35, 60, 0.18);
+
+  .p-dialog-header {
+    background: var(--ds-surface);
+    border-bottom: 1px solid $cfg-line-soft;
+    padding: 16px 22px;
+
+    .p-dialog-title { font-family: var(--kc-font-head); font-weight: 800; font-size: 18px; color: $cfg-ink; }
+    .p-dialog-header-icon { width: 36px; height: 36px; border-radius: 11px; color: $cfg-muted; }
+  }
+  .p-dialog-content {
+    background: var(--ds-surface);
+    padding: 18px 22px;
+    font-family: var(--kc-font-body);
+    color: $cfg-body;
+  }
+  .p-dialog-footer {
+    background: var(--ds-surface);
+    border-top: 1px solid $cfg-line-soft;
+    padding: 12px 22px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  @media (max-width: 768px) {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none !important;
+    margin: 0;
+    border-radius: 0;
+
+    .p-dialog-header { padding: 12px 14px; }
+    .p-dialog-content { padding: 14px; flex: 1; }
+    .p-dialog-footer { padding: 8px 14px; }
+  }
+}
+
+// Texto: sin el espaciado ni el azul que meten las reglas globales.
+.corte-nota, .corte-causa-comun, .corte-hint { letter-spacing: normal; }
+.corte-banner span, .corte-causa-comun span, .corte-hint span { color: inherit; font-size: inherit; }
+.corte-stat-valor { font-size: 22px !important; line-height: 1.1; }
+.corte-chip { white-space: nowrap; }
+.corte-campo ::ng-deep .p-dropdown .p-dropdown-label { font-size: 14px; color: $cfg-ink; }
+.corte-campo input.form-control { height: 42px; border-radius: 11px; border: 1px solid $cfg-line; font-size: 14px; }
+.corte-td-nombre { color: $cfg-ink; }
+
+@media (max-width: 768px) {
+  .corte-controles { gap: 10px; }
+  .corte-campo { flex: 1 1 100%; min-width: 0; }
+  .corte-botones {
+    flex: 1 1 100%;
+    ::ng-deep .p-button { flex: 1; justify-content: center; }
+  }
+  .corte-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .corte-stat { padding: 10px; }
+  .corte-stat-label { font-size: 9.5px; letter-spacing: .04em; overflow: hidden; text-overflow: ellipsis; }
+  .corte-stat-valor { font-size: 18px !important; }
+
+  // La tabla pasa a tarjetas: nombre y confianza arriba, referencia y cantidad debajo.
+  .corte-tabla {
+    border: none;
+    ::ng-deep .p-datatable .p-datatable-thead { display: none; }
+    ::ng-deep .p-datatable .p-datatable-tbody > tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "nombre estado" "ref cant" "bodega bodega" "nota nota";
+      gap: 4px 10px;
+      padding: 12px;
+      margin-bottom: 8px;
+      border: 1px solid $cfg-line;
+      border-radius: 11px;
+      background: var(--ds-surface);
+
+      > td { display: block; padding: 0 !important; border: none !important; text-align: left !important; max-width: none; }
+      > td[colspan] { grid-column: 1 / -1; }
+    }
+  }
+  .corte-td-nombre { grid-area: nombre; font-weight: 700; font-size: 13.5px; line-height: 1.3; }
+  .corte-td-estado { grid-area: estado; }
+  .corte-td-ref { grid-area: ref; font-size: 12px; font-weight: 600; color: $cfg-muted; overflow-wrap: anywhere; }
+  .corte-td-cant {
+    grid-area: cant;
+    font-size: 15px;
+    white-space: nowrap;
+    &::before { content: "Al corte "; font-family: var(--kc-font-body); font-size: 11px; font-weight: 600; color: $cfg-muted; }
+  }
+  .corte-td-bodega { grid-area: bodega; font-size: 12px; color: $cfg-muted; }
+  .corte-td-nota { grid-area: nota; font-size: 12px; }
+  .corte-paginacion { position: sticky; bottom: -14px; background: var(--ds-surface); padding: 8px 0; margin-top: 4px; }
+}
+
+// Retoques del diálogo de corte: tamaños que pisan las reglas globales y celular más compacto.
+::ng-deep .corte-dialog.p-dialog .p-dialog-header .p-dialog-title { font-size: 18px !important; }
+.corte-campo ::ng-deep .p-dropdown .p-dropdown-label { font-size: 14px !important; color: $cfg-ink !important; }
+.corte-cantidad span { color: inherit; font-size: inherit; }
+
+@media (max-width: 768px) {
+  ::ng-deep .corte-dialog.p-dialog .p-dialog-footer { display: none; }
+  .corte-td-nota { color: $cfg-body; }
+  .corte-paginacion {
+    flex-wrap: nowrap;
+    bottom: -14px;
+    border-top: 1px solid $cfg-line-soft;
+    ::ng-deep .p-button { padding: 6px 10px; }
+    ::ng-deep .p-button .p-button-label { display: none; }
+  }
+}
