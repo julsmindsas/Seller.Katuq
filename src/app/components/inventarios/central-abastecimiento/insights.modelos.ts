@@ -79,10 +79,29 @@ export interface ExplicacionIA {
   avisos: Record<string, { explicacion: string; prioridad: 'alta' | 'media' | 'baja' }>;
 }
 
+/** Un paso del plan de inventario (D-850): qué hacer, con qué productos y cuánta plata mueve. */
+export interface PasoPlan {
+  id: string;
+  tipo: 'comprar' | 'trasladar' | 'vigilar' | 'promocionar' | 'revisar' | 'corregir';
+  titulo: string;
+  detalle: string;
+  impacto: { clase: 'ventas' | 'capital'; valor: number } | null;
+  cuantos: number;
+  productos: { productoId: string; nombre: string; referencia: string | null; bodega: string | null }[];
+  /** true si lo redactó Opttia; false si es la redacción calculada. */
+  deOpttia: boolean;
+}
+
+export interface PlanInventario {
+  titular: string | null;
+  pasos: PasoPlan[];
+}
+
 export interface RespuestaInsights {
   success: boolean;
   insights: InventoryInsights;
   ia?: ExplicacionIA | null;
+  plan?: PlanInventario | null;
   aviso?: string | null;
   error?: string;
 }

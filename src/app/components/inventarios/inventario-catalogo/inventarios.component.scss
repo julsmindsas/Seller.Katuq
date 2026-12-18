@@ -2803,3 +2803,9 @@ button.corte-stat {
   .corte-td-hoy::before { content: "Hoy hay "; }
   .corte-td-nota:empty { display: none; }
 }
+
+// Botón «Plan de la semana» (D-850): el principal de la cabecera, con el ícono de Opttia.
+.inv-btn-plan {
+  white-space: nowrap;
+  .inv-btn-plan__ico { width: 16px; height: 16px; flex-shrink: 0; }
+}
