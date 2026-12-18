@@ -15844,3 +15844,28 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Sigue abierto (ticket 1726):** la cuenta vieja de MUNDO SORPRESA ($94.691, `pending_manual`) y las de Baudio y Punto Verde Vidagas siguen figurando como pendientes o vencidas; hoy no hay forma de anular un cobro de membresía.
 - **1728:** verificado y cerrado. En pantalla, desde «Desde pedidos», el enlace de un pedido de otro día abre Pedidos con 1 resultado; con los datos de Julsmind, las cuentas ind-000003, 000005, 000007 y 000011 aparecen en esa búsqueda. Observación: en esa prueba la lista abrió con el rango de 2 años y no en el día del pedido (el pedido sí salió); queda por revisar si la consulta directa por número falla para ese usuario.
 - **1724:** sigue abierto; verlo en pantalla exige emitir una factura real ante la DIAN.
+
+### 2026-12-18 — D-852: picking y packing completos, sin estados propios; «Empacar» pide paquetes y peso (Daniel con Claude) — SIN PUBLICAR
+
+- **Qué pidió Daniel:** hacer bien el flujo de picking y packing para los comercios que lo vayan a usar, en vez de dejarlo aparte. Aprobó la propuesta («¿Lo construyo?» → «si»). La propuesta completa (`openspec/changes/alistamiento-flujo-completo`) vive en la copia local (D-705).
+- **Decisión:** el alistamiento no tiene estados propios del pedido. El picking anota qué se recogió y qué falta, con su motivo, y el pedido no cambia de estado. El packing anota paquetes, peso, medidas y observación, y deja el pedido «Empacado» por el mismo camino que el botón «Empacar» de Despachos (`updateOrderInternal`, con historial y la notificación de empacado). El inventario no se toca: ni saldos ni movimientos.
+- **Pantallas (solo con la bandera `pickingAlistamiento`):**
+  - Lista para alistar y para empacar: pedidos producidos o para despachar de los últimos 30 días, del más viejo al más nuevo, con búsqueda por número.
+  - Hoja de picking ordenada por ubicación.
+  - Formulario de empaque. Con la bandera, «Empacar» en Despachos abre ese formulario; con varios pedidos se puede elegir «uno por uno» o «todos como 1 paquete».
+  - En Roles, dos permisos: «Alistar pedidos» y «Empacar pedidos».
+  - Sin la bandera nada cambia. Las pantallas viejas de picking y packing salen.
+- **Servidor:**
+  - Rutas nuevas de lista y detalle. Picking: iniciar, completar y cancelar. Packing: completar. Se quita «packing/iniciar».
+  - Todas piden la bandera, y las que escriben, además, el permiso.
+  - Dos pestañas sobre el mismo pedido ven un solo picking.
+  - Dos clics en «Empacar» dan un solo empaque y un solo cambio de estado.
+  - Un pedido con faltantes o con picking en curso no se empaca.
+  - Un pedido que no puede pasar a «Empacado» (sin producir, cancelado, ya despachado) no deja nada anotado.
+- **Write-set (D-134):** escribe `picking` y `packing`, y el pedido solo por `updateOrderInternal`. Lee `inventory` para las ubicaciones. No escribe `products`, precios, `inventory` ni `inventoryMovement`; la prueba de contrato lo vigila.
+- **Evidencia:**
+  - Servidor: pruebas de rutas (10), aislamiento por empresa (6) y contrato del write-set en verde. La prueba local con emulador (fuera de git) cubre lista, picking concurrente, faltantes, empaque concurrente, reintentos, cambio del pedido en medio y pedido sin producir; inventario y productos quedan iguales.
+  - Seller: 21 pruebas en verde, compilación de producción sin errores y revisión en navegador a 1440 y 390 px con datos inventados.
+- **Queda fuera:** el orden entre «Para despachar» y «Empacado». Después de «Empacado» el pedido solo puede pasar a despachado o en despacho, igual que hoy.
+- **Encendido:** la bandera sigue apagada en todos los comercios. Encenderla en un piloto es un cambio de datos que espera el sí de Daniel.
+- **Siguiente D libre:** D-853.
