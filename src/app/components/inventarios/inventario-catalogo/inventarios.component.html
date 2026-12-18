@@ -54,12 +54,13 @@
                         </button>
 
                         <!-- Análisis con IA -->
-                        <button type="button" class="cfg-btn"
+                        <button type="button" class="cfg-btn inv-btn-plan"
                                 (click)="analizarConIA()"
                                 [disabled]="analizandoIA || loadingConsolidado"
-                                pTooltip="Qué comprar, qué está quieto y qué revisar, explicado por Opttia" tooltipPosition="bottom">
-                            <i class="pi" [ngClass]="analizandoIA ? 'pi-spin pi-spinner' : 'pi-bolt'"></i>
-                            IA
+                                pTooltip="Opttia revisa tus ventas y existencias y te dice qué hacer esta semana" tooltipPosition="bottom">
+                            <i class="pi pi-spin pi-spinner" *ngIf="analizandoIA"></i>
+                            <svg *ngIf="!analizandoIA" class="inv-btn-plan__ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2l1.9 5.6L17.5 9.5l-5.6 1.9L10 17l-1.9-5.6L2.5 9.5l5.6-1.9L10 2zm8.5 11l.95 2.55L22 16.5l-2.55.95L18.5 20l-.95-2.55L15 16.5l2.55-.95L18.5 13z"/></svg>
+                            {{ analizandoIA ? 'Opttia está revisando…' : 'Plan de la semana' }}
                         </button>
 
                         <!-- Acciones -->
@@ -139,7 +140,8 @@
 
                 <!-- IA de inventarios (D-401): mismo cálculo de la Central de Abastecimiento -->
                 <div class="inv-ia-insights" *ngIf="iaInsights">
-                    <app-insights-resumen [insights]="iaInsights" [ia]="iaExplicacion" [aviso]="iaAviso" (cerrar)="cerrarIA()"></app-insights-resumen>
+                    <app-insights-resumen [insights]="iaInsights" [ia]="iaExplicacion" [aviso]="iaAviso" [plan]="iaPlan"
+                                          (cerrar)="cerrarIA()" (verProducto)="verProductoDelPlan($event)"></app-insights-resumen>
                 </div>
 
                 <div class="card-body">

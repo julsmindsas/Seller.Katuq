@@ -870,9 +870,10 @@ export class InventarioService {
    * @returns Observable con el resultado de la operación
    */
   /** Qué comprar ya, capital parado y avisos, calculado en el servidor. No gasta cupo de IA (D-401). */
-  getInventoryInsights(dias: number = 30, idBodega?: string): Observable<RespuestaInsights> {
+  getInventoryInsights(dias: number = 30, idBodega?: string, conPlan = false): Observable<RespuestaInsights> {
     let params = new HttpParams().set('dias', String(dias));
     if (idBodega) params = params.set('idBodega', idBodega);
+    if (conPlan) params = params.set('plan', '1');
     return this.http.get<RespuestaInsights>(`${this.apiUrl}/inventory/insights`, { params });
   }
 

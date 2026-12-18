@@ -1,61 +1,72 @@
 <section class="ins-panel">
   <header class="ins-panel__head">
-    <span class="ins-panel__icon" style="background: #efe9ff; color: #5F3FE0;"><i class="pi pi-bolt"></i></span>
-    <div>
-      <h3 class="ins-panel__title">Lo que importa del inventario</h3>
-      <p class="ins-panel__sub">Ventas reales de los últimos {{ insights.ventana.dias }} días, con la misma cuenta de "Qué comprar".</p>
+    <span class="ins-panel__icon rs-ico">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M10 2l1.9 5.6L17.5 9.5l-5.6 1.9L10 17l-1.9-5.6L2.5 9.5l5.6-1.9L10 2zm8.5 11l.95 2.55L22 16.5l-2.55.95L18.5 20l-.95-2.55L15 16.5l2.55-.95L18.5 13z"/></svg>
+    </span>
+    <div class="rs-head__txt">
+      <h3 class="ins-panel__title">Plan de la semana</h3>
+      <p class="ins-panel__sub">Con las ventas de los últimos {{ insights.ventana.dias }} días, comparadas con los {{ insights.ventana.dias }} anteriores.</p>
     </div>
     <div class="ins-panel__actions">
-      <a class="ins-btn is-primary" routerLink="/inventario/central-abastecimiento"><i class="pi pi-compass"></i> Ver el detalle</a>
+      <a class="ins-btn" routerLink="/inventario/central-abastecimiento"><i class="pi pi-compass"></i> Ver el detalle</a>
       <button type="button" class="ins-btn" (click)="cerrar.emit()" aria-label="Cerrar"><i class="pi pi-times"></i></button>
     </div>
   </header>
 
-  <div class="rs-stats">
-    <div class="rs-stat">
-      <span class="ins-label">Comprar ya</span>
-      <strong [class.is-danger]="insights.comprar.total > 0">{{ insights.comprar.total | number }}</strong>
-    </div>
-    <div class="rs-stat">
-      <span class="ins-label">Ventas en riesgo</span>
-      <strong>{{ dinero(insights.comprar.ventasEnRiesgo) }}</strong>
-    </div>
-    <div class="rs-stat">
-      <span class="ins-label">Capital parado</span>
-      <strong>{{ dinero(insights.capital.valorCosto) }}</strong>
-    </div>
-    <div class="rs-stat">
-      <span class="ins-label">Avisos</span>
-      <strong [class.is-warning]="insights.avisos.total > 0">{{ insights.avisos.total | number }}</strong>
-    </div>
+  <p class="rs-titular" *ngIf="plan?.titular">{{ plan?.titular }}</p>
+  <div class="ins-note rs-aviso" *ngIf="aviso"><i class="pi pi-info-circle"></i> <span>{{ aviso }}</span></div>
+
+  <ol class="rs-pasos" *ngIf="hayPlan">
+    <li class="rs-paso" *ngFor="let paso of plan?.pasos; let i = index">
+      <span class="rs-paso__num">{{ i + 1 }}</span>
+      <div class="rs-paso__cuerpo">
+        <div class="rs-paso__arriba">
+          <span class="ins-pill" [ngClass]="accion(paso).clase"><i class="pi" [ngClass]="accion(paso).icono"></i> {{ accion(paso).etiqueta }}</span>
+          <span class="rs-paso__plata" *ngIf="paso.impacto">
+            {{ dinero(paso.impacto.valor) }}
+            <small>{{ paso.impacto.clase === 'ventas' ? 'en ventas que se pueden perder' : 'en mercancía quieta' }}</small>
+          </span>
+        </div>
+        <strong class="rs-paso__titulo">{{ paso.titulo }}</strong>
+        <p class="rs-paso__detalle">{{ paso.detalle }}</p>
+
+        <div class="rs-paso__botones">
+          <a class="ins-btn is-primary" *ngIf="accion(paso).ruta" [routerLink]="accion(paso).ruta">{{ accion(paso).boton }} <i class="pi pi-arrow-right"></i></a>
+          <button type="button" class="ins-btn" (click)="alternar(paso.id)" [attr.aria-expanded]="abiertos.has(paso.id)">
+            <i class="pi" [ngClass]="abiertos.has(paso.id) ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+            {{ paso.cuantos === 1 ? 'Ver el producto' : 'Ver los ' + paso.cuantos + ' productos' }}
+          </button>
+          <button type="button" class="ins-btn" (click)="preguntar(paso)"><i class="pi pi-comments"></i> Preguntarle a Opttia cómo</button>
+        </div>
+
+        <ul class="rs-prods" *ngIf="abiertos.has(paso.id)">
+          <li *ngFor="let p of paso.productos">
+            <button type="button" class="rs-prod" (click)="verProducto.emit(p.referencia || p.nombre)" title="Ver este producto en la tabla">
+              <strong>{{ p.nombre }}</strong>
+              <small>{{ p.referencia || '' }}{{ p.referencia && p.bodega ? ' · ' : '' }}{{ p.bodega || '' }}</small>
+            </button>
+          </li>
+          <li class="rs-prods__mas" *ngIf="paso.cuantos > paso.productos.length">y {{ paso.cuantos - paso.productos.length }} más en el detalle</li>
+        </ul>
+      </div>
+    </li>
+  </ol>
+
+  <div class="ins-empty" *ngIf="plan && !hayPlan">
+    <strong>Todo en orden</strong>
+    <span>No hay nada urgente por comprar, mover ni revisar esta semana.</span>
   </div>
 
-  <div class="rs-opttia" *ngIf="ia?.resumen">
-    <span class="ins-row__ia">Opttia · </span><span class="rs-texto">{{ ia?.resumen }}</span>
+  <!-- Servidor sin plan (versión anterior): los cuatro números de antes. -->
+  <div class="rs-stats" *ngIf="!plan">
+    <div class="rs-stat"><span class="ins-label">Comprar ya</span><strong [class.is-danger]="insights.comprar.total > 0">{{ insights.comprar.total | number }}</strong></div>
+    <div class="rs-stat"><span class="ins-label">Ventas en riesgo</span><strong>{{ dinero(insights.comprar.ventasEnRiesgo) }}</strong></div>
+    <div class="rs-stat"><span class="ins-label">Capital parado</span><strong>{{ dinero(insights.capital.valorCosto) }}</strong></div>
+    <div class="rs-stat"><span class="ins-label">Avisos</span><strong [class.is-warning]="insights.avisos.total > 0">{{ insights.avisos.total | number }}</strong></div>
   </div>
-  <div class="ins-note" *ngIf="aviso"><i class="pi pi-info-circle"></i> <span>{{ aviso }}</span></div>
 
-  <div class="rs-cols">
-    <div class="rs-col">
-      <div class="ins-label rs-col__title">Lo más urgente</div>
-      <div class="rs-item" *ngFor="let f of insights.comprar.filas | slice:0:3">
-        <strong class="rs-item__name">{{ f.nombre || f.referencia }}</strong>
-        <span class="rs-item__meta">{{ bodega(f.idBodega) }} · comprar {{ f.sugerido | number }}</span>
-        <span class="rs-item__why">{{ frase(f.id, f.motivoBase) }}</span>
-      </div>
-      <div class="rs-vacio" *ngIf="insights.comprar.total === 0">
-        <span>{{ insights.comprar.sinDemanda > 0 ? 'No hay ventas suficientes para sugerir compras.' : 'Nada urgente por comprar.' }}</span>
-      </div>
-    </div>
-    <div class="rs-col" *ngIf="porBodega.length">
-      <div class="ins-label rs-col__title">Por bodega</div>
-      <div class="rs-bodega" *ngFor="let b of porBodega">
-        <span class="rs-bodega__name">{{ b.nombre }}</span>
-        <span class="ins-pill is-danger" *ngIf="b.urgentes">{{ b.urgentes }} por comprar</span>
-        <span class="ins-pill is-warning" *ngIf="b.capital">{{ dinero(b.capital) }} quieto</span>
-        <span class="ins-pill is-info" *ngIf="b.avisos">{{ b.avisos }} {{ b.avisos === 1 ? 'aviso' : 'avisos' }}</span>
-      </div>
-      <span class="rs-pie">Entre los primeros productos de cada lista; el total completo está en el detalle.</span>
-    </div>
-  </div>
+  <footer class="rs-pie2" *ngIf="hayPlan">
+    <span>{{ redactoOpttia ? 'Las cifras las calcula Katuq con tus movimientos; Opttia las ordena y las explica.' : 'Calculado por Katuq con tus movimientos.' }}</span>
+    <span *ngIf="insights.comprar.sinDemanda > 0"> {{ insights.comprar.sinDemanda | number }} productos no tienen ventas registradas y no entran en la cuenta.</span>
+  </footer>
 </section>

@@ -25,7 +25,7 @@ import { MenuItem } from "primeng/api";
 import { Subject, Subscription } from "rxjs";
 import { takeUntil } from "rxjs/operators";
 import { LoaderService } from "../../../shared/services/loader.service";
-import { ExplicacionIA, InventoryInsights } from "../central-abastecimiento/insights.modelos";
+import { ExplicacionIA, InventoryInsights, PlanInventario } from "../central-abastecimiento/insights.modelos";
 
 // Tipo extendido para productos con información de inventario
 interface ProductoInventario extends Producto {
@@ -505,6 +505,7 @@ export class InventarioCatalogoComponent implements OnInit, OnDestroy {
   iaInsights: InventoryInsights | null = null;
   iaExplicacion: ExplicacionIA | null = null;
   iaAviso: string | null = null;
+  iaPlan: PlanInventario | null = null;
 
   constructor(
     private service: MaestroService,
@@ -1281,6 +1282,7 @@ export class InventarioCatalogoComponent implements OnInit, OnDestroy {
         next: (res) => {
           this.iaInsights = res.insights;
           this.iaExplicacion = res.ia || null;
+          this.iaPlan = res.plan || null;
           this.iaAviso = res.aviso || null;
           this.iaLastAnalysis = new Date();
           this.analizandoIA = false;
@@ -1290,12 +1292,13 @@ export class InventarioCatalogoComponent implements OnInit, OnDestroy {
           this.iaAviso = error?.status === 429 || error?.status === 403
             ? (error?.error?.message || "Se acabaron los mensajes de Opttia de su plan por hoy. Abajo están las cifras calculadas.")
             : "Opttia no está disponible ahora. Abajo están las cifras calculadas.";
-          this.inventarioService.getInventoryInsights(30)
+          this.inventarioService.getInventoryInsights(30, undefined, true)
             .pipe(takeUntil(this.destroy$))
             .subscribe({
               next: (res) => {
                 this.iaInsights = res.insights;
                 this.iaExplicacion = null;
+                this.iaPlan = res.plan || null;
                 this.iaLastAnalysis = new Date();
                 this.analizandoIA = false;
               },
@@ -1312,6 +1315,15 @@ export class InventarioCatalogoComponent implements OnInit, OnDestroy {
     this.iaInsights = null;
     this.iaExplicacion = null;
     this.iaAviso = null;
+    this.iaPlan = null;
+  }
+
+  /** Desde un paso del plan: deja en la tabla solo ese producto. */
+  verProductoDelPlan(texto: string): void {
+    if (!texto) return;
+    this.filtrosConsolidados.busqueda = texto;
+    this.aplicarBusquedaConsolidado();
+    setTimeout(() => document.querySelector('.inv-filters')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   }
 
   /**
