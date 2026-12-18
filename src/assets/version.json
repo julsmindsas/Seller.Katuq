@@ -1,25 +1,65 @@
 {
-  "version": "2026.12.17.8 - 17 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-17T23:00:17.946Z",
+  "version": "2026.12.17.9 - 17 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-18T02:13:08.112Z",
   "notas": [
     {
-      "fecha": "2026-12-17T23:00:09Z",
-      "tipo": "CORRIGE",
-      "texto": "En Facturación, los pedidos cancelados ya no salen en «Desde pedidos» ni cuentan como pendientes por facturar.",
+      "fecha": "2026-12-17T23:30:00Z",
+      "tipo": "NUEVO",
+      "texto": "En Productos › Listado ahora puedes filtrar por proveedor, como principal o también como secundario, y el Excel de productos trae las columnas de proveedor principal y proveedores secundarios.",
       "modulos": [
-        "facturacion-electronica"
+        "productos"
       ]
     },
     {
-      "fecha": "2026-12-17T23:00:09Z",
-      "tipo": "CORRIGE",
-      "texto": "En Pedidos, «C/ Saldo» ya no cuenta los pedidos a los que solo les faltan centavos (menos de $1).",
+      "fecha": "2026-12-17T23:30:00Z",
+      "tipo": "MEJORA",
+      "texto": "En Compras › Productos y proveedores, al cambiar el proveedor principal de un producto Katuq te muestra el costo de compra del nuevo proveedor y te pregunta si quieres que ese sea también el costo del producto.",
       "modulos": [
-        "ventas/pedidos"
+        "compras/productos-proveedores"
+      ]
+    },
+    {
+      "fecha": "2026-12-18T02:11:36Z",
+      "tipo": "MEJORA",
+      "texto": "Las pantallas de inventario quedaron más ordenadas: en Traslados y Conteos el selector de bodega ya no se sale de su caja, el Historial muestra la referencia en un solo renglón y las ayudas de Ajustes se leen mejor.",
+      "modulos": [
+        "inventario/traslados",
+        "inventario/conteos",
+        "inventario/ubicaciones",
+        "inventario/historial-movimientos",
+        "inventario/recepcion-mercancia"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-18T02:11:36Z",
+      "tipo": "MEJORA",
+      "texto": "Las pantallas de inventario quedaron más ordenadas: en Traslados y Conteos el selector de bodega ya no se sale de su caja, el Historial muestra la referencia en un solo renglón y las ayudas de Ajustes se leen mejor.",
+      "modulos": [
+        "inventario/traslados",
+        "inventario/conteos",
+        "inventario/ubicaciones",
+        "inventario/historial-movimientos",
+        "inventario/recepcion-mercancia"
+      ]
+    },
+    {
+      "fecha": "2026-12-17T23:30:00Z",
+      "tipo": "NUEVO",
+      "texto": "En Productos › Listado ahora puedes filtrar por proveedor, como principal o también como secundario, y el Excel de productos trae las columnas de proveedor principal y proveedores secundarios.",
+      "modulos": [
+        "productos"
+      ]
+    },
+    {
+      "fecha": "2026-12-17T23:30:00Z",
+      "tipo": "MEJORA",
+      "texto": "En Compras › Productos y proveedores, al cambiar el proveedor principal de un producto Katuq te muestra el costo de compra del nuevo proveedor y te pregunta si quieres que ese sea también el costo del producto.",
+      "modulos": [
+        "compras/productos-proveedores"
+      ]
+    },
     {
       "fecha": "2026-12-17T23:00:09Z",
       "tipo": "CORRIGE",
@@ -477,32 +517,8 @@
       "modulos": [
         "comunicaciones/bandeja"
       ]
-    },
-    {
-      "fecha": "2026-12-10T22:16:49Z",
-      "tipo": "MEJORA",
-      "texto": "En las colas de la Bandeja ahora puedes poner hasta tres horarios en un mismo día, por ejemplo de 7:00 a 12:00 y de 14:00 a 19:00, con el botón «Agregar franja». Las colas que ya tenías siguen con el mismo horario.",
-      "modulos": [
-        "comunicaciones/bandeja"
-      ]
-    },
-    {
-      "fecha": "2026-12-10T22:12:00Z",
-      "tipo": "MEJORA",
-      "texto": "En Informes de atención, la tabla por cola ahora te dice qué parte de los chats nuevos de cada cola recibió la primera respuesta a tiempo, según el tiempo que tienes en «Avisar si un chat espera». También sale en la descarga del resumen.",
-      "modulos": [
-        "comunicaciones/informes"
-      ]
-    },
-    {
-      "fecha": "2026-12-10T22:10:00Z",
-      "tipo": "NUEVO",
-      "texto": "En la Bandeja, en la configuración de cierre, ahora puedes escribir un mensaje al cerrar para todo tu negocio: se le envía al cliente cuando cierras su chat, aunque no tengas colas. Si una cola tiene su propio mensaje, sale el de la cola; si lo dejas vacío, no se envía nada.",
-      "modulos": [
-        "comunicaciones/bandeja"
-      ]
     }
   ],
-  "commit": "bcb9260ec56481c01f10606b11036f9e3368d41e",
+  "commit": "03558503e4cba2e2f5188069cca429d471e8fe72",
   "cambiosSinCommit": 0
 }

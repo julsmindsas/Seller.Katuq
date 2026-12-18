@@ -15743,3 +15743,17 @@ GET /v1/platform/mobile-campaigns agrega dispatch {enabled, revision} solo al op
 - **Ticket 1733 (D-826):** filtro por proveedor (principal o cualquiera) en Productos › Listado, columnas «Proveedor principal» y «Proveedores secundarios» en el Excel (solo salida) y, al cambiar el principal en Compras, ofrece pasar su costo de compra al producto con confirmación (fuente `proveedor_principal`, ruta de costos de siempre). Todo con `comprasV2`. Pruebas locales 23/23; build de producción sin errores. Notas de versión agregadas.
 - **Falta:** desplegar backend y Seller; poner `productHistorySync` en `sombra` con el script de interruptores; ver en pantalla el filtro, el Excel y la ventana del costo; contar una semana las líneas `producto.historial.sombra` y pasar a `on`; cerrar los tickets 1734 y 1733 después de verificar.
 - **Siguiente D libre:** D-845.
+
+### 2026-12-17 — D-845: orden visual del módulo de inventario y Central de abastecimiento que no abría (Daniel con Claude) — PUBLICADO
+
+- **Pedido de Daniel:** las siete pantallas de inventario «están muy feas y otras no funcionan». Se revisaron con datos reales de OH MY STORE en solo lectura, a 1440 y 390 px.
+- **Lo que no funcionaba:** Central de abastecimiento respondía error en OH MY STORE: un registro viejo de inventario trae una referencia con «/» y la lectura de precios la consultaba como id de producto (mismo caso del ticket 1708). Backend `e1f2b3f4`: esos renglones se dejan fuera de esa consulta y salen sin precio. Pruebas `tests/inventory/inventoryInsights*.test.js` 3/3.
+- **Presentación (solo SCSS, sin tocar columnas, filtros, eventos ni textos):**
+  - Traslados, Conteos y Mapa de la bodega: el selector de bodega crecía con el nombre más largo y se salía de su tarjeta (190 px de scroll horizontal en celular). Ahora ocupa su caja. Descripciones y atajos sin el espaciado de letras global.
+  - Historial de movimientos: la referencia pasa de pastilla de 3-4 renglones a código de un renglón (el completo sigue en el tooltip); la lupa ya no tapa «Buscar…».
+  - Ajustes de inventario: ayudas y aviso legibles; se oculta el total repetido de la tabla.
+  - Existencias: sin cambios.
+- **Verificación:** build de producción sin errores; gradientes y primarios prohibidos del módulo siguen en 0; siete pantallas a 1440 y 390 px sin scroll horizontal. No se probaron acciones que guardan (crear traslado, armar conteo, guardar ajuste).
+- **Publicado:** backend `e1f2b3f4`; Seller 2026.12.17.9.
+- **Falta:** un rediseño de fondo de alguna pantalla, si Daniel lo pide después de verlas.
+- **Siguiente D libre:** D-846.
