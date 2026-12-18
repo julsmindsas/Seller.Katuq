@@ -712,3 +712,35 @@ $border-radius: 11px;
         border-top: 1px solid $cfg-line-soft;
     }
 }
+
+// ── Rediseño del módulo (dic-2026) ──
+// La referencia venía en una pastilla gruesa que se partía en tres o cuatro renglones y hacía la fila
+// el doble de alta. Ahora es un código compacto en un solo renglón (el completo sigue en el tooltip).
+.modern-badge.badge-secondary {
+    max-width: 150px;
+    padding: 3px 8px;
+    border-radius: 7px;
+    border: 1px solid $cfg-line;
+    background: $cfg-tint;
+    color: $cfg-body;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: normal;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+    vertical-align: middle;
+
+    i { display: none; }
+}
+
+:host ::ng-deep {
+    // La lupa quedaba encima del texto «Buscar…» de la caja de resultados.
+    .p-input-icon-left > input.p-inputtext { padding-left: 34px !important; border-radius: 11px; }
+    .p-input-icon-left > i { left: 12px; color: $cfg-muted; }
+
+    // Filas más bajas y parejas.
+    .p-datatable .p-datatable-tbody > tr > td { padding-top: 10px; padding-bottom: 10px; vertical-align: middle; }
+}

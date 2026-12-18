@@ -645,3 +645,31 @@ $box-shadow: 0 8px 24px -12px rgba(95, 63, 224, .25);
 
   .cfg-card .p-datatable-wrapper { overflow-x: auto; }
 }
+
+// ── Rediseño del módulo (dic-2026) ──
+// Las ayudas bajo el buscador salían en letra diminuta y el aviso en amarillo casi invisible.
+.recepcion-cuerpo {
+  small { font-size: 12.5px; letter-spacing: normal; line-height: 1.45; }
+  small.text-muted { color: $cfg-muted !important; }
+  small.text-warning {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    background: $cfg-warn-soft;
+    color: $cfg-warn !important;
+    font-weight: 600;
+  }
+  p { letter-spacing: normal; font-size: 13.5px; }
+}
+.busqueda-producto-section { padding: 18px 20px !important; }
+.recepcion-pie { flex-wrap: wrap; }
+
+:host ::ng-deep {
+  // El total de la tabla repetía lo mismo que la barra de abajo («0 productos» dos veces).
+  .recepcion-cuerpo .p-datatable .p-datatable-footer { display: none; }
+  .recepcion-cuerpo .p-inputgroup .p-autocomplete-input { border-radius: 0; font-size: 14px; padding: 10px 12px; }
+  .recepcion-cuerpo .p-inputgroup .boton-principal.p-button { border-radius: 0 11px 11px 0; box-shadow: none; }
+  .recepcion-cuerpo .p-inputgroup .addon-buscar { border-radius: 11px 0 0 11px; }
+}

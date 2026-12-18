@@ -700,3 +700,31 @@ $box-shadow: 0 8px 24px -12px rgba(95, 63, 224, .25);
     &:enabled:hover { background: $cfg-tint; color: $cfg-accent; border-color: #d9cffb; }
   }
 }
+
+// ── Rediseño del módulo (dic-2026) ──
+// Una regla global deja los select con `width: auto`: con una bodega de nombre largo el selector
+// crecía hasta salirse de su caja (y en el celular empujaba toda la pantalla hacia el lado).
+.traslado-cuerpo {
+  select.form-select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 10px 36px 10px 12px;
+    border: 1px solid $cfg-line;
+    border-radius: 11px;
+    background-color: var(--ds-surface);
+    color: $cfg-ink;
+    font-size: 14px;
+    text-overflow: ellipsis;
+
+    &:focus { border-color: $cfg-accent; box-shadow: 0 0 0 3px $cfg-accent-soft; }
+  }
+  select.form-select[size] { padding: 6px; background-image: none; }
+
+  p { font-size: 13.5px; letter-spacing: normal; color: $cfg-muted; }
+  label { font-size: 12.5px; color: $cfg-ink; letter-spacing: normal; }
+  input.form-control { border: 1px solid $cfg-line; border-radius: 11px; font-size: 14px; padding: 9px 12px; }
+}
+.bodega-card { text-align: left !important; }
+.bodega-card .bodega-icon { margin-left: 0 !important; }

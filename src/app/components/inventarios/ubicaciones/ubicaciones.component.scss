@@ -402,3 +402,16 @@ $sombra: 0 10px 30px rgba(95, 63, 224, .08);
     &.activo { color: #4930B8; background: #EFEAFD; border-color: #5F3FE0; }
   }
 }
+
+// ── Rediseño del módulo (dic-2026) ──
+// Mismos arreglos de Conteos: letras sin espaciado forzado, descripción legible y selector que cabe.
+.atajos-modulos a { letter-spacing: normal; }
+.ubi-pagina p { letter-spacing: normal; }
+.ubi-titulo p { font-size: 13.5px; line-height: 1.45; }
+.ubi-titulo h1 { font-size: 22px !important; }
+.ubi-select { max-width: 100%; min-width: 0; width: 340px; text-overflow: ellipsis; }
+.ubi-boton { letter-spacing: normal; }
+@media (max-width: 640px) {
+  .ubi-controles { width: 100%; }
+  .ubi-select, .ubi-buscar { width: 100%; min-width: 0; }
+}

@@ -381,3 +381,19 @@ $sombra: 0 10px 30px rgba(95, 63, 224, .08);
     &.activo { color: #4930B8; background: #EFEAFD; border-color: #5F3FE0; }
   }
 }
+
+// ── Rediseño del módulo (dic-2026) ──
+// Reglas globales le ponen espaciado entre letras a `a` y `p` y achican los párrafos: aquí se neutraliza
+// para que los atajos y la descripción se lean. El selector de bodega ya no se sale de la tarjeta.
+.atajos-modulos a { letter-spacing: normal; }
+.cnt-pagina p { letter-spacing: normal; }
+.cnt-titulo p { font-size: 13.5px; line-height: 1.45; }
+.cnt-titulo h1 { font-size: 22px !important; }
+.cnt-form label { min-width: 0; max-width: 100%; }
+.cnt-form select { max-width: 100%; min-width: 0; width: 340px; text-overflow: ellipsis; }
+.cnt-form input[type="number"] { width: 140px; min-width: 0; }
+.cnt-vacio, .cnt-nota { letter-spacing: normal; }
+@media (max-width: 640px) {
+  .cnt-form label { width: 100%; }
+  .cnt-form select, .cnt-form input, .cnt-form input[type="number"] { width: 100%; min-width: 0; }
+}
