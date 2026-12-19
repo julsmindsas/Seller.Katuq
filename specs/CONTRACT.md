@@ -15902,3 +15902,13 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Pruebas:** navegación e i18n del menú sin fallas nuevas (las 12 que ya fallaban antes siguen iguales); prueba local nueva del menú de Katuq 6/6 (D-566). Build de producción sin errores. Sin nota de versión: los comercios no ven el cambio.
 - **Siguiente etapa (sin aprobar):** juntar las consolas `/empresas` y `/plataforma` en una sola; quitar `superadmin/clientes` de los roles de otros comercios (datos en producción, con su sí).
 - **Siguiente D libre:** D-855.
+
+### 2026-12-19 — Tickets 1725, 1737, 1741, 1717 y 1662 cerrados; inscripción de mayoristas con documento exacto (Daniel con Claude)
+
+- **1725 (membresías):** cerrado con datos de producción en solo lectura: la próxima cuenta de cada comercio con cobro mide un solo mes (D-834). Sin verlo en la Consola (sesión vencida).
+- **1737 (mayoristas en Shopify):** la reparación de contactos asignó 7 contactos (los 4 prometidos el 17-dic y 3 más). Error encontrado y deshecho el mismo día: la búsqueda de Shopify por documento es aproximada, y una clienta quedó como contacto de la empresa de otro cliente con un documento parecido. Se quitó ese contacto y se le creó su propia empresa. Quedan 253 de 280 comprando con su precio; 7 comparten correo con otro cliente en Katuq y 20 no tienen correo.
+- **Backend `8e190a44` (publicado, con el sí de Daniel):** la inscripción de mayoristas solo acepta una empresa de Shopify cuyo documento coincida exacto, y descarta la caché que apunte a la de otro documento. Prueba versionada 8/8 (con el código anterior fallan 4). Después del despliegue, en seco: 253 compran, 0 cambios, 0 errores.
+- **1741 (saldos de centavos):** cerrado sin tocar pedidos ni pagos. «C/ Saldo» del comercio bajó de 176 a 75; 99 de los 101 saldos menores a $1 ya están en Aprobado. El redondeo al peso de los pedidos nuevos queda para una propuesta aparte.
+- **1717 (productos de DistriSex):** cerrado; los 5 productos verificados en Katuq y en la tienda (categoría, fotos y enlace al proveedor). No se cambiaron precios ni se inactivaron duplicados.
+- **1662 (quién atiende chats):** cerrado; publicado desde Seller 2026.12.11.1 y backend `f99584f9`. El comercio aún no marca asesores. La consulta del tope tarda 2 ms con los datos de hoy: no hace falta índice por ahora.
+- **Sin cerrar:** 1428 (pasar el flow de fotos a escritura: 4 noches estables en sombra; el modo automático lo bloqueó), 1718 (sin venta de Shopify desde el arreglo), 1724 (requiere factura real y sesión), 1320 y 1525 (requieren tickets nuevos).
