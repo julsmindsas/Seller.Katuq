@@ -87,6 +87,12 @@ export class MetaAdjuntarComponent implements OnChanges, OnDestroy {
   @Output() estadoCambio = new EventEmitter<EstadoAdjuntarRed>();
 
   @ViewChild('selector') selector?: ElementRef<HTMLInputElement>;
+  /** Celular: la cámara del teléfono por el selector de archivos (`capture`). */
+  @ViewChild('selectorCamara') selectorCamara?: ElementRef<HTMLInputElement>;
+  @ViewChild('botonCamara') botonCamara?: ElementRef<HTMLButtonElement>;
+
+  /** Computador: ventana con la cámara (vista previa y disparo), la misma del chat de WhatsApp. */
+  camaraAbierta = false;
 
   readonly formatoVoz: FormatoVozRed | null = formatoDeVozRed();
 
@@ -112,6 +118,7 @@ export class MetaAdjuntarComponent implements OnChanges, OnDestroy {
       this.cancelarGrabacion();
       this.quitar();
       this.aviso = null;
+      this.camaraAbierta = false;
     }
   }
 
@@ -192,6 +199,43 @@ export class MetaAdjuntarComponent implements OnChanges, OnDestroy {
     const archivo = input.files && input.files[0];
     input.value = '';
     if (archivo) this.tomarArchivo(archivo);
+  }
+
+  // ─── Cámara (igual que en el chat de WhatsApp) ─────────────────────────
+
+  /** Computador: abre la ventana de la cámara. Celular: la cámara del teléfono. La foto queda lista para enviar. */
+  abrirCamara(): void {
+    if (!this.puedeAdjuntar) {
+      this.avisarBloqueo();
+      return;
+    }
+    this.aviso = null;
+    if (this.esCelular()) {
+      this.selectorCamara?.nativeElement.click();
+      return;
+    }
+    this.camaraAbierta = true;
+  }
+
+  /** Foto de la cámara del computador. */
+  alTomarFoto(foto: File): void {
+    this.camaraAbierta = false;
+    this.tomarArchivo(foto);
+    setTimeout(() => this.botonCamara?.nativeElement.focus());
+  }
+
+  cerrarCamara(): void {
+    this.camaraAbierta = false;
+    setTimeout(() => this.botonCamara?.nativeElement.focus());
+  }
+
+  /** Celular o tableta (pantalla táctil sin puntero fino): la cámara es la del teléfono. */
+  private esCelular(): boolean {
+    try {
+      return window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(pointer: fine)').matches;
+    } catch {
+      return false;
+    }
   }
 
   /** Archivo del clip, pegado o arrastrado: misma revisión para las tres vías. true si quedó listo. */

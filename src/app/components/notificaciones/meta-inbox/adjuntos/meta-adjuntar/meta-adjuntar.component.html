@@ -107,6 +107,28 @@
   >
     <i class="fa fa-paperclip" aria-hidden="true"></i>
   </button>
+  <!-- Cámara: la misma del chat de WhatsApp (en celular, la del teléfono) -->
+  <input
+    #selectorCamara
+    type="file"
+    class="madjr__selector"
+    accept="image/jpeg,image/png"
+    capture="environment"
+    (change)="alElegir($event)"
+    tabindex="-1"
+    aria-hidden="true"
+  />
+  <button
+    #botonCamara
+    type="button"
+    class="madjr__accion"
+    (click)="abrirCamara()"
+    [disabled]="!puedeAdjuntar"
+    [attr.aria-label]="(ventanaCerrada ? 'notificaciones.redes3.adjuntos.avisoVentana' : 'notificaciones.wa2.envio.menu.camara') | translate: paramsCanal"
+    [title]="(ventanaCerrada ? 'notificaciones.redes3.adjuntos.avisoVentana' : 'notificaciones.wa2.envio.menu.camara') | translate: paramsCanal"
+  >
+    <i class="fa fa-camera" aria-hidden="true"></i>
+  </button>
   <button
     *ngIf="formatoVoz"
     type="button"
@@ -119,3 +141,6 @@
     <i class="fa fa-microphone" aria-hidden="true"></i>
   </button>
 </div>
+
+<!-- Cámara del computador -->
+<app-wa-camara *ngIf="camaraAbierta" (foto)="alTomarFoto($event)" (cerrar)="cerrarCamara()"></app-wa-camara>

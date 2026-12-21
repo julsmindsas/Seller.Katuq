@@ -13,10 +13,29 @@ import {
 } from "@angular/core";
 import { TranslateService } from "@ngx-translate/core";
 
-import { MediaInfo } from "../../models/whatsapp-thread.model";
-import { CacheAdjuntos, EstadoAdjunto } from "../cache-adjuntos";
+import { SafeUrl } from "@angular/platform-browser";
+
 import { indiceVecino } from "../adjuntos.util";
 import { llevarAlFrente, quitarDelFrente } from "../al-frente";
+
+/**
+ * Lo que la galería necesita de una foto. Sirve igual para las de WhatsApp (`MediaInfo`) y las de Instagram y
+ * Facebook (`MetaAdjunto`); la foto se reconoce por su ruta (`url`).
+ */
+export interface FotoGaleria {
+  url?: string | null;
+  filename?: string | null;
+  disponible?: boolean;
+}
+
+/** Estado de una foto en la caché del chat; solo se usa si está lista (con su dirección) o si falló. */
+export type EstadoFotoGaleria = { estado: string; url?: SafeUrl };
+
+/** La caché del chat abierto: la de WhatsApp (`CacheAdjuntos`) o la de redes (`CacheAdjuntosRed`). */
+export interface FuenteGaleria<T extends FotoGaleria = FotoGaleria> {
+  estado(a: T): EstadoFotoGaleria | null;
+  pedir(a: T, forzar?: boolean): void;
+}
 
 /**
  * Galería del chat (ticket 1677): la foto en grande, con «Anterior» y «Siguiente» entre las fotos del mismo chat
@@ -31,10 +50,10 @@ import { llevarAlFrente, quitarDelFrente } from "../al-frente";
 })
 export class WaGaleriaComponent implements OnChanges, AfterViewInit, OnDestroy {
   /** Fotos del chat, en orden. */
-  @Input() fotos: MediaInfo[] = [];
+  @Input() fotos: FotoGaleria[] = [];
   /** La que se tocó. */
-  @Input() inicial: MediaInfo | null = null;
-  @Input() cache: CacheAdjuntos | null = null;
+  @Input() inicial: FotoGaleria | null = null;
+  @Input() cache: FuenteGaleria<any> | null = null;
 
   @Output() cerrar = new EventEmitter<void>();
 
@@ -42,7 +61,7 @@ export class WaGaleriaComponent implements OnChanges, AfterViewInit, OnDestroy {
   @ViewChild("botonCerrar") botonCerrar?: ElementRef<HTMLButtonElement>;
 
   /** La foto que se ve (por su ruta: el chat se refresca con objetos nuevos). */
-  actual: MediaInfo | null = null;
+  actual: FotoGaleria | null = null;
   private focoPrevio: HTMLElement | null = null;
 
   constructor(private readonly translate: TranslateService, private readonly host: ElementRef<HTMLElement>) {}
@@ -68,7 +87,7 @@ export class WaGaleriaComponent implements OnChanges, AfterViewInit, OnDestroy {
   }
 
   /** La lista con la foto actual (si se tocó un sticker o una foto que ya no está, va sola). */
-  private get lista(): MediaInfo[] {
+  private get lista(): FotoGaleria[] {
     const a = this.actual;
     if (!a) return [];
     return this.fotos.some((f) => f.url === a.url) ? this.fotos : [a];
@@ -91,7 +110,7 @@ export class WaGaleriaComponent implements OnChanges, AfterViewInit, OnDestroy {
     return indiceVecino(this.total, this.posicion, 1) >= 0;
   }
 
-  get estado(): EstadoAdjunto | null {
+  get estado(): EstadoFotoGaleria | null {
     return this.cache && this.actual ? this.cache.estado(this.actual) : null;
   }
 

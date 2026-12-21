@@ -61,6 +61,7 @@ import { CanalConArchivos, canalConArchivos } from '../../adjuntos/adjuntos-red.
 import { CacheAdjuntosRed } from '../../adjuntos/cache-adjuntos-red';
 import { EnvioAdjuntoRedService, EventoEnvioRed } from '../../adjuntos/envio-adjunto-red.service';
 import { EstadoAdjuntarRed, MetaAdjuntarComponent } from '../../adjuntos/meta-adjuntar/meta-adjuntar.component';
+import { insertarEnCursor } from '../../../whatsapp-inbox/adjuntos/adjuntos.util';
 
 /** Imágenes que se pueden adjuntar a una respuesta de TikTok (D-709). */
 const TIPOS_IMAGEN = ['image/jpeg', 'image/png'];
@@ -194,6 +195,11 @@ export class MetaHiloDetalleComponent implements OnChanges, OnDestroy, AfterView
   // ─── Archivos de Instagram y Facebook (solo con `atencion`, bandeja única) ───
   /** Clip, micrófono y envío de archivos del cuadro de escribir. */
   @ViewChild(MetaAdjuntarComponent) adjuntar?: MetaAdjuntarComponent;
+  /** Cuadro de escribir: los emojis y el catálogo van donde está el cursor. */
+  @ViewChild('cuadro') cuadro?: ElementRef<HTMLTextAreaElement>;
+  /** Foto abierta en la galería del chat (anterior y siguiente, como en WhatsApp). */
+  galeriaFoto: MetaAdjunto | null = null;
+  private memoFotos: { de: MetaMensaje[]; fotos: MetaAdjunto[] } | null = null;
   /** Archivos ya bajados de este chat (blob local); se sueltan al cambiar de chat y al salir. */
   readonly cache: CacheAdjuntosRed;
   /** Lo que tiene el adjuntar: un archivo o una nota listos, o grabando. */
@@ -732,6 +738,55 @@ export class MetaHiloDetalleComponent implements OnChanges, OnDestroy, AfterView
 
   trackAdjunto(i: number, a: MetaAdjunto): string {
     return a.url || a.id || String(i);
+  }
+
+  // ─── Galería, emojis y catálogo: lo mismo que el chat de WhatsApp ─────────
+
+  /** Fotos del chat que se pueden ver, en orden (las que mandó el cliente: Meta no deja volver a bajar las enviadas). */
+  get fotosDelChat(): MetaAdjunto[] {
+    if (this.memoFotos && this.memoFotos.de === this.mensajes) return this.memoFotos.fotos;
+    const fotos: MetaAdjunto[] = [];
+    for (const m of this.mensajes) {
+      if (m.direccion !== 'inbound') continue;
+      for (const a of this.adjuntosDe(m)) if (a.kind === 'image' && a.disponible && a.url) fotos.push(a);
+    }
+    this.memoFotos = { de: this.mensajes, fotos };
+    return fotos;
+  }
+
+  abrirGaleria(a: MetaAdjunto): void {
+    this.galeriaFoto = a;
+  }
+
+  cerrarGaleria(): void {
+    this.galeriaFoto = null;
+  }
+
+  /** Emoji del selector: va donde está el cursor (o en lugar de lo seleccionado) y el cursor queda después. */
+  alElegirEmoji(emoji: string): void {
+    const el = this.cuadro?.nativeElement;
+    const r = insertarEnCursor(this.borrador || '', el?.selectionStart, el?.selectionEnd, emoji);
+    this.borrador = r.texto;
+    if (el) {
+      el.value = r.texto;
+      el.setSelectionRange(r.cursor, r.cursor);
+      // Angular vuelve a escribir el valor del campo al repintar: el cursor se deja otra vez después del emoji.
+      setTimeout(() => {
+        if (el.value === r.texto) el.setSelectionRange(r.cursor, r.cursor);
+      });
+    }
+  }
+
+  /** Catálogo elegido: su nombre y enlace quedan donde está el cursor, separados del texto que ya había. */
+  alElegirCatalogo(texto: string): void {
+    const el = this.cuadro?.nativeElement;
+    const actual = this.borrador || '';
+    const inicio = el?.selectionStart ?? actual.length;
+    const antes = actual.slice(0, inicio);
+    const despues = actual.slice(el?.selectionEnd ?? actual.length);
+    const pieza = (antes && !/\s$/.test(antes) ? ' ' : '') + texto + (despues && !/^\s/.test(despues) ? ' ' : '');
+    this.alElegirEmoji(pieza);
+    setTimeout(() => el?.focus());
   }
 
   /** La foto de un mensaje terminó de cargar: si el asesor estaba abajo, sigue abajo. */

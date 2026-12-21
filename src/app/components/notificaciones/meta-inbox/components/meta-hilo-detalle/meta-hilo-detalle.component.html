@@ -91,6 +91,7 @@
                 [cache]="cache"
                 [saliente]="m.direccion === 'outbound'"
                 (cargada)="alCargarAdjunto()"
+                (abrirFoto)="abrirGaleria($event)"
               ></app-meta-adjunto-vista>
             </span>
             <!-- Texto con formato y enlaces activos: escapado y pasado por el sanitizador (textoChat) -->
@@ -195,6 +196,18 @@
         [deshabilitado]="!puedeEscribir"
         (elegir)="alElegirRapida($event)"
       ></app-chat-rapidos>
+      <!-- Emojis donde está el cursor, como en WhatsApp (solo pone texto; enviar sigue igual) -->
+      <app-wa-emojis
+        [deshabilitado]="!puedeEscribir || adjEstado.grabando"
+        (elegir)="alElegirEmoji($event)"
+      ></app-wa-emojis>
+      <!-- Compartir catálogo, como en WhatsApp: pone el nombre y el enlace donde está el cursor (solo texto).
+           Con la ventana cerrada no hay texto libre, así que no se ofrece. -->
+      <app-wa-catalogos
+        *ngIf="!ventanaCerrada"
+        [deshabilitado]="!puedeEscribir || adjEstado.grabando"
+        (elegir)="alElegirCatalogo($event)"
+      ></app-wa-catalogos>
       <!-- Bandeja única (Instagram y Facebook): clip, micrófono, vista previa y avance del envío de archivos -->
       <app-meta-adjuntar
         *ngIf="usaArchivos && hilo"
@@ -205,6 +218,7 @@
         (estadoCambio)="adjEstado = $event"
       ></app-meta-adjuntar>
       <textarea
+        #cuadro
         class="mb-responder__campo"
         [(ngModel)]="borrador"
         name="borrador"
@@ -223,3 +237,12 @@
         {{ (enviando ? 'notificaciones.meta.sending' : 'notificaciones.meta.send') | translate }}
       </button>
     </form>
+
+<!-- Galería de fotos del chat (anterior y siguiente), la misma del chat de WhatsApp -->
+<app-wa-galeria
+  *ngIf="galeriaFoto"
+  [fotos]="fotosDelChat"
+  [inicial]="galeriaFoto"
+  [cache]="cache"
+  (cerrar)="cerrarGaleria()"
+></app-wa-galeria>

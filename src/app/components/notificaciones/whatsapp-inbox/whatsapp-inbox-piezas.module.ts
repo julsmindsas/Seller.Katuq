@@ -13,13 +13,9 @@ import { WhatsappContactPanelComponent } from "./components/whatsapp-contact-pan
 import { PhoneMaskPipe } from "./pipes/phone-mask.pipe";
 import { WaAdjuntoVistaComponent } from "./adjuntos/wa-adjunto-vista/wa-adjunto-vista.component";
 import { WaAdjuntarComponent } from "./adjuntos/wa-adjuntar/wa-adjuntar.component";
-import { PickerModule } from "@ctrl/ngx-emoji-mart";
 import { WaPdfMiniaturaComponent } from "./adjuntos/wa-pdf-miniatura/wa-pdf-miniatura.component";
-import { WaGaleriaComponent } from "./adjuntos/wa-galeria/wa-galeria.component";
-import { WaCamaraComponent } from "./adjuntos/wa-camara/wa-camara.component";
+import { ChatComunesModule } from "./adjuntos/chat-comunes.module";
 import { WaUbicacionContactoComponent } from "./adjuntos/wa-ubicacion-contacto/wa-ubicacion-contacto.component";
-import { WaEmojisComponent } from "./adjuntos/wa-emojis/wa-emojis.component";
-import { WaCatalogosComponent } from "./adjuntos/wa-catalogos/wa-catalogos.component";
 
 /**
  * Piezas del buzón de WhatsApp que otras pantallas pueden reutilizar sin traer
@@ -35,16 +31,12 @@ import { WaCatalogosComponent } from "./adjuntos/wa-catalogos/wa-catalogos.compo
     PhoneMaskPipe,
     WaAdjuntoVistaComponent,
     WaAdjuntarComponent,
-    // Ticket 1677: menú del clip, cámara, ubicación, contacto, emojis, galería y miniatura de PDF.
+    // Ticket 1677: menú del clip, ubicación, contacto y miniatura de PDF. Emojis, catálogo, galería y cámara están en
+    // ChatComunesModule porque también los usa el chat de Instagram y Facebook.
     WaPdfMiniaturaComponent,
-    WaGaleriaComponent,
-    WaCamaraComponent,
     WaUbicacionContactoComponent,
-    WaEmojisComponent,
-    // Compartir un catálogo de Katuq desde el cuadro de escribir.
-    WaCatalogosComponent,
   ],
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, SharedModule, InboxCoreModule, TextoChatPipe, PickerModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, SharedModule, InboxCoreModule, TextoChatPipe, ChatComunesModule],
   exports: [WhatsappThreadDetailComponent, WhatsappContactPanelComponent, PhoneMaskPipe],
 })
 export class WhatsappInboxPiezasModule {}

@@ -49,6 +49,11 @@ export class MetaAdjuntoVistaComponent implements OnChanges, AfterViewInit, DoCh
   @Input() saliente = false;
   /** La foto terminó de cargar (para que el chat siga abajo si el asesor estaba abajo). */
   @Output() cargada = new EventEmitter<void>();
+  /**
+   * Foto tocada: si el chat escucha este evento, la abre en su galería (anterior y siguiente, como en WhatsApp).
+   * Si nadie lo escucha, la foto se amplía aquí mismo, como antes.
+   */
+  @Output() abrirFoto = new EventEmitter<MetaAdjunto>();
 
   @ViewChild('caja') caja?: ElementRef<HTMLElement>;
   @ViewChild('cerrarAmpliada') cerrarAmpliada?: ElementRef<HTMLButtonElement>;
@@ -254,6 +259,10 @@ export class MetaAdjuntoVistaComponent implements OnChanges, AfterViewInit, DoCh
 
   ampliar(): void {
     if (!this.esImagen || this.estado?.estado !== 'listo' || this.soloDescarga) return;
+    if (this.abrirFoto.observed && this.adjunto) {
+      this.abrirFoto.emit(this.adjunto);
+      return;
+    }
     this.focoPrevio = document.activeElement as HTMLElement | null;
     this.ampliada = true;
     setTimeout(() => this.cerrarAmpliada?.nativeElement.focus());

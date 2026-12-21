@@ -12,6 +12,8 @@ import { MetaHiloDetalleComponent } from "./components/meta-hilo-detalle/meta-hi
 import { MetaContactPanelComponent } from "./components/meta-contact-panel/meta-contact-panel.component";
 import { MetaAdjuntoVistaComponent } from "./adjuntos/meta-adjunto-vista/meta-adjunto-vista.component";
 import { MetaAdjuntarComponent } from "./adjuntos/meta-adjuntar/meta-adjuntar.component";
+// Emojis, compartir catálogo, galería y cámara: las mismas piezas del chat de WhatsApp.
+import { ChatComunesModule } from "../whatsapp-inbox/adjuntos/chat-comunes.module";
 
 /**
  * Piezas reutilizables de los buzones de Meta: la conversación abierta y el panel de contacto.
@@ -22,7 +24,7 @@ import { MetaAdjuntarComponent } from "./adjuntos/meta-adjuntar/meta-adjuntar.co
  */
 @NgModule({
   declarations: [MetaHiloDetalleComponent, MetaContactPanelComponent, MetaAdjuntoVistaComponent, MetaAdjuntarComponent],
-  imports: [CommonModule, FormsModule, RouterModule, TranslateModule, CopMonedaPipe, InboxCoreModule, TextoChatPipe],
+  imports: [CommonModule, FormsModule, RouterModule, TranslateModule, CopMonedaPipe, InboxCoreModule, TextoChatPipe, ChatComunesModule],
   exports: [MetaHiloDetalleComponent, MetaContactPanelComponent],
 })
 export class MetaInboxPiezasModule {}
