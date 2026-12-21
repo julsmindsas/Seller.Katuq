@@ -7,6 +7,7 @@ import { ReportBuilderComponent } from './builder/report-builder.component';
 import { ReportViewComponent } from './view/report-view.component';
 import { AsistenteComponent } from './asistente/asistente.component';
 import { CuadreComponent } from './cuadre/cuadre.component';
+import { TableroComponent } from './tablero/tablero.component';
 import { PorRevisarComponent } from './por-revisar/por-revisar.component';
 
 const routes: Routes = [
@@ -19,6 +20,7 @@ const routes: Routes = [
   { path: 'por-revisar', component: PorRevisarComponent },
   // Ticket 1346: la venta del mes contra la facturación, con la diferencia por causa.
   { path: 'cuadre', component: CuadreComponent },
+  { path: 'tablero', component: TableroComponent },
   // Ticket 1344: preguntas listas (un clic) y asistente de 3 pasos.
   { path: 'pregunta/:id', component: AsistenteComponent },
   { path: 'asistente', component: AsistenteComponent },

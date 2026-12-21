@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { VizTableComponent } from '../../../shared/report-viz/viz-table.component';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { Subject, Subscription, interval, of } from 'rxjs';
-import { catchError, finalize, takeUntil } from 'rxjs/operators';
+import { catchError, finalize, map, takeUntil } from 'rxjs/operators';
 import Swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
 import { traducirCatalogo } from '../model/catalog-i18n';
@@ -1535,11 +1535,16 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
       .subscribe((saved) => {
         if (!saved) return;
         this.reportId = saved.id || this.reportId;
-        this.showPublishUrl();
+        // Ticket 1343: el enlace sin sesión es un paso aparte, con vencimiento (7 días) y revocable.
+        this.reportsService.crearEnlace(this.reportId, 7).pipe(takeUntil(this.destroy$), catchError((err) => {
+          this.isPublic = false;
+          Swal.fire(this.translate.instant('dashboard.common.errorTitle'), err?.error?.error || this.translate.instant('dashboard.builder.publishError'), 'error');
+          return of(null);
+        })).subscribe((e) => { if (e) this.showPublishUrl(e.expiraEn); });
       });
   }
 
-  private showPublishUrl(): void {
+  private showPublishUrl(expiraEn?: string): void {
     const url = `${window.location.origin}/r/${this.reportId}`;
     Swal.fire({
       title: this.translate.instant('dashboard.builder.publishedTitle'),
@@ -1547,6 +1552,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
         <p style="font-size:13px;color:#6b7280;margin-bottom:12px;">
           ${this.translate.instant('dashboard.builder.publishedText')}
         </p>
+        ${expiraEn ? `<p style="font-size:12px;color:#6b7280;margin:-4px 0 10px;">El enlace vence el ${new Date(expiraEn).toLocaleDateString('es-CO')}; puedes quitarlo antes. Quien lo abra ve solo este reporte, sin entrar a Katuq.</p>` : ''}
         <div style="display:flex;gap:8px;align-items:center;">
           <input id="pub-url" readonly value="${url}"
             style="flex:1;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;background:#f9fafb;color:#111827;" />
@@ -1589,8 +1595,8 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
     this.isPublic = false;
     const report = { id: this.reportId } as any;
     this.reportsService
-      .save({ ...report, isPublic: false })
-      .pipe(takeUntil(this.destroy$), catchError(() => of(null)))
+      .revocarEnlace(this.reportId)
+      .pipe(takeUntil(this.destroy$), catchError(() => of(false as const)), map((r) => (r === false ? null : { id: this.reportId })))
       .subscribe((saved) => {
         if (saved) Swal.fire({ icon: 'success', title: this.translate.instant('dashboard.builder.unpublished'), timer: 1500, showConfirmButton: false });
         else this.isPublic = true;

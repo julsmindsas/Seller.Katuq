@@ -1,0 +1,94 @@
+<div class="cfg-pagina tablero-pagina">
+  <header class="cfg-cabeza">
+    <div>
+      <p class="cfg-eyebrow">Reportes</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <h1 class="cfg-titulo">Tablero</h1> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <p class="cfg-sub">Cómo va el negocio, contra el período anterior y contra la meta del mes.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </div>
+    <div class="cfg-acciones">
+      <button *ngIf="puedeEditarMetas && tablero" type="button" class="cfg-btn cfg-btn--sec" (click)="abrirMetas()"><i class="fa fa-bullseye" aria-hidden="true"></i> Metas del mes</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="volver()"><i class="fa fa-arrow-left" aria-hidden="true"></i> Reportes</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </div>
+  </header>
+
+  <div class="tab-filtros">
+    <div class="tab-periodos" role="group" aria-label="Período"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <button *ngFor="let p of periodos" type="button" class="tab-chip" [class.es-activo]="p.id === periodo" (click)="elegirPeriodo(p.id)">{{ p.titulo }}</button>
+    </div>
+    <div class="tab-canal">
+      <label for="tab-canal-in" class="tab-etq">Canal</label> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <input id="tab-canal-in" class="tab-input" type="text" [(ngModel)]="canal" (keyup.enter)="cargar()" (blur)="cargar()" placeholder="Todos" maxlength="120" /> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </div>
+  </div>
+
+  <div *ngIf="cargando" class="cfg-vacio" aria-live="polite"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Armando el tablero… </div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+  <div *ngIf="error" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ error }}</div>
+
+  <ng-container *ngIf="tablero as t">
+    <p *ngIf="lectura" class="tab-lectura"><i class="fa fa-comment-o" aria-hidden="true"></i> {{ lectura }}</p>
+
+    <section class="tab-kpis" aria-label="Indicadores"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <article *ngFor="let k of t.kpis" class="tab-kpi">
+        <span class="tab-kpi-etq">{{ k.titulo }}</span>
+        <strong class="tab-kpi-valor">{{ valor(k) }}</strong>
+        <span *ngIf="variacion(k) as v" class="tab-kpi-var" [class.es-sube]="v.direccion === 'sube'" [class.es-baja]="v.direccion === 'baja'">
+          <i *ngIf="v.direccion === 'sube'" class="fa fa-arrow-up" aria-hidden="true"></i>
+          <i *ngIf="v.direccion === 'baja'" class="fa fa-arrow-down" aria-hidden="true"></i>
+          {{ v.texto }}
+        </span>
+        <svg *ngIf="puntos(k)" class="tab-kpi-linea" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline [attr.points]="puntos(k)" fill="none" stroke="#5F3FE0" stroke-width="1.5" vector-effect="non-scaling-stroke" /></svg>
+      </article>
+      <article *ngIf="t.cartera" class="tab-kpi">
+        <span class="tab-kpi-etq">{{ t.cartera.titulo }}</span>
+        <strong class="tab-kpi-valor">{{ pesos(t.cartera.valor) }}</strong>
+        <span class="tab-kpi-nota">Saldo pendiente de los pedidos del año.</span> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </article>
+    </section>
+
+    <section *ngIf="t.meta as m" class="tab-meta" aria-label="Meta del mes"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <div class="tab-meta-cabeza">
+        <span class="tab-kpi-etq">Meta de {{ m.mes }}<span *ngIf="m.alcance === 'vendedor'"> (la tuya)</span></span> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <strong class="tab-meta-pct">{{ m.cumplido | number: '1.0-1' }} %</strong>
+      </div>
+      <div class="tab-barra" role="progressbar" [attr.aria-valuenow]="m.cumplido" aria-valuemin="0" aria-valuemax="100">
+        <div class="tab-barra-llena" [class.es-riesgo]="m.enRiesgo" [style.width.%]="m.cumplido > 100 ? 100 : m.cumplido"></div>
+      </div>
+      <p class="tab-meta-texto">
+        Llevas {{ pesos(m.vendido) }} de {{ pesos(m.meta) }}; faltan {{ pesos(m.faltan) }}. <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        Al ritmo actual cerrarías en {{ pesos(m.proyeccionDeCierre) }} ({{ m.proyeccionCumplida | number: '1.0-1' }} %). <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </p>
+    </section>
+    <p *ngIf="!t.meta" class="tab-nota">Para ver el avance, un administrador puede poner la meta del mes en «Metas del mes».</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+
+    <p class="tab-pie">Período {{ t.periodo.desde }} a {{ t.periodo.hasta }}; comparado con {{ t.periodoAnterior.desde }} a {{ t.periodoAnterior.hasta }}. <!-- i18n-ignorar: texto nuevo, sin traducir --></p>
+  </ng-container>
+
+  <section *ngIf="editandoMetas" class="tab-metas-form" aria-label="Metas del mes"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <h2 class="tab-sub">Metas de {{ tablero?.periodo?.hasta?.slice(0, 7) }}</h2> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <label class="tab-etq" for="meta-total">Meta de toda la empresa</label> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <input id="meta-total" class="tab-input" type="text" inputmode="numeric" [(ngModel)]="metaTotal" placeholder="Ej. 50000000" /> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+
+    <h3 class="tab-sub2">Por vendedor (correo)</h3> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <div *ngFor="let f of metaVendedores; let i = index" class="tab-fila">
+      <input class="tab-input" type="text" [(ngModel)]="f.clave" placeholder="correo@empresa.co" aria-label="Correo del vendedor" /> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <input class="tab-input" type="text" inputmode="numeric" [(ngModel)]="f.meta" placeholder="Meta" aria-label="Meta del vendedor" /> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="quitarFila(metaVendedores, i)" aria-label="Quitar"><i class="fa fa-times" aria-hidden="true"></i></button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </div>
+    <button type="button" class="cfg-btn cfg-btn--sec" (click)="agregarFila(metaVendedores)"><i class="fa fa-plus" aria-hidden="true"></i> Agregar vendedor</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+
+    <h3 class="tab-sub2">Por canal</h3> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <div *ngFor="let f of metaCanales; let i = index" class="tab-fila">
+      <input class="tab-input" type="text" [(ngModel)]="f.clave" placeholder="Nombre del canal" aria-label="Canal" /> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <input class="tab-input" type="text" inputmode="numeric" [(ngModel)]="f.meta" placeholder="Meta" aria-label="Meta del canal" /> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="quitarFila(metaCanales, i)" aria-label="Quitar"><i class="fa fa-times" aria-hidden="true"></i></button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </div>
+    <button type="button" class="cfg-btn cfg-btn--sec" (click)="agregarFila(metaCanales)"><i class="fa fa-plus" aria-hidden="true"></i> Agregar canal</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+
+    <div *ngIf="metasError" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ metasError }}</div>
+    <div class="tab-acciones">
+      <button type="button" class="cfg-btn" (click)="guardarMetas()" [disabled]="guardandoMetas">Guardar metas</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="editandoMetas = false">Cancelar</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </div>
+  </section>
+  <div *ngIf="metasError && !editandoMetas" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ metasError }}</div>
+</div>

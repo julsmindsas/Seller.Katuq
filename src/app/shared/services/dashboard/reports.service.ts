@@ -14,6 +14,7 @@ import {
   SourceDef,
 } from '../../../components/dashboard/model/report-spec.interfaces';
 import { VentasPorProductoRespuesta } from '../../../components/dashboard/model/ventas-productos';
+import { MetaMes, TableroRespuesta } from '../../../components/dashboard/model/tablero';
 import { EstimacionConsulta } from '../../../components/dashboard/model/consulta-pesada';
 
 @Injectable({ providedIn: 'root' })
@@ -127,6 +128,33 @@ export class ReportsService extends BaseService {
 
   remove(id: string): Observable<void> {
     return this.delete<void>(`/v1/reports/${id}`);
+  }
+
+  /** Ticket 1343: enlace de solo lectura que vence (1 a 90 días). Lo crea el dueño o un administrador. */
+  crearEnlace(id: string, dias: number): Observable<{ id: string; expiraEn: string }> {
+    return this.postSinLoader<{ id: string; expiraEn: string }>(`/v1/reports/${id}/enlace`, { dias });
+  }
+
+  /** Ticket 1343: el enlace deja de servir en el acto. */
+  revocarEnlace(id: string): Observable<void> {
+    return this.delete<void>(`/v1/reports/${id}/enlace`);
+  }
+
+  /** Ticket 1343: tablero gerencial del período (cifras del motor, variación y meta del mes). */
+  getTablero(desde: string, hasta: string, canal?: string): Observable<TableroRespuesta> {
+    let params = new HttpParams().set('desde', desde).set('hasta', hasta);
+    if (canal) params = params.set('canal', canal);
+    return this.getSinLoader<TableroRespuesta>(`/v1/reports/tablero?${params.toString()}`);
+  }
+
+  /** Ticket 1343: metas de un mes (quien ve solo lo suyo recibe solo su meta). */
+  getMetas(mes: string): Observable<{ mes: string; meta: MetaMes | null }> {
+    return this.getSinLoader<{ mes: string; meta: MetaMes | null }>(`/v1/reports/metas?mes=${encodeURIComponent(mes)}`);
+  }
+
+  /** Ticket 1343: guarda las metas de un mes (solo administración). */
+  putMetas(mes: string, meta: MetaMes): Observable<{ mes: string; meta: MetaMes }> {
+    return this.put<{ mes: string; meta: MetaMes }>('/v1/reports/metas', { mes, ...meta });
   }
 
   getPublicReport(id: string): Observable<SavedReport> {

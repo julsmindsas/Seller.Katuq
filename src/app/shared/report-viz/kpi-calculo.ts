@@ -57,7 +57,7 @@ export function textoDeVariacion(v: Variacion): string {
   if (v.direccion === 'sinBase') return `Sin cifra en ${v.contra} para comparar`;
   const signo = v.direccion === 'sube' ? '+' : v.direccion === 'baja' ? '−' : '';
   const n = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(Math.abs(v.porcentaje ?? 0));
-  return `${signo}${n} % frente a ${v.contra}`;
+  return `${signo}${n} % frente ${/^el /.test(v.contra) ? 'al ' + v.contra.slice(3) : 'a ' + v.contra}`;
 }
 
 /** Puntos de una mini tendencia en una caja de `ancho` × `alto`, o `''` si no hay al menos dos puntos. */

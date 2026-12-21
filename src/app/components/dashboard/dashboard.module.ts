@@ -12,6 +12,7 @@ import { ReportViewComponent } from './view/report-view.component';
 import { PorRevisarComponent } from './por-revisar/por-revisar.component';
 import { AsistenteComponent } from './asistente/asistente.component';
 import { CuadreComponent } from './cuadre/cuadre.component';
+import { TableroComponent } from './tablero/tablero.component';
 import { AvisoFrescuraComponent } from './guia/aviso-frescura.component';
 import { AyudaCampoComponent } from './guia/ayuda-campo.component';
 import { RecorridoReportesComponent } from './guia/recorrido-reportes.component';
@@ -69,6 +70,7 @@ import { AnalyticsService } from '../../shared/services/dashboard/analytics.serv
     AyudaCampoComponent,
     RecorridoReportesComponent,
     CuadreComponent,
+    TableroComponent,
     AvisoFrescuraComponent,
     AsistenteComponent,
   ],
