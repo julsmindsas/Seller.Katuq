@@ -15936,3 +15936,45 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Pruebas:** navegación, i18n, tema y plataforma sin fallas nuevas (las 62 que ya fallaban siguen iguales); pruebas locales nuevas: consola unida 7/7 y menú de Katuq 6/6 (D-566). Build de producción sin errores; 0 degradados y 0 primarios prohibidos añadidos. Revisado en el navegador con sesión y datos de mentira (la copia de desarrollo sigue sin clave) a 1440 y 390 px, en claro y oscuro: las cuatro pantallas, la llegada desde «Mi empresa» y el botón de la ficha, sin scroll horizontal ni errores. Sin nota de versión: los comercios no lo ven.
 - **Siguiente etapa (sin aprobar):** quitar `superadmin/clientes` de los roles de otros comercios (datos en producción, con su sí) y los huecos de F3 (por ejemplo, tickets de soporte de todos los comercios en una sola lista).
 - **Siguiente D libre:** D-857.
+
+### 2026-12-21 — D-857: aprobación automática por forma de pago, con tope (ticket 1745, ALMARA FELICIDAD; Santiago con Claude) — SUBIDO (backend 41937bba), SIN DESPLEGAR
+
+- **Qué pasaba:** un pago con la forma «Ajuste al peso» registrado desde Pedidos › Pagos › «Asentar un pago» quedaba Pendiente y el pedido en «Pago en revisión», como una transferencia. Tesorería tenía que aprobar uno por uno ajustes internos que no traen comprobante: el 21-dic había 9 en Por revisar (DAD-015814, DAD-015813, DAD-016325, DAD-016008, DAD-015741, DAD-015186, DAD-016095, DAD-016245, DAD-015236).
+  - Causa: `submitPayment` (`POST /v1/treasury/payments/submit`) siempre deja el pago Pendiente cuando la empresa tiene Tesorería. Solo `/payments/direct` (roles de Tesorería) aprueba de una vez.
+- **Decisión (Santiago, 21-dic):**
+  - **La opción:** cada forma de pago puede tener «Aprobar automáticamente (no pasa por Tesorería)» con un **tope en pesos obligatorio**, guardado en `pagos/{cd}.aprobacionAutomatica = {activa, topePesos}`. Techo de Katuq: $5.000.000, constante del código.
+  - **Quién la escribe:** solo la familia Administrador. Hoy cualquier sesión edita las formas de pago, así que el servidor descarta el campo para los demás roles y la forma conserva lo que tenía. Cada cambio aceptado deja `treasury_audit` (`formaPagoAprobacionAutomatica`).
+  - **Al registrar:** en `submitPayment` (solo `origen` vendedor, sin pago de grupo), el servidor resuelve la forma entre las de la empresa: por `formaPagoCd` o, sin él, por un nombre que tenga una sola forma (D-840).
+    - Si la opción está activa y el valor cabe en el tope, el pago se registra **Aprobado**. Sigue el mismo camino del pago directo: estado del pedido (Aprobado o PreAprobado), `updateOrderInternal` con sus efectos (incluida la factura automática al quedar Aprobado, igual que cuando Tesorería aprueba), historial y auditoría con el motivo «Aprobado automáticamente: la forma de pago «X» no pasa por Tesorería (tope $Y)».
+    - No sale el aviso de pago pendiente. El pago y su fila en el pedido llevan la marca `aprobacionAutomatica {formaCd, forma, topePesos, fecha}`.
+    - Por encima del tope, sin la opción o con una forma ambigua, el pago va a revisión como hoy. Se anula como cualquier pago.
+  - **Bandera:** por empresa, `aprobacionAutomaticaFormaPago` (D-505), apagada. Dueño: Santiago. Se retira el 2027-06-30.
+  - **No cambia:** POS, webhooks, pago a varios pedidos (D-661), legacy, ajuste al peso automático (D-663) ni las demás formas de pago.
+- **Código (backend):**
+  - `services/treasury/aprobacionAutomatica.js` (nuevo: reglas puras, `decidir`, `prepararEscritura`, `auditarCambio`).
+  - `treasuryService.submitPayment`, y `registerPayment` acepta la marca.
+  - `controllers/pagos.js` create/edit (campo protegido y auditoría).
+  - `GET /v1/treasury/aprobacion-automatica/config` → `{habilitada, techoPesos}`.
+  - La bandera en `companyFeatureFlags.js`; la prueba versionada `tests/companies/companyFeatureFlags.test.js` se actualizó con la bandera nueva (97).
+- **Código (Seller):**
+  - Medios de pago (`crear-formas-pago`): casilla y «Hasta este valor por pago», solo para Administrador y con la función habilitada.
+  - «Asentar un pago» de Ventas: manda `formaPagoCd`, avisa «Este pago queda aprobado sin pasar por Tesorería» y el mensaje final sale de la respuesta.
+  - Tesorería › Historial: «Automático (forma de pago)» en la columna de quién revisó.
+  - `TreasuryService` y modelos; la bandera en `company-features.service.ts`.
+- **Propuesta:** `openspec/changes/aprobacion-automatica-forma-pago/` en el backend.
+- **Pruebas (locales, D-566):**
+  - `tests/treasury/aprobacionAutomatica.test.js` 14/14. Las de `tests/treasury/` y `companyFeatureFlags` (42) en verde. Build de producción del Seller sin errores.
+  - Contra la copia `katuq_dev`, con la bandera encendida solo en la copia para ALMARA:
+    - **Configuración:** un Vendedor no cambia la opción; un Administrador sin tope recibe 400; con tope $20.000 se guarda y se audita; editar la forma sin el campo la conserva.
+    - **Decisión:** $350 aprueba solo, y $25.000 o CXC MARKETPLACE (mismo código 100) van a revisión.
+    - **Registro completo:** abono parcial de $1.000 en DAD-012112, Aprobado al registrarse, pedido PreAprobado, marca en `payments` y en la fila, auditoría con el motivo. Después se anuló y el pedido volvió a Pendiente; la forma quedó como estaba.
+  - **Chrome, con el Seller y el backend locales sobre la copia y sesión de Administrador de ALMARA:** en Medios de pago, «Ajuste al peso» muestra la casilla; sin tope sale «Falta el tope» y no guarda; con $20.000 se guarda. En «Asentar un pago» de DAD-012112, con $500 sale «Este pago queda aprobado sin pasar por Tesorería», y con $25.000 o con CXC MARKETPLACE no sale (no se registró nada). En Tesorería › Historial, el ajuste de prueba muestra «Automático (forma de pago)». Al final, la forma de la copia quedó como estaba.
+- **Nota de versión propuesta (MEJORA, módulo pagos):** «En Medios de pago, el Administrador puede marcar una forma de pago (por ejemplo «Ajuste al peso») para que sus pagos, hasta el valor que elija, queden aprobados al registrarse sin pasar por Tesorería.»
+- **Para publicar:**
+  1. El diff lo aprueba Daniel (módulo de pagos). Commit y push con el sí de Santiago.
+  2. Despliegue por la máquina principal (backend `pm2 restart katuq-api`, luego Seller).
+  3. Encender la bandera en ALMARA FELICIDAD con `node scripts/set-company-feature.js "ALMARA FELICIDAD" aprobacionAutomaticaFormaPago on` (simulación) y después `--execute`, con el sí de Daniel.
+  4. El Administrador de ALMARA marca «Ajuste al peso» con su tope.
+  5. Verificar con el primer ajuste registrado.
+  Sin índices ni colecciones nuevas.
+- **Siguiente D libre:** D-858.

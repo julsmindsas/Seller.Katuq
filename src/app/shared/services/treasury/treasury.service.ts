@@ -27,6 +27,7 @@ import {
   ComprobanteConfigVista,
   ComprobanteConfigPayload,
   AjusteAlPesoConfigVista,
+  AprobacionAutomaticaConfigVista,
   AjusteAlPesoConfigPayload,
 } from './treasury.models';
 
@@ -94,6 +95,11 @@ export class TreasuryService extends BaseService {
   /** PUT /comprobante/config — ticket 1449: solo Administrador. */
   saveComprobanteConfig(payload: ComprobanteConfigPayload): Observable<ComprobanteConfigVista> {
     return this.put<ComprobanteConfigVista>(`${this.base}/comprobante/config`, payload);
+  }
+
+  /** GET /aprobacion-automatica/config — ticket 1745 (D-857): con la bandera apagada, `habilitada: false`. */
+  getAprobacionAutomaticaConfig(): Observable<AprobacionAutomaticaConfigVista> {
+    return this.get<AprobacionAutomaticaConfigVista>(`${this.base}/aprobacion-automatica/config`);
   }
 
   /** GET /ajuste-al-peso/config — ticket 1452: tolerancias del ajuste al peso; con la bandera apagada, `habilitada: false`. */

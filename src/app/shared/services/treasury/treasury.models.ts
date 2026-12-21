@@ -211,6 +211,8 @@ export interface TreasuryPagoInput {
   notas: string;
   fecha: string;
   usuarioRegistro: string;
+  /** Ticket 1745 (D-857): id del documento de la forma de pago elegida; el servidor la usa para decidir la aprobación automática. */
+  formaPagoCd?: string;
   /** Ticket 1449 (solo con la bandera `comprobantePrimero`): datos del comprobante que la persona confirmó. */
   banco?: string;
   hora?: string;
@@ -228,6 +230,19 @@ export interface SubmitPaymentPayload {
   origen?: PaymentOrigin;
   /** Ticket 1449 (bandera `comprobantePrimero`): la lectura firmada y la casilla «Verificado en banco». El servidor decide qué vale. */
   comprobante?: { lecturaToken?: string; verificadoEnBanco?: boolean };
+}
+
+/** Ticket 1745 (D-857): opción de la forma de pago (`pagos/{cd}.aprobacionAutomatica`). Solo la guarda un Administrador. */
+export interface AprobacionAutomaticaFormaPago {
+  activa: boolean;
+  topePesos: number | null;
+}
+
+/** GET /aprobacion-automatica/config — ticket 1745: si la función está habilitada para la empresa. */
+export interface AprobacionAutomaticaConfigVista {
+  success?: boolean;
+  habilitada: boolean;
+  techoPesos?: number;
 }
 
 /** Alerta devuelta inline en la respuesta de submit/direct. */
@@ -251,6 +266,8 @@ export interface SubmitPaymentResponse {
   /** Ticket 1449: avisos de la revisión del comprobante (no bloquean) y campos que la persona cambió respecto a la lectura. */
   comprobanteAvisos?: ComprobanteAviso[];
   camposEditados?: string[];
+  /** Ticket 1745: la forma de pago aprobó el pago sola (no pasó por Tesorería). */
+  aprobadoAutomaticamente?: boolean;
 }
 
 /** Respuesta de POST /payments/:id/review. */

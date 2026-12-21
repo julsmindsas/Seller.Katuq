@@ -117,6 +117,24 @@
                             </div>
                         </div>
 
+                        <!-- Ticket 1745 (D-857): solo Administrador y con la función habilitada para el comercio -->
+                        <div class="row web-pago" *ngIf="puedeConfigurarAprobacion">
+                            <div class="col-12">
+                                <div class="form-group web-pago-marca">
+                                    <input type="checkbox" id="aprobacionActiva" formControlName="aprobacionActiva">
+                                    <label for="aprobacionActiva">Aprobar automáticamente (no pasa por Tesorería)</label>
+                                    <small class="web-pago-ayuda">Los pagos con esta forma, hasta el tope, quedan aprobados al registrarse y el pedido se actualiza sin esperar a Tesorería. Siguen en el Historial de Tesorería con quién los registró y se pueden anular. Úsala para conceptos internos como «Ajuste al peso», no para dinero que hay que confirmar en el banco.</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6" *ngIf="fomrasPagoForm.value.aprobacionActiva">
+                                <div class="form-group">
+                                    <label for="aprobacionTope">Hasta este valor por pago ($)</label>
+                                    <input class="form-control" type="number" id="aprobacionTope" formControlName="aprobacionTope" min="1" [max]="techoAprobacion" step="1" placeholder="Ej: 20000">
+                                    <small class="web-pago-ayuda">Un pago por encima de este valor va a Por revisar, como siempre.</small>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">

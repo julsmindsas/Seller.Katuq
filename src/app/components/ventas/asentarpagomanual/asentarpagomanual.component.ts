@@ -31,7 +31,7 @@ import {
 } from "src/app/shared/services/treasury/comprobante-lectura";
 import { TranslateService } from "@ngx-translate/core";
 
-import { claveFormaPago, nombreFormaPago } from 'src/app/shared/utils/forma-de-pago';
+import { buscarFormaPago, claveFormaPago, nombreFormaPago } from 'src/app/shared/utils/forma-de-pago';
 @Component({
   selector: "app-asentarpagomanual",
   templateUrl: "./asentarpagomanual.component.html",
@@ -67,6 +67,10 @@ export class AsentarpagomanualComponent implements OnInit {
   /** Campos que dejó la lectura y que la persona no ha tocado: si cambia o quita el archivo, se limpian. */
   private autollenados = new Set<string>();
 
+  // ── Ticket 1745 (bandera `aprobacionAutomaticaFormaPago`, D-857) ─────────────
+  // Solo para el aviso: la decisión de aprobar sin Tesorería la toma el servidor al registrar.
+  aprobacionAutomaticaHabilitada = false;
+
   constructor(
     private formasPagoService: MaestroService,
     private storage: AlmacenServidorService,
@@ -85,6 +89,12 @@ export class AsentarpagomanualComponent implements OnInit {
         // Ticket 1705: la lectura es de Tesorería; sin Tesorería activa el formulario queda como siempre.
         this.comprobantePrimero = this.treasuryEnabled && cfg?.comprobantePrimero === true;
         this.agregarCamposDelComprobante();
+        if (this.treasuryEnabled) {
+          this.treasuryService.getAprobacionAutomaticaConfig().subscribe({
+            next: (aa) => (this.aprobacionAutomaticaHabilitada = aa?.habilitada === true),
+            error: () => (this.aprobacionAutomaticaHabilitada = false),
+          });
+        }
       },
       error: () => (this.treasuryEnabled = false),
     });
@@ -129,6 +139,19 @@ export class AsentarpagomanualComponent implements OnInit {
         console.error(error);
       },
     });
+  }
+
+  /**
+   * Ticket 1745: ¿la forma elegida aprueba sola este valor? Misma regla del servidor (forma con la opción activa y
+   * valor dentro del tope); solo decide si se muestra el aviso.
+   */
+  get apruebaSinTesoreria(): boolean {
+    if (!this.treasuryEnabled || !this.aprobacionAutomaticaHabilitada || !this.transaccionForm) return false;
+    const forma = buscarFormaPago(this.formasPago, this.transaccionForm.get("formaPago")?.value);
+    const aa = forma?.aprobacionAutomatica;
+    const tope = Number(aa?.topePesos);
+    const valor = Number(this.transaccionForm.get("valor")?.value);
+    return aa?.activa === true && tope > 0 && valor > 0 && valor <= tope;
   }
 
   validateMaxValue(value: number) {
@@ -503,6 +526,8 @@ export class AsentarpagomanualComponent implements OnInit {
       parseFloat(String(this.transaccionForm.get("valor")?.value)) || 0;
     const formaPagoSeleccionada = this.transaccionForm.get("formaPago")?.value;
     const formaPagoNombre: string = nombreFormaPago(this.formasPago, formaPagoSeleccionada);
+    // Ticket 1745: el id del documento de la forma; con él el servidor decide la aprobación automática.
+    const formaPagoCd: string = buscarFormaPago(this.formasPago, formaPagoSeleccionada)?.cd || "";
 
     const enviarATesoreria = (archivoUrl: string, archivoHash: string) => {
       const payload: SubmitPaymentPayload = {
@@ -510,6 +535,7 @@ export class AsentarpagomanualComponent implements OnInit {
         pago: {
           valor: valorNuevoPago,
           formaPago: formaPagoNombre,
+          ...(formaPagoCd ? { formaPagoCd } : {}),
           numeroComprobante: this.comprobantePrimero
             ? String(this.transaccionForm.get("numeroComprobante")?.value || "").trim()
             : this.transaccionForm.get("numeroComprobante")?.value,
@@ -553,10 +579,11 @@ export class AsentarpagomanualComponent implements OnInit {
             numeroPedido: order.nroPedido,
             valorTotalVenta: order.totalPedididoConDescuento,
             valorRegistrado: valorNuevoPago,
-            estadoVerificacion: "Pendiente",
+            // Ticket 1745: la forma de pago lo aprobó sola (lo dice el servidor).
+            estadoVerificacion: resp?.aprobadoAutomaticamente ? "Aprobado" : "Pendiente",
             fechaHoraSistema: new Date().toISOString(),
             fechaHoraCarga: new Date().toISOString(),
-            fechaHoraAprobacionRechazo: "",
+            fechaHoraAprobacionRechazo: resp?.aprobadoAutomaticamente ? new Date().toISOString() : "",
             paymentId: resp?.paymentId || "",
           };
           order.PagosAsentados.push(pagoRegistrado);
@@ -578,7 +605,12 @@ export class AsentarpagomanualComponent implements OnInit {
           Swal.fire({
             icon: "success",
             title: "Pago registrado",
-            text: ["El pago quedó en revisión de tesorería.", ...avisos].join(" "),
+            text: [
+              resp?.aprobadoAutomaticamente
+                ? "El pago quedó aprobado: esta forma de pago no pasa por Tesorería."
+                : "El pago quedó en revisión de tesorería.",
+              ...avisos,
+            ].join(" "),
             confirmButtonColor: "#5F3FE0",
             confirmButtonText: "Aceptar",
           }).then(() => {

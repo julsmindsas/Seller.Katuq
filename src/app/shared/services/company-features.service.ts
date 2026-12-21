@@ -130,6 +130,9 @@ export const COMPANY_FEATURE_FLAGS = [
   // Ajuste al peso configurable por comercio (ticket 1452, D-663 propuesta): al aprobar un pago, el saldo o el sobrante pequeño que
   // el comercio configuró se cierra solo con una línea «Ajuste al peso». Dueño: Daniel. Se retira el 2027-05-31.
   'ajusteAlPeso',
+  // Aprobación automática por forma de pago (ticket 1745, D-857): el Administrador marca una forma (p. ej. «Ajuste al peso»)
+  // para que sus pagos, hasta un tope, queden aprobados sin pasar por Tesorería. Dueño: Santiago. Se retira el 2027-06-30.
+  'aprobacionAutomaticaFormaPago',
   // Pago a cuotas en la tienda en línea con Addi y Sistecrédito (D-517, ticket 1233): cada comercio
   // con su convenio y sus credenciales. Dueño: Daniel. Se retira el 2027-04-30.
   'storeInstallmentPayments',

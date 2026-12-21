@@ -5,6 +5,8 @@ import { Router } from '@angular/router';
 import { MaestroService } from 'src/app/shared/services/maestros/maestro.service';
 import { DataStoreService } from 'src/app/shared/services/dataStoreService';
 import Swal from 'sweetalert2';
+import { TreasuryService } from 'src/app/shared/services/treasury/treasury.service';
+import { esFamiliaAdministrador } from 'src/app/shared/utils/roles';
 
 @Component({
   selector: 'app-crear-formas-pago',
@@ -15,12 +17,16 @@ export class CrearFormasPagoComponent implements OnInit {
   fomrasPagoForm: FormGroup;
   editando: boolean = false;
   payEditData: any = null;
+  /** Ticket 1745 (D-857): la opción solo se muestra y se manda con la bandera encendida y sesión de Administrador. */
+  puedeConfigurarAprobacion = false;
+  techoAprobacion = 5000000;
   
   constructor(
     private fb: FormBuilder,
     private service: MaestroService,
     private router: Router,
-    private dataStore: DataStoreService
+    private dataStore: DataStoreService,
+    private treasury: TreasuryService
   ) {
     this.fomrasPagoForm = this.fb.group({
       id:['', Validators.required],
@@ -36,6 +42,9 @@ export class CrearFormasPagoComponent implements OnInit {
       disponibleWeb: [false],
       nombrePublico: [''],
       instruccionesComprador: [''],
+      // Ticket 1745: «Aprobar automáticamente (no pasa por Tesorería)» y su tope. No viajan sueltos: ver `payload()`.
+      aprobacionActiva: [false],
+      aprobacionTope: [null],
     });
   }
   
@@ -49,7 +58,56 @@ export class CrearFormasPagoComponent implements OnInit {
       if (this.payEditData.disponibleWeb === undefined) {
         this.fomrasPagoForm.patchValue({ disponibleWeb: !esConceptoInterno(this.payEditData) });
       }
+      const aprobacion = this.payEditData.aprobacionAutomatica;
+      this.fomrasPagoForm.patchValue({
+        aprobacionActiva: aprobacion?.activa === true,
+        aprobacionTope: aprobacion?.topePesos ?? null,
+      });
     }
+    this.cargarAprobacionAutomatica();
+  }
+
+  private cargarAprobacionAutomatica(): void {
+    let rol: unknown = null;
+    try { rol = JSON.parse(localStorage.getItem('user') || '{}')?.rol; } catch { rol = null; }
+    if (!esFamiliaAdministrador(rol)) return;
+    this.treasury.getAprobacionAutomaticaConfig().subscribe({
+      next: (cfg) => {
+        this.puedeConfigurarAprobacion = cfg?.habilitada === true;
+        if (cfg?.techoPesos) this.techoAprobacion = cfg.techoPesos;
+      },
+      error: () => { this.puedeConfigurarAprobacion = false; },
+    });
+  }
+
+  /**
+   * Lo que se manda al guardar: sin los controles sueltos de la opción y, solo si la persona puede
+   * configurarla, con `aprobacionAutomatica`. El servidor vuelve a revisar rol, bandera y tope.
+   */
+  private payload(): any | null {
+    const { aprobacionActiva, aprobacionTope, ...resto } = this.fomrasPagoForm.value;
+    if (!this.puedeConfigurarAprobacion) return resto;
+    const tope = aprobacionTope === null || aprobacionTope === '' ? null : Number(aprobacionTope);
+    const topeValido = tope !== null && Number.isInteger(tope) && tope > 0 && tope <= this.techoAprobacion;
+    if (aprobacionActiva === true && !topeValido) {
+      Swal.fire({
+        title: 'Falta el tope',
+        text: `Para aprobar automáticamente escribe hasta qué valor, en pesos enteros, mayor que 0 y de máximo $${this.techoAprobacion.toLocaleString('es-CO')}.`,
+        icon: 'warning',
+        confirmButtonText: 'Entendido'
+      });
+      return null;
+    }
+    return { ...resto, aprobacionAutomatica: { activa: aprobacionActiva === true, topePesos: topeValido ? tope : null } };
+  }
+
+  private errorAlGuardar(err: any): void {
+    Swal.fire({
+      title: 'No se pudo guardar',
+      text: err?.error?.error || 'Intenta de nuevo en un momento.',
+      icon: 'error',
+      confirmButtonText: 'Ok'
+    });
   }
   
   regresar() {
@@ -92,7 +150,9 @@ export class CrearFormasPagoComponent implements OnInit {
   }
 
   private guardarForma(){
-    this.service.crearFormaPago(this.fomrasPagoForm.value).subscribe(r => {
+    const datos = this.payload();
+    if (!datos) return;
+    this.service.crearFormaPago(datos).subscribe({ next: r => {
       console.log(r)
       Swal.fire({
         title: 'Guardado!',
@@ -100,13 +160,14 @@ export class CrearFormasPagoComponent implements OnInit {
         icon: 'success',
         confirmButtonText: 'Ok'
       });
-    });
+    }, error: (err) => this.errorAlGuardar(err) });
   }
   
   private editarForma(){
-    const formValue = this.fomrasPagoForm.value;
+    const formValue = this.payload();
+    if (!formValue) return;
     formValue['cd'] = this.payEditData.cd;
-    this.service.editFormaPago(formValue).subscribe(r => {
+    this.service.editFormaPago(formValue).subscribe({ next: r => {
       console.log(r)
       Swal.fire({
         title: 'Guardado!',
@@ -114,7 +175,7 @@ export class CrearFormasPagoComponent implements OnInit {
         icon: 'success',
         confirmButtonText: 'Ok'
       });
-    });
+    }, error: (err) => this.errorAlGuardar(err) });
   }
 }
 

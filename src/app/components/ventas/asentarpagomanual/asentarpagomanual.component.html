@@ -289,8 +289,14 @@
             </div>
           </div>
 
+          <!-- Ticket 1745 (D-857): la forma elegida aprueba sola este valor -->
+          <div class="alert alert-info aprobacion-automatica" *ngIf="apruebaSinTesoreria">
+            <i class="pi pi-check-circle"></i>
+            Este pago queda aprobado sin pasar por Tesorería.
+          </div>
+
           <div class="form-actions">
-            <button type="button" 
+            <button type="button"
                     class="cfg-btn cfg-btn--sec"
                     (click)="cancelar()">
               <i class="pi pi-times"></i>

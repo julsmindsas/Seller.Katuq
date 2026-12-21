@@ -121,7 +121,12 @@
           </div>
         </td>
         <td class="tk-cell-user">{{ item?.registradoPor || '—' }}</td>
-        <td class="tk-cell-user">{{ item?.revisadoPor || '—' }}</td>
+        <!-- Ticket 1745 (D-857): lo aprobó la forma de pago, sin revisión de Tesorería -->
+        <td class="tk-cell-user" *ngIf="item?.aprobacionAutomatica && !item?.revisadoPor; else celdaRevisor"
+            [title]="'Tope de la forma de pago: $' + (item?.aprobacionAutomatica?.topePesos | number:'1.0-0')">
+          Automático (forma de pago)
+        </td>
+        <ng-template #celdaRevisor><td class="tk-cell-user">{{ item?.revisadoPor || '—' }}</td></ng-template>
         <!-- Ticket 1140: nota escrita al asentar el pago -->
         <td class="tk-cell-notas" [title]="item?.notas || ''">{{ item?.notas || '—' }}</td>
         <!-- Ticket 1361: deshacer un pago aprobado por error -->
