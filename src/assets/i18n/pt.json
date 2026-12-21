@@ -11885,6 +11885,8 @@
   "tesoreria.ajustesComprobante.guardado": "Ajustes salvos.",
   "tesoreria.ajustesComprobante.noSePudoGuardar": "Não foi possível salvar os ajustes. Tente novamente.",
   "tesoreria.ajustesComprobante.noSePudoCargar": "Não foi possível carregar os ajustes. Feche a janela e tente novamente.",
+  "tesoreria.ajustesComprobante.bloquearRepetidos": "Não permitir registrar comprovante repetido",
+  "tesoreria.ajustesComprobante.bloquearRepetidosAyuda": "Se a referência ou o arquivo já foi usado em outro pagamento vigente, o pagamento não é registrado. Desligado, apenas avisa.",
   "tesoreria.ajusteAlPeso.boton": "Ajuste de arredondamento",
   "tesoreria.ajusteAlPeso.titulo": "Ajuste de arredondamento",
   "tesoreria.ajusteAlPeso.ayuda": "Quando um pagamento deixa um saldo (ou sobra) muito pequeno, o Katuq o fecha sozinho com uma linha «Ajuste de arredondamento» e o pedido fica Aprovado. Ficam registrados o valor e quem aprovou o pagamento. Esse ajuste não conta como dinheiro recebido.",

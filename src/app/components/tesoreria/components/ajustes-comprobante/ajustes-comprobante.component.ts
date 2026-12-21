@@ -23,6 +23,8 @@ export class AjustesComprobanteComponent implements OnInit {
   errorCarga = false;
 
   obligatorio = false;
+  /** Ticket 1449: con «bloqueo», una referencia o un archivo ya usado no deja registrar el pago (por defecto solo avisa). */
+  bloquearRepetidos = false;
   antiguedadMaximaDias = 60;
   formasSinReferenciaTexto = '';
   cuentas: CuentaReceptora[] = [];
@@ -38,6 +40,7 @@ export class AjustesComprobanteComponent implements OnInit {
     this.treasury.getComprobanteConfig(true).subscribe({
       next: (c) => {
         this.obligatorio = c.obligatorio === true;
+        this.bloquearRepetidos = c.validaciones === 'bloqueo';
         this.antiguedadMaximaDias = Number(c.antiguedadMaximaDias) || 60;
         this.formasSinReferenciaTexto = (c.formasSinReferencia || []).join(', ');
         this.cuentas = (c.todasLasCuentas || c.cuentasReceptoras || []).map((x) => ({ ...x, activa: x.activa !== false }));
@@ -80,7 +83,7 @@ export class AjustesComprobanteComponent implements OnInit {
     const formas = this.formasSinReferenciaTexto.split(',').map((f) => f.trim()).filter(Boolean);
     this.treasury
       .saveComprobanteConfig({
-        comprobante: { obligatorio: this.obligatorio, antiguedadMaximaDias: Number(this.antiguedadMaximaDias), formasSinReferencia: formas },
+        comprobante: { obligatorio: this.obligatorio, validaciones: this.bloquearRepetidos ? 'bloqueo' : 'alerta', antiguedadMaximaDias: Number(this.antiguedadMaximaDias), formasSinReferencia: formas },
         cuentasReceptoras: this.cuentas,
       })
       .subscribe({

@@ -65,6 +65,7 @@ export interface CuentaReceptora {
 export interface ComprobanteConfigVista {
   success: boolean;
   obligatorio: boolean;
+  validaciones?: 'alerta' | 'bloqueo';
   antiguedadMaximaDias: number;
   formasSinReferencia: string[];
   cuentasReceptoras: CuentaReceptora[];
@@ -73,7 +74,7 @@ export interface ComprobanteConfigVista {
 
 /** Ticket 1449: cuerpo de PUT /comprobante/config. */
 export interface ComprobanteConfigPayload {
-  comprobante?: { obligatorio?: boolean; antiguedadMaximaDias?: number; formasSinReferencia?: string[] };
+  comprobante?: { obligatorio?: boolean; validaciones?: 'alerta' | 'bloqueo'; antiguedadMaximaDias?: number; formasSinReferencia?: string[] };
   cuentasReceptoras?: CuentaReceptora[];
 }
 

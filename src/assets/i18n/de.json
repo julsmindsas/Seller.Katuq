@@ -11717,6 +11717,8 @@
     "tesoreria.ajustesComprobante.guardado": "Einstellungen gespeichert.",
     "tesoreria.ajustesComprobante.noSePudoGuardar": "Die Einstellungen konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.",
     "tesoreria.ajustesComprobante.noSePudoCargar": "Die Einstellungen konnten nicht geladen werden. Schliessen Sie das Fenster und versuchen Sie es erneut.",
+  "tesoreria.ajustesComprobante.bloquearRepetidos": "Doppelten Beleg nicht zulassen",
+  "tesoreria.ajustesComprobante.bloquearRepetidosAyuda": "Wurde Referenz oder Datei schon in einer gültigen Zahlung verwendet, wird die Zahlung nicht erfasst. Aus: nur Warnung.",
     "tesoreria.ajusteAlPeso.boton": "Rundungsausgleich",
     "tesoreria.ajusteAlPeso.titulo": "Rundungsausgleich",
     "tesoreria.ajusteAlPeso.ayuda": "Wenn eine Zahlung einen sehr kleinen Restbetrag (oder Überschuss) hinterlässt, schliesst Katuq ihn automatisch mit einer Zeile «Rundungsausgleich» und die Bestellung wird Genehmigt. Betrag und genehmigende Person werden gespeichert. Dieser Ausgleich zählt nicht als erhaltenes Geld.",

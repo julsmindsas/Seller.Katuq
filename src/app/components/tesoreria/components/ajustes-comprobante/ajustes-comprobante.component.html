@@ -16,6 +16,11 @@
       <span class="tk-ajc-casilla-texto"><strong>{{ 'tesoreria.ajustesComprobante.obligatorio' | translate }}</strong><br>{{ 'tesoreria.ajustesComprobante.obligatorioAyuda' | translate }}</span>
     </label>
 
+    <label class="tk-ajc-casilla" for="tk-ajc-bloqueo">
+      <input id="tk-ajc-bloqueo" type="checkbox" [(ngModel)]="bloquearRepetidos">
+      <span class="tk-ajc-casilla-texto"><strong>{{ 'tesoreria.ajustesComprobante.bloquearRepetidos' | translate }}</strong><br>{{ 'tesoreria.ajustesComprobante.bloquearRepetidosAyuda' | translate }}</span>
+    </label>
+
     <div class="row g-3 mt-1">
       <div class="col-md-4">
         <label class="form-label" for="tk-ajc-dias">{{ 'tesoreria.ajustesComprobante.dias' | translate }}</label>

@@ -11897,6 +11897,8 @@
   "tesoreria.ajustesComprobante.guardado": "Settings saved.",
   "tesoreria.ajustesComprobante.noSePudoGuardar": "The settings could not be saved. Please try again.",
   "tesoreria.ajustesComprobante.noSePudoCargar": "The settings could not be loaded. Close the window and try again.",
+  "tesoreria.ajustesComprobante.bloquearRepetidos": "Block repeated receipts",
+  "tesoreria.ajustesComprobante.bloquearRepetidosAyuda": "If the reference or file was already used in another active payment, the payment is not registered. Off: only a warning.",
   "tesoreria.ajusteAlPeso.boton": "Rounding adjustment",
   "tesoreria.ajusteAlPeso.titulo": "Rounding adjustment",
   "tesoreria.ajusteAlPeso.ayuda": "When a payment leaves a very small balance (or surplus), Katuq closes it automatically with a “Rounding adjustment” line and the order becomes Approved. The amount and who approved the payment are recorded. This adjustment does not count as money received.",

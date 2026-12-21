@@ -11717,6 +11717,8 @@
   "tesoreria.ajustesComprobante.guardado": "Ajustes guardados.",
   "tesoreria.ajustesComprobante.noSePudoGuardar": "No se pudieron guardar los ajustes. Intenta de nuevo.",
   "tesoreria.ajustesComprobante.noSePudoCargar": "No se pudieron cargar los ajustes. Cierra la ventana e intenta de nuevo.",
+  "tesoreria.ajustesComprobante.bloquearRepetidos": "No dejar registrar un comprobante repetido",
+  "tesoreria.ajustesComprobante.bloquearRepetidosAyuda": "Si la referencia o el archivo ya se usó en otro pago vigente, el pago no se registra. Apagado, solo se avisa.",
   "tesoreria.ajusteAlPeso.boton": "Ajuste al peso",
   "tesoreria.ajusteAlPeso.titulo": "Ajuste al peso",
   "tesoreria.ajusteAlPeso.ayuda": "Cuando un pago deja un saldo (o un sobrante) muy pequeño, Katuq lo cierra solo con una línea «Ajuste al peso» y el pedido queda Aprobado. Queda registrado el valor y quién aprobó el pago. Ese ajuste no cuenta como dinero recibido.",

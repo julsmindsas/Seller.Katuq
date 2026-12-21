@@ -452,5 +452,6 @@
   {"fecha": "2026-12-21T23:50:00Z", "tipo": "MEJORA", "modulos": ["ventas"], "texto": "Si corriges el teléfono, el correo o la dirección de entrega en un pedido, ahora también se actualizan en la ficha del cliente, y el historial del pedido anota quién lo cambió."},
   {"fecha": "2026-12-21T23:55:00Z", "tipo": "NUEVO", "modulos": ["tesoreria"], "texto": "Ahora Tesorería puede cerrar con ajuste un pedido al que solo le falta (o le sobra) una cantidad pequeña, dejando el motivo escrito."},
   {"fecha": "2026-12-22T00:05:00Z", "tipo": "NUEVO", "modulos": ["tesoreria"], "texto": "En Ajuste al peso ahora puedes elegir las cuentas contables y ver, mes a mes, cuánto se perdonó y cuánto sobró, con descarga en Excel."},
-  {"fecha": "2026-12-22T00:10:00Z", "tipo": "NUEVO", "modulos": ["tesoreria"], "texto": "Si un cliente paga de más, ahora puedes guardar lo que sobra como saldo a favor suyo, al registrar el pago a varios pedidos o desde el aviso de pago de más."}
+  {"fecha": "2026-12-22T00:10:00Z", "tipo": "NUEVO", "modulos": ["tesoreria"], "texto": "Si un cliente paga de más, ahora puedes guardar lo que sobra como saldo a favor suyo, al registrar el pago a varios pedidos o desde el aviso de pago de más."},
+  {"fecha": "2026-12-22T00:15:00Z", "tipo": "NUEVO", "modulos": ["tesoreria"], "texto": "En los ajustes del comprobante ya puedes elegir que no se registre un pago cuya referencia o archivo ya se usó en otro pago."}
 ]
