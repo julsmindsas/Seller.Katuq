@@ -206,6 +206,10 @@ export class DashboardHomeComponent implements OnInit, OnDestroy {
     this.router.navigate(['/dashboards/por-revisar']);
   }
 
+  openCuadre(): void {
+    this.router.navigate(['/dashboards/cuadre']);
+  }
+
   openClassic(): void {
     this.router.navigate(['/dashboards/classic']);
   }

@@ -53,6 +53,7 @@ export const SOURCE_CATALOG: SourceDef[] = [
     measures: [
       { id: 'pedido_doc_id', label: 'Pedidos', aggs: ['count', 'count_distinct'], format: 'number' },
       { id: 'total_pedido', label: 'Total de pedidos', aggs: ['sum', 'avg', 'min', 'max'], format: 'currency' },
+      { id: 'venta_neta', label: 'Venta neta', aggs: ['sum', 'avg'], format: 'currency' },
       { id: 'subtotal', label: 'Subtotal', aggs: ['sum', 'avg'], format: 'currency' },
       { id: 'total_envio', label: 'Envíos', aggs: ['sum', 'avg'], format: 'currency' },
       { id: 'total_descuento', label: 'Descuentos', aggs: ['sum', 'avg'], format: 'currency' },

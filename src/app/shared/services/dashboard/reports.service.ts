@@ -9,6 +9,8 @@ import {
   ReportSpec,
   ReportResult,
   SavedReport,
+  CuadreRespuesta,
+  FrescuraRespuesta,
   SourceDef,
 } from '../../../components/dashboard/model/report-spec.interfaces';
 import { EstimacionConsulta } from '../../../components/dashboard/model/consulta-pesada';
@@ -60,6 +62,17 @@ export class ReportsService extends BaseService {
   getPorRevisar(desde: string, hasta: string, base: 'entrega' | 'creacion' = 'entrega'): Observable<PorRevisarRespuesta> {
     const params = new HttpParams().set('desde', desde).set('hasta', hasta).set('base', base);
     return this.getSinLoader<PorRevisarRespuesta>(`/v1/reports/por-revisar?${params.toString()}`);
+  }
+
+  /** «Cuadre con facturación» de un mes (AAAA-MM). Solo con cifras oficiales; sin el cargador de pantalla completa. */
+  getCuadre(mes: string): Observable<CuadreRespuesta> {
+    const params = new HttpParams().set('mes', mes);
+    return this.getSinLoader<CuadreRespuesta>(`/v1/reports/cuadre?${params.toString()}`);
+  }
+
+  /** ¿Alguna sincronización con el sistema contable está atrasada? Si falla, no se avisa nada. */
+  getFrescura(): Observable<FrescuraRespuesta | null> {
+    return this.getSinLoader<FrescuraRespuesta>('/v1/reports/frescura').pipe(catchError(() => of(null)));
   }
 
   /**

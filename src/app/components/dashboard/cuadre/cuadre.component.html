@@ -1,0 +1,84 @@
+<div class="cfg-pagina cuadre-pagina">
+  <header class="cfg-cabeza">
+    <div>
+      <p class="cfg-eyebrow">Reportes</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <h1 class="cfg-titulo">Cuadre con facturación</h1> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <p class="cfg-sub">Lo que vendiste en el mes contra lo que se facturó, y por qué se diferencian.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </div>
+    <div class="cfg-acciones">
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="volver()"><i class="fa fa-arrow-left" aria-hidden="true"></i> Reportes</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </div>
+  </header>
+
+  <div *ngIf="!disponible" class="cfg-aviso" role="note"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    El cuadre con facturación todavía no está activo en tu empresa. Pídele a Katuq que lo active.
+  </div>
+
+  <ng-container *ngIf="disponible">
+    <app-aviso-frescura></app-aviso-frescura>
+
+    <div class="cuadre-filtro">
+      <label for="cuadre-mes" class="cuadre-label">Mes</label> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <input id="cuadre-mes" type="month" class="cuadre-input" [(ngModel)]="mes" (change)="ver()" [max]="mes" />
+      <button type="button" class="cfg-btn" (click)="ver()" [disabled]="cargando">Ver cuadre</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </div>
+
+    <div *ngIf="cargando" class="cfg-vacio" aria-live="polite"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Calculando el cuadre… </div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <div *ngIf="error" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ error }}</div>
+
+    <ng-container *ngIf="respuesta as r">
+      <div *ngIf="r.mensaje" class="cfg-vacio">
+        <i class="fa fa-file-text-o" aria-hidden="true"></i>
+        <p>{{ r.mensaje }}</p>
+      </div>
+
+      <ng-container *ngIf="!r.mensaje">
+        <section class="cuadre-kpis">
+          <div class="cuadre-kpi">
+            <span class="cuadre-kpi-label">Ventas del mes</span> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+            <strong class="cuadre-kpi-valor">{{ pesos(r.ventas) }}</strong>
+            <span class="cuadre-kpi-nota">{{ r.pedidos.cuentan }} pedidos cuentan; {{ r.pedidos.noCuentan }} no. <!-- i18n-ignorar: texto nuevo, sin traducir --></span>
+          </div>
+          <div class="cuadre-kpi">
+            <span class="cuadre-kpi-label">Venta neta (sin IVA ni envío)</span> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+            <strong class="cuadre-kpi-valor">{{ pesos(r.ventaNeta) }}</strong>
+          </div>
+        </section>
+
+        <section *ngFor="let f of r.fuentes" class="cuadre-fuente">
+          <h2 class="cuadre-fuente-titulo">{{ f.nombre }}</h2>
+          <p class="cuadre-resumen" [class.es-cuadra]="f.cuadre.cuadra">
+            <i class="fa" [ngClass]="f.cuadre.cuadra ? 'fa-check-circle' : 'fa-exclamation-circle'" aria-hidden="true"></i>
+            {{ f.resumen }}
+          </p>
+          <div *ngIf="f.frescura as fr" class="cuadre-fresco">
+            <i class="fa fa-clock-o" aria-hidden="true"></i>
+            <span *ngIf="fr.ultimaSincronizacion">Última sincronización: {{ fr.ultimaSincronizacion | date: 'd MMM y, h:mm a' }}.</span> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+            <span *ngIf="fr.atrasada" class="cuadre-atraso">{{ fr.aviso }}</span>
+          </div>
+          <dl class="cuadre-cifras">
+            <div><dt>Ventas</dt><dd>{{ pesos(f.cuadre.ventas) }}</dd></div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+            <div><dt>Facturado</dt><dd>{{ pesos(f.facturado.facturas) }}</dd></div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+            <div><dt>Notas crédito</dt><dd>−{{ pesos(f.facturado.notasCredito) }}</dd></div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+            <div><dt>Facturado neto</dt><dd>{{ pesos(f.facturado.neto) }}</dd></div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+            <div class="cuadre-dif"><dt>Diferencia</dt><dd>{{ pesos(f.cuadre.diferencia) }}</dd></div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          </dl>
+
+          <div *ngFor="let c of causasDe(f)" class="cuadre-causa">
+            <div class="cuadre-causa-cabeza">
+              <span class="cuadre-causa-titulo">{{ c.titulo }}</span>
+              <span class="cuadre-causa-total">{{ pesos(c.causa.total) }}<ng-container *ngIf="c.causa.cantidad"> · {{ c.causa.cantidad }} <!-- i18n-ignorar: texto nuevo, sin traducir -->docs.</ng-container></span>
+            </div>
+            <p class="cuadre-causa-ayuda">{{ c.causa.nota || c.ayuda }}</p>
+            <ul *ngIf="c.causa.documentos?.length" class="cuadre-docs">
+              <li *ngFor="let d of c.causa.documentos">{{ linea(d) }}</li>
+            </ul>
+            <p *ngIf="c.causa.hayMas" class="cuadre-causa-ayuda">Hay más documentos de los que se muestran: los de mayor valor van primero.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          </div>
+        </section>
+
+        <p class="cuadre-pie">Calculado el {{ r.calculadoAt | date: 'd MMM y, h:mm a' }} con la definición de venta {{ r.reglaVersion }}. <!-- i18n-ignorar: texto nuevo, sin traducir --></p>
+      </ng-container>
+    </ng-container>
+  </ng-container>
+</div>

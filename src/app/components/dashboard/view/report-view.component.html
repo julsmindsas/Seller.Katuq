@@ -80,6 +80,31 @@
     <!-- Viz area -->
     <main class="view-body">
 
+      <app-aviso-frescura></app-aviso-frescura>
+
+      <!-- Ticket 1346 (D-551 6.3): el reporte se guardó con otra definición de venta; se avisa en vez de dejar que la cifra sorprenda. -->
+      <div *ngIf="cifraCambio" class="aviso-regla" role="status">
+        <p class="aviso-regla-texto"><i class="fa fa-info-circle" aria-hidden="true"></i> La cifra de este reporte cambió porque la definición de venta se actualizó desde que lo guardaste.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <div class="aviso-regla-acciones">
+          <button type="button" class="cfg-btn cfg-btn--sec rb-btn" (click)="alternarDiferencia()" [attr.aria-expanded]="verDiferencia">{{ verDiferencia ? 'Ocultar la diferencia' : 'Ver la diferencia' }}</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <button type="button" class="cfg-btn rb-btn" (click)="entenderCambio()">Entendido</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        </div>
+        <div *ngIf="verDiferencia" class="aviso-regla-detalle">
+          <ng-container *ngIf="definicionVenta as d; else sinDefinicion">
+            <p><strong>{{ d.nombre }}</strong>: {{ d.frase }}</p>
+            <p class="aviso-regla-sub">Cuenta como venta:</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+            <ul><li *ngFor="let x of d.incluye">{{ x }}</li></ul>
+            <p class="aviso-regla-sub">No cuenta:</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+            <ul><li *ngFor="let x of d.excluye">{{ x }}</li></ul>
+          </ng-container>
+          <ng-template #sinDefinicion><p>Cargando la definición…</p></ng-template> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <p>
+            <button type="button" class="enlace-regla" (click)="irA('/dashboards/por-revisar')">Ver los datos por revisar</button> · <!-- i18n-ignorar: texto nuevo, sin traducir -->
+            <button type="button" class="enlace-regla" (click)="irA('/dashboards/cuadre')">Ver el cuadre con facturación</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          </p>
+        </div>
+      </div>
+
       <div *ngIf="errorMsg" class="view-error">
         <i class="fa fa-exclamation-triangle me-1"></i>{{ errorMsg | translate }}
       </div>

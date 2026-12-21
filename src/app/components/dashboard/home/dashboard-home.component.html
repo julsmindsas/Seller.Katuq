@@ -16,6 +16,9 @@
       <button *ngIf="porRevisarDisponible" type="button" class="cfg-btn cfg-btn--sec" (click)="openPorRevisar()">
         <i class="fa fa-search" aria-hidden="true"></i> {{ 'dashboard.porRevisar.titulo' | translate }}
       </button>
+      <button *ngIf="porRevisarDisponible" type="button" class="cfg-btn cfg-btn--sec" (click)="openCuadre()" title="La venta del mes contra lo facturado"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <i class="fa fa-balance-scale" aria-hidden="true"></i> Cuadre con facturación <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </button>
       <button type="button" class="cfg-btn" (click)="newReport()">
         <i class="fa fa-plus"></i> {{ 'dashboard.home.newReport' | translate }}
       </button>

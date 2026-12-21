@@ -14,10 +14,12 @@ import { aplicarFechas, BaseDeFecha, quitarFiltrosDeFecha } from '../model/spec-
 import { CacheResultados, claveDeConsulta } from '../model/cache-resultado';
 import { HoraDatosMemo, PartesHoraDatos } from '../model/hora-datos';
 
+import { laCifraCambio } from '../model/regla-version';
 import { ReportsService } from '../../../shared/services/dashboard/reports.service';
 import { findDimension, findMeasure, findSource } from '../model/source-catalog';
 import { applyCalculatedMeasures } from '../model/calc-engine';
 import {
+  MetricaDefinicion,
   DimensionRef,
   MeasureRef,
   ReportColumn,
@@ -144,6 +146,41 @@ export class ReportViewComponent implements OnInit, OnDestroy {
   }
 
   /** Vuelve a correr el reporte después de cancelar o de un corte por tiempo. */
+  /** ¿La definición de venta cambió desde que se guardó este reporte? (ticket 1346) */
+  get cifraCambio(): boolean {
+    return !this.avisoReglaOculto && laCifraCambio(this.savedReport?.reglaVersion, this.result?.meta?.reglaVersion);
+  }
+
+  avisoReglaOculto = false;
+  verDiferencia = false;
+  definicionVenta: MetricaDefinicion | null = null;
+
+  /** «Ver la diferencia»: muestra la definición de venta de hoy (qué cuenta y qué no) y a dónde ir a revisar. */
+  alternarDiferencia(): void {
+    this.verDiferencia = !this.verDiferencia;
+    if (this.verDiferencia && !this.definicionVenta) {
+      this.reportsService.getMetricas().pipe(takeUntil(this.destroy$)).subscribe((d) => {
+        this.definicionVenta = d?.metricas.find((m) => m.id === 'ventas') || null;
+      });
+    }
+  }
+
+  /** «Entendido»: el dueño vuelve a guardar el reporte (el servidor anota la definición de hoy); los demás solo lo ocultan. */
+  entenderCambio(): void {
+    this.avisoReglaOculto = true;
+    const r = this.savedReport;
+    if (!r?.id || !r.spec) return;
+    let yo = '';
+    try { yo = String(JSON.parse(localStorage.getItem('user') || '{}')?.email || '').toLowerCase(); } catch { /* sin sesión */ }
+    if (yo && String(r.ownerEmail || '').toLowerCase() === yo) {
+      this.reportsService.save(r).pipe(takeUntil(this.destroy$), catchError(() => of(null))).subscribe();
+    }
+  }
+
+  irA(ruta: string): void {
+    this.router.navigate([ruta]);
+  }
+
   calcularDeNuevo(): void {
     if (this.savedReport && !this.running) this.runQuery(this.savedReport, true);
   }
