@@ -804,6 +804,25 @@
 
 // ---- Insignias (D4): pequeñas y del mismo tamaño. NUEVO en el par primario; PRONTO en el de alerta ----
 // `span.ng-star-inserted` (_reset.scss) pinta de azul todo span creado por *ngIf: color y tamaño propios.
+// Ticket 1395 (E7.1): contador de pedidos de catálogo por pre-aprobar. Color y tamaño propios por la trampa de span.ng-star-inserted.
+.sidebar-container .fila-contador {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  margin-right: 4px;
+  border-radius: 20px;
+  background: #5F3FE0;
+  color: #FFFFFF !important;
+  font-size: 12px !important;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: normal;
+}
+
 .sidebar-container .fila-insignia {
   display: inline-flex;
   align-items: center;

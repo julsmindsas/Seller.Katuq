@@ -1,4 +1,6 @@
 import { Component, OnDestroy, OnInit } from "@angular/core";
+import { ActivatedRoute } from "@angular/router";
+import { ContadorCatalogosService } from "src/app/shared/services/contador-catalogos.service";
 import { ToastrService } from "ngx-toastr";
 import Swal from "sweetalert2";
 import { CatalogosLinkService } from "../catalogos-link.service";
@@ -31,9 +33,13 @@ export class CatalogoLinkPedidosComponent implements OnInit, OnDestroy {
   private conocidos = new Set<string>();
   private primeraCarga = true;
 
-  constructor(private service: CatalogosLinkService, private toastr: ToastrService) {}
+  /** Ticket 1390: «Ver pedidos» del detalle de un catálogo abre la bandeja filtrada a ese catálogo (?catalogo=). */
+  catalogoId = "";
+
+  constructor(private service: CatalogosLinkService, private toastr: ToastrService, private route: ActivatedRoute, private contador: ContadorCatalogosService) {}
 
   ngOnInit(): void {
+    this.catalogoId = String(this.route.snapshot.queryParamMap.get("catalogo") || "").slice(0, 150);
     this.cargar();
     this.temporizador = setInterval(() => this.cargar(true), 60000);
   }
@@ -66,7 +72,7 @@ export class CatalogoLinkPedidosComponent implements OnInit, OnDestroy {
 
   cargar(silencioso = false): void {
     if (!silencioso) this.cargando = true;
-    this.service.pedidos(this.estado === "todos" ? "todos" : "pendientes").subscribe({
+    this.service.pedidos(this.estado === "todos" ? "todos" : "pendientes", this.catalogoId || undefined).subscribe({
       next: (r) => {
         this.cargando = false; this.error = "";
         const nuevos = r.data.filter((f) => !this.conocidos.has(f.id) && ["Pendiente", "Pospendiente"].includes(f.estadoPago));
@@ -74,6 +80,7 @@ export class CatalogoLinkPedidosComponent implements OnInit, OnDestroy {
         r.data.forEach((f) => this.conocidos.add(f.id));
         this.primeraCarga = false;
         this.filas = r.data; this.pendientes = r.pendientes;
+        if (!this.catalogoId) this.contador.fijar(r.pendientes); // la insignia del menú siempre cuenta todos los catálogos
       },
       error: (e) => { this.cargando = false; if (!silencioso) this.error = mensajeDeError(e, "No pudimos cargar los pedidos."); },
     });
@@ -98,7 +105,7 @@ export class CatalogoLinkPedidosComponent implements OnInit, OnDestroy {
     return f.telefono ? `https://wa.me/57${f.telefono.replace(/^57/, "")}?text=${encodeURIComponent(texto)}` : "";
   }
 
-  private ejecutar(f: PedidoCatalogo, accion: "pre-aprobar" | "pedir-comprobante" | "rechazar" | "reenviar-pago", ok: string, cuerpo: { motivo?: string } = {}): void {
+  private ejecutar(f: PedidoCatalogo, accion: "pre-aprobar" | "pedir-comprobante" | "rechazar" | "reenviar-pago" | "facturar", ok: string, cuerpo: { motivo?: string } = {}): void {
     this.trabajando.add(f.id);
     this.service.accionPedido(f.id, accion, cuerpo).subscribe({
       next: () => { this.trabajando.delete(f.id); this.toastr.success(ok); this.cargar(true); },
@@ -117,6 +124,16 @@ export class CatalogoLinkPedidosComponent implements OnInit, OnDestroy {
 
   preAprobar(f: PedidoCatalogo): void { this.ejecutar(f, "pre-aprobar", "Pedido pre-aprobado. El comprador ya fue avisado."); }
   pedirComprobante(f: PedidoCatalogo): void { this.ejecutar(f, "pedir-comprobante", "Le pedimos el comprobante al comprador."); }
+  /** E7.10: factura electrónica del pedido ya pre-aprobado (el mismo camino de «Facturar» de Todos los pedidos). */
+  async facturar(f: PedidoCatalogo): Promise<void> {
+    const r = await Swal.fire({
+      title: `Facturar ${f.nroPedido}`, text: "Se crea la factura electrónica y se envía a la DIAN. Después no se borra: solo se anula con una nota crédito.",
+      icon: "question", showCancelButton: true, confirmButtonText: "Facturar", cancelButtonText: "Volver",
+    });
+    if (r.isConfirmed) this.ejecutar(f, "facturar", "Factura emitida.");
+  }
+  puedeFacturar(f: PedidoCatalogo): boolean { return f.estadoPago === "PreAprobado" && !f.factura; }
+
   reenviarPago(f: PedidoCatalogo): void { this.ejecutar(f, "reenviar-pago", "Enlace de pago nuevo generado."); }
 
   async rechazar(f: PedidoCatalogo): Promise<void> {

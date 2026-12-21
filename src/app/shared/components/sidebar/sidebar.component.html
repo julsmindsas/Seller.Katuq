@@ -253,6 +253,7 @@
           [attr.title]="fila.titulo | translate">{{fila.titulo | translate}}</span>
     <span class="fila-der" *ngIf="!(compacto && fila.nivel === 2)">
       <span class="fila-slot-insignia">
+        <span class="fila-contador" *ngIf="esRutaCatalogos(fila.ruta) && pendientesCatalogos > 0" [attr.title]="pendientesCatalogos + ' pedidos por pre-aprobar'" [attr.aria-label]="pendientesCatalogos + ' pedidos por pre-aprobar'">{{ pendientesCatalogos > 99 ? '99+' : pendientesCatalogos }}</span>
         <span class="fila-insignia"
               *ngIf="fila.insignia"
               [class.fila-insignia--pronto]="fila.insignia.tono === 'pronto'">{{fila.insignia.texto | translate}}</span>

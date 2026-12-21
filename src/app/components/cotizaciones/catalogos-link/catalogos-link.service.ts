@@ -55,7 +55,7 @@ export class CatalogosLinkService extends BaseService {
     return this.get<RespuestaCatalogos<PedidoCatalogo[]> & { pendientes: number }>(`/v1/catalogos/pedidos?${q}`);
   }
 
-  accionPedido(id: string, accion: "pre-aprobar" | "pedir-comprobante" | "rechazar" | "reenviar-pago", cuerpo: { motivo?: string } = {}): Observable<RespuestaCatalogos<any>> {
+  accionPedido(id: string, accion: "pre-aprobar" | "pedir-comprobante" | "rechazar" | "reenviar-pago" | "facturar", cuerpo: { motivo?: string } = {}): Observable<RespuestaCatalogos<any>> {
     return this.post<RespuestaCatalogos<any>>(`/v1/catalogos/pedidos/${encodeURIComponent(id)}/${accion}`, cuerpo);
   }
 

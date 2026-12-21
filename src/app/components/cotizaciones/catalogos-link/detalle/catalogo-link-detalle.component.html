@@ -16,6 +16,10 @@
       <button class="cfg-btn cfg-btn--sec" type="button" (click)="volver()">
         <i class="fa fa-arrow-left"></i><span>Volver</span>
       </button>
+      <!-- Ticket 1390 (E2): los pedidos que llegaron por este catálogo -->
+      <a *ngIf="catalogo && !esNuevo && catalogo.id" class="cfg-btn cfg-btn--sec" routerLink="/cotizaciones/catalogos/pedidos" [queryParams]="{ catalogo: catalogo.id }">
+        <i class="fa fa-inbox"></i><span>Ver pedidos</span>
+      </a>
       <!-- Ticket 1395 (E7.5): copia del catálogo guardado, sin link ni contadores -->
       <button *ngIf="catalogo && !esNuevo" class="cfg-btn cfg-btn--sec" type="button"
               [disabled]="duplicando" (click)="duplicar()">

@@ -9,6 +9,7 @@
       <a class="cfg-btn cfg-btn--sec" routerLink="..">Volver a catálogos</a>
     </div>
   </header>
+  <p class="cfg-aviso" *ngIf="catalogoId">Mostrando solo los pedidos de este catálogo. <a class="enlace" routerLink="/cotizaciones/catalogos/pedidos">Ver todos</a></p>
 
   <section class="cfg-card">
     <div class="barra">
@@ -70,11 +71,13 @@
           </div>
           <span class="pedido__linea">{{ f.comprador || 'Sin nombre' }} · {{ f.total | currency: 'COP':'symbol-narrow':'1.0-0' }} · {{ f.formaDePago || 'Sin medio de pago' }}</span>
           <span class="pedido__linea pedido__linea--suave">{{ f.fecha | date: 'd MMM, h:mm a' }}<ng-container *ngIf="f.sellerId"> · Comercial: {{ f.sellerId }}</ng-container><ng-container *ngIf="f.reservaVenceEn"> · Stock apartado hasta {{ f.reservaVenceEn | date: 'd MMM, h:mm a' }}</ng-container></span>
+          <span class="pedido__linea pedido__linea--suave" *ngIf="f.factura">Facturado<ng-container *ngIf="f.factura.numero"> · {{ f.factura.numero }}</ng-container></span>
           <span class="pedido__linea pedido__linea--suave" *ngIf="f.comprobante">Comprobante recibido {{ f.comprobante.subidoEn | date: 'd MMM, h:mm a' }}</span>
           <span class="pedido__linea pedido__linea--suave" *ngIf="f.motivoRechazo">Motivo: {{ f.motivoRechazo }}</span>
         </div>
         <div class="pedido__acciones">
           <button type="button" class="cfg-btn" *ngIf="esPendiente(f)" [disabled]="trabajando.has(f.id)" (click)="preAprobar(f)">Pre-aprobar</button>
+          <button type="button" class="cfg-btn" *ngIf="puedeFacturar(f)" [disabled]="trabajando.has(f.id)" (click)="facturar(f)">Facturar</button>
           <a class="cfg-btn cfg-btn--sec" *ngIf="whatsapp(f)" [href]="whatsapp(f)" target="_blank" rel="noopener">WhatsApp</a>
           <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="f.comprobante" [disabled]="trabajando.has(f.id)" (click)="verComprobante(f)">Ver comprobante</button>
           <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="esPendiente(f) && !f.pagoRecibido && !f.comprobante" [disabled]="trabajando.has(f.id)" (click)="pedirComprobante(f)">Pedir comprobante</button>

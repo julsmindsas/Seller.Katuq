@@ -96,6 +96,8 @@ export interface PedidoCatalogo {
   telefono?: string; reservaVenceEn?: string | null; motivoRechazo?: string | null; utm?: Record<string, string> | null;
   /** E6.8: comprobante de transferencia que subió el comprador. */
   comprobante?: { tipo: string; subidoEn: string } | null;
+  /** E7.10: factura electrónica ya emitida. */
+  factura?: { numero: string | null } | null;
 }
 
 /** Producto tal como lo ve el comprador (`utils/vitrinaProducto.js`). */
