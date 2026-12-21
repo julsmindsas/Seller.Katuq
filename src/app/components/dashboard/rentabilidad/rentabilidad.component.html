@@ -1,0 +1,90 @@
+<div class="cfg-pagina rent-pagina">
+  <header class="cfg-cabeza">
+    <div>
+      <p class="cfg-eyebrow">Reportes</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <h1 class="cfg-titulo">Rentabilidad</h1> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <p class="cfg-sub">Cuánto te deja cada producto o canal, no solo cuánto vende.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </div>
+    <div class="cfg-acciones">
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="volver()"><i class="fa fa-arrow-left" aria-hidden="true"></i> Reportes</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </div>
+  </header>
+
+  <div *ngIf="!puede" class="cfg-aviso" role="note"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    La rentabilidad solo la ven los roles que pueden ver costos y márgenes. Pídele acceso a un administrador.
+  </div>
+
+  <ng-container *ngIf="puede">
+    <nav class="rent-vistas" aria-label="Preguntas de rentabilidad"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <button *ngFor="let v of vistas" type="button" class="rent-vista" [class.es-activa]="v.id === vista.id" (click)="elegirVista(v)">{{ v.titulo }}</button>
+    </nav>
+    <p class="rent-ayuda">{{ vista.ayuda }}</p>
+
+    <div class="rent-periodos" role="group" aria-label="Período"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <button *ngFor="let p of periodos" type="button" class="rent-chip" [class.es-activo]="p.id === periodo" (click)="elegirPeriodo(p.id)">{{ p.titulo }}</button>
+    </div>
+
+    <div *ngIf="cargando" class="cfg-vacio" aria-live="polite"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Calculando… </div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <div *ngIf="error" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ error }}</div>
+
+    <ng-container *ngIf="datos as r">
+      <div *ngIf="!r.calidad.confiable" class="cfg-aviso cfg-aviso--peligro" role="alert"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <strong>Cifra no confiable todavía.</strong> {{ r.calidad.pctVentaSinCosto | number: '1.0-1' }} % de la venta es de productos sin costo cargado (el máximo es {{ r.calidad.umbralPct }} %).
+        <button type="button" class="cfg-btn cfg-btn--sec rent-completar" (click)="completarCostos()">Completar costos</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </div>
+      <p *ngIf="lectura" class="rent-lectura"><i class="fa fa-comment-o" aria-hidden="true"></i> {{ lectura }}</p>
+
+      <section class="rent-kpis" aria-label="Totales"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <article class="rent-kpi"><span class="rent-etq">Venta neta</span><strong>{{ pesos(r.totales.ventaNeta) }}</strong></article> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <article class="rent-kpi"><span class="rent-etq">Costo de lo vendido</span><strong>{{ pesos(r.totales.costo) }}</strong></article> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <article class="rent-kpi"><span class="rent-etq">Utilidad bruta</span><strong>{{ pesos(r.totales.utilidad) }}</strong></article> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <article class="rent-kpi"><span class="rent-etq">Margen bruto</span><strong>{{ porcentaje(r.totales.margenPct) }}</strong></article> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </section>
+
+      <div *ngIf="!r.filas.length && r.pedidos" class="cfg-vacio"><i class="fa fa-search" aria-hidden="true"></i><p>Con esta pregunta no hay nada que mostrar en el período.</p></div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <div *ngIf="r.filas.length" class="rent-tabla-caja">
+        <table class="rent-tabla">
+          <thead>
+            <tr>
+              <th scope="col">{{ etiquetaAgrupar(r.agrupar) }}</th> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+              <th scope="col" class="num">Unidades</th> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+              <th scope="col" class="num">Venta neta</th> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+              <th scope="col" class="num">Costo</th> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+              <th scope="col" class="num">Utilidad</th> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+              <th scope="col" class="num">Margen</th> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+              <th scope="col" class="num">Descuentos</th> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let f of r.filas" [class.es-incompleta]="!f.completo">
+              <th scope="row">{{ f.nombre }}<span *ngIf="!f.completo" class="rent-parcial" title="Parte de esta venta no tiene costo cargado"> · incompleto</span></th> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+              <td class="num">{{ f.unidades | number: '1.0-0' }}</td>
+              <td class="num">{{ pesos(f.ventaNeta) }}</td>
+              <td class="num">{{ pesos(f.costo) }}</td>
+              <td class="num">{{ pesos(f.utilidad) }}</td>
+              <td class="num">{{ porcentaje(f.margenPct) }}<span *ngIf="vista.destaca === 'descuentos' && f.margenSinDescuentosPct !== null" class="rent-sub"> (sin descuentos {{ porcentaje(f.margenSinDescuentosPct) }})</span></td> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+              <td class="num">{{ pesos(f.descuentos) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p *ngIf="avisoComision(r) as ac" class="rent-nota"><i class="fa fa-info-circle" aria-hidden="true"></i> {{ ac }}</p>
+      <p *ngIf="r.hayMas" class="rent-nota">Se muestran las primeras 50 filas.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+
+      <section *ngIf="r.calidad.lista.length" class="rent-sin-costo" aria-label="Productos sin costo"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <h2 class="rent-sub-titulo">Productos vendidos sin costo cargado ({{ r.calidad.productosSinCosto }})</h2> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <ul class="rent-lista">
+          <li *ngFor="let p of r.calidad.lista"><span>{{ p.producto }}<em *ngIf="p.referencia"> · {{ p.referencia }}</em></span><span>{{ pesos(p.ventaNeta) }}</span></li>
+        </ul>
+        <button type="button" class="cfg-btn cfg-btn--sec" (click)="completarCostos()"><i class="fa fa-pencil" aria-hidden="true"></i> Completar costos</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </section>
+
+      <details class="rent-metodo">
+        <summary>¿Cómo se calcula?</summary> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <p>{{ r.metodoDeCosto }}</p>
+        <ul><li><strong>Venta neta:</strong> {{ r.definiciones.ventaNeta }}</li><li><strong>Utilidad:</strong> {{ r.definiciones.utilidad }}</li><li><strong>Margen:</strong> {{ r.definiciones.margenPct }}</li></ul> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <p *ngIf="r.calidad.adicionesSinCosto" class="rent-nota">Hay {{ r.calidad.adicionesSinCosto }} adiciones vendidas sin costo registrado; cuentan como costo cero.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </details>
+    </ng-container>
+  </ng-container>
+</div>

@@ -83,7 +83,9 @@ function textosVisibles() {
 test('el recorrido ve texto: no pasa en falso por no leer nada', () => {
   const visibles = textosVisibles();
   assert.ok(visibles.length > 100, `solo ${visibles.length} textos revisados`);
-  assert.ok(visibles.some((v) => v.archivo.endsWith('report-view.component.html') && /Editar/.test(v.texto)), 'no leyó la vista de un reporte');
+  // La vista de un reporte traduce sus textos (`'comun.editar' | translate`), que van dentro de `{{ }}` y no se revisan:
+  // se comprueba que se leyó otro texto suyo (los títulos y avisos del encabezado).
+  assert.ok(visibles.some((v) => v.archivo.endsWith('report-view.component.html') && v.texto.length > 3), 'no leyó la vista de un reporte');
   assert.ok(visibles.some((v) => v.archivo.endsWith('report-labels.ts') && v.texto === 'Tabla dinámica'), 'no leyó los diccionarios de etiquetas');
   assert.ok(visibles.some((v) => v.archivo.endsWith('viz-table.component.ts') && /Limpiar filtros/.test(v.texto)), 'no leyó las plantillas en línea');
 });
@@ -108,10 +110,9 @@ test('el detector detecta: cada término prohibido de la lista se encuentra en u
  *  - `source-catalog.ts`: nombres de las fuentes contables de World Office (siglas WO, CxC, «aging»).
  * Al cerrar 6.2 esta lista se vacía y la prueba exige cero.
  */
-const PENDIENTES_6_2 = {
-  'components/dashboard/model/calc-engine.ts': 1,
-  'components/dashboard/model/source-catalog.ts': 20,
-};
+// 6.2 cerrada (ticket 1347): las etiquetas visibles son de negocio y las fórmulas guardadas se resuelven por
+// `claveFormula`; la lista de pendientes quedó vacía y la prueba exige cero.
+const PENDIENTES_6_2 = {};
 
 test('ninguna pantalla de Reportes muestra un término prohibido', () => {
   const hallazgos = [];

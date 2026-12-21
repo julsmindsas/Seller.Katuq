@@ -370,6 +370,27 @@ select:focus-visible { outline: 3px solid var(--ds-focus) !important; outline-of
   letter-spacing: normal;
 
   i { color: inherit; font-size: inherit; }
+  // `span.ng-star-inserted` global pinta de azul los span creados por *ngIf.
+  span { color: inherit; font-size: inherit; }
+
+  .btn-actualizar {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 6px;
+    padding: 2px 8px;
+    border: 1px solid var(--ds-line);
+    border-radius: 11px;
+    background: var(--ds-surface);
+    color: var(--ds-accent-ink);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: normal;
+    cursor: pointer;
+
+    &:hover { background: var(--ds-accent-soft); }
+    &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 1px; }
+  }
 }
 
 .result-empty,

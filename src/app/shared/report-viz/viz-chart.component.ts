@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { EChartsOption } from 'echarts';
 import { ReportColumn, ReportResult, VizType } from '../../components/dashboard/model/report-spec.interfaces';
 import {
@@ -25,7 +25,7 @@ const aNumero = (v: unknown): number => Number(Array.isArray(v) ? v[0] : v);
 @Component({
   selector: 'app-viz-chart',
   template: `
-    <div *ngIf="chartOption" echarts [options]="chartOption" class="chart-host" [style.height.px]="altura || null" [style.border-radius.px]="radio ?? null"></div>
+    <div *ngIf="chartOption" echarts [options]="chartOption" (chartClick)="alClic($event)" class="chart-host" [style.height.px]="altura || null" [style.border-radius.px]="radio ?? null"></div>
     <div *ngIf="!chartOption" class="chart-empty">Sin datos suficientes para graficar</div>
   `,
   styles: [
@@ -54,6 +54,16 @@ export class VizChartComponent {
   private _top: OpcionTop = null;
   private _nombreOtros = 'Otros';
   chartOption: EChartsOption | null = null;
+
+  /** Ronda 2 de 1345 (drill-down): un clic en una barra, punto o porción avisa con el valor de la primera dimensión. */
+  @Output() abrir = new EventEmitter<{ campo: string; valor: unknown }>();
+  private _campoX = '';
+  private _etiquetaARaw = new Map<string, string>();
+
+  alClic(e: { name?: string }): void {
+    const raw = e && e.name !== undefined ? this._etiquetaARaw.get(String(e.name)) : undefined;
+    if (raw !== undefined && this._campoX) this.abrir.emit({ campo: this._campoX, valor: raw });
+  }
 
   @Input() set result(r: ReportResult | null) {
     this._result = r;
@@ -162,6 +172,8 @@ export class VizChartComponent {
       }
     }
     const xKeys = Array.from(labelMap.keys());
+    this._campoX = xDim.field;
+    this._etiquetaARaw = new Map(Array.from(labelMap.entries()).map(([raw, etq]) => [etq, raw]));
     let labels = xKeys.map((k) => labelMap.get(k)!);
 
     if (this._chartType === 'pie') {

@@ -329,3 +329,91 @@
 .preview-meta .meta-sep { color: #c9c6dc; }
 .preview-meta .meta-info { color: var(--ds-accent-ink); }
 .preset-meta span { font-size: 11px; }
+
+// ── Ticket 1347: temas de plantillas, plantillas opacas y favoritos ───────────────────────────
+.tema-bloque { margin-top: 18px; }
+.tema-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ds-ink);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+
+  i { color: var(--ds-accent-ink); font-size: 14px; }
+}
+.preset-card.is-opaca {
+  opacity: .55;
+  cursor: not-allowed;
+
+  &:hover { border-color: var(--ds-line); box-shadow: none; transform: none; }
+}
+.preset-card:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+
+.filtro-favs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 10px;
+}
+.filtro-fav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid var(--ds-line);
+  border-radius: 11px;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: normal;
+  cursor: pointer;
+
+  i { color: var(--ds-accent-ink); font-size: 13px; }
+  &.is-activo { background: var(--ds-accent-soft); border-color: var(--ds-accent-ink); }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+}
+.fav-vacio { color: var(--ds-muted); font-size: 12px; letter-spacing: normal; }
+
+.report-card { position: relative; }
+.btn-estrella {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ds-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+
+  i { color: inherit; font-size: inherit; }
+  &.is-activa { color: var(--ds-accent-ink); }
+  &:hover { color: var(--ds-accent-ink); }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 1px; border-radius: 4px; }
+}
+.report-card-body { padding-right: 20px; }
+
+// ── Ticket 1344: «¿Qué quieres saber hoy?» ──────────────────────────────────────────────────
+.saber-hoy { margin: 0 0 22px; padding: 16px; border: 1px solid var(--ds-line); border-radius: 16px; background: var(--ds-surface); }
+.saber-cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;
+  h2 { margin: 0; color: var(--ds-ink); font-size: 17px !important; font-weight: 800; i { color: var(--ds-accent-ink); } } }
+.saber-paquete { display: flex; align-items: center; gap: 8px; }
+.saber-etq { color: var(--ds-muted); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.saber-sel { padding: 5px 10px; border: 1px solid var(--ds-line); border-radius: 11px; background: var(--ds-surface); color: var(--ds-ink); font-size: 13px; }
+.saber-temas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.saber-tema { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid var(--ds-line); border-radius: 11px; background: var(--ds-surface); color: var(--ds-ink); font-size: 13px; font-weight: 600; letter-spacing: normal; cursor: pointer;
+  i { color: var(--ds-accent-ink); font-size: 13px; }
+  &.is-elegido { background: var(--ds-accent-soft); border-color: var(--ds-accent-ink); } }
+.saber-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.saber-pregunta { display: flex; flex-direction: column; gap: 2px; width: 100%; height: 100%; padding: 12px 14px; border: 1px solid var(--ds-line); border-radius: 11px; background: var(--ds-surface); text-align: left; letter-spacing: normal; cursor: pointer;
+  &:hover { border-color: #d9cffb; box-shadow: 0 10px 24px -14px rgba(95, 63, 224, .35); }
+  &.is-destacada { background: var(--ds-accent-soft); } }
+.saber-q { color: var(--ds-ink); font-size: 14px; font-weight: 700; }
+.saber-d { color: var(--ds-muted); font-size: 12px; }
+.saber-tema:focus-visible, .saber-pregunta:focus-visible, .saber-sel:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }

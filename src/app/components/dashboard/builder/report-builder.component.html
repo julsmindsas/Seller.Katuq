@@ -24,6 +24,14 @@
         [title]="'dashboard.builder.to' | translate" [attr.aria-label]="'dashboard.builder.to' | translate" />
     </div>
 
+    <!-- Fecha que manda (ticket 1346): solo pedidos -->
+    <select *ngIf="source?.id === 'orders'" class="date-input" [(ngModel)]="baseFecha"
+      title="Qué fecha cuenta para el período: la de entrega, la de creación o la de la factura electrónica del pedido" aria-label="Fecha que manda"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <option value="entrega">Fecha de entrega</option> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <option value="creacion">Fecha de creación</option> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <option value="factura">Fecha de la factura (solo facturas emitidas desde Katuq)</option> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </select>
+
     <!-- Comparativo (Harmony Lens punto 5; ticket 1347: período anterior o mismo período del año pasado) -->
     <select class="date-input" [(ngModel)]="compareMode"
       [title]="'dashboard.builder.compareTitle' | translate" [attr.aria-label]="'dashboard.builder.compareTitle' | translate">
@@ -74,7 +82,7 @@
     <!-- Panel izquierdo: source + campos -->
     <aside class="panel-left">
       <div class="panel-section">
-        <label class="panel-label">Información de</label> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+        <label class="panel-label">Información de</label> <app-ayuda-campo texto="Qué parte de tu negocio quieres revisar: pedidos, productos, clientes, inventario o cartera. Cambia los datos que puedes usar abajo."></app-ayuda-campo> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
         <select class="panel-select" [ngModel]="source?.id" (ngModelChange)="selectSourceById($event)">
           <option *ngFor="let s of catalog" [value]="s.id">{{ cat(s.label) }}</option>
         </select>
@@ -82,7 +90,7 @@
       </div>
 
       <div class="panel-section" *ngIf="source">
-        <label class="panel-label">Datos para agrupar</label> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+        <label class="panel-label">Datos para agrupar</label> <app-ayuda-campo texto="Son las formas de separar tus cifras: por mes, por producto, por cliente, por canal… Arrástralos a «Agrupar por» o «Comparar por»."></app-ayuda-campo> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
         <ul class="field-list" cdkDropList id="palette" [cdkDropListData]="dimFields" [cdkDropListConnectedTo]="['rows-zone','cols-zone']" [cdkDropListSortingDisabled]="true">
           <li *ngFor="let d of dimFields"
               class="field-pill"
@@ -98,7 +106,7 @@
       </div>
 
       <div class="panel-section" *ngIf="source">
-        <label class="panel-label">Datos para medir</label> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+        <label class="panel-label">Datos para medir</label> <app-ayuda-campo texto="Son las cifras que quieres ver: cuánto vendiste, cuántos pedidos, cuántas unidades… Arrástralos a «Qué medir»."></app-ayuda-campo> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
         <ul class="field-list" cdkDropList id="palette-m" [cdkDropListData]="measFields" [cdkDropListConnectedTo]="['values-zone']" [cdkDropListSortingDisabled]="true">
           <li *ngFor="let m of measFields"
               class="field-pill is-measure"
@@ -121,7 +129,7 @@
           [cdkDropListData]="rows"
           [cdkDropListConnectedTo]="['cols-zone','values-zone','palette','palette-m']"
           (cdkDropListDropped)="drop($event,'rows')">
-          <h4 class="zone-title"><i class="fa fa-list me-1"></i> Agrupar por</h4> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+          <h4 class="zone-title"><i class="fa fa-list me-1"></i> Agrupar por <app-ayuda-campo texto="Una fila por cada valor. Por ejemplo, si agrupas por mes verás una fila por cada mes."></app-ayuda-campo></h4> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
           <div class="zone-content">
             <ng-container *ngIf="rows.length === 0">
               <span class="zone-empty">Arrastra un dato aquí</span> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
@@ -142,7 +150,7 @@
           [cdkDropListData]="cols"
           [cdkDropListConnectedTo]="['rows-zone','values-zone','palette','palette-m']"
           (cdkDropListDropped)="drop($event,'cols')">
-          <h4 class="zone-title"><i class="fa fa-columns me-1"></i> Comparar por</h4> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+          <h4 class="zone-title"><i class="fa fa-columns me-1"></i> Comparar por <app-ayuda-campo texto="Opcional. Pone cada valor en su propia columna, para compararlos lado a lado. Por ejemplo, un canal por columna."></app-ayuda-campo></h4> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
           <div class="zone-content">
             <ng-container *ngIf="cols.length === 0">
               <span class="zone-empty">Opcional · cada valor sale en su propia columna</span> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
@@ -164,7 +172,7 @@
           [cdkDropListConnectedTo]="['rows-zone','cols-zone','palette','palette-m']"
           (cdkDropListDropped)="drop($event,'values')">
           <h4 class="zone-title">
-            <i class="fa fa-bar-chart me-1"></i> Qué medir <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+            <i class="fa fa-bar-chart me-1"></i> Qué medir <app-ayuda-campo texto="Las cifras que se calculan para cada fila: la suma de lo vendido, el promedio por pedido, la cantidad de pedidos…"></app-ayuda-campo> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
             <button type="button" class="btn-calc-add" (click)="openCalcModal()" title="Crear una fórmula con los datos que estás midiendo"> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
               <i class="fa fa-calculator"></i> + Fórmula <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
             </button>
@@ -203,9 +211,28 @@
           </div>
         </div>
 
-        <div *ngIf="!result && !running && !errorMsg && !corte" class="result-empty">
+        <!-- Ticket 1348: antes de una consulta pesada se avisa y se ofrece el filtro a un clic. -->
+        <div *ngIf="estimando" class="result-empty" aria-live="polite"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <i class="fa fa-spinner fa-spin fa-2x"></i>
+          <p>Revisando cuántos datos trae este reporte…</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        </div>
+        <div *ngIf="avisoPesada as aviso" class="result-error result-corte aviso-pesada" role="alert"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <i class="fa fa-clock-o me-1"></i><strong class="corte-titulo">Este reporte puede tardar</strong> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <p class="corte-texto">Trae unos {{ aviso.registros }} registros. Te sugerimos filtrar por este mes: sale en segundos.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <div class="corte-sugerencias">
+            <button type="button" class="cfg-btn rb-btn" (click)="filtrarPorSugerencia()">Filtrar por este mes</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+            <button type="button" class="cfg-btn cfg-btn--sec rb-btn" (click)="seguirSinFiltro()">Seguir sin filtro</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          </div>
+        </div>
+
+        <div *ngIf="!result && !running && !errorMsg && !corte && !avisoPesada && !estimando" class="result-empty">
           <i class="fa fa-area-chart"></i>
           <p>Arrastra los datos que quieres agrupar y medir. Después haz clic en <strong>Ejecutar</strong>.</p> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+        </div>
+
+        <div *ngIf="!result && !running && !errorMsg && !corte && !avisoPesada && !estimando && !reportId" class="result-empty ejemplo-vacio"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <p>¿Primera vez? Mira un ejemplo ya armado: lo que vendes cada mes este año.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <button type="button" class="cfg-btn cfg-btn--sec rb-btn" (click)="probarEjemplo()"><i class="fa fa-magic me-1" aria-hidden="true"></i>Probar un ejemplo</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
         </div>
 
         <div *ngIf="running" class="result-empty" aria-live="polite">
@@ -221,6 +248,10 @@
           <!-- D-551 D8 (ticket 1346): hora de los datos del resultado en pantalla. -->
           <p *ngIf="horaDatos as hora" class="hora-datos" [title]="'dashboard.horaDatos.ayuda' | translate">
             <i class="fa fa-clock-o me-1" aria-hidden="true"></i>{{ 'dashboard.horaDatos.texto' | translate: hora }}
+            <!-- Ticket 1348: si salió de la memoria del navegador, se dice y se ofrece «Actualizar». -->
+            <ng-container *ngIf="resultadoGuardadoMs"> · <span>Resultado guardado hace unos minutos</span> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+              <button type="button" class="btn-actualizar" (click)="actualizar()"><i class="fa fa-refresh me-1" aria-hidden="true"></i>{{ 'dashboard.horaDatos.actualizar' | translate }}</button>
+            </ng-container>
           </p>
           <app-viz-kpi *ngIf="activeVizTypes.has('kpi')" [result]="result"></app-viz-kpi>
           <app-viz-table *ngIf="activeVizTypes.has('table')" [result]="result" [pivot]="false"></app-viz-table>

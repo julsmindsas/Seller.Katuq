@@ -10,6 +10,16 @@ import { ReportBuilderComponent } from './builder/report-builder.component';
 import { ReportVizModule } from '../../shared/report-viz/report-viz.module';
 import { ReportViewComponent } from './view/report-view.component';
 import { PorRevisarComponent } from './por-revisar/por-revisar.component';
+import { AsistenteComponent } from './asistente/asistente.component';
+import { CuadreComponent } from './cuadre/cuadre.component';
+import { TableroComponent } from './tablero/tablero.component';
+import { RentabilidadComponent } from './rentabilidad/rentabilidad.component';
+import { PreguntarOpttiaComponent } from './preguntar/preguntar-opttia.component';
+import { ReportesFijadosComponent } from './fijados/reportes-fijados.component';
+import { EnviosComponent } from './envios/envios.component';
+import { AvisoFrescuraComponent } from './guia/aviso-frescura.component';
+import { AyudaCampoComponent } from './guia/ayuda-campo.component';
+import { RecorridoReportesComponent } from './guia/recorrido-reportes.component';
 
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NgxHotkeysModule } from '@balticcode/ngx-hotkeys';
@@ -61,6 +71,16 @@ import { AnalyticsService } from '../../shared/services/dashboard/analytics.serv
     ReportBuilderComponent,
     ReportViewComponent,
     PorRevisarComponent,
+    AyudaCampoComponent,
+    RecorridoReportesComponent,
+    CuadreComponent,
+    TableroComponent,
+    RentabilidadComponent,
+    AvisoFrescuraComponent,
+    AsistenteComponent,
+    PreguntarOpttiaComponent,
+    ReportesFijadosComponent,
+    EnviosComponent,
   ],
 })
 export class DashboardModule {}

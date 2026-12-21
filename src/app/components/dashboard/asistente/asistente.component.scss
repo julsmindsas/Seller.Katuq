@@ -1,0 +1,26 @@
+// Ticket 1344: asistente y preguntas. Plano, lila, acento #5F3FE0.
+.asi-pagina { max-width: 1040px; }
+.asi-pasos { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+.asi-pasos li { flex: 1 1 200px; }
+.asi-paso-btn { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border: 1px solid var(--ds-line); border-radius: 11px; background: var(--ds-surface); color: var(--ds-muted); font-size: 13px; font-weight: 600; letter-spacing: normal; text-align: left; cursor: pointer; }
+.asi-paso-n { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ds-bg, #f6f3ff); color: inherit; font-size: 12px; font-weight: 700; }
+.is-activo .asi-paso-btn { border-color: var(--ds-accent-ink); color: var(--ds-ink); }
+.is-activo .asi-paso-n, .is-hecho .asi-paso-n { background: var(--ds-accent-ink); color: #fff; }
+.asi-paso-btn:focus-visible, .asi-opcion:focus-visible, .asi-chip:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+.asi-opciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.asi-opcion { padding: 14px 16px; border: 1px solid var(--ds-line); border-radius: 11px; background: var(--ds-surface); color: var(--ds-ink); font-size: 14px; font-weight: 600; letter-spacing: normal; text-align: left; cursor: pointer; }
+.asi-opcion:hover { border-color: #d9cffb; background: var(--ds-accent-soft); }
+.asi-opcion.is-elegida { border-color: var(--ds-accent-ink); background: var(--ds-accent-soft); }
+.asi-periodo { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.asi-grupo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.asi-etq { color: var(--ds-muted); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.asi-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid var(--ds-line); border-radius: 11px; background: var(--ds-surface); color: var(--ds-ink); font-size: 13px; font-weight: 600; letter-spacing: normal; cursor: pointer; i { color: var(--ds-accent-ink); font-size: 13px; } }
+.asi-chip.is-elegida { background: var(--ds-accent-soft); border-color: var(--ds-accent-ink); }
+.asi-nota { margin: 0; color: var(--ds-muted); font-size: 12px; letter-spacing: normal; }
+.asi-resultado { display: flex; flex-direction: column; gap: 12px; }
+.asi-resultado-cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.asi-resultado-titulo { margin: 0; color: var(--ds-ink); font-size: 16px !important; font-weight: 800; }
+.asi-lectura { padding: 10px 14px; border-radius: 11px; background: var(--ds-accent-soft); color: var(--ds-ink); p { margin: 0 0 4px; font-size: 14px; line-height: 1.45; letter-spacing: normal; color: inherit; } p:last-child { margin: 0; } }
+.asi-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.asi-destino { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; p { margin: 0; color: var(--ds-ink); font-size: 14px; letter-spacing: normal; } }
+@media (max-width: 480px) { .asi-opciones { grid-template-columns: 1fr; } }

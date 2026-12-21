@@ -288,3 +288,54 @@ button:focus-visible { outline: 3px solid var(--ds-focus) !important; outline-of
   .view-body { padding: 16px; }
   .view-title { max-width: 100%; white-space: normal; }
 }
+
+// Ticket 1346: aviso «la cifra cambió».
+.aviso-regla {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 11px;
+  background: #efeaff;
+  color: #211F3A;
+  font-size: 13px;
+  letter-spacing: normal;
+
+  p { margin: 0 0 6px; color: inherit; font-size: 13px; letter-spacing: normal; }
+  i { color: #5F3FE0; margin-right: 4px; }
+  ul { margin: 0 0 6px; padding-left: 18px; font-size: 12.5px; }
+}
+.aviso-regla-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.aviso-regla-detalle { margin-top: 10px; padding-top: 8px; border-top: 1px solid #d9cffb; }
+.aviso-regla-sub { color: #6b6a85 !important; font-size: 11px !important; font-weight: 700; letter-spacing: .04em !important; text-transform: uppercase; }
+.enlace-regla {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #5F3FE0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+}
+
+// Ticket 1344: lectura en palabras bajo el resultado.
+.lectura-datos {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 11px;
+  background: #efeaff;
+  color: #211F3A;
+
+  p { margin: 0 0 4px; color: inherit; font-size: 14px; line-height: 1.45; letter-spacing: normal; }
+  p:last-child { margin-bottom: 0; }
+}
+
+/* Ronda 2 de 1345: detalle de un valor (drill-down) */
+.drill-migas { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; flex-wrap: wrap; }
+.drill-lista { display: flex; align-items: center; gap: 6px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+.drill-lista li { color: #5b5878; font-size: 0.875rem; letter-spacing: normal; }
+.drill-lista li + li::before { content: '›'; margin-right: 6px; color: #8a87a3; }
+.drill-lista li.es-ultima { color: #211F3A; font-weight: 600; }
+.drill-pista { margin: 0 0 8px; color: #5b5878; font-size: 0.8125rem; letter-spacing: normal; }

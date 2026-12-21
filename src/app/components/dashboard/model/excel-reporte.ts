@@ -23,7 +23,7 @@ const ARGB_TEXTO_SECUNDARIO = 'FF5B5878';
 const AGREGACIONES_SUMABLES = new Set(['sum', 'count']);
 
 /** Sufijos de las columnas de comparación que agrega el constructor (`<campo>_mes_anterior`). */
-const SUFIJOS_COMPARACION = ['mes_anterior', 'año_anterior'];
+const SUFIJOS_COMPARACION = ['mes_anterior', 'período_anterior', 'año_anterior'];
 
 /**
  * Campos de las medidas que se pueden sumar fila a fila: las de suma o conteo del spec (el campo es
@@ -117,11 +117,28 @@ export function lineasDeEncabezado(e: EncabezadoExcel): string[] {
  */
 export function agregarHojaDeDatos(
   wb: Workbook,
-  opciones: { columnas: ReportColumn[]; filas: Record<string, unknown>[]; encabezado: EncabezadoExcel; sumables: Set<string> },
+  opciones: {
+    columnas: ReportColumn[];
+    filas: Record<string, unknown>[];
+    encabezado: EncabezadoExcel;
+    sumables: Set<string>;
+    /** Logo de la empresa (ticket 1345): va solo en una fila propia arriba del encabezado. Sin logo, nada cambia. */
+    logo?: { base64: string; extension: 'png' | 'jpeg'; ancho: number; alto: number } | null;
+  },
 ): Worksheet {
-  const { columnas: cols, filas, encabezado, sumables } = opciones;
+  const { columnas: cols, filas, encabezado, sumables, logo } = opciones;
   const ws = wb.addWorksheet('Datos');
   const ancho = Math.max(1, cols.length);
+
+  // ── Logo de la empresa, en una fila propia (no tapa ningún dato) ──
+  if (logo) {
+    const alto = Math.min(48, logo.alto);
+    const largo = Math.round(logo.ancho * (alto / logo.alto));
+    const filaLogo = ws.addRow([]);
+    filaLogo.height = Math.round(alto * 0.75) + 6;
+    const id = wb.addImage({ buffer: Uint8Array.from(atob(logo.base64), (ch) => ch.charCodeAt(0)) as any, extension: logo.extension });
+    ws.addImage(id, { tl: { col: 0, row: 0 } as any, ext: { width: largo, height: alto } });
+  }
 
   // ── Encabezado del reporte ──
   const lineas = lineasDeEncabezado(encabezado);

@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { VizTableComponent } from '../../../shared/report-viz/viz-table.component';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { Subject, Subscription, interval, of } from 'rxjs';
-import { catchError, finalize, takeUntil } from 'rxjs/operators';
+import { catchError, finalize, map, takeUntil } from 'rxjs/operators';
 import Swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
 import { traducirCatalogo } from '../model/catalog-i18n';
@@ -13,6 +13,9 @@ import { agregarHojaDeDatos, ARGB_ACENTO, ARGB_ACENTO_SUAVE, camposSumables } fr
 import { SecurityService } from '../../../shared/services/security/security.service';
 import { OpcionTop, TOP_BARRAS_POR_OMISION } from '../../../shared/report-viz/top-con-otros';
 import { HoraDatosMemo, PartesHoraDatos } from '../model/hora-datos';
+import { aplicarFechas, BaseDeFecha, baseDeSpec, quitarFiltrosDeFecha } from '../model/spec-periodo';
+import { AvisoPesada, avisoDeConsultaPesada, necesitaEstimar } from '../model/consulta-pesada';
+import { CacheResultados, claveDeConsulta } from '../model/cache-resultado';
 
 import { ReportsService } from '../../../shared/services/dashboard/reports.service';
 import { SOURCE_CATALOG, findDimension, findMeasure, findSource } from '../model/source-catalog';
@@ -38,6 +41,8 @@ import {
   DateGranularity,
 } from '../model/report-spec.interfaces';
 import { aggLabel, granularityLabel, vizLabel } from '../model/report-labels';
+import { calcularKpis, textoDeVariacion } from '../../../shared/report-viz/kpi-calculo';
+import { avisoFilasGrandes, cargarLogo, componerImagenDeMarca, ajustarLogo, LogoParaExporte, pieDeExporte, resumenEnPalabras, textoDePeriodoParaExporte } from '../model/exporte-marca';
 import { NOMBRE_POR_OMISION, faltaNombre, nombreAutomatico } from '../model/nombre-automatico';
 import {
   MODOS_COMPARACION,
@@ -110,6 +115,8 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
   // Filtro global de fecha
   dateFrom: string = '';
   dateTo: string = '';
+  /** Fecha que manda en pedidos (ticket 1346): la de entrega (por omisión) o la de creación. */
+  baseFecha: BaseDeFecha = 'entrega';
   /**
    * Fecha rápida elegida (ticket 1347). Solo llena `dateFrom`/`dateTo` con `periodoDePreset`; no se
    * guarda en el reporte ni cambia la consulta. Si la persona toca las fechas a mano vuelve a «Personalizado».
@@ -160,6 +167,13 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
   private reloj: Subscription | null = null;
 
   private readonly horaMemo = new HoraDatosMemo();
+
+  /** Ticket 1348: el servidor dice que la consulta es pesada; se pregunta antes de correrla. */
+  avisoPesada: AvisoPesada | null = null;
+  estimando = false;
+  /** Hora (ms) del resultado que se muestra desde la memoria del navegador; null si se acaba de calcular. */
+  resultadoGuardadoMs: number | null = null;
+  private readonly cache = new CacheResultados(typeof sessionStorage !== 'undefined' ? sessionStorage : null);
 
   /**
    * D-551 D8 (ticket 1346): «Datos de las…» del resultado en pantalla, en hora de Colombia; null si el
@@ -262,7 +276,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
    * llena el estado para que el usuario lo edite y opcionalmente guarde.
    * Request Harmony Lens punto 6.
    */
-  private async loadPreset(presetId: string): Promise<void> {
+  async loadPreset(presetId: string, ejecutar = true): Promise<void> {
     const mod = await import('../home/preset-reports');
     const preset = mod.findPreset(presetId);
     if (!preset) return;
@@ -292,6 +306,15 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
     this.calculated = Array.isArray(preset.spec.calculated) ? [...preset.spec.calculated] : [];
     this.rowsLimit = preset.spec.limit || 1000;
     this.activeVizTypes = new Set(preset.viz.activeTypes || [preset.viz.type]);
+    this.vizType = preset.viz.type;
+    // Ticket 1347: la plantilla responde sola. Con su período y ejecutada, la persona ve el resultado sin armar nada.
+    if (preset.periodo) this.alElegirPeriodo(preset.periodo);
+    if (ejecutar) this.run();
+  }
+
+  /** «Probar un ejemplo» del estado vacío: carga y ejecuta una plantilla de ventas. */
+  probarEjemplo(): void {
+    this.loadPreset('ventas-por-mes');
   }
 
   ngOnDestroy(): void {
@@ -433,25 +456,9 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
       return null;
     }
 
-    // Construir filtros incluyendo rango de fecha global.
-    // El input <type="date"> devuelve "YYYY-MM-DD" (sin hora). Lo expandimos
-    // a ISO con hora explícita para que `gte` incluya desde las 00:00:00 del
-    // primer día y `lte` cubra hasta el final del último día. El backend
-    // (firestore.engine.coerceFilterValue) además convierte el string a Date
-    // antes de Firestore.where() para que la comparación contra Timestamp
-    // funcione (sin esto la comparación string vs Timestamp falla silencioso).
-    const allFilters: FilterClause[] = [...this.filters];
-    if (this.dateFrom || this.dateTo) {
-      const dateField = this.source.dimensions.find(d => d.type === 'date');
-      if (dateField) {
-        if (this.dateFrom) {
-          allFilters.push({ field: dateField.id, op: 'gte', value: this.dateFrom + 'T00:00:00.000Z' });
-        }
-        if (this.dateTo) {
-          allFilters.push({ field: dateField.id, op: 'lte', value: this.dateTo + 'T23:59:59.999Z' });
-        }
-      }
-    }
+    // Fechas: pedidos manda `periodo` en días de Colombia (ticket 1348); las demás fuentes, el filtro de siempre.
+    const fechas = aplicarFechas(this.filters, this.source, this.dateFrom, this.dateTo, this.baseFecha);
+    const allFilters: FilterClause[] = fechas.filters;
 
     const hasKpi = this.activeVizTypes.has('kpi');
     return {
@@ -460,6 +467,8 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
       cols: this.cols.map<DimensionRef>((c) => ({ id: c.id, granularity: c.granularity })),
       values: this.values.map<MeasureRef>((v) => ({ id: v.id, agg: v.agg || 'sum' })),
       filters: allFilters,
+      periodo: fechas.periodo,
+      etiquetasNegocio: true,
       limit: hasKpi && this.activeVizTypes.size === 1 ? 1 : this.rowsLimit,
       calculated: this.calculated.length > 0 ? [...this.calculated] : undefined,
     };
@@ -492,29 +501,85 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
     this.periodoRapido = 'personalizado';
   }
 
-  run(): void {
+  /**
+   * «Ejecutar». `forzar` salta la memoria del navegador («Actualizar»); `sinAviso` salta la pregunta de
+   * consulta pesada («Seguir sin filtro»). Sin ninguno: si el mismo reporte se calculó hace poco, se muestra
+   * al instante con su hora; si es pesado (pedidos sin período o de más de 90 días), se avisa antes.
+   */
+  run(forzar = false, sinAviso = false): void {
     this.errorMsg = null;
     this.corte = null;
+    this.avisoPesada = null;
     const spec = this.buildSpec();
-    console.log('[ReportBuilder] spec:', spec);
     if (!spec) {
-      console.warn('[ReportBuilder] buildSpec() returned null');
       return;
     }
+    const clave = claveDeConsulta({ spec, comparar: this.compareMode, base: this.baseFecha }, this.quienConsulta());
+    if (!forzar) {
+      const guardado = this.cache.leer<ReportResult>(clave);
+      if (guardado) {
+        this.cancelar$.next();
+        this.periodoDelResultado = { desde: this.dateFrom, hasta: this.dateTo };
+        this.medidasDelResultado = spec.values || [];
+        this.resultadoGuardadoMs = guardado.guardadoMs;
+        this.result = guardado.resultado;
+        return;
+      }
+    }
+    if (!sinAviso && necesitaEstimar(spec)) {
+      this.estimando = true;
+      this.cancelar$.next();
+      this.reportsService
+        .estimar(spec)
+        .pipe(takeUntil(this.cancelar$), takeUntil(this.destroy$), catchError(() => of(null)), finalize(() => (this.estimando = false)))
+        .subscribe((est) => {
+          this.avisoPesada = avisoDeConsultaPesada(est);
+          if (!this.avisoPesada) this.ejecutar(spec, clave);
+        });
+      return;
+    }
+    this.ejecutar(spec, clave);
+  }
+
+  /** «Filtrar por este mes»: aplica el período que sugirió el servidor y corre el reporte. */
+  filtrarPorSugerencia(): void {
+    const a = this.avisoPesada;
+    if (!a) return;
+    this.dateFrom = a.desde;
+    this.dateTo = a.hasta;
+    this.baseFecha = a.base;
+    this.periodoRapido = 'mes';
+    this.run(false, true);
+  }
+
+  /** «Seguir sin filtro»: corre el reporte tal como está. */
+  seguirSinFiltro(): void {
+    this.run(true, true);
+  }
+
+  /** «Actualizar»: vuelve a calcular aunque haya un resultado guardado en el navegador. */
+  actualizar(): void {
+    this.run(true);
+  }
+
+  private quienConsulta(): string {
+    return `${this.userEmail}|${this.security?.getCompanyInformationLogged?.()?.nombreComercio || ''}`;
+  }
+
+  private ejecutar(spec: ReportSpec, clave: string): void {
     // Una consulta nueva corta la anterior (y su comparativo), para que no llegue tarde y pise esta.
     this.cancelar$.next();
     this.running = true;
+    this.resultadoGuardadoMs = null;
     this.iniciarReloj();
     this.periodoDelResultado = { desde: this.dateFrom, hasta: this.dateTo };
     this.medidasDelResultado = spec.values || [];
-    console.log('[ReportBuilder] Calling runQuery...');
     this.reportsService
       .runQuery(spec)
       .pipe(
         takeUntil(this.cancelar$),
         takeUntil(this.destroy$),
         catchError((err) => {
-          console.error('[ReportBuilder] Query error:', err);
           // D-551 6.8: el tope de 30 s llega como 408 con un mensaje y sugerencias; se muestran tal cual.
           this.corte = leerCorteConsulta(err);
           if (!this.corte) {
@@ -528,7 +593,6 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
         })
       )
       .subscribe((res) => {
-        console.log('[ReportBuilder] Query result:', res);
         this.result = res;
         // Aplicar medidas calculadas sobre las filas agregadas que vienen del backend.
         // Mutamos result.rows/columns in-place; el pivot y los charts las consumen
@@ -539,7 +603,9 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
         // Si el usuario activó comparativo, ejecutar run adicional con periodo anterior
         // y mergear columnas. Request Harmony Lens punto 5.
         if (res && this.compareMode !== 'ninguna') {
-          this.runComparePeriod(spec);
+          this.runComparePeriod(spec, clave);
+        } else if (res) {
+          this.cache.guardar(clave, this.result);
         }
       });
   }
@@ -739,7 +805,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
    * - anio_pasado: los mismos días un año antes.
    * Sin date range definido, no hace nada.
    */
-  private runComparePeriod(currentSpec: ReportSpec): void {
+  private runComparePeriod(currentSpec: ReportSpec, clave?: string): void {
     if (!esDia(this.dateFrom) || !esDia(this.dateTo) || !this.source || !this.result) return;
     const dateField = this.source.dimensions.find((d) => d.type === 'date');
     if (!dateField) return;
@@ -748,13 +814,16 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
     if (!periodo) return;
     const prev = { from: periodo.desde, to: periodo.hasta, label: this.compareMode === 'anio_pasado' ? 'año_anterior' : 'período_anterior' };
 
-    const compareSpec: ReportSpec = {
-      ...currentSpec,
-      filters: (currentSpec.filters || []).filter((f) => f.field !== dateField.id).concat([
-        { field: dateField.id, op: 'gte', value: prev.from + 'T00:00:00.000Z' },
-        { field: dateField.id, op: 'lte', value: prev.to + 'T23:59:59.999Z' },
-      ]),
-    };
+    // Pedidos: el período anterior viaja como `periodo` con la misma fecha base; las demás fuentes, con filtros de fecha.
+    const compareSpec: ReportSpec = currentSpec.periodo
+      ? { ...currentSpec, periodo: { desde: prev.from, hasta: prev.to, base: currentSpec.periodo.base } }
+      : {
+          ...currentSpec,
+          filters: (currentSpec.filters || []).filter((f) => f.field !== dateField.id).concat([
+            { field: dateField.id, op: 'gte', value: prev.from + 'T00:00:00.000Z' },
+            { field: dateField.id, op: 'lte', value: prev.to + 'T23:59:59.999Z' },
+          ]),
+        };
 
     this.reportsService
       .runQuery(compareSpec)
@@ -762,6 +831,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
       .subscribe((compareRes) => {
         if (!compareRes || !this.result) return;
         this.mergeCompareResult(compareRes, prev.label);
+        if (clave) this.cache.guardar(clave, this.result);
       });
   }
 
@@ -908,6 +978,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
 
   async exportExcel(): Promise<void> {
     if (!this.result || this.exporting) return;
+    if (!(await this.confirmarExporteGrande('xlsx', this.getRowsForExport().length))) return;
     this.exporting = true;
     Swal.fire({ title: this.translate.instant('dashboard.common.generatingExcel'), allowOutsideClick: false, allowEscapeKey: false, didOpen: () => Swal.showLoading() });
     try {
@@ -919,7 +990,9 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
       // ── Hoja de datos ──────────────────────────────────────────
       // D-551 7.7: encabezado, acento de marca, filtros y fila de totales (helper compartido con la vista).
       // Respeta los filtros activos de la tabla (Harmony Lens: "PDF/Excel debe filtrar igual que pantalla").
+      const logo = await this.logoDeLaEmpresa();
       agregarHojaDeDatos(wb, {
+        logo,
         columnas: cols,
         filas: this.getRowsForExport(),
         encabezado: {
@@ -1077,13 +1150,32 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Más de 10.000 filas: se avisa antes de armar el archivo (ticket 1345, D-551 7.9). */
+  private async confirmarExporteGrande(extension: 'xlsx' | 'pdf' | 'png', filas: number): Promise<boolean> {
+    const aviso = avisoFilasGrandes(filas, extension);
+    if (!aviso) return true;
+    const r = await Swal.fire({ title: aviso.titulo, text: aviso.texto, icon: 'warning', showCancelButton: true, confirmButtonText: 'Exportar igual', cancelButtonText: 'Cancelar', confirmButtonColor: '#5F3FE0' }); // i18n-ignorar: texto nuevo, sin traducir
+    return r.isConfirmed === true;
+  }
+
+  private logoDeLaEmpresa(): Promise<LogoParaExporte | null> {
+    return cargarLogo(this.security.getCompanyInformationLogged()?.imgUrlLogo);
+  }
+
   async exportPng(): Promise<void> {
     if (!this.result || this.exporting) return;
     this.exporting = true;
     Swal.fire({ title: this.translate.instant('dashboard.common.generatingImage'), allowOutsideClick: false, allowEscapeKey: false, didOpen: () => Swal.showLoading() });
     try {
-      const canvas = await this.captureVizCanvas();
-      if (!canvas) return;
+      const captura = await this.captureVizCanvas();
+      if (!captura) return;
+      // Ticket 1345: a 2x, con título, período y logo, lista para WhatsApp o una presentación.
+      const canvas = await componerImagenDeMarca(captura, {
+        titulo: this.reportName,
+        subtitulo: textoDePeriodoParaExporte(this.periodoDelResultado?.desde, this.periodoDelResultado?.hasta),
+        empresa: this.security.getCompanyInformationLogged()?.nombreComercio,
+        logo: await this.logoDeLaEmpresa(),
+      });
       canvas.toBlob((blob) => {
         if (!blob) return;
         const url = URL.createObjectURL(blob);
@@ -1104,12 +1196,14 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
 
   async exportPdf(): Promise<void> {
     if (!this.result || this.exporting) return;
+    if (!(await this.confirmarExporteGrande('pdf', this.getRowsForExport().length))) return;
     this.exporting = true;
     Swal.fire({ title: this.translate.instant('dashboard.common.generatingPdf'), html: this.translate.instant('dashboard.common.capturing'), allowOutsideClick: false, allowEscapeKey: false, didOpen: () => Swal.showLoading() });
     try {
       const { default: jsPDF } = await import('jspdf');
       const { default: autoTable } = await import('jspdf-autotable');
 
+      const logo = await this.logoDeLaEmpresa();
       const pdf = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
       const W = pdf.internal.pageSize.getWidth();   // 841.89
       const H = pdf.internal.pageSize.getHeight();  // 595.28
@@ -1127,9 +1221,15 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
         const titleMax = W - M * 2 - 60;
         const titleLines = pdf.splitTextToSize(this.reportName, titleMax);
         pdf.text(titleLines[0], M, 33);
-        pdf.setFontSize(10);
-        pdf.setTextColor(239, 233, 255);
-        pdf.text('KATUQ', W - M - 36, 33);
+        if (logo) {
+          const t = ajustarLogo(logo, 84, 32);
+          pdf.setFillColor(255, 255, 255); pdf.roundedRect(W - M - 92, 8, 92, 36, 4, 4, 'F');
+          pdf.addImage(logo.dataUrl, logo.extension === 'png' ? 'PNG' : 'JPEG', W - M - 92 + (92 - t.ancho) / 2, 8 + (36 - t.alto) / 2, t.ancho, t.alto);
+        } else {
+          pdf.setFontSize(10);
+          pdf.setTextColor(239, 233, 255);
+          pdf.text('KATUQ', W - M - 36, 33);
+        }
 
         pdf.setFillColor(250, 249, 254);
         pdf.rect(0, 52, W, 28, 'F');
@@ -1167,12 +1267,20 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
         pdf.setFont('helvetica', 'normal');
         pdf.setFontSize(7.5);
         pdf.setTextColor(148, 163, 184);
-        pdf.text('Katuq · Reportes Inteligentes', M, H - 7);
+        pdf.text(`${pieDeExporte()} · ${this.security.getCompanyInformationLogged()?.nombreComercio || 'Reportes'}`, M, H - 7);
         // El número de página se añade al final cuando se conoce el total
       };
 
       drawPageHeader();
       let curY = HEADER_H;
+      // Ticket 1345: el resumen en palabras (solo cifras del resultado) antes del gráfico y la tabla.
+      const resumen = resumenEnPalabras(this.result, camposSumables(this.result.columns, this.medidasDelResultado));
+      if (resumen) {
+        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9); pdf.setTextColor(33, 31, 58);
+        const lineas = pdf.splitTextToSize(resumen, W - M * 2).slice(0, 3);
+        pdf.text(lineas, M, curY + 2);
+        curY += lineas.length * 11 + 8;
+      }
 
       const hasKpi = this.activeVizTypes.has('kpi');
 
@@ -1267,8 +1375,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
       // KPI cards al final del PDF
       if (hasKpi && this.result.rows.length > 0) {
         const measCols = this.result.columns.filter(c => c.type === 'measure');
-        const firstRow = this.result.rows[0];
-        const kpiItems = measCols.map(col => ({ label: col.label, value: this.pdfFormatValue(firstRow[col.field], col) }));
+        const kpiItems = calcularKpis(this.result).map(k => ({ label: k.label, value: this.pdfFormatValue(k.valor, k.col), variacion: k.variacion }));
         const count = Math.min(kpiItems.length, 4);
         const kpiW = (W - M * 2 - (count - 1) * 10) / count;
 
@@ -1281,7 +1388,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
           const x = M + i * (kpiW + 10);
           pdf.setFillColor(255, 255, 255); pdf.setDrawColor(229, 231, 235);
           pdf.rect(x, curY, kpiW, 54, 'FD');
-          pdf.setFillColor(95, 63, 224); pdf.rect(x, curY, 4, 54, 'F');
+          
 
           // Label: uppercase, truncado al ancho de la tarjeta
           pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7); pdf.setTextColor(107, 114, 128);
@@ -1299,6 +1406,12 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
             pdf.setFontSize(valueFontSize);
           }
           pdf.text(kpi.value, x + 12, curY + 40);
+          if (kpi.variacion) {
+            const v = kpi.variacion;
+            pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7);
+            if (v.direccion === 'sube') pdf.setTextColor(27, 107, 58); else if (v.direccion === 'baja') pdf.setTextColor(179, 38, 30); else pdf.setTextColor(107, 114, 128);
+            pdf.text(pdf.splitTextToSize(textoDeVariacion(v).replace('−', '-') /* la fuente del PDF no trae el signo menos ni flechas */, kpiW - 20)[0], x + 12, curY + 50);
+          }
         });
         curY += 66;
 
@@ -1422,11 +1535,16 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
       .subscribe((saved) => {
         if (!saved) return;
         this.reportId = saved.id || this.reportId;
-        this.showPublishUrl();
+        // Ticket 1343: el enlace sin sesión es un paso aparte, con vencimiento (7 días) y revocable.
+        this.reportsService.crearEnlace(this.reportId, 7).pipe(takeUntil(this.destroy$), catchError((err) => {
+          this.isPublic = false;
+          Swal.fire(this.translate.instant('dashboard.common.errorTitle'), err?.error?.error || this.translate.instant('dashboard.builder.publishError'), 'error');
+          return of(null);
+        })).subscribe((e) => { if (e) this.showPublishUrl(e.expiraEn); });
       });
   }
 
-  private showPublishUrl(): void {
+  private showPublishUrl(expiraEn?: string): void {
     const url = `${window.location.origin}/r/${this.reportId}`;
     Swal.fire({
       title: this.translate.instant('dashboard.builder.publishedTitle'),
@@ -1434,6 +1552,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
         <p style="font-size:13px;color:#6b7280;margin-bottom:12px;">
           ${this.translate.instant('dashboard.builder.publishedText')}
         </p>
+        ${expiraEn ? `<p style="font-size:12px;color:#6b7280;margin:-4px 0 10px;">El enlace vence el ${new Date(expiraEn).toLocaleDateString('es-CO')}; puedes quitarlo antes. Quien lo abra ve solo este reporte, sin entrar a Katuq.</p>` : ''}
         <div style="display:flex;gap:8px;align-items:center;">
           <input id="pub-url" readonly value="${url}"
             style="flex:1;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;background:#f9fafb;color:#111827;" />
@@ -1476,8 +1595,8 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
     this.isPublic = false;
     const report = { id: this.reportId } as any;
     this.reportsService
-      .save({ ...report, isPublic: false })
-      .pipe(takeUntil(this.destroy$), catchError(() => of(null)))
+      .revocarEnlace(this.reportId)
+      .pipe(takeUntil(this.destroy$), catchError(() => of(false as const)), map((r) => (r === false ? null : { id: this.reportId })))
       .subscribe((saved) => {
         if (saved) Swal.fire({ icon: 'success', title: this.translate.instant('dashboard.builder.unpublished'), timer: 1500, showConfirmButton: false });
         else this.isPublic = true;
@@ -1577,7 +1696,8 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
         this.rows = (r.spec.rows || []).map((d) => this.dimRefToField(d));
         this.cols = (r.spec.cols || []).map((d) => this.dimRefToField(d));
         this.values = (r.spec.values || []).map((m) => this.measureRefToField(m));
-        this.filters = r.spec.filters || [];
+        this.baseFecha = baseDeSpec(r.spec.periodo?.base);
+        this.filters = quitarFiltrosDeFecha(r.spec.filters || [], this.dateFrom, this.dateTo);
         this.calculated = Array.isArray(r.spec.calculated) ? [...r.spec.calculated] : [];
         this.run();
       });

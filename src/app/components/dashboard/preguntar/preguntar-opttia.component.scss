@@ -1,0 +1,18 @@
+.pre-caja { margin: 0 0 18px; padding: 16px 18px; border: 1px solid var(--ds-line); border-radius: 16px; background: var(--ds-surface); }
+.pre-titulo { margin: 0 0 4px; color: var(--ds-ink); font-size: 16px !important; font-weight: 800; letter-spacing: normal; i { color: #5F3FE0; margin-right: 6px; } }
+.pre-sub { margin: 0 0 10px; color: var(--ds-muted); font-size: 13px; letter-spacing: normal; }
+.pre-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.pre-input { flex: 1 1 260px; min-width: 0; padding: 9px 12px; border: 1px solid var(--ds-line); border-radius: 11px; background: #fff; color: var(--ds-ink); font-size: 14px;
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; } }
+.pre-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pre-ejemplos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pre-ejemplo, .pre-opcion { padding: 6px 12px; border: 1px solid var(--ds-line); border-radius: 11px; background: #fff; color: var(--ds-ink); font-size: 13px; font-weight: 600; letter-spacing: normal; cursor: pointer; text-align: left;
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; } }
+.pre-opcion.es-elegida { background: #5F3FE0; border-color: #5F3FE0; color: #fff; }
+.pre-interp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.pre-eleccion-etq { flex-basis: 100%; margin: 0; color: var(--ds-ink); font-size: 13px; letter-spacing: normal; }
+.pre-aclaracion { margin: 10px 0 0; padding: 8px 12px; border-radius: 11px; background: #fff4e0; color: #8a5300; font-size: 13px; letter-spacing: normal; }
+.pre-resultado { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--ds-line); }
+.pre-res-titulo { margin: 0 0 8px; color: var(--ds-ink); font-size: 15px !important; font-weight: 800; letter-spacing: normal; }
+.pre-lectura { margin: 0 0 10px; padding: 8px 12px; border-radius: 11px; background: #efeaff; p { margin: 0; color: #3b2a8f; font-size: 14px; letter-spacing: normal; } }
+.pre-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }

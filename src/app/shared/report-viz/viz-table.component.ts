@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ReportColumn, ReportResult } from '../../components/dashboard/model/report-spec.interfaces';
 import {
   FILAS_POR_PAGINA,
@@ -122,7 +122,7 @@ interface FilterOption {
           </tr>
         </thead>
         <tbody *ngIf="!groupByField">
-          <tr *ngFor="let row of filasVisibles">
+          <tr *ngFor="let row of filasVisibles" [class.fila-abrible]="abrible" [attr.tabindex]="abrible ? 0 : null" (click)="abrirFila(row)" (keydown.enter)="abrirFila(row)">
             <td *ngFor="let c of result.columns">{{ format(row[c.field], c) }}</td>
           </tr>
           <tr *ngIf="filteredRows.length===0">
@@ -138,7 +138,7 @@ interface FilterOption {
                 <span class="group-count">({{ group.totalFilas }} {{ group.totalFilas === 1 ? 'fila' : 'filas' }})</span>
               </td>
             </tr>
-            <tr *ngFor="let row of group.rows">
+            <tr *ngFor="let row of group.rows" [class.fila-abrible]="abrible" [attr.tabindex]="abrible ? 0 : null" (click)="abrirFila(row)" (keydown.enter)="abrirFila(row)">
               <td *ngFor="let c of result.columns">{{ format(row[c.field], c) }}</td>
             </tr>
             <tr class="group-subtotal">
@@ -357,6 +357,8 @@ interface FilterOption {
         color: #6b7280;
         font-style: italic;
       }
+      .data-table tbody tr.fila-abrible { cursor: pointer; }
+      .data-table tbody tr.fila-abrible:focus-visible { outline: 3px solid #7C5CFF; outline-offset: -3px; }
       .data-table tbody tr:hover {
         background: #f9fafb;
       }
@@ -565,6 +567,16 @@ export class VizTableComponent {
    * Request Harmony Lens: "Totalizar lo que están viendo en pantalla".
    */
   @Input() showTotals: boolean = true;
+
+  /** Ronda 2 de 1345 (drill-down): con `abrible`, un clic en una fila avisa con el valor de su primera dimensión. */
+  @Input() abrible = false;
+  @Output() abrir = new EventEmitter<{ campo: string; valor: unknown }>();
+
+  abrirFila(row: Record<string, unknown>): void {
+    if (!this.abrible || !this.result) return;
+    const dim = this.result.columns.find((c) => c.type === 'dimension' && c.axis !== 'col');
+    if (dim) this.abrir.emit({ campo: dim.field, valor: row[dim.field] });
+  }
 
   /**
    * Campo dimension por el cual agrupar las filas. Si está activo, las filas

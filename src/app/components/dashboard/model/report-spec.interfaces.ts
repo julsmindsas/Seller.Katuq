@@ -91,6 +91,16 @@ export interface ReportSpec {
   orderBy?: OrderClause[];
   limit?: number;
   /**
+   * Período en días de Colombia (D-551 3.4): lo manda el constructor y la vista para pedidos, en vez de
+   * filtros de fecha en UTC. `base` es la fecha que manda: entrega (por omisión) o creación.
+   */
+  periodo?: { desde: string; hasta: string; base?: 'entrega' | 'creacion' | 'factura' };
+  /**
+   * Pide los nombres de negocio en las columnas («Total de pedidos», «Mes») en vez de los de siempre
+   * («Total pedido (sum)»). Las fórmulas guardadas siguen funcionando: cada columna trae `claveFormula`.
+   */
+  etiquetasNegocio?: boolean;
+  /**
    * Medidas calculadas — evaluadas en frontend tras recibir el result.
    * Persistidas en el SavedReport para que se restauren al reabrir.
    */
@@ -110,6 +120,8 @@ export interface ReportColumn {
   type: 'dimension' | 'measure';
   dataType: DimensionType;
   format?: 'number' | 'currency' | 'percent';
+  /** El nombre de siempre de la columna (`Total pedido (sum)`): lo que escriben las fórmulas guardadas. */
+  claveFormula?: string;
   /**
    * Eje al que pertenece esta columna en el ReportSpec original.
    * Permite a las vizualizaciones pivotar correctamente (row → eje Y de la tabla,
@@ -170,7 +182,7 @@ export interface PorRevisarFila {
 
 /** Respuesta de `GET /v1/reports/por-revisar?desde&hasta&base`. */
 export interface PorRevisarRespuesta {
-  periodo: { desde: string; hasta: string; base: 'entrega' | 'creacion' };
+  periodo: { desde: string; hasta: string; base: 'entrega' | 'creacion' | 'factura' };
   reglaVersion: string;
   calculadoAt: string;
   registrosLeidos: number;
@@ -207,4 +219,53 @@ export interface SavedReport {
   visibleToRoles?: string[];
   createdAt?: string;
   updatedAt?: string;
+  /** Solo de lectura: lo calcula el servidor para quien pregunta (los correos de los demás no salen). */
+  esFavorito?: boolean;
+  /** Solo de lectura: si ESTA persona fijó el reporte en su tablero (ticket 1341). */
+  esFijado?: boolean;
+  /** Versión de la definición de venta con la que se guardó (la pone el servidor; solo reportes de pedidos). */
+  reglaVersion?: string;
+}
+
+/** Una causa de la diferencia del cuadre (`GET /v1/reports/cuadre`): total, cuántos documentos y los mayores. */
+export interface CausaCuadre {
+  total: number;
+  cantidad: number;
+  documentos: Array<Record<string, unknown>>;
+  hayMas: boolean;
+  nota?: string;
+}
+
+/** Lo que una fuente de facturas dice del mes (DIAN propio o World Office). */
+export interface FuenteCuadre {
+  id: string;
+  nombre: string;
+  facturado: { facturas: number; notasCredito: number; neto: number };
+  diferencia: number;
+  cuadra: boolean;
+  explicada: boolean;
+  causas: Record<string, CausaCuadre>;
+  resumen: string;
+  frescura: { ultimaSincronizacion: string | null; atrasada: boolean; aviso: string | null } | null;
+}
+
+/** Respuesta de `GET /v1/reports/cuadre?mes=AAAA-MM`. Sin fuentes de facturas viene `mensaje` y no hay cifras. */
+export interface CuadreRespuesta {
+  mes: string;
+  periodo: { desde: string; hasta: string; base: string };
+  reglaVersion: string;
+  calculadoAt: string;
+  registrosLeidos: number;
+  pedidos: { leidos: number; cuentan: number; noCuentan: number };
+  ventas?: number;
+  ventaNeta?: number;
+  tolerancia: number;
+  fuentes: Array<Omit<FuenteCuadre, 'diferencia' | 'cuadra' | 'explicada' | 'causas'> & { cuadre: { ventas: number; diferencia: number; cuadra: boolean; explicada: boolean; causas: Record<string, CausaCuadre> } }>;
+  mensaje: string | null;
+}
+
+/** Respuesta de `GET /v1/reports/frescura`. */
+export interface FrescuraRespuesta {
+  fuentes: Array<{ id: string; nombre: string; ultimaSincronizacion: string | null; atrasada: boolean; aviso: string | null }>;
+  hayAtraso: boolean;
 }
