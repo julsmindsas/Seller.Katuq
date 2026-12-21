@@ -11,7 +11,8 @@
   <form [formGroup]="form" (ngSubmit)="issue()" *ngIf="ready" class="sp-form" novalidate>
     <h3 class="sp-sub">{{ 'facturacionElectronica.soporte.proveedor' | translate }}</h3>
     <div class="sp-fila">
-      <label>{{ 'facturacionElectronica.soporte.tipoDoc' | translate }}<select formControlName="documentType"><option value="CC">{{ 'facturacionElectronica.soporte.cedula' | translate }}</option><option value="NIT">NIT</option></select></label>
+      <label>{{ 'facturacionElectronica.soporte.tipoDoc' | translate }}<select formControlName="documentType"><option value="CC">{{ 'facturacionElectronica.soporte.cedula' | translate }}</option><option value="NIT">NIT</option><option value="EXT">{{ 'facturacionElectronica.soporte.exterior' | translate }}</option></select></label>
+      <label *ngIf="exterior">{{ 'facturacionElectronica.soporte.pais' | translate }}<input type="text" formControlName="countryCode" maxlength="2" placeholder="US"></label>
       <label>{{ 'facturacionElectronica.soporte.numeroDoc' | translate }}<input type="text" inputmode="numeric" formControlName="documentNumber" autocomplete="off"></label>
       <label class="sp-ancha">{{ 'facturacionElectronica.soporte.nombre' | translate }}<input type="text" formControlName="name" autocomplete="off"></label>
     </div>

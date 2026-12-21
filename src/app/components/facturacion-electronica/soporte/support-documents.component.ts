@@ -32,7 +32,7 @@ export class SupportDocumentsComponent implements OnInit {
 
   constructor(private service: DianExtraService, private fb: FormBuilder, private cdr: ChangeDetectorRef, private translate: TranslateService) {
     this.form = this.fb.group({
-      documentType: ['CC', Validators.required], documentNumber: ['', [Validators.required, Validators.pattern(/^\d{5,15}$/)]], name: ['', [Validators.required, Validators.maxLength(200)]],
+      documentType: ['CC', Validators.required], documentNumber: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9-]{3,20}$/)]], name: ['', [Validators.required, Validators.maxLength(200)]],
       email: ['', Validators.email], address: [''], city: [''], department: [''], municipalityCode: ['', Validators.pattern(/^(\d{5})?$/)],
       meansId: ['1', Validators.required], meansCode: ['10', Validators.required], dueDate: [''],
       items: this.fb.array([this.nuevoItem()]),
@@ -52,6 +52,7 @@ export class SupportDocumentsComponent implements OnInit {
     this.service.payroll().subscribe({ next: (p) => { this.payroll = p; this.cdr.markForCheck(); }, error: () => {} });
     this.service.supportList().subscribe({ next: (l) => { this.items = l.items; this.loading = false; this.cdr.markForCheck(); }, error: () => { this.loading = false; this.cdr.markForCheck(); } });
   }
+  get exterior(): boolean { return this.form.value.documentType === 'EXT'; }
   get ready(): boolean { return this.canAct && !!this.readiness?.ready; }
 
   private body(): SupportBody {
@@ -59,7 +60,7 @@ export class SupportDocumentsComponent implements OnInit {
     const clean = (t: string) => (t || '').trim();
     return {
       supplier: { documentType: v.documentType, documentNumber: clean(v.documentNumber), name: clean(v.name),
-        ...(clean(v.email) ? { email: clean(v.email) } : {}), ...(clean(v.address) ? { address: clean(v.address) } : {}), ...(clean(v.city) ? { city: clean(v.city) } : {}),
+        ...(v.documentType === 'EXT' ? { countryCode: clean(v.countryCode).toUpperCase() } : {}), ...(clean(v.email) ? { email: clean(v.email) } : {}), ...(clean(v.address) ? { address: clean(v.address) } : {}), ...(clean(v.city) ? { city: clean(v.city) } : {}),
         ...(clean(v.department) ? { department: clean(v.department) } : {}), ...(clean(v.municipalityCode) ? { municipalityCode: clean(v.municipalityCode) } : {}) },
       items: v.items.map((g: any) => ({ description: clean(g.description), quantity: Number(g.quantity), unitPrice: Number(g.unitPrice), taxRate: Number(g.taxRate) })),
       payment: { meansId: v.meansId, meansCode: v.meansCode, ...(v.meansId === '2' ? { dueDate: v.dueDate } : {}) },

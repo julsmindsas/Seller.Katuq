@@ -10319,6 +10319,8 @@
   "facturacionElectronica.soporte.nominaTexto": "Katuq does not issue electronic payroll: it is done in your accounting or payroll system. This is what you have connected:",
   "facturacionElectronica.soporte.conectado": "connected",
   "facturacionElectronica.soporte.noConectado": "not connected",
+  "facturacionElectronica.soporte.exterior": "Foreign supplier",
+  "facturacionElectronica.soporte.pais": "Country (2 letters)",
   "facturacionElectronica.pos.pestana": "POS ticket",
   "facturacionElectronica.pos.emitir": "POS ticket",
   "facturacionElectronica.pos.emitido": "POS ticket {{numero}} accepted",

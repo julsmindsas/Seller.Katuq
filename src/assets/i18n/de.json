@@ -10139,6 +10139,8 @@
   "facturacionElectronica.soporte.nominaTexto": "Katuq stellt keine elektronische Lohnabrechnung aus: sie erfolgt in deinem Buchhaltungs- oder Lohnsystem. Das hast du verbunden:",
   "facturacionElectronica.soporte.conectado": "verbunden",
   "facturacionElectronica.soporte.noConectado": "nicht verbunden",
+  "facturacionElectronica.soporte.exterior": "Lieferant aus dem Ausland",
+  "facturacionElectronica.soporte.pais": "Land (2 Buchstaben)",
   "facturacionElectronica.pos.pestana": "POS-Beleg",
   "facturacionElectronica.pos.emitir": "POS-Beleg",
   "facturacionElectronica.pos.emitido": "POS-Beleg {{numero}} akzeptiert",

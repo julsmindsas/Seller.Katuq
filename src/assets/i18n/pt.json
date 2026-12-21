@@ -10307,6 +10307,8 @@
   "facturacionElectronica.soporte.nominaTexto": "A Katuq não emite a folha eletrônica: ela é feita no seu sistema contábil ou de folha. Isto é o que você tem conectado:",
   "facturacionElectronica.soporte.conectado": "conectado",
   "facturacionElectronica.soporte.noConectado": "não conectado",
+  "facturacionElectronica.soporte.exterior": "Fornecedor do exterior",
+  "facturacionElectronica.soporte.pais": "País (2 letras)",
   "facturacionElectronica.pos.pestana": "Tíquete PDV",
   "facturacionElectronica.pos.emitir": "Tíquete PDV",
   "facturacionElectronica.pos.emitido": "Tíquete PDV {{numero}} aceito",

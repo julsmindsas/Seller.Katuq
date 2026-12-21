@@ -40,7 +40,7 @@ export interface Enablement {
 /** Documento soporte y su nota de ajuste (ticket 1272). */
 export interface SupportItem { description: string; quantity: number; unitPrice: number; taxRate: 0 | 5 | 19 }
 export interface SupportBody {
-  supplier: { documentType: 'NIT' | 'CC'; documentNumber: string; name: string; email?: string; address?: string; city?: string; department?: string; municipalityCode?: string };
+  supplier: { documentType: 'NIT' | 'CC' | 'EXT'; countryCode?: string; documentNumber: string; name: string; email?: string; address?: string; city?: string; department?: string; municipalityCode?: string };
   items: SupportItem[]; payment: { meansId: '1' | '2'; meansCode: string; dueDate?: string };
 }
 export interface SpecialDocument {

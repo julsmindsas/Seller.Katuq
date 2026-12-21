@@ -10139,6 +10139,8 @@
   "facturacionElectronica.soporte.nominaTexto": "Katuq no emite la nómina electrónica: se hace en tu sistema contable o de nómina. Esto es lo que tienes conectado:",
   "facturacionElectronica.soporte.conectado": "conectado",
   "facturacionElectronica.soporte.noConectado": "no conectado",
+  "facturacionElectronica.soporte.exterior": "Proveedor del exterior",
+  "facturacionElectronica.soporte.pais": "País (2 letras)",
   "facturacionElectronica.pos.pestana": "Tiquete POS",
   "facturacionElectronica.pos.emitir": "Tiquete POS",
   "facturacionElectronica.pos.emitido": "Tiquete POS {{numero}} aceptado",
