@@ -336,6 +336,8 @@ export interface ColaAtencion extends Omit<ColaBasica, 'id'> {
   mensajeCierre?: string;
   /** Ticket 1694: id de la cola de arriba (subcola de un solo nivel). Sin valor = cola principal. */
   padreId?: string | null;
+  /** Ticket 1675: restricciones de la cola; solo existe lo que se restringe (`false`). Sin valor = permitido. */
+  permisos?: { cerrarSinResponder?: false; notasDeVoz?: false };
 }
 
 /** Número o cuenta que se puede meter en una cola (`lineas` de `GET /atencion/colas`). */

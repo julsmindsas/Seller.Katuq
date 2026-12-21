@@ -13,6 +13,8 @@ import { BandejaListaComponent } from "./components/bandeja-lista/bandeja-lista.
 import { BandejaInformesAjustesComponent } from "./components/bandeja-informes-ajustes/bandeja-informes-ajustes.component";
 import { BandejaSupervisorAjustesComponent } from "./components/bandeja-supervisor-ajustes/bandeja-supervisor-ajustes.component";
 import { BandejaMisAvisosComponent } from "./components/bandeja-mis-avisos/bandeja-mis-avisos.component";
+import { BandejaCamposAjustesComponent } from "./components/bandeja-campos-ajustes/bandeja-campos-ajustes.component";
+import { BandejaEntradasComponent } from "./components/bandeja-entradas/bandeja-entradas.component";
 import { BandejaEnrutadoComponent } from "./components/bandeja-enrutado/bandeja-enrutado.component";
 import { BandejaAjustesGestionComponent } from "./components/bandeja-ajustes-gestion/bandeja-ajustes-gestion.component";
 import { BandejaMasivasComponent } from "./components/bandeja-masivas/bandeja-masivas.component";
@@ -40,6 +42,8 @@ import { BandejaPuestaMarchaComponent } from "./components/bandeja-puesta-marcha
     BandejaMasivasComponent,
     BandejaAjustesGestionComponent,
     BandejaEnrutadoComponent,
+    BandejaCamposAjustesComponent,
+    BandejaEntradasComponent,
     BandejaMisAvisosComponent,
     BandejaSupervisorAjustesComponent,
     BandejaInformesAjustesComponent,

@@ -4,6 +4,28 @@ import { Observable } from 'rxjs';
 
 import { BaseService } from '../base.service';
 
+/** Ticket 1675: un campo personalizado del chat. */
+export type TipoCampoChat = 'texto' | 'numero' | 'lista' | 'cedula' | 'nit' | 'correo' | 'celular' | 'pedido';
+export interface CampoChat {
+  id?: string;
+  nombre: string;
+  tipo: TipoCampoChat;
+  opciones?: string[];
+  colas?: string[];
+  obligatorioAlCerrar?: boolean;
+}
+
+/** Ticket 1675: un punto de entrada (enlace de WhatsApp con origen). `enlace` lo calcula el servidor. */
+export interface EntradaChat {
+  codigo: string;
+  nombre: string;
+  mensaje: string;
+  lineId?: string;
+  colaId?: string;
+  lineaNombre?: string | null;
+  enlace?: string | null;
+}
+
 /** Ticket 1674: avisos que apagó la persona; vacío = todos. */
 export type TipoAviso = 'asignado' | 'mensaje' | 'sinResponder' | 'mencion' | 'pospuesto';
 export interface PreferenciasAvisos {
@@ -268,6 +290,31 @@ export class GestionService extends BaseService {
 
   guardarFavoritosInformes(favoritos: FavoritoInforme[]): Observable<{ favoritos: FavoritoInforme[] }> {
     return this.put(`${this.base}/informes/favoritos`, { favoritos });
+  }
+
+  /** Ticket 1675: campos personalizados del chat y puntos de entrada. */
+  campos(): Observable<{ campos: CampoChat[]; tipos: string[] }> {
+    return this.get(`${this.base}/campos`);
+  }
+
+  guardarCampos(campos: CampoChat[]): Observable<{ campos: CampoChat[]; tipos: string[] }> {
+    return this.put(`${this.base}/campos`, { campos });
+  }
+
+  camposDeChat(threadId: string): Observable<{ campos: CampoChat[]; valores: Record<string, string> }> {
+    return this.getSinLoader(`${this.base}/threads/${encodeURIComponent(threadId)}/campos`);
+  }
+
+  guardarCamposDeChat(threadId: string, valores: Record<string, string | null>): Observable<{ campos: CampoChat[]; valores: Record<string, string> }> {
+    return this.put(`${this.base}/threads/${encodeURIComponent(threadId)}/campos`, { valores });
+  }
+
+  entradas(): Observable<{ entradas: EntradaChat[] }> {
+    return this.get(`${this.base}/entradas`);
+  }
+
+  guardarEntradas(entradas: EntradaChat[]): Observable<{ entradas: EntradaChat[] }> {
+    return this.put(`${this.base}/entradas`, { entradas });
   }
 
   /** Ticket 1674: mis avisos (qué tipos recibo y mi horario de silencio). */

@@ -1,0 +1,25 @@
+<section class="cc" *ngIf="campos.length" role="region" [attr.aria-label]="'notificaciones.campos.titulo' | translate">
+  <button type="button" class="cc__cabeza" [attr.aria-expanded]="abierto" (click)="alternar()">
+    <span class="cc__icono" aria-hidden="true"><i class="pi pi-list"></i></span>
+    <span class="cc__titulo">{{ 'notificaciones.campos.titulo' | translate }}</span>
+    <span class="cc__falta" *ngIf="faltan">{{ 'notificaciones.campos.faltan' | translate: { n: faltan } }}</span>
+    <span class="cc__flecha" aria-hidden="true"><i class="pi" [ngClass]="abierto ? 'pi-chevron-up' : 'pi-chevron-down'"></i></span>
+  </button>
+  <form class="cc__cuerpo" *ngIf="abierto" (ngSubmit)="guardar()">
+    <label class="cc__campo" *ngFor="let c of campos; trackBy: trackCampo">
+      <span class="cc__etiqueta">{{ c.nombre }}<span class="cc__obl" *ngIf="c.obligatorioAlCerrar"> *</span></span>
+      <select class="cc__caja" *ngIf="c.tipo === 'lista'; else libre" [name]="'cc-' + c.id" [ngModel]="borrador[c.id || '']" (ngModelChange)="cambiar(c.id || '', $event)">
+        <option value="">{{ 'notificaciones.campos.sinValor' | translate }}</option>
+        <option *ngFor="let o of c.opciones" [value]="o">{{ o }}</option>
+      </select>
+      <ng-template #libre>
+        <input class="cc__caja" type="text" maxlength="200" [name]="'cc-' + c.id" [ngModel]="borrador[c.id || '']" (ngModelChange)="cambiar(c.id || '', $event)" />
+      </ng-template>
+    </label>
+    <div class="cc__pie">
+      <button type="submit" class="cc__btn" [disabled]="guardando">{{ 'notificaciones.campos.guardar' | translate }}</button>
+      <span class="cc__ok" role="status" *ngIf="ok">{{ 'notificaciones.campos.guardado' | translate }}</span>
+      <span class="cc__error" role="alert" *ngIf="error">{{ error | translate }}</span>
+    </div>
+  </form>
+</section>

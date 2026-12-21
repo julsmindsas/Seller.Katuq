@@ -243,6 +243,20 @@ export class BandejaColaEditorComponent implements OnChanges {
     return (this.colas || []).filter((c) => c.id && c.id !== this.cola?.id && !c.padreId);
   }
 
+  /** Ticket 1675: permisos de la cola. Marcado = permitido; desmarcado se guarda como restricción. */
+  permite(permiso: 'cerrarSinResponder' | 'notasDeVoz'): boolean {
+    return this.m.permisos?.[permiso] !== false;
+  }
+
+  cambiarPermiso(permiso: 'cerrarSinResponder' | 'notasDeVoz', permitido: boolean): void {
+    const p: { cerrarSinResponder?: false; notasDeVoz?: false } = { ...(this.m.permisos || {}) };
+    if (permitido) delete p[permiso];
+    else p[permiso] = false;
+    const { permisos, ...resto } = this.m;
+    void permisos;
+    this.m = Object.keys(p).length ? { ...resto, permisos: p } : resto;
+  }
+
   cambiarPadre(v: string): void {
     this.m = { ...this.m, padreId: v || null };
   }

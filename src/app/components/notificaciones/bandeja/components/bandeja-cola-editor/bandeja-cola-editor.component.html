@@ -58,6 +58,19 @@
     <span class="ce-campo__ayuda">{{ 'notificaciones.bandeja.colas.editor.padreAyuda' | translate }}</span>
   </label>
 
+  <!-- Ticket 1675: permisos de la cola -->
+  <fieldset class="ce-bloque">
+    <legend class="ce-bloque__titulo">{{ 'notificaciones.bandeja.colas.editor.permisos' | translate }}</legend>
+    <label class="ce-check">
+      <input type="checkbox" class="ce-check__caja" name="perm-cerrar" [ngModel]="permite('cerrarSinResponder')" (ngModelChange)="cambiarPermiso('cerrarSinResponder', $event)" />
+      <span class="ce-check__texto"><span class="ce-check__titulo">{{ 'notificaciones.bandeja.colas.editor.permisoCerrar' | translate }}</span></span>
+    </label>
+    <label class="ce-check">
+      <input type="checkbox" class="ce-check__caja" name="perm-voz" [ngModel]="permite('notasDeVoz')" (ngModelChange)="cambiarPermiso('notasDeVoz', $event)" />
+      <span class="ce-check__texto"><span class="ce-check__titulo">{{ 'notificaciones.bandeja.colas.editor.permisoVoz' | translate }}</span></span>
+    </label>
+  </fieldset>
+
   <!-- Asesores y reparto -->
   <fieldset class="ce-bloque">
     <legend class="ce-bloque__titulo">{{ 'notificaciones.bandeja.colas.editor.asesores' | translate }}</legend>

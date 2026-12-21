@@ -318,6 +318,12 @@
           <div class="eq-aj__panel" [hidden]="seccionActiva !== 'enrutado'">
           <app-bandeja-enrutado *ngIf="modo === 'ajustes' && seccionActiva === 'enrutado'" [colas]="colas"></app-bandeja-enrutado>
           </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'campos'">
+          <app-bandeja-campos-ajustes *ngIf="modo === 'ajustes' && seccionActiva === 'campos'" [colas]="colas"></app-bandeja-campos-ajustes>
+          </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'entradas'">
+          <app-bandeja-entradas *ngIf="modo === 'ajustes' && seccionActiva === 'entradas'" [colas]="colas" [lineas]="lineasCola"></app-bandeja-entradas>
+          </div>
           <div class="eq-aj__panel" [hidden]="seccionActiva !== 'informes'">
           <app-bandeja-informes-ajustes *ngIf="modo === 'ajustes' && seccionActiva === 'informes'" [equipo]="equipoCola"></app-bandeja-informes-ajustes>
           </div>

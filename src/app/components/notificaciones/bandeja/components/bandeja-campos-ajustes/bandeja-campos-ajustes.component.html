@@ -1,0 +1,46 @@
+<section class="ca-card" aria-labelledby="cp-titulo">
+  <div class="ca-cabeza">
+    <h2 class="ca-titulo" id="cp-titulo">{{ 'notificaciones.campos.ajustes.titulo' | translate }}</h2>
+  </div>
+  <p class="ca-ayuda">{{ 'notificaciones.campos.ajustes.ayuda' | translate }}</p>
+  <p class="ca-ayuda" *ngIf="cargando">{{ 'notificaciones.whatsapp.list.loading' | translate }}</p>
+
+  <form class="ca-form" *ngIf="!cargando" (ngSubmit)="guardar()">
+    <ul class="ca-lista">
+      <li class="cp-campo" *ngFor="let c of campos; let i = index; trackBy: trackIndice">
+        <div class="ca-fila cp-fila">
+          <input class="ca-caja" type="text" maxlength="40" [name]="'cp-nombre-' + i" [ngModel]="c.nombre" (ngModelChange)="cambiar(i, { nombre: $event })" [attr.aria-label]="'notificaciones.campos.ajustes.nombre' | translate" [placeholder]="'notificaciones.campos.ajustes.nombre' | translate" />
+          <select class="ca-caja" [name]="'cp-tipo-' + i" [ngModel]="c.tipo" (ngModelChange)="cambiar(i, { tipo: $event })" [attr.aria-label]="'notificaciones.campos.ajustes.tipo' | translate">
+            <option *ngFor="let t of tipos" [value]="t.id">{{ t.clave | translate }}</option>
+          </select>
+          <button type="button" class="ca-btn ca-btn--sec" (click)="quitar(i)">{{ 'notificaciones.enrutado.quitar' | translate }}</button>
+        </div>
+        <label class="ca-campo" *ngIf="c.tipo === 'lista'">
+          <span class="ca-campo__etiqueta">{{ 'notificaciones.campos.ajustes.opciones' | translate }}</span>
+          <textarea class="ca-caja ca-caja--area" rows="3" [name]="'cp-ops-' + i" [ngModel]="c.opcionesTexto" (ngModelChange)="cambiar(i, { opcionesTexto: $event })"></textarea>
+        </label>
+        <label class="cp-opcion">
+          <input type="checkbox" [name]="'cp-obl-' + i" [ngModel]="!!c.obligatorioAlCerrar" (ngModelChange)="cambiar(i, { obligatorioAlCerrar: $event })" />
+          <span class="cp-opcion__texto">{{ 'notificaciones.campos.ajustes.obligatorio' | translate }}</span>
+        </label>
+        <div class="ca-campo" *ngIf="colasActivas.length">
+          <span class="ca-campo__etiqueta">{{ 'notificaciones.campos.ajustes.colas' | translate }}</span>
+          <div class="cp-colas">
+            <label class="cp-opcion" *ngFor="let q of colasActivas">
+              <input type="checkbox" [name]="'cp-cola-' + i + '-' + q.id" [ngModel]="aplicaEn(c, q.id || '')" (ngModelChange)="alternarCola(i, q.id || '', $event)" />
+              <span class="cp-opcion__texto">{{ q.nombre }}</span>
+            </label>
+          </div>
+          <span class="ca-ayuda">{{ 'notificaciones.campos.ajustes.colasAyuda' | translate }}</span>
+        </div>
+      </li>
+    </ul>
+    <button type="button" class="ca-btn ca-btn--sec cp-agregar" (click)="agregar()" [disabled]="campos.length >= max">{{ 'notificaciones.campos.ajustes.agregar' | translate }}</button>
+
+    <div class="ca-pie">
+      <button type="submit" class="ca-btn" [disabled]="guardando">{{ 'notificaciones.bandeja.equipo.ajustes.guardar' | translate }}</button>
+      <span class="ca-ok" role="status" *ngIf="ok">{{ 'notificaciones.bandeja.equipo.ajustes.guardado' | translate }}</span>
+      <span class="ca-errores ca-errores--servidor" role="alert" *ngIf="error">{{ error }}</span>
+    </div>
+  </form>
+</section>
