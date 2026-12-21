@@ -1,0 +1,41 @@
+<app-publica-marco ancho="angosto">
+  <div class="pub-stack">
+    <div *ngIf="estado === 'cargando'" role="status"><p class="pub-fine">{{ 'mesaAyuda.publico.cargando' | translate }}</p></div>
+
+    <ng-container *ngIf="estado === 'no_disponible'">
+      <span class="pub-estado pub-estado--warn" aria-hidden="true"><i class="pi pi-link"></i></span>
+      <h1 class="pub-h1">{{ 'mesaAyuda.publico.noDisponible' | translate }}</h1>
+      <p class="pub-lead">{{ 'mesaAyuda.publico.noDisponibleTexto' | translate }}</p>
+    </ng-container>
+
+    <ng-container *ngIf="estado === 'enviado'">
+      <span class="pub-estado pub-estado--ok" aria-hidden="true"><i class="pi pi-check"></i></span>
+      <h1 class="pub-h1">{{ 'mesaAyuda.publico.enviado' | translate }}</h1>
+      <p class="pub-lead">{{ 'mesaAyuda.publico.enviadoTexto' | translate }}</p>
+      <p class="pub-fine" *ngIf="numero">{{ 'mesaAyuda.publico.numero' | translate }}: <strong class="fp-fuerte">{{ numero }}</strong></p>
+    </ng-container>
+
+    <form *ngIf="estado === 'listo'" (ngSubmit)="enviar()" class="pub-stack" autocomplete="off">
+      <div>
+        <span class="pub-eyebrow">{{ empresa }}</span>
+        <h1 class="pub-h1">{{ 'mesaAyuda.publico.titulo' | translate }}</h1>
+        <p class="pub-lead">{{ 'mesaAyuda.publico.sub' | translate }}</p>
+      </div>
+      <div class="pub-field"><label class="pub-label" for="fp-nombre">{{ 'mesaAyuda.publico.nombre' | translate }}</label>
+        <input id="fp-nombre" class="pub-input" name="nombre" [(ngModel)]="nombre" maxlength="120" /></div>
+      <div class="pub-field"><label class="pub-label" for="fp-email">{{ 'mesaAyuda.publico.email' | translate }}</label>
+        <input id="fp-email" class="pub-input" type="email" name="email" [(ngModel)]="email" maxlength="200" /></div>
+      <div class="pub-field"><label class="pub-label" for="fp-tel">{{ 'mesaAyuda.publico.telefono' | translate }}</label>
+        <input id="fp-tel" class="pub-input" type="tel" name="telefono" [(ngModel)]="telefono" maxlength="30" /></div>
+      <div class="pub-field"><label class="pub-label" for="fp-asunto">{{ 'mesaAyuda.publico.asunto' | translate }}</label>
+        <input id="fp-asunto" class="pub-input" name="asunto" [(ngModel)]="asunto" maxlength="140" required /></div>
+      <div class="pub-field"><label class="pub-label" for="fp-desc">{{ 'mesaAyuda.publico.descripcion' | translate }}</label>
+        <textarea id="fp-desc" class="pub-input" rows="4" name="descripcion" [(ngModel)]="descripcion" maxlength="4000"></textarea></div>
+      <!-- Trampa para bots: oculto a la vista y al teclado -->
+      <div class="fp-trampa" aria-hidden="true"><label>Sitio web <input type="text" name="sitio_web" [(ngModel)]="sitio_web" tabindex="-1" autocomplete="off" /></label></div>
+      <p class="pub-help">{{ 'mesaAyuda.publico.contacto' | translate }}</p>
+      <p class="pub-aviso pub-aviso--error" *ngIf="error" role="alert">{{ error | translate }}</p>
+      <button type="submit" class="pub-btn" [disabled]="enviando || asunto.trim().length < 3">{{ 'mesaAyuda.publico.enviar' | translate }}</button>
+    </form>
+  </div>
+</app-publica-marco>

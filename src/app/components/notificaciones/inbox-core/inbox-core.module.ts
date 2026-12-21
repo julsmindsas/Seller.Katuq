@@ -15,6 +15,7 @@ import { ChatNotasComponent } from './chat-notas/chat-notas.component';
 import { ChipLineaComponent } from './chip-linea/chip-linea.component';
 import { ChatPedidoComponent } from './chat-pedido/chat-pedido.component';
 import { ChatEtiquetasClienteComponent } from './chat-etiquetas-cliente/chat-etiquetas-cliente.component';
+import { ChatCasoAyudaComponent } from './chat-caso-ayuda/chat-caso-ayuda.component';
 
 /**
  * Piezas de presentación compartidas por los buzones (D-437), sin depender del
@@ -23,7 +24,7 @@ import { ChatEtiquetasClienteComponent } from './chat-etiquetas-cliente/chat-eti
  * usa ya; Meta las adopta en el cambio de unificación de buzones.
  */
 @NgModule({
-  imports: [CommonModule, FormsModule, RouterModule, SelectorEquipoModule, TranslateModule, CopMonedaPipe],
+  imports: [CommonModule, FormsModule, RouterModule, SelectorEquipoModule, TranslateModule, CopMonedaPipe, ChatCasoAyudaComponent],
   declarations: [
     ChatDuenoComponent,
     ChatNotasComponent,
@@ -45,6 +46,7 @@ import { ChatEtiquetasClienteComponent } from './chat-etiquetas-cliente/chat-eti
     ChatAyudaComponent,
     ChatPedidoComponent,
     ChatEtiquetasClienteComponent,
+    ChatCasoAyudaComponent,
   ],
 })
 export class InboxCoreModule {}

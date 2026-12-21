@@ -229,6 +229,17 @@ const routes: Routes = [
       }
     ]
   },
+  // Formulario público de la mesa de ayuda de un comercio (ticket 1320, Fase 2): lo abre el cliente final, sin cuenta.
+  {
+    path: 'ayuda-cliente',
+    component: BlankComponent,
+    children: [
+      {
+        path: ':codigo',
+        loadComponent: () => import('./components/mesa-de-ayuda/formulario-publico.component').then(m => m.FormularioPublicoAyudaComponent),
+      }
+    ]
+  },
   // Subida pública de archivos de un ticket abierto desde Claude (D-549, plan B): la abre la persona desde el
   // enlace de la tarjeta, sin cuenta. El enlace vale 30 minutos y se usa una sola vez.
   {

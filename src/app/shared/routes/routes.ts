@@ -487,6 +487,13 @@ export const content: Routes = [
     canActivate: [AuthGuard],
     data: { title: "NPS" },
   },
+  // Ticket 1320, Fase 2: mesa de ayuda de los clientes finales del comercio (aparte de Soporte).
+  {
+    path: "mesa-de-ayuda",
+    loadComponent: () => import("../../components/mesa-de-ayuda/mesa-ayuda.component").then((m) => m.MesaAyudaComponent),
+    canActivate: [AuthGuard],
+    data: { title: "Mesa de ayuda" },
+  },
   // Ticket 1620: lista completa de configuración del comercio (y, para el equipo de Katuq, por comercio).
   {
     path: "lista-de-configuracion",

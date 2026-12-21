@@ -29,6 +29,8 @@ export const RUTAS_PUBLICAS: readonly string[] = [
   '/encuesta',
   // Subida de archivos de un ticket abierto desde Claude (D-549, plan B): enlace de un solo uso, sin cuenta.
   '/adjuntar',
+  // Formulario público de la mesa de ayuda de un comercio (ticket 1320): lo abre el cliente final, sin cuenta.
+  '/ayuda-cliente',
 ];
 
 /** Ruta sin query, fragmento ni parámetros de matriz. */
