@@ -337,6 +337,12 @@ export interface EstadoAB {
   versiones: { A: { visitas: number; contactos: number; pedidos: number; conversion: number }; B: { visitas: number; contactos: number; pedidos: number; conversion: number } };
   confianza: number; ganador: "" | "A" | "B"; mensaje: string; muestraSugerida: number;
 }
+/** Ticket 1398 (E4.7): lo que propone KAI para una campaña. */
+export interface UtmCanal { canal: string; utm_source: string; utm_medium: string; utm_campaign: string }
+export interface PropuestaCampana {
+  objetivo: string; tipo: string; nombreCampana: string; titulares: string[]; subtitulo: string; boton: string;
+  productos: { id: string; titulo: string }[]; faq: { pregunta: string; respuesta: string }[]; utm: UtmCanal[];
+}
 /** Ticket 1398 (L7): un live publicado y lo vendido de cada producto. */
 export interface ResumenLive { id: string; titulo: string; desde: string; hasta: string; estado: string; productos: { productoId: string; precioLive: number; cupo: number; vendidos: number }[] }
 /** Ticket 1398 (L9): resumen del programa de referidos de una landing. */
@@ -783,6 +789,16 @@ export class SitiosService extends BaseService {
   }
   landingAplicarTipo(id: string, tipo: string, reemplazar: boolean): Observable<Respuesta<{ tipo: string; secciones: number; mensaje: string }>> {
     return this.post<Respuesta<{ tipo: string; secciones: number; mensaje: string }>>(`/v1/sites/${id}/landing-tipo`, { tipo, reemplazar });
+  }
+
+  /** Ticket 1398 (E4.7): KAI propone una campaña desde un objetivo (no escribe nada). */
+  kaiCampanaProponer(objetivo: string): Observable<Respuesta<{ propuesta: PropuestaCampana; mensaje: string }>> {
+    return this.post<Respuesta<{ propuesta: PropuestaCampana; mensaje: string }>>("/v1/sites/kai/campana/proponer", { objetivo });
+  }
+
+  /** Ticket 1398 (E4.7): el comercio aprobó: crea el borrador de la landing (no publica). */
+  kaiCampanaBorrador(propuesta: PropuestaCampana, titularElegido: number): Observable<Respuesta<{ id: string; slug: string; nombre: string; estado: string; titular: string; avisos: string[]; utm: UtmCanal[] }>> {
+    return this.post<Respuesta<{ id: string; slug: string; nombre: string; estado: string; titular: string; avisos: string[]; utm: UtmCanal[] }>>("/v1/sites/kai/campana/borrador", { propuesta, titularElegido });
   }
 
   /** Ticket 1398 (L7): cada live publicado con lo vendido por producto. */

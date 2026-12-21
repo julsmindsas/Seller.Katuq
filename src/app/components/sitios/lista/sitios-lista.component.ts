@@ -2,7 +2,7 @@ import { Component, HostListener, OnDestroy, OnInit } from "@angular/core";
 import Swal from "sweetalert2";
 import { ActivatedRoute, Router } from "@angular/router";
 import { ToastrService } from "ngx-toastr";
-import { PlantillaSitio, Sitio, SitiosService } from "../sitios.service";
+import { PlantillaSitio, Sitio, SitiosService, PropuestaCampana } from "../sitios.service";
 import { BloqueSitio } from "../../sitio-render/sitio-render.component";
 import { environment } from "../../../../environments/environment";
 import { CompanyFeaturesService } from "../../../shared/services/company-features.service";
@@ -410,6 +410,50 @@ export class SitiosListaComponent implements OnInit, OnDestroy {
       },
       () => this.toastr.info(url, "Copia el enlace")
     );
+  }
+
+  // ── Ticket 1398 (E4.7): KAI arma una campaña desde un objetivo; el comercio aprueba y se crea un borrador ──
+  kaiAbierto = false;
+  kaiObjetivo = "";
+  kaiTitular = 0;
+  kaiOcupado = false;
+  kaiPropuesta: PropuestaCampana | null = null;
+
+  /** Nombre en cristiano de cada tipo de landing que KAI puede proponer. */
+  nombreTipoKai(tipo: string): string {
+    const nombres: { [t: string]: string } = {
+      general: "Landing de oferta", reserva: "Reserva o cita", referidos: "Referidos", envivo: "Venta en vivo", coleccion: "Colección",
+      espera: "Lista de espera", resenas: "Reseñas", mayoristas: "Mayoristas",
+    };
+    return nombres[tipo] || "Landing";
+  }
+
+  kaiNombres(p: PropuestaCampana): string {
+    return p.productos.map((x) => x.titulo).join(" · ");
+  }
+
+  kaiProponer(): void {
+    const objetivo = this.kaiObjetivo.trim();
+    if (objetivo.length < 10) { this.toastr.info("Cuéntale a KAI qué quieres lograr, en una frase."); return; }
+    this.kaiOcupado = true;
+    this.kaiPropuesta = null;
+    this.service.kaiCampanaProponer(objetivo).subscribe({
+      next: (res) => { this.kaiOcupado = false; this.kaiPropuesta = res.data.propuesta; this.kaiTitular = 0; },
+      error: (e) => { this.kaiOcupado = false; this.toastr.error((e && e.error && e.error.message) || "KAI no pudo preparar la propuesta."); },
+    });
+  }
+
+  kaiAprobar(): void {
+    if (!this.kaiPropuesta || this.kaiOcupado) return;
+    this.kaiOcupado = true;
+    this.service.kaiCampanaBorrador(this.kaiPropuesta, this.kaiTitular).subscribe({
+      next: (res) => {
+        this.kaiOcupado = false;
+        this.toastr.success("Creamos el borrador. Revísalo antes de publicar.");
+        this.router.navigate(["/sitios/editor", res.data.id]);
+      },
+      error: (e) => { this.kaiOcupado = false; this.toastr.error((e && e.error && e.error.message) || "No se pudo crear el borrador."); },
+    });
   }
 
   abrir(sitio: Sitio): void {
