@@ -8,6 +8,7 @@ import {
 import { AuthService } from '../../services/firebase/auth.service';
 import { NovedadesVersionService } from '../../services/novedades-version.service';
 import { ModuleUsageService } from '../../services/module-usage.service';
+import { LatidoSesionService } from '../../services/sesiones/latido-sesion.service';
 
 /**
  * Aviso de versión nueva — píldora en la barra superior
@@ -46,6 +47,7 @@ export class AvisoActualizacionComponent implements OnInit, OnDestroy {
     public authService: AuthService,
     private novedadesService: NovedadesVersionService,
     private moduleUsage: ModuleUsageService,
+    private latidoSesion: LatidoSesionService,
   ) {}
 
   ngOnInit(): void {
@@ -62,6 +64,7 @@ export class AvisoActualizacionComponent implements OnInit, OnDestroy {
       this.versionCheck.iniciar();
       this.novedadesService.iniciar();
       this.moduleUsage.iniciar();
+      this.latidoSesion.iniciar(); // ticket 1506: latido de actividad (solo si el token trae sid)
     }
   }
 
