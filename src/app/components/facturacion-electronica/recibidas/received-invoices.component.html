@@ -1,0 +1,83 @@
+<section class="rc-tarjeta">
+  <header class="rc-cabeza">
+    <div>
+      <h2>{{ 'facturacionElectronica.recibidas.titulo' | translate }}</h2>
+      <p>{{ 'facturacionElectronica.recibidas.subtitulo' | translate }}</p>
+    </div>
+    <label class="rc-boton rc-boton--primario" *ngIf="canAct" [class.rc-boton--off]="busy">
+      <i class="pi pi-upload"></i> {{ 'facturacionElectronica.recibidas.cargar' | translate }}
+      <input type="file" accept=".xml,.zip,application/xml,application/zip" (change)="upload($event)" [disabled]="busy" hidden>
+    </label>
+  </header>
+
+  <div class="rc-aviso rc-aviso--info" *ngIf="radian && !radian.supported"><i class="pi pi-info-circle"></i><span>{{ 'facturacionElectronica.recibidas.sinDianDirecta' | translate }}</span></div>
+  <div class="rc-aviso rc-aviso--info" *ngIf="radian?.supported && !radian.enabled">
+    <i class="pi pi-info-circle"></i>
+    <div><span>{{ 'facturacionElectronica.recibidas.faltaHabilitar' | translate }}</span><ul><li *ngFor="let m of radian.missing">{{ m }}</li></ul></div>
+  </div>
+
+  <div class="rc-resumen" *ngIf="list">
+    <div><span>{{ 'facturacionElectronica.recibidas.porPagar' | translate }}</span><strong>{{ list.summary.toPay }}</strong><small>{{ money(list.summary.toPayValue) }}</small></div>
+    <div [class.rc-resumen--alerta]="list.summary.overdue > 0"><span>{{ 'facturacionElectronica.recibidas.vencidas' | translate }}</span><strong>{{ list.summary.overdue }}</strong></div>
+  </div>
+
+  <nav class="rc-filtros">
+    <button type="button" *ngFor="let f of filters" [class.activa]="filter === f" (click)="setFilter(f)">{{ 'facturacionElectronica.recibidas.filtro.' + f | translate }}</button>
+  </nav>
+
+  <div class="rc-aviso rc-aviso--error" *ngIf="error"><i class="pi pi-exclamation-triangle"></i><span>{{ error }}</span></div>
+  <div class="rc-carga" *ngIf="loading"><i class="pi pi-spin pi-spinner"></i></div>
+
+  <div class="rc-vacio" *ngIf="!loading && list && !list.items.length">
+    <i class="pi pi-inbox"></i><strong>{{ 'facturacionElectronica.recibidas.vacioTitulo' | translate }}</strong><span>{{ 'facturacionElectronica.recibidas.vacioTexto' | translate }}</span>
+  </div>
+
+  <div class="rc-envoltura" *ngIf="list?.items.length">
+    <table class="rc-tabla">
+      <thead><tr>
+        <th>{{ 'facturacionElectronica.recibidas.col.factura' | translate }}</th><th>{{ 'facturacionElectronica.recibidas.col.proveedor' | translate }}</th>
+        <th>{{ 'facturacionElectronica.recibidas.col.vence' | translate }}</th><th class="rc-der">{{ 'facturacionElectronica.recibidas.col.valor' | translate }}</th>
+        <th>{{ 'facturacionElectronica.recibidas.col.estado' | translate }}</th><th></th></tr></thead>
+      <tbody>
+        <tr *ngFor="let i of list.items" [class.rc-fila--vencida]="i.overdue">
+          <td><strong>{{ i.number }}</strong><small>{{ i.issueDate }}</small></td>
+          <td>{{ i.supplier.name }}<small>{{ i.supplier.nit }}</small></td>
+          <td>{{ i.dueDate || '—' }} <span class="rc-chip rc-chip--vencida" *ngIf="i.overdue">{{ 'facturacionElectronica.recibidas.vencida' | translate }}</span></td>
+          <td class="rc-der">{{ money(i.totals.payable) }}</td>
+          <td><span class="rc-chip rc-chip--{{ i.status }}">{{ 'facturacionElectronica.recibidas.estado.' + i.status | translate }}</span>
+              <span class="rc-chip rc-chip--ok" *ngIf="i.purchase">{{ 'facturacionElectronica.recibidas.enCompras' | translate }}</span></td>
+          <td><button type="button" class="rc-boton" (click)="open(i)">{{ 'facturacionElectronica.recibidas.ver' | translate }}</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <aside class="rc-detalle" *ngIf="selected as d">
+    <header class="rc-cabeza">
+      <div><h3>{{ d.number }} · {{ d.supplier.name }}</h3><p>{{ d.supplier.nit }} · {{ money(d.totals.payable) }}</p></div>
+      <button type="button" class="rc-boton" (click)="close()">{{ 'facturacionElectronica.recibidas.cerrar' | translate }}</button>
+    </header>
+    <div class="rc-aviso rc-aviso--error" *ngIf="d.dianVerified === false"><i class="pi pi-exclamation-triangle"></i><span>{{ 'facturacionElectronica.recibidas.noVerificada' | translate }}</span></div>
+    <ul class="rc-lineas" *ngIf="d.lines?.length">
+      <li *ngFor="let l of d.lines"><span>{{ l.quantity }} × {{ l.description }}</span><strong>{{ money(l.lineTotal) }}</strong></li>
+    </ul>
+    <h4 class="rc-sub">{{ 'facturacionElectronica.recibidas.respuesta' | translate }}</h4>
+    <div class="rc-acciones" *ngIf="canRespond; else sinRespuesta">
+      <button type="button" class="rc-boton rc-boton--primario" *ngFor="let c of d.allowedEvents" [class.rc-boton--peligro]="c === '031'" [disabled]="busy" (click)="sendEvent(c)">{{ 'facturacionElectronica.recibidas.accion.' + c | translate }}</button>
+      <span class="rc-nota" *ngIf="!d.allowedEvents.length">{{ 'facturacionElectronica.recibidas.sinAcciones' | translate }}</span>
+    </div>
+    <ng-template #sinRespuesta><p class="rc-nota">{{ 'facturacionElectronica.recibidas.noPuedesResponder' | translate }}</p></ng-template>
+    <ul class="rc-lineas" *ngIf="d.events?.length"><li *ngFor="let e of d.events"><span>{{ e.name }}</span><strong>{{ e.status }}</strong></li></ul>
+
+    <h4 class="rc-sub">{{ 'facturacionElectronica.recibidas.cuentaPorPagar' | translate }}</h4>
+    <p class="rc-nota" *ngIf="d.purchase">{{ 'facturacionElectronica.recibidas.yaAnotada' | translate }}</p>
+    <ng-container *ngIf="!d.purchase">
+      <p class="rc-nota" *ngIf="!proposals.length">{{ 'facturacionElectronica.recibidas.sinOrdenes' | translate }}</p>
+      <ul class="rc-lineas" *ngIf="proposals.length">
+        <li *ngFor="let p of proposals"><span>{{ p.number }} · {{ 'facturacionElectronica.recibidas.porFacturar' | translate }} {{ money(p.toInvoice) }}</span>
+          <button type="button" class="rc-boton" *ngIf="canAct" [disabled]="busy" (click)="link(p)">{{ 'facturacionElectronica.recibidas.anotar' | translate }}</button></li>
+      </ul>
+      <p class="rc-nota" *ngIf="inventoryNote">{{ 'facturacionElectronica.recibidas.inventarioNota' | translate }}</p>
+    </ng-container>
+  </aside>
+</section>

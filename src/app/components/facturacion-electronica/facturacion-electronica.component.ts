@@ -19,7 +19,7 @@ import { TranslateService } from '@ngx-translate/core';
 type DianDocumentType = 'invoice' | 'creditNote' | 'debitNote';
 type DianStatus = 'accepted' | 'rejected' | 'failed' | string;
 type DianStatusGroup = 'accepted' | 'rejected' | 'pending';
-type DashboardTab = 'tray' | 'documents' | 'invoice' | 'compose' | 'guide';
+type DashboardTab = 'tray' | 'documents' | 'invoice' | 'compose' | 'guide' | 'received' | 'support' | 'pos' | 'enablement';
 
 interface DianDocument {
   id?: string;
@@ -856,6 +856,10 @@ export class FacturacionElectronicaComponent implements OnInit, OnDestroy {
   }
 
   /** FE-02 (ticket 1277): la bandeja única, solo con la bandera `invoicingTray`. */
+  /** Mismos roles que el servidor deja cargar, responder y anotar facturas recibidas, y liberar o anular facturas. */
+  get puedeResponderRecibidas(): boolean {
+    try { return ['Administrador', 'Super Administrador', 'Tesorero', 'Tesoreria'].includes(JSON.parse(localStorage.getItem('user') || '{}').rol); } catch (_) { return false; }
+  }
   get trayEnabled(): boolean { return this.features.isEnabled('invoicingTray'); }
 
   /** Desde la bandeja: abre la factura en «Facturas y notas», buscada por su número. */

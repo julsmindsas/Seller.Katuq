@@ -14,6 +14,18 @@ export interface RadianSummary {
   reclamadas?: { cufe: string; number: string; reason: string | null; date: string | null }[]; tituloValor?: number; conEventos?: number;
 }
 
+/** Facturas de proveedores recibidas (ticket 1265). */
+export type ReceivedStatus = 'received' | 'acknowledged' | 'goodsReceived' | 'accepted' | 'claimed';
+export interface ReceivedInvoice {
+  id: string; number: string; cufe: string; supplier: { nit: string; dv: string | null; name: string | null };
+  issueDate: string | null; dueDate: string | null; currency: string; totals: { payable: number; tax: number; lineExtension: number };
+  status: ReceivedStatus; overdue: boolean; dianVerified: boolean | null; allowedEvents: string[]; orderRef: string | null;
+  purchase: { orderId: string } | null; events: { code: string; name: string; status: string; error?: string }[];
+  lines?: { description: string | null; quantity: number | null; unitPrice: number | null; lineTotal: number | null }[];
+}
+export interface ReceivedList { items: ReceivedInvoice[]; summary: { total: number; toPay: number; overdue: number; toPayValue: number } }
+export interface PurchaseProposal { id: string; number: string; supplier: string; state: string; expected: number; invoiced: number; toInvoice: number; difference: number; reason: 'nit' | 'name' }
+
 /** Servicios nuevos de facturación electrónica con la DIAN directa que no pertenecen al compositor de facturas. */
 @Injectable({ providedIn: 'root' })
 export class DianExtraService extends BaseService {
@@ -32,5 +44,23 @@ export class DianExtraService extends BaseService {
   }
   radianRefresh(number: string) {
     return this.post<{ success: boolean; data: RadianDocument }>('/v1/accounting/dian/documents/' + encodeURIComponent(number) + '/events/refresh', {}).pipe(timeout(60000), this.unwrap<RadianDocument>());
+  }
+  receivedList(status = 'all') {
+    return this.get<{ success: boolean; data: ReceivedList }>('/v1/accounting/dian/received?status=' + encodeURIComponent(status)).pipe(timeout(30000), this.unwrap<ReceivedList>());
+  }
+  receivedDetail(id: string) {
+    return this.get<{ success: boolean; data: ReceivedInvoice }>('/v1/accounting/dian/received/' + encodeURIComponent(id)).pipe(timeout(30000), this.unwrap<ReceivedInvoice>());
+  }
+  receivedUpload(fileBase64: string) {
+    return this.post<{ success: boolean; data: { id: string; duplicate: boolean; invoice: ReceivedInvoice } }>('/v1/accounting/dian/received', { fileBase64 }).pipe(timeout(60000), this.unwrap<{ id: string; duplicate: boolean; invoice: ReceivedInvoice }>());
+  }
+  receivedEvent(id: string, code: string, reasonCode?: string) {
+    return this.post<{ success: boolean; data: { invoice: ReceivedInvoice } }>('/v1/accounting/dian/received/' + encodeURIComponent(id) + '/events', { code, ...(reasonCode ? { reasonCode } : {}) }).pipe(timeout(90000), this.unwrap<{ invoice: ReceivedInvoice }>());
+  }
+  receivedMatches(id: string) {
+    return this.get<{ success: boolean; data: { proposals: PurchaseProposal[]; inventoryNote: string } }>('/v1/accounting/dian/received/' + encodeURIComponent(id) + '/purchase-matches').pipe(timeout(30000), this.unwrap<{ proposals: PurchaseProposal[]; inventoryNote: string }>());
+  }
+  receivedLink(id: string, purchaseOrderId: string) {
+    return this.post<{ success: boolean; data: { invoice: ReceivedInvoice } }>('/v1/accounting/dian/received/' + encodeURIComponent(id) + '/link-purchase', { purchaseOrderId }).pipe(timeout(30000), this.unwrap<{ invoice: ReceivedInvoice }>());
   }
 }

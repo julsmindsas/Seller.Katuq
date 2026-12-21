@@ -1,0 +1,32 @@
+// FE-11 (ticket 1265) facturas recibidas. Plano, acento #5F3FE0; clases «rc-» (nunca con «p-»).
+$acento: #5F3FE0; $tinta: #211F3A; $suave: #8a86a8; $lila: #f4f1ff; $borde: #e4defa;
+:host { display: block; }
+.rc-tarjeta { background: #fff; border: 1px solid $borde; border-radius: 16px; padding: 20px; color: $tinta; }
+.rc-cabeza { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 12px;
+  h2, h3 { font-size: 1.1rem; margin: 0 0 2px; font-weight: 700; color: $tinta; } p { margin: 0; color: $suave; font-size: .85rem; letter-spacing: normal; } }
+.rc-boton { border: 1px solid $borde; background: #fff; color: $tinta; border-radius: 11px; padding: 6px 12px; font-size: .85rem; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; font-weight: 600;
+  &--primario { background: $acento; border-color: $acento; color: #fff; } &--peligro { background: #a12b2b; border-color: #a12b2b; } &--off, &[disabled] { opacity: .6; cursor: default; }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; } }
+.rc-aviso { display: flex; gap: 10px; align-items: flex-start; border-radius: 11px; padding: 10px 14px; margin-bottom: 12px; font-size: .88rem; ul { margin: 4px 0 0; padding-left: 18px; }
+  &--info { background: $lila; color: $acento; } &--error { background: #fdecec; color: #a12b2b; } }
+.rc-resumen { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap;
+  div { background: $lila; border-radius: 16px; padding: 10px 16px; display: flex; flex-direction: column; min-width: 130px; }
+  span { text-transform: uppercase; font-size: .72rem; color: $suave; font-weight: 600; } strong { font-size: 1.3rem; color: $tinta; } small { color: $suave; }
+  &--alerta strong { color: #a12b2b; } }
+.rc-filtros { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid $borde; margin-bottom: 12px;
+  button { border: 0; background: transparent; padding: 8px 10px; font-size: .85rem; color: $suave; border-bottom: 2px solid transparent; cursor: pointer; font-weight: 600;
+    &.activa { color: $acento; border-bottom-color: $acento; } &:focus-visible { outline: 3px solid #7C5CFF !important; } } }
+.rc-carga, .rc-vacio { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 30px 0; color: $suave; text-align: center; i { font-size: 1.6rem; color: $acento; } strong { color: $tinta; } }
+.rc-envoltura { overflow-x: auto; }
+.rc-tabla { width: 100%; border-collapse: collapse; font-size: .88rem;
+  th { text-align: left; text-transform: uppercase; font-size: .72rem; color: $suave; font-weight: 600; padding: 8px 10px; border-bottom: 1px solid $borde; white-space: nowrap; }
+  td { padding: 10px; border-bottom: 1px solid $borde; vertical-align: top; color: $tinta; } small { display: block; color: $suave; font-size: .75rem; } }
+.rc-der { text-align: right; }
+.rc-fila--vencida td { background: #fff8f8; }
+.rc-chip { background: $lila; color: $acento; border-radius: 20px; padding: 2px 9px; font-size: .75rem; font-weight: 600; margin-right: 4px; display: inline-block;
+  &--vencida, &--claimed { background: #fdecec; color: #a12b2b; } &--accepted, &--ok { background: #e6f6ee; color: #1b7a4b; } }
+.rc-detalle { margin-top: 16px; border: 1px solid $borde; border-radius: 16px; padding: 16px; background: #fcfbff; }
+.rc-sub { text-transform: uppercase; font-size: .75rem; color: $suave; font-weight: 600; margin: 14px 0 6px; letter-spacing: normal; }
+.rc-lineas { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; li { display: flex; justify-content: space-between; gap: 12px; align-items: center; font-size: .88rem; } }
+.rc-acciones { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.rc-nota { color: $suave; font-size: .82rem; margin: 4px 0; letter-spacing: normal; }

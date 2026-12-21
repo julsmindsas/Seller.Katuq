@@ -160,6 +160,9 @@
     <button type="button" [class.is-active]="activeTab === 'invoice'" (click)="selectTab('invoice')">
       <i class="pi pi-send"></i> {{ 'facturacionElectronica.facturacionElectronica.desdePedidos' | translate }} <span class="fe-tabs__count">{{ cargandoPedidos ? '…' : pendingOrders.length }}</span>
     </button>
+    <button type="button" [class.is-active]="activeTab === 'received'" (click)="selectTab('received')">
+      <i class="pi pi-download"></i> {{ 'facturacionElectronica.recibidas.pestana' | translate }}
+    </button>
     <button type="button" [class.is-active]="activeTab === 'guide'" (click)="selectTab('guide')">
       <i class="pi pi-question-circle"></i> {{ 'facturacionElectronica.facturacionElectronica.guiaPasoAPaso' | translate }}
     </button>
@@ -167,6 +170,7 @@
 
   <!-- FE-02 (ticket 1277): bandeja única de facturación. -->
   <app-radian-summary *ngIf="activeTab === 'documents' || activeTab === 'tray'"></app-radian-summary>
+  <app-received-invoices *ngIf="activeTab === 'received'" [canAct]="puedeResponderRecibidas"></app-received-invoices>
   <app-invoicing-tray *ngIf="trayEnabled && activeTab === 'tray'" [canConfigure]="!!resumenFacturacion?.canConfigure" [refreshKey]="trayRefresh" (openInvoice)="abrirFacturaDesdeBandeja($event)" (openReview)="abrirRevision($event)"></app-invoicing-tray>
 
   <!-- ===== Nueva factura ===== -->

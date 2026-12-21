@@ -1,3 +1,4 @@
+import { ReceivedInvoicesComponent } from './recibidas/received-invoices.component';
 import { RadianEventsComponent, RadianSummaryComponent } from './radian/radian-events.component';
 import { AlBodyModule } from '../../shared/directives/al-body.module';
 import { NgModule } from '@angular/core';
@@ -17,7 +18,7 @@ import { InvoiceMembresiasComponent } from './composer/invoice-membresias.compon
 import { InvoicingTrayComponent } from './invoicing-tray/invoicing-tray.component';
 
 @NgModule({
-  declarations: [FacturacionElectronicaComponent, InvoiceComposerComponent, ManualInvoiceFormComponent, InvoiceOrderPickerComponent, InvoiceCustomerPickerComponent, InvoiceConceptPickerComponent, InvoiceDraftsComponent, InvoiceMembresiasComponent, InvoicingTrayComponent, RadianEventsComponent, RadianSummaryComponent],
+  declarations: [FacturacionElectronicaComponent, InvoiceComposerComponent, ManualInvoiceFormComponent, InvoiceOrderPickerComponent, InvoiceCustomerPickerComponent, InvoiceConceptPickerComponent, InvoiceDraftsComponent, InvoiceMembresiasComponent, InvoicingTrayComponent, RadianEventsComponent, RadianSummaryComponent, ReceivedInvoicesComponent],
   imports: [
     CommonModule,
     FormsModule,
