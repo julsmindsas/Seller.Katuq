@@ -40,6 +40,7 @@ import { AgenciaBannerComponent } from "../agencia/agencia-banner.component";
     MetricasComponent,
     // Bandeja «Leads de landing» (D-633, fase 1; bandera landingsV2).
     LeadsLandingComponent,
+    RastreoSeoComponent,
     // Tienda en minutos con IA, en un solo paso (bandera singleStepStore). Solo se dibuja
     // cuando SitiosListaComponent lo pide con la bandera prendida.
     TiendaEnUnPasoComponent,

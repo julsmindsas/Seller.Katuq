@@ -69,10 +69,10 @@
             <span class="insignia insignia--dup" *ngIf="f.posibleDuplicado" title="Mismo celular y mismo carrito en pocos minutos">Posible duplicado</span>
             <span class="insignia insignia--mal" *ngIf="f.pagoVencido">Enlace de pago vencido</span>
           </div>
-          <span class="pedido__linea">{{ f.comprador || 'Sin nombre' }} · {{ f.total | currency: 'COP':'symbol-narrow':'1.0-0' }} · {{ f.formaDePago || 'Sin medio de pago' }}</span>
-          <span class="pedido__linea pedido__linea--suave">{{ f.fecha | date: 'd MMM, h:mm a' }}<ng-container *ngIf="f.sellerId"> · Comercial: {{ f.sellerId }}</ng-container><ng-container *ngIf="f.reservaVenceEn"> · Stock apartado hasta {{ f.reservaVenceEn | date: 'd MMM, h:mm a' }}</ng-container></span>
+          <span class="pedido__linea">{{ f.comprador || 'Comprador sin nombre' }} · {{ f.total | currency: 'COP':'symbol-narrow':'1.0-0' }} · {{ f.formaDePago || 'Sin medio de pago' }}</span>
+          <span class="pedido__linea pedido__linea--suave">{{ f.fecha | date: 'dd/MM/yyyy h:mm a' }}<ng-container *ngIf="f.sellerId"> · Comercial: {{ f.sellerId }}</ng-container><ng-container *ngIf="f.reservaVenceEn"> · Stock apartado hasta {{ f.reservaVenceEn | date: 'dd/MM/yyyy h:mm a' }}</ng-container></span>
           <span class="pedido__linea pedido__linea--suave" *ngIf="f.factura">Facturado<ng-container *ngIf="f.factura.numero"> · {{ f.factura.numero }}</ng-container></span>
-          <span class="pedido__linea pedido__linea--suave" *ngIf="f.comprobante">Comprobante recibido {{ f.comprobante.subidoEn | date: 'd MMM, h:mm a' }}</span>
+          <span class="pedido__linea pedido__linea--suave" *ngIf="f.comprobante">Comprobante recibido {{ f.comprobante.subidoEn | date: 'dd/MM/yyyy h:mm a' }}</span>
           <span class="pedido__linea pedido__linea--suave" *ngIf="f.motivoRechazo">Motivo: {{ f.motivoRechazo }}</span>
         </div>
         <div class="pedido__acciones">
