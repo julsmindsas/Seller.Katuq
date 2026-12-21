@@ -334,6 +334,8 @@ export interface ColaAtencion extends Omit<ColaBasica, 'id'> {
   mensajeBienvenida?: string;
   /** Fase E (D-728): 0 a 500 caracteres; se envía al cerrar el chat a mano. Vacío = no se envía. */
   mensajeCierre?: string;
+  /** Ticket 1694: id de la cola de arriba (subcola de un solo nivel). Sin valor = cola principal. */
+  padreId?: string | null;
 }
 
 /** Número o cuenta que se puede meter en una cola (`lineas` de `GET /atencion/colas`). */

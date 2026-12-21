@@ -4,6 +4,30 @@ import { Observable } from 'rxjs';
 
 import { BaseService } from '../base.service';
 
+/** Ticket 1694: una regla por el primer mensaje del cliente. */
+export interface ReglaEnrutado {
+  id?: string;
+  tipo: 'palabra' | 'producto' | 'anuncio' | 'enlace';
+  colaId: string;
+  valor?: string;
+}
+
+export interface OpcionMenu {
+  etiqueta: string;
+  colaId: string;
+}
+
+export interface Enrutado {
+  menu: {
+    activo: boolean;
+    textos: { general: string; whatsapp?: string; instagram?: string; facebook?: string };
+    invalida: string;
+    intentos: number;
+    opciones: OpcionMenu[];
+  };
+  reglas: ReglaEnrutado[];
+}
+
 /** Ticket 1663: prioridad de un chat (normal = sin marca). */
 export type PrioridadChat = 'alta' | 'normal' | 'baja';
 
@@ -170,6 +194,15 @@ export class GestionService extends BaseService {
 
   desbloquear(clave: string): Observable<{ clave: string; estabaBloqueado: boolean }> {
     return this.post(`${this.base}/bloqueados/${encodeURIComponent(clave)}/desbloquear`, {});
+  }
+
+  /** Ticket 1694: menú inicial de colas y reglas por el primer mensaje. */
+  enrutado(): Observable<Enrutado> {
+    return this.get<Enrutado>(`${this.base}/enrutado`);
+  }
+
+  guardarEnrutado(e: Enrutado): Observable<Enrutado> {
+    return this.put<Enrutado>(`${this.base}/enrutado`, e);
   }
 
   /** Hilos de los clientes con esa etiqueta de contacto (para filtrar la lista). */

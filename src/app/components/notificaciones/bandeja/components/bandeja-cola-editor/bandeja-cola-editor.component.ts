@@ -236,6 +236,17 @@ export class BandejaColaEditorComponent implements OnChanges {
     return e;
   }
 
+  /** Colas que pueden ser «la de arriba»: principales (sin padre), distintas de esta y sin subcolas propias si esta lo es. */
+  get colasPosiblesPadre(): ColaAtencion[] {
+    const esPadre = !!this.cola?.id && (this.colas || []).some((c) => c.padreId === this.cola?.id);
+    if (esPadre) return [];
+    return (this.colas || []).filter((c) => c.id && c.id !== this.cola?.id && !c.padreId);
+  }
+
+  cambiarPadre(v: string): void {
+    this.m = { ...this.m, padreId: v || null };
+  }
+
   enviar(): void {
     this.intentado = true;
     if (this.errores.length || this.guardando) return;

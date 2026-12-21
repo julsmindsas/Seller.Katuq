@@ -48,6 +48,16 @@
     </label>
   </fieldset>
 
+  <!-- Ticket 1694: subcola (un solo nivel). Quien atiende la cola de arriba también ve esta. -->
+  <label class="ce-campo" *ngIf="colasPosiblesPadre.length">
+    <span class="ce-campo__etiqueta">{{ 'notificaciones.bandeja.colas.editor.padre' | translate }}</span>
+    <select class="ce-campo__caja" name="padreId" [ngModel]="m.padreId || ''" (ngModelChange)="cambiarPadre($event)">
+      <option value="">{{ 'notificaciones.bandeja.colas.editor.sinPadre' | translate }}</option>
+      <option *ngFor="let c of colasPosiblesPadre" [value]="c.id">{{ c.nombre }}</option>
+    </select>
+    <span class="ce-campo__ayuda">{{ 'notificaciones.bandeja.colas.editor.padreAyuda' | translate }}</span>
+  </label>
+
   <!-- Asesores y reparto -->
   <fieldset class="ce-bloque">
     <legend class="ce-bloque__titulo">{{ 'notificaciones.bandeja.colas.editor.asesores' | translate }}</legend>

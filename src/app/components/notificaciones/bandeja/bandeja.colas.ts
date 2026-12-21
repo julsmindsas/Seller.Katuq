@@ -44,6 +44,7 @@ export function normalizarCola(c: Partial<ColaAtencion> & Partial<ColaBasica>): 
     mensajeFuera: c.mensajeFuera || "",
     mensajeBienvenida: c.mensajeBienvenida || "",
     mensajeCierre: c.mensajeCierre || "",
+    ...(c.padreId ? { padreId: c.padreId } : {}),
     enHorario: c.enHorario,
   };
 }
