@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import Swal from 'sweetalert2';
 import { ToastrService } from 'ngx-toastr';
 import { VentasTatService, ubicacionAhora, llaveNueva, cop } from '../../shared/services/ventas-tat/ventas-tat.service';
-import { MEDIOS_PAGO, mensajeDeError } from './tat-util';
+import { MEDIOS_PAGO, mensajeDeError, hoyColombia } from './tat-util';
 
 /** Reparto de la preventa (ticket 1568): lo que el repartidor entrega hoy, con evidencia. */
 @Component({
@@ -35,7 +35,7 @@ import { MEDIOS_PAGO, mensajeDeError } from './tat-util';
 </div>`,
 })
 export class RepartoComponent implements OnInit {
-  r: any = null; error = ''; fecha = new Date().toISOString().slice(0, 10); cop = cop;
+  r: any = null; error = ''; fecha = hoyColombia(); cop = cop;
   constructor(private tat: VentasTatService, private toastr: ToastrService) {}
   ngOnInit(): void { this.cargar(); }
   cargar(): void { this.tat.delivery(this.fecha).subscribe({ next: (r) => { this.r = r; this.error = ''; }, error: (e) => (this.error = mensajeDeError(e)) }); }
