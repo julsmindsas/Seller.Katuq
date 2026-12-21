@@ -4473,6 +4473,11 @@
           </div>
           <div class="campo">
             <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="seoOcupado" (click)="revisarDatosEstructurados()">Revisar datos estructurados</button>
+            <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="seoOcupado" (click)="proponerPreguntasFrecuentes()">Proponer preguntas frecuentes</button>
+            <div *ngFor="let p of preguntasPropuestas; let i = index">
+              <small><strong>{{ p.pregunta }}</strong> {{ p.respuesta }}</small>
+              <button type="button" class="btn-fantasma btn-fantasma--sm" (click)="agregarPreguntaPropuesta(i)">Agregar a mis preguntas frecuentes</button>
+            </div>
             <small *ngFor="let e of seoErrores" class="error-campo">{{ e }}</small>
             <small *ngFor="let a of seoAvisos">{{ a }}</small>
             <small *ngIf="seoRevisado && !seoErrores.length && !seoAvisos.length">Todo en orden: tus datos para Google están completos.</small>

@@ -7177,6 +7177,36 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
     this.marcarSucio();
   }
 
+  /** Ticket 1397 (E3.6): preguntas propuestas con datos reales; el comercio elige cuáles agregar. */
+  preguntasPropuestas: { pregunta: string; respuesta: string; origen: string }[] = [];
+
+  proponerPreguntasFrecuentes(): void {
+    if (this.seoOcupado || !this.id) return;
+    this.seoOcupado = true;
+    this.service.seoPreguntas(this.id, true).subscribe({
+      next: (res) => { this.seoOcupado = false; this.preguntasPropuestas = (res.data && res.data.preguntas) || []; },
+      error: () => { this.seoOcupado = false; this.toastr.error("No se pudieron proponer preguntas."); },
+    });
+  }
+
+  /** Suma la pregunta al primer bloque de preguntas frecuentes; si no hay, crea uno al final. */
+  agregarPreguntaPropuesta(i: number): void {
+    const p = this.preguntasPropuestas[i];
+    if (!p || !this.contenido) return;
+    const bloques = [...this.bloques];
+    const k = bloques.findIndex((b: any) => b.tipo === "faq");
+    if (k >= 0) {
+      const datos = { ...(bloques[k] as any).datos };
+      datos.preguntas = [...(datos.preguntas || []), { pregunta: p.pregunta, respuesta: p.respuesta }];
+      bloques[k] = { ...(bloques[k] as any), datos };
+    } else {
+      bloques.push({ id: `b_${Date.now()}_faq`, tipo: "faq", visible: true, datos: { titulo: "Preguntas frecuentes", preguntas: [{ pregunta: p.pregunta, respuesta: p.respuesta }] } } as any);
+    }
+    this.fijarBloques(bloques);
+    this.preguntasPropuestas = this.preguntasPropuestas.filter((_, j) => j !== i);
+    this.marcarSucio();
+  }
+
   revisarDatosEstructurados(): void {
     if (this.seoOcupado || !this.id) return;
     this.seoOcupado = true;
