@@ -45,6 +45,11 @@ const routes: Routes = [
     path: "ventas-pos",
     component: PosComponent,
   },
+  {
+    // Ventas TAT (tienda a tienda): módulo propio, cargado bajo demanda. Detrás de la bandera `routeSales`.
+    path: "ruta-tat",
+    loadChildren: () => import("../ventas-tat/ventas-tat.module").then((m) => m.VentasTatModule),
+  },
 ];
 
 @NgModule({

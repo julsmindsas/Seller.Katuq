@@ -214,6 +214,9 @@ export const COMPANY_FEATURE_FLAGS = [
   // API pública de Katuq: el comercio crea y revoca sus llaves en Integraciones › API de Katuq. Mismo nombre que
   // el backend (`requireFeature('publicApi')`). Nace apagada. Dueño: Daniel.
   'publicApi',
+  // Ventas TAT (tienda a tienda): rutas, visitas, preventa y autoventa, reparto, liquidación y tablero. Mismo nombre que el
+  // backend (`requireFeature('routeSales')`). Nace apagada; se enciende por empresa con set-company-feature.js. Dueño: Daniel.
+  'routeSales',
 ] as const;
 
 export type CompanyFeatureFlag = typeof COMPANY_FEATURE_FLAGS[number];

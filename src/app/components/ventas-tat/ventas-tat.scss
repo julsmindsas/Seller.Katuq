@@ -1,0 +1,42 @@
+// Ventas TAT: plano, fondo lila, tarjetas blancas, acento #5F3FE0 (openspec design-system y Regla de diseño Katuq).
+// Primero móvil (desde 360 px). Sin gradientes. Ningún nombre de clase lleva «p-» (trampa de CSS global).
+@import '../../shared/styles/config-pagina';
+@include config-pagina;
+
+.tat-fila { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.tat-fila--entre { justify-content: space-between; }
+.tat-col { display: flex; flex-direction: column; gap: 10px; }
+.tat-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.tat-nota { font-size: 12.5px; color: #6b6890; margin: 0; }
+.tat-tarjeta { background: #fff; border: 1px solid #e7e3fb; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.tat-tarjeta--activa { border-color: #5F3FE0; }
+.tat-tarjeta__nombre { font-size: 15px; font-weight: 800; color: #211F3A; margin: 0; }
+.tat-tarjeta__linea { font-size: 12.5px; color: #4a4768; margin: 0; }
+.tat-tarjeta__linea strong { color: #211F3A; }
+.tat-barra { height: 8px; background: #efeafd; border-radius: 8px; overflow: hidden; }
+.tat-barra__lleno { height: 100%; background: #5F3FE0; border-radius: 8px; }
+.tat-campo { display: flex; flex-direction: column; gap: 4px; min-width: 140px; flex: 1; }
+.tat-campo label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #6b6890; }
+.tat-campo input, .tat-campo select, .tat-campo textarea {
+  border: 1px solid #d9d3f5; border-radius: 11px; padding: 10px 12px; font-size: 14px; color: #211F3A; background: #fff; min-height: 44px; width: 100%;
+}
+.tat-campo input:focus-visible, .tat-campo select:focus-visible, .tat-campo textarea:focus-visible, .cfg-btn:focus-visible, .tat-pestana:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 1px; }
+.tat-pestanas { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.tat-pestana { border: 1px solid #d9d3f5; background: #fff; color: #5b5878; border-radius: 20px; padding: 8px 14px; font-size: 12.5px; font-weight: 700; white-space: nowrap; min-height: 40px; cursor: pointer; }
+.tat-pestana--on { background: #5F3FE0; border-color: #5F3FE0; color: #fff; }
+.tat-tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tat-tabla th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #6b6890; padding: 8px 6px; border-bottom: 1px solid #e7e3fb; }
+.tat-tabla td { padding: 9px 6px; border-bottom: 1px solid #f0edfc; color: #211F3A; vertical-align: top; }
+.tat-tabla-caja { overflow-x: auto; }
+.tat-texto-ok { color: #1a7f4b; font-weight: 700; }
+.tat-texto-mal { color: #b3261e; font-weight: 700; }
+.tat-btn-grande { min-height: 48px; font-size: 15px; width: 100%; justify-content: center; }
+.tat-dialogo { position: fixed; inset: 0; background: rgba(33, 31, 58, .45); display: flex; align-items: flex-end; justify-content: center; z-index: 1200; }
+.tat-dialogo__caja { background: #fff; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 18px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+@media (min-width: 768px) {
+  .tat-dialogo { align-items: center; }
+  .tat-dialogo__caja { border-radius: 20px; }
+  .tat-btn-grande { width: auto; }
+}
+.tat-cuadro { background: #f6f3ff; border-radius: 11px; padding: 10px 12px; font-size: 13px; color: #211F3A; }
+.tat-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
