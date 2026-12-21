@@ -32,6 +32,21 @@
         </select>
       </label>
       <label class="inf-campo">
+        <span class="inf-campo__etiqueta">{{ 'notificaciones.informes3.motivo' | translate }}</span>
+        <select class="inf-caja" [(ngModel)]="form.motivo" (ngModelChange)="tocar()">
+          <option value="">{{ 'notificaciones.bandeja.informes.todos' | translate }}</option>
+          <option *ngFor="let m of motivosConocidos" [value]="m">{{ m }}</option>
+        </select>
+      </label>
+      <label class="inf-campo">
+        <span class="inf-campo__etiqueta">{{ 'notificaciones.informes3.cerroPor' | translate }}</span>
+        <select class="inf-caja" [(ngModel)]="form.cerroPor" (ngModelChange)="tocar()">
+          <option value="">{{ 'notificaciones.bandeja.informes.todos' | translate }}</option>
+          <option *ngFor="let a of asesores" [value]="a.email">{{ nombreOpcion(a) }}</option>
+          <option [value]="sistema">{{ 'notificaciones.bandeja.informes.sistema' | translate }}</option>
+        </select>
+      </label>
+      <label class="inf-campo">
         <span class="inf-campo__etiqueta">{{ 'notificaciones.bandeja.informes.asesor' | translate }}</span>
         <select class="inf-caja" [(ngModel)]="form.asesor" (ngModelChange)="tocar()">
           <option value="">{{ 'notificaciones.bandeja.informes.todos' | translate }}</option>
@@ -44,8 +59,27 @@
       <button type="button" class="inf-btn" [disabled]="cargando" (click)="ver()">
         {{ 'notificaciones.bandeja.informes.ver' | translate }}
       </button>
+      <label class="inf-chk">
+        <input type="checkbox" name="inf-conversion" [(ngModel)]="conConversion" (ngModelChange)="tocar()" />
+        <span class="inf-chk__texto">{{ 'notificaciones.informes3.conConversion' | translate }}</span>
+      </label>
       <span class="inf-nota">{{ 'notificaciones.bandeja.informes.maxDias' | translate: { n: maxDias } }}</span>
       <span class="inf-error" role="alert" *ngIf="errorFiltro">{{ errorFiltro | translate: { n: maxDias } }}</span>
+    </div>
+    <div class="inf-favs">
+      <span class="inf-campo__etiqueta">{{ 'notificaciones.informes3.favoritos' | translate }}</span>
+      <div class="inf-favs__lista" *ngIf="favoritos.length">
+        <span class="inf-fav" *ngFor="let f of favoritos; trackBy: trackFavorito">
+          <button type="button" class="inf-fav__usar" (click)="usarFavorito(f)">{{ f.nombre }}</button>
+          <button type="button" class="inf-fav__quitar" (click)="quitarFavorito(f)" [attr.aria-label]="'notificaciones.informes3.quitarFavorito' | translate: { nombre: f.nombre }">×</button>
+        </span>
+      </div>
+      <p class="inf-nota" *ngIf="!favoritos.length">{{ 'notificaciones.informes3.sinFavoritos' | translate }}</p>
+      <div class="inf-favs__nuevo">
+        <input class="inf-caja" type="text" maxlength="40" name="inf-fav-nombre" [(ngModel)]="nombreFavorito" [attr.aria-label]="'notificaciones.informes3.nombreFavorito' | translate" [placeholder]="'notificaciones.informes3.nombreFavorito' | translate" />
+        <button type="button" class="inf-btn inf-btn--sec" [disabled]="guardandoFavorito || !nombreFavorito.trim()" (click)="guardarComoFavorito()">{{ 'notificaciones.informes3.guardarFavorito' | translate }}</button>
+      </div>
+      <span class="inf-error" role="alert" *ngIf="errorFavorito">{{ errorFavorito | translate }}</span>
     </div>
   </section>
 
@@ -210,6 +244,70 @@
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section class="inf-card" *ngIf="hayMasCifras">
+          <h2 class="inf-titulo">{{ 'notificaciones.informes3.masCifras' | translate }}</h2>
+          <dl class="inf-lista">
+            <div class="inf-lista__fila" *ngIf="opcional(inf.resumen.resolucionSeg) !== null">
+              <dt class="inf-lista__et">{{ 'notificaciones.informes3.resolucion' | translate }}</dt>
+              <dd class="inf-lista__val">{{ seg(inf.resumen.resolucionSeg) }}</dd>
+            </div>
+            <div class="inf-lista__fila" *ngIf="opcional(inf.resumen.transferencias) !== null">
+              <dt class="inf-lista__et">{{ 'notificaciones.informes3.transferencias' | translate }}</dt>
+              <dd class="inf-lista__val">{{ inf.resumen.transferencias }}</dd>
+            </div>
+            <div class="inf-lista__fila" *ngIf="inf.resumen.opttia">
+              <dt class="inf-lista__et">{{ 'notificaciones.informes3.opttia' | translate }}</dt>
+              <dd class="inf-lista__val">{{ 'notificaciones.informes3.opttiaValor' | translate: { n: inf.resumen.opttia.chats, m: inf.resumen.opttia.pasaronAAsesor } }}</dd>
+            </div>
+          </dl>
+          <p class="inf-nota" *ngIf="inf.resumen.corteCargaInicial">{{ 'notificaciones.informes3.corte' | translate: { fecha: fecha(inf.resumen.corteCargaInicial) } }}</p>
+          <div class="inf-scroll" *ngIf="inf.resumen.porOrigen?.length">
+            <table class="inf-tabla">
+              <thead><tr>
+                <th scope="col" class="inf-th">{{ 'notificaciones.informes3.origen' | translate }}</th>
+                <th scope="col" class="inf-th inf-th--num">{{ 'notificaciones.bandeja.informes.colTotal' | translate }}</th>
+              </tr></thead>
+              <tbody>
+                <tr *ngFor="let f of inf.resumen.porOrigen; trackBy: trackIdx">
+                  <td class="inf-td">{{ f.nombre === 'Anuncio' ? ('notificaciones.informes3.origenAnuncio' | translate) : f.nombre === 'Enlace o QR' ? ('notificaciones.informes3.origenEnlace' | translate) : ('notificaciones.informes3.origenDirecto' | translate) }}</td>
+                  <td class="inf-td inf-td--num">{{ f.total }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="inf-card" *ngIf="inf.resumen.conversion as cv">
+          <h2 class="inf-titulo">{{ 'notificaciones.informes3.conv.titulo' | translate }}</h2>
+          <dl class="inf-lista">
+            <div class="inf-lista__fila"><dt class="inf-lista__et">{{ 'notificaciones.informes3.conv.pedidos' | translate }}</dt><dd class="inf-lista__val">{{ cv.pedidos }} · {{ dinero(cv.valorPedidos) }}</dd></div>
+            <div class="inf-lista__fila"><dt class="inf-lista__et">{{ 'notificaciones.informes3.conv.cotizaciones' | translate }}</dt><dd class="inf-lista__val">{{ cv.cotizaciones }} · {{ dinero(cv.valorCotizaciones) }}</dd></div>
+            <div class="inf-lista__fila" *ngIf="opcional(cv.tasaPct) !== null"><dt class="inf-lista__et">{{ 'notificaciones.informes3.conv.tasa' | translate }}</dt><dd class="inf-lista__val">{{ 'notificaciones.informes2.pct' | translate: { n: cv.tasaPct } }}</dd></div>
+          </dl>
+          <p class="inf-nota">{{ 'notificaciones.informes3.conv.nota' | translate }}</p>
+          <ng-container *ngFor="let t of tablasConversion; trackBy: trackIdx">
+            <h3 class="inf-subtitulo">{{ t.titulo | translate }}</h3>
+            <div class="inf-scroll">
+              <table class="inf-tabla">
+                <thead><tr>
+                  <th scope="col" class="inf-th">{{ 'notificaciones.informes3.conv.colNombre' | translate }}</th>
+                  <th scope="col" class="inf-th inf-th--num">{{ 'notificaciones.informes3.conv.colPedidos' | translate }}</th>
+                  <th scope="col" class="inf-th inf-th--num">{{ 'notificaciones.informes3.conv.colValor' | translate }}</th>
+                  <th scope="col" class="inf-th inf-th--num">{{ 'notificaciones.informes3.conv.colCotizaciones' | translate }}</th>
+                </tr></thead>
+                <tbody>
+                  <tr *ngFor="let f of t.filas; trackBy: trackIdx">
+                    <td class="inf-td">{{ f.nombre }}</td>
+                    <td class="inf-td inf-td--num">{{ f.pedidos }}</td>
+                    <td class="inf-td inf-td--num">{{ dinero(f.valorPedidos) }}</td>
+                    <td class="inf-td inf-td--num">{{ f.cotizaciones }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </ng-container>
         </section>
 
         <section class="inf-card">

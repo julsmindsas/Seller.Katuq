@@ -1,0 +1,6 @@
+@import '../catalogo-comun';
+:host { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.ia-fecha { max-width: 220px; }
+.ia-interruptor { flex-direction: row; align-items: center; gap: 8px; input { accent-color: #5F3FE0; } }
+.ia-opcion { display: flex; align-items: center; gap: 8px; input { accent-color: #5F3FE0; } }
+.ia-opcion__texto { color: $cfg-ink; font-size: 13px; font-weight: 600; }

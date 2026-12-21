@@ -420,6 +420,34 @@ export interface FiltrosInformeAtencion {
   colaId?: string;
   asesor?: string;
   pagina?: number;
+  /** Ticket 1695: solo los cierres con ese motivo / hechos por esa persona (correo o «sistema»). */
+  motivo?: string;
+  cerroPor?: string;
+  /** Ticket 1695: pide también la conversión a cotización y pedido. */
+  conversion?: boolean;
+}
+
+/** Ticket 1695: una fila de la tabla de conversión (por asesor, cola, canal, línea u origen). */
+export interface FilaConversion {
+  nombre: string;
+  pedidos: number;
+  valorPedidos: number;
+  cotizaciones: number;
+  valorCotizaciones: number;
+}
+
+export interface ConversionInforme {
+  pedidos: number;
+  valorPedidos: number;
+  cotizaciones: number;
+  valorCotizaciones: number;
+  chatsConPedido: number;
+  tasaPct: number | null;
+  porAsesor: FilaConversion[];
+  porCola: FilaConversion[];
+  porCanal: FilaConversion[];
+  porLinea: FilaConversion[];
+  porOrigen: FilaConversion[];
 }
 
 /**
@@ -504,6 +532,15 @@ export interface ResumenInforme {
   porAsesor: CifraAsesorInforme[];
   porMotivo: TotalInforme[];
   porEtiqueta: TotalInforme[];
+  /** Ticket 1695: segunda fase (el servidor anterior no las manda). */
+  resolucionSeg?: number | null;
+  resolucionP90Seg?: number | null;
+  conResolucion?: number;
+  transferencias?: number | null;
+  opttia?: { chats: number; pasaronAAsesor: number };
+  porOrigen?: TotalInforme[];
+  corteCargaInicial?: string | null;
+  conversion?: ConversionInforme | null;
 }
 
 /** Fila de auditoría: nunca trae teléfonos completos ni texto de mensajes. */

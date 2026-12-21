@@ -318,6 +318,9 @@
           <div class="eq-aj__panel" [hidden]="seccionActiva !== 'enrutado'">
           <app-bandeja-enrutado *ngIf="modo === 'ajustes' && seccionActiva === 'enrutado'" [colas]="colas"></app-bandeja-enrutado>
           </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'informes'">
+          <app-bandeja-informes-ajustes *ngIf="modo === 'ajustes' && seccionActiva === 'informes'" [equipo]="equipoCola"></app-bandeja-informes-ajustes>
+          </div>
           <div class="eq-aj__panel" [hidden]="seccionActiva !== 'gestion'">
           <app-bandeja-ajustes-gestion *ngIf="modo === 'ajustes' && seccionActiva === 'gestion'" [esAdmin]="esAdmin"></app-bandeja-ajustes-gestion>
           </div>

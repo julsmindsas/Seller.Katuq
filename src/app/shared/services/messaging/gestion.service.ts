@@ -4,6 +4,19 @@ import { Observable } from 'rxjs';
 
 import { BaseService } from '../base.service';
 
+/** Ticket 1695: configuración de los informes de atención. */
+export interface ConfigInformes {
+  excluirAntesDe: string | null;
+  envio: { activo: boolean; frecuencia?: string; destinatarios: string[]; ultimoEn?: string };
+}
+
+/** Ticket 1695: un informe guardado: los últimos `dias` días con esos filtros. */
+export interface FavoritoInforme {
+  nombre: string;
+  dias: number;
+  filtros: { canal?: string; lineId?: string; colaId?: string; asesor?: string; motivo?: string; cerroPor?: string };
+}
+
 /** Ticket 1694: una regla por el primer mensaje del cliente. */
 export interface ReglaEnrutado {
   id?: string;
@@ -203,6 +216,24 @@ export class GestionService extends BaseService {
 
   guardarEnrutado(e: Enrutado): Observable<Enrutado> {
     return this.put<Enrutado>(`${this.base}/enrutado`, e);
+  }
+
+  /** Ticket 1695: corte de la carga inicial y envío semanal del informe. */
+  configInformes(): Observable<ConfigInformes> {
+    return this.get<ConfigInformes>(`${this.base}/informes/config`);
+  }
+
+  guardarConfigInformes(c: { excluirAntesDe?: string | null; envio?: { activo?: boolean; destinatarios?: string[] } }): Observable<ConfigInformes> {
+    return this.put<ConfigInformes>(`${this.base}/informes/config`, c);
+  }
+
+  /** Ticket 1695: informes favoritos de la persona (hasta 10). */
+  favoritosInformes(): Observable<{ favoritos: FavoritoInforme[] }> {
+    return this.getSinLoader(`${this.base}/informes/favoritos`);
+  }
+
+  guardarFavoritosInformes(favoritos: FavoritoInforme[]): Observable<{ favoritos: FavoritoInforme[] }> {
+    return this.put(`${this.base}/informes/favoritos`, { favoritos });
   }
 
   /** Hilos de los clientes con esa etiqueta de contacto (para filtrar la lista). */
