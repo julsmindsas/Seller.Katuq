@@ -14,6 +14,7 @@ import {
   SourceDef,
 } from '../../../components/dashboard/model/report-spec.interfaces';
 import { VentasPorProductoRespuesta } from '../../../components/dashboard/model/ventas-productos';
+import { RentabilidadRespuesta, AgruparPor } from '../../../components/dashboard/model/rentabilidad';
 import { MetaMes, TableroRespuesta } from '../../../components/dashboard/model/tablero';
 import { EstimacionConsulta } from '../../../components/dashboard/model/consulta-pesada';
 
@@ -140,10 +141,18 @@ export class ReportsService extends BaseService {
     return this.delete<void>(`/v1/reports/${id}/enlace`);
   }
 
+  /** Ticket 1342: rentabilidad. Solo roles que ven costos y márgenes (si no, 403). */
+  getRentabilidad(desde: string, hasta: string, agrupar: AgruparPor, orden: string, filtro?: string): Observable<RentabilidadRespuesta> {
+    let params = new HttpParams().set('desde', desde).set('hasta', hasta).set('agrupar', agrupar).set('orden', orden).set('limite', '50');
+    if (filtro) params = params.set('filtro', filtro);
+    return this.getSinLoader<RentabilidadRespuesta>(`/v1/reports/rentabilidad?${params.toString()}`);
+  }
+
   /** Ticket 1343: tablero gerencial del período (cifras del motor, variación y meta del mes). */
-  getTablero(desde: string, hasta: string, canal?: string): Observable<TableroRespuesta> {
+  getTablero(desde: string, hasta: string, canal?: string, conRentabilidad = false): Observable<TableroRespuesta> {
     let params = new HttpParams().set('desde', desde).set('hasta', hasta);
     if (canal) params = params.set('canal', canal);
+    if (conRentabilidad) params = params.set('incluir', 'rentabilidad');
     return this.getSinLoader<TableroRespuesta>(`/v1/reports/tablero?${params.toString()}`);
   }
 

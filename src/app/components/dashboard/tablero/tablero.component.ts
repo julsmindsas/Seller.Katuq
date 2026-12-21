@@ -6,6 +6,7 @@ import { finalize, takeUntil } from 'rxjs/operators';
 
 import { ReportsService } from '../../../shared/services/dashboard/reports.service';
 import { puntosDeTendencia } from '../../../shared/report-viz/kpi-calculo';
+import { puedeVerRentabilidad } from '../model/rentabilidad';
 import {
   KpiTablero, MetaMes, PERIODOS_RAPIDOS, PeriodoRapido, TableroRespuesta,
   armarMetas, lecturaDelTablero, rangoDePeriodo, variacionEnPalabras,
@@ -33,6 +34,7 @@ export class TableroComponent implements OnInit, OnDestroy {
   tablero: TableroRespuesta | null = null;
   lectura = '';
 
+  puedeVerRentabilidad = puedeVerRentabilidad(this.rolActual());
   puedeEditarMetas = /administrador|super|gerente|gerencia|direcci[oó]n/i.test(this.rolActual());
   editandoMetas = false;
   metaTotal = '';
@@ -86,7 +88,7 @@ export class TableroComponent implements OnInit, OnDestroy {
     this.cargando = true;
     this.error = null;
     this.reports
-      .getTablero(desde, hasta, this.canal.trim() || undefined)
+      .getTablero(desde, hasta, this.canal.trim() || undefined, this.puedeVerRentabilidad)
       .pipe(takeUntil(this.destroy$), finalize(() => (this.cargando = false)))
       .subscribe({
         next: (t) => {

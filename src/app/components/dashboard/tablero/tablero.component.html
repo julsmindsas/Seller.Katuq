@@ -43,6 +43,11 @@
         <strong class="tab-kpi-valor">{{ pesos(t.cartera.valor) }}</strong>
         <span class="tab-kpi-nota">Saldo pendiente de los pedidos del año.</span> <!-- i18n-ignorar: texto nuevo, sin traducir -->
       </article>
+      <article *ngIf="t.rentabilidad as ren" class="tab-kpi">
+        <span class="tab-kpi-etq">Utilidad bruta</span> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <strong class="tab-kpi-valor">{{ pesos(ren.utilidad) }}</strong>
+        <span class="tab-kpi-nota">Margen {{ ren.margenPct === null ? 'sin costos' : (ren.margenPct | number: '1.0-1') + ' %' }}<span *ngIf="!ren.confiable"> · cifra no confiable: faltan costos</span></span> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </article>
     </section>
 
     <section *ngIf="t.meta as m" class="tab-meta" aria-label="Meta del mes"> <!-- i18n-ignorar: texto nuevo, sin traducir -->

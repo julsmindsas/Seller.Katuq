@@ -35,6 +35,8 @@ export interface TableroRespuesta {
   kpis: KpiTablero[];
   cartera?: { titulo: string; formato: 'currency'; valor: number; desde: string };
   meta?: AvanceMeta;
+  /** Solo llega a quien ve costos y márgenes (ticket 1342). */
+  rentabilidad?: { utilidad: number; margenPct: number | null; ventaSinCosto: number; confiable: boolean; pctVentaSinCosto: number; productosSinCosto: number };
 }
 
 export interface MetaMes {

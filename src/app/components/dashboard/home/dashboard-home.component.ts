@@ -1,3 +1,4 @@
+import { puedeVerRentabilidad } from '../model/rentabilidad';
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject, of } from 'rxjs';
@@ -241,6 +242,13 @@ export class DashboardHomeComponent implements OnInit, OnDestroy {
 
   openPorRevisar(): void {
     this.router.navigate(['/dashboards/por-revisar']);
+  }
+
+  /** Solo quien ya ve costos y márgenes (ticket 1342). */
+  puedeVerRentabilidad = puedeVerRentabilidad(this.rolActual());
+
+  openRentabilidad(): void {
+    this.router.navigate(['/dashboards/rentabilidad']);
   }
 
   openTablero(): void {

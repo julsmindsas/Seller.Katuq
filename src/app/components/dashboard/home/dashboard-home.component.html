@@ -9,6 +9,9 @@
       <button type="button" class="cfg-btn cfg-btn--sec" (click)="openTablero()" title="Ventas, pedidos, cartera y la meta del mes en una pantalla"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
         <i class="fa fa-line-chart" aria-hidden="true"></i> Tablero <!-- i18n-ignorar: texto nuevo, sin traducir -->
       </button>
+      <button *ngIf="puedeVerRentabilidad" type="button" class="cfg-btn cfg-btn--sec" (click)="openRentabilidad()" title="Cuánto te deja cada producto y cada canal"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <i class="fa fa-money" aria-hidden="true"></i> Rentabilidad <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </button>
       <button type="button" class="cfg-btn cfg-btn--sec" (click)="abrirRecorrido()" title="Un recorrido de 4 pasos por Reportes"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
         <i class="fa fa-question-circle" aria-hidden="true"></i> ¿Cómo funciona? <!-- i18n-ignorar: texto nuevo, sin traducir -->
       </button>
