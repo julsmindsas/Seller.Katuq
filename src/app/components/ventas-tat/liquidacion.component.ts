@@ -39,6 +39,12 @@ import { mensajeDeError } from './tat-util';
     <p class="tat-nota">Cargas desde la bodega principal de la ruta. Si repites el toque, no se carga dos veces.</p>
   </section>
 
+  <section class="cfg-card" *ngIf="d.money.rejectedPayments?.length">
+    <p class="cfg-card__titulo">Pagos rechazados por Tesorería</p>
+    <div class="cfg-aviso cfg-aviso--warn">Estos pagos no cuentan como dinero recibido: {{ cop(d.money.rejectedCash + d.money.rejectedTransfers) }}. El supervisor debe anotar quién los repone antes de aprobar.</div>
+    <ul class="tat-lista"><li class="tat-cuadro" *ngFor="let x of d.money.rejectedPayments">{{ x.method }} · {{ cop(x.value) }} · {{ x.state }}</li></ul>
+  </section>
+
   <section class="cfg-card" *ngIf="d.product">
     <p class="cfg-card__titulo">Producto del vehículo</p>
     <div class="tat-tabla-caja"><table class="tat-tabla">
@@ -59,7 +65,10 @@ import { mensajeDeError } from './tat-util';
 
   <section class="cfg-card" *ngIf="d.returns?.length">
     <p class="cfg-card__titulo">Devoluciones y cambios</p>
-    <ul class="tat-lista"><li class="tat-cuadro" *ngFor="let r of d.returns">{{ r.reason }} · {{ r.treatment==='exchange' ? 'cambio 1 a 1' : 'devolución ' + cop(r.value) }} · nota crédito: {{ r.creditNote }}</li></ul>
+    <ul class="tat-lista"><li class="tat-cuadro" *ngFor="let r of d.returns">{{ r.reason }} · {{ r.treatment==='exchange' ? 'cambio 1 a 1' : 'devolución ' + cop(r.value) }}
+      <span class="cfg-pill cfg-pill--warn" *ngIf="r.requiresCreditNote">Requiere nota crédito en su sistema{{ r.invoice ? ' · factura ' + r.invoice : '' }}</span>
+      <span class="cfg-pill cfg-pill--ok" *ngIf="r.creditNote==='issued'">Nota crédito emitida</span></li></ul>
+    <p class="tat-nota" *ngIf="d.creditNotesPending">{{ d.creditNotesPending }} devolución(es) necesitan la nota crédito en el sistema de facturación del comercio: Katuq no la emite con ese proveedor.</p>
   </section>
 
   <section class="cfg-card" *ngIf="supervisa && (d.settlement.status==='pending_approval' || d.settlement.status==='with_differences')">
