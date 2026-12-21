@@ -15892,7 +15892,7 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Pendiente de la revisión:** módulos recomendados en el registro, reportes desde Opttia, retirar funciones de IA sin uso o sin motor, y las propuestas de valor (compras desde el documento del proveedor, cuadre de pagos, pedido trabado). Nada de eso está aprobado.
 - **Siguiente D libre:** D-854.
 
-### 2026-12-18 — D-854: menú propio de Katuq para el Super Administrador de Julsmind, con selector «Katuq / Comercio» (Daniel con Claude) — EN RAMA, SIN PUBLICAR
+### 2026-12-18 — D-854: menú propio de Katuq para el Super Administrador de Julsmind, con selector «Katuq / Comercio» (Daniel con Claude) — PUBLICADO en Seller 2026.12.21.1
 
 - **Pedido de Daniel:** el Super Administrador no debe ver el mismo menú de los comercios; necesita un menú para administrar Katuq. Daniel aprobó la primera etapa del plan («si dale bien hecho sin dañar cosas»). La propuesta completa está en la copia local (`openspec/changes/menu-plataforma-superadmin/`, D-705).
 - **Decisión:** la sesión de plataforma (rol exacto «Super Administrador» y empresa Julsmind, la misma regla de `esPlataformaKatuq`) tiene dos menús. **Katuq** (el de llegada): Plataforma (Resumen; Comercios: Listado, Tendencias, Segmentos, Adopción, Calidad de datos; Dinero: Cobros, Facturas DIAN), Crecimiento (Pauta; Campañas: Registro, App móvil; Prospectos), Operación (Katuq en vivo, Monitor A2A, Centro de ayuda) y Equipo (Usuarios, Roles y permisos). **Comercio:** el menú de siempre, para operar Julsmind como empresa. Un selector arriba del menú lateral cambia de modo y se recuerda por persona en el navegador (`katuqMenuPlataforma`, con el correo en hash como `katuqMenuModo`).
