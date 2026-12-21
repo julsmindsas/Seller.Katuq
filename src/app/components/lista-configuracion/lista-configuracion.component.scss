@@ -1,0 +1,41 @@
+// Lista de configuración del comercio (ticket 1620). Base config-pagina (D-400); plano, sin gradientes.
+// Ningún nombre de clase contiene «p-»; los span llevan color y tamaño propios.
+@import '../../shared/styles/config-pagina';
+
+@include config-pagina;
+
+.lc-heredar { color: inherit; font-size: inherit; }
+
+.lc-avance { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.lc-avance__cifra { color: $cfg-accent-ink; font-size: 32px; font-weight: 800; }
+.lc-avance__texto { color: $cfg-muted; font-size: 14px; }
+
+.lc-barra { height: 10px; background: $cfg-tint; border-radius: 11px; overflow: hidden; }
+.lc-barra__relleno { height: 100%; background: $cfg-accent; border-radius: 11px; transition: width .3s ease; }
+
+.lc-criticos { margin: 8px 0 0; padding-left: 20px; font-size: 14px; a { color: $cfg-accent-ink; font-weight: 700; letter-spacing: normal; } }
+
+.lc-filtro { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; cursor: pointer; color: $cfg-muted; font-size: 14px; }
+
+.lc-grupo__titulo {
+  margin: 0 0 8px; color: $cfg-muted; font-size: 11.5px !important; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+}
+.lc-grupo__cuenta { margin-left: 6px; color: $cfg-accent-ink; font-size: 11.5px; font-weight: 800; }
+
+.lc-items { list-style: none; margin: 0; padding: 0; }
+.lc-item {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 0; border-bottom: 1px solid $cfg-line-soft;
+  &:last-child { border-bottom: 0; }
+}
+.lc-item__icono { color: $cfg-muted; font-size: 16px; }
+.lc-item--listo .lc-item__icono { color: $cfg-ok; }
+.lc-item__texto { flex: 1; min-width: 0; color: $cfg-ink; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.lc-item--listo .lc-item__texto { color: $cfg-muted; font-weight: 500; }
+.lc-item__enlace { color: $cfg-accent-ink; font-size: 13px; font-weight: 800; letter-spacing: normal; text-decoration: none; white-space: nowrap; &:hover { text-decoration: underline; } }
+.lc-item__estado { color: $cfg-ok; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+
+.lc-item__enlace:focus-visible, .lc-criticos a:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+
+.lc-boton { background: transparent; border: 0; padding: 0; text-align: left; cursor: pointer; font: inherit; color: $cfg-ink; font-weight: 700; }
+.lc-boton:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+.lc-filtro input[type="search"] { flex: 1; border: 1px solid $cfg-line-soft; border-radius: 11px; padding: 10px 12px; font: inherit; color: $cfg-ink; background: transparent; }
