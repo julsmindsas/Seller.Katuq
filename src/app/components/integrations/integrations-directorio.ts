@@ -110,7 +110,7 @@ export const DIRECTORIO_INTEGRACIONES: GrupoDirectorio[] = [
       // D-801: Bold, con las llaves del comercio. Sin logo hasta revisar su kit de marca.
       // Desde el 7-dic-2026 (Daniel) la tarjeta le sale a todas las empresas, sin bandera.
       { id: 'bold', nombre: 'Bold', queHace: 'Cobra con un link de pago: tarjeta, PSE, Nequi y Bancolombia.', estado: 'conectable', categoria: C.PAYMENT, fuente: 'config' },
-      { id: 'epayco', nombre: 'ePayco', queHace: 'Cobra con tarjeta, PSE y efectivo.', estado: 'pronto', categoria: C.PAYMENT, fuente: 'ninguna', logo: L + 'epayco.svg' },
+      { id: 'epayco', nombre: 'ePayco', queHace: 'Cobra con tarjeta, PSE y efectivo.', estado: 'conectable', categoria: C.PAYMENT, fuente: 'config', logo: L + 'epayco.svg' },
       { id: 'mercadopago', nombre: 'Mercado Pago', queHace: 'Cobra con tu cuenta de Mercado Pago.', estado: 'pronto', categoria: C.PAYMENT, fuente: 'ninguna', logo: L + 'mercadopago.svg' },
     ],
   },

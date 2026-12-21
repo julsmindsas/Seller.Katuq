@@ -349,12 +349,8 @@ export class IntegrationFormValidatorService {
 
   private validateEpaycoForm(formValue: any, result: ValidationResult): void {
     // Validaciones específicas para ePayco
-    const requiredFields = ['clientId', 'publicKey', 'privateKey'];
-    
-    requiredFields.forEach(field => {
-      if (!formValue[field] || formValue[field].length < 10) {
-        result.errors![field] = `El campo ${field} debe tener al menos 10 caracteres`;
-      }
+    ['customerId', 'publicKey', 'privateKey', 'pKey'].forEach(field => {
+      if (!String(formValue[field] ?? '').trim()) result.errors![field] = 'Copia este dato desde el panel de ePayco.';
     });
   }
 

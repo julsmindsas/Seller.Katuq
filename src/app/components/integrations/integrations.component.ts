@@ -32,6 +32,7 @@ const CLAVES_GUARDADAS: { [proveedor: string]: string[] } = {
   sistecredito: ['subscriptionKey', 'applicationToken'],
   woocommerce: ['consumerSecret', 'webhookSecret'],
   bold: ['secretKey'],
+  epayco: ['privateKey', 'pKey'],
   enviame: ['apiKey'],
   partners_logistics: ['apiKey'],
   aliaddo_fulfillment: ['apiToken', 'webhookSecret'],
@@ -386,14 +387,20 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
     return this.selectedIntegrationType === 'bold';
   }
 
+  /** ePayco (ticket 1645): pasarela de pago; se prueba antes de guardar, como Bold. */
+  get esEpayco(): boolean {
+    return this.selectedIntegrationType === 'epayco';
+  }
+
   /** Proveedores que solo se guardan con una prueba de conexión exitosa (D-518, D-801). */
   get pruebaObligatoria(): boolean {
-    return this.esPagoACuotas || this.esBold || this.esAliaddo;
+    return this.esPagoACuotas || this.esBold || this.esEpayco || this.esAliaddo;
   }
 
   /** Nombre del proveedor elegido, para los textos de ayuda y de la prueba obligatoria. */
   get nombreProveedorCuotas(): string {
     if (this.esBold) return 'Bold';
+    if (this.esEpayco) return 'ePayco';
     if (this.esAliaddo) return 'Aliaddo';
     return this.selectedIntegrationType === 'sistecredito' ? 'Sistecrédito' : 'Addi';
   }
@@ -417,6 +424,7 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
   /** Campos de conexión del proveedor a cuotas (sin nombre ni reglas). */
   private camposConexionCuotas(): string[] {
     if (this.esBold) return ['environment', 'identityKey', 'secretKey'];
+    if (this.esEpayco) return ['testMode', 'customerId', 'publicKey', 'privateKey', 'pKey'];
     // Aliaddo: solo el token. La sucursal, la bodega y el centro de costos salen de la
     // misma prueba (y se eligen solos si hay uno); con ellos en la firma, guardar pedía
     // probar otra vez aunque la prueba acabara de pasar.
@@ -1234,10 +1242,11 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
     return this.fb.group({
       name: ['ePayco', Validators.required],
       enabled: [true],
+      testMode: [false],
+      customerId: ['', Validators.required],
       publicKey: ['', Validators.required],
       privateKey: ['', Validators.required],
-      clientId: ['', Validators.required],
-      p_key: ['']
+      pKey: ['', Validators.required]
     });
   }
 
@@ -2513,11 +2522,11 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
       }
       case 'epayco':
         credentials = {
-          publicKey: formData.publicKey,
-          privateKey: formData.privateKey,
-          clientId: formData.clientId,
-          p_key: formData.p_key,
-          environment: formData.testMode ? 'test' : 'production'
+          customerId: this.sinEspacios(String(formData.customerId ?? '')),
+          publicKey: this.sinEspacios(formData.publicKey),
+          privateKey: this.sinEspacios(formData.privateKey),
+          pKey: this.sinEspacios(formData.pKey),
+          testMode: formData.testMode === true
         };
         break;
       case 'paypal':

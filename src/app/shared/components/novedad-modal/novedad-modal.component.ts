@@ -40,6 +40,8 @@ export class NovedadModalComponent implements OnInit, OnDestroy {
   /** Decide si corresponde mostrar la novedad pendiente (una sola vez por sesión de UI). */
   private evaluar(): void {
     if (this.yaEvaluado || this.visible) return;
+    // Antes de la primera navegación la dirección es «/»: no se sabe todavía si la página es pública.
+    if (!this.router.navigated) return;
 
     const url = this.router.url || '';
     const esPublica = this.RUTAS_PUBLICAS.some((p) => url.startsWith(p));

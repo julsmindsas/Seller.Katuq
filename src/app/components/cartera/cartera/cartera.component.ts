@@ -157,11 +157,11 @@ export class CarteraComponent implements OnInit, OnDestroy {
 
   private indiceDeVista(vista: string | null): number {
     if (vista === 'castigada') return this.castigoActivo ? 3 : 0;
-    return vista === 'aging' ? 1 : vista === 'interna' ? 2 : vista === 'facturas' ? 4 : 0;
+    return vista === 'aging' ? 1 : vista === 'interna' ? 2 : vista === 'facturas' ? 4 : vista === 'portal' ? 5 : 0;
   }
 
   private vistaDeIndice(indice: number): string | null {
-    return indice === 1 ? 'aging' : indice === 2 ? 'interna' : indice === 3 ? 'castigada' : indice === 4 ? 'facturas' : null;
+    return indice === 1 ? 'aging' : indice === 2 ? 'interna' : indice === 3 ? 'castigada' : indice === 4 ? 'facturas' : indice === 5 ? 'portal' : null;
   }
 
   /** Ticket 1461: la cartera de empleados, socios y empresa propia (el servidor la manda aparte). */

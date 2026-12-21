@@ -1,0 +1,32 @@
+<app-marco-comercio [comercio]="pago?.comercio || null" [angosto]="true">
+  <div class="cc-cargando" *ngIf="!pago && !error" aria-busy="true"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i></div>
+  <div class="cc-aviso es-error" *ngIf="error" role="alert">{{ error }}</div>
+
+  <section class="cc-tarjeta cc-resultado" *ngIf="pago" aria-live="polite">
+    <div class="cc-sello" [ngClass]="'es-' + estado"><i class="pi" [ngClass]="iconos[estado]" aria-hidden="true"></i></div>
+    <h1 class="cc-titulo">{{ 'cuentaCliente.resultado.' + estado + '.titulo' | translate }}</h1>
+    <p class="cc-texto">{{ 'cuentaCliente.resultado.' + estado + '.texto' | translate:{ comercio: pago.comercio.nombre } }}</p>
+    <p class="cc-aviso es-error" *ngIf="estado === 'rechazado' && pago.motivo">{{ pago.motivo }}</p>
+
+    <div class="cc-valor">{{ pago.valor | copMoneda }}</div>
+    <dl class="cc-datos">
+      <div *ngIf="pago.pedido"><dt>{{ 'cuentaCliente.pedido' | translate }}</dt><dd>{{ pago.pedido.numero }}</dd></div>
+      <div *ngIf="!pago.pedido && pago.concepto"><dt>{{ 'cuentaCliente.concepto' | translate }}</dt><dd>{{ pago.concepto }}</dd></div>
+      <div *ngIf="pago.pedido?.entrega"><dt>{{ 'cuentaCliente.entrega' | translate }}</dt><dd>{{ pago.pedido!.entrega | date:'dd/MM/yyyy' }}</dd></div>
+      <div *ngIf="estado !== 'abierto'"><dt>{{ 'cuentaCliente.fecha' | translate }}</dt><dd>{{ pago.fecha | date:'dd/MM/yyyy HH:mm' }}</dd></div>
+      <div *ngIf="pago.pasarela"><dt>{{ (estado === 'aprobado' ? 'cuentaCliente.medio' : 'cuentaCliente.formaPago') | translate }}</dt><dd>{{ pago.pasarela }}{{ pago.medio ? ' · ' + pago.medio : '' }}</dd></div>
+      <div *ngIf="pago.referencia"><dt>{{ 'cuentaCliente.referencia' | translate }}</dt><dd>{{ pago.referencia }}</dd></div>
+      <div *ngIf="pago.recibo"><dt>{{ 'cuentaCliente.recibo' | translate }}</dt><dd>{{ pago.recibo }}</dd></div>
+    </dl>
+    <ul class="cc-productos" *ngIf="pago.pedido?.productos?.length"><li *ngFor="let x of pago.pedido!.productos"><div>{{ x.nombre }}</div><div>× {{ x.cantidad }}</div></li></ul>
+
+    <div class="cc-botones">
+      <ng-container *ngIf="pago.escoger?.length">
+        <div class="cc-etiqueta">{{ 'cuentaCliente.conQuePagas' | translate }}</div>
+        <button type="button" class="cc-btn" *ngFor="let e of pago.escoger" [disabled]="!!ocupado" (click)="escoger(e.id)">{{ (ocupado === e.id ? 'cuentaCliente.abriendo' : 'cuentaCliente.pagarCon') | translate:{ pasarela: e.nombre } }}</button>
+      </ng-container>
+      <button type="button" class="cc-btn" *ngIf="pago.pagar && estado !== 'pendiente'" [disabled]="!!ocupado" (click)="pagar()">{{ (ocupado ? 'cuentaCliente.abriendo' : estado === 'rechazado' ? 'cuentaCliente.reintentar' : 'cuentaCliente.pagarCon') | translate:{ pasarela: pago.pasarela } }}</button>
+      <a class="cc-btn es-sec" *ngIf="pago.volver" [href]="pago.volver">{{ (pago.pedido ? 'cuentaCliente.volverTienda' : 'cuentaCliente.volverCuenta') | translate }}</a>
+    </div>
+  </section>
+</app-marco-comercio>

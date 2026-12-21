@@ -117,6 +117,26 @@
                             </div>
                         </div>
 
+                        <!-- Ticket 1732: «Cómo pagar» de las facturas -->
+                        <div class="row web-pago">
+                            <div class="col-12">
+                                <div class="form-group web-pago-marca">
+                                    <input type="checkbox" id="enFacturas" formControlName="enFacturas">
+                                    <label for="enFacturas">{{ 'formasPago.enFacturas' | translate }}</label>
+                                    <small class="web-pago-ayuda">{{ 'formasPago.enFacturasAyuda' | translate }}</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6" *ngIf="fomrasPagoForm.value.enFacturas">
+                                <div class="form-group">
+                                    <label for="codigoDian">{{ 'formasPago.codigoDian' | translate }}</label>
+                                    <select class="form-control" id="codigoDian" formControlName="codigoDian">
+                                        <option value="">{{ 'formasPago.dian.auto' | translate }}</option>
+                                        <option *ngFor="let c of codigosDian" [value]="c">{{ 'formasPago.dian.' + c | translate }}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Ticket 1745 (D-857): solo Administrador y con la función habilitada para el comercio -->
                         <div class="row web-pago" *ngIf="puedeConfigurarAprobacion">
                             <div class="col-12">

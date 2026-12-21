@@ -57,6 +57,8 @@ export class AppComponent implements OnInit, OnDestroy {
     '/privacy-policy',
     '/video-agent',
     '/live-audio',
+    '/mi-cuenta/',
+    '/pago/',
     // Encuesta NPS pública (D-490): sin loader global ni asistente
     '/encuesta',
     // Subida pública de archivos de un ticket (D-549): igual, sin loader global ni asistente
@@ -390,7 +392,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
     // Visibilidad del asistente independiente del loader y de la autenticación.
     const path = currentUrl.split(/[?#;]/)[0];
-    const excluded = [...this.PUBLIC_ROUTES, '/r', '/c', '/s', '/cat',
+    const excluded = [...this.PUBLIC_ROUTES, '/r', '/c', '/s', '/cat', '/mi-cuenta', '/pago',
       '/onboarding', '/payment-callback', '/subscription-callback'];
     let route = this.router.routerState.snapshot.root;
     let hiddenByRoute = route.data['hideFloatingAssistant'] === true;

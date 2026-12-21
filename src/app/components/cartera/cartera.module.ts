@@ -25,6 +25,7 @@ import { CarteraAccionModalComponent } from './components/cartera-acciones/carte
 // Tickets 1730 y 1280: facturas en Cartera y pago con retención, anticipo y recibo de caja
 import { CarteraFacturasComponent } from './components/cartera-facturas/cartera-facturas.component';
 import { PagoCarteraComponent } from './components/pago-cartera/pago-cartera.component';
+import { CarteraPortalComponent } from './components/cartera-portal/cartera-portal.component';
 import { CarteraCastigadaComponent } from './components/cartera-castigada/cartera-castigada.component';
 
 /**
@@ -45,6 +46,7 @@ import { CarteraCastigadaComponent } from './components/cartera-castigada/carter
     CarteraCastigadaComponent,
     CarteraFacturasComponent,
     PagoCarteraComponent,
+    CarteraPortalComponent,
   ],
   imports: [
     ModuloIaComponent,

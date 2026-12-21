@@ -784,174 +784,53 @@
           </div>
         </ng-container>
 
-        <!-- ePayco Fields -->
-        <ng-container *ngIf="selectedIntegrationType === 'epayco'">
-          <div class="alert alert-info d-flex align-items-start mb-4">
-            <i class="fa fa-info-circle fa-lg me-3 mt-1"></i>
-            <div>
-              <strong>{{ 'integrations.integrations.paraConfigurarEpaycoNecesitasLas' | translate }}</strong><br>
-              {{ 'integrations.integrations.puedesEncontrarlasEnTuDashboard' | translate }}
-              <br><br>
-              <a href="https://docs.epayco.co/" target="_blank" class="btn btn-sm btn-outline-primary">
-                <i class="fa fa-external-link me-1"></i>{{ 'integrations.integrationModal.verDocumentacion' | translate }}
-              </a>
-            </div>
+        <!-- ePayco (ticket 1645) -->
+        <ng-container *ngIf="esEpayco">
+          <div class="integration-info-box">
+            <i class="fa fa-info-circle"></i>
+            <span>{{ 'integrations.integrations.epayco.dondeEstan' | translate }}</span>
           </div>
-
-          <div class="mb-4 text-center">
-            <span class="badge fs-6 px-3 py-2" [ngClass]="integrationForm.get('testMode')?.value ? 'bg-warning text-dark' : 'bg-success'">
-              <i class="fa me-2" [ngClass]="integrationForm.get('testMode')?.value ? 'fa-flask' : 'fa-check-circle'"></i>
-              {{integrationForm.get('testMode')?.value ? ('integrations.integrations.ambienteDePruebas2' | translate) : ('integrations.integrations.ambienteDeProduccion2' | translate)}}
-            </span>
-          </div>
-
-          <!-- Configuración General -->
-          <div class="card mb-4">
-            <div class="card-header bg-light">
-              <h6 class="mb-0">
-                <i class="fa fa-cog me-2"></i>{{ 'integrations.integrationModal.configuracionGeneral' | translate }}
-              </h6>
-            </div>
-            <div class="card-body">
-              <div class="row">
-                <div class="col-lg-8 col-md-7 mb-3">
-                  <label for="name" class="form-label fw-semibold">
-                    <i class="fa fa-tag me-2 text-primary"></i>{{ 'integrations.integrationModal.nombreDeLaIntegracion' | translate }} <span class="text-danger">*</span>
-                  </label>
-                  <div class="input-group">
-                    <span class="input-group-text"><i class="fa fa-tag"></i></span>
-                    <input type="text"
-                           class="form-control"
-                           id="name"
-                           formControlName="name"
-                           [placeholder]="'integrations.integrationModal.nombreDescriptivoParaIdentificarEsta' | translate"
-                           [class.is-invalid]="integrationForm.get('name')?.invalid && integrationForm.get('name')?.touched">
-                  </div>
-                  <div class="invalid-feedback" *ngIf="integrationForm.get('name')?.invalid && integrationForm.get('name')?.touched">
-                    {{ 'integrations.integrationModal.elNombreEsObligatorio' | translate }}
-                  </div>
-                </div>
-
-                <div class="col-lg-4 col-md-5 mb-3 d-flex align-items-end">
-                  <div class="w-100">
-                    <label class="form-label fw-semibold">
-                      <i class="fa fa-power-off me-2 text-primary"></i>{{ 'integrations.integrations.estado' | translate }}
-                    </label>
-                    <div class="input-group">
-                      <span class="input-group-text">
-                        <i class="fa" [ngClass]="integrationForm.get('enabled')?.value ? 'fa-check-circle text-success' : 'fa-times-circle text-danger'"></i>
-                      </span>
-                      <div class="form-control d-flex align-items-center">
-                        <div class="form-check form-switch mb-0">
-                          <input class="form-check-input"
-                                 type="checkbox"
-                                 id="integration-enabled"
-                                 formControlName="enabled">
-                          <label class="form-check-label fw-semibold ms-2" for="integration-enabled">
-                            {{ integrationForm.get('enabled')?.value ? ('integrations.integrationModal.activo' | translate) : ('integrations.integrationModal.inactivo' | translate) }}
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="form-text">{{ 'integrations.integrationModal.habilitarODeshabilitarEstaIntegracion' | translate }}</div>
-                  </div>
-                </div>
+          <div class="field-row">
+            <div class="field-col form-group">
+              <label for="epayco-customerId"><i class="fa fa-id-card"></i> {{ 'integrations.integrations.epayco.cliente' | translate }} <span class="field-required">*</span></label>
+              <div class="input-with-icon">
+                <i class="fa fa-id-card prefix-icon"></i>
+                <input type="text" id="epayco-customerId" formControlName="customerId" autocomplete="off" spellcheck="false">
               </div>
+              <div *ngIf="integrationForm.get('customerId')?.invalid && integrationForm.get('customerId')?.touched" class="text-danger"><i class="fa fa-exclamation-triangle"></i> {{ 'integrations.integrations.epayco.falta' | translate }}</div>
+            </div>
+            <div class="field-col form-group">
+              <label for="epayco-pKey"><i class="fa fa-key"></i> {{ 'integrations.integrations.epayco.pKey' | translate }} <span class="field-required">*</span></label>
+              <div class="input-with-icon password-field">
+                <i class="fa fa-key prefix-icon"></i>
+                <input type="password" id="epayco-pKey" formControlName="pKey" autocomplete="new-password" spellcheck="false" [placeholder]="editingIntegrationId ? ('integrations.integrations.guardadoDejaloVacioParaConservarlo' | translate) : ''">
+                <i class="fa fa-eye suffix-icon" [title]="'integrations.integrations.mostrarUOcultar' | translate" role="button" tabindex="0" (click)="alternarVisible($event)" (keydown.enter)="alternarVisible($event)"></i>
+              </div>
+              <div *ngIf="integrationForm.get('pKey')?.invalid && integrationForm.get('pKey')?.touched" class="text-danger"><i class="fa fa-exclamation-triangle"></i> {{ 'integrations.integrations.epayco.falta' | translate }}</div>
             </div>
           </div>
-
-          <!-- Credenciales de Acceso -->
-          <div class="card mb-4">
-            <div class="card-header bg-light">
-              <h6 class="mb-0">
-                <i class="fa fa-shield-alt me-2"></i>{{ 'integrations.integrationModal.credencialesDeAcceso' | translate }}
-              </h6>
-            </div>
-            <div class="card-body">
-              <div class="row g-3">
-                <!-- Primera fila: Client ID y Public Key -->
-                <div class="col-xl-6 col-lg-12 col-md-6">
-                  <label for="clientId" class="form-label fw-semibold">
-                    <i class="fa fa-user me-2 text-primary"></i>{{ 'integrations.integrations.clientId' | translate }} <span class="text-danger">*</span>
-                  </label>
-                  <div class="input-group">
-                    <span class="input-group-text bg-light"><i class="fa fa-user text-muted"></i></span>
-                    <input type="text"
-                           class="form-control"
-                           id="clientId"
-                           formControlName="clientId"
-                           [placeholder]="'integrations.integrationModal.ingresaTuClientId' | translate"
-                           [class.is-invalid]="integrationForm.get('clientId')?.invalid && integrationForm.get('clientId')?.touched">
-                  </div>
-                  <div class="invalid-feedback" *ngIf="integrationForm.get('clientId')?.invalid && integrationForm.get('clientId')?.touched">
-                    {{ 'integrations.integrationModal.elClientIdEsObligatorio' | translate }}
-                  </div>
-                </div>
-
-                <div class="col-xl-6 col-lg-12 col-md-6">
-                  <label for="publicKey" class="form-label fw-semibold">
-                    <i class="fa fa-key me-2 text-primary"></i>{{ 'integrations.integrations.publicKey' | translate }} <span class="text-danger">*</span>
-                  </label>
-                  <div class="input-group">
-                    <span class="input-group-text bg-light"><i class="fa fa-key text-muted"></i></span>
-                    <input [type]="showPublicKey ? 'text' : 'password'"
-                           class="form-control"
-                           id="publicKey"
-                           formControlName="publicKey"
-                           [placeholder]="'integrations.integrationModal.ingresaTuPublicKey' | translate"
-                           [class.is-invalid]="integrationForm.get('publicKey')?.invalid && integrationForm.get('publicKey')?.touched">
-                    <button class="btn btn-outline-secondary" type="button" (click)="togglePublicKeyVisibility()">
-                      <i class="fa" [ngClass]="showPublicKey ? 'fa-eye-slash' : 'fa-eye'"></i>
-                    </button>
-                  </div>
-                  <div class="invalid-feedback" *ngIf="integrationForm.get('publicKey')?.invalid && integrationForm.get('publicKey')?.touched">
-                    {{ 'integrations.integrationModal.laPublicKeyEsObligatoria' | translate }}
-                  </div>
-                </div>
-
-                <!-- Segunda fila: Private Key y P_Key -->
-                <div class="col-xl-6 col-lg-12 col-md-6">
-                  <label for="privateKey" class="form-label fw-semibold">
-                    <i class="fa fa-lock me-2 text-primary"></i>{{ 'integrations.integrations.privateKey' | translate }} <span class="text-danger">*</span>
-                  </label>
-                  <div class="input-group">
-                    <span class="input-group-text bg-light"><i class="fa fa-lock text-muted"></i></span>
-                    <input [type]="showPrivateKey ? 'text' : 'password'"
-                           class="form-control"
-                           id="privateKey"
-                           formControlName="privateKey"
-                           [placeholder]="'integrations.integrationModal.ingresaTuPrivateKey' | translate"
-                           [class.is-invalid]="integrationForm.get('privateKey')?.invalid && integrationForm.get('privateKey')?.touched">
-                    <button class="btn btn-outline-secondary" type="button" (click)="togglePrivateKeyVisibility()">
-                      <i class="fa" [ngClass]="showPrivateKey ? 'fa-eye-slash' : 'fa-eye'"></i>
-                    </button>
-                  </div>
-                  <div class="invalid-feedback" *ngIf="integrationForm.get('privateKey')?.invalid && integrationForm.get('privateKey')?.touched">
-                    {{ 'integrations.integrationModal.laPrivateKeyEsObligatoria' | translate }}
-                  </div>
-                </div>
-
-                <div class="col-xl-6 col-lg-12 col-md-6">
-                  <label for="p_key" class="form-label fw-semibold">
-                    <i class="fa fa-key me-2 text-primary"></i>{{ 'integrations.integrations.pKey' | translate }}
-                    <small class="text-muted">{{ 'integrations.integrations.opcional' | translate }}</small>
-                  </label>
-                  <div class="input-group">
-                    <span class="input-group-text bg-light"><i class="fa fa-key text-muted"></i></span>
-                    <input type="text"
-                           class="form-control"
-                           id="p_key"
-                           formControlName="p_key"
-                           [placeholder]="'integrations.integrationModal.claveAdicionalOpcional' | translate">
-                    <span class="input-group-text bg-light">
-                      <i class="fa fa-question-circle text-info"
-                         [title]="'integrations.integrations.claveAdicionalProporcionadaPorEpayco' | translate"></i>
-                    </span>
-                  </div>
-                  <div class="form-text">{{ 'integrations.integrations.claveAdicionalProporcionadaPorEpayco2' | translate }}</div>
-                </div>
+          <div class="field-row">
+            <div class="field-col form-group">
+              <label for="epayco-publicKey"><i class="fa fa-key"></i> {{ 'integrations.integrations.epayco.publica' | translate }} <span class="field-required">*</span></label>
+              <div class="input-with-icon">
+                <i class="fa fa-key prefix-icon"></i>
+                <input type="text" id="epayco-publicKey" formControlName="publicKey" autocomplete="off" spellcheck="false">
               </div>
+              <div *ngIf="integrationForm.get('publicKey')?.invalid && integrationForm.get('publicKey')?.touched" class="text-danger"><i class="fa fa-exclamation-triangle"></i> {{ 'integrations.integrations.epayco.falta' | translate }}</div>
             </div>
+            <div class="field-col form-group">
+              <label for="epayco-privateKey"><i class="fa fa-lock"></i> {{ 'integrations.integrations.epayco.privada' | translate }} <span class="field-required">*</span></label>
+              <div class="input-with-icon password-field">
+                <i class="fa fa-lock prefix-icon"></i>
+                <input type="password" id="epayco-privateKey" formControlName="privateKey" autocomplete="new-password" spellcheck="false" [placeholder]="editingIntegrationId ? ('integrations.integrations.guardadoDejaloVacioParaConservarlo' | translate) : ''">
+                <i class="fa fa-eye suffix-icon" [title]="'integrations.integrations.mostrarUOcultar' | translate" role="button" tabindex="0" (click)="alternarVisible($event)" (keydown.enter)="alternarVisible($event)"></i>
+              </div>
+              <div *ngIf="integrationForm.get('privateKey')?.invalid && integrationForm.get('privateKey')?.touched" class="text-danger"><i class="fa fa-exclamation-triangle"></i> {{ 'integrations.integrations.epayco.falta' | translate }}</div>
+            </div>
+          </div>
+          <div class="integration-info-box">
+            <i class="fa fa-check-circle"></i>
+            <span>{{ 'integrations.integrations.epayco.avisos' | translate }}</span>
           </div>
         </ng-container>
 

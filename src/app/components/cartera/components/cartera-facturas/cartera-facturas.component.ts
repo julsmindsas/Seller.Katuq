@@ -7,6 +7,7 @@ import { takeUntil } from 'rxjs/operators';
 
 import { CarteraService } from '../../../../shared/services/cartera/cartera.service';
 import { EstadoPagoFactura, FacturaCartera, FacturasCarteraResponse, RetencionPorCertificar } from '../../../../shared/services/cartera/cartera.models';
+import { copiarEnlaceCliente } from '../cartera-portal/copiar-enlace';
 import { abrirPagoCartera, abrirPdf, DocumentoPorPagar } from '../pago-cartera/pago-cartera.component';
 
 const ESTADOS: EstadoPagoFactura[] = ['vencida', 'pendiente', 'abonada', 'pagada', 'anulada'];
@@ -56,6 +57,8 @@ export class CarteraFacturasComponent implements OnInit, OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
   }
+
+  copiarEnlace(f: FacturaCartera): void { copiarEnlaceCliente(this.cartera, this.toastr, this.translate, f.documento, f.numero); }
 
   cargar(): void {
     this.cargando = true;

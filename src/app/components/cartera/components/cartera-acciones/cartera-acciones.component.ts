@@ -10,8 +10,12 @@ import {
   OnInit,
   Output,
 } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
+import { ToastrService } from 'ngx-toastr';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { CarteraCliente } from '../../../../shared/services/cartera/cartera.models';
+import { CarteraService } from '../../../../shared/services/cartera/cartera.service';
+import { copiarEnlaceCliente } from '../cartera-portal/copiar-enlace';
 import { ModoAccionCartera } from './cartera-accion-modal.component';
 import { abrirAccionCartera } from './cartera-accion-abrir';
 import { CompanyFeaturesService } from '../../../../shared/services/company-features.service';
@@ -24,7 +28,7 @@ import { esFamiliaAdministrador, normalizarRol } from '../../../../shared/utils/
 /** Una entrada del menú «Acciones». */
 interface EntradaMenu {
   /** `recordatorio` (tickets 1385 y 1457) abre «Recordar pago»; los demás, la ventana de acciones de la tarjeta. */
-  modo: ModoAccionCartera | 'recordatorio' | 'pagoCartera';
+  modo: ModoAccionCartera | 'recordatorio' | 'pagoCartera' | 'enlace';
   icono: string;
   claveTexto: string;
   peligro?: boolean;
@@ -70,6 +74,9 @@ export class CarteraAccionesComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef,
     private zone: NgZone,
     private features: CompanyFeaturesService,
+    private cartera: CarteraService,
+    private toastr: ToastrService,
+    private translate: TranslateService,
   ) {}
 
   private alMoverse = () => {
@@ -109,6 +116,7 @@ export class CarteraAccionesComponent implements OnInit, OnDestroy {
     if (this.accionesActivas) lista.push({ modo: 'pago', icono: 'pi-wallet', claveTexto: 'cartera.acciones.registrarPago' });
     // Ticket 1280: pago con retención, anticipo o reparto entre facturas y pedidos, con su recibo de caja (rol de Tesorería).
     if (this.esRolDeTesoreria() && !this.tieneFacturaLibre && this.conDocumento) lista.push({ modo: 'pagoCartera', icono: 'pi-percentage', claveTexto: 'cartera.pago.menu' });
+    if (this.esRolDeTesoreria() && this.conDocumento) lista.push({ modo: 'enlace', icono: 'pi-link', claveTexto: 'cartera.portal.copiar' });
     // Tickets 1385 y 1457: bandera `recordatoriosCobro`.
     if (this.features.isEnabled('recordatoriosCobro')) {
       lista.push({ modo: 'recordatorio', icono: 'pi-send', claveTexto: 'cartera.recordatorio.menu' });
@@ -227,6 +235,10 @@ export class CarteraAccionesComponent implements OnInit, OnDestroy {
       }).then((cambio) => {
         if (cambio) this.cambio.emit();
       });
+      return;
+    }
+    if (entrada.modo === 'enlace') {
+      copiarEnlaceCliente(this.cartera, this.toastr, this.translate, String(this.cliente.documento).trim());
       return;
     }
     if (entrada.modo === 'recordatorio') {

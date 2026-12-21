@@ -15,6 +15,8 @@ export const RUTAS_PUBLICAS_BASE: readonly string[] = [
   '/login', '/authentication', '/registrarse', '/nuevo-registro',
   '/change-password', '/terms-conditions', '/privacy-policy',
   '/video-agent', '/live-audio',
+  // Cuenta del cliente del comercio y resultado de su pago (tickets 1282 y 1648).
+  '/mi-cuenta/', '/pago/',
 ];
 
 /**
@@ -25,7 +27,7 @@ export const RUTAS_PUBLICAS_BASE: readonly string[] = [
 export const RUTAS_PUBLICAS: readonly string[] = [
   ...RUTAS_PUBLICAS_BASE,
   '/promo', '/payment-callback', '/subscription-callback', '/onboarding',
-  '/r', '/c', '/s', '/cat',
+  '/r', '/c', '/s', '/cat', '/mi-cuenta', '/pago',
   '/encuesta',
   // Subida de archivos de un ticket abierto desde Claude (D-549, plan B): enlace de un solo uso, sin cuenta.
   '/adjuntar',

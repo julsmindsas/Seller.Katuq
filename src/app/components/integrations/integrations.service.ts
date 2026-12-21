@@ -1650,7 +1650,7 @@ export class IntegrationsService {
           description:
             "Pasarela de pagos colombiana con múltiples medios de pago",
           logo: "assets/images/logos/epayco.svg",
-          active: false,
+          active: true,
         },
         {
           id: "paypal",

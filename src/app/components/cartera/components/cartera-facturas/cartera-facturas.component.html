@@ -53,7 +53,7 @@
             <td class="cf-der" [attr.data-titulo]="'cartera.carteraClientes.pagado' | translate">{{ f.pagado | copMoneda }}</td>
             <td class="cf-der cf-fuerte" [attr.data-titulo]="'cartera.carteraClientes.saldo' | translate">{{ f.saldo | copMoneda }}</td>
             <td [attr.data-titulo]="'cartera.facturas.estado' | translate"><div class="cf-chip" [ngClass]="'es-' + f.estado">{{ 'cartera.facturas.estados1.' + f.estado | translate }}</div></td>
-            <td class="cf-accion"><button type="button" class="cf-btn" *ngIf="f.saldo > 0" (click)="pagar(f)">{{ 'cartera.acciones.registrarPago' | translate }}</button></td>
+            <td class="cf-accion"><button type="button" class="cf-btn" *ngIf="f.saldo > 0" (click)="pagar(f)">{{ 'cartera.acciones.registrarPago' | translate }}</button> <button type="button" class="cf-btn cf-btn-sec" *ngIf="f.saldo > 0" (click)="copiarEnlace(f)" [title]="'cartera.portal.copiar' | translate" [attr.aria-label]="('cartera.portal.copiar' | translate) + ' ' + f.numero"><i class="pi pi-link" aria-hidden="true"></i></button></td>
           </tr>
         </tbody>
       </table>

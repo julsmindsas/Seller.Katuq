@@ -16,6 +16,7 @@ import { esFamiliaAdministrador } from 'src/app/shared/utils/roles';
 export class CrearFormasPagoComponent implements OnInit {
   fomrasPagoForm: FormGroup;
   editando: boolean = false;
+  readonly codigosDian = ['10', '42', '47', '48', '49'];
   payEditData: any = null;
   /** Ticket 1745 (D-857): la opción solo se muestra y se manda con la bandera encendida y sesión de Administrador. */
   puedeConfigurarAprobacion = false;
@@ -42,6 +43,9 @@ export class CrearFormasPagoComponent implements OnInit {
       disponibleWeb: [false],
       nombrePublico: [''],
       instruccionesComprador: [''],
+      // Ticket 1732: si se ofrece en las facturas y con qué medio de pago va a la DIAN ('' = según el nombre).
+      enFacturas: [false],
+      codigoDian: [''],
       // Ticket 1745: «Aprobar automáticamente (no pasa por Tesorería)» y su tope. No viajan sueltos: ver `payload()`.
       aprobacionActiva: [false],
       aprobacionTope: [null],

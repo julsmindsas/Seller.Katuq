@@ -1,0 +1,60 @@
+<div class="cl-pagina">
+  <div class="cl-aviso es-error" *ngIf="error" role="alert">{{ error }} <button type="button" class="cl-btn es-sec" (click)="cargar()">{{ 'cartera.cartera.reintentar' | translate }}</button></div>
+  <div class="cl-cargando" *ngIf="!data && !error" aria-busy="true"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i></div>
+
+  <ng-container *ngIf="data && config as c">
+    <div class="cl-cifras">
+      <div class="cl-cifra"><div class="cl-etiqueta">{{ 'cartera.portal.recaudado' | translate }}</div><div class="cl-valor">{{ data.resumen.recaudado | copMoneda }}</div><div class="cl-menor">{{ 'cartera.portal.ultimosDias' | translate:{ n: data.resumen.dias } }}</div></div>
+      <div class="cl-cifra"><div class="cl-etiqueta">{{ 'cartera.portal.pagos' | translate }}</div><div class="cl-valor">{{ data.resumen.pagos }}</div></div>
+      <div class="cl-cifra"><div class="cl-etiqueta">{{ 'cartera.portal.comprobantes' | translate }}</div><div class="cl-valor">{{ data.resumen.comprobantes }}</div></div>
+      <div class="cl-cifra"><div class="cl-etiqueta">{{ 'cartera.portal.clientes' | translate }}</div><div class="cl-valor">{{ data.resumen.clientes }}</div></div>
+    </div>
+
+    <section class="cl-tarjeta" *ngIf="data.solicitudes.length">
+      <h2 class="cl-titulo">{{ 'cartera.portal.solicitudes' | translate }} ({{ pendientes.length }})</h2>
+      <div class="cl-menor" *ngIf="!pendientes.length">{{ 'cartera.portal.sinPendientes' | translate }}</div>
+      <article class="cl-solicitud" *ngFor="let s of pendientes">
+        <div><strong>{{ 'cuentaCliente.solicitud.' + s.tipo | translate }}</strong> · {{ s.clienteNombre || s.documento }}<ng-container *ngIf="s.numero"> · {{ s.numero }}</ng-container><div class="cl-menor">{{ s.createdAt | date:'dd/MM/yyyy HH:mm' }}</div></div>
+        <div *ngIf="s.mensaje" class="cl-mensaje">{{ s.mensaje }}</div>
+        <div *ngFor="let k of camposDe(s)" class="cl-menor">{{ 'cuentaCliente.campo.' + k | translate }}: <strong>{{ s.datos![k] }}</strong></div>
+        <button type="button" class="cl-enlace" *ngIf="s.conArchivo" (click)="abrirArchivo(s)"><i class="pi pi-paperclip" aria-hidden="true"></i> {{ 'cartera.portal.verArchivo' | translate }}</button>
+        <div class="cl-responder"><input class="cl-input" maxlength="500" [(ngModel)]="respuestas[s.id]" [placeholder]="'cartera.portal.respuesta' | translate" [attr.aria-label]="'cartera.portal.respuesta' | translate"><button type="button" class="cl-btn" (click)="responder(s, 'resuelta')">{{ 'cartera.portal.resuelta' | translate }}</button><button type="button" class="cl-btn es-sec" (click)="responder(s, 'rechazada')">{{ 'cartera.portal.rechazar' | translate }}</button></div>
+      </article>
+    </section>
+
+    <fieldset class="cl-tarjeta" [disabled]="!esAdmin">
+      <h2 class="cl-titulo">{{ 'cartera.portal.comoPagan' | translate }}</h2>
+      <p class="cl-texto">{{ 'cartera.portal.comoPaganAyuda' | translate }}</p>
+      <div class="cl-lista"><div class="cl-etiqueta">{{ 'cartera.portal.metodos' | translate }}</div>
+        <div *ngIf="ofrecidos.length; else sinMetodos">{{ 'cartera.portal.ofreces' | translate }} <strong *ngFor="let m of ofrecidos; let u = last">{{ m.nombre }}{{ u ? '' : ', ' }}</strong></div>
+        <ng-template #sinMetodos><div>{{ 'cartera.portal.sinMetodos' | translate }}</div></ng-template>
+        <a class="cl-enlace" routerLink="/extras/formasPago">{{ 'cartera.portal.irMetodos' | translate }}</a></div>
+      <label class="cl-opcion"><input type="checkbox" [(ngModel)]="c.enLinea" [disabled]="!data.pasarelas.length && !c.enLinea"><div><strong>{{ 'cartera.portal.enLinea' | translate }}</strong><div class="cl-menor" *ngIf="data.pasarelas.length; else sinPasarela">{{ 'cartera.portal.conectadas' | translate }} <ng-container *ngFor="let p of data.pasarelas; let u = last">{{ p.nombre }}{{ u ? '' : ', ' }}</ng-container></div></div></label>
+      <ng-template #sinPasarela><div class="cl-menor">{{ 'cartera.portal.sinPasarela' | translate }} <a class="cl-enlace" routerLink="/integrations">{{ 'cartera.portal.conectar' | translate }}</a></div></ng-template>
+      <label class="cl-opcion"><input type="checkbox" [(ngModel)]="c.abonos"><div><strong>{{ 'cartera.portal.abonos' | translate }}</strong><div class="cl-menor">{{ 'cartera.portal.abonosAyuda' | translate }}</div></div></label>
+      <div class="cl-campo" *ngIf="data.pasarelas.length > 1"><label for="cl-principal">{{ 'cartera.portal.principal' | translate }}</label>
+        <select id="cl-principal" class="cl-input" [(ngModel)]="c.pasarelaPrincipal"><option value="">{{ 'cartera.portal.principalSiempre' | translate }}</option><option value="cliente">{{ 'cartera.portal.principalCliente' | translate }}</option><option *ngFor="let p of data.pasarelas" [value]="p.id">{{ 'cartera.portal.principalUna' | translate:{ pasarela: p.nombre } }}</option></select></div>
+    </fieldset>
+
+    <fieldset class="cl-tarjeta" [disabled]="!esAdmin">
+      <h2 class="cl-titulo">{{ 'cartera.portal.cuenta' | translate }}</h2>
+      <label class="cl-opcion"><input type="checkbox" [(ngModel)]="c.portal.activo"><div><strong>{{ 'cartera.portal.activar' | translate }}</strong><div class="cl-menor">{{ 'cartera.portal.activarAyuda' | translate }}</div></div></label>
+      <div class="cl-modulos" *ngIf="c.portal.activo"><label class="cl-opcion" *ngFor="let m of modulos"><input type="checkbox" [(ngModel)]="c.portal[m]"><div>{{ 'cartera.portal.modulo.' + m | translate }}</div></label></div>
+    </fieldset>
+
+    <fieldset class="cl-tarjeta" [disabled]="!esAdmin">
+      <h2 class="cl-titulo">{{ 'cartera.portal.avisos' | translate }}</h2>
+      <div class="cl-modulos"><label class="cl-opcion" *ngFor="let e of eventos"><input type="checkbox" [ngModel]="c.avisos.eventos.includes(e)" (ngModelChange)="alternarEvento(e)"><div>{{ 'cartera.portal.evento.' + e | translate }}</div></label></div>
+      <label class="cl-opcion"><input type="checkbox" [(ngModel)]="c.avisos.campana"><div>{{ 'cartera.portal.campana' | translate }}</div></label>
+      <div class="cl-campo"><label for="cl-correos">{{ 'cartera.portal.correos' | translate }}</label><input id="cl-correos" class="cl-input" [(ngModel)]="correos"><div class="cl-menor">{{ 'cartera.portal.correosAyuda' | translate }}</div></div>
+    </fieldset>
+
+    <div class="cl-guardar" *ngIf="esAdmin; else soloAdmin"><button type="button" class="cl-btn" [disabled]="!cambio || guardando" (click)="guardar()">{{ (guardando ? 'cartera.portal.guardando' : 'cartera.portal.guardar') | translate }}</button></div>
+    <ng-template #soloAdmin><div class="cl-menor">{{ 'cartera.portal.soloAdmin' | translate }}</div></ng-template>
+
+    <section class="cl-tarjeta" *ngIf="data.accesos.length">
+      <button type="button" class="cl-enlace" [attr.aria-expanded]="verAccesos" (click)="verAccesos = !verAccesos"><i class="pi" [ngClass]="verAccesos ? 'pi-chevron-down' : 'pi-chevron-right'" aria-hidden="true"></i> {{ 'cartera.portal.quienEntro' | translate }}</button>
+      <ul class="cl-accesos" *ngIf="verAccesos"><li *ngFor="let a of data.accesos"><div>{{ a.fecha | date:'dd/MM/yyyy HH:mm' }}</div><div>{{ a.documento || a.factura }}</div><div>{{ 'cartera.portal.acceso.' + a.evento | translate }}<ng-container *ngIf="a.valor"> · {{ a.valor | copMoneda }}</ng-container></div></li></ul>
+    </section>
+  </ng-container>
+</div>

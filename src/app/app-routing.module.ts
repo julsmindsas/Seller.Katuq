@@ -171,6 +171,17 @@ const routes: Routes = [
       }
     ]
   },
+  // Cuenta del cliente del comercio y resultado de su pago en línea (tickets 1282 y 1648). Sin sesión: enlace firmado.
+  {
+    path: 'mi-cuenta',
+    component: BlankComponent,
+    children: [{ path: '', loadChildren: () => import('./components/cuenta-cliente/cuenta-cliente.module').then(m => m.CuentaClienteModule) }]
+  },
+  {
+    path: 'pago',
+    component: BlankComponent,
+    children: [{ path: '', loadChildren: () => import('./components/cuenta-cliente/resultado-pago.module').then(m => m.ResultadoPagoModule) }]
+  },
   // Landing pública de aprobación de cotización (spec 008.3) — sin login, por token
   {
     path: 'c',

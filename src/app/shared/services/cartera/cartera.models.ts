@@ -556,3 +556,25 @@ export interface RetencionPorCertificar {
   fecha: string;
   certificado: 'pendiente' | 'recibido';
 }
+
+// ── Tickets 1282, 1731 y 1732: portal del cliente y «Cómo pagar» ──────────────────
+export interface PortalConfig {
+  enLinea: boolean;
+  abonos: boolean;
+  /** '' = la de siempre; 'cliente' = escoge el cliente; o el id de la principal. */
+  pasarelaPrincipal: string;
+  avisos: { campana: boolean; correos: string[]; eventos: string[] };
+  portal: { activo: boolean; pedidos: boolean; cotizaciones: boolean; facturas: boolean; solicitudes: boolean };
+}
+export interface SolicitudCliente {
+  id: string; documento: string; clienteNombre: string; tipo: 'factura' | 'datosFiscales' | 'certificado' | 'problema'; docId: string; numero: string; mensaje: string; datos?: Record<string, string>;
+  conArchivo: boolean; estado: 'pendiente' | 'resuelta' | 'rechazada'; respuesta?: string; createdAt: string;
+}
+export interface PortalClientes {
+  config: PortalConfig;
+  metodos: Array<{ id: string; nombre: string; texto: string; enFacturas: boolean; codigoDian: string; pasarela: string | null }>;
+  pasarelas: Array<{ id: string; nombre: string }>;
+  resumen: { recaudado: number; pagos: number; comprobantes: number; clientes: number; dias: number };
+  accesos: Array<{ fecha: string; documento: string; factura: string; evento: string; valor: number | null }>;
+  solicitudes: SolicitudCliente[];
+}

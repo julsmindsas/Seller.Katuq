@@ -1,0 +1,24 @@
+// Ticket 1282: portal de clientes. Plano, tarjetas blancas, acento #5F3FE0. Clases con prefijo cl- y sin «p-».
+$tinta: var(--kc-ink, #211f3a); $suave: var(--kc-muted, #6b6890); $linea: var(--kc-line-strong, #e4dff7); $fondo: var(--kc-surface, #fff);
+.cl-pagina { display: flex; flex-direction: column; gap: 16px; color: $tinta; font-size: 14px; }
+.cl-cargando { padding: 28px; text-align: center; color: $suave; }
+.cl-aviso { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 11px; &.es-error { background: #fdeceb; color: #b42318; } }
+.cl-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.cl-cifra, .cl-tarjeta { min-width: 0; margin: 0; padding: 16px 18px; border: 1px solid $linea; border-radius: 16px; background: $fondo; }
+.cl-etiqueta { font-size: 12px; font-weight: 700; color: $suave; }
+.cl-valor { margin-top: 4px; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cl-titulo { margin: 0 0 8px; font-size: 16px !important; font-weight: 800; color: $tinta; }
+.cl-texto { margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; letter-spacing: normal; color: $suave; }
+.cl-menor { margin-top: 2px; font-size: 12.5px; line-height: 1.45; color: $suave; }
+.cl-lista { margin-bottom: 8px; }
+.cl-opcion { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 10px 0; font-size: 14px; font-weight: 400; letter-spacing: normal; text-transform: none; color: $tinta; cursor: pointer; div, strong { font-size: 14px; letter-spacing: normal; } .cl-menor { font-size: 12.5px; } input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #5f3fe0; } }
+.cl-modulos { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 16px; }
+.cl-campo { max-width: 460px; margin-top: 8px; label { display: block; margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: normal; text-transform: none; color: $suave; } }
+.cl-input { width: 100%; min-height: 42px; padding: 8px 12px; border: 1px solid $linea; border-radius: 11px; background: $fondo; color: $tinta; font: inherit; &:focus-visible { outline: 3px solid #7c5cff !important; } }
+.cl-solicitud { padding: 12px 0; border-top: 1px solid $linea; }
+.cl-mensaje { margin: 8px 0; padding: 10px 12px; border-radius: 11px; background: var(--kc-accent-wash, #f5f2ff); overflow-wrap: anywhere; }
+.cl-responder { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; .cl-input { flex: 1 1 220px; width: auto; } }
+.cl-btn { min-height: 42px; padding: 8px 18px; border: 1px solid #5f3fe0; border-radius: 11px; background: #5f3fe0; color: #fff; font: inherit; font-weight: 700; cursor: pointer; &.es-sec { background: $fondo; color: #5f3fe0; border-color: $linea; } &:disabled { background: #eeedf4; border-color: #eeedf4; color: #6b6890; cursor: not-allowed; } &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 2px; } }
+.cl-enlace { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; border: 0; background: none; font: inherit; font-weight: 700; letter-spacing: normal; color: #5f3fe0; cursor: pointer; &:focus-visible { outline: 3px solid #7c5cff !important; } }
+.cl-accesos { margin: 8px 0 0; padding: 0; list-style: none; li { display: grid; grid-template-columns: 130px 130px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid $linea; font-size: 13px; } }
+@media (max-width: 600px) { .cl-accesos li { grid-template-columns: 1fr 1fr; } .cl-guardar .cl-btn { width: 100%; } }

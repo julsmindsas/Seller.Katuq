@@ -70,6 +70,12 @@
         <i class="pi pi-file"></i>
         <span>{{ 'cartera.facturas.tab' | translate }}</span>
       </button>
+      <!-- Ticket 1282: cómo pagan los clientes y qué piden desde su cuenta -->
+      <button type="button" role="tab" class="cx-tab" [class.is-active]="activeIndex === 5"
+              [attr.aria-selected]="activeIndex === 5" (click)="onTabChange({ index: 5 })">
+        <i class="pi pi-globe"></i>
+        <span>{{ 'cartera.portal.tab' | translate }}</span>
+      </button>
     </div>
 
     <app-cartera-clientes *ngIf="activeIndex === 0" [data]="data" [evolucion]="evolucion"
@@ -99,6 +105,7 @@
     <app-cartera-castigada *ngIf="activeIndex === 3 && castigoActivo" [esAdmin]="esAdmin" (cambio)="alCambiarRelacion()"></app-cartera-castigada>
 
     <app-cartera-facturas *ngIf="activeIndex === 4" (cambio)="refrescarSinParpadeo()"></app-cartera-facturas>
+    <app-cartera-portal *ngIf="activeIndex === 5" [esAdmin]="esAdmin"></app-cartera-portal>
 
   </ng-container>
 </div>

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { BaseService } from '../base.service';
 import { environment } from '../../../../environments/environment';
 import {
@@ -26,6 +27,8 @@ import {
   FacturasCarteraResponse,
   OperacionPago,
   OperacionPagoResponse,
+  PortalClientes,
+  PortalConfig,
   RetencionPorCertificar,
 } from './cartera.models';
 
@@ -165,6 +168,15 @@ export class CarteraService extends BaseService {
   }
 
   // ── Tickets 1730 y 1280: facturas, pagos con retención, anticipos y recibos de caja ────────────────
+
+  // ── Tickets 1282, 1731 y 1732: portal del cliente y «Cómo pagar» ────────────────
+
+  getPortal(): Observable<PortalClientes> { return this.getSinLoader<{ data: PortalClientes }>(`${this.base}/portal-clientes`).pipe(map((r) => r.data)); }
+  guardarPortal(config: Partial<PortalConfig>): Observable<PortalConfig> { return this.put<{ data: PortalConfig }>(`${this.base}/portal-clientes/config`, config).pipe(map((r) => r.data)); }
+  /** Enlace para el cliente: con factura abre esa factura; sin ella, la entrada a su cuenta. */
+  enlaceCliente(documento: string, factura = ''): Observable<{ url: string; contactos: number }> { return this.postSinLoader<{ data: { url: string; contactos: number } }>(`${this.base}/portal-clientes/enlace`, { documento, factura }).pipe(map((r) => r.data)); }
+  responderSolicitud(id: string, estado: 'resuelta' | 'rechazada', respuesta: string): Observable<unknown> { return this.postSinLoader(`${this.base}/portal-clientes/solicitudes/${encodeURIComponent(id)}`, { estado, respuesta }); }
+  archivoSolicitud(id: string): Observable<Blob> { return this.http.get(`${environment.urlApi}${this.base}/portal-clientes/solicitudes/${encodeURIComponent(id)}/archivo`, { responseType: 'blob' }); }
 
   /** GET /cartera/facturas — facturas emitidas en un período con su estado de pago. */
   getFacturas(desde: string, hasta: string): Observable<FacturasCarteraResponse> {

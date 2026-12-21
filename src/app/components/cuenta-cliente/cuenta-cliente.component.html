@@ -1,0 +1,129 @@
+<app-marco-comercio [comercio]="cuenta?.comercio || null">
+  <div class="cc-cargando" *ngIf="cargando && !cuenta" aria-busy="true"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i></div>
+  <div class="cc-aviso es-error" *ngIf="error && !cuenta" role="alert">{{ error }}</div>
+
+  <ng-container *ngIf="cuenta as c">
+    <div class="cc-hola">
+      <div>
+        <h1 class="cc-titulo">{{ (c.cliente.nombre ? 'cuentaCliente.hola' : 'cuentaCliente.tuCuenta') | translate:{ nombre: c.cliente.nombre } }}</h1>
+        <div class="cc-menor">{{ c.cliente.documento }}</div>
+      </div>
+      <div class="cc-debe" *ngIf="c.documentos.length"><div class="cc-etiqueta">{{ 'cuentaCliente.porPagar' | translate }}</div><div class="cc-cifra">{{ c.porPagar | copMoneda }}</div></div>
+    </div>
+
+    <div class="cc-aviso es-ok" *ngIf="aviso" role="status">{{ aviso }}</div>
+    <div class="cc-aviso es-error" *ngIf="error" role="alert">{{ error }}</div>
+
+    <!-- Entrar a toda la cuenta -->
+    <section class="cc-tarjeta" *ngIf="c.nivel === 'documento' && c.modulos.activo && (c.puedeEntrar.length || !c.documentos.length)">
+      <h2 class="cc-sub">{{ 'cuentaCliente.verTodo' | translate }}</h2>
+      <ng-container *ngIf="c.puedeEntrar.length; else sinCorreo">
+        <ng-container *ngIf="!enviadoA; else escribirCodigo">
+          <p class="cc-texto">{{ 'cuentaCliente.verTodoAyuda' | translate }}</p>
+          <div class="cc-fila">
+            <select class="cc-input" [(ngModel)]="contacto" [attr.aria-label]="'cuentaCliente.correo' | translate"><option *ngFor="let p of c.puedeEntrar; let i = index" [ngValue]="i">{{ p }}</option></select>
+            <button type="button" class="cc-btn es-sec" [disabled]="!!ocupado" (click)="pedirCodigo()">{{ (ocupado === 'codigo' ? 'cuentaCliente.enviando' : 'cuentaCliente.enviarCodigo') | translate }}</button>
+          </div>
+        </ng-container>
+        <ng-template #escribirCodigo>
+          <p class="cc-texto">{{ 'cuentaCliente.codigoEnviado' | translate:{ correo: enviadoA } }}</p>
+          <form class="cc-fila" (ngSubmit)="entrar()">
+            <input class="cc-input" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" [(ngModel)]="codigo" [attr.aria-label]="'cuentaCliente.codigo' | translate" [placeholder]="'cuentaCliente.codigo' | translate">
+            <button type="submit" class="cc-btn" [disabled]="codigo.trim().length !== 6 || !!ocupado">{{ (ocupado === 'entrar' ? 'cuentaCliente.enviando' : 'cuentaCliente.entrar') | translate }}</button>
+          </form>
+          <button type="button" class="cc-enlace" (click)="enviadoA = ''">{{ 'cuentaCliente.otroCodigo' | translate }}</button>
+        </ng-template>
+      </ng-container>
+      <ng-template #sinCorreo><p class="cc-texto">{{ 'cuentaCliente.sinCorreo' | translate:{ comercio: c.comercio.nombre } }}</p></ng-template>
+    </section>
+
+    <nav class="cc-pestanas" *ngIf="c.nivel === 'cuenta'" [attr.aria-label]="'cuentaCliente.tuCuenta' | translate">
+      <button type="button" [class.is-activa]="vista === 'pagar'" [attr.aria-pressed]="vista === 'pagar'" (click)="vista = 'pagar'">{{ 'cuentaCliente.pestanaPagar' | translate }} ({{ porPagar.length }})</button>
+      <button type="button" [class.is-activa]="vista === 'todos'" [attr.aria-pressed]="vista === 'todos'" (click)="vista = 'todos'">{{ 'cuentaCliente.pestanaTodos' | translate }} ({{ c.documentos.length }})</button>
+      <button type="button" *ngIf="c.modulos.cotizaciones && c.cotizaciones.length" [class.is-activa]="vista === 'cotizaciones'" [attr.aria-pressed]="vista === 'cotizaciones'" (click)="vista = 'cotizaciones'">{{ 'cuentaCliente.pestanaCotizaciones' | translate }} ({{ c.cotizaciones.length }})</button>
+      <button type="button" class="cc-derecha" *ngIf="c.modulos.solicitudes" (click)="abrirSolicitud('datosFiscales', null)">{{ 'cuentaCliente.cambiarDatos' | translate }}</button>
+    </nav>
+
+    <ng-container *ngIf="vista !== 'cotizaciones'; else lasCotizaciones">
+      <button type="button" class="cc-enlace" *ngIf="vista === 'pagar' && c.nivel === 'cuenta' && puedePagar && porPagar.length > 1" (click)="escogerTodo()">{{ (escogidos.length === porPagar.length ? 'cuentaCliente.quitarTodo' : 'cuentaCliente.escogerTodo') | translate }}</button>
+      <div class="cc-vacio" *ngIf="!visibles.length && (c.nivel === 'cuenta' || c.documentos.length)"><i class="pi pi-check-circle" aria-hidden="true"></i><div>{{ (vista === 'pagar' ? 'cuentaCliente.alDia' : 'cuentaCliente.sinDocumentos') | translate }}</div></div>
+
+      <article class="cc-tarjeta cc-doc" *ngFor="let d of (c.nivel === 'cuenta' ? visibles : c.documentos); trackBy: porId" [class.is-elegido]="vista === 'pagar' && valores[d.id] !== undefined">
+        <div class="cc-doc-cabeza">
+          <input type="checkbox" *ngIf="puedePagar && d.porPagar > 0 && c.nivel === 'cuenta' && vista === 'pagar'" [id]="'d-' + d.id" [ngModel]="valores[d.id] !== undefined" (ngModelChange)="escoger(d, $event)" [attr.aria-label]="'cuentaCliente.pagarDoc' | translate:{ doc: nombre(d) }">
+          <div class="cc-doc-datos">
+            <div class="cc-doc-nombre">{{ nombre(d) }} <div class="cc-chip" [ngClass]="'es-' + d.estado">{{ 'cuentaCliente.estado.' + d.estado | translate }}</div></div>
+            <div class="cc-menor">{{ d.fecha | date:'dd/MM/yyyy' }}<ng-container *ngIf="d.vence && d.saldo > 0"> · {{ 'cuentaCliente.vence' | translate }} {{ d.vence | date:'dd/MM/yyyy' }}</ng-container><ng-container *ngIf="d.envio"> · {{ d.envio.estado }}</ng-container></div>
+            <div class="cc-menor" *ngIf="d.envio?.guia">{{ d.envio!.transportadora }} · {{ 'cuentaCliente.guia' | translate }} {{ d.envio!.guia }} <a *ngIf="d.envio!.rastreo" [href]="d.envio!.rastreo" target="_blank" rel="noopener">{{ 'cuentaCliente.rastrear' | translate }}</a></div>
+            <div class="cc-menor cc-revision" *ngIf="d.enRevision > 0">{{ 'cuentaCliente.enRevision' | translate:{ valor: (d.enRevision | copMoneda) } }}</div>
+          </div>
+          <div class="cc-doc-valor"><div class="cc-cifra2">{{ (d.saldo > 0 ? d.saldo : d.total) | copMoneda }}</div><div class="cc-menor" *ngIf="d.saldo > 0 && d.pagado > 0">{{ 'cuentaCliente.deTotal' | translate:{ total: (d.total | copMoneda) } }}</div></div>
+        </div>
+        <div class="cc-doc-abono" *ngIf="valores[d.id] !== undefined && c.pago.abonos && puedePagar && vista === 'pagar'">
+          <label [for]="'v-' + d.id">{{ 'cuentaCliente.cuantoPagas' | translate }}</label>
+          <input class="cc-input" type="number" min="1" [max]="d.porPagar" step="any" inputmode="decimal" [id]="'v-' + d.id" [(ngModel)]="valores[d.id]">
+          <div class="cc-error" *ngIf="(valores[d.id] || 0) > d.porPagar + 0.01">{{ 'cuentaCliente.masDeLoQueDebes' | translate:{ valor: (d.porPagar | copMoneda) } }}</div>
+        </div>
+        <div class="cc-acciones">
+          <a *ngIf="d.tienePdf" [href]="urlFactura(d, 'pdf')" target="_blank" rel="noopener"><i class="pi pi-file-pdf" aria-hidden="true"></i> PDF</a>
+          <a *ngIf="d.tieneXml" [href]="urlFactura(d, 'xml')"><i class="pi pi-download" aria-hidden="true"></i> XML</a>
+          <button type="button" *ngIf="d.recibos.length" [attr.aria-expanded]="abierto === d.id" (click)="abierto = abierto === d.id ? '' : d.id">{{ 'cuentaCliente.pagos' | translate }} ({{ d.recibos.length }})</button>
+          <ng-container *ngIf="c.nivel === 'cuenta' && c.modulos.solicitudes && d.estado !== 'anulada'">
+            <button type="button" *ngIf="d.clase === 'pedido' && !d.factura && !d.facturaSolicitada" (click)="abrirSolicitud('factura', d)">{{ 'cuentaCliente.pedirFactura' | translate }}</button>
+            <div class="cc-menor" *ngIf="d.facturaSolicitada && !d.factura">{{ 'cuentaCliente.facturaPedida' | translate }}</div>
+            <button type="button" *ngIf="d.factura" (click)="abrirSolicitud('certificado', d)">{{ 'cuentaCliente.enviarCertificado' | translate }}</button>
+            <button type="button" (click)="abrirSolicitud('problema', d)">{{ 'cuentaCliente.reportar' | translate }}</button>
+          </ng-container>
+        </div>
+        <ul class="cc-recibos" *ngIf="abierto === d.id"><li *ngFor="let r of d.recibos"><div>{{ r.fecha | date:'dd/MM/yyyy' }} · {{ r.formaPago }}</div><strong>{{ r.valor | copMoneda }}</strong><a [href]="urlRecibo(r.paymentId)" target="_blank" rel="noopener">{{ 'cuentaCliente.recibo' | translate }}</a></li></ul>
+      </article>
+    </ng-container>
+    <ng-template #lasCotizaciones>
+      <article class="cc-tarjeta cc-doc" *ngFor="let q of c.cotizaciones"><div class="cc-doc-cabeza">
+        <div class="cc-doc-datos"><div class="cc-doc-nombre">{{ 'cuentaCliente.cotizacionNo' | translate:{ numero: q.numero } }}</div><div class="cc-menor">{{ q.fecha | date:'dd/MM/yyyy' }}<ng-container *ngIf="q.vence"> · {{ 'cuentaCliente.vence' | translate }} {{ q.vence | date:'dd/MM/yyyy' }}</ng-container> · {{ q.estado }}</div></div>
+        <div class="cc-doc-valor"><div class="cc-cifra2">{{ q.total | copMoneda }}</div></div></div>
+        <div class="cc-acciones"><a [routerLink]="['/c', q.token]">{{ 'cuentaCliente.verCotizacion' | translate }}</a></div></article>
+    </ng-template>
+
+    <!-- Pagar -->
+    <section class="cc-tarjeta cc-pagar" *ngIf="escogidos.length && puedePagar && vista === 'pagar'">
+      <div class="cc-pagar-total"><h2 class="cc-sub">{{ 'cuentaCliente.vasAPagar' | translate }}</h2><div class="cc-cifra">{{ total | copMoneda }}</div></div>
+      <div class="cc-botones" *ngIf="c.pago.enLinea.length">
+        <button type="button" class="cc-btn" *ngFor="let p of c.pago.enLinea" [disabled]="!valido || total < c.pago.minimo || !!ocupado" (click)="pagarEnLinea(p.id)">{{ (ocupado === p.id ? 'cuentaCliente.abriendo' : 'cuentaCliente.pagarCon') | translate:{ pasarela: p.nombre } }}</button>
+        <div class="cc-menor" *ngIf="total > 0 && total < c.pago.minimo">{{ 'cuentaCliente.minimo' | translate:{ valor: (c.pago.minimo | copMoneda) } }}</div>
+      </div>
+      <div class="cc-manual" *ngIf="c.pago.metodos.length">
+        <div class="cc-etiqueta">{{ (c.pago.enLinea.length ? 'cuentaCliente.oPagaA' : 'cuentaCliente.pagaA') | translate }}</div>
+        <div class="cc-opciones" role="group" [attr.aria-label]="'cuentaCliente.pagaA' | translate"><button type="button" *ngFor="let m of c.pago.metodos" [class.is-activa]="metodo === m.id" [attr.aria-pressed]="metodo === m.id" (click)="metodo = metodo === m.id ? '' : m.id">{{ m.nombre }}</button></div>
+        <form *ngIf="metodoElegido as m" class="cc-form" (ngSubmit)="subirComprobante()">
+          <p class="cc-instrucciones">{{ m.texto }}</p>
+          <p class="cc-texto">{{ 'cuentaCliente.subeComprobante' | translate }}</p>
+          <div class="cc-dos">
+            <div><label for="cc-fecha">{{ 'cuentaCliente.fechaPago' | translate }}</label><input id="cc-fecha" name="fecha" type="date" class="cc-input" [(ngModel)]="fecha"></div>
+            <div><label for="cc-ref">{{ 'cuentaCliente.referencia' | translate }}</label><input id="cc-ref" name="ref" class="cc-input" maxlength="60" [(ngModel)]="referencia"></div>
+          </div>
+          <ng-container *ngTemplateOutlet="subir"></ng-container>
+          <button type="submit" class="cc-btn es-sec" [disabled]="!valido || !archivo || !referencia.trim() || !!ocupado">{{ (ocupado === 'comprobante' ? 'cuentaCliente.enviando' : 'cuentaCliente.enviarComprobante') | translate }}</button>
+        </form>
+      </div>
+    </section>
+    <div class="cc-aviso es-info" *ngIf="porPagar.length && !puedePagar && c.nivel">{{ 'cuentaCliente.sinPagos' | translate:{ comercio: c.comercio.nombre } }}</div>
+  </ng-container>
+
+  <!-- Solicitud -->
+  <div class="cc-fondo" *ngIf="solicitud as s" (click)="solicitud = null">
+    <form class="cc-tarjeta cc-ventana" role="dialog" aria-modal="true" [attr.aria-label]="'cuentaCliente.solicitud.' + s.tipo | translate" (click)="$event.stopPropagation()" (ngSubmit)="enviarSolicitud()">
+      <h2 class="cc-sub">{{ 'cuentaCliente.solicitud.' + s.tipo | translate }}</h2>
+      <p class="cc-texto">{{ 'cuentaCliente.solicitudAyuda.' + s.tipo | translate }}<ng-container *ngIf="s.doc"> {{ nombre(s.doc) }}.</ng-container></p>
+      <div class="cc-dos" *ngIf="s.tipo === 'datosFiscales'"><div *ngFor="let k of camposFiscales"><label [for]="'f-' + k">{{ 'cuentaCliente.campo.' + k | translate }}</label><input class="cc-input" maxlength="160" [id]="'f-' + k" [name]="k" [(ngModel)]="datos[k]"></div></div>
+      <div *ngIf="s.tipo !== 'datosFiscales'"><label for="cc-mensaje">{{ (s.tipo === 'problema' ? 'cuentaCliente.quePaso' : 'cuentaCliente.mensajeOpcional') | translate }}</label><textarea id="cc-mensaje" name="mensaje" rows="3" maxlength="1000" class="cc-input" [(ngModel)]="mensaje"></textarea></div>
+      <ng-container *ngIf="s.tipo !== 'factura'"><ng-container *ngTemplateOutlet="subir"></ng-container></ng-container>
+      <div class="cc-aviso es-error" *ngIf="error" role="alert">{{ error }}</div>
+      <div class="cc-fila"><button type="button" class="cc-btn es-sec" (click)="solicitud = null">{{ 'cuentaCliente.cancelar' | translate }}</button><button type="submit" class="cc-btn" [disabled]="!solicitudLista || !!ocupado">{{ (ocupado ? 'cuentaCliente.enviando' : 'cuentaCliente.enviar') | translate }}</button></div>
+    </form>
+  </div>
+</app-marco-comercio>
+
+<ng-template #subir>
+  <div class="cc-archivo"><label class="cc-btn es-sec" for="cc-archivo"><i class="pi pi-paperclip" aria-hidden="true"></i> {{ (nombreArchivo ? 'cuentaCliente.cambiarArchivo' : 'cuentaCliente.adjuntar') | translate }}</label><input id="cc-archivo" type="file" class="cc-oculto" accept="image/jpeg,image/png,image/webp,application/pdf" (change)="tomarArchivo($event)"><div class="cc-menor">{{ nombreArchivo || ('cuentaCliente.tiposArchivo' | translate) }}</div></div>
+</ng-template>
