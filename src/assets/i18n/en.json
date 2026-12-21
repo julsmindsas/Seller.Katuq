@@ -12504,5 +12504,22 @@
     "notificaciones.chatPedido.textoEnlace": "Hi, here is the link to pay your order {{nro}} for {{monto}}: {{enlace}}",
     "notificaciones.bandeja.puestaMarcha.arrastre.titulo": "Clear the backlog",
     "notificaciones.bandeja.puestaMarcha.arrastre.desc": "Close or assign in bulk the old chats nobody is handling. You see how many before confirming.",
-    "notificaciones.bandeja.puestaMarcha.arrastre.boton": "Clear old chats"
+    "notificaciones.bandeja.puestaMarcha.arrastre.boton": "Clear old chats",
+    "notificaciones.avisosLinea.titulo": "Number the notices are sent from",
+    "notificaciones.avisosLinea.sub": "Choose whether order notices on WhatsApp go out from Katuq's number or from one of your connected lines.",
+    "notificaciones.avisosLinea.cargando": "Loading…",
+    "notificaciones.avisosLinea.canalApagado": "WhatsApp notices are off or the terms are missing.",
+    "notificaciones.avisosLinea.irIntegraciones": "Turn them on in Integrations",
+    "notificaciones.avisosLinea.katuq": "Katuq number (shared)",
+    "notificaciones.avisosLinea.costoKatuq": "${{precio}} per notice, deducted from your prepaid balance",
+    "notificaciones.avisosLinea.costoMeta": "Connected directly with Meta: Meta charges you its rate and Katuq charges nothing",
+    "notificaciones.avisosLinea.soloAdmin": "Only the administrator can change the number.",
+    "notificaciones.avisosLinea.errorPlantillas": "That line does not yet have the templates for your active notices approved. Create them and wait for Meta's approval:",
+    "notificaciones.avisosLinea.errorGeneral": "We could not change the number. Try again.",
+    "notificaciones.avisosLinea.notaCobro": "Balance is topped up in advance (prepaid); nothing is billed in arrears.",
+    "notificaciones.avisosLinea.notaSms": "SMS notices are free for now.",
+    "notificaciones.avisosLinea.noCargo": "We could not load this information.",
+    "notificaciones.avisosLinea.reintentar": "Retry",
+    "integrations.waIntegracion.avisosEnNotificaciones": "Which notices go out, from which number and at what cost is chosen in one place: Settings › Notifications.",
+    "integrations.waIntegracion.irNotificaciones": "Go to Notifications"
 }

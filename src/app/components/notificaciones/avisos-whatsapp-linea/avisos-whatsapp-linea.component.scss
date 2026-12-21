@@ -1,0 +1,31 @@
+// Ticket 1669: línea de envío y costos de los avisos. Base config-pagina (D-400), plano, acento #5F3FE0.
+@import '../../../shared/styles/config-pagina';
+@include config-pagina;
+
+$ink: #211F3A;
+$muted: #8f8bab;
+$accent: #5F3FE0;
+$line: #ececf4;
+
+:host { display: block; margin-bottom: 16px; }
+
+.avl { display: flex; flex-direction: column; gap: 12px; letter-spacing: normal; }
+.avl__titulo { margin: 0; font-size: 16px !important; font-weight: 700; color: $ink; letter-spacing: normal; }
+.avl__sub { margin: 2px 0 0; font-size: 13px; color: $muted; letter-spacing: normal; }
+.avl__estado { margin: 0; font-size: 13px !important; color: $muted !important; }
+.avl__estado--fallo { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.avl__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.avl__opcion { border: 1px solid $line; border-radius: 11px; background: #fff; }
+.avl__opcion--activa { border-color: $accent; background: #efe9ff; }
+.avl__etiqueta { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; margin: 0; cursor: pointer; width: 100%; }
+.avl__etiqueta input { margin-top: 3px; accent-color: $accent; }
+.avl__textos { display: flex; flex-direction: column; gap: 2px; }
+.avl__nombre { font-size: 13.5px !important; font-weight: 700; color: $ink !important; }
+.avl__costo { font-size: 12.5px !important; color: #5b5878 !important; }
+.avl__nota { margin: 0; font-size: 12.5px !important; color: $muted !important; }
+.avl__notas { margin: 0; padding-left: 18px; font-size: 12.5px; color: #5b5878; li { margin: 2px 0; } }
+.avl__aviso { margin: 0; }
+.avl__aviso--error { color: #C2334D; }
+.avl__faltan { display: block; margin-top: 4px; font-size: 12px !important; color: #5b5878 !important; word-break: break-word; }
+.avl__enlace { color: $accent !important; font-weight: 700; margin-left: 6px; letter-spacing: normal; }
+.avl__etiqueta input:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }

@@ -12492,5 +12492,22 @@
     "notificaciones.chatPedido.textoEnlace": "Olá, aqui está o link para pagar seu pedido {{nro}} de {{monto}}: {{enlace}}",
     "notificaciones.bandeja.puestaMarcha.arrastre.titulo": "Organizar o acúmulo",
     "notificaciones.bandeja.puestaMarcha.arrastre.desc": "Feche ou atribua em lote os chats antigos que ninguém atende. Você vê quantos são antes de confirmar.",
-    "notificaciones.bandeja.puestaMarcha.arrastre.boton": "Limpar chats antigos"
+    "notificaciones.bandeja.puestaMarcha.arrastre.boton": "Limpar chats antigos",
+    "notificaciones.avisosLinea.titulo": "Número pelo qual os avisos são enviados",
+    "notificaciones.avisosLinea.sub": "Escolha se os avisos de pedidos no WhatsApp saem do número da Katuq ou de uma linha sua já conectada.",
+    "notificaciones.avisosLinea.cargando": "Carregando…",
+    "notificaciones.avisosLinea.canalApagado": "Os avisos por WhatsApp estão desligados ou faltam os termos.",
+    "notificaciones.avisosLinea.irIntegraciones": "Ativar em Integrações",
+    "notificaciones.avisosLinea.katuq": "Número da Katuq (compartilhado)",
+    "notificaciones.avisosLinea.costoKatuq": "${{precio}} por aviso, descontado do seu saldo pré-pago",
+    "notificaciones.avisosLinea.costoMeta": "Conectada direto com a Meta: a Meta cobra sua tarifa e a Katuq não cobra nada",
+    "notificaciones.avisosLinea.soloAdmin": "Somente o administrador pode alterar o número.",
+    "notificaciones.avisosLinea.errorPlantillas": "Essa linha ainda não tem aprovados os modelos dos avisos que você ligou. Crie-os e aguarde a aprovação da Meta:",
+    "notificaciones.avisosLinea.errorGeneral": "Não foi possível alterar o número. Tente novamente.",
+    "notificaciones.avisosLinea.notaCobro": "O saldo é recarregado antecipadamente (pré-pago); não há cobrança no mês seguinte.",
+    "notificaciones.avisosLinea.notaSms": "Os avisos por SMS não têm custo por enquanto.",
+    "notificaciones.avisosLinea.noCargo": "Não foi possível carregar esta informação.",
+    "notificaciones.avisosLinea.reintentar": "Tentar novamente",
+    "integrations.waIntegracion.avisosEnNotificaciones": "Quais avisos saem, por qual número e a que custo é escolhido em um só lugar: Configuração › Notificações.",
+    "integrations.waIntegracion.irNotificaciones": "Ir para Notificações"
 }

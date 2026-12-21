@@ -12324,5 +12324,22 @@
     "notificaciones.chatPedido.textoEnlace": "Hallo, hier ist der Link zur Zahlung deiner Bestellung {{nro}} über {{monto}}: {{enlace}}",
     "notificaciones.bandeja.puestaMarcha.arrastre.titulo": "Rückstand aufräumen",
     "notificaciones.bandeja.puestaMarcha.arrastre.desc": "Schliesse oder weise alte Chats, die niemand bearbeitet, gesammelt zu. Du siehst die Anzahl vor der Bestätigung.",
-    "notificaciones.bandeja.puestaMarcha.arrastre.boton": "Alte Chats aufräumen"
+    "notificaciones.bandeja.puestaMarcha.arrastre.boton": "Alte Chats aufräumen",
+    "notificaciones.avisosLinea.titulo": "Nummer, von der die Hinweise gesendet werden",
+    "notificaciones.avisosLinea.sub": "Wähle, ob Bestellhinweise per WhatsApp von der Nummer von Katuq oder von einer deiner verbundenen Leitungen gesendet werden.",
+    "notificaciones.avisosLinea.cargando": "Wird geladen…",
+    "notificaciones.avisosLinea.canalApagado": "WhatsApp-Hinweise sind aus oder die Bedingungen fehlen.",
+    "notificaciones.avisosLinea.irIntegraciones": "In Integrationen aktivieren",
+    "notificaciones.avisosLinea.katuq": "Nummer von Katuq (geteilt)",
+    "notificaciones.avisosLinea.costoKatuq": "${{precio}} pro Hinweis, von deinem Guthaben abgebucht",
+    "notificaciones.avisosLinea.costoMeta": "Direkt mit Meta verbunden: Meta berechnet dir seinen Tarif und Katuq berechnet nichts",
+    "notificaciones.avisosLinea.soloAdmin": "Nur der Administrator kann die Nummer ändern.",
+    "notificaciones.avisosLinea.errorPlantillas": "Für diese Leitung sind die Vorlagen deiner aktiven Hinweise noch nicht genehmigt. Erstelle sie und warte auf die Genehmigung von Meta:",
+    "notificaciones.avisosLinea.errorGeneral": "Die Nummer konnte nicht geändert werden. Versuche es erneut.",
+    "notificaciones.avisosLinea.notaCobro": "Das Guthaben wird im Voraus aufgeladen (Prepaid); es wird nichts nachträglich abgerechnet.",
+    "notificaciones.avisosLinea.notaSms": "SMS-Hinweise sind vorerst kostenlos.",
+    "notificaciones.avisosLinea.noCargo": "Diese Informationen konnten nicht geladen werden.",
+    "notificaciones.avisosLinea.reintentar": "Erneut versuchen",
+    "integrations.waIntegracion.avisosEnNotificaciones": "Welche Hinweise gesendet werden, von welcher Nummer und zu welchen Kosten, wird an einer Stelle gewählt: Einstellungen › Benachrichtigungen.",
+    "integrations.waIntegracion.irNotificaciones": "Zu Benachrichtigungen"
 }
