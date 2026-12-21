@@ -23,6 +23,8 @@ export interface Pregunta {
   viz: VizType;
   spec?: Omit<ReportSpec, 'periodo'>;
   productos?: boolean;
+  /** Ronda 2 de 1344: productos con existencias y sin ventas en los últimos N días (`/v1/reports/productos-sin-ventas`). */
+  sinVentas?: boolean;
   destino?: { ruta: string; boton: string };
 }
 
@@ -73,6 +75,10 @@ export const PREGUNTAS: ReadonlyArray<Pregunta> = [
     id: 'quien-me-debe', tema: 'cartera', texto: '¿Quién me debe?', detalle: 'El saldo por pagar de los pedidos de este año, por cliente.',
     periodo: 'anio', comparar: 'ninguna', viz: 'bar',
     spec: { source: 'orders', rows: [{ id: 'cliente_nombre' }], cols: [], values: [{ id: 'falta_por_pagar', agg: 'sum' }, pedidos], filters: [{ field: 'falta_por_pagar', op: 'gt', value: 0 }], orderBy: [{ field: 'falta_por_pagar', dir: 'desc' }], limit: 30 },
+  },
+  {
+    id: 'productos-sin-mover', tema: 'inventario', texto: '¿Qué productos no se mueven?', detalle: 'Los productos con existencias que no han tenido ventas en los últimos días que elijas.',
+    periodo: 'mes', comparar: 'ninguna', viz: 'table', sinVentas: true,
   },
   {
     id: 'que-reponer', tema: 'inventario', texto: '¿Qué productos debo reponer?', detalle: 'Lo responde Inventario: los productos con poco stock y su sugerencia.',
@@ -155,3 +161,7 @@ export function specDelAsistente(medir: OpcionMedir, ver: OpcionVer | null): Omi
   const orden = ver ? [ver.esFecha || ver.id === 'hora' ? { field: ver.dimension, dir: 'asc' as const } : { field: medir.medida.id, dir: 'desc' as const }] : undefined;
   return { source: 'orders', rows: filas, cols: [], values: [medir.medida], ...(orden ? { orderBy: orden } : {}), limit: ver ? (ver.esFecha ? 400 : 30) : 1 };
 }
+
+/** Opciones de «sin ventas en los últimos N días» (ronda 2 de 1344). */
+export const DIAS_SIN_VENTAS: ReadonlyArray<number> = [30, 60, 90, 180];
+export const DIAS_SIN_VENTAS_POR_OMISION = 60;

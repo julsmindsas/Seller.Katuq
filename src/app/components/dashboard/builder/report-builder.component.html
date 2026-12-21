@@ -26,9 +26,10 @@
 
     <!-- Fecha que manda (ticket 1346): solo pedidos -->
     <select *ngIf="source?.id === 'orders'" class="date-input" [(ngModel)]="baseFecha"
-      title="Qué fecha cuenta para el período: la de entrega o la de creación del pedido" aria-label="Fecha que manda"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      title="Qué fecha cuenta para el período: la de entrega, la de creación o la de la factura electrónica del pedido" aria-label="Fecha que manda"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
       <option value="entrega">Fecha de entrega</option> <!-- i18n-ignorar: texto nuevo, sin traducir -->
       <option value="creacion">Fecha de creación</option> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <option value="factura">Fecha de la factura (solo facturas emitidas desde Katuq)</option> <!-- i18n-ignorar: texto nuevo, sin traducir -->
     </select>
 
     <!-- Comparativo (Harmony Lens punto 5; ticket 1347: período anterior o mismo período del año pasado) -->

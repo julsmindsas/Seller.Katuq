@@ -35,7 +35,13 @@
   </section>
 
   <!-- Período y comparación (paso 3 y preguntas) -->
-  <section *ngIf="(modo === 'pasos' && paso === 3) || (modo === 'pregunta' && !pregunta?.destino)" class="cfg-card asi-periodo">
+  <section *ngIf="modo === 'pregunta' && pregunta?.sinVentas" class="cfg-card asi-periodo">
+    <div class="asi-grupo" role="group" aria-label="Días sin ventas"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <span class="asi-etq">Sin ventas en los últimos</span> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <button type="button" *ngFor="let d of opcionesDias" class="asi-chip" [class.is-elegida]="diasSinVentas === d" (click)="elegirDias(d)">{{ d }} días</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </div>
+  </section>
+  <section *ngIf="(modo === 'pasos' && paso === 3) || (modo === 'pregunta' && !pregunta?.destino && !pregunta?.sinVentas)" class="cfg-card asi-periodo">
     <div class="asi-grupo" role="group" aria-label="Período"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
       <button type="button" *ngFor="let p of presets" class="asi-chip" [class.is-elegida]="periodoId === p.id" (click)="elegirPeriodo(p.id)">{{ p.label }}</button>
     </div>

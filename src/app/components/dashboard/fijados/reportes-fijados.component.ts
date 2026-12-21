@@ -5,7 +5,7 @@ import { catchError, takeUntil } from 'rxjs/operators';
 
 import { ReportsService } from '../../../shared/services/dashboard/reports.service';
 import { ReportResult, SavedReport, VizType } from '../model/report-spec.interfaces';
-import { aplicarFechas } from '../model/spec-periodo';
+import { aplicarFechas, baseDeSpec } from '../model/spec-periodo';
 
 interface Fijado { reporte: SavedReport; result: ReportResult | null; viz: VizType; error: boolean }
 
@@ -47,7 +47,7 @@ export class ReportesFijadosComponent implements OnInit, OnDestroy {
   }
 
   private specDe(r: SavedReport) {
-    const base = r.spec.periodo?.base === 'creacion' ? 'creacion' : 'entrega';
+    const base = baseDeSpec(r.spec.periodo?.base);
     const f = aplicarFechas(r.spec.filters || [], { id: r.source, dimensions: [] }, r.dateFrom || '', r.dateTo || '', base);
     const { periodo: _anterior, ...resto } = r.spec;
     return { ...resto, etiquetasNegocio: true, filters: f.filters, periodo: f.periodo ?? r.spec.periodo };

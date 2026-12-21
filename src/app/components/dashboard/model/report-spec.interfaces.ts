@@ -94,7 +94,7 @@ export interface ReportSpec {
    * Período en días de Colombia (D-551 3.4): lo manda el constructor y la vista para pedidos, en vez de
    * filtros de fecha en UTC. `base` es la fecha que manda: entrega (por omisión) o creación.
    */
-  periodo?: { desde: string; hasta: string; base?: 'entrega' | 'creacion' };
+  periodo?: { desde: string; hasta: string; base?: 'entrega' | 'creacion' | 'factura' };
   /**
    * Pide los nombres de negocio en las columnas («Total de pedidos», «Mes») en vez de los de siempre
    * («Total pedido (sum)»). Las fórmulas guardadas siguen funcionando: cada columna trae `claveFormula`.
@@ -182,7 +182,7 @@ export interface PorRevisarFila {
 
 /** Respuesta de `GET /v1/reports/por-revisar?desde&hasta&base`. */
 export interface PorRevisarRespuesta {
-  periodo: { desde: string; hasta: string; base: 'entrega' | 'creacion' };
+  periodo: { desde: string; hasta: string; base: 'entrega' | 'creacion' | 'factura' };
   reglaVersion: string;
   calculadoAt: string;
   registrosLeidos: number;

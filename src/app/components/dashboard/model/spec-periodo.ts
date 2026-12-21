@@ -9,7 +9,12 @@
 import { FilterClause } from './report-spec.interfaces';
 import { esDia } from './periodos';
 
-export type BaseDeFecha = 'entrega' | 'creacion';
+export type BaseDeFecha = 'entrega' | 'creacion' | 'factura';
+
+/** La base guardada en un reporte; lo desconocido vale entrega. */
+export function baseDeSpec(b: unknown): BaseDeFecha {
+  return b === 'creacion' || b === 'factura' ? b : 'entrega';
+}
 
 export interface FechasAplicadas {
   filters: FilterClause[];

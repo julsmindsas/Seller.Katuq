@@ -13,7 +13,7 @@ import { agregarHojaDeDatos, ARGB_ACENTO, ARGB_ACENTO_SUAVE, camposSumables } fr
 import { SecurityService } from '../../../shared/services/security/security.service';
 import { OpcionTop, TOP_BARRAS_POR_OMISION } from '../../../shared/report-viz/top-con-otros';
 import { HoraDatosMemo, PartesHoraDatos } from '../model/hora-datos';
-import { aplicarFechas, BaseDeFecha, quitarFiltrosDeFecha } from '../model/spec-periodo';
+import { aplicarFechas, BaseDeFecha, baseDeSpec, quitarFiltrosDeFecha } from '../model/spec-periodo';
 import { AvisoPesada, avisoDeConsultaPesada, necesitaEstimar } from '../model/consulta-pesada';
 import { CacheResultados, claveDeConsulta } from '../model/cache-resultado';
 
@@ -1696,7 +1696,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
         this.rows = (r.spec.rows || []).map((d) => this.dimRefToField(d));
         this.cols = (r.spec.cols || []).map((d) => this.dimRefToField(d));
         this.values = (r.spec.values || []).map((m) => this.measureRefToField(m));
-        this.baseFecha = r.spec.periodo?.base === 'creacion' ? 'creacion' : 'entrega';
+        this.baseFecha = baseDeSpec(r.spec.periodo?.base);
         this.filters = quitarFiltrosDeFecha(r.spec.filters || [], this.dateFrom, this.dateTo);
         this.calculated = Array.isArray(r.spec.calculated) ? [...r.spec.calculated] : [];
         this.run();

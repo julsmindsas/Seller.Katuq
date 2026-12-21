@@ -13,7 +13,7 @@ export const DIAS_SIN_ESTIMAR = 90;
 export interface EstimacionConsulta {
   registros: number | null;
   pesada: boolean;
-  filtroSugerido: { periodo: { desde: string; hasta: string; base: 'entrega' | 'creacion' } } | null;
+  filtroSugerido: { periodo: { desde: string; hasta: string; base: 'entrega' | 'creacion' | 'factura' } } | null;
 }
 
 export interface AvisoPesada {
@@ -21,7 +21,7 @@ export interface AvisoPesada {
   registros: string;
   desde: string;
   hasta: string;
-  base: 'entrega' | 'creacion';
+  base: 'entrega' | 'creacion' | 'factura';
 }
 
 const MS_DIA = 24 * 60 * 60 * 1000;
@@ -45,5 +45,5 @@ export function avisoDeConsultaPesada(est: EstimacionConsulta | null | undefined
   if (!est || est.pesada !== true || !Number.isFinite(est.registros as number)) return null;
   const p = est.filtroSugerido?.periodo;
   if (!p || !esDia(p.desde) || !esDia(p.hasta)) return null;
-  return { registros: conMiles(est.registros as number), desde: p.desde, hasta: p.hasta, base: p.base === 'creacion' ? 'creacion' : 'entrega' };
+  return { registros: conMiles(est.registros as number), desde: p.desde, hasta: p.hasta, base: p.base === 'creacion' || p.base === 'factura' ? p.base : 'entrega' };
 }

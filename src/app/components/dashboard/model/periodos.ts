@@ -147,6 +147,6 @@ export function textoDelPeriodo(periodo: Periodo): string {
 }
 
 /** Lo que se manda al servidor: el período en días de Colombia con la fecha base. */
-export function periodoParaServidor(periodo: Periodo, base: 'entrega' | 'creacion' = 'entrega'): { desde: string; hasta: string; base: 'entrega' | 'creacion' } {
+export function periodoParaServidor(periodo: Periodo, base: 'entrega' | 'creacion' | 'factura' = 'entrega'): { desde: string; hasta: string; base: 'entrega' | 'creacion' | 'factura' } {
   return { desde: periodo.desde, hasta: periodo.hasta, base };
 }

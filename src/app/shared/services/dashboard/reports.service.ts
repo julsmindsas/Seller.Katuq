@@ -14,6 +14,8 @@ import {
   SourceDef,
 } from '../../../components/dashboard/model/report-spec.interfaces';
 import { VentasPorProductoRespuesta } from '../../../components/dashboard/model/ventas-productos';
+import { ClientesRespuesta, ProductosSinVentasRespuesta } from '../../../components/dashboard/model/clientes';
+import { FilaMetaExcel, ImportacionMetas } from '../../../components/dashboard/model/metas-excel';
 import { RentabilidadRespuesta, AgruparPor } from '../../../components/dashboard/model/rentabilidad';
 import { MetaMes, TableroRespuesta } from '../../../components/dashboard/model/tablero';
 import { RespuestaPreguntar } from '../../../components/dashboard/model/preguntar';
@@ -64,7 +66,7 @@ export class ReportsService extends BaseService {
    * 403): quien llama revisa la bandera antes. La empresa sale del JWT; aquí no se manda.
    * Sin el cargador global: la pantalla muestra su propio «Calculando…».
    */
-  getPorRevisar(desde: string, hasta: string, base: 'entrega' | 'creacion' = 'entrega'): Observable<PorRevisarRespuesta> {
+  getPorRevisar(desde: string, hasta: string, base: 'entrega' | 'creacion' | 'factura' = 'entrega'): Observable<PorRevisarRespuesta> {
     const params = new HttpParams().set('desde', desde).set('hasta', hasta).set('base', base);
     return this.getSinLoader<PorRevisarRespuesta>(`/v1/reports/por-revisar?${params.toString()}`);
   }
@@ -192,6 +194,30 @@ export class ReportsService extends BaseService {
   /** Ticket 1343: guarda las metas de un mes (solo administración). */
   putMetas(mes: string, meta: MetaMes): Observable<{ mes: string; meta: MetaMes }> {
     return this.put<{ mes: string; meta: MetaMes }>('/v1/reports/metas', { mes, ...meta });
+  }
+
+  /** Ronda 2 de 1343: carga de metas por Excel. Sin `confirmar` solo revisa (vista previa con error por fila). */
+  importarMetas(filas: FilaMetaExcel[], confirmar = false, omitirErrores = false): Observable<ImportacionMetas> {
+    return this.postSinLoader<ImportacionMetas>('/v1/reports/metas/importar', { filas, confirmar, omitirErrores });
+  }
+
+  /** Ronda 2 de 1343/1346: clientes nuevos, recurrentes y perdidos del período. */
+  getClientes(desde: string, hasta: string): Observable<ClientesRespuesta> {
+    return this.getSinLoader<ClientesRespuesta>(`/v1/reports/clientes?desde=${desde}&hasta=${hasta}`);
+  }
+
+  /** Ronda 2 de 1344: productos con existencias y sin ventas en los últimos N días. */
+  getProductosSinVentas(dias: number): Observable<ProductosSinVentasRespuesta> {
+    return this.getSinLoader<ProductosSinVentasRespuesta>(`/v1/reports/productos-sin-ventas?dias=${dias}`);
+  }
+
+  /** Ronda 2 de 1343: preferencia personal «abrir el tablero al entrar». */
+  getPreferencias(): Observable<{ abrirTablero: boolean }> {
+    return this.getSinLoader<{ abrirTablero: boolean }>('/v1/reports/preferencias');
+  }
+
+  putPreferencias(abrirTablero: boolean): Observable<{ abrirTablero: boolean }> {
+    return this.put<{ abrirTablero: boolean }>('/v1/reports/preferencias', { abrirTablero });
   }
 
   getPublicReport(id: string): Observable<SavedReport> {

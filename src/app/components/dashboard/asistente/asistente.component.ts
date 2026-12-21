@@ -7,10 +7,11 @@ import Swal from 'sweetalert2';
 
 import { ReportsService } from '../../../shared/services/dashboard/reports.service';
 import { ReportResult, ReportSpec, SavedReport, VizType } from '../model/report-spec.interfaces';
-import { COMO_VER, OpcionMedir, OpcionVer, Pregunta, QUE_MEDIR, buscarPregunta, graficoRecomendado, specDelAsistente } from '../model/preguntas';
+import { DIAS_SIN_VENTAS, DIAS_SIN_VENTAS_POR_OMISION, COMO_VER, OpcionMedir, OpcionVer, Pregunta, QUE_MEDIR, buscarPregunta, graficoRecomendado, specDelAsistente } from '../model/preguntas';
 import { MODOS_COMPARACION, ModoComparacion, PRESETS_PERIODO, Periodo, PresetPeriodo, periodoDeComparacion, periodoDePreset, textoDelPeriodo } from '../model/periodos';
 import { fusionarComparacion } from '../model/comparacion';
 import { productosAResultado } from '../model/ventas-productos';
+import { sinVentasAResultado } from '../model/clientes';
 import { lecturaEnPalabras } from '../model/lectura';
 import { camposSumables } from '../model/excel-reporte';
 
@@ -34,6 +35,11 @@ export class AsistenteComponent implements OnInit, OnDestroy {
   readonly comoVer = COMO_VER;
   readonly presets = PRESETS_PERIODO.filter((p) => p.id !== 'personalizado');
   readonly comparaciones = MODOS_COMPARACION;
+
+  readonly opcionesDias = DIAS_SIN_VENTAS;
+  diasSinVentas = DIAS_SIN_VENTAS_POR_OMISION;
+  /** Productos con existencias y sin ventas: la nota de cuántos hay y el valor en costo (solo quien ve costos). */
+  notaSinVentas = '';
 
   modo: 'pregunta' | 'pasos' = 'pasos';
   pregunta: Pregunta | null = null;
@@ -90,6 +96,7 @@ export class AsistenteComponent implements OnInit, OnDestroy {
   irAPaso(n: number): void { if (n < this.paso || (n === 2 && this.medir) || (n === 3 && this.medir)) this.paso = n; }
   /** Elegir período o comparación: en el asistente actualiza la vista previa; en una pregunta, la responde de nuevo. */
   elegirPeriodo(id: PresetPeriodo): void { this.periodoId = id; this.modo === 'pasos' ? this.programar() : this.ejecutar(); }
+  elegirDias(d: number): void { this.diasSinVentas = d; this.ejecutar(); }
   elegirComparacion(m: ModoComparacion): void { this.comparar = m; this.modo === 'pasos' ? this.programar() : this.ejecutar(); }
   cambiarViz(v: VizType): void { this.viz = v; this.vizElegido = true; }
 
@@ -125,7 +132,24 @@ export class AsistenteComponent implements OnInit, OnDestroy {
     return null;
   }
 
+  private ejecutarSinVentas(): void {
+    this.consulta?.unsubscribe();
+    this.cargando = true;
+    this.error = null;
+    this.periodo = null;
+    this.consulta = this.reports.getProductosSinVentas(this.diasSinVentas).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (r) => {
+        this.mostrar(sinVentasAResultado(r));
+        const costo = r.valorEnCosto !== undefined ? ` Quedan ${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(r.valorEnCosto)} parados en costo.` : '';
+        this.notaSinVentas = `${r.sinMovimiento} de ${r.productosConExistencias} productos con existencias no tuvieron ventas del ${r.desde} al ${r.hasta}.${costo}`;
+        this.lectura = [this.notaSinVentas];
+      },
+      error: (e) => this.fallo(e),
+    });
+  }
+
   ejecutar(): void {
+    if (this.pregunta?.sinVentas) { this.ejecutarSinVentas(); return; }
     const periodo = periodoDePreset(this.periodoId);
     if (!periodo) return;
     this.periodo = periodo;
@@ -175,7 +199,7 @@ export class AsistenteComponent implements OnInit, OnDestroy {
     return this.ver ? `${m} ${this.ver.titulo.toLowerCase()}` : m;
   }
 
-  get sePuedeGuardar(): boolean { return !!this.result && !this.pregunta?.productos && !!this.specActual(); }
+  get sePuedeGuardar(): boolean { return !!this.result && !this.pregunta?.productos && !this.pregunta?.sinVentas && !!this.specActual(); }
 
   /** Guarda la respuesta como un reporte de la persona (con el mismo cuerpo que el constructor) y, si se pide, lo abre en modo avanzado. */
   guardar(abrirAvanzado: boolean): void {
