@@ -3,7 +3,7 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import Swal from 'sweetalert2';
 import { TreasuryService } from '../../../../shared/services/treasury/treasury.service';
-import { ReviewAction, MotivoRechazoPago } from '../../../../shared/services/treasury/treasury.models';
+import { ReviewAction, MotivoRechazoPago, CorregirPagoResponse } from '../../../../shared/services/treasury/treasury.models';
 import { CompanyFeaturesService } from '../../../../shared/services/company-features.service';
 
 import { TranslateService } from '@ngx-translate/core';
@@ -35,6 +35,11 @@ export class RevisarPagoComponent implements OnInit {
   readonly minimoOtro = 10;
   /** Ticket 1455: historial del pago a la vista dentro de esta misma ventana. */
   verHistorial = false;
+
+  /** Ticket 1738: formulario para corregir el pago a la vista. */
+  corrigiendo = false;
+  /** Hubo una corrección en esta ventana: al cerrar, la lista se vuelve a pedir. */
+  private huboCorreccion = false;
 
   total = 0;
   yaAprobado = 0;
@@ -76,6 +81,51 @@ export class RevisarPagoComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.calcularSaldos();
+    this.cargarMotivos();
+  }
+
+  /** Lo que falta del pedido sin contar este pago (ticket 1738: el formulario muestra cómo quedaría). */
+  get saldoSinEstePago(): number {
+    return Math.max(0, this.total - this.yaAprobado);
+  }
+
+  /** Ticket 1738: el pago quedó corregido; la ventana sigue abierta para aprobarlo o rechazarlo con los datos nuevos. */
+  alCorregir(res: CorregirPagoResponse): void {
+    this.corrigiendo = false;
+    this.huboCorreccion = true;
+    const filas = this.pedido?.PagosAsentados;
+    const nuevo = { ...this.pago, ...(res?.pago || {}) };
+    if (Array.isArray(filas)) this.pedido = { ...this.pedido, PagosAsentados: filas.map((f: any) => (f === this.pago ? nuevo : f)) };
+    this.pago = nuevo;
+    this.calcularSaldos();
+    if (this.verHistorial) {
+      this.verHistorial = false;
+      setTimeout(() => (this.verHistorial = true));
+    }
+    this.toastr.success(this.translate.instant(res?.alerta ? 'tesoreria.corregirPago.listoConAviso' : 'tesoreria.corregirPago.listo'));
+  }
+
+  cerrar(): void {
+    if (this.huboCorreccion) this.activeModal.close({ changed: true });
+    else this.activeModal.dismiss();
+  }
+
+  get soportes(): { url: string; nombre?: string }[] {
+    return Array.isArray(this.pago?.soportes) ? this.pago.soportes : [];
+  }
+
+  abrirSoporte(url: string): void {
+    window.open(url, '_blank', 'noopener');
+  }
+
+  /** Ticket 1738: el valor que registró el asesor, si Tesorería lo corrigió. */
+  get valorDelAsesor(): number | null {
+    const v = this.pago?.valorOriginal;
+    return v === undefined || v === null || Number(v) === this.estePago ? null : Number(v);
+  }
+
+  private calcularSaldos(): void {
     this.total = Number(this.pedido?.totalPedididoConDescuento) || 0;
     this.estePago = Number(this.pago?.valor ?? this.pago?.valorRegistrado) || 0;
 
@@ -89,7 +139,9 @@ export class RevisarPagoComponent implements OnInit {
 
     this.aiFlag = this.pago?.aiFlag || '';
     this.aiDetails = this.pago?.aiDetails || null;
+  }
 
+  private cargarMotivos(): void {
     // Ticket 1455: la lista de motivos sale del servidor. Si /config falla o la bandera está apagada, el
     // rechazo funciona como siempre (un motivo escrito).
     this.treasury.getConfig().subscribe({

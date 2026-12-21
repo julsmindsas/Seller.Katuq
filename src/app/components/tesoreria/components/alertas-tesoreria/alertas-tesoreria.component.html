@@ -13,6 +13,9 @@
       </div>
     </div>
     <div class="tk-alertas-actions">
+      <button type="button" class="tk-toggle-btn" *ngIf="puedeCambiarTope" (click)="abrirTope()" [attr.aria-expanded]="verTope">
+        <i class="pi pi-cog" aria-hidden="true"></i> {{ 'tesoreria.corregirPago.topeBoton' | translate }}
+      </button>
       <button type="button" class="tk-toggle-btn" [class.is-on]="soloActivas" (click)="toggleFiltro()">
         <i class="pi" [ngClass]="soloActivas ? 'pi-filter' : 'pi-filter-slash'"></i>
         {{ soloActivas ? ('tesoreria.alertasTesoreria.soloActivas' | translate) : ('tesoreria.alertasTesoreria.verTodas' | translate) }}
@@ -22,6 +25,13 @@
       </button>
     </div>
   </div>
+
+  <!-- Ticket 1738: tope del aviso por corrección de valor (solo Administrador) -->
+  <form class="tk-tope" *ngIf="verTope" (ngSubmit)="guardarTope()">
+    <label class="tk-tope-texto" for="tk-tope-valor">{{ 'tesoreria.corregirPago.topeTexto' | translate }}</label>
+    <input id="tk-tope-valor" name="tope" type="number" min="0" step="1000" class="form-control tk-tope-campo" [(ngModel)]="tope" autocomplete="off">
+    <button type="submit" class="btn btn-primary tk-btn-sm" [disabled]="guardandoTope">{{ 'comun.guardar' | translate }}</button>
+  </form>
 
   <div class="tk-error" *ngIf="truncado" role="alert">
     <i class="pi pi-exclamation-triangle me-1"></i> {{ 'tesoreria.alertasTesoreria.listaIncompleta' | translate }}
@@ -46,7 +56,7 @@
         <div class="tk-alert-top">
           <span class="tk-alert-icon" aria-hidden="true"><i class="pi pi-exclamation-triangle"></i></span>
           <span class="tk-alert-type">{{ tipoLabel(grupo) }}</span>
-          <span *ngIf="grupo?.referencia && grupo?.alertType !== 'sobrepago' && grupo?.alertType !== 'pago_pasarela'" class="tk-order-chip">{{ grupo.referencia }}</span>
+          <span *ngIf="grupo?.referencia && !conMensaje(grupo)" class="tk-order-chip">{{ grupo.referencia }}</span>
           <span class="tk-sev-badge" [ngClass]="grupo?.severity === 'high' ? 'sev-high' : 'sev-medium'">
             {{ grupo?.severity === 'high' ? ('tesoreria.alertasTesoreria.alta' | translate) : ('tesoreria.alertasTesoreria.media' | translate) }}
           </span>
@@ -74,7 +84,7 @@
       </div>
 
       <div class="tk-alert-buttons" *ngIf="!grupo?.resolved">
-        <button *ngIf="grupo?.alertType !== 'sobrepago' && grupo?.alertType !== 'pago_pasarela'" type="button" class="btn btn-primary tk-btn-sm" (click)="irARevisar()">
+        <button *ngIf="!conMensaje(grupo)" type="button" class="btn btn-primary tk-btn-sm" (click)="irARevisar()">
           <i class="pi pi-search"></i> {{ 'tesoreria.alertasTesoreria.irARevisar' | translate }}
         </button>
         <button type="button" class="btn btn-outline-secondary tk-btn-sm" [disabled]="resolviendo === grupo.key" (click)="resolver(grupo)">

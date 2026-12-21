@@ -29,6 +29,9 @@ import {
   AjusteAlPesoConfigVista,
   AprobacionAutomaticaConfigVista,
   AjusteAlPesoConfigPayload,
+  CorregirPagoPayload,
+  CorregirPagoResponse,
+  CorreccionPagoConfig,
 } from './treasury.models';
 
 /**
@@ -116,6 +119,21 @@ export class TreasuryService extends BaseService {
   reviewPayment(paymentId: string, action: ReviewAction, motivo: string = '', motivoCodigo: string = ''): Observable<ReviewPaymentResponse> {
     // Ticket 1455: `motivoCodigo` (motivo de la lista) solo viaja cuando la empresa tiene la bandera `motivoRechazoPago`.
     return this.post<ReviewPaymentResponse>(`${this.base}/payments/${paymentId}/review`, motivoCodigo ? { action, motivo, motivoCodigo } : { action, motivo });
+  }
+
+  /** POST /payments/:id/correct — ticket 1738: corrige un pago pendiente al revisarlo (solo Tesorería). */
+  correctPayment(paymentId: string, payload: CorregirPagoPayload): Observable<CorregirPagoResponse> {
+    return this.post<CorregirPagoResponse>(`${this.base}/payments/${encodeURIComponent(paymentId)}/correct`, payload);
+  }
+
+  /** GET /correccion-pago/config — ticket 1738: desde qué diferencia se avisa. */
+  getCorreccionPagoConfig(): Observable<CorreccionPagoConfig> {
+    return this.get<CorreccionPagoConfig>(`${this.base}/correccion-pago/config`);
+  }
+
+  /** PUT /correccion-pago/config — ticket 1738: solo Administrador. `null` apaga el aviso. */
+  saveCorreccionPagoConfig(alertaDesde: number | null): Observable<CorreccionPagoConfig> {
+    return this.put<CorreccionPagoConfig>(`${this.base}/correccion-pago/config`, { alertaDesde });
   }
 
   /** GET /payments/:id/audit — ticket 1455: línea de tiempo de un pago (quién lo subió, lo decidió y qué cambió después). */

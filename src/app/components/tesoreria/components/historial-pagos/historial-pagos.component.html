@@ -98,6 +98,8 @@
             {{ item?.referencia || '—' }}
             <i class="pi pi-external-link"></i>
           </button>
+          <!-- Ticket 1738: archivos que adjuntó Tesorería al revisar -->
+          <a class="tk-ref tk-ref-link" *ngFor="let s of item?.soportes || []" [href]="s.url" target="_blank" rel="noopener" [title]="s.nombre || ''" [attr.aria-label]="('tesoreria.corregirPago.soportes' | translate) + ' ' + (s.nombre || '')"><i class="pi pi-paperclip" aria-hidden="true"></i></a>
           <ng-template #refPlano>
             <span class="tk-ref">{{ item?.referencia || '—' }}</span>
           </ng-template>

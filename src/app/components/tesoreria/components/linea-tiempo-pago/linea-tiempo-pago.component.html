@@ -19,7 +19,7 @@
       <div class="lt-cuerpo">
         <div class="lt-titulo">{{ ev.titulo }}</div>
         <div class="lt-pago" *ngIf="ev.pago">{{ ev.pago }}</div>
-        <div class="lt-motivo" *ngIf="ev.motivo"><strong>{{ 'tesoreria.lineaTiempo.motivo' | translate }}:</strong> {{ ev.motivo }}</div>
+        <div class="lt-motivo" [class.lt-motivo--neutro]="ev.icono === 'pi-pencil'" *ngIf="ev.motivo"><strong>{{ 'tesoreria.lineaTiempo.motivo' | translate }}:</strong> {{ ev.motivo }}</div>
         <div class="lt-linea" *ngFor="let l of ev.lineas">{{ l }}</div>
         <time class="lt-hora">{{ ev.hora | date:'dd/MM/yyyy HH:mm' }}</time>
       </div>

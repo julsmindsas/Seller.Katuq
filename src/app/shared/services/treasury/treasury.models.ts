@@ -9,7 +9,7 @@ export type AiFlag = 'clear' | 'duplicate';
 export type ReviewAction = 'approve' | 'reject';
 export type PaymentOrigin = 'vendedor' | 'tesorero' | 'pos' | 'webhook';
 export type AlertSeverity = 'high' | 'medium';
-export type AlertType = 'duplicate_file' | 'duplicate_ref' | 'sobrepago' | 'pago_pasarela';
+export type AlertType = 'duplicate_file' | 'duplicate_ref' | 'sobrepago' | 'pago_pasarela' | 'correccion_valor';
 
 /** GET /config */
 export interface TreasuryConfig {
@@ -512,4 +512,30 @@ export interface RevisionPagoGrupoResponse {
   grupoPagoId: string;
   accion: ReviewAction;
   resultados: ResultadoParteGrupo[];
+}
+
+/** Ticket 1738: POST /payments/:id/correct. Solo viaja lo que cambia; el motivo es obligatorio. */
+export interface CorregirPagoPayload {
+  cambios: { valor?: number; formaPago?: string; formaPagoCd?: string; referencia?: string; fecha?: string };
+  soportes: { url: string; nombre: string }[];
+  motivo: string;
+}
+
+export interface CorregirPagoResponse {
+  success: boolean;
+  paymentId: string;
+  cambios: { campo: string; antes: any; despues: any }[];
+  soportes: number;
+  /** Más de 1 cuando la transferencia cubre varios pedidos: forma, referencia, fecha y soportes cambian en todos. */
+  pagosCorregidos: number;
+  /** La fila del pago en el pedido, ya corregida. */
+  pago: any;
+  /** El valor cambió más de lo que fijó el comercio y quedó un aviso en Alertas. */
+  alerta: boolean;
+}
+
+/** Ticket 1738: desde qué diferencia de valor se avisa una corrección. `null` = no avisar. */
+export interface CorreccionPagoConfig {
+  alertaDesde: number | null;
+  porDefecto: number;
 }

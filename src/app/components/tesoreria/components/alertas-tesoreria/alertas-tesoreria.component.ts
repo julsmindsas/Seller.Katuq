@@ -52,6 +52,11 @@ export class AlertasTesoreriaComponent implements OnChanges, OnDestroy {
   soloActivas = true;
   resolviendo: string | null = null;
 
+  /** Ticket 1738: desde qué diferencia de valor se avisa una corrección de Tesorería. */
+  verTope = false;
+  tope: number | null = null;
+  guardandoTope = false;
+
   private loadedOnce = false;
   private destroy$ = new Subject<void>();
 
@@ -71,6 +76,41 @@ export class AlertasTesoreriaComponent implements OnChanges, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  /** Ticket 1738: el tope lo cambia un Administrador; esto solo decide si se muestra (el servidor vuelve a exigir el rol). */
+  get puedeCambiarTope(): boolean {
+    try {
+      return /(^|[^a-z])administrador(es)?([^a-z]|$)/i.test(JSON.parse(localStorage.getItem('user') || '{}')?.rol || '');
+    } catch {
+      return false;
+    }
+  }
+
+  abrirTope(): void {
+    this.verTope = !this.verTope;
+    if (!this.verTope) return;
+    this.treasury.getCorreccionPagoConfig().pipe(takeUntil(this.destroy$)).subscribe({
+      next: (c) => (this.tope = c?.alertaDesde ?? null),
+      error: () => this.toastr.error(this.translate.instant('tesoreria.corregirPago.topeNoCargo')),
+    });
+  }
+
+  guardarTope(): void {
+    const n = this.tope === null || (this.tope as unknown) === '' ? null : Number(this.tope);
+    if (this.guardandoTope || (n !== null && !(n >= 0))) return;
+    this.guardandoTope = true;
+    this.treasury.saveCorreccionPagoConfig(n).pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => {
+        this.guardandoTope = false;
+        this.verTope = false;
+        this.toastr.success(this.translate.instant('tesoreria.corregirPago.topeGuardado'));
+      },
+      error: (err) => {
+        this.guardandoTope = false;
+        this.toastr.error(err?.error?.message || this.translate.instant('tesoreria.corregirPago.noSePudo'));
+      },
+    });
   }
 
   get totalPaginas(): number {
@@ -124,7 +164,12 @@ export class AlertasTesoreriaComponent implements OnChanges, OnDestroy {
 
   /** Ticket 1452: si la página trae un pago de más, el encabezado habla de «avisos» y no de referencias ni de anti-fraude. */
   get hayPagoDeMas(): boolean {
-    return (this.grupos || []).some(g => g?.alertType === 'sobrepago' || g?.alertType === 'pago_pasarela');
+    return (this.grupos || []).some(g => this.conMensaje(g));
+  }
+
+  /** Avisos que explican el caso con su propio texto (pago de más, pasarela, corrección de valor), no por una referencia. */
+  conMensaje(g: AlertGroup): boolean {
+    return ['sobrepago', 'pago_pasarela', 'correccion_valor'].includes(g?.alertType);
   }
 
   tipoLabel(grupo: AlertGroup): string {
@@ -132,6 +177,8 @@ export class AlertasTesoreriaComponent implements OnChanges, OnDestroy {
     if (grupo?.alertType === 'sobrepago') return this.translate.instant('tesoreria.alertasTesoreria.tipoSobrepago');
     // D-807: pago doble, pago a un pedido cancelado o anulación avisados por la pasarela.
     if (grupo?.alertType === 'pago_pasarela') return this.translate.instant('tesoreria.alertasTesoreria.tipoPagoPasarela');
+    // Ticket 1738: Tesorería corrigió el valor de un pago por encima del tope del comercio.
+    if (grupo?.alertType === 'correccion_valor') return this.translate.instant('tesoreria.alertasTesoreria.tipoCorreccion');
     return grupo?.alertType === 'duplicate_file'
       ? this.translate.instant('tesoreria.alertasTesoreria.tipoArchivoRepetido')
       : this.translate.instant('tesoreria.alertasTesoreria.tipoComprobanteRepetido');
@@ -140,7 +187,7 @@ export class AlertasTesoreriaComponent implements OnChanges, OnDestroy {
   /** Explicación en palabras sencillas de por qué salió el aviso. */
   explicacion(grupo: AlertGroup): string {
     if (grupo?.alertType === 'sobrepago') return grupo.mensaje || this.translate.instant('tesoreria.alertasTesoreria.textoSobrepago');
-    if (grupo?.alertType === 'pago_pasarela') return grupo.mensaje || '';
+    if (grupo?.alertType === 'pago_pasarela' || grupo?.alertType === 'correccion_valor') return grupo.mensaje || '';
     const clave = grupo?.alertType === 'duplicate_file'
       ? 'tesoreria.alertasTesoreria.textoArchivoRepetido'
       : grupo?.generica

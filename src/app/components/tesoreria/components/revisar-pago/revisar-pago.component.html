@@ -1,6 +1,6 @@
 <div class="modal-header">
   <h5 class="modal-title"><i class="pi pi-search me-2"></i>{{ 'tesoreria.revisarPago.revisarPagoPedido' | translate:{nroPedido: pedido?.nroPedido} }}</h5>
-  <button type="button" class="btn-close" [attr.aria-label]="'comun.cerrar' | translate" (click)="activeModal.dismiss()"></button>
+  <button type="button" class="btn-close" [attr.aria-label]="'comun.cerrar' | translate" (click)="cerrar()"></button>
 </div>
 
 <div class="modal-body">
@@ -31,7 +31,9 @@
     <div class="tk-pago-item"><span class="tk-pago-label">{{ 'tesoreria.registrarPago.formaDePago' | translate }}</span><span class="tk-pago-value">{{ pago?.formaPago || '—' }}</span></div>
     <div class="tk-pago-item"><span class="tk-pago-label">{{ 'tesoreria.historialPagos.referencia' | translate }}</span><span class="tk-pago-value">{{ pago?.numeroComprobante || '—' }}</span></div>
     <div class="tk-pago-item"><span class="tk-pago-label">{{ 'tesoreria.historialPagos.fecha' | translate }}</span><span class="tk-pago-value">{{ (pago?.fecha || pago?.fechaTransaccion) | date:'dd/MM/yyyy' }}</span></div>
-    <div class="tk-pago-item"><span class="tk-pago-label">{{ 'tesoreria.revisarPago.valorDeEstePago' | translate }}</span><span class="tk-pago-value tk-money">{{ estePago | copMoneda }}</span></div>
+    <div class="tk-pago-item"><span class="tk-pago-label">{{ 'tesoreria.revisarPago.valorDeEstePago' | translate }}</span><span class="tk-pago-value tk-money">{{ estePago | copMoneda }}</span>
+      <!-- Ticket 1738: Tesorería corrigió el valor; se ve el que registró el asesor -->
+      <span class="tk-valor-asesor" *ngIf="valorDelAsesor !== null">{{ 'tesoreria.corregirPago.registradoPor' | translate:{ valor: (valorDelAsesor | copMoneda) } }}</span></div>
     <div class="tk-pago-item"><span class="tk-pago-label">{{ 'tesoreria.historialPagos.subidoPor' | translate }}</span><span class="tk-pago-value">{{ pago?.usuarioRegistro || '—' }}</span></div>
     <div class="tk-pago-item tk-pago-file">
       <span class="tk-pago-label">{{ 'tesoreria.revisarPago.comprobante' | translate }}</span>
@@ -42,6 +44,23 @@
       </button>
       <ng-template #sinArchivo><span class="tk-pago-value text-muted">{{ 'tesoreria.revisarPago.sinArchivo' | translate }}</span></ng-template>
     </div>
+  </div>
+
+  <!-- Ticket 1738: soportes que adjuntó Tesorería y corrección del pago antes de decidir -->
+  <div class="tk-soportes mb-3" *ngIf="soportes.length">
+    <span class="tk-pago-label">{{ 'tesoreria.corregirPago.soportes' | translate }}</span>
+    <button type="button" class="btn btn-sm btn-outline-secondary tk-btn-sm" *ngFor="let s of soportes; let i = index" (click)="abrirSoporte(s.url)">
+      <i class="pi pi-paperclip" aria-hidden="true"></i> {{ s.nombre || ('tesoreria.corregirPago.soporteN' | translate:{ n: i + 1 }) }}
+    </button>
+  </div>
+  <div class="mb-3" *ngIf="paymentId && !showRejectForm">
+    <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="!corrigiendo; else formularioCorregir" (click)="corrigiendo = true" [disabled]="submitting">
+      <i class="pi pi-pencil me-1" aria-hidden="true"></i> {{ 'tesoreria.corregirPago.boton' | translate }}
+    </button>
+    <ng-template #formularioCorregir>
+      <app-corregir-pago [pago]="pago" [paymentId]="paymentId" [nroPedido]="pedido?.nroPedido" [saldoSinEstePago]="saldoSinEstePago"
+                         (corregido)="alCorregir($event)" (cancelar)="corrigiendo = false"></app-corregir-pago>
+    </ng-template>
   </div>
 
   <!-- Ticket 1449: lo que la lectura del comprobante dejó y lo que la persona cambió; verificado en banco -->
@@ -132,13 +151,13 @@
 </div>
 
 <div class="modal-footer">
-  <button type="button" class="cfg-btn cfg-btn--sec" (click)="activeModal.dismiss()" [disabled]="submitting">{{ 'comun.cerrar' | translate }}</button>
+  <button type="button" class="cfg-btn cfg-btn--sec" (click)="cerrar()" [disabled]="submitting">{{ 'comun.cerrar' | translate }}</button>
 
   <ng-container *ngIf="!showRejectForm">
-    <button type="button" class="cfg-btn cfg-btn--peligro" (click)="mostrarRechazo()" [disabled]="submitting">
+    <button type="button" class="cfg-btn cfg-btn--peligro" (click)="mostrarRechazo()" [disabled]="submitting || corrigiendo">
       <i class="pi pi-times-circle me-1"></i> {{ (decideGrupo ? 'tesoreria.revisarPago.rechazarGrupo' : 'tesoreria.revisarPago.rechazar') | translate }}
     </button>
-    <button type="button" class="cfg-btn tk-btn-ok" (click)="aprobar()" [disabled]="submitting">
+    <button type="button" class="cfg-btn tk-btn-ok" (click)="aprobar()" [disabled]="submitting || corrigiendo">
       <i class="pi" [ngClass]="submitting ? 'pi-spin pi-spinner' : 'pi-check-circle'"></i> {{ (decideGrupo ? 'tesoreria.revisarPago.aprobarGrupo' : 'tesoreria.revisarPago.aprobar') | translate }}
     </button>
   </ng-container>

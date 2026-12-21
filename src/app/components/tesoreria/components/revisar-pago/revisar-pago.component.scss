@@ -134,3 +134,7 @@
   color: var(--kc-ink, #211F3A);
   letter-spacing: normal;
 }
+
+// Ticket 1738: valor que registró el asesor y soportes de Tesorería.
+.tk-valor-asesor { font-size: 12px; font-weight: 600; color: $cfg-muted; letter-spacing: normal; }
+.tk-soportes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }

@@ -1,0 +1,21 @@
+@import '../../tesoreria-shared';
+
+// Ticket 1738: corregir el pago dentro de «Revisar pago». Nombres sin la secuencia "p-" (trampa de CSS global).
+@include config-pagina;
+@include tk-modal-canon;
+
+.tk-cor { border: 1px solid var(--kc-line-strong, #e4dff7); background: $cfg-tint; border-radius: 11px; padding: 1rem; }
+.tk-cor-titulo { margin: 0 0 0.25rem; font-size: 15px; font-weight: 800; color: $cfg-ink; letter-spacing: normal; }
+.tk-cor-ayuda { margin: 0 0 0.85rem; font-size: 13px; color: $cfg-muted; letter-spacing: normal; }
+.tk-cor-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.85rem; }
+@media (max-width: 480px) { .tk-cor-campos { grid-template-columns: 1fr; } }
+.tk-cor-campos .form-select, .tk-cor-campos .form-control { width: 100%; max-width: none; min-height: 40px; margin: 0; }
+.tk-cor-aviso { margin: 0 0 0.85rem; font-size: 13px; font-weight: 600; color: $cfg-info; letter-spacing: normal; }
+.tk-cor-error { margin: 0.75rem 0 0; font-size: 13px; font-weight: 600; color: $cfg-err; letter-spacing: normal; }
+.tk-cor-archivos { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.85rem; }
+.tk-cor-subir { cursor: pointer; margin: 0; &.is-off { opacity: 0.6; pointer-events: none; } }
+.tk-cor-archivos:focus-within .tk-cor-subir { outline: 3px solid #7C5CFF; outline-offset: 2px; }
+.tk-cor-archivo { display: flex; align-items: center; gap: 0.5rem; max-width: 100%; font-size: 13px; color: $cfg-ink; }
+.tk-cor-nombre { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tk-cor-quitar { width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: $cfg-muted; &:focus-visible { outline: 3px solid #7C5CFF !important; } }
+.tk-cor-pie { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }

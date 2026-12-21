@@ -22,6 +22,7 @@ import { DevolucionesPagoComponent } from './components/devoluciones-pago/devolu
 
 // Modales
 import { RevisarPagoComponent } from './components/revisar-pago/revisar-pago.component';
+import { CorregirPagoComponent } from './components/corregir-pago/corregir-pago.component';
 import { RegistrarPagoComponent } from './components/registrar-pago/registrar-pago.component';
 import { AjustesComprobanteComponent } from './components/ajustes-comprobante/ajustes-comprobante.component';
 import { AjusteAlPesoComponent } from './components/ajuste-al-peso/ajuste-al-peso.component';
@@ -41,6 +42,7 @@ import { LineaTiempoPagoModule } from './components/linea-tiempo-pago/linea-tiem
     AlertasTesoreriaComponent,
     DevolucionesPagoComponent,
     RevisarPagoComponent,
+    CorregirPagoComponent,
     RegistrarPagoComponent,
     AjustesComprobanteComponent,
     AjusteAlPesoComponent,

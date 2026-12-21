@@ -177,6 +177,8 @@ export class LineaTiempoPagoComponent implements OnChanges, OnDestroy {
         titulo = this.t('evento.editado', { quien, campo: this.nombreCampo(campo) });
         lineas.push(`${this.valorDeCampo(campo, e.antes?.valor)} → ${this.valorDeCampo(campo, e.despues?.valor)}`);
         if (e.canal) lineas.push(this.t('desde', { canal: this.nombreCanal(e.canal) }));
+        // Ticket 1738: la corrección de Tesorería trae el motivo que escribió la persona.
+        if (e.canal === 'tesorero') motivo = e.motivo || '';
         break;
       }
       case 'edicion_bloqueada': {

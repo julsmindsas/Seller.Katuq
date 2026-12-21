@@ -1,0 +1,56 @@
+<section class="tk-cor" aria-labelledby="tk-cor-titulo">
+  <h6 class="tk-cor-titulo" id="tk-cor-titulo">{{ 'tesoreria.corregirPago.titulo' | translate }}</h6>
+  <p class="tk-cor-ayuda">{{ 'tesoreria.corregirPago.ayuda' | translate }}</p>
+
+  <div class="tk-cor-campos">
+    <div>
+      <label class="form-label" for="tk-cor-valor">{{ 'tesoreria.lineaTiempo.valor' | translate }}</label>
+      <input id="tk-cor-valor" type="number" class="form-control" min="1" step="any" inputmode="decimal" autocomplete="off" [(ngModel)]="valor" [disabled]="guardando">
+    </div>
+    <div>
+      <label class="form-label" for="tk-cor-forma">{{ 'tesoreria.registrarPago.formaDePago' | translate }}</label>
+      <select id="tk-cor-forma" class="form-select" [(ngModel)]="formaPago" [disabled]="guardando">
+        <option *ngIf="formaFueraDeLista" [value]="pago.formaPago">{{ pago.formaPago }}</option>
+        <option *ngFor="let f of formasPago" [value]="f.nombre">{{ f.nombre }}</option>
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="tk-cor-ref">{{ 'tesoreria.historialPagos.referencia' | translate }}</label>
+      <input id="tk-cor-ref" type="text" class="form-control" maxlength="100" autocomplete="off" [(ngModel)]="referencia" [disabled]="guardando">
+    </div>
+    <div>
+      <label class="form-label" for="tk-cor-fecha">{{ 'tesoreria.historialPagos.fecha' | translate }}</label>
+      <input id="tk-cor-fecha" type="date" class="form-control" [max]="hoy" [(ngModel)]="fecha" [disabled]="guardando">
+    </div>
+  </div>
+
+  <p class="tk-cor-aviso" *ngIf="faltaria > 0 && valor !== valorActual" role="status">
+    {{ 'tesoreria.corregirPago.quedaSaldo' | translate:{ saldo: (faltaria | copMoneda) } }}
+  </p>
+  <p class="tk-cor-aviso" *ngIf="pago?.grupoPagoId">{{ 'tesoreria.corregirPago.avisoGrupo' | translate }}</p>
+
+  <div class="tk-cor-archivos">
+    <label class="cfg-btn cfg-btn--sec tk-cor-subir" for="tk-cor-archivo" [class.is-off]="guardando">
+      <i class="pi" [ngClass]="subiendo ? 'pi-spin pi-spinner' : 'pi-paperclip'" aria-hidden="true"></i>
+      {{ (subiendo ? 'tesoreria.corregirPago.subiendo' : 'tesoreria.corregirPago.adjuntar') | translate }}
+    </label>
+    <input id="tk-cor-archivo" class="visually-hidden" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp" [disabled]="guardando" (change)="elegirArchivos($event)">
+    <div class="tk-cor-archivo" *ngFor="let a of archivos; let i = index">
+      <i class="pi pi-file" aria-hidden="true"></i><div class="tk-cor-nombre">{{ a.nombre }}</div>
+      <button type="button" class="tk-cor-quitar" (click)="quitarArchivo(i)" [disabled]="guardando" [attr.aria-label]="'tesoreria.corregirPago.quitar' | translate:{ nombre: a.nombre }"><i class="pi pi-times" aria-hidden="true"></i></button>
+    </div>
+  </div>
+
+  <label class="form-label" for="tk-cor-motivo">{{ 'tesoreria.corregirPago.motivo' | translate }} <span class="text-danger">*</span></label>
+  <textarea id="tk-cor-motivo" class="form-control" rows="2" maxlength="500" [(ngModel)]="motivo" [disabled]="guardando"
+            [placeholder]="'tesoreria.corregirPago.motivoEjemplo' | translate"></textarea>
+
+  <p class="tk-cor-error" *ngIf="error" role="alert">{{ error }}</p>
+
+  <div class="tk-cor-pie">
+    <button type="button" class="cfg-btn cfg-btn--sec" (click)="cancelar.emit()" [disabled]="guardando">{{ 'comun.cancelar' | translate }}</button>
+    <button type="button" class="cfg-btn" (click)="guardar()" [disabled]="!valido || guardando">
+      <i class="pi" [ngClass]="guardando ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i> {{ 'tesoreria.corregirPago.guardar' | translate }}
+    </button>
+  </div>
+</section>
