@@ -19,8 +19,10 @@ import { InvoiceDraftsComponent } from './composer/invoice-drafts.component';
 import { InvoiceMembresiasComponent } from './composer/invoice-membresias.component';
 import { InvoicingTrayComponent } from './invoicing-tray/invoicing-tray.component';
 
+import { RecurringInvoicesComponent } from './recurrentes/recurring-invoices.component';
+
 @NgModule({
-  declarations: [FacturacionElectronicaComponent, InvoiceComposerComponent, ManualInvoiceFormComponent, InvoiceOrderPickerComponent, InvoiceCustomerPickerComponent, InvoiceConceptPickerComponent, InvoiceDraftsComponent, InvoiceMembresiasComponent, InvoicingTrayComponent, RadianEventsComponent, RadianSummaryComponent, ReceivedInvoicesComponent, SupportDocumentsComponent, EnablementComponent],
+  declarations: [FacturacionElectronicaComponent, InvoiceComposerComponent, ManualInvoiceFormComponent, InvoiceOrderPickerComponent, InvoiceCustomerPickerComponent, InvoiceConceptPickerComponent, InvoiceDraftsComponent, InvoiceMembresiasComponent, InvoicingTrayComponent, RadianEventsComponent, RadianSummaryComponent, ReceivedInvoicesComponent, SupportDocumentsComponent, EnablementComponent, RecurringInvoicesComponent],
   imports: [
     CommonModule,
     FormsModule,

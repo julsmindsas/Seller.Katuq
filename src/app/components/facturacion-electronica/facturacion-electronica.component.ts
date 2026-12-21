@@ -19,7 +19,7 @@ import { TranslateService } from '@ngx-translate/core';
 type DianDocumentType = 'invoice' | 'creditNote' | 'debitNote' | 'supportDocument' | 'supportAdjustment' | 'posTicket';
 type DianStatus = 'accepted' | 'rejected' | 'failed' | string;
 type DianStatusGroup = 'accepted' | 'rejected' | 'pending';
-type DashboardTab = 'tray' | 'documents' | 'invoice' | 'compose' | 'guide' | 'received' | 'support' | 'pos' | 'enablement';
+type DashboardTab = 'tray' | 'documents' | 'invoice' | 'compose' | 'guide' | 'received' | 'support' | 'pos' | 'enablement' | 'recurring';
 
 interface DianDocument {
   id?: string;

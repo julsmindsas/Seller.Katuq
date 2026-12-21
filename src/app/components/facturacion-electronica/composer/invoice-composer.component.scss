@@ -281,3 +281,4 @@ button:focus-visible { outline: 2px solid var(--kc-accent); outline-offset: 3px;
 .aj-check { display: flex; gap: 8px; align-items: center; font-size: .9rem; color: #211F3A; }
 .aj-sugerencia { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: #f4f1ff; border-radius: 11px; padding: 8px 12px; margin-bottom: 8px; font-size: .85rem; color: #5F3FE0; span { flex: 1; } }
 .aj-neto { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-top: 10px; background: #f4f1ff; border-radius: 11px; padding: 8px 12px; color: #211F3A; b { color: #5F3FE0; } small { flex-basis: 100%; color: #8a86a8; } }
+.aj-repetir { margin: 12px 0; display: flex; justify-content: flex-end; }

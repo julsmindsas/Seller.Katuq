@@ -39,6 +39,9 @@ export interface FiscalAdjustments {
   export?: { currency: string; rate: number; countryCode: string };
   globalDiscountPercent?: number;
   charge?: { reason: 'Transporte' | 'Seguro' | 'Otros cargos'; amount: number };
+  /** FE-19 (ticket 1278) */
+  copyEmails?: string[]; seller?: string; costCenter?: string; numberingKey?: string;
+  payments?: { meansCode: string; amount: number }[];
 }
 
 export const UNIT_OPTIONS = [

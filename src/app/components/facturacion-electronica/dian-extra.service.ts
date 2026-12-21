@@ -28,7 +28,7 @@ export interface PurchaseProposal { id: string; number: string; supplier: string
 
 /** Qué le falta al comercio para cada documento de la DIAN directa (ticket 1268). */
 export interface DocReadiness { ready: boolean; missing: string[] }
-export interface Readiness { supported: boolean; documents: Record<'invoice' | 'support' | 'supportAdjust' | 'pos' | 'events', DocReadiness> }
+export interface Readiness { supported: boolean; numberings?: { key: string; prefix: string; resolutionNumber: string; validTo: string | null; remaining: number }[]; documents: Record<'invoice' | 'support' | 'supportAdjust' | 'pos' | 'events', DocReadiness> }
 
 /** Asistente de habilitación y consumo del mes (ticket 1268). */
 export interface EnablementStep { id: string; state: 'done' | 'current' | 'pending'; detail: string | null }
@@ -114,6 +114,12 @@ export class DianExtraService extends BaseService {
   setNoInvoice(orderId: string, noInvoice: boolean) {
     return this.put<{ success: boolean; data: { noInvoiceRequested: boolean } }>('/v1/accounting/dian/pos-orders/' + encodeURIComponent(orderId) + '/no-invoice', { noInvoice }).pipe(timeout(30000), this.unwrap<{ noInvoiceRequested: boolean }>());
   }
+  /** Ticket 1278: facturas recurrentes. */
+  recurringList() { return this.get<{ success: boolean; data: { items: RecurringInvoice[] } }>('/v1/accounting/dian/recurring').pipe(timeout(30000), this.unwrap<{ items: RecurringInvoice[] }>()); }
+  recurringCreate(body: unknown) { return this.post<{ success: boolean; data: RecurringInvoice }>('/v1/accounting/dian/recurring', body).pipe(timeout(30000), this.unwrap<RecurringInvoice>()); }
+  recurringUpdate(id: string, body: unknown) { return this.put<{ success: boolean; data: RecurringInvoice }>('/v1/accounting/dian/recurring/' + encodeURIComponent(id), body).pipe(timeout(30000), this.unwrap<RecurringInvoice>()); }
+  recurringDelete(id: string) { return this.delete<{ success: boolean; data: { id: string } }>('/v1/accounting/dian/recurring/' + encodeURIComponent(id)).pipe(timeout(30000), this.unwrap<{ id: string }>()); }
+  recurringRun() { return this.post<{ success: boolean; data: { creadas: number; emitidas: number; errores: number } }>('/v1/accounting/dian/recurring/run', {}).pipe(timeout(120000), this.unwrap<{ creadas: number; emitidas: number; errores: number }>()); }
   retryQueue() {
     return this.post<{ success: boolean; data: { revisados: number; aceptados: number; enCola: number; rechazados: number } }>('/v1/accounting/dian/pos-tickets/retry-queue', {}).pipe(timeout(120000), this.unwrap<{ revisados: number; aceptados: number; enCola: number; rechazados: number }>());
   }
@@ -121,3 +127,5 @@ export class DianExtraService extends BaseService {
     return this.post<{ success: boolean; data: { converted: boolean; queued?: boolean; adjustment: string | null; review?: { requestId: string } | null; warning?: string | null; message?: string } }>('/v1/accounting/dian/pos-tickets/' + encodeURIComponent(orderId) + '/convert', {}).pipe(timeout(120000), this.unwrap<{ converted: boolean; queued?: boolean; adjustment: string | null; review?: { requestId: string } | null; warning?: string | null; message?: string }>());
   }
 }
+
+export interface RecurringInvoice { id: string; name: string; status: 'active' | 'paused'; mode: 'draft' | 'auto'; frequency: 'weekly' | 'monthly' | 'quarterly' | 'yearly'; nextRunDate: string; lastRunDate: string | null; lastRequestId: string | null; lastError: string | null; runs: number; customerId: string; items: number; }

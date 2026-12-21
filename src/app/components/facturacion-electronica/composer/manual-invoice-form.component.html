@@ -136,6 +136,33 @@
           </div>
         </div>
         <div class="aj-grupo">
+          <h4>{{ 'facturacionElectronica.ajustes.adicionalesTitulo' | translate }}</h4>
+          <div class="aj-fila">
+            <label class="aj-campo"><span>{{ 'facturacionElectronica.ajustes.vendedor' | translate }}</span><input class="form-control" type="text" maxlength="100" formControlName="seller"></label>
+            <label class="aj-campo"><span>{{ 'facturacionElectronica.ajustes.centroCosto' | translate }}</span><input class="form-control" type="text" maxlength="100" formControlName="costCenter"></label>
+            <label class="aj-campo" *ngIf="numberings.length > 1"><span>{{ 'facturacionElectronica.ajustes.resolucion' | translate }}</span>
+              <select class="form-select" formControlName="numberingKey"><option *ngFor="let n of numberings" [value]="n.key">{{ n.prefix }} · {{ n.resolutionNumber }} ({{ n.remaining }})</option></select></label>
+          </div>
+          <label class="aj-campo aj-ancho"><span>{{ 'facturacionElectronica.ajustes.copias' | translate }}</span><input class="form-control" type="text" formControlName="copyEmails" placeholder="contabilidad@empresa.com, jefe@empresa.com"></label>
+          <small class="field-hint">{{ 'facturacionElectronica.ajustes.copiasAyuda' | translate }}</small>
+        </div>
+        <div class="aj-grupo" *ngIf="form.get('payment.meansId')?.value === '1'">
+          <h4>{{ 'facturacionElectronica.ajustes.mixtoTitulo' | translate }}</h4>
+          <label class="aj-check"><input type="checkbox" formControlName="mixedOn" (change)="toggleMixed()"> {{ 'facturacionElectronica.ajustes.mixtoActivar' | translate }}</label>
+          <ng-container *ngIf="form.get('adjustments.mixedOn')?.value">
+            <div class="aj-fila" *ngFor="let p of mixed.controls; let i = index" formArrayName="mixed">
+              <ng-container [formGroupName]="i">
+                <label class="aj-campo"><span>{{ 'facturacionElectronica.ajustes.mixtoMedio' | translate }}</span>
+                  <select class="form-select" formControlName="meansCode"><option *ngFor="let m of mixedMethods" [value]="m">{{ 'facturacionElectronica.soporte.medios.' + m | translate }}</option></select></label>
+                <label class="aj-campo"><span>{{ 'facturacionElectronica.ajustes.mixtoValor' | translate }}</span><input class="form-control" type="number" min="0.01" step="0.01" formControlName="amount"></label>
+                <button type="button" class="btn btn-soft" *ngIf="mixed.length > 2" (click)="removeMixed(i)" [attr.aria-label]="'facturacionElectronica.soporte.quitar' | translate"><i class="pi pi-trash"></i></button>
+              </ng-container>
+            </div>
+            <button type="button" class="btn btn-soft" *ngIf="mixed.length < 5" (click)="addMixed()"><i class="pi pi-plus"></i> {{ 'facturacionElectronica.ajustes.mixtoAgregar' | translate }}</button>
+            <small class="field-hint">{{ 'facturacionElectronica.ajustes.mixtoAyuda' | translate }}</small>
+          </ng-container>
+        </div>
+        <div class="aj-grupo">
           <h4>{{ 'facturacionElectronica.ajustes.exportacionTitulo' | translate }}</h4>
           <label class="aj-check"><input type="checkbox" formControlName="exportOn"> {{ 'facturacionElectronica.ajustes.esExportacion' | translate }}</label>
           <div class="aj-fila" *ngIf="form.get('adjustments.exportOn')?.value">
@@ -147,6 +174,9 @@
         </div>
       </div>
     </section>
+    <div class="aj-repetir" *ngIf="!disabled">
+      <button type="button" class="btn btn-soft" (click)="repeatInvoice()"><i class="pi pi-replay" aria-hidden="true"></i> {{ 'facturacionElectronica.recurrentes.repetir' | translate }}</button>
+    </div>
     <ng-content></ng-content>
     <p role="alert" class="field-error form-summary-error" *ngIf="attempted && form.invalid">{{ 'facturacionElectronica.manualInvoiceForm.faltanDatosRevisaLosCampos' | translate }}</p>
   </fieldset>

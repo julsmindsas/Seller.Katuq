@@ -400,6 +400,9 @@ export class CrearProductosComponent implements OnInit, OnChanges, OnDestroy {
     this.precio = this.fb.group({
       precioUnitarioSinIva: ["0"],
       precioUnitarioIva: ["0"],
+      // Ticket 1278: impuesto distinto al IVA por tarifa en la factura electrónica ('' = IVA normal, 'excluido', 'inc' = consumo).
+      tipoImpuesto: [""],
+      tarifaInc: [null],
       valorIva: ["0"],
       precioUnitarioConIva: ["0"],
       precioPorVolumenSinIva: ["0"],

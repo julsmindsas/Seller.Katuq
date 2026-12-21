@@ -166,6 +166,9 @@
     <button type="button" [class.is-active]="activeTab === 'support'" (click)="selectTab('support')">
       <i class="pi pi-id-card"></i> {{ 'facturacionElectronica.soporte.pestana' | translate }}
     </button>
+    <button type="button" [class.is-active]="activeTab === 'recurring'" (click)="selectTab('recurring')">
+      <i class="pi pi-replay"></i> {{ 'facturacionElectronica.recurrentes.pestana' | translate }}
+    </button>
     <button type="button" *ngIf="puedeResponderRecibidas" [class.is-active]="activeTab === 'enablement'" (click)="selectTab('enablement')">
       <i class="pi pi-check-square"></i> {{ 'facturacionElectronica.habilitacion.pestana' | translate }}
     </button>
@@ -177,6 +180,7 @@
   <!-- FE-02 (ticket 1277): bandeja única de facturación. -->
   <app-radian-summary *ngIf="activeTab === 'documents' || activeTab === 'tray'"></app-radian-summary>
   <app-received-invoices *ngIf="activeTab === 'received'" [canAct]="puedeResponderRecibidas"></app-received-invoices>
+  <app-recurring-invoices *ngIf="activeTab === 'recurring'" [canAct]="puedeResponderRecibidas"></app-recurring-invoices>
   <app-enablement *ngIf="activeTab === 'enablement'"></app-enablement>
   <app-support-documents *ngIf="activeTab === 'support'" [canAct]="puedeResponderRecibidas"></app-support-documents>
   <app-invoicing-tray *ngIf="trayEnabled && activeTab === 'tray'" [canConfigure]="!!resumenFacturacion?.canConfigure" [refreshKey]="trayRefresh" (openInvoice)="abrirFacturaDesdeBandeja($event)" (openReview)="abrirRevision($event)"></app-invoicing-tray>

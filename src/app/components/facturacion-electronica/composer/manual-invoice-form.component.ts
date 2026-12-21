@@ -4,6 +4,9 @@ import { Subscription } from 'rxjs';
 import { CompanyFeaturesService } from '../../../shared/services/company-features.service';
 import { DianInvoiceService } from './dian-invoice.service';
 import { InvoiceCustomerPickerComponent } from './invoice-customer-picker.component';
+import { TranslateService } from '@ngx-translate/core';
+import Swal from 'sweetalert2';
+import { DianExtraService } from '../dian-extra.service';
 import { CHARGE_REASONS, CREDIT_TERM_OPTIONS, daysUntilDue, dueDateFromDays, FiscalAdjustments, invoiceTotals, ManualInvoice, ManualInvoiceItem, MAX_CREDIT_DAYS, PAYMENT_METHODS, RETENTION_LABELS, RetentionType, todayInColombia, UNIT_OPTIONS } from './invoice-composer.models';
 
 @Component({
@@ -53,10 +56,44 @@ export class ManualInvoiceFormComponent implements OnDestroy {
       prepaidAmount: [null as number | null, [Validators.min(0), Validators.max(1000000000)]],
       chargeReason: ['Transporte'], chargeAmount: [null as number | null, [Validators.min(0), Validators.max(1000000000)]],
       exportOn: [false], exportCurrency: ['USD'], exportRate: [null as number | null], exportCountry: [''],
+      // FE-19 (ticket 1278)
+      copyEmails: [''], seller: [''], costCenter: [''], numberingKey: ['main'], mixedOn: [false], mixed: this.fb.array([] as any[]),
     }),
   });
   private changes: Subscription = this.form.valueChanges.subscribe(() => this.edited.emit());
-  constructor(private fb: FormBuilder, private invoices: DianInvoiceService, private features: CompanyFeaturesService) {}
+  /** Resoluciones vigentes entre las que se puede elegir (solo se ofrece cuando hay más de una). */
+  numberings: { key: string; prefix: string; resolutionNumber: string; remaining: number }[] = [];
+  readonly mixedMethods = ['10', '42', '47', '48', '49'];
+  constructor(private fb: FormBuilder, private invoices: DianInvoiceService, private features: CompanyFeaturesService, private extra: DianExtraService, private translate: TranslateService) {
+    this.extra.readiness().subscribe({ next: (r) => { this.numberings = r.numberings || []; }, error: () => {} });
+  }
+  /** Ticket 1278: guarda lo que hay en el formulario como plantilla recurrente (por defecto deja un borrador cada vez). */
+  async repeatInvoice(): Promise<void> {
+    const raw = this.form.getRawValue() as any; const t = (k: string) => this.translate.instant('facturacionElectronica.recurrentes.' + k);
+    const credit = raw.payment.meansId === '2';
+    if (!raw.customerId || !this.lineValues().length || !raw.payment.meansCode || this.items.controls.some(i => i.invalid)) { Swal.fire({ icon: 'info', title: t('repetirInvalida') }); return; }
+    const dias = credit ? this.creditDays : null;
+    const today = todayInColombia();
+    const r = await Swal.fire({ title: t('repetir'), showCancelButton: true, confirmButtonText: t('repetirGuardar'), cancelButtonText: t('cancelar'), focusConfirm: false,
+      html: `<div style="text-align:left;display:grid;gap:8px"><label>${t('repetirNombre')}<input id="rc-n" class="swal2-input" maxlength="100" style="margin:4px 0 0;width:100%"></label>`
+        + `<label>${t('repetirFrecuencia')}<select id="rc-f" class="swal2-select" style="margin:4px 0 0;width:100%"><option value="weekly">${t('f.weekly')}</option><option value="monthly" selected>${t('f.monthly')}</option><option value="quarterly">${t('f.quarterly')}</option><option value="yearly">${t('f.yearly')}</option></select></label>`
+        + `<label>${t('repetirFecha')}<input id="rc-d" type="date" class="swal2-input" min="${today}" value="${today}" style="margin:4px 0 0;width:100%"></label>`
+        + `<label>${t('repetirModo')}<select id="rc-m" class="swal2-select" style="margin:4px 0 0;width:100%"><option value="draft" selected>${t('m.draft')}</option><option value="auto">${t('m.auto')}</option></select></label></div>`,
+      preConfirm: () => ({ name: (document.getElementById('rc-n') as HTMLInputElement).value.trim(), frequency: (document.getElementById('rc-f') as HTMLSelectElement).value,
+        nextRunDate: (document.getElementById('rc-d') as HTMLInputElement).value, mode: (document.getElementById('rc-m') as HTMLSelectElement).value }) });
+    if (!r.isConfirmed || !r.value) return;
+    if (credit && !(dias && dias >= 1 && dias <= 365)) { Swal.fire({ icon: 'info', title: t('repetirErrorPlazo') }); return; }
+    const adj = this.adjustmentsValue();
+    const invoice = { customerId: raw.customerId, billingProfile: raw.billingProfile, addressIndex: raw.addressIndex, items: this.lineValues(),
+      payment: { meansId: raw.payment.meansId, meansCode: raw.payment.meansCode, ...(credit ? { dueDays: dias } : {}) } };
+    this.extra.recurringCreate({ ...r.value, template: { invoice, ...(adj ? { adjustments: adj } : {}) } }).subscribe({
+      next: () => Swal.fire({ icon: 'success', title: t('repetirListo') }),
+      error: (e) => Swal.fire({ icon: 'error', title: e?.error?.message || t('errorAccion') }) });
+  }
+  get mixed(): FormArray { return this.form.get('adjustments.mixed') as FormArray; }
+  addMixed(): void { if (this.mixed.length < 5) this.mixed.push(this.fb.group({ meansCode: ['10'], amount: [null as number | null, [Validators.min(0.01)]] })); }
+  removeMixed(i: number): void { this.mixed.removeAt(i); }
+  toggleMixed(): void { if (this.form.get('adjustments.mixedOn')?.value && this.mixed.length < 2) { this.mixed.clear(); this.addMixed(); this.addMixed(); } }
   /** Bandera `facturaFormularioMejorado` (D-623 fase 1): plazo en días, IVA sugerido y medio de pago recordado. */
   get improved(): boolean { return this.features.isEnabled('facturaFormularioMejorado'); }
   get items(): FormArray { return this.form.get('items') as FormArray; }
@@ -89,6 +126,13 @@ export class ManualInvoiceFormComponent implements OnDestroy {
     if (num(v.globalDiscountPercent)) out.globalDiscountPercent = num(v.globalDiscountPercent) as number;
     if (num(v.chargeAmount)) out.charge = { reason: v.chargeReason, amount: num(v.chargeAmount) as number };
     if (v.exportOn) out.export = { currency: String(v.exportCurrency || '').toUpperCase(), rate: num(v.exportRate) as number, countryCode: String(v.exportCountry || '').toUpperCase() };
+    // FE-19 (ticket 1278)
+    const copias = String(v.copyEmails || '').split(/[,;\s]+/).map((x: string) => x.trim()).filter(Boolean);
+    if (copias.length) out.copyEmails = copias;
+    if (String(v.seller || '').trim()) out.seller = String(v.seller).trim();
+    if (String(v.costCenter || '').trim()) out.costCenter = String(v.costCenter).trim();
+    if (v.numberingKey && v.numberingKey !== 'main') out.numberingKey = v.numberingKey;
+    if (v.mixedOn && Array.isArray(v.mixed) && v.mixed.length >= 2) out.payments = v.mixed.map((p: any) => ({ meansCode: p.meansCode, amount: Number(p.amount) }));
     return Object.keys(out).length ? out : undefined;
   }
   /** FE-19: cuántos ajustes hay activos (para el aviso del panel cerrado). */
@@ -241,13 +285,18 @@ export class ManualInvoiceFormComponent implements OnDestroy {
     }
     const { adjustments, ...rest } = value as any;
     this.form.patchValue(rest, {emitEvent: false});
-    (this.form.get('adjustments') as any)?.reset({ pricesIncludeTax: false, chargeReason: 'Transporte', exportOn: false, exportCurrency: 'USD' }, {emitEvent: false});
+    this.mixed.clear(); (this.form.get('adjustments') as any)?.reset({ pricesIncludeTax: false, chargeReason: 'Transporte', exportOn: false, exportCurrency: 'USD', numberingKey: 'main', mixedOn: false }, {emitEvent: false});
     if (adjustments) {
       const a: any = {};
       for (const r of adjustments.retentions || []) a[r.type] = r.percent;
       if (adjustments.prepaid?.length) a.prepaidAmount = adjustments.prepaid.reduce((t: number, p: any) => t + (Number(p.amount) || 0), 0);
       if (adjustments.globalDiscountPercent != null) a.globalDiscountPercent = adjustments.globalDiscountPercent;
       if (adjustments.charge) { a.chargeReason = adjustments.charge.reason; a.chargeAmount = adjustments.charge.amount; }
+      if (adjustments.copyEmails?.length) a.copyEmails = adjustments.copyEmails.join(', ');
+      if (adjustments.seller) a.seller = adjustments.seller;
+      if (adjustments.costCenter) a.costCenter = adjustments.costCenter;
+      if (adjustments.numberingKey) a.numberingKey = adjustments.numberingKey;
+      if (adjustments.payments?.length) { a.mixedOn = true; this.mixed.clear(); for (const p of adjustments.payments) this.mixed.push(this.fb.group({ meansCode: [p.meansCode], amount: [p.amount, [Validators.min(0.01)]] })); }
       if (adjustments.export) { a.exportOn = true; a.exportCurrency = adjustments.export.currency; a.exportRate = adjustments.export.rate; a.exportCountry = adjustments.export.countryCode; }
       this.form.get('adjustments')?.patchValue(a, {emitEvent: false});
       this.adjustmentsOpen = Object.keys(a).length > 0;
@@ -266,7 +315,8 @@ export class ManualInvoiceFormComponent implements OnDestroy {
     this.attempted = false; this.customerPicker?.reset();
     this.recall?.unsubscribe(); this.recalledFor = ''; this.recalledMethod = '';
     this.items.clear(); this.items.push(this.createItem());
-    this.form.reset({ customerId: '', billingProfile: -1, addressIndex: null, payment: { meansId: '1', meansCode: '', dueDate: '' }, adjustments: { pricesIncludeTax: false, chargeReason: 'Transporte', exportOn: false, exportCurrency: 'USD' } });
+    this.form.reset({ customerId: '', billingProfile: -1, addressIndex: null, payment: { meansId: '1', meansCode: '', dueDate: '' }, adjustments: { pricesIncludeTax: false, chargeReason: 'Transporte', exportOn: false, exportCurrency: 'USD', numberingKey: 'main', mixedOn: false } });
+    this.mixed.clear();
     this.suggestion?.unsubscribe(); this.suggestionFor = ''; this.suggestedRetentions = []; this.adjustmentsOpen = false;
     this.items.at(0).patchValue({ quantity: 1, reference: '', discountPercent: 0, unitCode: 'EA' });
     this.changePayment();
