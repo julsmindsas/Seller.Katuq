@@ -274,7 +274,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
    * llena el estado para que el usuario lo edite y opcionalmente guarde.
    * Request Harmony Lens punto 6.
    */
-  private async loadPreset(presetId: string): Promise<void> {
+  async loadPreset(presetId: string, ejecutar = true): Promise<void> {
     const mod = await import('../home/preset-reports');
     const preset = mod.findPreset(presetId);
     if (!preset) return;
@@ -304,6 +304,15 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
     this.calculated = Array.isArray(preset.spec.calculated) ? [...preset.spec.calculated] : [];
     this.rowsLimit = preset.spec.limit || 1000;
     this.activeVizTypes = new Set(preset.viz.activeTypes || [preset.viz.type]);
+    this.vizType = preset.viz.type;
+    // Ticket 1347: la plantilla responde sola. Con su período y ejecutada, la persona ve el resultado sin armar nada.
+    if (preset.periodo) this.alElegirPeriodo(preset.periodo);
+    if (ejecutar) this.run();
+  }
+
+  /** «Probar un ejemplo» del estado vacío: carga y ejecuta una plantilla de ventas. */
+  probarEjemplo(): void {
+    this.loadPreset('ventas-por-mes');
   }
 
   ngOnDestroy(): void {
@@ -457,6 +466,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
       values: this.values.map<MeasureRef>((v) => ({ id: v.id, agg: v.agg || 'sum' })),
       filters: allFilters,
       periodo: fechas.periodo,
+      etiquetasNegocio: true,
       limit: hasKpi && this.activeVizTypes.size === 1 ? 1 : this.rowsLimit,
       calculated: this.calculated.length > 0 ? [...this.calculated] : undefined,
     };

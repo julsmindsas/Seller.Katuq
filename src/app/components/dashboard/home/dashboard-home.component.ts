@@ -7,7 +7,8 @@ import { findSource } from '../model/source-catalog';
 import { TranslateService } from '@ngx-translate/core';
 import { traducirCatalogo } from '../model/catalog-i18n';
 import { ReportResult, SavedReport, SourceDef, VizType } from '../model/report-spec.interfaces';
-import { REPORT_PRESETS, ReportPreset } from './preset-reports';
+import { plantillaDisponible, plantillasPorTema, REPORT_PRESETS, ReportPreset } from './preset-reports';
+import { claveRecorrido } from '../guia/pasos-recorrido';
 import { sourceLabel, vizLabel } from '../model/report-labels';
 import { CompanyFeaturesService } from '../../../shared/services/company-features.service';
 
@@ -34,6 +35,14 @@ export class DashboardHomeComponent implements OnInit, OnDestroy {
   @ViewChild('previewPanel') previewPanel?: ElementRef<HTMLElement>;
 
   presets: ReportPreset[] = REPORT_PRESETS;
+  /** Las plantillas agrupadas por tema, cada una con su ícono (ticket 1347). */
+  readonly temas = plantillasPorTema();
+  /** Fuentes que el servidor le ofrece a la empresa; null mientras no se sabe. */
+  private fuentesDisponibles: Set<string> | null = null;
+  /** Solo los reportes que marqué con la estrella. */
+  soloFavoritos = false;
+  /** Recorrido guiado: se abre solo la primera vez y con «¿Cómo funciona?». */
+  recorridoAbierto = false;
 
   // Solo para mostrar "Pedidos · Barras" en vez de "orders · bar".
   readonly sourceLabel = sourceLabel;
@@ -61,12 +70,68 @@ export class DashboardHomeComponent implements OnInit, OnDestroy {
    * Request Harmony Lens punto 6: "Métricas para análisis de productos".
    */
   openPreset(preset: ReportPreset): void {
+    if (!this.disponible(preset)) return;
     this.router.navigate(['/dashboards/builder'], {
       queryParams: { preset: preset.id },
     });
   }
 
+  /** ¿La plantilla se puede usar con lo que la empresa tiene conectado? Las que no, salen opacas con su motivo. */
+  disponible(p: ReportPreset): boolean {
+    return plantillaDisponible(p, this.fuentesDisponibles);
+  }
+
+  /** Los reportes en pantalla: favoritos primero (o solo ellos), el resto en el orden que trae el servidor. */
+  get reportesVisibles(): SavedReport[] {
+    const lista = this.soloFavoritos ? this.reports.filter((r) => r.esFavorito) : this.reports;
+    return [...lista].sort((a, b) => Number(!!b.esFavorito) - Number(!!a.esFavorito));
+  }
+
+  textoFavorito(r: SavedReport): string {
+    return r.esFavorito ? 'Quitar de mis favoritos' : 'Agregar a mis favoritos'; // i18n-ignorar: texto nuevo, sin traducir
+  }
+
+  get hayFavoritos(): boolean {
+    return this.reports.some((r) => r.esFavorito);
+  }
+
+  /** La estrella: marca o quita mi favorito. Cambia en pantalla al instante y se deshace si el servidor falla. */
+  alternarFavorito(r: SavedReport, ev: Event): void {
+    ev.stopPropagation();
+    if (!r.id) return;
+    const nuevo = !r.esFavorito;
+    r.esFavorito = nuevo;
+    this.reportsService
+      .setFavorito(r.id, nuevo)
+      .pipe(takeUntil(this.destroy$), catchError(() => of(null)))
+      .subscribe((res) => {
+        if (!res) r.esFavorito = !nuevo;
+      });
+  }
+
+  private usuarioCorreo(): string {
+    try { return JSON.parse(localStorage.getItem('user') || '{}')?.email || ''; } catch { return ''; }
+  }
+
+  abrirRecorrido(): void {
+    this.recorridoAbierto = true;
+  }
+
+  cerrarRecorrido(): void {
+    this.recorridoAbierto = false;
+    try { localStorage.setItem(claveRecorrido(this.usuarioCorreo()), '1'); } catch { /* sin almacenamiento: se vuelve a ofrecer */ }
+  }
+
   ngOnInit(): void {
+    try {
+      if (!localStorage.getItem(claveRecorrido(this.usuarioCorreo()))) this.recorridoAbierto = true;
+    } catch { /* nada */ }
+    this.reportsService
+      .getSources()
+      .pipe(takeUntil(this.destroy$), catchError(() => of(null)))
+      .subscribe((fuentes) => {
+        this.fuentesDisponibles = fuentes ? new Set(fuentes.map((f) => f.id)) : null;
+      });
     this.reportsService
       .list()
       .pipe(
@@ -104,7 +169,7 @@ export class DashboardHomeComponent implements OnInit, OnDestroy {
 
     this.previewRunning = true;
     this.reportsService
-      .runQuery(r.spec)
+      .runQuery({ ...r.spec, etiquetasNegocio: true })
       .pipe(
         takeUntil(this.destroy$),
         catchError((err) => {

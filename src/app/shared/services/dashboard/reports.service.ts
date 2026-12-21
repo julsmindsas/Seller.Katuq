@@ -89,6 +89,11 @@ export class ReportsService extends BaseService {
     return this.post<SavedReport>('/v1/reports', report);
   }
 
+  /** Ticket 1347: marca o quita el reporte de MIS favoritos (solo guarda mi correo en el reporte). */
+  setFavorito(id: string, favorito: boolean): Observable<{ esFavorito: boolean }> {
+    return this.postSinLoader<{ esFavorito: boolean }>(`/v1/reports/${id}/favorito`, { favorito });
+  }
+
   remove(id: string): Observable<void> {
     return this.delete<void>(`/v1/reports/${id}`);
   }

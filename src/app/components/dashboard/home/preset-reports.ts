@@ -11,18 +11,152 @@ import { ReportSpec, VizType } from '../model/report-spec.interfaces';
  * (los sources `accounting_document_lines`, `accounting_documents` lo exigen
  * vía `requiresIntegration: 'worldoffice'`).
  */
+export type TemaPlantilla = 'ventas' | 'productos' | 'clientes' | 'cartera' | 'inventario';
+
+/** Los temas en el orden en que se muestran, con su título de negocio y su ícono (Font Awesome 4.7). */
+export const TEMAS_PLANTILLA: ReadonlyArray<{ id: TemaPlantilla; titulo: string; icon: string }> = [
+  { id: 'ventas', titulo: 'Ventas', icon: 'fa-line-chart' },
+  { id: 'productos', titulo: 'Productos', icon: 'fa-cube' },
+  { id: 'clientes', titulo: 'Clientes', icon: 'fa-users' },
+  { id: 'cartera', titulo: 'Cartera', icon: 'fa-money' },
+  { id: 'inventario', titulo: 'Inventario', icon: 'fa-archive' },
+];
+
 export interface ReportPreset {
   id: string;
   name: string;
   description: string;
-  category: 'productos' | 'ventas' | 'cartera' | 'inventario';
+  category: TemaPlantilla;
   icon: string;
   spec: ReportSpec;
   viz: { type: VizType; activeTypes?: VizType[] };
   requiresIntegration?: string;
+  /** Período con el que se abre la plantilla (fechas rápidas); sin él, se abre con las fechas que ya tenía. */
+  periodo?: 'mes' | 'anio' | 'ultimos_30';
 }
 
 export const REPORT_PRESETS: ReportPreset[] = [
+  // ── VENTAS (pedidos de Katuq; no necesitan integración) ─────────────────
+  {
+    id: 'ventas-por-mes',
+    periodo: 'anio',
+    name: '¿Cuánto vendo cada mes?',
+    description: 'Lo vendido y el número de pedidos de cada mes. Elige el período arriba y compáralo con el anterior.',
+    category: 'ventas',
+    icon: 'fa-line-chart',
+    spec: {
+      source: 'orders',
+      rows: [{ id: 'fecha_base', granularity: 'month' }],
+      cols: [],
+      values: [{ id: 'total_pedido', agg: 'sum' }, { id: 'pedido_doc_id', agg: 'count' }],
+      orderBy: [{ field: 'fecha_base', dir: 'asc' }],
+      limit: 36,
+    },
+    viz: { type: 'line', activeTypes: ['line', 'table'] },
+  },
+  {
+    id: 'ventas-por-canal',
+    periodo: 'mes',
+    name: '¿Qué canal vende más?',
+    description: 'Lo vendido por cada canal: tienda en línea, punto de venta, WhatsApp… Para saber dónde poner el esfuerzo.',
+    category: 'ventas',
+    icon: 'fa-random',
+    spec: {
+      source: 'orders',
+      rows: [{ id: 'canal_nombre' }],
+      cols: [],
+      values: [{ id: 'total_pedido', agg: 'sum' }, { id: 'pedido_doc_id', agg: 'count' }],
+      orderBy: [{ field: 'total_pedido', dir: 'desc' }],
+      limit: 30,
+    },
+    viz: { type: 'bar', activeTypes: ['bar', 'table'] },
+  },
+  {
+    id: 'ventas-por-vendedor',
+    periodo: 'mes',
+    name: '¿Quién vende más?',
+    description: 'Lo vendido por cada vendedor y cuántos pedidos cerró. Sirve para reconocer y para acompañar.',
+    category: 'ventas',
+    icon: 'fa-user',
+    spec: {
+      source: 'orders',
+      rows: [{ id: 'asesor_nombre' }],
+      cols: [],
+      values: [{ id: 'total_pedido', agg: 'sum' }, { id: 'pedido_doc_id', agg: 'count' }],
+      orderBy: [{ field: 'total_pedido', dir: 'desc' }],
+      limit: 30,
+    },
+    viz: { type: 'bar', activeTypes: ['bar', 'table'] },
+  },
+  {
+    id: 'ticket-promedio-por-mes',
+    periodo: 'anio',
+    name: '¿Cuánto gasta cada cliente por compra?',
+    description: 'El valor promedio de un pedido en cada mes. Si sube, tus clientes compran más por vez.',
+    category: 'ventas',
+    icon: 'fa-shopping-basket',
+    spec: {
+      source: 'orders',
+      rows: [{ id: 'fecha_base', granularity: 'month' }],
+      cols: [],
+      values: [{ id: 'total_pedido', agg: 'avg' }],
+      orderBy: [{ field: 'fecha_base', dir: 'asc' }],
+      limit: 36,
+    },
+    viz: { type: 'line', activeTypes: ['line', 'table'] },
+  },
+  {
+    id: 'ventas-por-ciudad',
+    periodo: 'mes',
+    name: '¿A qué ciudades vendo más?',
+    description: 'Lo vendido por ciudad de entrega, de la mayor a la menor.',
+    category: 'ventas',
+    icon: 'fa-map-marker',
+    spec: {
+      source: 'orders',
+      rows: [{ id: 'ciudad' }],
+      cols: [],
+      values: [{ id: 'total_pedido', agg: 'sum' }, { id: 'pedido_doc_id', agg: 'count' }],
+      orderBy: [{ field: 'total_pedido', dir: 'desc' }],
+      limit: 30,
+    },
+    viz: { type: 'bar', activeTypes: ['bar', 'table'] },
+  },
+  // ── CLIENTES ──────────────────────────────────────────────────────────────
+  {
+    id: 'mejores-clientes',
+    periodo: 'anio',
+    name: 'Tus 20 mejores clientes',
+    description: 'Quiénes más te compran: lo gastado y cuántos pedidos hicieron. Para cuidarlos y agradecerles.',
+    category: 'clientes',
+    icon: 'fa-star',
+    spec: {
+      source: 'orders',
+      rows: [{ id: 'cliente_nombre' }],
+      cols: [],
+      values: [{ id: 'total_pedido', agg: 'sum' }, { id: 'pedido_doc_id', agg: 'count' }],
+      orderBy: [{ field: 'total_pedido', dir: 'desc' }],
+      limit: 20,
+    },
+    viz: { type: 'bar', activeTypes: ['bar', 'table'] },
+  },
+  // ── INVENTARIO ────────────────────────────────────────────────────────────
+  {
+    id: 'unidades-por-bodega',
+    name: '¿Cuántas unidades tengo en cada bodega?',
+    description: 'Las unidades disponibles y los productos distintos de cada bodega.',
+    category: 'inventario',
+    icon: 'fa-archive',
+    spec: {
+      source: 'inventory',
+      rows: [{ id: 'bodega_nombre' }],
+      cols: [],
+      values: [{ id: 'cantidad', agg: 'sum' }, { id: 'producto_id', agg: 'count_distinct' }],
+      orderBy: [{ field: 'cantidad', dir: 'desc' }],
+      limit: 30,
+    },
+    viz: { type: 'bar', activeTypes: ['bar', 'table'] },
+  },
   // ── PRODUCTOS ─────────────────────────────────────────────────────────────
   {
     id: 'top20-productos-unidades',
@@ -172,4 +306,21 @@ export function findPreset(id: string): ReportPreset | undefined {
 
 export function presetsByCategory(category: ReportPreset['category']): ReportPreset[] {
   return REPORT_PRESETS.filter((p) => p.category === category);
+}
+
+/** Las plantillas de cada tema, en el orden de los temas, y solo los temas que tienen alguna. */
+export function plantillasPorTema(
+  presets: ReportPreset[] = REPORT_PRESETS,
+): Array<{ id: TemaPlantilla; titulo: string; icon: string; plantillas: ReportPreset[] }> {
+  return TEMAS_PLANTILLA.map((t) => ({ ...t, plantillas: presets.filter((p) => p.category === t.id) })).filter((t) => t.plantillas.length > 0);
+}
+
+/**
+ * ¿La plantilla se puede usar hoy? Las que leen el sistema contable (`requiresIntegration`) solo si la
+ * empresa lo tiene conectado: `fuentesDisponibles` son las fuentes que el servidor le ofrece a la empresa.
+ */
+export function plantillaDisponible(p: ReportPreset, fuentesDisponibles: ReadonlySet<string> | null): boolean {
+  if (!p.requiresIntegration) return true;
+  if (!fuentesDisponibles) return true; // sin saberlo, no se opaca: el servidor responde si no hay datos
+  return fuentesDisponibles.has(p.spec.source);
 }

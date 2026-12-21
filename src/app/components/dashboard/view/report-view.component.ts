@@ -228,7 +228,7 @@ export class ReportViewComponent implements OnInit, OnDestroy {
     const sinFechas = quitarFiltrosDeFecha(r.spec.filters || [], this.dateFrom, this.dateTo);
     const fechas = aplicarFechas(sinFechas, this.source, this.dateFrom, this.dateTo, base);
     const { periodo: _anterior, ...resto } = r.spec;
-    return { ...resto, filters: fechas.filters, periodo: fechas.periodo ?? (this.dateFrom || this.dateTo ? undefined : r.spec.periodo) };
+    return { ...resto, etiquetasNegocio: true, filters: fechas.filters, periodo: fechas.periodo ?? (this.dateFrom || this.dateTo ? undefined : r.spec.periodo) };
   }
 
   // ─── Exports ──────────────────────────────────────────────────

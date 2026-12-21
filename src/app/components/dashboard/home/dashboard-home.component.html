@@ -6,6 +6,9 @@
       <p class="cfg-sub">{{ 'dashboard.home.subtitle' | translate }}</p>
     </div>
     <div class="cfg-acciones">
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="abrirRecorrido()" title="Un recorrido de 4 pasos por Reportes"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <i class="fa fa-question-circle" aria-hidden="true"></i> ¿Cómo funciona? <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </button>
       <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
       <button type="button" class="cfg-btn cfg-btn--sec" (click)="openClassic()" title="Resumen de ventas, despachos, inventario, producción y finanzas en una sola pantalla">
         <i class="fa fa-tachometer"></i> Panel de control <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
@@ -35,37 +38,57 @@
     </button>
   </div>
 
-  <!-- Plantillas pre-armadas (request Harmony Lens punto 6) -->
-  <section *ngIf="!loading && presets.length > 0" class="presets-section">
+  <!-- Plantillas pre-armadas, agrupadas por tema (ticket 1347). Las que necesitan tu sistema contable salen opacas si no lo tienes conectado. -->
+  <section *ngIf="!loading && temas.length > 0" class="presets-section">
     <header class="presets-header">
       <h2><i class="fa fa-magic me-1"></i> {{ 'dashboard.home.presetsTitle' | translate }}</h2>
       <small>{{ 'dashboard.home.presetsHelp' | translate }}</small>
     </header>
-    <div class="presets-grid">
-      <article
-        *ngFor="let p of presets"
-        class="preset-card"
-        (click)="openPreset(p)"
-        [title]="cat(p.description)">
-        <div class="preset-icon"><i class="fa" [ngClass]="p.icon"></i></div>
-        <div class="preset-body">
-          <div class="preset-name">{{ cat(p.name) }}</div>
-          <div class="preset-desc">{{ cat(p.description) }}</div>
-          <div class="preset-meta">
-            <span class="preset-category">{{ p.category }}</span>
-            <span class="preset-viz">{{ vizLabel(p.viz.type) }}</span>
+    <div *ngFor="let t of temas" class="tema-bloque">
+      <h3 class="tema-titulo"><i class="fa" [ngClass]="t.icon" aria-hidden="true"></i> {{ t.titulo }}</h3> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <div class="presets-grid">
+        <article
+          *ngFor="let p of t.plantillas"
+          class="preset-card"
+          [class.is-opaca]="!disponible(p)"
+          [attr.tabindex]="disponible(p) ? 0 : null"
+          [attr.role]="'button'"
+          [attr.aria-disabled]="!disponible(p)"
+          (click)="openPreset(p)"
+          (keydown.enter)="openPreset(p)"
+          [title]="disponible(p) ? cat(p.description) : 'Necesitas conectar tu sistema contable para usar esta plantilla'"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <div class="preset-icon"><i class="fa" [ngClass]="p.icon"></i></div>
+          <div class="preset-body">
+            <div class="preset-name">{{ cat(p.name) }}</div>
+            <div class="preset-desc">{{ cat(p.description) }}</div>
+            <div class="preset-meta">
+              <span class="preset-category">{{ vizLabel(p.viz.type) }}</span>
+              <span *ngIf="!disponible(p)" class="preset-viz">Necesita tu sistema contable</span> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+            </div>
           </div>
-        </div>
-      </article>
+        </article>
+      </div>
     </div>
   </section>
 
+  <div *ngIf="!loading && reports.length > 0" class="filtro-favs">
+    <button type="button" class="filtro-fav" [class.is-activo]="soloFavoritos" (click)="soloFavoritos = !soloFavoritos" [attr.aria-pressed]="soloFavoritos"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <i class="fa" [ngClass]="soloFavoritos ? 'fa-star' : 'fa-star-o'" aria-hidden="true"></i> Mis favoritos <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </button>
+    <span *ngIf="soloFavoritos && !hayFavoritos" class="fav-vacio">Aún no marcas ninguno: toca la estrella de un reporte.</span> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+  </div>
+
   <div *ngIf="!loading && reports.length > 0" class="reports-grid">
     <article
-      *ngFor="let r of reports; trackBy: trackById"
+      *ngFor="let r of reportesVisibles; trackBy: trackById"
       class="report-card"
       [class.is-selected]="selected?.id === r.id"
       (click)="selectReport(r)">
+      <button type="button" class="btn-estrella" [class.is-activa]="r.esFavorito" (click)="alternarFavorito(r, $event)"
+        [attr.aria-pressed]="!!r.esFavorito" [attr.aria-label]="textoFavorito(r)"
+        [title]="textoFavorito(r)"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <i class="fa" [ngClass]="r.esFavorito ? 'fa-star' : 'fa-star-o'" aria-hidden="true"></i>
+      </button>
       <div class="report-card-icon">
         <i class="fa"
           [class.fa-bar-chart]="r.viz?.type === 'bar'"
@@ -133,5 +156,7 @@
       </div>
     </div>
   </section>
+
+  <app-recorrido-reportes [abierto]="recorridoAbierto" (cerrado)="cerrarRecorrido()"></app-recorrido-reportes>
 
 </div>

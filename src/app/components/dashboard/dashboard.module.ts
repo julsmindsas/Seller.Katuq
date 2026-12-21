@@ -10,6 +10,8 @@ import { ReportBuilderComponent } from './builder/report-builder.component';
 import { ReportVizModule } from '../../shared/report-viz/report-viz.module';
 import { ReportViewComponent } from './view/report-view.component';
 import { PorRevisarComponent } from './por-revisar/por-revisar.component';
+import { AyudaCampoComponent } from './guia/ayuda-campo.component';
+import { RecorridoReportesComponent } from './guia/recorrido-reportes.component';
 
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NgxHotkeysModule } from '@balticcode/ngx-hotkeys';
@@ -61,6 +63,8 @@ import { AnalyticsService } from '../../shared/services/dashboard/analytics.serv
     ReportBuilderComponent,
     ReportViewComponent,
     PorRevisarComponent,
+    AyudaCampoComponent,
+    RecorridoReportesComponent,
   ],
 })
 export class DashboardModule {}

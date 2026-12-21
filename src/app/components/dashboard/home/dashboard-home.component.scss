@@ -329,3 +329,72 @@
 .preview-meta .meta-sep { color: #c9c6dc; }
 .preview-meta .meta-info { color: var(--ds-accent-ink); }
 .preset-meta span { font-size: 11px; }
+
+// ── Ticket 1347: temas de plantillas, plantillas opacas y favoritos ───────────────────────────
+.tema-bloque { margin-top: 18px; }
+.tema-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ds-ink);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+
+  i { color: var(--ds-accent-ink); font-size: 14px; }
+}
+.preset-card.is-opaca {
+  opacity: .55;
+  cursor: not-allowed;
+
+  &:hover { border-color: var(--ds-line); box-shadow: none; transform: none; }
+}
+.preset-card:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+
+.filtro-favs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 10px;
+}
+.filtro-fav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid var(--ds-line);
+  border-radius: 11px;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: normal;
+  cursor: pointer;
+
+  i { color: var(--ds-accent-ink); font-size: 13px; }
+  &.is-activo { background: var(--ds-accent-soft); border-color: var(--ds-accent-ink); }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+}
+.fav-vacio { color: var(--ds-muted); font-size: 12px; letter-spacing: normal; }
+
+.report-card { position: relative; }
+.btn-estrella {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ds-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+
+  i { color: inherit; font-size: inherit; }
+  &.is-activa { color: var(--ds-accent-ink); }
+  &:hover { color: var(--ds-accent-ink); }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 1px; border-radius: 4px; }
+}
+.report-card-body { padding-right: 20px; }

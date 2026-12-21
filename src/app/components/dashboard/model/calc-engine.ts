@@ -302,8 +302,12 @@ export function applyCalculatedMeasures(result: ReportResult, calculated: Calcul
 
   if (!calculated || calculated.length === 0) return;
 
+  // Una fórmula puede escribir la columna con su nombre de negocio o con el de siempre (`claveFormula`).
   const labelToField = new Map<string, string>();
-  for (const col of result.columns) labelToField.set(col.label, col.field);
+  for (const col of result.columns) {
+    labelToField.set(col.label, col.field);
+    if (col.claveFormula && !labelToField.has(col.claveFormula)) labelToField.set(col.claveFormula, col.field);
+  }
 
   for (const calc of calculated) {
     const calcField = `calc_${calc.id}`;
@@ -399,8 +403,8 @@ function fillCalcColumn(result: ReportResult, field: string, calc: CalculatedMea
 
 /**
  * Lista de refs disponibles para el modal de edición de calcs.
- * Construye los labels EXACTAMENTE como los produce el backend en inferColumns
- * (`{measure.label} ({agg})`) más los calcs anteriores en el array.
+ * Construye los labels como los muestra el backend con nombres de negocio (`etiquetaVisibleMedida`:
+ * «Total de pedidos», «Promedio de total de pedidos») más los calcs anteriores en el array.
  */
 export function availableCalcRefs(
   values: Array<{ label: string; agg?: string }>,
@@ -409,11 +413,26 @@ export function availableCalcRefs(
 ): Array<{ label: string; kind: 'measure' | 'calc' }> {
   const refs: Array<{ label: string; kind: 'measure' | 'calc' }> = [];
   for (const v of values) {
-    refs.push({ label: `${v.label} (${v.agg || 'sum'})`, kind: 'measure' });
+    refs.push({ label: etiquetaVisibleMedida(v.label, v.agg), kind: 'measure' });
   }
   for (const c of calculated) {
     if (c.id === excludeCalcId) break;
     refs.push({ label: c.label, kind: 'calc' });
   }
   return refs;
+}
+
+const FUNCIONES_ES: Record<string, string> = {
+  sum: 'Suma', avg: 'Promedio', count: 'Conteo', count_distinct: 'Conteo sin repetir', min: 'Mínimo', max: 'Máximo',
+};
+
+/**
+ * El nombre con el que el backend rotula una medida: la suma y el conteo llevan solo el nombre de la medida;
+ * con otra función, «Promedio de total de pedidos». Misma regla que `services/reports/engine/etiquetas.js`.
+ */
+export function etiquetaVisibleMedida(nombre: string, agg?: string): string {
+  const a = agg || 'sum';
+  if (a === 'sum' || a === 'count') return nombre;
+  const minuscula = nombre ? nombre.charAt(0).toLowerCase() + nombre.slice(1) : nombre;
+  return `${FUNCIONES_ES[a] || a} de ${minuscula}`;
 }

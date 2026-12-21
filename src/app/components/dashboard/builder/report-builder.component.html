@@ -81,7 +81,7 @@
     <!-- Panel izquierdo: source + campos -->
     <aside class="panel-left">
       <div class="panel-section">
-        <label class="panel-label">Información de</label> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+        <label class="panel-label">Información de</label> <app-ayuda-campo texto="Qué parte de tu negocio quieres revisar: pedidos, productos, clientes, inventario o cartera. Cambia los datos que puedes usar abajo."></app-ayuda-campo> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
         <select class="panel-select" [ngModel]="source?.id" (ngModelChange)="selectSourceById($event)">
           <option *ngFor="let s of catalog" [value]="s.id">{{ cat(s.label) }}</option>
         </select>
@@ -89,7 +89,7 @@
       </div>
 
       <div class="panel-section" *ngIf="source">
-        <label class="panel-label">Datos para agrupar</label> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+        <label class="panel-label">Datos para agrupar</label> <app-ayuda-campo texto="Son las formas de separar tus cifras: por mes, por producto, por cliente, por canal… Arrástralos a «Agrupar por» o «Comparar por»."></app-ayuda-campo> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
         <ul class="field-list" cdkDropList id="palette" [cdkDropListData]="dimFields" [cdkDropListConnectedTo]="['rows-zone','cols-zone']" [cdkDropListSortingDisabled]="true">
           <li *ngFor="let d of dimFields"
               class="field-pill"
@@ -105,7 +105,7 @@
       </div>
 
       <div class="panel-section" *ngIf="source">
-        <label class="panel-label">Datos para medir</label> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+        <label class="panel-label">Datos para medir</label> <app-ayuda-campo texto="Son las cifras que quieres ver: cuánto vendiste, cuántos pedidos, cuántas unidades… Arrástralos a «Qué medir»."></app-ayuda-campo> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
         <ul class="field-list" cdkDropList id="palette-m" [cdkDropListData]="measFields" [cdkDropListConnectedTo]="['values-zone']" [cdkDropListSortingDisabled]="true">
           <li *ngFor="let m of measFields"
               class="field-pill is-measure"
@@ -128,7 +128,7 @@
           [cdkDropListData]="rows"
           [cdkDropListConnectedTo]="['cols-zone','values-zone','palette','palette-m']"
           (cdkDropListDropped)="drop($event,'rows')">
-          <h4 class="zone-title"><i class="fa fa-list me-1"></i> Agrupar por</h4> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+          <h4 class="zone-title"><i class="fa fa-list me-1"></i> Agrupar por <app-ayuda-campo texto="Una fila por cada valor. Por ejemplo, si agrupas por mes verás una fila por cada mes."></app-ayuda-campo></h4> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
           <div class="zone-content">
             <ng-container *ngIf="rows.length === 0">
               <span class="zone-empty">Arrastra un dato aquí</span> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
@@ -149,7 +149,7 @@
           [cdkDropListData]="cols"
           [cdkDropListConnectedTo]="['rows-zone','values-zone','palette','palette-m']"
           (cdkDropListDropped)="drop($event,'cols')">
-          <h4 class="zone-title"><i class="fa fa-columns me-1"></i> Comparar por</h4> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+          <h4 class="zone-title"><i class="fa fa-columns me-1"></i> Comparar por <app-ayuda-campo texto="Opcional. Pone cada valor en su propia columna, para compararlos lado a lado. Por ejemplo, un canal por columna."></app-ayuda-campo></h4> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
           <div class="zone-content">
             <ng-container *ngIf="cols.length === 0">
               <span class="zone-empty">Opcional · cada valor sale en su propia columna</span> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
@@ -171,7 +171,7 @@
           [cdkDropListConnectedTo]="['rows-zone','cols-zone','palette','palette-m']"
           (cdkDropListDropped)="drop($event,'values')">
           <h4 class="zone-title">
-            <i class="fa fa-bar-chart me-1"></i> Qué medir <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+            <i class="fa fa-bar-chart me-1"></i> Qué medir <app-ayuda-campo texto="Las cifras que se calculan para cada fila: la suma de lo vendido, el promedio por pedido, la cantidad de pedidos…"></app-ayuda-campo> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
             <button type="button" class="btn-calc-add" (click)="openCalcModal()" title="Crear una fórmula con los datos que estás midiendo"> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
               <i class="fa fa-calculator"></i> + Fórmula <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
             </button>
@@ -227,6 +227,11 @@
         <div *ngIf="!result && !running && !errorMsg && !corte && !avisoPesada && !estimando" class="result-empty">
           <i class="fa fa-area-chart"></i>
           <p>Arrastra los datos que quieres agrupar y medir. Después haz clic en <strong>Ejecutar</strong>.</p> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
+        </div>
+
+        <div *ngIf="!result && !running && !errorMsg && !corte && !avisoPesada && !estimando && !reportId" class="result-empty ejemplo-vacio"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <p>¿Primera vez? Mira un ejemplo ya armado: lo que vendes cada mes este año.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <button type="button" class="cfg-btn cfg-btn--sec rb-btn" (click)="probarEjemplo()"><i class="fa fa-magic me-1" aria-hidden="true"></i>Probar un ejemplo</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
         </div>
 
         <div *ngIf="running" class="result-empty" aria-live="polite">

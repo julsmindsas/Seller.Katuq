@@ -96,6 +96,11 @@ export interface ReportSpec {
    */
   periodo?: { desde: string; hasta: string; base?: 'entrega' | 'creacion' };
   /**
+   * Pide los nombres de negocio en las columnas («Total de pedidos», «Mes») en vez de los de siempre
+   * («Total pedido (sum)»). Las fórmulas guardadas siguen funcionando: cada columna trae `claveFormula`.
+   */
+  etiquetasNegocio?: boolean;
+  /**
    * Medidas calculadas — evaluadas en frontend tras recibir el result.
    * Persistidas en el SavedReport para que se restauren al reabrir.
    */
@@ -115,6 +120,8 @@ export interface ReportColumn {
   type: 'dimension' | 'measure';
   dataType: DimensionType;
   format?: 'number' | 'currency' | 'percent';
+  /** El nombre de siempre de la columna (`Total pedido (sum)`): lo que escriben las fórmulas guardadas. */
+  claveFormula?: string;
   /**
    * Eje al que pertenece esta columna en el ReportSpec original.
    * Permite a las vizualizaciones pivotar correctamente (row → eje Y de la tabla,
@@ -212,4 +219,6 @@ export interface SavedReport {
   visibleToRoles?: string[];
   createdAt?: string;
   updatedAt?: string;
+  /** Solo de lectura: lo calcula el servidor para quien pregunta (los correos de los demás no salen). */
+  esFavorito?: boolean;
 }
