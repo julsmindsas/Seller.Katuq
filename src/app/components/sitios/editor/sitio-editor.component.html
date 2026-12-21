@@ -1550,6 +1550,73 @@
             </p>
           </ng-container>
 
+          <!-- Ticket 1398 (L9): referidos -->
+          <ng-container *ngIf="b.tipo === 'referidos'">
+            <div class="campo">
+              <label>Título (opcional)</label>
+              <input type="text" [(ngModel)]="b.datos.titulo" (ngModelChange)="marcarSucio()" maxlength="120" placeholder="Regala $20.000 y recibe $20.000" />
+            </div>
+            <div class="campo">
+              <label>Texto corto (opcional)</label>
+              <input type="text" [(ngModel)]="b.datos.descripcion" (ngModelChange)="marcarSucio()" maxlength="300" />
+            </div>
+            <div class="campo-doble">
+              <div class="campo">
+                <label>Regalo para el amigo</label>
+                <select [(ngModel)]="b.datos.amigo.tipo" (ngModelChange)="marcarSucio()">
+                  <option value="monto">Pesos de descuento</option>
+                  <option value="porcentaje">Porcentaje (hasta 50 %)</option>
+                </select>
+              </div>
+              <div class="campo">
+                <label>Valor</label>
+                <input type="number" min="1" [ngModel]="b.datos.amigo.valor" (ngModelChange)="cambiarNumeroReferidos(b.datos.amigo, 'valor', $event, 1, b.datos.amigo.tipo === 'porcentaje' ? 50 : 5000000)" />
+              </div>
+            </div>
+            <div class="campo-doble">
+              <div class="campo">
+                <label>Regalo para quien invita</label>
+                <select [(ngModel)]="b.datos.referidor.tipo" (ngModelChange)="marcarSucio()">
+                  <option value="monto">Pesos de descuento</option>
+                  <option value="porcentaje">Porcentaje (hasta 50 %)</option>
+                </select>
+              </div>
+              <div class="campo">
+                <label>Valor</label>
+                <input type="number" min="1" [ngModel]="b.datos.referidor.valor" (ngModelChange)="cambiarNumeroReferidos(b.datos.referidor, 'valor', $event, 1, b.datos.referidor.tipo === 'porcentaje' ? 50 : 5000000)" />
+              </div>
+            </div>
+            <div class="campo-doble">
+              <div class="campo">
+                <label>Compra mínima ($)</label>
+                <input type="number" min="0" [ngModel]="b.datos.minimoCompra" (ngModelChange)="cambiarNumeroReferidos(b.datos, 'minimoCompra', $event, 0, 50000000)" />
+              </div>
+              <div class="campo">
+                <label>Amigos por código</label>
+                <input type="number" min="1" max="100" [ngModel]="b.datos.maxAmigos" (ngModelChange)="cambiarNumeroReferidos(b.datos, 'maxAmigos', $event, 1, 100)" />
+              </div>
+            </div>
+            <div class="campo campo--avanzado">
+              <label>Vence el (opcional)</label>
+              <input type="date" [(ngModel)]="b.datos.vence" (ngModelChange)="marcarSucio()" />
+            </div>
+            <div class="campo campo--avanzado">
+              <label>Texto del botón</label>
+              <input type="text" [(ngModel)]="b.datos.textoBoton" (ngModelChange)="marcarSucio()" maxlength="40" />
+            </div>
+            <p class="nota">
+              El código del amigo solo sirve en su primera compra y el regalo de quien invita se entrega cuando el pago del amigo queda aprobado.
+              Para que el amigo use el código, esta página necesita la tienda encendida (pestaña Tienda).
+            </p>
+            <div class="campo" *ngIf="sitio?.estado === 'publicado'">
+              <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="referidosOcupado" (click)="verResumenReferidos()">Ver cómo va</button>
+              <ng-container *ngIf="referidosResumen as r">
+                <small>{{ r.codigos }} personas pidieron su código · {{ r.amigos }} amigos compraron · {{ r.premiados }} regalos ganados ({{ r.premiosUsados }} ya usados)</small>
+                <small *ngFor="let f of r.top">{{ f.nombre || f.codigo }}: {{ f.amigos }} {{ f.amigos === 1 ? 'amigo' : 'amigos' }}</small>
+              </ng-container>
+            </div>
+          </ng-container>
+
           <!-- Compra por categoría -->
           <ng-container *ngIf="b.tipo === 'categorias'">
             <p class="nota">

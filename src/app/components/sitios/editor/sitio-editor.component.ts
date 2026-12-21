@@ -5,7 +5,7 @@ import { ToastrService } from "ngx-toastr";
 import Swal from "sweetalert2";
 import { environment } from "../../../../environments/environment";
 import { BloqueSitio } from "../../sitio-render/sitio-render.component";
-import { EstadoAB, PruebaAB } from "../sitios.service";
+import { EstadoAB, PruebaAB, ResumenReferidos } from "../sitios.service";
 import { BorradorGuardado, CategoriaSitio, ComparacionVersion, ContenidoSitio, CorreosTienda, CuponSitio, EstadoProveedorCuotas, OpttiaDelSitio, PaginaSitio, PromocionSitio, PropuestaDiseno, ProveedorCuotas, PermisosSitio, ProgramacionFallida, ProveedorReglasCuotas, ReglasCuotasRespuesta, ResenaSitio, Sitio, SitiosService, SolicitudTipoCliente, TemporadaComercial, TextoCorreo, TiendaSitio, VentaConfig } from "../sitios.service";
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from "@angular/platform-browser";
 import { SitioRenderComponent } from "../../sitio-render/sitio-render.component";
@@ -239,6 +239,12 @@ const CATALOGO_BLOQUES: { tipo: string; nombre: string; descripcion: string; ico
     nombre: "Sucursales",
     descripcion: "Tus sedes con horario, WhatsApp y cómo llegar",
     icono: "M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6",
+  },
+  {
+    tipo: "referidos",
+    nombre: "Referidos (regala y recibe)",
+    descripcion: "Cada cliente recibe su código; su amigo compra con descuento y él recibe su regalo",
+    icono: "M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z",
   },
   {
     tipo: "agenda",
@@ -787,6 +793,8 @@ const BLOQUE_NUEVO: { [tipo: string]: any } = {
   },
   ubicacion: { titulo: "Dónde estamos", direccion: "", ciudad: "", referencia: "", horario: "", mostrarMapa: false, nombreEnMapa: "" },
   sucursales: { titulo: "Nuestras sucursales", descripcion: "", usarPuntosDeRetiro: true, sedes: [] },
+  // Ticket 1398 (L9): programa de referidos.
+  referidos: { titulo: "", descripcion: "", amigo: { tipo: "monto", valor: 20000 }, referidor: { tipo: "monto", valor: 20000 }, minimoCompra: 0, maxAmigos: 10, vence: "", textoBoton: "Quiero mi código" },
   agenda: {
     titulo: "Agenda tu visita",
     descripcion: "Elige el día y la hora; te esperamos.",
@@ -1012,7 +1020,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
    * leerla entera; con familias, quien busca "algo para vender" mira una sola.
    */
   readonly FAMILIAS_BLOQUE: { nombre: string; tipos: string[] }[] = [
-    { nombre: "Para vender", tipos: ["catalogo", "productos", "destacado", "categorias", "buscador", "promo", "contador"] },
+    { nombre: "Para vender", tipos: ["catalogo", "productos", "destacado", "categorias", "buscador", "promo", "contador", "referidos"] },
     { nombre: "Para contarles", tipos: ["hero", "texto", "columnas", "seccion", "galeria", "imagen", "video", "banner", "resenas", "faq", "sobre", "comoComprar", "marcas", "instagram"] },
     { nombre: "Para que te escriban", tipos: ["whatsapp", "formulario", "suscripcion", "ubicacion", "sucursales", "agenda", "popup"] },
     { nombre: "Estructura", tipos: ["encabezado", "anuncio", "botones", "separador", "footer"] },
@@ -7126,6 +7134,26 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
       },
       error: (e) => { this.seoOcupado = false; this.seoAviso = (e && e.error && e.error.message) || "No se pudo preparar el texto."; },
     });
+  }
+
+  // ── Ticket 1398 (L9): resumen del programa de referidos ──
+  referidosResumen: ResumenReferidos | null = null;
+  referidosOcupado = false;
+
+  verResumenReferidos(): void {
+    if (this.referidosOcupado || !this.id) return;
+    this.referidosOcupado = true;
+    this.service.referidosResumen(this.id).subscribe({
+      next: (res) => { this.referidosOcupado = false; this.referidosResumen = res.data; },
+      error: () => { this.referidosOcupado = false; this.toastr.error("No se pudo leer el resumen de referidos."); },
+    });
+  }
+
+  /** Cambia un número del programa sin dejar pasar texto o valores fuera del rango que acepta el servidor. */
+  cambiarNumeroReferidos(datos: any, campo: string, valor: any, min: number, max: number): void {
+    const n = Math.round(Number(valor));
+    datos[campo] = Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : min;
+    this.marcarSucio();
   }
 
   // ── Ticket 1398 (KLAN-E4): tipos de landing (reserva, referidos, en vivo) ──

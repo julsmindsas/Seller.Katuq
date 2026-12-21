@@ -1198,6 +1198,7 @@ export class SitioRenderComponent implements OnChanges, OnInit, OnDestroy {
     // PLAN-V2 T03: los dos que este espejo no dibuja (salen como ficha del espejo), con su nombre.
     sucursales: "Sucursales",
     agenda: "Agenda de visitas",
+    referidos: "Referidos",
     footer: "Pie de página",
   };
 

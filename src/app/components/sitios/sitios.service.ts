@@ -337,6 +337,8 @@ export interface EstadoAB {
   versiones: { A: { visitas: number; contactos: number; pedidos: number; conversion: number }; B: { visitas: number; contactos: number; pedidos: number; conversion: number } };
   confianza: number; ganador: "" | "A" | "B"; mensaje: string; muestraSugerida: number;
 }
+/** Ticket 1398 (L9): resumen del programa de referidos de una landing. */
+export interface ResumenReferidos { codigos: number; amigos: number; premiados: number; premiosUsados: number; top: { codigo: string; nombre: string; amigos: number; premios: number }[] }
 /** Ticket 1397 (KLAN-E3). */
 export interface ResumenVisibilidadIA { medido: boolean; fecha?: string; tasaMencion?: number; tasaCita?: number; cambioMencion?: number | null; cambioCita?: number | null; serie?: { fecha: string; tasaMencion: number; tasaCita: number }[]; sugerencias?: string[] }
 export interface RendimientoBuscador { conectado: boolean; disponible?: boolean; motivo?: string; error?: string; propiedad?: string; desde?: string; hasta?: string; total?: { clics: number; impresiones: number }; paginas?: { pagina: string; clics: number; impresiones: number; ctr: number; posicion: number }[] }
@@ -779,6 +781,11 @@ export class SitiosService extends BaseService {
   }
   landingAplicarTipo(id: string, tipo: string, reemplazar: boolean): Observable<Respuesta<{ tipo: string; secciones: number; mensaje: string }>> {
     return this.post<Respuesta<{ tipo: string; secciones: number; mensaje: string }>>(`/v1/sites/${id}/landing-tipo`, { tipo, reemplazar });
+  }
+
+  /** Ticket 1398 (L9): cuántos códigos de referidos hay, cuántos amigos compraron y cuántos premios se dieron. */
+  referidosResumen(id: string): Observable<Respuesta<ResumenReferidos>> {
+    return this.get<Respuesta<ResumenReferidos>>(`/v1/sites/${id}/referidos`);
   }
 
   // ── Ticket 1397 (KLAN-E3): SEO y visibilidad en IA ──
