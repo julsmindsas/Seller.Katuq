@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ListaConfiguracion, ListaConfiguracionService } from './lista-configuracion.service';
+import { PoliticaContrasenaComponent } from './politica-contrasena.component';
 
 /**
  * Lista completa de configuración del comercio (ticket 1620): todo lo que se puede dejar listo, organizado como el
@@ -12,7 +13,7 @@ import { ListaConfiguracion, ListaConfiguracionService } from './lista-configura
 @Component({
   selector: 'app-lista-configuracion',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TranslateModule],
+  imports: [CommonModule, FormsModule, RouterModule, TranslateModule, PoliticaContrasenaComponent],
   templateUrl: './lista-configuracion.component.html',
   styleUrls: ['./lista-configuracion.component.scss'],
 })

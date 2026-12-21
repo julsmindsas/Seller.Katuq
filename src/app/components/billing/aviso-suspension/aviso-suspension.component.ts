@@ -23,10 +23,11 @@ const CLAVE = 'avisoSuspensionOcultoHasta';
     <div class="sus-franja" *ngIf="aviso?.mostrar && !oculto" role="alert" [class.sus-franja--pasada]="aviso?.fase === 'pasada'">
       <i class="fa fa-exclamation-circle sus-icono" aria-hidden="true"></i>
       <span class="sus-texto">
+        <ng-container *ngIf="aviso?.tarjetaFallida">{{ 'cobro.aviso.tarjeta' | translate }} </ng-container>
         <ng-container *ngIf="aviso?.fase === 'en_gracia'">{{ 'cobro.aviso.enGracia' | translate:{ dias: aviso?.diasRestantes } }}</ng-container>
         <ng-container *ngIf="aviso?.fase === 'pasada'">{{ 'cobro.aviso.pasada' | translate }}</ng-container>
       </span>
-      <a class="sus-btn" *ngIf="aviso?.enlacePago" [href]="aviso?.enlacePago" target="_blank" rel="noopener noreferrer">{{ 'cobro.aviso.pagar' | translate }}</a>
+      <a class="sus-btn" *ngIf="aviso?.enlacePago" [href]="aviso?.enlacePago" target="_blank" rel="noopener noreferrer">{{ (aviso?.tarjetaFallida ? 'cobro.aviso.pagarEnlace' : 'cobro.aviso.pagar') | translate }}</a>
       <a class="sus-btn" *ngIf="!aviso?.enlacePago" routerLink="/billing">{{ 'cobro.aviso.verFacturacion' | translate }}</a>
       <button type="button" class="sus-ocultar" (click)="ocultarHoy()">{{ 'cobro.aviso.manana' | translate }}</button>
     </div>

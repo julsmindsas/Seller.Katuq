@@ -15,6 +15,7 @@ import { FooterComponent } from './components/footer/footer.component';
 import { HeaderComponent } from './components/header/header.component';
 import { AvisoActualizacionComponent } from './components/aviso-actualizacion/aviso-actualizacion.component';
 import { AvisoSuspensionComponent } from '../components/billing/aviso-suspension/aviso-suspension.component';
+import { AvisoContrasenaComponent } from '../components/lista-configuracion/aviso-contrasena.component';
 import { ContentComponent } from './components/layout/content/content.component';
 import { FullComponent } from './components/layout/full/full.component';
 import { LoaderComponent } from './components/loader/loader.component';
@@ -145,6 +146,7 @@ import { IconoTablerComponent } from './icons/icono-tabler.component';
   ],
   imports: [
     AvisoSuspensionComponent,
+    AvisoContrasenaComponent,
     ImagenProductoPipe,
     CopMonedaPipe,
     // D-546: íconos Tabler del menú lateral (standalone).

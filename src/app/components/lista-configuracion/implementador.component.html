@@ -42,7 +42,8 @@
                 <li class="lc-item" *ngFor="let i of g.items" [class.lc-item--listo]="i.listo">
                   <i class="pi lc-item__icono" [ngClass]="i.listo ? 'pi-check-circle' : 'pi-circle'" aria-hidden="true"></i>
                   <span class="lc-item__texto">{{ i.titulo }}</span>
-                  <span class="cfg-pill cfg-pill--warn" *ngIf="i.critico && !i.listo">{{ 'listaConfiguracion.imprescindible' | translate }}</span>
+                  <span class="cfg-pill cfg-pill--info" *ngIf="i.opcional">{{ 'listaConfiguracion.opcional' | translate }}</span>
+            <span class="cfg-pill cfg-pill--warn" *ngIf="i.critico && !i.listo">{{ 'listaConfiguracion.imprescindible' | translate }}</span>
                 </li>
               </ul>
             </div>

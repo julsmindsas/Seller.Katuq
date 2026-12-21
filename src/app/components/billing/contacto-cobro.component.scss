@@ -14,3 +14,11 @@
   &:disabled { opacity: .7; }
   &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 1px; }
 }
+
+.cc-check { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; cursor: pointer; }
+.cc-check input { width: 18px; height: 18px; accent-color: $cfg-accent; }
+.cc-check__texto { color: $cfg-ink; font-size: 14px; font-weight: 600; }
+.cc-previa { margin-top: 16px; border: 1px solid $cfg-line-soft; border-radius: 16px; padding: 16px; background: $cfg-tint; }
+.cc-asunto { margin: 0 0 10px; color: $cfg-muted; font-size: 13px; }
+.cc-fuerte { color: $cfg-ink; font-size: inherit; font-weight: 800; }
+.cc-previa__cuerpo { background: #fff; border-radius: 11px; overflow: auto; max-width: 100%; }

@@ -6,6 +6,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { SharedModule } from '../../shared/shared.module';
 import { BillingComponent } from './billing.component';
 import { ContactoCobroComponent } from './contacto-cobro.component';
+import { ConsumoPlanComponent } from './consumo-plan/consumo-plan.component';
 import { OperadorKatuqGuard, ParametrosCobroComponent } from './parametros-cobro.component';
 
 const routes: Routes = [
@@ -23,6 +24,7 @@ const routes: Routes = [
     TooltipModule,
     SharedModule,
     ContactoCobroComponent,
+    ConsumoPlanComponent,
     ParametrosCobroComponent
   ]
 })

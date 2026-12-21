@@ -54,6 +54,7 @@
           <li class="lc-item" *ngIf="!soloPendientes || !i.listo" [class.lc-item--listo]="i.listo">
             <i class="pi lc-item__icono" [ngClass]="i.listo ? 'pi-check-circle' : 'pi-circle'" aria-hidden="true"></i>
             <span class="lc-item__texto">{{ i.titulo }}</span>
+            <span class="cfg-pill cfg-pill--info" *ngIf="i.opcional">{{ 'listaConfiguracion.opcional' | translate }}</span>
             <span class="cfg-pill cfg-pill--warn" *ngIf="i.critico && !i.listo">{{ 'listaConfiguracion.imprescindible' | translate }}</span>
             <a class="lc-item__enlace" *ngIf="!i.listo" [routerLink]="enlace(i.ruta)">{{ 'listaConfiguracion.configurar' | translate }}</a>
             <span class="lc-item__estado" *ngIf="i.listo">{{ 'listaConfiguracion.listo' | translate }}</span>
@@ -62,4 +63,7 @@
       </ul>
     </section>
   </ng-container>
+
+  <!-- Ticket 1620: caducidad de contraseña (apagada; solo Administrador) -->
+  <app-politica-contrasena></app-politica-contrasena>
 </div>
