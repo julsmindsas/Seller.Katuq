@@ -132,6 +132,7 @@ export function diaDeLaSemana(dia: string): string {
  * «Venta asistida» para el resto.
  */
 export function canalDe(p: any): string {
+  if (p?.routeSale) return 'Venta TAT';
   const nombreCanal = texto(p?.channel?.name);
   const deShopify =
     p?.cliente?.user_add === 'shopify-webhook' ||
