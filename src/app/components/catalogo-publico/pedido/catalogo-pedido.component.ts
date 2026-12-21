@@ -139,6 +139,8 @@ export class CatalogoPedidoComponent implements OnInit, OnDestroy {
   }
 
   precioDe(p: TarjetaV3): number { return this.sinIva && p.precioSinIva ? p.precioSinIva : p.precioConIva; }
+  get hayCuotas(): boolean { return this.productos.some((p) => !!p.cuota); }
+  get mesesCuotas(): number { return this.productos.find((p) => !!p.cuota)?.cuota?.meses || 12; }
   get hayIva(): boolean { return this.productos.some((p) => !!p.precioSinIva); }
 
   // ── «Avísame cuando llegue» (E6.4) ─────────────────────────────────────────

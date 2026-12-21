@@ -38,6 +38,8 @@ export interface CatalogoLink {
   slug?: string | null;
   usarMarca?: boolean;
   reservaHoras?: number;
+  /** KCAT-E6.5: umbral y cuotas de referencia; sin ellos valen $200.000 y 12 cuotas. */
+  cuotas?: { desde?: number; meses?: number };
   /** Solo viene en el detalle (`GET /:id`). */
   productos?: ProductoVitrina[];
 }
@@ -70,6 +72,7 @@ export interface ConfigCatalogo {
   slug?: string | null;
   usarMarca?: boolean | null;
   reservaHoras?: number | null;
+  cuotas?: { desde?: number | null; meses?: number | null } | null;
 }
 
 export interface NodoCategoria { nombre: string; clave: string; hijos: NodoCategoria[]; }

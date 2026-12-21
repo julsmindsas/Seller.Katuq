@@ -75,6 +75,7 @@
             <span class="kc-precio">{{ moneda(precioDe(p)) }}</span>
             <span class="kc-antes" *ngIf="p.precioAntes">{{ moneda(p.precioAntes) }}</span>
           </div>
+          <span class="kc-cuota" *ngIf="p.cuota" [title]="'Valor de referencia: precio ÷ ' + p.cuota.meses + ' cuotas. La cuota final y los intereses los define ' + p.cuota.proveedores.join(' o ') + '.'">Desde {{ moneda(p.cuota.mensual) }}/mes con {{ p.cuota.proveedores.join(' o ') }}</span>
           <span class="kc-nota" *ngIf="p.ivaIncluido && !sinIva">IVA incluido</span>
           <span class="kc-nota" *ngIf="sinIva && p.precioSinIva">Sin IVA</span>
           <span class="kc-promesa" *ngIf="p.tiempoEntrega">{{ p.tiempoEntrega }}</span>
@@ -107,6 +108,8 @@
         </div>
       </form>
     </div>
+
+    <p class="kc-nota" *ngIf="hayCuotas">«Desde $X/mes» es un valor de referencia (precio ÷ {{ mesesCuotas }} cuotas). La cuota final y los intereses los define el medio de pago al pagar.</p>
 
     <nav class="kc-paginas" *ngIf="paginas > 1" aria-label="Páginas">
       <button type="button" class="kc-btn kc-btn--sec" [disabled]="pagina <= 1" (click)="irAPagina(pagina - 1)">Anterior</button>

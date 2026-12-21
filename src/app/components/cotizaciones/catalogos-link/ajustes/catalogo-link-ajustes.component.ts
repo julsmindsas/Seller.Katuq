@@ -45,6 +45,8 @@ export class CatalogoLinkAjustesComponent implements OnInit, OnChanges, OnDestro
   sellerId = "";
   slug = "";
   reservaHoras: number | null = null;
+  cuotasDesde: number | null = null;
+  cuotasMeses: number | null = null;
   previa: PreviaSeleccion | null = null;
 
   private cambioSeleccion = new Subject<void>();
@@ -93,6 +95,8 @@ export class CatalogoLinkAjustesComponent implements OnInit, OnChanges, OnDestro
     this.sellerId = c.sellerId || "";
     this.slug = c.slug || "";
     this.reservaHoras = c.reservaHoras || null;
+    this.cuotasDesde = c.cuotas?.desde || null;
+    this.cuotasMeses = c.cuotas?.meses || null;
   }
 
   get esPedido(): boolean { return this.resultado === "pedido"; }
@@ -133,6 +137,7 @@ export class CatalogoLinkAjustesComponent implements OnInit, OnChanges, OnDestro
       sellerId: this.sellerId || null,
       slug: this.slug.trim().toLowerCase() || null,
       reservaHoras: this.reservaHoras && this.reservaHoras > 0 ? this.reservaHoras : null,
+      cuotas: this.cuotasDesde || this.cuotasMeses ? { desde: this.cuotasDesde || null, meses: this.cuotasMeses || null } : null,
     };
     if (this.categorias.size || this.excluidos.length || this.modoSeleccion === "dinamico") cfg.seleccion = this.seleccion();
     this.guardando = true;

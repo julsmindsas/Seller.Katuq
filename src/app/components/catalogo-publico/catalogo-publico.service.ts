@@ -129,6 +129,8 @@ export interface TarjetaV3 {
   productoId: string; titulo: string; referencia: string; imagen: string | null; precioConIva: number; precioAntes: number | null; descuentoPorcentaje: number | null;
   lista: string | null; ivaIncluido: boolean; tarifaIva?: number; precioSinIva?: number; disponible: boolean; nuevo?: boolean; tiempoEntrega?: string | null;
   etiquetas: string[]; destacado: boolean; badge: string; unidades?: number;
+  /** E6.5: cuota de referencia; solo viene si el canal tiene un medio de cuotas encendido y el precio llega al umbral. */
+  cuota?: { mensual: number; meses: number; proveedores: string[] };
 }
 export interface ListadoV3 { productos: TarjetaV3[]; total: number; pagina: number; porPagina: number; resultado: string; }
 export interface FichaV3 extends TarjetaV3 { imagenes: string[]; descripcion: string; cantidadMinima: number; preciosVolumen: { desde: number; hasta: number | null; precioConIva: number }[]; ivaIncluidoNota: string; }

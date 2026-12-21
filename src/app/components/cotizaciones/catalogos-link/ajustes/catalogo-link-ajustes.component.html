@@ -99,6 +99,17 @@
       </label>
     </div>
 
+    <div class="doble" *ngIf="esPedido">
+      <label class="campo"><span class="etiqueta">Mostrar «Desde $X/mes» desde (COP)</span>
+        <input class="entrada" type="number" min="50000" step="10000" [(ngModel)]="cuotasDesde" name="cuotasdesde" placeholder="200000" />
+        <span class="ayuda">Solo sale si tienes Addi o Wompi encendido para el catálogo por link en Configuración → Pagos.</span>
+      </label>
+      <label class="campo"><span class="etiqueta">Cuotas de referencia</span>
+        <input class="entrada" type="number" min="2" max="36" [(ngModel)]="cuotasMeses" name="cuotasmeses" placeholder="12" />
+        <span class="ayuda">Es el precio dividido en estas cuotas, solo como referencia: la cuota final la define el medio de pago.</span>
+      </label>
+    </div>
+
     <div class="cfg-acciones">
       <button type="button" class="cfg-btn" [disabled]="guardando" (click)="guardar()">{{ guardando ? 'Guardando…' : 'Guardar ajustes' }}</button>
     </div>

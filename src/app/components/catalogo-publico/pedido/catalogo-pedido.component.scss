@@ -97,3 +97,4 @@
 .kc-hoja { position: fixed; inset: 0; z-index: 50; background: rgba(33, 31, 58, 0.45); display: flex; align-items: flex-end; justify-content: center; }
 .kc-hoja-cont { width: 100%; max-width: 460px; background: #fff; border-radius: 20px 20px 0 0; padding: 20px 16px 24px; display: grid; gap: 12px; box-sizing: border-box; max-height: 90vh; overflow-y: auto; }
 @media (min-width: 720px) { .kc-hoja { align-items: center; } .kc-hoja-cont { border-radius: 20px; } }
+.kc-cuota { color: var(--kc-acento); font-size: 12.5px; font-weight: 700; letter-spacing: normal; }
