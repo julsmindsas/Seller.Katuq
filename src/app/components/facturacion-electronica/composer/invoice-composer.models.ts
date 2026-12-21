@@ -3,8 +3,14 @@ export interface ManualInvoiceItem {
   reference: string;
   quantity: number;
   unitPrice: number;
+  /** 0, 5 o 19 (IVA); con `taxType` 'excluido' o 'inc' va 0 y manda el tipo. */
   taxRate: number;
   discountPercent?: number;
+  /** FE-08: 'excluido' (sin IVA por ley, ZZ) o 'inc' (impuesto al consumo con `incRate`). Sin él, IVA por tarifa. */
+  taxType?: 'iva' | 'excluido' | 'inc';
+  incRate?: number;
+  /** FE-19: unidad de medida DIAN (UN/ECE); 'EA' = unidad. */
+  unitCode?: string;
 }
 
 export interface InvoiceConcept {
@@ -22,7 +28,26 @@ export interface ManualInvoice {
   addressIndex?: number;
   items: ManualInvoiceItem[];
   payment: { meansId: string; meansCode: string; dueDate?: string };
+  adjustments?: FiscalAdjustments;
 }
+
+export type RetentionType = 'reteFuente' | 'reteIva' | 'reteIca';
+/** FE-08 / FE-19: ajustes fiscales opcionales de la factura (el servidor valida cada uno). */
+export interface FiscalAdjustments {
+  retentions?: { type: RetentionType; percent: number }[];
+  prepaid?: { id: string; amount: number; date?: string }[];
+  export?: { currency: string; rate: number; countryCode: string };
+  globalDiscountPercent?: number;
+  charge?: { reason: 'Transporte' | 'Seguro' | 'Otros cargos'; amount: number };
+}
+
+export const UNIT_OPTIONS = [
+  { code: 'EA', label: 'Unidad' }, { code: 'KGM', label: 'Kilogramo' }, { code: 'GRM', label: 'Gramo' }, { code: 'LTR', label: 'Litro' },
+  { code: 'MTR', label: 'Metro' }, { code: 'MTK', label: 'Metro cuadrado' }, { code: 'HUR', label: 'Hora' }, { code: 'DAY', label: 'Día' },
+  { code: 'MON', label: 'Mes' }, { code: 'SET', label: 'Juego' }, { code: 'PR', label: 'Par' }, { code: 'BX', label: 'Caja' }, { code: 'DZN', label: 'Docena' },
+];
+export const RETENTION_LABELS: Record<RetentionType, string> = { reteFuente: 'ReteFuente', reteIva: 'ReteIVA', reteIca: 'ReteICA' };
+export const CHARGE_REASONS = ['Transporte', 'Seguro', 'Otros cargos'];
 
 export const MAX_INVOICE_OBSERVATIONS_LENGTH = 1000;
 /**
@@ -49,7 +74,10 @@ export interface InvoicePreview {
   };
   lines: { id: number; description: string; quantity: number; unitPrice: number;
     lineExtension: number; ivaPct: number; taxAmount: number; discountPercent?: number; discountAmount?: number }[];
-  totals: { lineExtension: number; taxTotal: number; allowanceTotal: number; chargeTotal: number; payable: number };
+  totals: { lineExtension: number; taxTotal: number; allowanceTotal: number; chargeTotal: number; payable: number;
+    incTotal?: number; prepaidTotal?: number; retentionTotal?: number; netPayable?: number };
+  retentions?: { type: string; name: string; percent: number; base: number; amount: number }[];
+  export?: { currency: string; rate: number };
   payment: { meansId: string; meansCode: string; dueDate?: string };
 }
 
@@ -91,20 +119,33 @@ export const PAYMENT_METHODS = [
 ];
 
 // Mismo redondeo por línea que ublInvoiceMapper; el servidor confirma el total.
-export function invoiceTotals(items: ManualInvoiceItem[]): { subtotal: number; tax: number; total: number; discount: number } {
+export function invoiceTotals(items: ManualInvoiceItem[], adj?: FiscalAdjustments | null): { subtotal: number; tax: number; total: number; discount: number; inc: number; charge: number; prepaid: number; payable: number; retention: number; net: number } {
   const round = (value: number) => Math.round(value * 100) / 100;
+  const global = Math.min(99.99, Math.max(0, Number(adj?.globalDiscountPercent) || 0));
   let subtotal = 0;
   let tax = 0;
   let discount = 0;
+  let inc = 0;
   for (const item of items) {
     const gross = round((Number(item.quantity) || 0) * (Number(item.unitPrice) || 0));
-    const reduction = round(gross * Math.min(99.99, Math.max(0, Number(item.discountPercent) || 0)) / 100);
+    // El descuento general se compone con el de la línea, igual que en el servidor: 1 − (1 − d)(1 − g).
+    const own = Math.min(99.99, Math.max(0, Number(item.discountPercent) || 0));
+    const pct = global ? Math.min(99.99, round(100 - (100 - own) * (100 - global) / 100)) : own;
+    const reduction = round(gross * pct / 100);
     const base = round(gross - reduction);
     discount += reduction;
     subtotal += base;
-    tax += round(base * (Number(item.taxRate) || 0) / 100);
+    if (item.taxType === 'inc') inc += round(base * (Number(item.incRate) || 0) / 100);
+    else if (item.taxType !== 'excluido') tax += round(base * (Number(item.taxRate) || 0) / 100);
   }
-  return { subtotal: round(subtotal), tax: round(tax), total: round(subtotal + tax), discount: round(discount) };
+  subtotal = round(subtotal); tax = round(tax); inc = round(inc);
+  const total = round(subtotal + tax + inc);
+  const charge = round(Number(adj?.charge?.amount) || 0);
+  const prepaid = round((adj?.prepaid || []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0));
+  const payable = round(total + charge - prepaid);
+  // Retenciones informativas (Anexo Técnico FEV 1.9): ReteFuente y ReteICA sobre el subtotal; ReteIVA sobre el IVA. No cambian lo que se paga en la factura.
+  const retention = round((adj?.retentions || []).reduce((sum, r) => sum + round((r.type === 'reteIva' ? tax : subtotal) * (Number(r.percent) || 0) / 100), 0));
+  return { subtotal, tax, total, discount: round(discount), inc, charge, prepaid, payable, retention, net: round(payable - retention) };
 }
 
 /** Fecha de hoy en Colombia (UTC-5) como 'AAAA-MM-DD'; mismo criterio del servidor para «de hoy en adelante». */

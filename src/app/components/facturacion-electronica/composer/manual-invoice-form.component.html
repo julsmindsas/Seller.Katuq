@@ -20,10 +20,16 @@
           <thead><tr><th class="concept-head">{{ 'facturacionElectronica.manualInvoiceForm.productoOServicio' | translate }}</th><th class="text-center">{{ 'facturacionElectronica.manualInvoiceForm.cant' | translate }}</th><th class="text-end">{{ 'facturacionElectronica.manualInvoiceForm.valorSinIva' | translate }}</th><th class="text-center">{{ 'facturacionElectronica.invoiceComposer.iva' | translate }}</th><th class="text-center">{{ 'facturacionElectronica.manualInvoiceForm.desc' | translate }}</th><th class="text-end total-head">{{ 'facturacionElectronica.invoiceComposer.total' | translate }}</th><th class="acciones-cell"><span class="visually-hidden">{{ 'facturacionElectronica.manualInvoiceForm.acciones' | translate }}</span></th></tr></thead>
           <tbody><tr *ngFor="let item of items.controls; let i = index" [formGroupName]="i">
             <td class="concept-cell" data-label="Producto o servicio"><app-invoice-concept-picker [item]="item" [companyId]="companyId" [disabled]="disabled" [index]="i" (chosen)="clearSuggestion(item)"></app-invoice-concept-picker>
-              <small class="field-error" *ngIf="invalid('items.' + i + '.description')">{{ 'facturacionElectronica.manualInvoiceForm.escribeElProductoOServicio' | translate }}</small></td>
+              <small class="field-error" *ngIf="invalid('items.' + i + '.description')">{{ 'facturacionElectronica.manualInvoiceForm.escribeElProductoOServicio' | translate }}</small>
+              <div class="aj-linea">
+                <label class="aj-mini"><span>{{ 'facturacionElectronica.ajustes.unidad' | translate }}</span>
+                  <select class="form-select" formControlName="unitCode" [attr.aria-label]="'facturacionElectronica.ajustes.unidadDelConcepto' | translate:{numero: i + 1}"><option *ngFor="let u of unitOptions" [value]="u.code">{{ u.label }}</option></select></label>
+                <label class="aj-mini" *ngIf="taxChoiceIs(item, 'inc')"><span>{{ 'facturacionElectronica.ajustes.tarifaInc' | translate }}</span>
+                  <input class="form-control" type="number" min="0.01" max="100" step="0.01" formControlName="incRate" [class.is-invalid]="invalid('items.' + i + '.incRate') || (taxChoiceIs(item, 'inc') && !item.get('incRate')?.value && attempted)"></label>
+              </div></td>
             <td data-label="Cantidad"><input class="form-control number-input" type="number" min="0.001" max="1000000" step="0.001" formControlName="quantity" [class.is-invalid]="invalid('items.' + i + '.quantity')" [attr.aria-label]="'facturacionElectronica.manualInvoiceForm.cantidadDelConcepto' | translate:{numero: i + 1}"></td>
             <td data-label="Valor sin IVA"><div class="price-field" [class.is-filled]="item.get('unitPrice')?.value > 0" [class.is-invalid]="invalid('items.' + i + '.unitPrice')"><span>$</span><input class="form-control price-input" type="number" min="0.01" max="1000000000" step="0.01" formControlName="unitPrice" [attr.aria-label]="'facturacionElectronica.manualInvoiceForm.valorSinIvaDelConcepto' | translate:{numero: i + 1}" placeholder="0"></div></td>
-            <td data-label="IVA"><select class="form-select tax-input" formControlName="taxRate" (change)="clearSuggestion(item)" [class.is-suggested]="taxSuggested(item)" [class.is-invalid]="invalid('items.' + i + '.taxRate')" [attr.aria-label]="'facturacionElectronica.manualInvoiceForm.ivaDelConcepto' | translate:{numero: i + 1}"><option [ngValue]="null">{{ 'facturacionElectronica.manualInvoiceForm.elige' | translate }}</option><option [ngValue]="0">0 %</option><option [ngValue]="5">5 %</option><option [ngValue]="19">19 %</option></select>
+            <td data-label="IVA"><select class="form-select tax-input" formControlName="taxRate" (change)="clearSuggestion(item)" [class.is-suggested]="taxSuggested(item)" [class.is-invalid]="invalid('items.' + i + '.taxRate')" [attr.aria-label]="'facturacionElectronica.manualInvoiceForm.ivaDelConcepto' | translate:{numero: i + 1}"><option [ngValue]="null">{{ 'facturacionElectronica.manualInvoiceForm.elige' | translate }}</option><option [ngValue]="0">0 %</option><option [ngValue]="5">5 %</option><option [ngValue]="19">19 %</option><option [ngValue]="'excluido'">{{ 'facturacionElectronica.ajustes.excluido' | translate }}</option><option [ngValue]="'inc'">{{ 'facturacionElectronica.ajustes.inc' | translate }}</option></select>
               <small class="tax-suggested" *ngIf="taxSuggested(item)">{{ 'facturacionElectronica.manualInvoiceForm.ivaSugerido' | translate }}</small></td>
             <td data-label="Desc. %"><input class="form-control discount-input" type="number" min="0" max="99.99" step="0.01" formControlName="discountPercent" [class.is-invalid]="invalid('items.' + i + '.discountPercent')" [attr.aria-label]="'facturacionElectronica.manualInvoiceForm.descuentoPorcentualDelConcepto' | translate:{numero: i + 1}">
               <small class="field-error" *ngIf="invalid('items.' + i + '.discountPercent')">{{ 'facturacionElectronica.manualInvoiceForm.de0A9999' | translate }}</small></td>
@@ -83,6 +89,61 @@
           </div>
           <small class="field-hint" *ngIf="recalledMethod && meansCode === recalledMethod"><i class="pi pi-history" aria-hidden="true"></i> {{ 'facturacionElectronica.manualInvoiceForm.medioDePagoRecordado' | translate }}</small>
           <small class="field-error" *ngIf="invalid('payment.meansCode')">{{ 'facturacionElectronica.manualInvoiceForm.eligeElMedioDePago' | translate }}</small>
+        </div>
+      </div>
+    </section>
+    <section class="invoice-panel aj-panel" formGroupName="adjustments">
+      <button type="button" class="aj-toggle" [attr.aria-expanded]="adjustmentsOpen" (click)="adjustmentsOpen = !adjustmentsOpen">
+        <span class="step-dot step-dot--muted"><i class="pi pi-sliders-h" aria-hidden="true"></i></span>
+        <span class="aj-toggle__text"><b>{{ 'facturacionElectronica.ajustes.titulo' | translate }}</b> <span class="composer-chip composer-chip--muted">{{ 'facturacionElectronica.invoiceComposer.opcional' | translate }}</span>
+          <small>{{ 'facturacionElectronica.ajustes.subtitulo' | translate }}</small></span>
+        <span class="composer-chip composer-chip--ready" *ngIf="adjustmentsCount">{{ adjustmentsCount }}</span>
+        <i class="pi" [ngClass]="adjustmentsOpen ? 'pi-chevron-up' : 'pi-chevron-down'" aria-hidden="true"></i>
+      </button>
+      <div class="aj-body" *ngIf="adjustmentsOpen">
+        <div class="aj-grupo">
+          <h4>{{ 'facturacionElectronica.ajustes.valoresTitulo' | translate }}</h4>
+          <label class="aj-check"><input type="checkbox" formControlName="pricesIncludeTax"> {{ 'facturacionElectronica.ajustes.valoresConIva' | translate }}</label>
+          <small class="field-hint" *ngIf="form.get('adjustments.pricesIncludeTax')?.value">{{ 'facturacionElectronica.ajustes.valoresConIvaAyuda' | translate }}</small>
+          <div class="aj-fila">
+            <label class="aj-campo"><span>{{ 'facturacionElectronica.ajustes.descuentoGeneral' | translate }}</span>
+              <input class="form-control" type="number" min="0" max="99.99" step="0.01" formControlName="globalDiscountPercent" [class.is-invalid]="invalid('adjustments.globalDiscountPercent')"></label>
+            <label class="aj-campo"><span>{{ 'facturacionElectronica.ajustes.cargoMotivo' | translate }}</span>
+              <select class="form-select" formControlName="chargeReason"><option *ngFor="let r of chargeReasons" [value]="r">{{ r }}</option></select></label>
+            <label class="aj-campo"><span>{{ 'facturacionElectronica.ajustes.cargoValor' | translate }}</span>
+              <input class="form-control" type="number" min="0" step="0.01" formControlName="chargeAmount"></label>
+            <label class="aj-campo"><span>{{ 'facturacionElectronica.ajustes.anticipo' | translate }}</span>
+              <input class="form-control" type="number" min="0" step="0.01" formControlName="prepaidAmount"></label>
+          </div>
+          <small class="field-hint">{{ 'facturacionElectronica.ajustes.cargoAyuda' | translate }}</small>
+        </div>
+        <div class="aj-grupo">
+          <h4>{{ 'facturacionElectronica.ajustes.retencionesTitulo' | translate }}</h4>
+          <p class="field-hint">{{ 'facturacionElectronica.ajustes.retencionesAyuda' | translate }}</p>
+          <div class="aj-sugerencia" *ngIf="suggestedRetentions.length">
+            <i class="pi pi-history" aria-hidden="true"></i>
+            <span>{{ 'facturacionElectronica.ajustes.retencionesSugeridas' | translate }}
+              <ng-container *ngFor="let r of suggestedRetentions; let last = last">{{ retentionLabels[r.type] }} {{ r.percent }} %{{ last ? '' : ', ' }}</ng-container></span>
+            <button type="button" class="btn btn-soft" (click)="applySuggestedRetentions()">{{ 'facturacionElectronica.ajustes.usarEstas' | translate }}</button>
+          </div>
+          <div class="aj-fila">
+            <label class="aj-campo" *ngFor="let t of retentionTypes"><span>{{ retentionLabels[t] }} %</span>
+              <input class="form-control" type="number" min="0" max="100" step="0.01" [formControlName]="t" [class.is-invalid]="invalid('adjustments.' + t)"></label>
+          </div>
+          <div class="aj-neto" *ngIf="totals.retention > 0">
+            <span>{{ 'facturacionElectronica.ajustes.netoARecibir' | translate }}</span><b>{{ totals.net | copMoneda }}</b>
+            <small>{{ 'facturacionElectronica.ajustes.netoAyuda' | translate }}</small>
+          </div>
+        </div>
+        <div class="aj-grupo">
+          <h4>{{ 'facturacionElectronica.ajustes.exportacionTitulo' | translate }}</h4>
+          <label class="aj-check"><input type="checkbox" formControlName="exportOn"> {{ 'facturacionElectronica.ajustes.esExportacion' | translate }}</label>
+          <div class="aj-fila" *ngIf="form.get('adjustments.exportOn')?.value">
+            <label class="aj-campo"><span>{{ 'facturacionElectronica.ajustes.moneda' | translate }}</span><input class="form-control" type="text" maxlength="3" formControlName="exportCurrency"></label>
+            <label class="aj-campo"><span>{{ 'facturacionElectronica.ajustes.tasa' | translate }}</span><input class="form-control" type="number" min="0.01" step="0.01" formControlName="exportRate"></label>
+            <label class="aj-campo"><span>{{ 'facturacionElectronica.ajustes.pais' | translate }}</span><input class="form-control" type="text" maxlength="2" formControlName="exportCountry" placeholder="US"></label>
+          </div>
+          <small class="field-hint" *ngIf="form.get('adjustments.exportOn')?.value">{{ 'facturacionElectronica.ajustes.exportacionAyuda' | translate }}</small>
         </div>
       </div>
     </section>
