@@ -11,6 +11,7 @@ import { environment } from '../../../../environments/environment';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { SubscriptionService } from '../subscription.service';
 import { AILimitsService } from '../ai-limits.service';
+import { VentasTatOfflineService } from '../ventas-tat/ventas-tat-offline.service';
 
 // Importar interfaces para paginación optimizada
 import { PaginatedOrdersResponse, PaginatedOrdersRequest } from '../../../components/despachos/interfaces/paginated-orders.interface';
@@ -309,7 +310,41 @@ export class VentasService extends BaseService {
     return this.post<any>('/v1/descuentos-promociones/aplicar-codigo', payload);
   }
 
+  /**
+   * Ventas TAT: si la venta se abrió desde una visita (`routeSaleCtx` en sessionStorage), el pedido lleva el id de la
+   * visita. El servidor arma y valida el bloque `routeSale` (visita del vendedor, tienda, mínimo, crédito, vehículo).
+   */
+  private aplicarVisitaTat(orderTemplate: { order: Pedido; emailHtml?: any }): void {
+    try {
+      const raw = sessionStorage.getItem('routeSaleCtx');
+      if (!raw) return;
+      const ctx = JSON.parse(raw);
+      const o: any = orderTemplate.order;
+      if (!ctx?.visitId || String(o?.cliente?.documento || '') !== String(ctx.documento || '')) return;
+      o.routeSale = { visitId: ctx.visitId, mode: ctx.mode === 'van_sale' ? 'van_sale' : 'presale' };
+      if (ctx.mode === 'van_sale' && ctx.vehicleCode) o.bodegaId = ctx.vehicleCode;
+    } catch { /* sin contexto TAT: venta normal */ }
+  }
+
+  /**
+   * Ventas TAT sin señal: el pedido de una visita queda en la cola del teléfono y se envía al volver la conexión; el servidor
+   * lo valida entonces (mínimo, crédito, existencias, vehículo). Fuera de Ventas TAT no cambia nada.
+   */
+  private encolarPedidoTatSinSenal(orderTemplate: { order: Pedido; emailHtml?: any }): boolean {
+    try {
+      const raw = sessionStorage.getItem('routeSaleCtx');
+      const o: any = orderTemplate.order;
+      if (!raw || navigator.onLine || !o?.routeSale?.visitId) return false;
+      const ctx = JSON.parse(raw);
+      const cola = this.injector.get(VentasTatOfflineService);
+      cola.encolar('order', `Pedido · ${o?.cliente?.nombres_completos || 'tienda'}`, ctx.visitId, { order: o, emailHtml: orderTemplate.emailHtml, mode: ctx.mode === 'van_sale' ? 'van_sale' : 'presale' });
+      return true;
+    } catch { return false; }
+  }
+
   createOrder(orderTemplate: { order: Pedido; emailHtml?: any }) {
+    this.aplicarVisitaTat(orderTemplate);
+    if (this.encolarPedidoTatSinSenal(orderTemplate)) return of({ success: true, offlineQueued: true, order: { nroPedido: 'EN COLA' } } as any);
     return this.post<any>('/v1/orders/create', orderTemplate).pipe(
       catchError((error) => {
         // Interceptar error de límite de pedidos

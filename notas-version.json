@@ -385,5 +385,7 @@
   {"fecha": "2026-12-21T22:50:42.000Z", "tipo": "NUEVO", "modulos": ["cartera", "facturacion-electronica"], "texto": "Ahora tus clientes pueden pagar sus facturas en línea, una o varias a la vez, y el pago se aplica solo en Cartera. Actívalo en Cartera, pestaña «Pagos de clientes»."},
   {"fecha": "2026-12-21T22:50:42.000Z", "tipo": "NUEVO", "modulos": ["cartera"], "texto": "Ahora tus clientes pueden entrar a su cuenta con un código por correo para ver sus facturas y pedidos, subir comprobantes y pedir su factura."},
   {"fecha": "2026-12-21T22:50:42.000Z", "tipo": "MEJORA", "modulos": ["extras/formasPago", "facturacion-electronica"], "texto": "Ahora puedes marcar qué formas de pago salen en tus facturas: tu número de cuenta aparece en el PDF y en el correo."},
-  {"fecha": "2026-12-21T22:50:42.000Z", "tipo": "NUEVO", "modulos": ["integrations"], "texto": "Ahora puedes conectar tu cuenta de ePayco para cobrar en línea."}
+  {"fecha": "2026-12-21T22:50:42.000Z", "tipo": "NUEVO", "modulos": ["integrations"], "texto": "Ahora puedes conectar tu cuenta de ePayco para cobrar en línea."},
+  {"fecha": "2026-12-21T20:00:00Z", "tipo": "NUEVO", "modulos": ["ventas/ruta-tat"], "texto": "Nueva venta tienda a tienda: tus vendedores visitan su ruta desde el celular, toman pedidos, cobran cartera, registran devoluciones y cierran el día con su liquidación, y tú lo sigues en el tablero de rutas."},
+  {"fecha": "2026-12-21T21:00:00Z", "tipo": "MEJORA", "modulos": ["ventas/ruta-tat"], "texto": "En Ventas por ruta ahora puedes definir comisiones por vendedor, ruta y categoría, ver «lo que llevo» en Mi ruta, y seguir trabajando si se va la señal: lo que hagas se envía solo al volver la conexión."}
 ]

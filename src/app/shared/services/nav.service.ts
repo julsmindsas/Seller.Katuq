@@ -142,6 +142,8 @@ export class NavService implements OnDestroy {
   private landingsV2Prendido = false;
   // Productos y proveedores (D-826): bandera `comprasV2`. Último valor con el que se filtró el menú.
   private comprasV2Prendido = false;
+  // Ventas TAT (ruta tienda a tienda): bandera `routeSales`. Último valor con el que se filtró el menú.
+  private routeSalesPrendido = false;
   // Buzón de TikTok (D-709): bandera `tiktokMensajes`. Último valor con el que se filtró el menú.
   private tiktokPrendido = false;
   // Bandeja única (conv-bandeja-unica): bandera `bandejaUnica`. Último valor con el que se filtró el menú.
@@ -314,6 +316,15 @@ export class NavService implements OnDestroy {
       .pipe(takeUntil(this.unsubscriber))
       .subscribe((prendida) => {
         if (prendida !== this.comprasV2Prendido) {
+          this.filterMenuItemsByAuthorization();
+        }
+      });
+
+    this.features
+      .isEnabled$("routeSales")
+      .pipe(takeUntil(this.unsubscriber))
+      .subscribe((prendida) => {
+        if (prendida !== this.routeSalesPrendido) {
           this.filterMenuItemsByAuthorization();
         }
       });
@@ -658,6 +669,8 @@ export class NavService implements OnDestroy {
       this.landingsV2Prendido = this.features.isEnabled("landingsV2");
       // Productos y proveedores (D-826): igual, con `comprasV2`.
       this.comprasV2Prendido = this.features.isEnabled("comprasV2");
+      // Ventas TAT: igual, con `routeSales`.
+      this.routeSalesPrendido = this.features.isEnabled("routeSales");
       // Buzón de TikTok (D-709): igual, con su bandera.
       this.tiktokPrendido = this.features.isEnabled("tiktokMensajes");
       // Bandeja única: igual, con su bandera.
@@ -668,6 +681,7 @@ export class NavService implements OnDestroy {
     const ayudaPrendida = todasLasBanderas || this.ayudaPrendida;
     const landingsV2Prendido = todasLasBanderas || this.landingsV2Prendido;
     const comprasV2Prendido = todasLasBanderas || this.comprasV2Prendido;
+    const routeSalesPrendido = todasLasBanderas || this.routeSalesPrendido;
     const tiktokPrendido = todasLasBanderas || this.tiktokPrendido;
     const bandejaPrendida = todasLasBanderas || this.bandejaPrendida;
 
@@ -742,6 +756,12 @@ export class NavService implements OnDestroy {
 
           // Productos y proveedores (D-826): sin la bandera `comprasV2` no se ofrece.
           if (child.path === "compras/productos-proveedores" && !comprasV2Prendido) return false;
+
+          // Ventas TAT: sin la bandera `routeSales` no se ofrece nada; la configuración es solo de la familia Administrador.
+          if (child.path.startsWith("ventas/ruta-tat")) {
+            if (!routeSalesPrendido) return false;
+            if (child.path === "ventas/ruta-tat/configuracion" && !NavService.esRolAdministrador(user.rol) && !isSuperAdmin) return false;
+          }
 
           // Filtros normales de autorización y roles
           return (
@@ -959,6 +979,11 @@ export class NavService implements OnDestroy {
         { path: "ventas/venta-asistida", title: "Venta asistida", type: "link", icon: "shopping-bag", permisoPrevio: "ventas/crear-ventas" },
         { path: "ventas/carga-ventas", title: "Venta masiva", previousTitle: "Ventas masivas", type: "link", icon: "upload" },
         { path: "ventas/ventas-pos", title: "POS", previousTitle: "Ventas POS", type: "link", icon: "monitor" },
+        // Ventas TAT (tienda a tienda). Solo con la bandera `routeSales`; cada pantalla la ve el rol que la tenga en su menú.
+        { path: "ventas/ruta-tat", title: "Mi ruta", type: "link", icon: "map-pin" },
+        { path: "ventas/ruta-tat/reparto", title: "Reparto de ruta", type: "link", icon: "truck" },
+        { path: "ventas/ruta-tat/tablero", title: "Tablero de rutas", type: "link", icon: "bar-chart-2" },
+        { path: "ventas/ruta-tat/configuracion", title: "Configurar rutas", type: "link", icon: "settings", inheritsPermissionFrom: "ventas/ruta-tat/tablero" },
       ],
     },
     {
