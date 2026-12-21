@@ -309,7 +309,24 @@ export class VentasService extends BaseService {
     return this.post<any>('/v1/descuentos-promociones/aplicar-codigo', payload);
   }
 
+  /**
+   * Ventas TAT: si la venta se abrió desde una visita (`routeSaleCtx` en sessionStorage), el pedido lleva el id de la
+   * visita. El servidor arma y valida el bloque `routeSale` (visita del vendedor, tienda, mínimo, crédito, vehículo).
+   */
+  private aplicarVisitaTat(orderTemplate: { order: Pedido; emailHtml?: any }): void {
+    try {
+      const raw = sessionStorage.getItem('routeSaleCtx');
+      if (!raw) return;
+      const ctx = JSON.parse(raw);
+      const o: any = orderTemplate.order;
+      if (!ctx?.visitId || String(o?.cliente?.documento || '') !== String(ctx.documento || '')) return;
+      o.routeSale = { visitId: ctx.visitId, mode: ctx.mode === 'van_sale' ? 'van_sale' : 'presale' };
+      if (ctx.mode === 'van_sale' && ctx.vehicleCode) o.bodegaId = ctx.vehicleCode;
+    } catch { /* sin contexto TAT: venta normal */ }
+  }
+
   createOrder(orderTemplate: { order: Pedido; emailHtml?: any }) {
+    this.aplicarVisitaTat(orderTemplate);
     return this.post<any>('/v1/orders/create', orderTemplate).pipe(
       catchError((error) => {
         // Interceptar error de límite de pedidos
