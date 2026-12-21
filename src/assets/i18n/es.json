@@ -4035,7 +4035,7 @@
   "tesoreria.revisarPago.rechazar": "Rechazar",
   "tesoreria.revisarPago.aprobar": "Aprobar",
   "tesoreria.revisarPago.confirmarRechazo": "Confirmar rechazo",
-  "tesoreria.abrirPedido": "Abrir el pedido {nroPedido}",
+  "tesoreria.abrirPedido": "Abrir el pedido {{nroPedido}}",
   "tesoreria.tablaPagosPedidos.nroDePedidoONombre": "Nro. de pedido o nombre del cliente",
   "tesoreria.tablaPagosPedidos.todas": "Todas",
   "tesoreria.tablaPagosPedidos.mostrandoFirstALastDe": "Mostrando {first} a {last} de {totalRecords} pedidos",

@@ -4035,7 +4035,7 @@
     "tesoreria.revisarPago.rechazar": "Ablehnen",
     "tesoreria.revisarPago.aprobar": "Genehmigen",
     "tesoreria.revisarPago.confirmarRechazo": "Ablehnung bestätigen",
-  "tesoreria.abrirPedido": "Bestellung {nroPedido} öffnen",
+  "tesoreria.abrirPedido": "Bestellung {{nroPedido}} öffnen",
   "tesoreria.tablaPagosPedidos.nroDePedidoONombre": "Bestellnummer oder Name des Kunden",
     "tesoreria.tablaPagosPedidos.todas": "Alle",
     "tesoreria.tablaPagosPedidos.mostrandoFirstALastDe": "{first} bis {last} von {totalRecords} Bestellungen",

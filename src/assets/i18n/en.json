@@ -4215,7 +4215,7 @@
   "tesoreria.revisarPago.rechazar": "Reject",
   "tesoreria.revisarPago.aprobar": "Approve",
   "tesoreria.revisarPago.confirmarRechazo": "Confirm rejection",
-  "tesoreria.abrirPedido": "Open order {nroPedido}",
+  "tesoreria.abrirPedido": "Open order {{nroPedido}}",
   "tesoreria.tablaPagosPedidos.nroDePedidoONombre": "Order number or customer name",
   "tesoreria.tablaPagosPedidos.todas": "All",
   "tesoreria.tablaPagosPedidos.mostrandoFirstALastDe": "Showing {first} to {last} of {totalRecords} orders",
