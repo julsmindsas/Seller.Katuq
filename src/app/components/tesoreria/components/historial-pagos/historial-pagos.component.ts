@@ -65,6 +65,50 @@ export class HistorialPagosComponent implements OnChanges, OnDestroy {
     this.search$
       .pipe(debounceTime(350), takeUntil(this.destroy$))
       .subscribe(() => this.applyFilters());
+    // Ticket 1452: «Cerrar con ajuste» solo aparece si el comercio tiene el ajuste al peso activo.
+    this.treasury.getAjusteAlPesoConfig().pipe(takeUntil(this.destroy$)).subscribe({
+      next: (c) => (this.ajusteActivo = !!(c && c.habilitada && c.activo)),
+      error: () => (this.ajusteActivo = false),
+    });
+  }
+
+  /** Ticket 1452: el ajuste al peso está activo para el comercio. */
+  ajusteActivo = false;
+  cerrandoAjuste: string | null = null;
+
+  sePuedeCerrarConAjuste(item: any): boolean {
+    return this.ajusteActivo && !!item?.orderId && item.estadoVerificacion === 'Aprobado' && item.tipo !== 'ajuste';
+  }
+
+  /** Ticket 1452: pide el motivo y cierra el pedido con una línea de ajuste. El servidor valida rol, tope y estado. */
+  async cerrarConAjuste(item: any): Promise<void> {
+    const t = (clave: string, params?: object) => this.translate.instant('tesoreria.historialPagos.' + clave, params);
+    const r = await Swal.fire({
+      title: t('cerrarAjusteDe', { pedido: item?.nroPedido || t('estePedido') }),
+      html: t('cerrarAjusteEfecto'),
+      input: 'textarea',
+      inputLabel: t('motivoObligatorio'),
+      inputPlaceholder: t('motivoPlaceholder'),
+      inputValidator: (v) => (String(v || '').trim().length < 5 ? t('escribeElMotivo') : null),
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: t('cerrarConAjuste'),
+      cancelButtonText: this.translate.instant('comun.cancelar'),
+    });
+    if (!r.isConfirmed) return;
+    this.cerrandoAjuste = item.id;
+    this.treasury.cerrarConAjuste(item.orderId, String(r.value).trim()).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        this.cerrandoAjuste = null;
+        const valor = Math.abs(Number(res?.valor || 0)).toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+        Swal.fire({ icon: 'success', title: t('pedidoCerrado'), text: t('pedidoCerradoTexto', { valor, estado: res?.estadoPago }) });
+        this.loadData();
+      },
+      error: (err) => {
+        this.cerrandoAjuste = null;
+        Swal.fire({ icon: 'error', title: t('noSeCerro'), text: err?.error?.message || err?.error?.error || t('intentaDeNuevo') });
+      },
+    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {

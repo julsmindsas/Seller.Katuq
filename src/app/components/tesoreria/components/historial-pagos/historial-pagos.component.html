@@ -139,6 +139,10 @@
                   [disabled]="anulando === item?.id" (click)="anular(item)">
             <i class="pi" [ngClass]="anulando === item?.id ? 'pi-spin pi-spinner' : 'pi-undo'"></i> {{ 'tesoreria.historialPagos.anular' | translate }}
           </button>
+          <button *ngIf="sePuedeCerrarConAjuste(item)" type="button" class="btn btn-outline-secondary btn-sm"
+                  [disabled]="cerrandoAjuste === item?.id" (click)="cerrarConAjuste(item)">
+            <i class="pi" [ngClass]="cerrandoAjuste === item?.id ? 'pi-spin pi-spinner' : 'pi-check-circle'"></i> {{ 'tesoreria.historialPagos.cerrarConAjuste' | translate }}
+          </button>
           <small *ngIf="item?.estadoVerificacion === 'Anulado'" class="text-muted d-block" [title]="item?.motivoAnulacion || ''">
             {{ item?.motivoAnulacion }}
           </small>

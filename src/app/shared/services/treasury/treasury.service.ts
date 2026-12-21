@@ -138,6 +138,12 @@ export class TreasuryService extends BaseService {
     return this.post<{ success: boolean; estadoPago: string; valorRestante: number }>(`${this.base}/payments/${paymentId}/annul`, { motivo });
   }
 
+  /** POST /orders/:orderId/adjust — ticket 1452: «Cerrar con ajuste» (motivo obligatorio; el servidor valida rol y tope). */
+  cerrarConAjuste(orderId: string, motivo: string): Observable<{ success: boolean; tipo: string; valor: number; estadoPago: string; valorRestante: number }> {
+    return this.post<{ success: boolean; tipo: string; valor: number; estadoPago: string; valorRestante: number }>(
+      `${this.base}/orders/${encodeURIComponent(orderId)}/adjust`, { motivo });
+  }
+
   /** POST /payments/direct — pago del tesorero desde cero, aprobado directo. */
   directPayment(payload: SubmitPaymentPayload): Observable<SubmitPaymentResponse> {
     return this.post<SubmitPaymentResponse>(`${this.base}/payments/direct`, payload);
