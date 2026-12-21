@@ -137,6 +137,35 @@ export class InvoicingTrayComponent implements OnInit, OnChanges {
     });
   }
 
+  /** FE-09 contingencia: reenviar lo que quedó en cola, con el mismo número. */
+  reintentarCola(): void {
+    this.procesandoLote = true; this.cdr.markForCheck();
+    this.dianExtra.retryQueue().subscribe({
+      next: (r) => { this.procesandoLote = false; Swal.fire({ icon: r.enCola ? 'info' : 'success', title: this.traducir.instant('facturacionElectronica.pos.colaResultado', { ok: r.aceptados, cola: r.enCola }) }); this.cargar(true); },
+      error: (e) => { this.procesandoLote = false; this.cdr.markForCheck(); Swal.fire({ icon: 'error', title: this.traducir.instant('facturacionElectronica.pos.colaError'), text: (e && e.error && e.error.message) || '' }); },
+    });
+  }
+
+  /** FE-09: el cliente pide factura de un tiquete POS ya emitido: se anula el tiquete con su nota de ajuste y se prepara la factura. */
+  convertirTiquete(i: TrayItem): void {
+    Swal.fire({ icon: 'warning', title: this.traducir.instant('facturacionElectronica.pos.convertirTitulo', { numero: (i.invoice && i.invoice.number) || '' }), text: this.traducir.instant('facturacionElectronica.pos.convertirTexto'),
+      showCancelButton: true, confirmButtonColor: '#5F3FE0', confirmButtonText: this.traducir.instant('facturacionElectronica.pos.convertir'), cancelButtonText: this.traducir.instant('facturacionElectronica.bandeja.ahoraNo') }).then((r) => {
+      if (!r.isConfirmed) return;
+      this.enviando.add(i.orderId); this.cdr.markForCheck();
+      this.dianExtra.convertPosTicket(i.orderId).subscribe({
+        next: (res) => {
+          this.enviando.delete(i.orderId);
+          if (res.queued) Swal.fire({ icon: 'info', title: res.message || '' });
+          else if (res.warning) Swal.fire({ icon: 'warning', title: this.traducir.instant('facturacionElectronica.bandeja.salioConAvisos'), text: res.warning });
+          else Swal.fire({ icon: 'success', title: this.traducir.instant('facturacionElectronica.pos.convertido', { nota: res.adjustment || '' }) });
+          if (res.review) this.openReview.emit(res.review.requestId);
+          this.cargar(true);
+        },
+        error: (e) => { this.enviando.delete(i.orderId); this.cdr.markForCheck(); Swal.fire({ icon: 'error', title: this.traducir.instant('facturacionElectronica.pos.noSeConvirtio'), text: (e && e.error && e.error.message) || '' }); },
+      });
+    });
+  }
+
   refacturar(i: TrayItem): void {
     const opciones: Record<string, string> = {};
     for (const c of this.motivosNota) opciones[c] = this.traducir.instant('facturacionElectronica.bandeja.motivo.' + c);

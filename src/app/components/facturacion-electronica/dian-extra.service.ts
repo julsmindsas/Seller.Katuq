@@ -114,4 +114,10 @@ export class DianExtraService extends BaseService {
   setNoInvoice(orderId: string, noInvoice: boolean) {
     return this.put<{ success: boolean; data: { noInvoiceRequested: boolean } }>('/v1/accounting/dian/pos-orders/' + encodeURIComponent(orderId) + '/no-invoice', { noInvoice }).pipe(timeout(30000), this.unwrap<{ noInvoiceRequested: boolean }>());
   }
+  retryQueue() {
+    return this.post<{ success: boolean; data: { revisados: number; aceptados: number; enCola: number; rechazados: number } }>('/v1/accounting/dian/pos-tickets/retry-queue', {}).pipe(timeout(120000), this.unwrap<{ revisados: number; aceptados: number; enCola: number; rechazados: number }>());
+  }
+  convertPosTicket(orderId: string) {
+    return this.post<{ success: boolean; data: { converted: boolean; queued?: boolean; adjustment: string | null; review?: { requestId: string } | null; warning?: string | null; message?: string } }>('/v1/accounting/dian/pos-tickets/' + encodeURIComponent(orderId) + '/convert', {}).pipe(timeout(120000), this.unwrap<{ converted: boolean; queued?: boolean; adjustment: string | null; review?: { requestId: string } | null; warning?: string | null; message?: string }>());
+  }
 }
