@@ -1,3 +1,4 @@
+import { EnablementComponent } from './habilitacion/enablement.component';
 import { SupportDocumentsComponent } from './soporte/support-documents.component';
 import { ReceivedInvoicesComponent } from './recibidas/received-invoices.component';
 import { RadianEventsComponent, RadianSummaryComponent } from './radian/radian-events.component';
@@ -19,7 +20,7 @@ import { InvoiceMembresiasComponent } from './composer/invoice-membresias.compon
 import { InvoicingTrayComponent } from './invoicing-tray/invoicing-tray.component';
 
 @NgModule({
-  declarations: [FacturacionElectronicaComponent, InvoiceComposerComponent, ManualInvoiceFormComponent, InvoiceOrderPickerComponent, InvoiceCustomerPickerComponent, InvoiceConceptPickerComponent, InvoiceDraftsComponent, InvoiceMembresiasComponent, InvoicingTrayComponent, RadianEventsComponent, RadianSummaryComponent, ReceivedInvoicesComponent, SupportDocumentsComponent],
+  declarations: [FacturacionElectronicaComponent, InvoiceComposerComponent, ManualInvoiceFormComponent, InvoiceOrderPickerComponent, InvoiceCustomerPickerComponent, InvoiceConceptPickerComponent, InvoiceDraftsComponent, InvoiceMembresiasComponent, InvoicingTrayComponent, RadianEventsComponent, RadianSummaryComponent, ReceivedInvoicesComponent, SupportDocumentsComponent, EnablementComponent],
   imports: [
     CommonModule,
     FormsModule,

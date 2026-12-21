@@ -30,6 +30,13 @@ export interface PurchaseProposal { id: string; number: string; supplier: string
 export interface DocReadiness { ready: boolean; missing: string[] }
 export interface Readiness { supported: boolean; documents: Record<'invoice' | 'support' | 'supportAdjust' | 'pos' | 'events', DocReadiness> }
 
+/** Asistente de habilitación y consumo del mes (ticket 1268). */
+export interface EnablementStep { id: string; state: 'done' | 'current' | 'pending'; detail: string | null }
+export interface Enablement {
+  supported: boolean; steps: EnablementStep[]; next: string | null; complete: boolean; plan: string;
+  usage: { month: string; total: number; byType: Record<string, number>; limit: number | null; percent: number | null; nearLimit: boolean; overLimit: boolean };
+}
+
 /** Documento soporte y su nota de ajuste (ticket 1272). */
 export interface SupportItem { description: string; quantity: number; unitPrice: number; taxRate: 0 | 5 | 19 }
 export interface SupportBody {
@@ -100,5 +107,8 @@ export class DianExtraService extends BaseService {
   }
   posList() {
     return this.get<{ success: boolean; data: { items: SpecialDocument[] } }>('/v1/accounting/dian/pos-tickets').pipe(timeout(30000), this.unwrap<{ items: SpecialDocument[] }>());
+  }
+  enablement() {
+    return this.get<{ success: boolean; data: Enablement }>('/v1/accounting/dian/enablement').pipe(timeout(30000), this.unwrap<Enablement>());
   }
 }
