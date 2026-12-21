@@ -5,6 +5,7 @@ import { ToastrService } from "ngx-toastr";
 import Swal from "sweetalert2";
 import { environment } from "../../../../environments/environment";
 import { BloqueSitio } from "../../sitio-render/sitio-render.component";
+import { EstadoAB, PruebaAB } from "../sitios.service";
 import { BorradorGuardado, CategoriaSitio, ComparacionVersion, ContenidoSitio, CorreosTienda, CuponSitio, EstadoProveedorCuotas, OpttiaDelSitio, PaginaSitio, PromocionSitio, PropuestaDiseno, ProveedorCuotas, PermisosSitio, ProgramacionFallida, ProveedorReglasCuotas, ReglasCuotasRespuesta, ResenaSitio, Sitio, SitiosService, SolicitudTipoCliente, TemporadaComercial, TextoCorreo, TiendaSitio, VentaConfig } from "../sitios.service";
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from "@angular/platform-browser";
 import { SitioRenderComponent } from "../../sitio-render/sitio-render.component";
@@ -7078,6 +7079,49 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
         }
       },
       error: (e) => { this.seoOcupado = false; this.seoAviso = (e && e.error && e.error.message) || "No se pudo preparar el texto."; },
+    });
+  }
+
+  // ── Ticket 1398 (KLAN-E4): prueba A/B y campaña recurrente ──
+  abOcupado = false;
+  abEstado: EstadoAB | null = null;
+  recurrenteDias = 28;
+  recurrenteSufijo = "";
+
+  cambiarAB(campo: "variable" | "textoB" | "activo", valor: string | boolean): void {
+    const previo = this.contenido.ab || { variable: "titulo", textoB: "", activo: false };
+    // Vacío (no «undefined») para que al guardar el servidor quite la prueba.
+    if (campo === "variable" && !valor) { this.contenido.ab = { variable: "", textoB: "", activo: false } as unknown as PruebaAB; this.marcarSucio(); return; }
+    this.contenido.ab = { ...previo, [campo]: valor } as PruebaAB;
+    this.marcarSucio();
+  }
+
+  verResultadosAB(): void {
+    if (this.abOcupado || !this.id) return;
+    this.abOcupado = true;
+    this.service.abEstado(this.id).subscribe({
+      next: (res) => { this.abOcupado = false; this.abEstado = res.data; },
+      error: () => { this.abOcupado = false; this.toastr.error("No se pudieron leer los resultados."); },
+    });
+  }
+
+  /** Deja la versión elegida en el borrador y apaga la prueba; después hay que recargar el sitio para verla en el editor. */
+  aplicarGanadorAB(ganador: "A" | "B"): void {
+    if (this.abOcupado || !this.id) return;
+    if (!confirm(`¿Quedarte con la versión ${ganador}? La prueba se apaga y el cambio queda en tu borrador.`)) return;
+    this.abOcupado = true;
+    this.service.abAplicar(this.id, ganador).subscribe({
+      next: (res) => { this.abOcupado = false; this.toastr.success(res.data.mensaje); this.abEstado = null; location.reload(); },
+      error: (e) => { this.abOcupado = false; this.toastr.error((e && e.error && e.error.message) || "No se pudo aplicar."); },
+    });
+  }
+
+  crearCampanaRecurrente(): void {
+    if (this.abOcupado || !this.id) return;
+    this.abOcupado = true;
+    this.service.campanaRecurrente(this.id, Number(this.recurrenteDias), this.recurrenteSufijo.trim()).subscribe({
+      next: (res) => { this.abOcupado = false; this.toastr.success(`Copia creada: ${res.data.nombre}`); },
+      error: (e) => { this.abOcupado = false; this.toastr.error((e && e.error && e.error.message) || "No se pudo crear la copia."); },
     });
   }
 

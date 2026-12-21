@@ -4081,6 +4081,49 @@
           </div>
         </div>
 
+        <!-- Ticket 1398 (E4.4 y E4.8): prueba A/B de una sola variable y campaña recurrente (solo landings). -->
+        <div class="grupo" *ngIf="sitio?.tipo === 'landing'">
+          <h3>Prueba A/B</h3>
+          <div class="campo">
+            <label>Qué quieres probar</label>
+            <select [ngModel]="contenido.ab?.variable || ''" (ngModelChange)="cambiarAB('variable', $event)" name="katuq-ab-variable">
+              <option value="">Nada (sin prueba)</option>
+              <option value="titulo">El título de la portada</option>
+              <option value="boton">El texto del botón de la portada</option>
+            </select>
+            <small>Una sola cosa a la vez. La versión A es lo que dice hoy tu página; la B es el texto de abajo. La mitad de los visitantes ve cada una.</small>
+          </div>
+          <div class="campo" *ngIf="contenido.ab?.variable">
+            <label>Texto de la versión B</label>
+            <input type="text" [ngModel]="contenido.ab?.textoB || ''" (ngModelChange)="cambiarAB('textoB', $event)" maxlength="120" name="katuq-ab-texto" />
+            <button class="opcion" [class.is-active]="contenido.ab?.activo" (click)="cambiarAB('activo', !contenido.ab?.activo)">
+              <span class="opcion__texto"><strong>Prueba encendida</strong><small>Corre solo en la página publicada. Se aplica al publicar.</small></span>
+              <span class="palanca"><span></span></span>
+            </button>
+          </div>
+          <div class="campo" *ngIf="contenido.ab?.variable && sitio?.estado === 'publicado'">
+            <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="abOcupado" (click)="verResultadosAB()">Ver resultados</button>
+            <ng-container *ngIf="abEstado as e">
+              <small>Versión A: {{ e.versiones.A.visitas }} visitas · {{ e.versiones.A.contactos + e.versiones.A.pedidos }} resultados ({{ e.versiones.A.conversion }} %)</small>
+              <small>Versión B: {{ e.versiones.B.visitas }} visitas · {{ e.versiones.B.contactos + e.versiones.B.pedidos }} resultados ({{ e.versiones.B.conversion }} %)</small>
+              <small><strong>{{ e.mensaje }}</strong></small>
+              <div class="acciones-publicacion" *ngIf="e.config">
+                <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="abOcupado" (click)="aplicarGanadorAB('A')">Quedarme con la A</button>
+                <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="abOcupado" (click)="aplicarGanadorAB('B')">Quedarme con la B</button>
+              </div>
+            </ng-container>
+          </div>
+          <div class="campo">
+            <label>Campaña recurrente</label>
+            <div class="favicon-fila">
+              <input type="number" min="1" max="366" [(ngModel)]="recurrenteDias" name="katuq-recurrente-dias" aria-label="Días que se corre" />
+              <input type="text" [(ngModel)]="recurrenteSufijo" maxlength="30" placeholder="febrero" name="katuq-recurrente-sufijo" aria-label="Nombre de la nueva campaña" />
+              <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="abOcupado" (click)="crearCampanaRecurrente()">Duplicar para la próxima</button>
+            </div>
+            <small>Crea una copia en borrador con la vigencia corrida esos días y tus enlaces de campaña con el nombre nuevo.</small>
+          </div>
+        </div>
+
         <!-- Ticket 1399 (E2.6): Microsoft Clarity; con consentimiento exigido, solo carga cuando el visitante acepta. -->
         <div class="grupo">
           <h3>Mapas de calor</h3>

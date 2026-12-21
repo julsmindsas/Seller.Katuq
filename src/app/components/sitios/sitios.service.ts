@@ -310,6 +310,13 @@ export interface PanelRastreo {
   serie: ({ dia: string } & CifrasRastreo)[];
   desglose: { dimension: string; etiqueta: string; filas: ({ clave: string } & CifrasRastreo)[] };
 }
+/** Ticket 1398 (KLAN-E4.4): prueba A/B de una landing. */
+export interface PruebaAB { variable: "titulo" | "boton"; textoB: string; activo: boolean }
+export interface EstadoAB {
+  config: PruebaAB | null;
+  versiones: { A: { visitas: number; contactos: number; pedidos: number; conversion: number }; B: { visitas: number; contactos: number; pedidos: number; conversion: number } };
+  confianza: number; ganador: "" | "A" | "B"; mensaje: string; muestraSugerida: number;
+}
 /** Ticket 1397 (KLAN-E3). */
 export interface ResumenVisibilidadIA { medido: boolean; fecha?: string; tasaMencion?: number; tasaCita?: number; cambioMencion?: number | null; cambioCita?: number | null; serie?: { fecha: string; tasaMencion: number; tasaCita: number }[]; sugerencias?: string[] }
 export interface RendimientoBuscador { conectado: boolean; disponible?: boolean; motivo?: string; error?: string; propiedad?: string; desde?: string; hasta?: string; total?: { clics: number; impresiones: number }; paginas?: { pagina: string; clics: number; impresiones: number; ctr: number; posicion: number }[] }
@@ -409,6 +416,8 @@ export interface ContenidoSitio {
   seo: { titulo: string; descripcion: string; imagen: string; favicon?: string; bloquearIA?: boolean; hechos?: boolean; indexar?: boolean; respuestaDirecta?: string };
   /** Ticket 1397 (RL10): fechas de la campaña (AAAA-MM-DD). Una landing con vigencia no se indexa salvo que el comercio lo pida. */
   vigencia?: { desde?: string; hasta?: string };
+  /** Ticket 1398 (E4.4): prueba A/B de una sola variable en la portada. */
+  ab?: PruebaAB;
   tienda: TiendaSitio;
   analitica: AnaliticaSitio;
   /** Ticket 1245: redirecciones 301 desde la página anterior (rutas del sitio). */
@@ -727,6 +736,17 @@ export class SitiosService extends BaseService {
   }
   rastreoPanel(id: string, dias: number, desglose: string): Observable<Respuesta<PanelRastreo>> {
     return this.get<Respuesta<PanelRastreo>>(`/v1/sites/${id}/rastreo/panel?dias=${dias}&desglose=${desglose}`);
+  }
+
+  // ── Ticket 1398 (KLAN-E4): prueba A/B y campañas recurrentes ──
+  abEstado(id: string): Observable<Respuesta<EstadoAB>> {
+    return this.get<Respuesta<EstadoAB>>(`/v1/sites/${id}/ab`);
+  }
+  abAplicar(id: string, ganador: "A" | "B"): Observable<Respuesta<{ aplicada: string; mensaje: string }>> {
+    return this.post<Respuesta<{ aplicada: string; mensaje: string }>>(`/v1/sites/${id}/ab/aplicar`, { ganador });
+  }
+  campanaRecurrente(id: string, desplazarDias: number, sufijoCampana: string): Observable<Respuesta<{ id: string; nombre: string; slug: string }>> {
+    return this.post<Respuesta<{ id: string; nombre: string; slug: string }>>(`/v1/sites/${id}/campana-recurrente`, { desplazarDias, sufijoCampana });
   }
 
   // ── Ticket 1397 (KLAN-E3): SEO y visibilidad en IA ──
