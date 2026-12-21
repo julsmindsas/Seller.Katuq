@@ -12624,5 +12624,22 @@
     "notificaciones.supervisor.ajustes.guardar": "Save",
     "notificaciones.supervisor.ajustes.guardado": "Saved",
     "notificaciones.supervisor.ajustes.errorCarga": "We could not load the settings.",
-    "notificaciones.supervisor.ajustes.errorGuardar": "We could not save. Check the data and try again."
+    "notificaciones.supervisor.ajustes.errorGuardar": "We could not save. Check the data and try again.",
+    "notificaciones.misAvisos.titulo": "My alerts",
+    "notificaciones.misAvisos.ayuda": "Choose which chat alerts you want to receive and the hours you prefer silence. It applies to the bell, the browser alert and your phone.",
+    "notificaciones.misAvisos.cualesAvisos": "Alerts I want to receive",
+    "notificaciones.misAvisos.tipo.asignado": "A chat was handed to me",
+    "notificaciones.misAvisos.tipo.mensaje": "Someone wrote in one of my chats",
+    "notificaciones.misAvisos.tipo.sinResponder": "Chat unanswered for too long",
+    "notificaciones.misAvisos.tipo.mencion": "I was mentioned in a note",
+    "notificaciones.misAvisos.tipo.pospuesto": "A chat I postponed is back",
+    "notificaciones.misAvisos.silencioAusente": "Do not alert me while I am Away",
+    "notificaciones.misAvisos.conHorario": "Have a quiet-hours schedule",
+    "notificaciones.misAvisos.desde": "From",
+    "notificaciones.misAvisos.hasta": "Until",
+    "notificaciones.misAvisos.horarioAyuda": "It is Colombia time. It can cross midnight (for example, from 22:00 to 07:00).",
+    "notificaciones.misAvisos.guardar": "Save my alerts",
+    "notificaciones.misAvisos.guardado": "Saved",
+    "notificaciones.misAvisos.errorCarga": "We could not load your alerts.",
+    "notificaciones.misAvisos.errorGuardar": "We could not save. Check the data and try again."
 }

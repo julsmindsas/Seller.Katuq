@@ -12612,5 +12612,22 @@
     "notificaciones.supervisor.ajustes.guardar": "Salvar",
     "notificaciones.supervisor.ajustes.guardado": "Salvo",
     "notificaciones.supervisor.ajustes.errorCarga": "Não foi possível carregar os ajustes.",
-    "notificaciones.supervisor.ajustes.errorGuardar": "Não foi possível salvar. Revise os dados e tente novamente."
+    "notificaciones.supervisor.ajustes.errorGuardar": "Não foi possível salvar. Revise os dados e tente novamente.",
+    "notificaciones.misAvisos.titulo": "Meus avisos",
+    "notificaciones.misAvisos.ayuda": "Escolha quais avisos de chats quer receber e em quais horas prefere silêncio. Vale para o sino, o aviso do navegador e o celular.",
+    "notificaciones.misAvisos.cualesAvisos": "Avisos que quero receber",
+    "notificaciones.misAvisos.tipo.asignado": "Me passaram um chat",
+    "notificaciones.misAvisos.tipo.mensaje": "Escreveram em um chat meu",
+    "notificaciones.misAvisos.tipo.sinResponder": "Chat sem resposta por muito tempo",
+    "notificaciones.misAvisos.tipo.mencion": "Me mencionaram em uma nota",
+    "notificaciones.misAvisos.tipo.pospuesto": "Volta um chat que adiei",
+    "notificaciones.misAvisos.silencioAusente": "Não me avisar enquanto estou Ausente",
+    "notificaciones.misAvisos.conHorario": "Ter um horário de silêncio",
+    "notificaciones.misAvisos.desde": "Desde",
+    "notificaciones.misAvisos.hasta": "Até",
+    "notificaciones.misAvisos.horarioAyuda": "É horário da Colômbia. Pode passar da meia-noite (por exemplo, das 22:00 às 07:00).",
+    "notificaciones.misAvisos.guardar": "Salvar meus avisos",
+    "notificaciones.misAvisos.guardado": "Salvo",
+    "notificaciones.misAvisos.errorCarga": "Não foi possível carregar seus avisos.",
+    "notificaciones.misAvisos.errorGuardar": "Não foi possível salvar. Revise os dados e tente novamente."
 }

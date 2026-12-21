@@ -12444,5 +12444,22 @@
     "notificaciones.supervisor.ajustes.guardar": "Guardar",
     "notificaciones.supervisor.ajustes.guardado": "Guardado",
     "notificaciones.supervisor.ajustes.errorCarga": "No pudimos cargar los ajustes.",
-    "notificaciones.supervisor.ajustes.errorGuardar": "No pudimos guardar. Revisa los datos e intenta de nuevo."
+    "notificaciones.supervisor.ajustes.errorGuardar": "No pudimos guardar. Revisa los datos e intenta de nuevo.",
+    "notificaciones.misAvisos.titulo": "Mis avisos",
+    "notificaciones.misAvisos.ayuda": "Elige qué avisos de chats quieres recibir y en qué horas prefieres silencio. Vale para la campana, el aviso del navegador y el celular.",
+    "notificaciones.misAvisos.cualesAvisos": "Avisos que quiero recibir",
+    "notificaciones.misAvisos.tipo.asignado": "Me pasaron un chat",
+    "notificaciones.misAvisos.tipo.mensaje": "Escribieron en un chat mío",
+    "notificaciones.misAvisos.tipo.sinResponder": "Chat sin responder por mucho tiempo",
+    "notificaciones.misAvisos.tipo.mencion": "Me mencionaron en una nota",
+    "notificaciones.misAvisos.tipo.pospuesto": "Vuelve un chat que pospuse",
+    "notificaciones.misAvisos.silencioAusente": "No avisarme mientras estoy Ausente",
+    "notificaciones.misAvisos.conHorario": "Tener un horario de silencio",
+    "notificaciones.misAvisos.desde": "Desde",
+    "notificaciones.misAvisos.hasta": "Hasta",
+    "notificaciones.misAvisos.horarioAyuda": "Es hora de Colombia. Puede cruzar la medianoche (por ejemplo, de 22:00 a 07:00).",
+    "notificaciones.misAvisos.guardar": "Guardar mis avisos",
+    "notificaciones.misAvisos.guardado": "Guardado",
+    "notificaciones.misAvisos.errorCarga": "No pudimos cargar tus avisos.",
+    "notificaciones.misAvisos.errorGuardar": "No pudimos guardar. Revisa los datos e intenta de nuevo."
 }

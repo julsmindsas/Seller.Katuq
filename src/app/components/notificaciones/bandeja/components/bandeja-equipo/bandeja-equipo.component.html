@@ -326,6 +326,7 @@
           </div>
           <div class="eq-aj__panel" [hidden]="seccionActiva !== 'gestion'">
           <app-bandeja-ajustes-gestion *ngIf="modo === 'ajustes' && seccionActiva === 'gestion'" [esAdmin]="esAdmin"></app-bandeja-ajustes-gestion>
+          <app-bandeja-mis-avisos *ngIf="modo === 'ajustes' && seccionActiva === 'gestion'"></app-bandeja-mis-avisos>
           </div>
         </div>
       </div>

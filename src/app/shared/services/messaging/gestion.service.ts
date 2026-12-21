@@ -4,6 +4,14 @@ import { Observable } from 'rxjs';
 
 import { BaseService } from '../base.service';
 
+/** Ticket 1674: avisos que apagó la persona; vacío = todos. */
+export type TipoAviso = 'asignado' | 'mensaje' | 'sinResponder' | 'mencion' | 'pospuesto';
+export interface PreferenciasAvisos {
+  tipos?: Partial<Record<TipoAviso, false>>;
+  silencioAusente?: boolean;
+  silencio?: { desde: string; hasta: string };
+}
+
 /** Ticket 1668: lo que Opttia marcó en un chat. */
 export type TipoSenal = 'queja_no_reportada' | 'inconforme' | 'fraude' | 'calidad_informacion';
 export interface HallazgoSupervisor {
@@ -260,6 +268,15 @@ export class GestionService extends BaseService {
 
   guardarFavoritosInformes(favoritos: FavoritoInforme[]): Observable<{ favoritos: FavoritoInforme[] }> {
     return this.put(`${this.base}/informes/favoritos`, { favoritos });
+  }
+
+  /** Ticket 1674: mis avisos (qué tipos recibo y mi horario de silencio). */
+  misAvisos(): Observable<PreferenciasAvisos> {
+    return this.getSinLoader(`${this.base}/yo/avisos`);
+  }
+
+  guardarMisAvisos(p: PreferenciasAvisos): Observable<PreferenciasAvisos> {
+    return this.put(`${this.base}/yo/avisos`, p);
   }
 
   /** Ticket 1668: Opttia supervisor. */

@@ -12444,5 +12444,22 @@
     "notificaciones.supervisor.ajustes.guardar": "Speichern",
     "notificaciones.supervisor.ajustes.guardado": "Gespeichert",
     "notificaciones.supervisor.ajustes.errorCarga": "Die Einstellungen konnten nicht geladen werden.",
-    "notificaciones.supervisor.ajustes.errorGuardar": "Speichern nicht möglich. Prüfe die Angaben und versuche es erneut."
+    "notificaciones.supervisor.ajustes.errorGuardar": "Speichern nicht möglich. Prüfe die Angaben und versuche es erneut.",
+    "notificaciones.misAvisos.titulo": "Meine Hinweise",
+    "notificaciones.misAvisos.ayuda": "Wähle, welche Chat-Hinweise du erhalten möchtest und in welchen Stunden du Ruhe willst. Das gilt für die Glocke, den Browser-Hinweis und das Handy.",
+    "notificaciones.misAvisos.cualesAvisos": "Hinweise, die ich erhalten möchte",
+    "notificaciones.misAvisos.tipo.asignado": "Mir wurde ein Chat übergeben",
+    "notificaciones.misAvisos.tipo.mensaje": "In einem meiner Chats wurde geschrieben",
+    "notificaciones.misAvisos.tipo.sinResponder": "Chat zu lange unbeantwortet",
+    "notificaciones.misAvisos.tipo.mencion": "Ich wurde in einer Notiz erwähnt",
+    "notificaciones.misAvisos.tipo.pospuesto": "Ein von mir verschobener Chat kommt zurück",
+    "notificaciones.misAvisos.silencioAusente": "Keine Hinweise, solange ich abwesend bin",
+    "notificaciones.misAvisos.conHorario": "Ruhezeiten festlegen",
+    "notificaciones.misAvisos.desde": "Von",
+    "notificaciones.misAvisos.hasta": "Bis",
+    "notificaciones.misAvisos.horarioAyuda": "Es gilt die Zeit in Kolumbien. Sie kann über Mitternacht gehen (zum Beispiel von 22:00 bis 07:00).",
+    "notificaciones.misAvisos.guardar": "Meine Hinweise speichern",
+    "notificaciones.misAvisos.guardado": "Gespeichert",
+    "notificaciones.misAvisos.errorCarga": "Deine Hinweise konnten nicht geladen werden.",
+    "notificaciones.misAvisos.errorGuardar": "Speichern nicht möglich. Prüfe die Angaben und versuche es erneut."
 }
