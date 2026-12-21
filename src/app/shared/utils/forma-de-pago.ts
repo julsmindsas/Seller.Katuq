@@ -40,3 +40,20 @@ export function nombreFormaPago(formas: any, elegido: unknown): string {
   const forma = buscarFormaPago(formas, elegido);
   return texto(forma?.nombre || elegido);
 }
+
+/**
+ * Ticket 1705: la forma de pago que sugiere el banco o medio que leyó el comprobante («Nequi», «Bancolombia»…).
+ * Solo si UNA sola forma del comercio coincide con el nombre (igual o contenido, sin tildes ni mayúsculas). Con dos
+ * coincidencias o ninguna devuelve '' y la persona escoge: nunca se adivina entre dos cuentas.
+ */
+export function sugerirFormaPago(formas: any, banco: unknown): string {
+  const norm = (v: unknown) => texto(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const leido = norm(banco);
+  if (leido.length < 4) return '';
+  const lista: any[] = Array.isArray(formas) ? formas.filter(Boolean) : [];
+  const coinciden = lista.filter((f) => {
+    const n = norm(f?.nombre);
+    return n.length >= 4 && (n === leido || n.includes(leido) || leido.includes(n));
+  });
+  return coinciden.length === 1 ? claveFormaPago(coinciden[0]) : '';
+}

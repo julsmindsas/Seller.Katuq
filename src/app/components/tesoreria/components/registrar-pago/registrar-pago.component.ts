@@ -23,7 +23,7 @@ import {
 } from '../../../../shared/services/treasury/comprobante-lectura';
 
 import { TranslateService } from '@ngx-translate/core';
-import { claveFormaPago, nombreFormaPago as nombreDeLaForma } from 'src/app/shared/utils/forma-de-pago';
+import { claveFormaPago, nombreFormaPago as nombreDeLaForma, sugerirFormaPago } from 'src/app/shared/utils/forma-de-pago';
 /**
  * Spec 013 — Tesorería MVP. Modal "Registrar Pago" del tesorero (T-17, CA-08).
  * Pago desde cero, aprobado directo (origen "tesorero"). Calcula SHA-256 del
@@ -266,6 +266,12 @@ export class RegistrarPagoComponent implements OnInit {
    */
   private aplicarLectura(r: LecturaComprobanteResponse): void {
     aplicarLecturaAlFormulario(this.form, r, this.autollenados);
+    // Ticket 1705: la forma de pago se sugiere si el banco leído coincide con UNA forma del comercio.
+    const ctrl = this.form.get('formaPago');
+    if (ctrl && !ctrl.value && !ctrl.dirty) {
+      const sugerida = sugerirFormaPago(this.formasPago, r.campos?.banco || r.campos?.medio);
+      if (sugerida) ctrl.setValue(sugerida);
+    }
   }
 
   /** Al quitar o cambiar el archivo, lo que dejó su lectura y nadie tocó se borra: no queda un dato de otro comprobante. */

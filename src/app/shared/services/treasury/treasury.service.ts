@@ -90,6 +90,11 @@ export class TreasuryService extends BaseService {
     return this.post<LecturaComprobanteResponse>(`${this.base}/payments/read-receipt`, { orderId, archivoUrl });
   }
 
+  /** Ticket 1705 (parte b): igual que `readReceipt`, para el comprobante del pago a varios pedidos (carpeta `grupo_<documento>`). */
+  readReceiptGroup(documento: string, archivoUrl: string): Observable<LecturaComprobanteResponse> {
+    return this.post<LecturaComprobanteResponse>(`${this.base}/payments/read-receipt`, { documento, archivoUrl });
+  }
+
   /** GET /comprobante/config — ticket 1449: cuentas activas, comprobante obligatorio y formas sin referencia. `completo`: solo Administrador. */
   getComprobanteConfig(completo = false): Observable<ComprobanteConfigVista> {
     return this.get<ComprobanteConfigVista>(`${this.base}/comprobante/config${completo ? '?completo=1' : ''}`);
@@ -149,6 +154,12 @@ export class TreasuryService extends BaseService {
   /** POST /payments/:id/annul — ticket 1361: deshace un pago Aprobado (motivo obligatorio). */
   annulPayment(paymentId: string, motivo: string): Observable<{ success: boolean; estadoPago: string; valorRestante: number }> {
     return this.post<{ success: boolean; estadoPago: string; valorRestante: number }>(`${this.base}/payments/${paymentId}/annul`, { motivo });
+  }
+
+  /** POST /orders/:orderId/adjust — ticket 1452: «Cerrar con ajuste» (motivo obligatorio; el servidor valida rol y tope). */
+  cerrarConAjuste(orderId: string, motivo: string): Observable<{ success: boolean; tipo: string; valor: number; estadoPago: string; valorRestante: number }> {
+    return this.post<{ success: boolean; tipo: string; valor: number; estadoPago: string; valorRestante: number }>(
+      `${this.base}/orders/${encodeURIComponent(orderId)}/adjust`, { motivo });
   }
 
   /** POST /payments/direct — pago del tesorero desde cero, aprobado directo. */
