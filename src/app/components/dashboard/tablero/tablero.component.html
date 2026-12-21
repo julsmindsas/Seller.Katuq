@@ -7,9 +7,12 @@
     </div>
     <div class="cfg-acciones">
       <button *ngIf="puedeEditarMetas && tablero" type="button" class="cfg-btn cfg-btn--sec" (click)="abrirMetas()"><i class="fa fa-bullseye" aria-hidden="true"></i> Metas del mes</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <button *ngIf="puedeEditarMetas && tablero" type="button" class="cfg-btn cfg-btn--sec" (click)="abrirCargaExcel()"><i class="fa fa-file-excel-o" aria-hidden="true"></i> Cargar metas desde Excel</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
       <button type="button" class="cfg-btn cfg-btn--sec" (click)="volver()"><i class="fa fa-arrow-left" aria-hidden="true"></i> Reportes</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
     </div>
   </header>
+
+  <label class="tab-preferencia"><input type="checkbox" [checked]="abrirAlEntrar" [disabled]="guardandoPreferencia" (change)="cambiarPreferencia($any($event.target).checked)" /> Abrir el tablero al entrar a Reportes (solo para mí)</label> <!-- i18n-ignorar: texto nuevo, sin traducir -->
 
   <!-- Ticket 1341: avisos del día (solo lo que hay para atender) -->
   <section *ngIf="hayAvisos" class="tab-avisos" aria-label="Para atender"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
@@ -84,6 +87,40 @@
     </section>
     <p *ngIf="!t.meta" class="tab-nota">Para ver el avance, un administrador puede poner la meta del mes en «Metas del mes».</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
 
+    <!-- Ronda 2 de 1343: metas por sede y por categoría (solo administración) -->
+    <section *ngIf="t.metasDetalle as d" class="tab-detalle-metas" aria-label="Metas por sede y categoría"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <ng-container *ngFor="let grupo of [{ titulo: 'Por sede', filas: d.sede }, { titulo: 'Por categoría', filas: d.categoria }]"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <ng-container *ngIf="grupo.filas?.length">
+          <h2 class="tab-sub2">{{ grupo.titulo }}</h2>
+          <div *ngFor="let f of grupo.filas" class="tab-detalle-fila">
+            <span class="tab-detalle-nombre">{{ f.clave }}</span>
+            <div class="tab-barra" role="progressbar" [attr.aria-valuenow]="f.cumplido" aria-valuemin="0" aria-valuemax="100"><div class="tab-barra-llena" [class.es-riesgo]="f.enRiesgo" [style.width.%]="f.cumplido > 100 ? 100 : f.cumplido"></div></div>
+            <span class="tab-detalle-valor">{{ f.cumplido | number: '1.0-1' }} % · {{ pesos(f.vendido) }} de {{ pesos(f.meta) }}</span> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          </div>
+        </ng-container>
+      </ng-container>
+      <p *ngIf="d.categoriaBase" class="tab-nota">Las categorías se miden en venta neta (sin IVA ni envío); las sedes, en el total del pedido. La sede es la bodega del pedido.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </section>
+
+    <!-- Ronda 2 de 1343/1346: clientes nuevos, que volvieron y que dejaron de comprar -->
+    <section *ngIf="clientes as c" class="tab-clientes" aria-label="Clientes"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <h2 class="tab-sub">Clientes</h2> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <p class="tab-lectura"><i class="fa fa-users" aria-hidden="true"></i> {{ clientesLectura }}</p>
+      <div class="tab-kpis">
+        <article class="tab-kpi" [title]="c.definiciones.nuevo"><span class="tab-kpi-etq">Clientes nuevos</span><strong class="tab-kpi-valor">{{ c.nuevos.cantidad | number }}</strong><span class="tab-kpi-nota">{{ pesos(c.nuevos.ventas) }} vendidos</span></article> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <article class="tab-kpi" [title]="c.definiciones.recurrente"><span class="tab-kpi-etq">Clientes recurrentes</span><strong class="tab-kpi-valor">{{ c.recurrentes.cantidad | number }}</strong><span class="tab-kpi-nota">{{ pesos(c.recurrentes.ventas) }} vendidos</span></article> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <article class="tab-kpi" [title]="c.definiciones.perdido"><span class="tab-kpi-etq">Clientes perdidos</span><strong class="tab-kpi-valor">{{ c.perdidos.cantidad | number }}</strong><span class="tab-kpi-nota">{{ pesos(c.perdidos.ventaUltimos12Meses) }} compraron en el último año</span></article> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </div>
+      <p *ngIf="c.sinIdentificar.pedidos" class="tab-nota">{{ c.sinIdentificar.pedidos }} pedidos sin documento ni correo del cliente no se cuentan aquí ({{ pesos(c.sinIdentificar.ventas) }}).</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <details *ngIf="c.perdidos.lista.length" class="tab-perdidos">
+        <summary>Ver clientes que dejaron de comprar</summary> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <ul class="tab-perdidos-lista">
+          <li *ngFor="let x of c.perdidos.lista"><span>{{ x.cliente }}</span><span>última compra {{ x.ultimaCompra }} · {{ x.diasSinComprar }} días · {{ pesos(x.ventaUltimos12Meses) }}</span></li> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        </ul>
+        <p *ngIf="c.perdidos.hayMas" class="tab-nota">Se muestran los de mayor venta.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </details>
+    </section>
+
     <p class="tab-pie">Período {{ t.periodo.desde }} a {{ t.periodo.hasta }}; comparado con {{ t.periodoAnterior.desde }} a {{ t.periodoAnterior.hasta }}. <!-- i18n-ignorar: texto nuevo, sin traducir --></p>
   </ng-container>
 
@@ -108,11 +145,59 @@
     </div>
     <button type="button" class="cfg-btn cfg-btn--sec" (click)="agregarFila(metaCanales)"><i class="fa fa-plus" aria-hidden="true"></i> Agregar canal</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
 
+    <h3 class="tab-sub2">Por sede (código de la bodega)</h3> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <div *ngFor="let f of metaSedes; let i = index" class="tab-fila">
+      <input class="tab-input" type="text" [(ngModel)]="f.clave" placeholder="Ej. BOD-001" aria-label="Sede" /> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <input class="tab-input" type="text" inputmode="numeric" [(ngModel)]="f.meta" placeholder="Meta" aria-label="Meta de la sede" /> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="quitarFila(metaSedes, i)" aria-label="Quitar"><i class="fa fa-times" aria-hidden="true"></i></button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </div>
+    <button type="button" class="cfg-btn cfg-btn--sec" (click)="agregarFila(metaSedes)"><i class="fa fa-plus" aria-hidden="true"></i> Agregar sede</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+
+    <h3 class="tab-sub2">Por categoría</h3> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <div *ngFor="let f of metaCategorias; let i = index" class="tab-fila">
+      <input class="tab-input" type="text" [(ngModel)]="f.clave" placeholder="Nombre de la categoría" aria-label="Categoría" /> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <input class="tab-input" type="text" inputmode="numeric" [(ngModel)]="f.meta" placeholder="Meta" aria-label="Meta de la categoría" /> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="quitarFila(metaCategorias, i)" aria-label="Quitar"><i class="fa fa-times" aria-hidden="true"></i></button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </div>
+    <button type="button" class="cfg-btn cfg-btn--sec" (click)="agregarFila(metaCategorias)"><i class="fa fa-plus" aria-hidden="true"></i> Agregar categoría</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+
     <div *ngIf="metasError" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ metasError }}</div>
     <div class="tab-acciones">
       <button type="button" class="cfg-btn" (click)="guardarMetas()" [disabled]="guardandoMetas">Guardar metas</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
       <button type="button" class="cfg-btn cfg-btn--sec" (click)="editandoMetas = false">Cancelar</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
     </div>
+  </section>
+
+  <!-- Ronda 2 de 1343: cargar las metas desde un Excel, con vista previa y error por fila -->
+  <section *ngIf="cargaExcel" class="tab-metas-form" aria-label="Cargar metas desde Excel"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <h2 class="tab-sub">Cargar metas desde Excel</h2> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <p class="tab-nota">El archivo lleva cuatro columnas: Mes (AAAA-MM), Tipo (Total, Vendedor, Canal, Sede o Categoría), Nombre y Meta. Cada mes del archivo reemplaza las metas de ese mes.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <div class="tab-acciones">
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="descargarPlantillaMetas()"><i class="fa fa-download" aria-hidden="true"></i> Descargar plantilla</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <label class="cfg-btn tab-archivo"><i class="fa fa-upload" aria-hidden="true"></i> Elegir archivo <input type="file" accept=".xlsx,.xls" (change)="elegirArchivoMetas($event)" hidden /></label> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </div>
+    <p *ngIf="excelNombre" class="tab-nota">{{ excelNombre }}</p>
+    <div *ngIf="excelTrabajando" class="cfg-vacio" aria-live="polite"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Revisando… </div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <div *ngIf="excelError" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ excelError }}</div>
+    <ng-container *ngIf="excelVista as v">
+      <p class="tab-lectura"><i class="fa fa-list-alt" aria-hidden="true"></i> {{ excelResumen(v) }}</p>
+      <div class="tab-prev-caja">
+        <table class="tab-prev-tabla">
+          <thead><tr><th scope="col">Fila</th><th scope="col">Mes</th><th scope="col">Tipo</th><th scope="col">Nombre</th><th scope="col">Meta</th><th scope="col">Revisión</th></tr></thead> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <tbody>
+            <tr *ngFor="let f of v.filas" [class.es-error]="!f.ok">
+              <td>{{ f.fila }}</td><td>{{ f.mes }}</td><td>{{ f.tipo }}</td><td>{{ f.nombre }}</td><td>{{ f.meta === null ? '' : pesos(f.meta) }}</td>
+              <td><span *ngIf="f.ok" class="tab-ok">Lista</span><span *ngIf="!f.ok" class="tab-mal">{{ f.errores.join(' ') }}</span></td> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tab-acciones">
+        <button type="button" class="cfg-btn" [disabled]="excelTrabajando || v.conError > 0 || v.aceptadas === 0" (click)="guardarExcel(false)">Guardar las metas</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <button *ngIf="v.conError > 0 && v.aceptadas > 0" type="button" class="cfg-btn cfg-btn--sec" [disabled]="excelTrabajando" (click)="guardarExcel(true)">Guardar solo las {{ v.aceptadas }} listas</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </div>
+    </ng-container>
+    <div class="tab-acciones"><button type="button" class="cfg-btn cfg-btn--sec" (click)="cargaExcel = false">Cerrar</button></div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
   </section>
   <div *ngIf="metasError && !editandoMetas" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ metasError }}</div>
 </div>

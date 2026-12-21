@@ -161,6 +161,14 @@ export class DashboardHomeComponent implements OnInit, OnDestroy {
     try {
       if (!localStorage.getItem(claveRecorrido(this.usuarioCorreo()))) this.recorridoAbierto = true;
     } catch { /* nada */ }
+    // Ronda 2 de 1343: la persona que lo pidió entra directo al tablero (una vez por sesión, para poder volver aquí).
+    try {
+      if (!sessionStorage.getItem('rep-tablero-abierto')) {
+        this.reportsService.getPreferencias().pipe(takeUntil(this.destroy$), catchError(() => of(null))).subscribe((pref) => {
+          if (pref && pref.abrirTablero) { sessionStorage.setItem('rep-tablero-abierto', '1'); this.router.navigate(['/dashboards/tablero']); }
+        });
+      }
+    } catch { /* sin sessionStorage: no se abre solo */ }
     this.reportsService.getPaquete().pipe(takeUntil(this.destroy$)).subscribe((r) => {
       this.paquete = r && r.paquete && PAQUETES[r.paquete as TipoNegocio] ? (r.paquete as TipoNegocio) : null;
     });

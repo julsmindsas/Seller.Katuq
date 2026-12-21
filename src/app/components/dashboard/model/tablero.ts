@@ -35,6 +35,7 @@ export interface TableroRespuesta {
   kpis: KpiTablero[];
   cartera?: { titulo: string; formato: 'currency'; valor: number; desde: string };
   meta?: AvanceMeta;
+  metasDetalle?: MetasDetalle;
   /** Solo llega a quien ve costos y márgenes (ticket 1342). */
   rentabilidad?: { utilidad: number; margenPct: number | null; ventaSinCosto: number; confiable: boolean; pctVentaSinCosto: number; productosSinCosto: number };
 }
@@ -43,6 +44,22 @@ export interface MetaMes {
   total?: number;
   vendedor?: Array<{ clave: string; meta: number }>;
   canal?: Array<{ clave: string; meta: number }>;
+  /** Ronda 2: la sede es la bodega del pedido; la categoría es la del producto. */
+  sede?: Array<{ clave: string; meta: number }>;
+  categoria?: Array<{ clave: string; meta: number }>;
+}
+
+/** Avance de una meta de sede o de categoría (ronda 2 de 1343): solo lo recibe administración. */
+export interface AvanceDetalle extends Omit<AvanceMeta, 'alcance' | 'mes'> {
+  clave: string;
+}
+
+export interface MetasDetalle {
+  mes: string;
+  sede?: AvanceDetalle[];
+  categoria?: AvanceDetalle[];
+  /** La categoría se mide en venta neta (sin IVA ni envío), porque no los tiene por separado. */
+  categoriaBase?: 'ventaNeta';
 }
 
 export type PeriodoRapido = 'mes' | 'mesPasado' | 'siete' | 'treinta';
@@ -104,7 +121,7 @@ export function lecturaDelTablero(t: TableroRespuesta, formatoPesos: (n: number)
 }
 
 /** Cuerpo para guardar las metas: sin filas vacías. Devuelve el error en palabras si algo no sirve. */
-export function armarMetas(total: string, vendedores: Array<{ clave: string; meta: string }>, canales: Array<{ clave: string; meta: string }>): { meta?: MetaMes; error?: string } {
+export function armarMetas(total: string, vendedores: Array<{ clave: string; meta: string }>, canales: Array<{ clave: string; meta: string }>, sedes: Array<{ clave: string; meta: string }> = [], categorias: Array<{ clave: string; meta: string }> = []): { meta?: MetaMes; error?: string } {
   const num = (t: string) => (/-/.test(String(t)) ? NaN : Number(String(t).replace(/\D/g, '')));
   const lista = (filas: Array<{ clave: string; meta: string }>, nombre: string) => {
     const salida: Array<{ clave: string; meta: number }> = [];
@@ -131,6 +148,12 @@ export function armarMetas(total: string, vendedores: Array<{ clave: string; met
   const c = lista(canales, 'canal');
   if ('error' in c) return { error: c.error };
   if (c.lista && c.lista.length) out.canal = c.lista;
+  const sd = lista(sedes, 'sede');
+  if ('error' in sd) return { error: sd.error };
+  if (sd.lista && sd.lista.length) out.sede = sd.lista;
+  const ct = lista(categorias, 'categoría');
+  if ('error' in ct) return { error: ct.error };
+  if (ct.lista && ct.lista.length) out.categoria = ct.lista;
   if (!Object.keys(out).length) return { error: 'Escribe al menos una meta.' };
   return { meta: out };
 }
