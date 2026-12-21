@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import * as XLSX from 'xlsx';
 import { VentasTatService, cop } from '../../shared/services/ventas-tat/ventas-tat.service';
-import { mensajeDeError } from './tat-util';
+import { mensajeDeError, hoyColombia } from './tat-util';
 
 /** Tablero del supervisor (tickets 1566 y 1544): cómo van las rutas, alertas, motivos y liquidaciones por aprobar. */
 @Component({
@@ -39,10 +39,10 @@ import { mensajeDeError } from './tat-util';
       <div class="tat-tabla-caja"><table class="tat-tabla">
         <thead><tr><th>Ruta</th><th>Vendedor</th><th>Cumpl.</th><th>Efect.</th><th>Vendido</th><th>Recaudo</th><th>Min/visita</th><th>Meta</th><th>Fuera de radio</th></tr></thead>
         <tbody><tr *ngFor="let r of b.routes">
-          <td>{{ r.routeName }}</td><td>{{ r.sellerName }}</td>
+          <td>{{ r.routeName }}</td><td>{{ r.sellerName || 'Sin asignar' }}</td>
           <td>{{ r.compliancePct ?? '—' }}<span *ngIf="r.compliancePct!==null">%</span></td><td>{{ r.effectivenessPct ?? '—' }}<span *ngIf="r.effectivenessPct!==null">%</span></td>
           <td>{{ cop(r.sold) }}</td><td>{{ cop(r.collected) }}</td><td>{{ r.avgMinutes ?? '—' }}</td>
-          <td><span *ngFor="let g of r.goals">{{ g.pct }}% </span><span *ngIf="!r.goals.length">—</span></td><td>{{ r.outOfRadius }}</td></tr></tbody>
+          <td><span *ngFor="let g of r.goals">{{ g.pct }}% </span><span *ngIf="!r.goals.length">Sin meta</span></td><td>{{ r.outOfRadius }}</td></tr></tbody>
       </table></div>
       <p class="tat-nota" *ngIf="!b.routes.length">Todavía no hay rutas en tu alcance.</p>
     </section>
@@ -65,7 +65,7 @@ import { mensajeDeError } from './tat-util';
 
     <section class="cfg-card"><p class="cfg-card__titulo">Liquidaciones</p>
       <div class="tat-tabla-caja"><table class="tat-tabla"><thead><tr><th>Fecha</th><th>Ruta</th><th>Vendedor</th><th>Estado</th><th></th></tr></thead>
-        <tbody><tr *ngFor="let s of liqs"><td>{{ s.date }}</td><td>{{ s.routeName }}</td><td>{{ s.sellerName }}</td><td>{{ estado(s.status) }}</td>
+        <tbody><tr *ngFor="let s of liqs"><td>{{ s.date }}</td><td>{{ s.routeName }}</td><td>{{ s.sellerName || 'Sin asignar' }}</td><td>{{ estado(s.status) }}</td>
           <td><a class="cfg-btn cfg-btn--sec" [routerLink]="['../liquidacion', s.id]">Abrir</a></td></tr></tbody></table></div>
     </section>
   </ng-container>
@@ -73,7 +73,7 @@ import { mensajeDeError } from './tat-util';
 })
 export class TableroComponent implements OnInit {
   com: any = null; b: any = null; al: any = null; rep: any = null; liqs: any[] = []; error = '';
-  hasta = new Date().toISOString().slice(0, 10); desde = this.hasta; cop = cop;
+  hasta = hoyColombia(); desde = this.hasta; cop = cop;
   constructor(private tat: VentasTatService) {}
   ngOnInit(): void { this.cargar(); }
   estado(s: string): string { return ({ open: 'Abierta', pending_approval: 'Por aprobar', approved: 'Aprobada', with_differences: 'Con diferencias' } as any)[s] || s; }

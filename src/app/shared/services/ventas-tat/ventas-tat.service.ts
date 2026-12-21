@@ -63,6 +63,7 @@ export class VentasTatService extends BaseService {
   fixLocation(clientId: string, lat: number, lng: number): Observable<any> { return this.put(`${this.b}/stores/${clientId}/location`, { lat, lng }); }
 
   // Vehículo y liquidación
+  mainStock(routeId: string, q: string): Observable<any> { return this.get(`${this.b}/routes/${routeId}/main-stock${this.qs({ q })}`); }
   vehicleStock(routeId: string): Observable<any> { return this.get(`${this.b}/routes/${routeId}/vehicle-stock`); }
   settlements(q: any = {}): Observable<any> { return this.get(`${this.b}/settlements${this.qs(q)}`); }
   settlement(id: string): Observable<any> { return this.get(`${this.b}/settlements/${id}`); }

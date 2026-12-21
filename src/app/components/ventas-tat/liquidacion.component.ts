@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { VentasTatService, llaveNueva, cop } from '../../shared/services/ventas-tat/ventas-tat.service';
-import { mensajeDeError } from './tat-util';
+import { mensajeDeError, ESTADO_PAGO, nombreDe } from './tat-util';
 
 /** Vehículo y liquidación de la jornada (tickets 1570 y 1545): cargue, merma, sobrante, cuadre y aprobación del supervisor. */
 @Component({
@@ -28,21 +28,39 @@ import { mensajeDeError } from './tat-util';
   </div>
 
   <section class="cfg-card" *ngIf="d.settlement.vehicleCode && editable">
-    <p class="cfg-card__titulo">Cargue del vehículo {{ d.settlement.vehicleCode }}</p>
+    <p class="cfg-card__titulo">Cargar el vehículo {{ d.settlement.vehicleCode }}</p>
+    <div class="tat-campo"><label for="l0">Producto (nombre o referencia)</label>
+      <input id="l0" type="search" autocomplete="off" placeholder="Escribe para buscar en la bodega principal" [(ngModel)]="lBusca" (input)="buscarPrincipal()"></div>
+    <div class="tat-cuadro-busca" *ngIf="principal.length">
+      <button class="tat-opcion" type="button" *ngFor="let x of principal" [class.tat-opcion--on]="x.productoId===lProd" (click)="escogerCarga(x)">
+        <span>{{ x.nombre }} <span class="tat-nota" *ngIf="x.referencia">{{ x.referencia }}</span></span><span class="tat-opcion__stock">{{ x.cantidad }} en la principal</span></button>
+    </div>
+    <p class="tat-nota" *ngIf="lBusca.length > 1 && !principal.length && !buscando">No hay productos con existencias que coincidan en la bodega principal.</p>
+    <p class="tat-nota" *ngIf="lProd">Producto escogido: <strong>{{ lNombre }}</strong></p>
     <div class="tat-fila">
-      <div class="tat-campo"><label for="l1">Código del producto</label><input id="l1" [(ngModel)]="lProd"></div>
-      <div class="tat-campo"><label for="l2">Cantidad</label><input id="l2" type="number" min="1" [(ngModel)]="lQty"></div>
-      <button class="cfg-btn" type="button" (click)="mover('load')" [disabled]="ocupado">Cargar</button>
-      <button class="cfg-btn cfg-btn--sec" type="button" (click)="mover('back')" [disabled]="ocupado">Devolver sobrante a la principal</button>
-      <button class="cfg-btn cfg-btn--sec" type="button" (click)="merma()" [disabled]="ocupado">Registrar merma</button>
+      <div class="tat-campo"><label for="l2">Cantidad a cargar</label><input id="l2" type="number" min="1" [(ngModel)]="lQty"></div>
+      <button class="cfg-btn" type="button" (click)="mover('load')" [disabled]="ocupado || !lProd">Cargar</button>
     </div>
     <p class="tat-nota">Cargas desde la bodega principal de la ruta. Si repites el toque, no se carga dos veces.</p>
+  </section>
+
+  <section class="cfg-card" *ngIf="d.settlement.vehicleCode && editable">
+    <p class="cfg-card__titulo">Sobrante y merma del vehículo</p>
+    <div class="tat-campo"><label for="v1">Producto que está en el vehículo</label>
+      <select id="v1" [(ngModel)]="vProd"><option value="">Escoge el producto…</option>
+        <option *ngFor="let x of enVehiculo" [value]="x.productoId">{{ x.nombre }} · {{ x.cantidad }} en el vehículo</option></select></div>
+    <p class="tat-nota" *ngIf="!enVehiculo.length">El vehículo no tiene existencias para devolver.</p>
+    <div class="tat-fila">
+      <div class="tat-campo"><label for="v2">Cantidad</label><input id="v2" type="number" min="1" [(ngModel)]="vQty"></div>
+      <button class="cfg-btn" type="button" (click)="mover('back')" [disabled]="ocupado || !vProd">Devolver sobrante a la principal</button>
+      <button class="cfg-btn cfg-btn--sec" type="button" (click)="merma()" [disabled]="ocupado || !vProd">Registrar merma</button>
+    </div>
   </section>
 
   <section class="cfg-card" *ngIf="d.money.rejectedPayments?.length">
     <p class="cfg-card__titulo">Pagos rechazados por Tesorería</p>
     <div class="cfg-aviso cfg-aviso--warn">Estos pagos no cuentan como dinero recibido: {{ cop(d.money.rejectedCash + d.money.rejectedTransfers) }}. El supervisor debe anotar quién los repone antes de aprobar.</div>
-    <ul class="tat-lista"><li class="tat-cuadro" *ngFor="let x of d.money.rejectedPayments">{{ x.method }} · {{ cop(x.value) }} · {{ x.state }}</li></ul>
+    <ul class="tat-lista"><li class="tat-cuadro" *ngFor="let x of d.money.rejectedPayments">{{ x.method }} · {{ cop(x.value) }} · {{ estadoPago(x.state) }}</li></ul>
   </section>
 
   <section class="cfg-card" *ngIf="d.product">
@@ -51,7 +69,7 @@ import { mensajeDeError } from './tat-util';
       <thead><tr><th>Producto</th><th>Abrió</th><th>Cargó</th><th>Vendió</th><th>Devuelto</th><th>Merma</th><th>Sobra (libro)</th><th>Contado</th><th>Diferencia</th></tr></thead>
       <tbody><tr *ngFor="let r of d.product.rows">
         <td>{{ r.nombre }}</td><td>{{ r.opening }}</td><td>{{ r.loaded }}</td><td>{{ r.sold }}</td><td>{{ r.returnedSellable }}</td><td>{{ r.waste }}</td><td>{{ r.expected }}</td>
-        <td><input *ngIf="editable" type="number" min="0" style="width:70px" [(ngModel)]="conteo[r.productoId]"><span *ngIf="!editable">{{ r.counted ?? '—' }}</span></td>
+        <td><input *ngIf="editable" class="tat-entrada tat-entrada--corta" type="number" min="0" [attr.aria-label]="'Contado de ' + r.nombre" [(ngModel)]="conteo[r.productoId]"><span *ngIf="!editable">{{ r.counted ?? '—' }}</span></td>
         <td [class.tat-texto-mal]="r.difference">{{ r.difference ?? '—' }}</td></tr></tbody>
     </table></div>
   </section>
@@ -81,14 +99,23 @@ import { mensajeDeError } from './tat-util';
 })
 export class LiquidacionComponent implements OnInit {
   id = ''; d: any = null; error = ''; ocupado = false; editable = false; supervisa = false;
-  lProd = ''; lQty = 1; conteo: Record<string, number> = {}; efectivo: number | null = null; nota = '';
+  lProd = ''; lNombre = ''; lQty = 1; lBusca = ''; principal: any[] = []; buscando = false; vProd = ''; vQty = 1; enVehiculo: any[] = []; private tBusca: any; conteo: Record<string, number> = {}; efectivo: number | null = null; nota = '';
   cop = cop;
   private llaves: Record<string, string> = {};
   constructor(private ruta: ActivatedRoute, private tat: VentasTatService, private toastr: ToastrService) {}
   ngOnInit(): void { this.id = this.ruta.snapshot.paramMap.get('id') || ''; this.tat.me().subscribe((m) => (this.supervisa = !!(m.profile.admin || m.profile.supervisor))); this.cargar(); }
+  estadoPago(x: string): string { return nombreDe(ESTADO_PAGO, x, 'Sin pago'); }
+  buscarPrincipal(): void {
+    clearTimeout(this.tBusca);
+    if (this.lBusca.trim().length < 2) { this.principal = []; return; }
+    this.buscando = true;
+    this.tBusca = setTimeout(() => this.tat.mainStock(this.d.route.id, this.lBusca.trim()).subscribe({ next: (r) => { this.principal = r.rows || []; this.buscando = false; }, error: () => { this.principal = []; this.buscando = false; } }), 250);
+  }
+  escogerCarga(x: any): void { this.lProd = x.productoId; this.lNombre = x.nombre; }
+  private cargarVehiculo(): void { if (this.d?.settlement?.vehicleCode) this.tat.vehicleStock(this.d.route.id).subscribe((r) => (this.enVehiculo = (r.rows || []).filter((x: any) => x.cantidad > 0)), () => (this.enVehiculo = [])); }
   cargar(): void {
     this.tat.settlement(this.id).subscribe({
-      next: (r) => { this.d = r; this.editable = ['open', 'pending_approval'].includes(r.settlement.status);
+      next: (r) => { this.d = r; this.cargarVehiculo(); this.editable = ['open', 'pending_approval'].includes(r.settlement.status);
         (r.product?.rows || []).forEach((x: any) => { if (this.conteo[x.productoId] === undefined) this.conteo[x.productoId] = x.counted ?? x.expected; });
         if (r.money.cashDelivered !== null && this.efectivo === null) this.efectivo = r.money.cashDelivered; },
       error: (e) => (this.error = mensajeDeError(e)),
@@ -98,20 +125,21 @@ export class LiquidacionComponent implements OnInit {
   clase(): string { return ({ open: 'cfg-pill--info', pending_approval: 'cfg-pill--warn', approved: 'cfg-pill--ok', with_differences: 'cfg-pill--warn' } as any)[this.d.settlement.status] || 'cfg-pill--neutro'; }
   private llave(k: string): string { return (this.llaves[k] = this.llaves[k] || llaveNueva(k)); }
   mover(dir: 'load' | 'back'): void {
-    if (!this.lProd || !(this.lQty > 0)) { this.toastr.warning('Escribe el producto y la cantidad'); return; }
+    const prod = dir === 'load' ? this.lProd : this.vProd; const qty = Number(dir === 'load' ? this.lQty : this.vQty);
+    if (!prod || !(qty > 0)) { this.toastr.warning('Escoge el producto y la cantidad'); return; }
     this.ocupado = true;
-    const lines = [{ productoId: this.lProd.trim(), qty: Number(this.lQty) }];
+    const lines = [{ productoId: prod, qty }];
     const o = dir === 'load' ? this.tat.load(this.id, lines, this.llave('carga')) : this.tat.leftovers(this.id, lines, this.llave('sobrante'));
     o.subscribe({
-      next: (r) => { this.ocupado = false; this.llaves = {}; r.ok ? this.toastr.success('Listo') : this.toastr.error(r.results?.find((x: any) => x.error)?.error || 'No se pudo mover'); this.cargar(); },
+      next: (r) => { this.ocupado = false; this.llaves = {}; if (dir === 'load') { this.lProd = ''; this.lNombre = ''; this.lBusca = ''; this.principal = []; } else { this.vProd = ''; } r.ok ? this.toastr.success('Listo') : this.toastr.error(r.results?.find((x: any) => x.error)?.error || 'No se pudo mover'); this.cargar(); },
       error: (e) => { this.ocupado = false; this.toastr.error(mensajeDeError(e)); },
     });
   }
   merma(): void {
-    if (!this.lProd || !(this.lQty > 0)) { this.toastr.warning('Escribe el producto y la cantidad'); return; }
+    if (!this.vProd || !(this.vQty > 0)) { this.toastr.warning('Escoge el producto y la cantidad'); return; }
     this.ocupado = true;
-    this.tat.waste(this.id, [{ productoId: this.lProd.trim(), qty: Number(this.lQty) }], 'merma del día', this.llave('merma')).subscribe({
-      next: () => { this.ocupado = false; this.llaves = {}; this.cargar(); }, error: (e) => { this.ocupado = false; this.toastr.error(mensajeDeError(e)); },
+    this.tat.waste(this.id, [{ productoId: this.vProd, qty: Number(this.vQty) }], 'merma del día', this.llave('merma')).subscribe({
+      next: () => { this.ocupado = false; this.llaves = {}; this.vProd = ''; this.cargar(); }, error: (e) => { this.ocupado = false; this.toastr.error(mensajeDeError(e)); },
     });
   }
   guardarConteo(): void {
