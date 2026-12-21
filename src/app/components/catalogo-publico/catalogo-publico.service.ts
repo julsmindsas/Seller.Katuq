@@ -131,6 +131,8 @@ export interface TarjetaV3 {
   etiquetas: string[]; destacado: boolean; badge: string; unidades?: number;
   /** E6.5: cuota de referencia; solo viene si el canal tiene un medio de cuotas encendido y el precio llega al umbral. */
   cuota?: { mensual: number; meses: number; proveedores: string[] };
+  /** E6.6: cantidad mínima, múltiplo de empaque y escalones por volumen (solo si el producto los tiene). */
+  minimo?: number; multiplo?: number; volumen?: { desde: number; hasta: number | null; precioConIva: number }[];
 }
 export interface ListadoV3 { productos: TarjetaV3[]; total: number; pagina: number; porPagina: number; resultado: string; }
 export interface FichaV3 extends TarjetaV3 { imagenes: string[]; descripcion: string; cantidadMinima: number; preciosVolumen: { desde: number; hasta: number | null; precioConIva: number }[]; ivaIncluidoNota: string; }
@@ -141,6 +143,6 @@ export interface TotalesV3 {
   productosConIva: number; descuento: number; envio: number; impuesto: number; desgloseIVA: Record<string, number>; subtotal: number; total: number;
   entrega: { modo: string; zona: { nombre: string } | null; pendiente?: boolean }; pedidoMinimo: { requerido: number; cumple: boolean };
 }
-export interface ValidacionV3 { totales: TotalesV3; avisos: { tipo: string; mensaje: string; productoId?: string }[]; valido: boolean; }
+export interface ValidacionV3 { totales: TotalesV3 | null; avisos: { tipo: string; mensaje: string; productoId?: string; sugerida?: number }[]; valido: boolean; }
 export interface ResultadoPedidoV3 { nroPedido: string; estadoPago: string; total: number; trackingToken: string; pago: { url?: string; error?: string } | null; whatsappUrl: string | null; posibleDuplicado: boolean; }
 export interface EstadoPedidoV3 { nroPedido: string; estadoPago: string; pagoRecibido: boolean; pagoVencido: boolean; total: number; formaDePago: string; motivoRechazo?: string; pagoUrl?: string; lineas: { titulo: string; cantidad: number }[]; }

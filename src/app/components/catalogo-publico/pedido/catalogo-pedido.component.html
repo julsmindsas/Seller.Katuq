@@ -82,6 +82,8 @@
             <span class="kc-precio">{{ moneda(precioDe(p)) }}</span>
             <span class="kc-antes" *ngIf="p.precioAntes">{{ moneda(p.precioAntes) }}</span>
           </div>
+          <span class="kc-nota" *ngIf="reglaDe(p)">{{ reglaDe(p) }}</span>
+          <span class="kc-volumen" *ngFor="let v of p.volumen">{{ v.desde }} o más: {{ moneda(v.precioConIva) }} c/u</span>
           <span class="kc-cuota" *ngIf="p.cuota" [title]="'Valor de referencia: precio ÷ ' + p.cuota.meses + ' cuotas. La cuota final y los intereses los define ' + p.cuota.proveedores.join(' o ') + '.'">Desde {{ moneda(p.cuota.mensual) }}/mes con {{ p.cuota.proveedores.join(' o ') }}</span>
           <span class="kc-nota" *ngIf="p.ivaIncluido && !sinIva">IVA incluido</span>
           <span class="kc-nota" *ngIf="sinIva && p.precioSinIva">Sin IVA</span>
@@ -90,7 +92,7 @@
           <span class="kc-etiqueta" *ngFor="let e of p.etiquetas">{{ e }}</span>
         </div>
         <button type="button" class="kc-btn" *ngIf="p.disponible" (click)="agregar(p)">
-          {{ cantidadEn(p.productoId) ? 'Agregar otro (' + cantidadEn(p.productoId) + ')' : 'Agregar' }}
+          {{ cantidadEn(p.productoId) ? 'Agregar otro (' + cantidadEn(p.productoId) + ')' : (minimoDe(p) > 1 ? 'Agregar ' + minimoDe(p) : 'Agregar') }}
         </button>
         <ng-container *ngIf="!p.disponible">
           <span class="kc-nota" *ngIf="yaAvisado(p.productoId)">Te avisaremos cuando llegue.</span>
@@ -138,11 +140,12 @@
       <li class="kc-linea" *ngFor="let l of lineas">
         <div class="kc-linea-datos">
           <span class="kc-linea-nombre">{{ l.producto.titulo }}</span>
-          <span class="kc-nota">{{ moneda(l.producto.precioConIva) }} c/u</span>
+          <span class="kc-nota">{{ moneda(precioLinea(l)) }} c/u<ng-container *ngIf="conPrecioPorVolumen(l)"> · precio por volumen</ng-container></span>
+          <span class="kc-nota" *ngIf="reglaDe(l.producto)">{{ reglaDe(l.producto) }}</span>
         </div>
         <div class="kc-cantidad">
           <button type="button" class="kc-mini" (click)="cambiar(l, -1)" aria-label="Quitar uno">−</button>
-          <input class="kc-cant-entrada" type="number" min="1" max="9999" [value]="l.cantidad" (change)="fijar(l, $any($event.target).value)" aria-label="Cantidad" />
+          <input class="kc-cant-entrada" type="number" [attr.min]="minimoDe(l.producto)" [step]="pasoDe(l.producto)" max="9999" [value]="l.cantidad" (change)="fijar(l, $any($event.target).value)" aria-label="Cantidad" />
           <button type="button" class="kc-mini" (click)="cambiar(l, 1)" aria-label="Agregar uno">+</button>
         </div>
       </li>
@@ -175,7 +178,7 @@
 
     <div *ngIf="paso === 2" class="kc-form">
       <h2 class="kc-subtitulo">Revisa tus productos</h2>
-      <ul class="kc-lineas"><li class="kc-linea" *ngFor="let l of lineas"><span class="kc-linea-nombre">{{ l.cantidad }} × {{ l.producto.titulo }}</span><span class="kc-linea-valor">{{ moneda(l.producto.precioConIva * l.cantidad) }}</span></li></ul>
+      <ul class="kc-lineas"><li class="kc-linea" *ngFor="let l of lineas"><span class="kc-linea-nombre">{{ l.cantidad }} × {{ l.producto.titulo }}</span><span class="kc-linea-valor">{{ moneda(subtotalLinea(l)) }}</span></li></ul>
       <p class="kc-aviso kc-aviso--warn" *ngFor="let a of avisos"><span class="kc-aviso-texto">{{ a.mensaje }}</span></p>
       <p class="kc-aviso kc-aviso--warn" *ngIf="totales && !totales.pedidoMinimo.cumple"><span class="kc-aviso-texto">El pedido mínimo es {{ moneda(totales.pedidoMinimo.requerido) }}. Agrega más productos.</span></p>
     </div>

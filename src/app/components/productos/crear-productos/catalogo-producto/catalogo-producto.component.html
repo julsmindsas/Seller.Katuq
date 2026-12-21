@@ -16,6 +16,12 @@
   </div>
 
   <label class="cp__campo">
+    <span class="cp__etiqueta">Vender por empaques de</span>
+    <input class="cp__input" type="number" min="2" max="1000" inputmode="numeric" placeholder="Ej. 6" [(ngModel)]="multiploEmpaque" [disabled]="!productoId">
+    <span class="cp__ayuda">En el catálogo por link el comprador pide de {{ multiploEmpaque || 'N' }} en {{ multiploEmpaque || 'N' }} unidades. La cantidad mínima es la de «Cantidad mínima de venta» del producto. Vacío = de una en una.</span>
+  </label>
+
+  <label class="cp__campo">
     <span class="cp__etiqueta">Descripción pública</span>
     <textarea class="cp__input cp__input--area" rows="5" maxlength="2000" [(ngModel)]="descripcionPublica" [disabled]="!productoId" placeholder="Si la dejas vacía se usa la descripción del producto"></textarea>
     <span class="cp__ayuda">{{ descripcionPublica.length }} / 2000</span>

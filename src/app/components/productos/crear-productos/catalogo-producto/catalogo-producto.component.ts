@@ -30,6 +30,7 @@ export class CatalogoProductoComponent implements OnChanges {
   etiquetasTexto = '';
   keywordsTexto = '';
   destacado = false;
+  multiploEmpaque: number | null = null;
   imagenes: string[] = [];
   guardando = false;
   subiendo = false;
@@ -49,6 +50,7 @@ export class CatalogoProductoComponent implements OnChanges {
     this.etiquetasTexto = (g.etiquetas || []).join(', ');
     this.keywordsTexto = (g.keywords || []).join(', ');
     this.destacado = g.destacado === true;
+    this.multiploEmpaque = g.multiploEmpaque || null;
     this.imagenes = [...(g.imagenesExtra || [])];
   }
 
@@ -98,6 +100,7 @@ export class CatalogoProductoComponent implements OnChanges {
       destacado: this.destacado,
       keywords,
       imagenesExtra: this.imagenes,
+      multiploEmpaque: Number(this.multiploEmpaque) > 1 ? Math.floor(Number(this.multiploEmpaque)) : undefined,
     }).subscribe({
       next: () => {
         this.guardando = false;

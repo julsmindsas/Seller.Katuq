@@ -191,23 +191,47 @@ export class CatalogoPedidoComponent implements OnInit, OnDestroy {
   cantidadEn(id: string): number { return this.lineas.find((l) => l.producto.productoId === id)?.cantidad || 0; }
   get unidades(): number { return this.lineas.reduce((a, l) => a + l.cantidad, 0); }
 
-  agregar(p: TarjetaV3, n = 1): void {
+  // E6.6: cantidad mínima y múltiplos de empaque. El servidor las revalida; aquí solo se ayuda con el contador.
+  pasoDe(p: TarjetaV3): number { return p.multiplo && p.multiplo > 1 ? p.multiplo : 1; }
+  minimoDe(p: TarjetaV3): number { return p.minimo && p.minimo > 1 ? p.minimo : this.pasoDe(p); }
+  ajustar(p: TarjetaV3, n: number): number { const m = this.pasoDe(p); return Math.min(9999, Math.ceil(Math.max(n, this.minimoDe(p)) / m) * m); }
+  /** «Mínimo 6 · de 6 en 6» (vacío si el producto se vende de a una). */
+  reglaDe(p: TarjetaV3): string {
+    const partes: string[] = [];
+    if (p.minimo && p.minimo > 1) partes.push(`Mínimo ${p.minimo}`);
+    if (p.multiplo && p.multiplo > 1) partes.push(`de ${p.multiplo} en ${p.multiplo}`);
+    return partes.join(' · ');
+  }
+  /** Precio por unidad de la línea tal como lo calculó el servidor (incluye el precio por volumen); antes del cálculo, el de la tarjeta. */
+  precioLinea(l: LineaV3): number {
+    const f = this.totales?.lineas.find((x) => x.productoId === l.producto.productoId);
+    return f ? f.precioUnitarioConIva : l.producto.precioConIva;
+  }
+  subtotalLinea(l: LineaV3): number {
+    const f = this.totales?.lineas.find((x) => x.productoId === l.producto.productoId);
+    return f ? f.subtotalConIva : l.producto.precioConIva * l.cantidad;
+  }
+  conPrecioPorVolumen(l: LineaV3): boolean { return this.precioLinea(l) < l.producto.precioConIva - 0.5; }
+
+  agregar(p: TarjetaV3, n = 0): void {
     const l = this.lineas.find((x) => x.producto.productoId === p.productoId);
-    if (l) l.cantidad = Math.min(9999, l.cantidad + n); else this.lineas.push({ producto: p, cantidad: n });
-    this.evento("add_to_cart", { productoId: p.productoId, cantidad: n });
+    const sumar = n > 0 ? n : this.pasoDe(p);
+    if (l) l.cantidad = this.ajustar(p, l.cantidad + sumar); else this.lineas.push({ producto: p, cantidad: this.ajustar(p, n > 0 ? n : this.minimoDe(p)) });
+    this.evento("add_to_cart", { productoId: p.productoId, cantidad: sumar });
     this.aviso = `Agregaste «${p.titulo}»`;
     this.cambioCarrito();
   }
 
   cambiar(l: LineaV3, delta: number): void {
-    l.cantidad = Math.max(0, Math.min(9999, l.cantidad + delta));
+    const nueva = l.cantidad + delta * this.pasoDe(l.producto);
+    l.cantidad = nueva < this.minimoDe(l.producto) ? 0 : this.ajustar(l.producto, nueva);
     if (l.cantidad === 0) this.lineas = this.lineas.filter((x) => x !== l);
     this.cambioCarrito();
   }
 
   fijar(l: LineaV3, valor: string): void {
     const n = parseInt(valor, 10);
-    l.cantidad = Number.isFinite(n) && n > 0 ? Math.min(9999, n) : 1;
+    l.cantidad = this.ajustar(l.producto, Number.isFinite(n) && n > 0 ? n : 1);
     this.cambioCarrito();
   }
 
@@ -226,7 +250,15 @@ export class CatalogoPedidoComponent implements OnInit, OnDestroy {
       deliveryMode: this.modoEntrega,
       ciudad: c ? { cityId: c.cityId, city: c.city, department: c.department } : undefined,
     }).subscribe({
-      next: (r) => { this.validando = false; this.totales = r.data.totales; this.avisos = r.data.avisos; },
+      next: (r) => {
+        this.validando = false; this.totales = r.data.totales; this.avisos = r.data.avisos;
+        // E6.6: si el servidor corrige una cantidad (mínimo o empaque), se aplica la sugerida y se vuelve a calcular.
+        const ajustes = r.data.avisos.filter((a) => a.tipo === "cantidad" && a.sugerida && a.productoId);
+        if (ajustes.length) {
+          ajustes.forEach((a) => { const l = this.lineas.find((x) => x.producto.productoId === a.productoId); if (l) l.cantidad = a.sugerida as number; });
+          this.persistir(); this.revalidar();
+        }
+      },
       error: (e: HttpErrorResponse) => {
         this.validando = false;
         if (e.status === 409 && e.error?.productoId) { this.lineas = this.lineas.filter((l) => l.producto.productoId !== e.error.productoId); this.persistir(); this.revalidar(); }

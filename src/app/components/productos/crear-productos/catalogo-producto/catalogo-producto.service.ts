@@ -11,6 +11,8 @@ export interface CatalogoProducto {
   destacado?: boolean;
   keywords?: string[];
   imagenesExtra?: string[];
+  /** KCAT-E6.6: el catálogo lo vende por empaques (de 4 en 4, de 6 en 6). */
+  multiploEmpaque?: number;
 }
 
 export interface RespuestaCatalogoProducto {
