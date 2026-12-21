@@ -8,7 +8,9 @@ import Swal from 'sweetalert2';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { CentroAyudaService, ErrorAyuda } from '../centro-ayuda.service';
-import { AlcanceArticulo, ArticuloAdmin, ESTADOS_ARTICULO, EstadoArticulo } from '../centro-ayuda.models';
+import {
+  AlcanceArticulo, ArticuloAdmin, ESTADOS_ARTICULO, EstadoArticulo, MetricasAyuda, PreguntaSinRespuesta, SugerenciasAyuda,
+} from '../centro-ayuda.models';
 import { CLASE_ESTADO, NOMBRE_ESTADO, NOMBRE_MODULO, NOMBRE_TIPO, fechaCorta, mensajeError } from '../centro-ayuda-comun';
 
 type Accion = 'publish' | 'unpublish' | 'archive' | 'restore';
@@ -39,6 +41,15 @@ export class ArticulosAdminComponent implements OnInit, OnDestroy {
   error: string | null = null;
   ocupado: string | null = null;
   creandoDesdeTicket = false;
+  /** Solo los marcados «por revisar» (ticket 1438). */
+  soloPorRevisar = false;
+
+  // Panel de métricas, sugerencias y preguntas sin respuesta (ticket 1439). Cada bloque falla solo: no tumba la lista.
+  metricas: MetricasAyuda | null = null;
+  sugerencias: SugerenciasAyuda | null = null;
+  preguntas: PreguntaSinRespuesta[] = [];
+  panelAbierto = false;
+  marcando = false;
 
   private readonly destroy$ = new Subject<void>();
 
@@ -52,6 +63,86 @@ export class ArticulosAdminComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.cargar();
+    this.cargarPanel();
+  }
+
+  get visibles(): ArticuloAdmin[] {
+    return this.soloPorRevisar ? this.articulos.filter((a) => !!a.porRevisar || !!a.propuestaEdicionDe) : this.articulos;
+  }
+
+  get cuantosPorRevisar(): number {
+    return this.articulos.filter((a) => !!a.porRevisar || !!a.propuestaEdicionDe).length;
+  }
+
+  cargarPanel(): void {
+    this.ayuda.adminMetricas().pipe(takeUntil(this.destroy$)).subscribe({ next: (r) => (this.metricas = r.data), error: () => (this.metricas = null) });
+    this.ayuda.adminSugerencias().pipe(takeUntil(this.destroy$)).subscribe({ next: (r) => (this.sugerencias = r.data), error: () => (this.sugerencias = null) });
+    this.ayuda.adminPreguntas('abierta').pipe(takeUntil(this.destroy$)).subscribe({ next: (r) => (this.preguntas = r.data || []), error: () => (this.preguntas = []) });
+  }
+
+  descartarPregunta(p: PreguntaSinRespuesta): void {
+    this.ayuda.adminDescartarPregunta(p.id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => (this.preguntas = this.preguntas.filter((x) => x.id !== p.id)),
+      error: (e) => this.toastr.error(mensajeError(e, this.translate.instant('centroAyuda.errorGuardar'))),
+    });
+  }
+
+  /** Crea el esbozo (sin pasos inventados) y lo abre en el editor para que una persona lo complete. */
+  esbozoDePregunta(p: PreguntaSinRespuesta): void {
+    this.ayuda.adminBorradorDePregunta(p.id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (r) => this.router.navigate([r.data.id], { relativeTo: this.route }),
+      error: (e) => this.toastr.error(mensajeError(e, this.translate.instant('centroAyuda.errorGuardar'))),
+    });
+  }
+
+  destacar(a: ArticuloAdmin): void {
+    const quiere = !a.destacado;
+    this.ocupado = a.id;
+    this.ayuda.adminDestacar(a.id, quiere).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (r) => { this.ocupado = null; this.articulos = this.articulos.map((x) => (x.id === a.id ? { ...x, ...r.data, destacado: quiere ? true : undefined } : x)); },
+      error: (e) => { this.ocupado = null; this.toastr.error(mensajeError(e, this.translate.instant('centroAyuda.errorGuardar'))); },
+    });
+  }
+
+  sigueVigente(a: ArticuloAdmin): void {
+    this.ocupado = a.id;
+    this.ayuda.adminMarcarRevisado(a.id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => { this.ocupado = null; this.cargar(); },
+      error: (e) => { this.ocupado = null; this.toastr.error(mensajeError(e, this.translate.instant('centroAyuda.errorGuardar'))); },
+    });
+  }
+
+  async aplicarPropuesta(a: ArticuloAdmin): Promise<void> {
+    const t = (k: string, p?: object) => this.translate.instant(k, p);
+    const ok = await Swal.fire({ title: t('centroAyuda.propuesta.titulo'), text: t('centroAyuda.propuesta.texto', { titulo: a.title }), icon: 'question', showCancelButton: true,
+      confirmButtonText: t('centroAyuda.propuesta.aplicar'), cancelButtonText: t('comun.cancelar') });
+    if (!ok.isConfirmed) return;
+    this.ocupado = a.id;
+    this.ayuda.adminAplicarPropuesta(a.id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => { this.ocupado = null; this.toastr.success(t('centroAyuda.propuesta.hecho')); this.cargar(); },
+      error: (e) => { this.ocupado = null; this.toastr.error(mensajeError(e, t('centroAyuda.errorGuardar'))); },
+    });
+  }
+
+  /** Lee la versión publicada y marca por revisar los artículos cuyas pantallas cambiaron en ella. */
+  marcarConVersion(): void {
+    if (this.marcando) return;
+    this.marcando = true;
+    this.ayuda.versionPublicada().pipe(takeUntil(this.destroy$)).subscribe({
+      next: (v) => {
+        const version = String(v?.version || '').split(/\s/)[0];
+        const notas = (v?.notas || []).map((n) => ({ modulos: n.modulos, texto: n.texto }));
+        this.ayuda.adminPorRevisar(version, notas).pipe(takeUntil(this.destroy$)).subscribe({
+          next: (r) => {
+            this.marcando = false;
+            this.toastr.success(this.translate.instant('centroAyuda.revisar.hecho', { n: r.data.marcados.length, version }));
+            this.cargar();
+          },
+          error: (e) => { this.marcando = false; this.toastr.error(mensajeError(e, this.translate.instant('centroAyuda.errorGuardar'))); },
+        });
+      },
+      error: () => { this.marcando = false; this.toastr.error(this.translate.instant('centroAyuda.revisar.sinVersion')); },
+    });
   }
 
   ngOnDestroy(): void {

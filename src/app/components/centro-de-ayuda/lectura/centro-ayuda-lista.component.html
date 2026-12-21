@@ -54,6 +54,18 @@
     </div>
   </section>
 
+  <section class="cfg-card" *ngIf="destacados.length && !buscando && !modulo">
+    <h2 class="ay-relacionados__titulo">{{ 'centroAyuda.destacados' | translate }}</h2>
+    <ul class="ay-relacionados__lista">
+      <li *ngFor="let a of destacados; trackBy: porId">
+        <a class="ay-relacionados__enlace" [routerLink]="['articulo', a.id]">
+          <i class="pi pi-star" aria-hidden="true"></i>
+          <span class="ay-relacionados__texto">{{ a.title }}</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
   <div class="ay-lista" *ngIf="articulos.length">
     <a class="cfg-card ay-tarjeta" *ngFor="let a of articulos; trackBy: porId" [routerLink]="['articulo', a.id]">
       <div class="ay-etiquetas">

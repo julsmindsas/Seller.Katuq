@@ -6,7 +6,8 @@ import { BaseService } from '../../shared/services/base.service';
 import { SKIP_LOADER } from '../../shared/services/interceptor/loader.interceptor';
 import { SIN_AVISO_NEGOCIO } from '../../shared/services/interceptor/sin-aviso-negocio.context';
 import {
-  ArticuloAdmin, ArticuloAyuda, CambiosArticulo, FiltrosAdmin, HallazgoDato, ModuloAyuda, TipoArticulo, VersionArticulo,
+  ArticuloAdmin, ArticuloAyuda, CambiosArticulo, ExplicacionPantalla, FiltrosAdmin, HallazgoDato, MetricasAyuda, ModuloAyuda,
+  PreguntaSinRespuesta, SugerenciasAyuda, TipoArticulo, VersionArticulo,
 } from './centro-ayuda.models';
 
 /** Arma `?a=1&b=2` sin los valores vacíos. */
@@ -23,10 +24,11 @@ export interface FiltrosArticulos {
   module?: ModuloAyuda | '';
   type?: TipoArticulo | '';
   limit?: number;
+  destacados?: boolean;
 }
 
 function consultaArticulos(f: FiltrosArticulos): string {
-  return consulta({ q: f.q, module: f.module, type: f.type, limit: f.limit ? String(f.limit) : undefined });
+  return consulta({ q: f.q, module: f.module, type: f.type, limit: f.limit ? String(f.limit) : undefined, destacados: f.destacados ? 'true' : undefined });
 }
 
 /** Un error de dominio del servidor: `code` y, si hay, los datos de clientes encontrados. */
@@ -75,7 +77,75 @@ export class CentroAyudaService extends BaseService {
     );
   }
 
+  /** «¿Te sirvió?»: se guarda un voto (sin identificar a la persona). De fondo: si falla, no se le avisa. */
+  votar(id: string, util: boolean): Observable<unknown> {
+    return this.http.post(`${environment.urlApi}/v1/help-center/articles/${encodeURIComponent(id)}/feedback`, { util },
+      { context: new HttpContext().set(SKIP_LOADER, true).set(SIN_AVISO_NEGOCIO, true) });
+  }
+
+  registrarVista(id: string): Observable<unknown> {
+    return this.http.post(`${environment.urlApi}/v1/help-center/articles/${encodeURIComponent(id)}/view`, {},
+      { context: new HttpContext().set(SKIP_LOADER, true).set(SIN_AVISO_NEGOCIO, true) });
+  }
+
+  /** La búsqueda terminó sin resultados: el equipo ve la pregunta (sin datos personales) para escribir el artículo. */
+  preguntaSinRespuesta(texto: string, ruta: string, motivo: 'sin_respuesta' | 'no_util' = 'sin_respuesta'): Observable<unknown> {
+    return this.http.post(`${environment.urlApi}/v1/help-center/questions`, { texto, ruta, motivo },
+      { context: new HttpContext().set(SKIP_LOADER, true).set(SIN_AVISO_NEGOCIO, true) });
+  }
+
+  /** «¿Cómo funciona esto?» de una pantalla. */
+  explicar(ruta: string): Observable<{ success: boolean; data: ExplicacionPantalla }> {
+    return this.http.get<{ success: boolean; data: ExplicacionPantalla }>(
+      `${environment.urlApi}/v1/help-center/explain${consulta({ ruta })}`,
+      { context: new HttpContext().set(SKIP_LOADER, true).set(SIN_AVISO_NEGOCIO, true) },
+    );
+  }
+
   // ── Administración (Julsmind) ────────────────────────────────────────
+
+  adminMetricas(dias?: number): Observable<{ success: boolean; data: MetricasAyuda }> {
+    return this.get(`/v1/help-center/admin/metrics${consulta({ dias: dias ? String(dias) : undefined })}`);
+  }
+
+  adminSugerencias(): Observable<{ success: boolean; data: SugerenciasAyuda }> {
+    return this.get('/v1/help-center/admin/suggestions');
+  }
+
+  adminPreguntas(estado?: string): Observable<{ success: boolean; data: PreguntaSinRespuesta[] }> {
+    return this.get(`/v1/help-center/admin/questions${consulta({ estado })}`);
+  }
+
+  adminDescartarPregunta(id: string): Observable<{ success: boolean }> {
+    return this.post(`/v1/help-center/admin/questions/${encodeURIComponent(id)}/dismiss`, {});
+  }
+
+  adminBorradorDePregunta(id: string): Observable<{ success: boolean; data: ArticuloAdmin; existente: boolean }> {
+    return this.post(`/v1/help-center/admin/questions/${encodeURIComponent(id)}/draft`, {});
+  }
+
+  adminDestacar(id: string, destacado: boolean): Observable<{ success: boolean; data: ArticuloAdmin }> {
+    return this.post(`/v1/help-center/admin/articles/${encodeURIComponent(id)}/feature`, { destacado });
+  }
+
+  adminMarcarRevisado(id: string): Observable<{ success: boolean; data: ArticuloAdmin }> {
+    return this.post(`/v1/help-center/admin/articles/${encodeURIComponent(id)}/reviewed`, {});
+  }
+
+  adminAplicarPropuesta(id: string): Observable<{ success: boolean; data: ArticuloAdmin; vuelveABorrador: boolean }> {
+    return this.post(`/v1/help-center/admin/articles/${encodeURIComponent(id)}/apply-proposal`, {});
+  }
+
+  /** Versión publicada y sus notas (las mismas de la campana «Novedades»), para marcar por revisar lo que cambió. */
+  versionPublicada(): Observable<{ version?: string; notas?: { modulos?: string[]; texto?: string }[] }> {
+    return this.http.get<{ version?: string; notas?: { modulos?: string[]; texto?: string }[] }>(`assets/version.json?ts=${Date.now()}`,
+      { context: new HttpContext().set(SKIP_LOADER, true) });
+  }
+
+  /** Marca por revisar los artículos publicados cuyas pantallas cambiaron en una versión. */
+  adminPorRevisar(version: string, notas: { modulos?: string[]; texto?: string }[]): Observable<{ success: boolean; data: { marcados: { id: string; title: string }[]; yaMarcados: number } }> {
+    return this.post('/v1/help-center/admin/review-from-version', { version, notas });
+  }
 
   adminArticulos(filtros: FiltrosAdmin = {}): Observable<{ success: boolean; data: ArticuloAdmin[] }> {
     return this.get(`/v1/help-center/admin/articles${consulta({ status: filtros.status, scope: filtros.scope, q: filtros.q })}`);

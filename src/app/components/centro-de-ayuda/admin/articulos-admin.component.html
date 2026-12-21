@@ -14,12 +14,50 @@
         <i class="pi" [ngClass]="creandoDesdeTicket ? 'pi-spin pi-spinner' : 'pi-ticket'" aria-hidden="true"></i>
         <span>{{ (creandoDesdeTicket ? 'centroAyuda.desdeTicket.creando' : 'centroAyuda.desdeTicket.boton') | translate }}</span>
       </button>
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="marcarConVersion()" [disabled]="marcando">
+        <i class="pi" [ngClass]="marcando ? 'pi-spin pi-spinner' : 'pi-flag'" aria-hidden="true"></i>
+        <span>{{ 'centroAyuda.revisar.boton' | translate }}</span>
+      </button>
       <a class="cfg-btn" routerLink="nuevo">
         <i class="pi pi-plus" aria-hidden="true"></i>
         <span>{{ 'centroAyuda.admin.nuevo' | translate }}</span>
       </a>
     </div>
   </header>
+
+  <!-- Ticket 1439: métricas, sugerencias y preguntas sin respuesta. Solo lo ve el equipo de Katuq. -->
+  <section class="cfg-card" *ngIf="metricas || sugerencias || preguntas.length">
+    <button type="button" class="cfg-btn cfg-btn--sec" (click)="panelAbierto = !panelAbierto" [attr.aria-expanded]="panelAbierto">
+      <i class="pi" [ngClass]="panelAbierto ? 'pi-chevron-up' : 'pi-chart-bar'" aria-hidden="true"></i>
+      <span>{{ 'centroAyuda.panel.titulo' | translate }}<ng-container *ngIf="preguntas.length"> ({{ preguntas.length }})</ng-container></span>
+    </button>
+    <div *ngIf="panelAbierto" style="margin-top: 14px">
+      <ul class="ay-relacionados__lista" *ngIf="metricas">
+        <li><span class="ay-relacionados__texto">{{ 'centroAyuda.panel.busquedas' | translate:{ n: metricas.busquedas, s: metricas.sinResultado } }}</span></li>
+        <li><span class="ay-relacionados__texto">{{ 'centroAyuda.panel.votos' | translate:{ si: metricas.votosUtil, no: metricas.votosNoUtil } }}</span></li>
+        <li><span class="ay-relacionados__texto">{{ 'centroAyuda.panel.evitados' | translate:{ n: metricas.ticketsEvitados, v: metricas.vistasDeArticulos } }}</span></li>
+      </ul>
+      <h3 class="ay-relacionados__titulo" *ngIf="metricas?.masUsados?.length">{{ 'centroAyuda.panel.masUsados' | translate }}</h3>
+      <ul class="ay-relacionados__lista" *ngIf="metricas?.masUsados?.length">
+        <li *ngFor="let m of metricas!.masUsados"><a class="ay-relacionados__enlace" [routerLink]="[m.id]"><span class="ay-relacionados__texto">{{ m.title }} · {{ m.vistas }}</span></a></li>
+      </ul>
+      <h3 class="ay-relacionados__titulo" *ngIf="sugerencias?.modulosSinArticulos?.length">{{ 'centroAyuda.panel.sinArticulos' | translate }}</h3>
+      <div class="ay-etiquetas" *ngIf="sugerencias?.modulosSinArticulos?.length">
+        <span class="cfg-pill cfg-pill--neutro" *ngFor="let m of sugerencias!.modulosSinArticulos">{{ m }}</span>
+      </div>
+      <h3 class="ay-relacionados__titulo" *ngIf="preguntas.length">{{ 'centroAyuda.panel.preguntas' | translate }}</h3>
+      <div class="ay-fila" *ngFor="let p of preguntas">
+        <div class="ay-fila__textos">
+          <h2 class="ay-fila__titulo">{{ p.pregunta }}</h2>
+          <span class="ay-meta">{{ 'centroAyuda.panel.preguntaMeta' | translate:{ veces: p.veces, empresas: p.empresasDistintas } }}</span>
+        </div>
+        <div class="ay-fila__acciones">
+          <button type="button" class="cfg-btn" (click)="esbozoDePregunta(p)"><i class="pi pi-file-edit" aria-hidden="true"></i><span>{{ 'centroAyuda.panel.esbozo' | translate }}</span></button>
+          <button type="button" class="cfg-btn cfg-btn--sec" (click)="descartarPregunta(p)"><i class="pi pi-times" aria-hidden="true"></i><span>{{ 'centroAyuda.panel.descartar' | translate }}</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section class="cfg-card">
     <div class="ay-barra">
@@ -41,6 +79,7 @@
     <div class="ay-chips" role="group" [attr.aria-label]="'centroAyuda.admin.filtrarPorEstado' | translate">
       <button type="button" class="ay-chip" [class.is-activo]="!estado" [attr.aria-pressed]="!estado" (click)="elegirEstado('')">{{ 'centroAyuda.todos' | translate }}</button>
       <button type="button" class="ay-chip" *ngFor="let e of ESTADOS" [class.is-activo]="estado === e" [attr.aria-pressed]="estado === e" (click)="elegirEstado(e)">{{ NOMBRE_ESTADO[e] | translate }}</button>
+      <button type="button" class="ay-chip" [class.is-activo]="soloPorRevisar" [attr.aria-pressed]="soloPorRevisar" (click)="soloPorRevisar = !soloPorRevisar">{{ 'centroAyuda.revisar.filtro' | translate }} ({{ cuantosPorRevisar }})</button>
     </div>
   </section>
 
@@ -68,8 +107,8 @@
     </div>
   </section>
 
-  <section class="cfg-card" *ngIf="articulos.length">
-    <div class="ay-fila" *ngFor="let a of articulos; trackBy: porId">
+  <section class="cfg-card" *ngIf="visibles.length">
+    <div class="ay-fila" *ngFor="let a of visibles; trackBy: porId">
       <div class="ay-fila__textos">
         <h2 class="ay-fila__titulo">{{ a.title }}</h2>
         <div class="ay-etiquetas">
@@ -78,14 +117,27 @@
           <span class="cfg-pill cfg-pill--neutro">{{ NOMBRE_TIPO[a.type] | translate }}</span>
           <span class="cfg-pill" *ngIf="a.scope === 'company'">{{ a.company }}</span>
           <span class="cfg-pill cfg-pill--neutro" *ngIf="a.visibility === 'publica'">{{ 'centroAyuda.visibilidad.publica' | translate }}</span>
+          <span class="cfg-pill" *ngIf="a.destacado">{{ 'centroAyuda.destacado' | translate }}</span>
+          <span class="cfg-pill cfg-pill--warn" *ngIf="a.porRevisar" [title]="a.porRevisar.version">{{ 'centroAyuda.revisar.etiqueta' | translate:{ version: a.porRevisar.version } }}</span>
+          <span class="cfg-pill cfg-pill--warn" *ngIf="a.propuestaEdicionDe">{{ 'centroAyuda.propuesta.etiqueta' | translate }}</span>
         </div>
         <span class="ay-meta" *ngIf="a.updatedAt">{{ 'centroAyuda.admin.actualizado' | translate:{ fecha: fecha(a.updatedAt), version: a.version } }}</span>
+        <span class="ay-meta" *ngIf="a.vistas || a.votosUtil || a.votosNoUtil">{{ 'centroAyuda.admin.uso' | translate:{ v: a.vistas || 0, si: a.votosUtil || 0, no: a.votosNoUtil || 0 } }}</span>
       </div>
       <div class="ay-fila__acciones">
         <a class="cfg-btn cfg-btn--sec" [routerLink]="[a.id]">
           <i class="pi pi-pencil" aria-hidden="true"></i>
           <span>{{ 'centroAyuda.admin.editar' | translate }}</span>
         </a>
+        <button type="button" class="cfg-btn" *ngIf="a.propuestaEdicionDe" (click)="aplicarPropuesta(a)" [disabled]="ocupado === a.id">
+          <i class="pi pi-arrow-up-right" aria-hidden="true"></i><span>{{ 'centroAyuda.propuesta.aplicar' | translate }}</span>
+        </button>
+        <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="a.porRevisar" (click)="sigueVigente(a)" [disabled]="ocupado === a.id">
+          <i class="pi pi-check-circle" aria-hidden="true"></i><span>{{ 'centroAyuda.revisar.vigente' | translate }}</span>
+        </button>
+        <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="a.status === 'publicado' && a.scope === 'global'" (click)="destacar(a)" [disabled]="ocupado === a.id">
+          <i class="pi" [ngClass]="a.destacado ? 'pi-star-fill' : 'pi-star'" aria-hidden="true"></i><span>{{ (a.destacado ? 'centroAyuda.quitarDestacado' : 'centroAyuda.destacar') | translate }}</span>
+        </button>
         <button type="button" class="cfg-btn" *ngIf="a.status === 'borrador'" (click)="cambiar(a, 'publish')" [disabled]="ocupado === a.id">
           <i class="pi pi-check" aria-hidden="true"></i><span>{{ 'centroAyuda.accion.publish' | translate }}</span>
         </button>

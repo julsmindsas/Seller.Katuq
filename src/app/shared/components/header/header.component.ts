@@ -10,6 +10,7 @@ import { MaestroService } from '../../services/maestros/maestro.service';
 import { TourNavigationService } from '../../services/tour-navigation.service';
 import { SubscriptionService } from '../../services/subscription.service';
 import { OpttiaChatService } from '../../services/opttia-chat.service';
+import { ExplicarPantallaService } from '../../../components/centro-de-ayuda/explicar-pantalla.service';
 
 @Component({
   selector: 'app-header',
@@ -36,7 +37,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private tourNavigationService: TourNavigationService,
     public subscriptionService: SubscriptionService,
     private themeMode: ThemeModeService,
-    public opttiaChat: OpttiaChatService) {
+    public opttiaChat: OpttiaChatService,
+    public explicar: ExplicarPantallaService) {
   }
   loadNotifications() {
     this.notificationService.getNotifications()

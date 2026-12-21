@@ -31,6 +31,8 @@ export interface ArticuloAyuda {
   content?: string;
   /** Solo al buscar. */
   fragmento?: string;
+  /** Artículo destacado por el equipo (sale en la portada del centro de ayuda). */
+  destacado?: boolean;
 }
 
 /** Lo que ve el operador (Julsmind). */
@@ -43,6 +45,53 @@ export interface ArticuloAdmin extends ArticuloAyuda {
   version: number;
   createdAt: string;
   provenance?: { kind: string; ref: string };
+  /** Contadores de «¿Te sirvió?» y vistas (solo el operador los ve). */
+  vistas?: number;
+  votosUtil?: number;
+  votosNoUtil?: number;
+  /** Marca de «por revisar»: la versión con la que cambió su pantalla. */
+  porRevisar?: { version: string; motivo?: string; desde?: string };
+  /** Si es una propuesta de cambio, el id del artículo publicado que propone editar. */
+  propuestaEdicionDe?: string;
+}
+
+/** Métricas del panel del operador (ticket 1439). */
+export interface MetricasAyuda {
+  dias: number;
+  busquedas: number;
+  sinResultado: number;
+  votosUtil: number;
+  votosNoUtil: number;
+  vistasDeArticulos: number;
+  ticketsEvitados: number;
+  masUsados: { id: string; title: string; vistas: number }[];
+  [k: string]: unknown;
+}
+
+export interface SugerenciasAyuda {
+  modulosSinArticulos: string[];
+  [k: string]: unknown;
+}
+
+export interface PreguntaSinRespuesta {
+  id: string;
+  pregunta: string;
+  estado: string;
+  motivo: string;
+  veces: number;
+  empresasDistintas: number;
+  ruta?: string;
+  ultimaVez: string;
+  articuloBorradorId?: string;
+}
+
+/** «¿Cómo funciona esto?»: lo que se sabe de una pantalla. */
+export interface ExplicacionPantalla {
+  ruta: string;
+  modulo: string | null;
+  articulos: ArticuloAyuda[];
+  novedades: { modulo: string | null; ruta: string };
+  configuracion: { listos: number; total: number; items: { id: string; titulo: string; listo: boolean; ruta: string }[] } | null;
 }
 
 export interface VersionArticulo {
