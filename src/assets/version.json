@@ -1,6 +1,6 @@
 {
-  "version": "2026.12.21.1 - 21 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-21T12:04:16.374Z",
+  "version": "2026.12.21.2 - 21 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-21T14:20:18.461Z",
   "notas": [
     {
       "fecha": "2026-12-21T12:05:00Z",
@@ -9,9 +9,25 @@
       "modulos": [
         "tesoreria"
       ]
+    },
+    {
+      "fecha": "2026-12-21T13:58:00Z",
+      "tipo": "NUEVO",
+      "texto": "En Integraciones, API de Katuq, al crear una llave ahora puedes dar el permiso «Ver cantidades exactas» para que una aplicación de tu confianza vea cuántas unidades hay de cada producto en cada ciudad. Si no lo marcas, solo ve si hay o no hay.",
+      "modulos": [
+        "integrations"
+      ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-21T13:58:00Z",
+      "tipo": "NUEVO",
+      "texto": "En Integraciones, API de Katuq, al crear una llave ahora puedes dar el permiso «Ver cantidades exactas» para que una aplicación de tu confianza vea cuántas unidades hay de cada producto en cada ciudad. Si no lo marcas, solo ve si hay o no hay.",
+      "modulos": [
+        "integrations"
+      ]
+    },
     {
       "fecha": "2026-12-21T12:05:00Z",
       "tipo": "MEJORA",
@@ -488,16 +504,8 @@
       "modulos": [
         "empresas"
       ]
-    },
-    {
-      "fecha": "2026-12-11T00:49:24Z",
-      "tipo": "MEJORA",
-      "texto": "En modo oscuro, el panel de Shopify y la conexión de canales de Meta se ven mejor: sus tarjetas, tablas y textos siguen el tema oscuro.",
-      "modulos": [
-        "integrations"
-      ]
     }
   ],
-  "commit": "72d6837ae1aff8d6db1807fb29e86ec92051c91e",
+  "commit": "7712efa23dd8ea232d87e41b7c04f43c45078a37",
   "cambiosSinCommit": 0
 }
