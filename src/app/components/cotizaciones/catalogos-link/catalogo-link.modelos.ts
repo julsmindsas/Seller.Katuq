@@ -149,3 +149,12 @@ export interface InformeCatalogos {
   alertas: { tipo: string; mensaje: string; catalogo?: string }[];
 }
 export interface SugerenciaKai { nombre: string; descripcion: string; productoIds: string[]; razon: string; }
+
+/** Un cliente del CRM tal como lo muestran los selectores del catálogo (tickets 1390 y 1395). */
+export interface ClienteCrm { cd: string; nombre: string; celular: string; correo: string; documento: string; }
+
+/** Resultado de «Enviar a clientes» (E7.6): cada destinatario con su estado. */
+export interface ResultadoEnvio {
+  enviados: number; omitidos: number;
+  resultados: { id: string; estado: string; razon?: string }[];
+}

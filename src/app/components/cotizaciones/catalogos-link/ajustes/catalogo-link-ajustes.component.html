@@ -30,7 +30,18 @@
           = {{ previa.total }} productos (máximo {{ previa.tope }})</span>
         <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="excluidos.length" (click)="quitarExclusiones()">Quitar exclusiones</button>
       </p>
+      <div class="excluidos">
+        <button type="button" class="cfg-btn cfg-btn--sec" (click)="eligiendoExcluidos = true">{{ excluidos.length ? "Cambiar productos excluidos (" + excluidos.length + ")" : "Excluir productos" }}</button>
+        <span class="ayuda">Los excluidos no salen en el catálogo aunque su categoría esté marcada.</span>
+      </div>
     </fieldset>
+
+    <div class="campo destinatario">
+      <span class="etiqueta">Link para un cliente (opcional)</span>
+      <p class="chips-uno" *ngIf="destinatarioId"><span class="chip-uno">{{ destinatarioNombre || "Cargando…" }}</span> <button type="button" class="cfg-btn cfg-btn--sec" (click)="quitarDestinatario()">Quitar</button></p>
+      <app-selector-cliente placeholder="Buscar cliente del CRM" (elegido)="elegirDestinatario($event)"></app-selector-cliente>
+      <span class="ayuda">Con un cliente elegido, el link le muestra los precios de su lista.</span>
+    </div>
 
     <div class="doble">
       <label class="campo"><span class="etiqueta">Lista de precios</span>
@@ -116,3 +127,13 @@
     </div>
   </div>
 </section>
+
+<app-selector-productos
+  *ngIf="eligiendoExcluidos"
+  [seleccionados]="excluidos"
+  [maximo]="400"
+  subtitulo="Los productos que elijas no saldrán en este catálogo."
+  tituloElegidos="Excluidos de este catálogo"
+  (confirmar)="excluidosElegidos($event)"
+  (cerrar)="eligiendoExcluidos = false"
+></app-selector-productos>

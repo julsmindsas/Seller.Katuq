@@ -225,6 +225,8 @@
             <a class="enlace" routerLink="/cotizaciones">Ver cotizaciones</a>
           </span>
         </p>
+      <!-- Tickets 1390 (E2) y 1395 (E7.6): un link por comercial y envío a clientes -->
+        <app-catalogo-link-compartir *ngIf="!esNuevo" [catalogo]="catalogo" [link]="link"></app-catalogo-link-compartir>
       </aside>
     </div>
   </ng-container>

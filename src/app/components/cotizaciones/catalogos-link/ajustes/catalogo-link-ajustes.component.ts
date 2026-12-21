@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, S
 import { Subject, debounceTime, takeUntil } from "rxjs";
 import { ToastrService } from "ngx-toastr";
 import { CatalogosLinkService } from "../catalogos-link.service";
-import { CatalogoLink, ConfigCatalogo, NodoCategoria, OpcionesCatalogo, PreviaSeleccion, ResultadoCatalogo, SeleccionCatalogo, StockModo } from "../catalogo-link.modelos";
+import { CatalogoLink, ClienteCrm, ConfigCatalogo, NodoCategoria, OpcionesCatalogo, PreviaSeleccion, ResultadoCatalogo, SeleccionCatalogo, StockModo } from "../catalogo-link.modelos";
 import { mensajeDeError } from "../catalogo-link.errores";
 
 interface FilaCategoria { nombre: string; clave: string; nivel: number; }
@@ -49,6 +49,10 @@ export class CatalogoLinkAjustesComponent implements OnInit, OnChanges, OnDestro
   cuotasDesde: number | null = null;
   cuotasMeses: number | null = null;
   previa: PreviaSeleccion | null = null;
+  /** Ticket 1390 (E2): link de un cliente concreto (usa su lista de precios) y productos excluidos elegidos con el selector. */
+  destinatarioId = "";
+  destinatarioNombre = "";
+  eligiendoExcluidos = false;
 
   private cambioSeleccion = new Subject<void>();
   private destruir = new Subject<void>();
@@ -99,6 +103,9 @@ export class CatalogoLinkAjustesComponent implements OnInit, OnChanges, OnDestro
     this.reservaHoras = c.reservaHoras || null;
     this.cuotasDesde = c.cuotas?.desde || null;
     this.cuotasMeses = c.cuotas?.meses || null;
+    this.destinatarioId = c.destinatarioId || "";
+    this.destinatarioNombre = "";
+    if (this.destinatarioId) this.service.cliente(this.destinatarioId).subscribe({ next: (cl) => (this.destinatarioNombre = cl.nombre), error: () => (this.destinatarioNombre = "Cliente elegido") });
   }
 
   get esPedido(): boolean { return this.resultado === "pedido"; }
@@ -111,6 +118,10 @@ export class CatalogoLinkAjustesComponent implements OnInit, OnChanges, OnDestro
   alternarMedio(id: string, marcado: boolean): void {
     if (marcado) this.medios.add(id); else this.medios.delete(id);
   }
+
+  elegirDestinatario(c: ClienteCrm): void { this.destinatarioId = c.cd; this.destinatarioNombre = c.nombre; }
+  quitarDestinatario(): void { this.destinatarioId = ""; this.destinatarioNombre = ""; }
+  excluidosElegidos(ids: string[]): void { this.excluidos = [...ids]; this.eligiendoExcluidos = false; this.cambioSeleccion.next(); }
 
   quitarExclusiones(): void { this.excluidos = []; this.cambioSeleccion.next(); }
 
@@ -128,6 +139,7 @@ export class CatalogoLinkAjustesComponent implements OnInit, OnChanges, OnDestro
     const cfg: ConfigCatalogo = {
       resultado: this.resultado,
       listaPreciosId: this.listaPreciosId || null,
+      destinatarioId: this.destinatarioId || null,
       pedidoMinimo: this.pedidoMinimo && this.pedidoMinimo > 0 ? this.pedidoMinimo : null,
       entrega: { domicilio: this.domicilio, recoge: this.recoge },
       mediosPago: this.medios.size ? [...this.medios] : null,

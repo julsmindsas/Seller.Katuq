@@ -19,3 +19,8 @@
   background: var(--ds-surface); color: $cfg-ink; font-size: 14px; box-sizing: border-box; resize: vertical;
   &:focus { outline: none; border-color: $cfg-accent-ink; box-shadow: 0 0 0 3px $cfg-accent-soft; }
 }
+
+.excluidos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.destinatario { margin: 8px 0; }
+.chips-uno { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; }
+.chip-uno { padding: 4px 10px; border-radius: 20px; background: #EFE9FF; color: #5F3FE0 !important; font-size: 12px !important; font-weight: 600; letter-spacing: normal; }
