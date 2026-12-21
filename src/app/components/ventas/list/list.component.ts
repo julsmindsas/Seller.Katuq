@@ -112,6 +112,7 @@ import { AjustePrecioPedidoService } from "./ajuste-precio/ajuste-precio-pedido.
 import { CambiarClientePedidoComponent } from "./cambiar-cliente/cambiar-cliente-pedido.component";
 import { SuscripcionPedidoComponent } from "../suscripciones/suscripcion-pedido.component";
 import { CambiarClientePedidoService } from "./cambiar-cliente/cambiar-cliente-pedido.service";
+import { escalasVivas } from '../../../shared/utils/escalas-porcentaje'; // ticket 1407
 
 /** Estados en los que el pedido ya salió de la bodega (ticket 1318). */
 const ESTADOS_DE_SALIDA = ['Despachado', 'Entregado', 'Cerrado'];
@@ -4930,7 +4931,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   private tienePreciosPorVolumen(order: any): boolean {
     return (order?.carrito || []).some((item: any) => {
-      const preciosVolumen = item?.producto?.precio?.preciosVolumen;
+      const preciosVolumen = escalasVivas(item?.producto?.precio);
       return Array.isArray(preciosVolumen) && preciosVolumen.length > 0;
     });
   }
@@ -9233,7 +9234,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       }
 
       // PRIORIDAD 2: Precio por volumen
-      const preciosVolumen = producto?.precio?.preciosVolumen || [];
+      const preciosVolumen = escalasVivas(producto?.precio) || [];
       if (preciosVolumen.length > 0 && cantidad > 0) {
         const rangosValidos = preciosVolumen.filter((x: any) => {
           const tieneMinimo = x?.numeroUnidadesInicial !== undefined && x?.numeroUnidadesInicial !== null;

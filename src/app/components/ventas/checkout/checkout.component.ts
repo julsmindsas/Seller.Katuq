@@ -9,6 +9,7 @@ import { PedidosUtilService } from '../service/pedidos.util.service';
 import { UserLogged } from 'src/app/shared/models/User/UserLogged';
 import { UserLite } from 'src/app/shared/models/User/UserLite';
 import Swal from "sweetalert2";
+import { escalasVivas } from '../../../shared/utils/escalas-porcentaje'; // ticket 1407
 declare var WidgetCheckout: any;
 
 @Component({
@@ -489,11 +490,11 @@ export class CheckOutComponent implements OnInit, OnChanges {
       return productoPrecio.precioUnitarioSinIva || 0;
     }
 
-    if (productoPrecio.preciosVolumen && productoPrecio.preciosVolumen.length > 0) {
+    if (escalasVivas(productoPrecio) && escalasVivas(productoPrecio).length > 0) {
       const cantidad = parseInt(item.cantidad?.toString() || '0');
       
       // ✅ CORREGIDO: Filtrar solo rangos con límites válidos definidos
-      const rangosValidos = productoPrecio.preciosVolumen.filter(pv =>
+      const rangosValidos = escalasVivas(productoPrecio).filter(pv =>
         pv?.numeroUnidadesInicial !== undefined && pv?.numeroUnidadesInicial !== null &&
         pv?.numeroUnidadesLimite !== undefined && pv?.numeroUnidadesLimite !== null
       );
@@ -691,9 +692,9 @@ export class CheckOutComponent implements OnInit, OnChanges {
           case "8": totalImpo += precioItemConDescuento; break;
           case "19": totalIva19 += precioItemConDescuento; break;
         }
-      } else if (productoPrecio && productoPrecio.preciosVolumen && productoPrecio.preciosVolumen.length > 0) {
+      } else if (productoPrecio && escalasVivas(productoPrecio) && escalasVivas(productoPrecio).length > 0) {
         // ✅ CORREGIDO: Filtrar solo rangos con límites válidos definidos
-        const rangosValidos = productoPrecio.preciosVolumen.filter(pv =>
+        const rangosValidos = escalasVivas(productoPrecio).filter(pv =>
           pv?.numeroUnidadesInicial !== undefined && pv?.numeroUnidadesInicial !== null &&
           pv?.numeroUnidadesLimite !== undefined && pv?.numeroUnidadesLimite !== null
         );

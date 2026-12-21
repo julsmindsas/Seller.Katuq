@@ -1,3 +1,4 @@
+import { escalasVivas } from '../../utils/escalas-porcentaje'; // ticket 1407
 /**
  * Núcleo de cálculo canónico de IVA — spec 010 (T-07, Fase B).
  *
@@ -91,7 +92,8 @@ const _rangoVolumenPorCantidad = (preciosVolumen: any, cantidad: number): any =>
     // precio base incluso con 1 unidad. Ticket 1024 (ORE-000949).
     if (x?.numeroUnidadesInicial == null && x?.numeroUnidadesLimite == null) continue;
     const ini = _num(x?.numeroUnidadesInicial);
-    const lim = x?.numeroUnidadesLimite == null ? Infinity : _num(x.numeroUnidadesLimite);
+    // Ticket 1407: en una escala en % el límite 0 significa «o más» (igual que el servidor).
+    const lim = x?.numeroUnidadesLimite == null || (x?.modo === 'porcentaje' && _num(x.numeroUnidadesLimite) === 0) ? Infinity : _num(x.numeroUnidadesLimite);
     if (cantidad >= ini && cantidad <= lim) return x;
   }
   return null;
@@ -162,7 +164,7 @@ export const resolverPrecioLinea = (item: any, ctx: { categoriaClienteId?: any; 
   }
 
   // 3. Precio por volumen (sinIVA robusto)
-  const rango = _rangoVolumenPorCantidad(precio.preciosVolumen, cantidad);
+  const rango = _rangoVolumenPorCantidad(escalasVivas(precio), cantidad);
   if (rango) {
     const sinIvaTier = tierSinIVA(rango);
     return {

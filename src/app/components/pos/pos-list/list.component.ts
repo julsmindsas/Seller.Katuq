@@ -19,6 +19,7 @@ import { PedidosUtilService } from '../../ventas/service/pedidos.util.service';
 import { POSPedido } from '../pos-modelo/pedido';
 import { MaestroService } from 'src/app/shared/services/maestros/maestro.service';
 import * as XLSX from 'xlsx';
+import { escalasVivas } from '../../../shared/utils/escalas-porcentaje'; // ticket 1407
 @Component({
   selector: 'app-list-orders',
   templateUrl: './list.component.html',
@@ -115,8 +116,8 @@ export class POSListOrdersComponent implements OnInit {
     let totalPrecioSinIVA = 0;
     let totalPrecioSinIVADef = 0;
     pedido.carrito.map(itemCarrito => {
-      if (itemCarrito.producto.precio.preciosVolumen.length > 0) {
-        itemCarrito.producto.precio.preciosVolumen.map(x => {
+      if (escalasVivas(itemCarrito.producto.precio).length > 0) {
+        escalasVivas(itemCarrito.producto.precio).map(x => {
           if (itemCarrito.cantidad >= x.numeroUnidadesInicial && itemCarrito.cantidad <= x.numeroUnidadesLimite) {
             totalPrecioSinIVA = x.valorUnitarioPorVolumenSinIVA * itemCarrito.cantidad;
           } else {
@@ -149,8 +150,8 @@ export class POSListOrdersComponent implements OnInit {
     let totalPrecioIVA = 0;
     let totalPrecioIVADef = 0;
     pedido.carrito.forEach(itemCarrito => {
-      if (itemCarrito.producto.precio.preciosVolumen.length > 0) {
-        itemCarrito.producto.precio.preciosVolumen.forEach(x => {
+      if (escalasVivas(itemCarrito.producto.precio).length > 0) {
+        escalasVivas(itemCarrito.producto.precio).forEach(x => {
           if (itemCarrito.cantidad >= x.numeroUnidadesInicial && itemCarrito.cantidad <= x.numeroUnidadesLimite) {
             totalPrecioIVA = x.valorUnitarioPorVolumenIva * itemCarrito.cantidad;
           } else {

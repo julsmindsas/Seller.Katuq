@@ -8,6 +8,7 @@ import { CotizacionesService } from "../../cotizaciones/cotizaciones.service";
 import { Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
 import { FilaAgrupada, FilaCombo, agruparLineasCombo, valorComun } from "../../../shared/utils/combo-lineas";
+import { escalasVivas } from '../../../shared/utils/escalas-porcentaje'; // ticket 1407
 
 @Component({
   selector: "app-orden-venta",
@@ -245,7 +246,7 @@ export class OrdenVentaComponent implements OnInit, OnDestroy {
     }
 
     // PRIORIDAD 2: Precio por volumen
-    const preciosVolumen = producto?.precio?.preciosVolumen || [];
+    const preciosVolumen = escalasVivas(producto?.precio) || [];
     if (preciosVolumen.length > 0 && cantidad > 0) {
       const rangosValidos = preciosVolumen.filter((x: any) => {
         const tieneMinimo = x?.numeroUnidadesInicial !== undefined && x?.numeroUnidadesInicial !== null;

@@ -10,6 +10,7 @@ import { UserLogged } from 'src/app/shared/models/User/UserLogged';
 import { UserLite } from 'src/app/shared/models/User/UserLite';
 import Swal from 'sweetalert2';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { escalasVivas } from '../../../shared/utils/escalas-porcentaje'; // ticket 1407
 
 declare var WidgetCheckout: any;
 @Component({
@@ -117,8 +118,8 @@ export class CheckOutPOSComponent implements OnInit, OnChanges {
     let totalPrecioSinIVA = 0;
     let totalPrecioSinIVADef = 0;
 
-    if (item.producto.precio.preciosVolumen.length > 0) {
-      item.producto.precio.preciosVolumen.map(x => {
+    if (escalasVivas(item.producto.precio).length > 0) {
+      escalasVivas(item.producto.precio).map(x => {
         if (item.cantidad >= x.numeroUnidadesInicial && item.cantidad <= x.numeroUnidadesLimite) {
           totalPrecioSinIVA = x.valorUnitarioPorVolumenSinIVA * item.cantidad;
         } else {
@@ -151,8 +152,8 @@ export class CheckOutPOSComponent implements OnInit, OnChanges {
     let totalPrecioSinIVA = 0;
     let totalPrecioSinIVADef = 0;
     this.pedido.carrito.map(itemCarrito => {
-      if (itemCarrito.producto.precio.preciosVolumen.length > 0) {
-        itemCarrito.producto.precio.preciosVolumen.map(x => {
+      if (escalasVivas(itemCarrito.producto.precio).length > 0) {
+        escalasVivas(itemCarrito.producto.precio).map(x => {
           if (itemCarrito.cantidad >= x.numeroUnidadesInicial && itemCarrito.cantidad <= x.numeroUnidadesLimite) {
             totalPrecioSinIVA = x.valorUnitarioPorVolumenSinIVA * itemCarrito.cantidad;
           } else {
@@ -194,8 +195,8 @@ export class CheckOutPOSComponent implements OnInit, OnChanges {
     let totalIva19 = 0
     this.pedido.carrito.forEach(itemCarrito => {
       //sumar precios productos
-      if (itemCarrito.producto.precio.preciosVolumen.length > 0) {
-        itemCarrito.producto.precio.preciosVolumen.forEach(x => {
+      if (escalasVivas(itemCarrito.producto.precio).length > 0) {
+        escalasVivas(itemCarrito.producto.precio).forEach(x => {
           totalExcluidos = 0
           totalIva5 = 0
           totalImpo = 0

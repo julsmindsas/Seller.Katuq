@@ -46,6 +46,7 @@ import {
   valorComun,
 } from "../../../shared/utils/combo-lineas";
 
+import { escalasVivas } from '../../../shared/utils/escalas-porcentaje'; // ticket 1407
 /**
  * Una lista de precios por tipo de cliente, resuelta para una línea concreta.
  * `aplicado` marca la del tipo del cliente de la cotización: es la que fijó el
@@ -1256,7 +1257,7 @@ export class CotizacionEditorComponent implements OnInit, OnDestroy {
     if ((item?.producto as any)?._precioAplicadoPorCategoria) return null;
     if (item?._precioManualOverride !== undefined && item?._precioManualOverride !== null && this.permitePrecioManual(item)) return null;
     if (item?._ivaManualOverride !== undefined && item?._ivaManualOverride !== null) return null;
-    const preciosVolumen = (item?.producto as any)?.precio?.preciosVolumen;
+    const preciosVolumen = escalasVivas((item?.producto as any)?.precio);
     if (!Array.isArray(preciosVolumen) || preciosVolumen.length === 0) return null;
     const cantidad = Number(item?.cantidad) || 0;
     for (const x of preciosVolumen) {
@@ -1276,7 +1277,7 @@ export class CotizacionEditorComponent implements OnInit, OnDestroy {
    */
   private rangoVolumenPorCantidad(item: Carrito): any {
     if ((item?.producto as any)?._precioAplicadoPorCategoria) return null;
-    const preciosVolumen = (item?.producto as any)?.precio?.preciosVolumen;
+    const preciosVolumen = escalasVivas((item?.producto as any)?.precio);
     if (!Array.isArray(preciosVolumen) || preciosVolumen.length === 0) return null;
     const cantidad = Number(item?.cantidad) || 0;
     for (const x of preciosVolumen) {

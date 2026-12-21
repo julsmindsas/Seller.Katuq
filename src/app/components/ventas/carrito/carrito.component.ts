@@ -19,6 +19,7 @@ import {
   valorComun,
 } from "../../../shared/utils/combo-lineas";
 import { existenciasEnBodega } from "../../../shared/utils/bodega-zona";
+import { escalasVivas } from '../../../shared/utils/escalas-porcentaje'; // ticket 1407
 
 @Component({
   selector: "app-carrito",
@@ -380,7 +381,7 @@ export class CarritoComponent implements OnInit {
       return precioFijoCategoria;
     }
 
-    const preciosVolumen = producto?.producto?.precio?.preciosVolumen ?? [];
+    const preciosVolumen = escalasVivas(producto?.producto?.precio) ?? [];
     const precioUnitarioConIvaBase = Number(producto?.producto?.precio?.precioUnitarioConIva) || 0;
 
     if (!Array.isArray(preciosVolumen) || preciosVolumen.length === 0) return precioUnitarioConIvaBase;
@@ -503,7 +504,7 @@ export class CarritoComponent implements OnInit {
     if (itemCarrito._ivaManualOverride !== undefined && itemCarrito._ivaManualOverride !== null) {
       const precio = itemCarrito?.producto?.precio;
       let precioSinIva: number;
-      const preciosVolumen = precio?.preciosVolumen ?? [];
+      const preciosVolumen = escalasVivas(precio) ?? [];
       if (itemCarrito?.producto?._precioAplicadoPorCategoria) {
         precioSinIva = Number(precio?.precioUnitarioSinIva) || 0;
       } else if (Array.isArray(preciosVolumen) && preciosVolumen.length > 0) {
@@ -730,7 +731,7 @@ export class CarritoComponent implements OnInit {
   }
 
   private getCurrentPriceRange(itemCarrito: any): any {
-    const preciosVolumen = itemCarrito?.producto?.precio?.preciosVolumen;
+    const preciosVolumen = escalasVivas(itemCarrito?.producto?.precio);
     if (!Array.isArray(preciosVolumen)) return null;
     
     const cantidad = Number(itemCarrito?.cantidad) || 0;

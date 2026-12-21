@@ -18,6 +18,7 @@ import { VentasService } from '../../../../shared/services/ventas/ventas.service
 import { firstValueFrom } from 'rxjs';
 
 import { IMAGEN_PRODUCTO_POR_DEFECTO, urlImagenAbsoluta } from '../../../../shared/utils/imagen-producto';
+import { escalasVivas } from '../../../../shared/utils/escalas-porcentaje'; // ticket 1407
 @Component({
   selector: 'app-conf-product-to-cart',
   templateUrl: './conf-product-to-cart.component.html',
@@ -246,8 +247,8 @@ export class POSConfProductToCartComponent implements OnInit, AfterContentChecke
 
     this.cantidad++;
     document.getElementById("cantidad")?.setAttribute("value", this.cantidad.toString());
-    if (this.producto?.precio?.preciosVolumen?.length > 0) {
-      let rangoActual = this.producto.precio.preciosVolumen.find(x =>
+    if (escalasVivas(this.producto?.precio)?.length > 0) {
+      let rangoActual = escalasVivas(this.producto.precio).find(x =>
         this.cantidad >= x.numeroUnidadesInicial && this.cantidad <= x.numeroUnidadesLimite
       );
       let precioFormateado
@@ -292,8 +293,8 @@ export class POSConfProductToCartComponent implements OnInit, AfterContentChecke
         this.tarjetaForm.removeControl(`tarjeta${this.cantidad}`);
         this.cantidadTarjetas = this.cantidad;
       }
-      if (this.producto.precio.preciosVolumen.length > 0) {
-        let rangoActual = this.producto.precio.preciosVolumen.find(x =>
+      if (escalasVivas(this.producto.precio).length > 0) {
+        let rangoActual = escalasVivas(this.producto.precio).find(x =>
           this.cantidad >= x.numeroUnidadesInicial && this.cantidad <= x.numeroUnidadesLimite
         );
         let precioFormateado
@@ -1187,9 +1188,9 @@ export class POSConfProductToCartComponent implements OnInit, AfterContentChecke
   }
 
   checkPriceScale() {
-    if (this.producto.precio.preciosVolumen.length > 0) {
+    if (escalasVivas(this.producto.precio).length > 0) {
       const cantidad = parseInt(this.cantidadControl?.nativeElement?.value);
-      const precioVolumen = this.producto.precio.preciosVolumen.find(x => cantidad >= x.numeroUnidadesInicial && cantidad <= x.numeroUnidadesLimite);
+      const precioVolumen = escalasVivas(this.producto.precio).find(x => cantidad >= x.numeroUnidadesInicial && cantidad <= x.numeroUnidadesLimite);
       this.precioproducto = precioVolumen ? precioVolumen.valorUnitarioPorVolumenConIVA : this.producto.precio.precioUnitarioConIva;
     } else {
       this.precioproducto = this.producto.precio.precioUnitarioConIva;

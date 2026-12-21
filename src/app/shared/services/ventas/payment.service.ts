@@ -28,6 +28,7 @@ import {
 } from "../../utils/precio-por-tipo-cliente";
 import { AuthService } from "../firebase/auth.service";
 import { FilaCombo, agruparLineasCombo, comboDeLinea, valorComun } from "../../utils/combo-lineas";
+import { escalasVivas } from '../../utils/escalas-porcentaje'; // ticket 1407
 
 declare var WidgetCheckout: any;
 
@@ -400,7 +401,7 @@ export class PaymentService extends BaseService {
       const producto = itemCarrito?.producto;
       // Usar Number() y || 0 para asegurar que cantidad sea numérico
       const cantidad = Number(itemCarrito?.cantidad) || 0;
-      const preciosVolumen = producto?.precio?.preciosVolumen ?? [];
+      const preciosVolumen = escalasVivas(producto?.precio) ?? [];
       // Usar Number() y || 0 para asegurar que precio sea numérico
       const precioUnitarioSinIva =
         Number(producto?.precio?.precioUnitarioSinIva) || 0;
@@ -549,7 +550,7 @@ export class PaymentService extends BaseService {
       const producto = itemCarrito?.producto;
       // Asegurar que cantidad sea numérico
       const cantidad = Number(itemCarrito?.cantidad) || 0;
-      const preciosVolumen = producto?.precio?.preciosVolumen ?? [];
+      const preciosVolumen = escalasVivas(producto?.precio) ?? [];
       // const valorIvaUnitario = Number(producto?.precio?.valorIva) || 0; // No se usa directamente en el cálculo principal de IVA
       const porcentajeIvaUnitario = producto?.precio?.precioUnitarioIva ?? "0"; // Porcentaje IVA unitario base como string
 
@@ -1497,7 +1498,7 @@ export class PaymentService extends BaseService {
       const referenciaProducto = producto?.identificacion?.referencia ?? "N/A";
 
       // 🔄 NUEVO: Calcular precios considerando precio manual, escalas de volumen y precios por tipo de cliente
-      const preciosVolumen = producto?.precio?.preciosVolumen ?? [];
+      const preciosVolumen = escalasVivas(producto?.precio) ?? [];
 
       // 🔒 PRIORIDAD 0: Verificar si hay precio manual override Y el producto lo permite
       const tienePrecioManual = item._precioManualOverride !== undefined && item._precioManualOverride !== null

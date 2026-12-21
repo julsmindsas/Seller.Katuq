@@ -14,6 +14,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { CartSingletonService } from '../../../../shared/services/ventas/cart.singleton.service';
 import { POSCarrito } from '../../pos-modelo/pedido';
+import { escalasVivas } from '../../../../shared/utils/escalas-porcentaje'; // ticket 1407
 
 @Component({
   selector: 'app-ecomerce-products',
@@ -586,8 +587,8 @@ export class EcomerceProductsComponent implements OnInit, AfterViewInit, OnDestr
     };
     // Cálculo del precio unitario según escalas de precios (si aplica)
     let unitPrice = producto.precio.precioUnitarioConIva;
-    if (producto.precio.preciosVolumen && producto.precio.preciosVolumen.length > 0) {
-      const rangoActual = producto.precio.preciosVolumen.find(
+    if (escalasVivas(producto.precio) && escalasVivas(producto.precio).length > 0) {
+      const rangoActual = escalasVivas(producto.precio).find(
         x => defaultQuantity >= x.numeroUnidadesInicial && defaultQuantity <= x.numeroUnidadesLimite
       );
       if (rangoActual) {
