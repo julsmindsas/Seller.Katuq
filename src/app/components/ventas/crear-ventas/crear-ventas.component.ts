@@ -3828,6 +3828,7 @@ export class CrearVentasComponent
             .subscribe({
               next: (res: any) => {
                 this.creandoPedido = false;
+                if (res?.offlineQueued) { this.pedidoTatEnCola(); return; }
                 const orderSiigo =
                   context.facturacionElectronicaService.transformarPedidoLite(
                     context.pedidoGral,
@@ -4786,10 +4787,50 @@ export class CrearVentasComponent
     return { idBodega: elegida.idBodega, bodegaNombre: elegida.nombre };
   }
 
+  /** Ventas TAT sin señal: el pedido quedó en la cola del teléfono; se envía solo y el servidor lo valida entonces. */
+  private pedidoTatEnCola(): void {
+    this.creandoPedido = false;
+    this.cartService.clearCart();
+    this.pedidoSinGuardar = false;
+    this.showPedidoConfirm = false;
+    let visita = "";
+    try { visita = JSON.parse(sessionStorage.getItem("routeSaleCtx") || "{}").visitId || ""; } catch { /* sin contexto */ }
+    Swal.fire({
+      title: "Pedido guardado sin señal",
+      text: "Se enviará solo cuando vuelva la conexión. Si el servidor lo rechaza (por ejemplo, por existencias), te lo mostramos en Mi ruta.",
+      icon: "info",
+      confirmButtonText: "Ok",
+    }).then(() => { if (visita) this.router.navigate(["/ventas/ruta-tat/visita", visita]); });
+  }
+
+  /** Ventas TAT, autoventa: la venta sale del vehículo, así que el catálogo muestra SUS existencias y la bodega no se cambia. */
+  bodegaFijaTat = false;
+  private aplicarBodegaDeAutoventaTat(): void {
+    try {
+      const ctx = JSON.parse(sessionStorage.getItem("routeSaleCtx") || "null");
+      if (!ctx || ctx.mode !== "van_sale" || !ctx.vehicleCode) return;
+      const veh = (this.bodegas || []).find((b: any) => b.idBodega === ctx.vehicleCode);
+      if (!veh) {
+        this.toastrService.warning(
+          `El vehículo ${ctx.vehicleCode} no está asociado al canal Venta Asistida. Pídele al administrador que lo asocie.`,
+          "Autoventa",
+        );
+        return;
+      }
+      if (sessionStorage.getItem("routeSalePrevWarehouse") === null) sessionStorage.setItem("routeSalePrevWarehouse", localStorage.getItem("warehouse") || "");
+      this.bodegas = [veh];
+      this.bodegaFijaTat = true;
+      this.aplicarCambioBodega(veh);
+    } catch {
+      /* sin contexto TAT: venta normal */
+    }
+  }
+
   cargarBodegas() {
     this.bodegaService.getBodegasByChannelName("Venta Asistida").subscribe({
       next: (bodegas) => {
         this.bodegas = bodegas;
+        this.aplicarBodegaDeAutoventaTat();
         // D-726 (ticket 1653): si el carrito ya tenía productos (conversión de una cotización), se
         // recalcula de qué bodega sale cada uno ahora que se conocen las bodegas de la zona.
         const enCarrito = this.cartService.productInCart.value || [];
@@ -4993,6 +5034,7 @@ export class CrearVentasComponent
               .createOrder({ order: this.pedidoGral, emailHtml: htmlSanizado })
               .subscribe({
                 next: (res: any) => {
+                  if (res?.offlineQueued) { this.pedidoTatEnCola(); return; }
                   const orderSiigo =
                     context.facturacionElectronicaService.transformarPedidoLite(
                       context.pedidoGral,
