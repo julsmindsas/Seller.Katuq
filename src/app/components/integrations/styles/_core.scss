@@ -62,7 +62,7 @@
 
   .integration-card {
     background: white;
-    border: 2px solid #e2e8f0;
+    border: 2px solid var(--ds-leg-line-e2e8f0, #e2e8f0);
     border-radius: var(--intg-border-radius);
     padding: 1.5rem;
     cursor: pointer;
@@ -161,7 +161,7 @@
     input, select, textarea {
       width: 100%;
       padding: 0.75rem;
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--ds-leg-line-e2e8f0, #e2e8f0);
       border-radius: 8px;
       font-size: 0.875rem;
       transition: var(--intg-transition);

@@ -495,13 +495,13 @@ $shadow-color: rgba(0, 0, 0, 0.1);
       }
 
       &.p-disabled {
-        background: #f1f5f9;
+        background: var(--ds-leg-bg-f1f5f9, #f1f5f9);
         border-color: #cbd5e1;
         color: #94a3b8;
         cursor: not-allowed;
 
         &:hover {
-          background: #f1f5f9;
+          background: var(--ds-leg-bg-f1f5f9, #f1f5f9);
           border-color: #cbd5e1;
           color: #94a3b8;
           transform: none;

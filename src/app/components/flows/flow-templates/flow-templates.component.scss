@@ -45,7 +45,7 @@
   @include au-estados;
   font-family: $cb-text;
   color: $cb-ink;
-  background: #fff;
+  background: var(--ds-surface, #fff);
 
   .au-eyebrow { @include cb-chip-accent; }
   .au-que { margin: 0; font-size: 14px; line-height: 1.5; color: $cb-body; }
