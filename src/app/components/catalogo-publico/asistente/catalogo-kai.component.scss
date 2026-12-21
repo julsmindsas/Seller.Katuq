@@ -1,0 +1,26 @@
+:host { display: block; }
+.kai__fab { position: fixed; right: 16px; bottom: 16px; z-index: 50; min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: #5f3fe0; color: #fff; font: 600 15px/1 inherit; box-shadow: 0 8px 24px rgba(95, 63, 224, .28); cursor: pointer; }
+.kai__fab:focus-visible, .kai__btn:focus-visible, .kai__cerrar:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 2px; }
+.kai { position: fixed; z-index: 60; right: 0; bottom: 0; left: 0; max-height: 92vh; overflow-y: auto; background: #fff; border-radius: 20px 20px 0 0; box-shadow: 0 -12px 40px rgba(33, 31, 58, .18); padding: 18px 16px 22px; color: #211f3a; }
+@media (min-width: 640px) { .kai { left: auto; right: 16px; bottom: 16px; width: 420px; border-radius: 20px; } }
+.kai__cabeza { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.kai__eyebrow { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #6b6890; }
+.kai__titulo { margin: 2px 0 0; font-size: 20px !important; }
+.kai__cerrar { width: 40px; height: 40px; border: 0; border-radius: 11px; background: #f1edff; color: #211f3a; font-size: 22px; cursor: pointer; }
+.kai__texto { margin: 6px 0 12px; font-size: 14px; line-height: 1.5; color: #4a4768; letter-spacing: normal; }
+.kai__aviso { margin: 8px 0; padding: 9px 12px; border-radius: 11px; background: #fff4e5; color: #8a4b00; font-size: 13px; }
+.kai__campo { display: grid; gap: 4px; margin-bottom: 10px; }
+.kai__campo--ancho { grid-column: 1 / -1; }
+.kai__label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #6b6890; }
+.kai input, .kai select, .kai textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #d9d3f5; border-radius: 11px; background: #fff; color: #211f3a; font: inherit; font-size: 16px; }
+.kai input:focus-visible, .kai select:focus-visible, .kai textarea:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 1px; }
+.kai__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.kai__acciones { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+.kai__btn { min-height: 44px; padding: 0 18px; border: 1px solid #5f3fe0; border-radius: 11px; background: #5f3fe0; color: #fff; font: 600 14px/1 inherit; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.kai__btn--sec { background: #fff; color: #5f3fe0; }
+.kai__btn:disabled { opacity: .5; cursor: not-allowed; }
+.kai__lineas { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
+.kai__lineas li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #f1edff; font-size: 14px; }
+.kai__total { margin: 8px 0; font-size: 15px; letter-spacing: normal; small { color: #6b6890; } }
+.kai__pregunta { margin: 10px 0 4px; font-weight: 600; letter-spacing: normal; }
+.kai__ok { margin: 8px 0; padding: 12px; border-radius: 11px; background: #e8f7ee; color: #14532d; letter-spacing: normal; }

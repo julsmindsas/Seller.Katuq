@@ -96,6 +96,16 @@ export class CatalogoPublicoService extends BaseService {
     return this.get<{ success: boolean; data: EstadoPedidoV3 }>(`/v1/catalogos/public/${encodeURIComponent(ref)}/orders/${encodeURIComponent(nro)}?token=${encodeURIComponent(token)}`);
   }
 
+  /** KCAT-E4.5: KAI lee el mensaje y propone el pedido (no crea nada). */
+  kaiProponer(ref: string, body: unknown): Observable<{ success: boolean; data: PropuestaKai }> {
+    return this.post<{ success: boolean; data: PropuestaKai }>(`/v1/sites/public/catalogo/${encodeURIComponent(ref)}/kai/proponer`, body);
+  }
+
+  /** KCAT-E4.5: con el «sí» de la persona crea el pedido. */
+  kaiConfirmar(ref: string, body: unknown): Observable<{ success: boolean; data: ResultadoPedidoV3 & { etiqueta?: string } }> {
+    return this.post<{ success: boolean; data: ResultadoPedidoV3 & { etiqueta?: string } }>(`/v1/sites/public/catalogo/${encodeURIComponent(ref)}/kai/confirmar`, body);
+  }
+
   eventoV3(ref: string, body: unknown): Observable<unknown> {
     return this.post<unknown>(`/v1/catalogos/public/${encodeURIComponent(ref)}/events`, body);
   }
@@ -104,7 +114,11 @@ export class CatalogoPublicoService extends BaseService {
 export interface InfoCatalogoV3 {
   nombre: string; descripcion: string; tienda: { nombre: string; logo: string | null }; colores: { primario: string | null; secundario: string | null; texto: string | null } | null;
   whatsapp: string; resultado: "pedido" | "cotizacion"; stockModo: string; entrega: { domicilio: boolean; recoge: boolean }; pedidoMinimo: number;
-  medios: { paymentMethodId: string; nombre: string; tipo: string; instrucciones?: string }[]; identificado: boolean; vigencia: { inicia: string | null; vence: string | null };
+  medios: { paymentMethodId: string; nombre: string; tipo: string; instrucciones?: string }[]; identificado: boolean; kai?: boolean; vigencia: { inicia: string | null; vence: string | null };
+}
+export interface PropuestaKai {
+  propuesta: { lineas: { productoId: string; titulo: string; cantidad: number; precioConIva: number }[]; totales: TotalesV3; avisos: { tipo: string; mensaje: string }[]; valido: boolean } | null;
+  aclaracion: string; pregunta?: string; token?: string;
 }
 export interface TarjetaV3 {
   productoId: string; titulo: string; referencia: string; imagen: string | null; precioConIva: number; precioAntes: number | null; descuentoPorcentaje: number | null;
