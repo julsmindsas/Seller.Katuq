@@ -79,7 +79,7 @@ export function datosParaDuplicar(cat: CatalogoLink, ahora = new Date()): DatosC
  * Solo lo que cambió: el backend actualiza lo que llega, así que mandar el formulario entero
  * podría pisar una edición hecha desde la app mientras esta pantalla estaba abierta.
  */
-export function cambiosCatalogo(original: CatalogoLink, nuevo: Required<Omit<DatosCatalogo, "activo">>): DatosCatalogo {
+export function cambiosCatalogo(original: CatalogoLink, nuevo: Required<Omit<DatosCatalogo, "activo" | "tema" | "modoPresentacion">>): DatosCatalogo {
   const cambios: DatosCatalogo = {};
   const nombre = nuevo.nombre.trim();
   if (nombre && nombre !== original.nombre) cambios.nombre = nombre;
@@ -96,5 +96,17 @@ export function cambiosCatalogo(original: CatalogoLink, nuevo: Required<Omit<Dat
   if (antes.length !== ahora.length || antes.some((id, i) => id !== ahora[i])) {
     cambios.productoIds = [...ahora];
   }
+  return cambios;
+}
+
+/** KCAT-E5: los cambios de tema y modo (`""` = quitar lo elegido). Vacío si no cambió nada. */
+export function cambiosPresentacion(
+  original: Pick<CatalogoLink, "tema" | "modoPresentacion">,
+  tema: string,
+  modo: string
+): Pick<DatosCatalogo, "tema" | "modoPresentacion"> {
+  const cambios: Pick<DatosCatalogo, "tema" | "modoPresentacion"> = {};
+  if (tema !== (original.tema || "")) cambios.tema = tema as DatosCatalogo["tema"];
+  if (modo !== (original.modoPresentacion || "")) cambios.modoPresentacion = modo;
   return cambios;
 }

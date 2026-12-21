@@ -203,6 +203,20 @@ export interface CategoriaSitio {
   imagen: string;
 }
 
+/** KCAT-E5: el tema y el modo de presentación de un sitio (`GET /v1/sites/:id/presentacion`). */
+export interface PresentacionSitio {
+  tema: { key: string; sector: string; density: string; sectionOrder: string[] };
+  tieneCatalogo: boolean;
+  modo: {
+    detectado: string;
+    configurado: string;
+    efectivo: string;
+    conteos: { productos: number; categorias: number };
+  };
+  temas: { id: string; nombre: string; sector: string; descripcion: string }[];
+  modos: string[];
+}
+
 /** Lo que el panel de tienda necesita saber de la empresa para configurarse. */
 /** Ticket 1232: temporada del calendario comercial colombiano. */
 export interface TemporadaComercial {
@@ -716,6 +730,21 @@ export class SitiosService extends BaseService {
   /** Categorías reales (nombre, total, foto) para la previa y el panel de tienda. */
   categorias(id: string): Observable<Respuesta<CategoriaSitio[]>> {
     return this.get<Respuesta<CategoriaSitio[]>>(`/v1/sites/${id}/categorias`);
+  }
+
+  /** KCAT-E5: tema del borrador y modo de presentación del catálogo (detectado, elegido y conteos). */
+  presentacion(id: string): Observable<Respuesta<PresentacionSitio>> {
+    return this.get<Respuesta<PresentacionSitio>>(`/v1/sites/${id}/presentacion`);
+  }
+
+  /** KCAT-E5: `""` = como estaba, `auto` = según el tamaño, o un modo fijo. Solo el borrador. */
+  cambiarModo(id: string, modo: string): Observable<Respuesta<{ modo: string }>> {
+    return this.put<Respuesta<{ modo: string }>>(`/v1/sites/${id}/presentacion`, { modo });
+  }
+
+  /** KCAT-E5: cambia el tema del borrador sin perder bloques, textos ni colores de Mi marca. */
+  cambiarTema(id: string, plantillaId: string, reordenar: boolean): Observable<Respuesta<any>> {
+    return this.post<Respuesta<any>>(`/v1/sites/${id}/cambiar-tema`, { plantillaId, reordenar });
   }
 
   /** Qué está pasando en una página: visitas, contactos, pedidos e ingresos. */

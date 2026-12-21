@@ -2728,6 +2728,11 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
    * corre `accion`. Si no se puede guardar (un dato por corregir, sin
    * conexión), no la corre y lo dice.
    */
+  /** KCAT-E5: el panel «Tema y modo» pide guardar lo pendiente antes de cambiar el borrador en el servidor. */
+  antesDeCambiarEnElServidor(ev: { que: string; accion: () => void }): void {
+    this.conBorradorGuardado(ev.que, ev.accion);
+  }
+
   private conBorradorGuardado(que: string, accion: () => void): void {
     if (!this.sucio) { accion(); return; }
     this.trasGuardar = accion;
@@ -2740,7 +2745,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   /** El borrador cambió en el servidor: se recarga la pantalla para no pisarlo con la copia de esta. */
-  private recargarTrasCambioDelServidor(mensaje: string): void {
+  recargarTrasCambioDelServidor(mensaje: string): void {
     Swal.fire({ title: mensaje, icon: "success", confirmButtonText: "Listo", confirmButtonColor: "#5F3FE0" })
       .then(() => location.reload());
   }

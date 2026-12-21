@@ -12,6 +12,8 @@ export interface CatalogoPublicoProducto {
   imagen: string | null;
   precioConIva: number;
   disponible: boolean;
+  /** KCAT-E5: solo viene si el vendedor eligió tema o modo. */
+  categoria?: string;
 }
 
 export interface CatalogoPublicoView {
@@ -20,6 +22,8 @@ export interface CatalogoPublicoView {
   /** Identidad del comercio; opcional hasta que el servidor la envíe. */
   tienda?: { nombre?: string; logo?: string | null };
   productos: CatalogoPublicoProducto[];
+  /** KCAT-E5: cómo presentarse. Sin esto, la grilla de siempre. */
+  presentacion?: { tema: "grilla" | "lista-rapida" | "tabla-mayorista"; modo: "" | "single" | "few" | "few_categories" | "many_categories" | "many_products" };
 }
 
 export interface SolicitudCatalogo {

@@ -2,6 +2,15 @@ import { Component, OnDestroy, OnInit } from "@angular/core";
 import { Meta } from "@angular/platform-browser";
 import { ActivatedRoute } from "@angular/router";
 import {
+  PRODUCTOS_POR_PAGINA,
+  agruparPorCategoria,
+  conBuscador as conBuscadorDe,
+  conSecciones as conSeccionesDe,
+  idSeccion,
+  paginar,
+  temaEfectivo,
+} from "./catalogo-publico.presentacion";
+import {
   CatalogoPublicoProducto,
   CatalogoPublicoService,
   CatalogoPublicoView,
@@ -46,6 +55,13 @@ export class CatalogoPublicoComponent implements OnInit, OnDestroy {
   referencia: string | null = null;
 
   private token = "";
+
+  // ── KCAT-E5: tema y modo (solo con `catalogo.presentacion`) ───────────────
+  pagina = 1;
+  /** Secciones cerradas por el comprador (en «muchas categorías» arrancan cerradas todas menos la primera). */
+  private abiertas = new Map<string, boolean>();
+  readonly idSeccion = idSeccion;
+  readonly porPagina = PRODUCTOS_POR_PAGINA;
 
   constructor(
     private route: ActivatedRoute,
@@ -97,6 +113,77 @@ export class CatalogoPublicoComponent implements OnInit, OnDestroy {
         p.titulo.toLowerCase().includes(texto) ||
         (p.referencia || "").toLowerCase().includes(texto)
     );
+  }
+
+  get modo(): string {
+    return this.catalogo?.presentacion?.modo || "";
+  }
+
+  get tema(): "grilla" | "lista-rapida" | "tabla-mayorista" {
+    const t = this.catalogo?.presentacion?.tema || "grilla";
+    return temaEfectivo(t, this.modo as any);
+  }
+
+  get conBuscador(): boolean {
+    return conBuscadorDe(this.modo as any);
+  }
+
+  get grupos() {
+    return agruparPorCategoria(this.productosFiltrados);
+  }
+
+  get conSecciones(): boolean {
+    return conSeccionesDe(this.modo as any, this.grupos.length);
+  }
+
+  /** Chips para saltar a una categoría: con más de una categoría y fuera de «pocos productos». */
+  get conChips(): boolean {
+    return this.modo !== "few" && this.modo !== "single" && this.grupos.length > 1 && this.conSecciones;
+  }
+
+  /** Solo «muchas categorías» se pliega. */
+  get colapsables(): boolean {
+    return this.modo === "many_categories";
+  }
+
+  get paginado(): { items: CatalogoPublicoProducto[]; paginas: number; pagina: number } {
+    // Solo «muchos productos» se pagina; en los demás modos se ve la lista completa.
+    if (this.modo !== "many_products") {
+      return { items: this.productosFiltrados, paginas: 1, pagina: 1 };
+    }
+    return paginar(this.productosFiltrados, this.pagina, this.porPagina);
+  }
+
+  cambiarFiltro(valor: string): void {
+    this.filtro = valor;
+    this.pagina = 1;
+  }
+
+  irAPagina(n: number): void {
+    this.pagina = n;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  cerrada(nombre: string): boolean {
+    if (!this.colapsables || this.filtro.trim()) return false;
+    const guardada = this.abiertas.get(nombre);
+    if (guardada !== undefined) return !guardada;
+    return this.grupos[0]?.nombre !== nombre;
+  }
+
+  alternar(nombre: string): void {
+    this.abiertas.set(nombre, this.cerrada(nombre));
+  }
+
+  irA(nombre: string): void {
+    this.abiertas.set(nombre, true);
+    setTimeout(() => document.getElementById(idSeccion(nombre))?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
+  }
+
+  /** Un solo producto: «Pedir» lo agrega (si aún no está) y abre el pedido. */
+  pedirUnico(producto: CatalogoPublicoProducto): void {
+    if (this.cantidadDe(producto) === 0) this.agregar(producto);
+    this.mostrandoCarrito = true;
   }
 
   // ── Carrito ────────────────────────────────────────────────────────────────

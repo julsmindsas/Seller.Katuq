@@ -14,6 +14,7 @@ import { TiendaEnUnPasoComponent } from "./tienda-en-un-paso/tienda-en-un-paso.c
 import { SitioRenderModule } from "../sitio-render/sitio-render.module";
 import { AlBodyModule } from "../../shared/directives/al-body.module";
 import { FotosUniformesComponent } from "../productos/fotos-uniformes/fotos-uniformes.component";
+import { PresentacionSitioComponent } from "./editor/presentacion/presentacion-sitio.component";
 import { PanelesSitioModule } from "./editor/paneles/paneles-sitio.module";
 
 /**
@@ -38,6 +39,8 @@ import { PanelesSitioModule } from "./editor/paneles/paneles-sitio.module";
     // Tienda en minutos con IA, en un solo paso (bandera singleStepStore). Solo se dibuja
     // cuando SitiosListaComponent lo pide con la bandera prendida.
     TiendaEnUnPasoComponent,
+    // KCAT-E5 (ticket 1392): «Tema y modo» del editor.
+    PresentacionSitioComponent,
   ],
 })
 export class SitiosModule {}

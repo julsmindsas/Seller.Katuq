@@ -61,6 +61,33 @@
           </div>
         </section>
 
+        <!-- KCAT-E5 (ticket 1392): tema y modo con que el comprador ve el catálogo. -->
+        <section class="cfg-card">
+          <h2 class="cfg-card__titulo">Cómo se ve</h2>
+          <div class="campos">
+            <div class="campo">
+              <span class="cfg-label">Tema</span>
+              <div class="opciones-vista" role="radiogroup" aria-label="Tema del catálogo">
+                <button type="button" class="opcion-vista" role="radio" [attr.aria-checked]="tema === ''"
+                        [class.opcion-vista--on]="tema === ''" (click)="tema = ''">
+                  <strong>Como está</strong><small>La grilla de siempre.</small>
+                </button>
+                <button type="button" class="opcion-vista" role="radio" *ngFor="let t of temas"
+                        [attr.aria-checked]="tema === t.id" [class.opcion-vista--on]="tema === t.id" (click)="tema = t.id">
+                  <strong>{{ t.nombre }}</strong><small>{{ t.pista }}</small>
+                </button>
+              </div>
+            </div>
+            <label class="campo">
+              <span class="cfg-label">Modo</span>
+              <select class="entrada" [(ngModel)]="modo" name="modoPresentacion">
+                <option *ngFor="let m of modos" [value]="m.id">{{ m.nombre }}</option>
+              </select>
+              <span class="ayuda">En «Automático» la vitrina se adapta sola: pocos productos caben en una pantalla; con más, trae categorías, buscador y páginas.</span>
+            </label>
+          </div>
+        </section>
+
         <section class="cfg-card">
           <div class="card-cabeza">
             <h2 class="cfg-card__titulo">Productos ({{ productoIds.length }})</h2>

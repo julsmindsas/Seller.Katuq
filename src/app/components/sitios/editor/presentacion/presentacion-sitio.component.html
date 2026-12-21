@@ -1,0 +1,52 @@
+<div class="pres" *ngIf="!cargando && datos as d; else estado">
+  <p class="pres__ayuda">
+    El <strong>tema</strong> es el diseño; el <strong>modo</strong> es cómo se muestra el catálogo según su tamaño.
+    Tus colores y tu logo salen siempre de Mi marca.
+  </p>
+
+  <div class="pres__bloque">
+    <label class="pres__label">Tema</label>
+    <div class="pres__temas">
+      <button type="button" class="pres__tema" *ngFor="let t of d.temas"
+              [class.is-activo]="t.id === d.tema.key" [disabled]="trabajando"
+              (click)="elegirTema(t.id)" [attr.aria-pressed]="t.id === d.tema.key">
+        <strong>{{ t.nombre }}</strong>
+        <small>{{ t.descripcion }}</small>
+      </button>
+    </div>
+    <p class="pres__nota" *ngIf="d.tema.key === 'personalizado'">Tu diseño tiene ajustes propios. Al elegir un tema se reemplazan solo la letra, la tarjeta y la composición.</p>
+    <label class="pres__check">
+      <input type="checkbox" [(ngModel)]="reordenar" name="reordenarTema" />
+      Ordenar también las secciones como las del tema
+    </label>
+  </div>
+
+  <div class="pres__bloque" *ngIf="d.tieneCatalogo; else sinCatalogo">
+    <label class="pres__label">Modo de presentación</label>
+    <p class="pres__detectado">
+      Modo detectado: <strong>{{ nombres[d.modo.detectado] }}</strong> ({{ resumenConteo }})
+    </p>
+    <div class="segmentos">
+      <button type="button" [class.is-active]="d.modo.configurado === ''" [disabled]="trabajando" (click)="elegirModo('')">Como está</button>
+      <button type="button" [class.is-active]="automatico" [disabled]="trabajando" (click)="elegirModo('auto')">Automático</button>
+      <button type="button" [class.is-active]="!!fijo" [disabled]="trabajando" (click)="elegirModo(fijo || d.modo.detectado)">Forzar uno</button>
+    </div>
+    <div class="pres__fijos" *ngIf="fijo">
+      <button type="button" class="pres__modo" *ngFor="let m of d.modos" [class.is-activo]="m === fijo"
+              [disabled]="trabajando" (click)="elegirModo(m)">
+        <strong>{{ nombres[m] }}</strong>
+        <small>{{ pista(m) }}</small>
+      </button>
+    </div>
+    <p class="pres__nota" *ngIf="d.modo.configurado === ''">Sin elegir, tu catálogo se ve como lo tienes hoy. «Automático» lo adapta solo al número de productos y categorías.</p>
+    <p class="pres__nota" *ngIf="automatico">Se muestra como «{{ nombres[d.modo.efectivo] }}». {{ pista(d.modo.efectivo) }}</p>
+  </div>
+  <ng-template #sinCatalogo>
+    <p class="pres__nota">Este sitio no tiene una sección de catálogo, así que no hay modo que elegir.</p>
+  </ng-template>
+  <p class="pres__nota">Los cambios quedan en el borrador; la página publicada cambia al publicar.</p>
+</div>
+<ng-template #estado>
+  <p class="pres__nota" *ngIf="cargando">Cargando…</p>
+  <p class="pres__nota pres__nota--error" *ngIf="!cargando && error">{{ error }}</p>
+</ng-template>

@@ -159,3 +159,16 @@
 .interruptor--on .interruptor__bola { transform: translateX(20px); }
 
 .enlace { color: inherit; font-weight: 800; text-decoration: underline; margin-left: 4px; }
+
+// KCAT-E5: selector de tema del catálogo por link.
+.opciones-vista { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 640px) { .opciones-vista { grid-template-columns: repeat(2, 1fr); } }
+.opcion-vista {
+  display: flex; flex-direction: column; gap: 2px; align-items: flex-start; text-align: left;
+  padding: 10px 12px; border: 1px solid #dcd7f5; border-radius: 11px; background: #fff; color: #211f3a; cursor: pointer;
+  strong { font-size: 13px; }
+  small { font-size: 12px; color: #6f6b88; line-height: 1.35; }
+  &:hover { border-color: #5f3fe0; }
+  &.opcion-vista--on { border-color: #5f3fe0; background: #f3f0ff; box-shadow: inset 0 0 0 1px #5f3fe0; }
+  &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 2px; }
+}

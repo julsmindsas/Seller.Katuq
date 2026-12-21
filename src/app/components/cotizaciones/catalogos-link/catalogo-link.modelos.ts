@@ -16,6 +16,9 @@ export interface CatalogoLink {
   vistasCount?: number;
   solicitudesCount?: number;
   fechaCreacion?: string;
+  /** KCAT-E5: solo existen si el vendedor los eligió; sin ellos la vitrina es la grilla de siempre. */
+  tema?: TemaLink;
+  modoPresentacion?: string;
   /** Solo viene en el detalle (`GET /:id`). */
   productos?: ProductoVitrina[];
 }
@@ -32,6 +35,14 @@ export interface ProductoVitrina {
 
 export type EstadoCatalogo = "activo" | "apagado" | "vencido";
 
+/** KCAT-E5 (ticket 1392): los temas del catálogo por link. `grilla` es el de siempre. */
+export type TemaLink = "grilla" | "lista-rapida" | "tabla-mayorista";
+export const TEMAS_LINK: { id: TemaLink; nombre: string; pista: string }[] = [
+  { id: "grilla", nombre: "Grilla visual", pista: "Fotos grandes en cuadrícula." },
+  { id: "lista-rapida", nombre: "Lista rápida", pista: "Una columna con foto y botones grandes, pensada para WhatsApp en el celular." },
+  { id: "tabla-mayorista", nombre: "Tabla mayorista", pista: "Filas con referencia, precio y cantidad, para pedidos grandes." },
+];
+
 /** Lo que se puede crear o editar. Al editar se mandan solo los campos que cambiaron. */
 export interface DatosCatalogo {
   nombre?: string;
@@ -39,6 +50,9 @@ export interface DatosCatalogo {
   fechaVencimiento?: string | null;
   productoIds?: string[];
   activo?: boolean;
+  /** KCAT-E5: `""` quita lo elegido y vuelve a la grilla de siempre. */
+  tema?: TemaLink | "";
+  modoPresentacion?: string;
 }
 
 export interface RespuestaCatalogos<T> {
