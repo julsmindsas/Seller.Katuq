@@ -15,10 +15,11 @@ import { SitioRenderModule } from "../sitio-render/sitio-render.module";
 import { AlBodyModule } from "../../shared/directives/al-body.module";
 import { FotosUniformesComponent } from "../productos/fotos-uniformes/fotos-uniformes.component";
 import { PresentacionSitioComponent } from "./editor/presentacion/presentacion-sitio.component";
+import { RastreoSeoComponent } from "./rastreo/rastreo-seo.component";
 import { PanelesSitioModule } from "./editor/paneles/paneles-sitio.module";
-
 import { ComentariosSitioComponent } from "./editor/comentarios/comentarios-sitio.component";
 import { AgenciaBannerComponent } from "../agencia/agencia-banner.component";
+
 /**
  * Editor de landings y tiendas. La vista previa reusa `SitioRenderModule`, el
  * mismo render de la página pública.

@@ -1,0 +1,179 @@
+<div class="cfg-pagina">
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">Sitio web</span>
+      <h1 class="cfg-titulo">Rastreo y SEO</h1>
+      <p class="cfg-sub">Configura una vez tus píxeles y mira qué campaña te trae ventas. Mira también cómo te ven Google y los asistentes de IA.</p>
+    </div>
+  </header>
+
+  <nav class="rs-tabs" role="tablist" aria-label="Secciones">
+    <button type="button" role="tab" class="rs-tab" [class.is-activo]="pestana === 'rastreo'" [attr.aria-selected]="pestana === 'rastreo'" (click)="cambiarPestana('rastreo')">Rastreo</button>
+    <button type="button" role="tab" class="rs-tab" [class.is-activo]="pestana === 'resultados'" [attr.aria-selected]="pestana === 'resultados'" (click)="cambiarPestana('resultados')">Resultados</button>
+    <button type="button" role="tab" class="rs-tab" [class.is-activo]="pestana === 'buscadores'" [attr.aria-selected]="pestana === 'buscadores'" (click)="cambiarPestana('buscadores')">Google e IA</button>
+  </nav>
+
+  <p class="cfg-aviso cfg-aviso--error" *ngIf="error" role="alert"><i class="pi pi-exclamation-circle" aria-hidden="true"></i><span class="rs-txt">{{ error }}</span></p>
+
+  <!-- ═══ RASTREO ═══ -->
+  <ng-container *ngIf="pestana === 'rastreo' && r">
+    <section class="cfg-card" *ngIf="alertas.length">
+      <h2 class="rs-h2">Avisos</h2>
+      <ul class="rs-lista">
+        <li *ngFor="let a of alertas" class="rs-alerta"><span class="cfg-pill cfg-pill--warn">{{ nombreAlerta(a.tipo) }}</span> <strong class="rs-txt">{{ a.sitio }}</strong> <span class="rs-txt rs-suave">{{ a.detalle }}</span></li>
+      </ul>
+    </section>
+
+    <section class="cfg-card">
+      <h2 class="rs-h2">Tus píxeles</h2>
+      <p class="rs-suave rs-txt">Valen para todos tus sitios. Si un sitio tiene el suyo puesto en el editor, ese manda en ese sitio.</p>
+      <div class="rs-rejilla">
+        <label class="rs-campo" *ngFor="let c of CAMPOS">
+          <span class="rs-etiqueta">{{ c.nombre }}</span>
+          <input class="rs-input" type="text" [(ngModel)]="form[c.clave]" [name]="'rs-' + c.clave" [placeholder]="c.ejemplo" autocomplete="off" spellcheck="false" />
+        </label>
+      </div>
+    </section>
+
+    <section class="cfg-card">
+      <h2 class="rs-h2">Medición desde el servidor</h2>
+      <p class="rs-suave rs-txt">Cuenta tus ventas y contactos aunque el navegador bloquee el píxel. Los datos del comprador viajan cifrados (SHA-256). Estas claves se guardan cifradas y no se vuelven a mostrar.</p>
+      <div class="rs-rejilla">
+        <label class="rs-campo">
+          <span class="rs-etiqueta">Token de Meta (API de Conversiones) <span class="cfg-pill cfg-pill--ok" *ngIf="r.metaConversionsPuesto">Puesto</span></span>
+          <input class="rs-input" type="password" [(ngModel)]="tokenMeta" name="rs-meta-token" autocomplete="new-password" [placeholder]="r.metaConversionsPuesto ? 'Escribe uno nuevo para reemplazarlo' : 'EAAG…'" />
+          <button type="button" class="rs-quitar" *ngIf="r.metaConversionsPuesto" (click)="quitarToken('metaConversionsToken')">Quitar</button>
+        </label>
+        <label class="rs-campo">
+          <span class="rs-etiqueta">Clave de GA4 (Measurement Protocol) <span class="cfg-pill cfg-pill--ok" *ngIf="r.ga4SecretoPuesto">Puesta</span></span>
+          <input class="rs-input" type="password" [(ngModel)]="secretoGa4" name="rs-ga4-secreto" autocomplete="new-password" [placeholder]="r.ga4SecretoPuesto ? 'Escribe una nueva para reemplazarla' : 'Pégala aquí'" />
+          <button type="button" class="rs-quitar" *ngIf="r.ga4SecretoPuesto" (click)="quitarToken('ga4ApiSecret')">Quitar</button>
+        </label>
+        <label class="rs-campo">
+          <span class="rs-etiqueta">Token de TikTok (Events API) <span class="cfg-pill cfg-pill--ok" *ngIf="r.tiktokEventsPuesto">Puesto</span></span>
+          <input class="rs-input" type="password" [(ngModel)]="tokenTiktok" name="rs-tiktok-token" autocomplete="new-password" [placeholder]="r.tiktokEventsPuesto ? 'Escribe uno nuevo para reemplazarlo' : 'Pégalo aquí'" />
+          <button type="button" class="rs-quitar" *ngIf="r.tiktokEventsPuesto" (click)="quitarToken('tiktokEventsToken')">Quitar</button>
+        </label>
+      </div>
+    </section>
+
+    <section class="cfg-card">
+      <h2 class="rs-h2">Privacidad y dónde se aplica</h2>
+      <button type="button" class="rs-opcion" [class.is-activo]="r.consentimiento" [attr.aria-pressed]="r.consentimiento" (click)="r.consentimiento = !r.consentimiento">
+        <span class="rs-opcion__texto"><strong class="rs-txt">Pedir consentimiento antes de medir</strong><span class="rs-suave rs-txt">Tus páginas muestran un aviso de cookies y Meta, Google, TikTok y Clarity solo miden a quien acepta (Ley 1581 de 2012). Sin aceptar, tampoco se avisa desde el servidor.</span></span>
+        <span class="rs-palanca" aria-hidden="true"><span></span></span>
+      </button>
+      <p class="rs-etiqueta rs-sep">Se aplica en</p>
+      <div class="rs-chips">
+        <button type="button" class="rs-chip" *ngFor="let c of CANALES" [class.is-activo]="canalActivo(c.clave)" [attr.aria-pressed]="canalActivo(c.clave)" (click)="alternarCanal(c.clave)">{{ c.nombre }}</button>
+      </div>
+      <div class="rs-pie"><button type="button" class="cfg-btn" [disabled]="guardando" (click)="guardar()"><span>{{ guardando ? 'Guardando…' : 'Guardar' }}</span></button></div>
+    </section>
+
+    <section class="cfg-card">
+      <h2 class="rs-h2">Comprobar que llega</h2>
+      <label class="rs-campo">
+        <span class="rs-etiqueta">Código de prueba (opcional)</span>
+        <input class="rs-input" type="text" [(ngModel)]="codigoPrueba" name="rs-codigo-prueba" placeholder="TEST12345" maxlength="25" />
+        <span class="rs-suave rs-txt">Lo ves en Meta, en Administrador de eventos → Probar eventos. Con él puesto, la prueba no ensucia tus métricas.</span>
+      </label>
+      <div class="rs-pie"><button type="button" class="cfg-btn cfg-btn--sec" [disabled]="probando" (click)="probar()"><span>{{ probando ? 'Enviando…' : 'Enviar evento de prueba' }}</span></button></div>
+      <p class="cfg-aviso" *ngIf="resultadoPrueba"><span class="rs-txt">{{ resultadoPrueba }}</span></p>
+      <ul class="rs-lista" *ngIf="r.ultimaPrueba as u">
+        <li class="rs-txt rs-suave">Última prueba: {{ u.fecha | date:'dd/MM/yyyy HH:mm' }}</li>
+        <li *ngFor="let p of u.partes" class="rs-txt"><span class="cfg-pill" [ngClass]="p.ok ? 'cfg-pill--ok' : 'cfg-pill--error'">{{ p.ok ? 'Llegó' : 'Falló' }}</span> {{ p.proveedor }} · {{ p.evento }} <span class="rs-suave" *ngIf="p.detalle">— {{ p.detalle }}</span></li>
+      </ul>
+    </section>
+
+    <section class="cfg-card">
+      <h2 class="rs-h2">Lo que se avisó desde el servidor</h2>
+      <div class="cfg-vacio" *ngIf="!registro.length"><p class="cfg-vacio__titulo">Todavía no hay envíos</p><p class="cfg-vacio__texto">Aquí verás cada compra o contacto que Katuq informó a Meta, Google y TikTok.</p></div>
+      <div class="rs-tabla" *ngIf="registro.length">
+        <div class="rs-fila rs-fila--cab"><span>Fecha</span><span>Sitio</span><span>Evento</span><span>Resultado</span></div>
+        <div class="rs-fila" *ngFor="let f of registro">
+          <span class="rs-txt" data-label="Fecha">{{ f.fecha | date:'dd/MM HH:mm' }}</span>
+          <span class="rs-txt" data-label="Sitio">{{ f.sitio }}</span>
+          <span class="rs-txt" data-label="Evento">{{ f.evento }}<ng-container *ngIf="f.pedido"> · {{ f.pedido }}</ng-container></span>
+          <span class="rs-txt" data-label="Resultado"><span *ngFor="let p of f.partes" class="cfg-pill" [ngClass]="p.omitido ? 'cfg-pill--neutro' : p.ok ? 'cfg-pill--ok' : 'cfg-pill--error'">{{ p.proveedor }}{{ p.omitido ? ' · sin consentimiento' : '' }}</span></span>
+        </div>
+      </div>
+    </section>
+  </ng-container>
+
+  <!-- ═══ RESULTADOS ═══ -->
+  <ng-container *ngIf="pestana === 'resultados'">
+    <section class="cfg-card">
+      <div class="rs-barra">
+        <label class="rs-campo rs-campo--corto"><span class="rs-etiqueta">Sitio</span>
+          <select class="rs-input" [(ngModel)]="sitioId" name="rs-sitio" (ngModelChange)="cargarPanel()"><option *ngFor="let s of sitios" [value]="s.id">{{ s.nombre }}</option></select></label>
+        <label class="rs-campo rs-campo--corto"><span class="rs-etiqueta">Periodo</span>
+          <select class="rs-input" [(ngModel)]="dias" name="rs-dias" (ngModelChange)="cargarPanel()"><option [ngValue]="7">7 días</option><option [ngValue]="30">30 días</option><option [ngValue]="90">90 días</option></select></label>
+        <label class="rs-campo rs-campo--corto"><span class="rs-etiqueta">Ver por</span>
+          <select class="rs-input" [(ngModel)]="desglose" name="rs-desglose" (ngModelChange)="cargarPanel()"><option *ngFor="let d of DESGLOSES" [value]="d.v">{{ d.n }}</option></select></label>
+      </div>
+    </section>
+
+    <section class="cfg-card" *ngIf="!sitios.length"><div class="cfg-vacio"><p class="cfg-vacio__titulo">Aún no tienes sitios publicados</p><p class="cfg-vacio__texto">Publica una landing o tu catálogo y aquí verás qué campañas te traen ventas.</p></div></section>
+    <section class="cfg-card" *ngIf="cargandoPanel"><p class="rs-txt rs-suave">Calculando…</p></section>
+
+    <ng-container *ngIf="panel && !cargandoPanel">
+      <section class="rs-cifras">
+        <div class="rs-cifra"><span class="rs-etiqueta">Visitas</span><strong class="rs-numero">{{ panel.actual.visitas | number }}</strong><span class="rs-var" [ngClass]="claseVariacion('visitas')">{{ variacion('visitas') }}</span></div>
+        <div class="rs-cifra"><span class="rs-etiqueta">Contactos</span><strong class="rs-numero">{{ panel.actual.leads | number }}</strong><span class="rs-var" [ngClass]="claseVariacion('leads')">{{ variacion('leads') }}</span></div>
+        <div class="rs-cifra"><span class="rs-etiqueta">Pedidos</span><strong class="rs-numero">{{ panel.actual.pedidos | number }}</strong><span class="rs-var" [ngClass]="claseVariacion('pedidos')">{{ variacion('pedidos') }}</span></div>
+        <div class="rs-cifra"><span class="rs-etiqueta">Ventas</span><strong class="rs-numero">{{ panel.actual.valor | currency:'COP':'symbol-narrow':'1.0-0' }}</strong><span class="rs-var" [ngClass]="claseVariacion('valor')">{{ variacion('valor') }}</span></div>
+        <div class="rs-cifra"><span class="rs-etiqueta">Conversión</span><strong class="rs-numero">{{ panel.actual.conversion }} %</strong><span class="rs-var" [ngClass]="claseVariacion('conversion')">{{ variacion('conversion') }}</span></div>
+      </section>
+      <p class="rs-txt rs-suave rs-nota">Comparado con los {{ panel.periodo.dias }} días anteriores.</p>
+
+      <section class="cfg-card">
+        <div class="rs-cab-tabla"><h2 class="rs-h2">Por {{ panel.desglose.etiqueta | lowercase }}</h2><button type="button" class="cfg-btn cfg-btn--sec" (click)="descargarCsv()" [disabled]="!panel.desglose.filas.length"><i class="pi pi-download" aria-hidden="true"></i><span>Descargar CSV</span></button></div>
+        <div class="cfg-vacio" *ngIf="!panel.desglose.filas.length"><p class="cfg-vacio__titulo">Sin datos en este periodo</p><p class="cfg-vacio__texto">Usa enlaces con utm_source y utm_campaign (los creas en el editor, en «Enlaces de campaña») para ver de dónde viene cada venta.</p></div>
+        <div class="rs-tabla" *ngIf="panel.desglose.filas.length">
+          <div class="rs-fila rs-fila--cab rs-fila--7"><span>{{ panel.desglose.etiqueta }}</span><span>Visitas</span><span>Clics</span><span>Contactos</span><span>Pedidos</span><span>Ventas</span><span>Conv.</span></div>
+          <div class="rs-fila rs-fila--7" *ngFor="let f of panel.desglose.filas">
+            <span class="rs-txt rs-fuerte" [attr.data-label]="panel.desglose.etiqueta">{{ f.clave }}</span>
+            <span class="rs-txt" data-label="Visitas">{{ f.visitas }}</span><span class="rs-txt" data-label="Clics">{{ f.clics }}</span><span class="rs-txt" data-label="Contactos">{{ f.leads }}</span>
+            <span class="rs-txt" data-label="Pedidos">{{ f.pedidos }}</span><span class="rs-txt" data-label="Ventas">{{ f.valor | currency:'COP':'symbol-narrow':'1.0-0' }}</span><span class="rs-txt" data-label="Conv.">{{ f.conversion }} %</span>
+          </div>
+        </div>
+      </section>
+    </ng-container>
+  </ng-container>
+
+  <!-- ═══ GOOGLE E IA ═══ -->
+  <ng-container *ngIf="pestana === 'buscadores'">
+    <section class="cfg-card">
+      <h2 class="rs-h2">Google Search Console</h2>
+      <p class="rs-txt rs-suave" *ngIf="!buscador">Cargando…</p>
+      <ng-container *ngIf="buscador">
+        <p class="cfg-aviso" *ngIf="!buscador.conectado"><span class="rs-txt">{{ buscador.motivo }}</span></p>
+        <p class="cfg-aviso cfg-aviso--error" *ngIf="buscador.error"><span class="rs-txt">{{ buscador.error }}</span></p>
+        <ng-container *ngIf="buscador.conectado && buscador.total">
+          <p class="rs-txt rs-suave">{{ buscador.propiedad }} · {{ buscador.desde }} al {{ buscador.hasta }}</p>
+          <section class="rs-cifras rs-cifras--2"><div class="rs-cifra"><span class="rs-etiqueta">Clics desde Google</span><strong class="rs-numero">{{ buscador.total.clics | number }}</strong></div><div class="rs-cifra"><span class="rs-etiqueta">Veces que apareciste</span><strong class="rs-numero">{{ buscador.total.impresiones | number }}</strong></div></section>
+          <div class="rs-tabla"><div class="rs-fila rs-fila--5 rs-fila--cab"><span>Página</span><span>Clics</span><span>Apariciones</span><span>CTR</span><span>Posición</span></div>
+            <div class="rs-fila rs-fila--5" *ngFor="let p of buscador.paginas"><span class="rs-txt rs-corta" data-label="Página">{{ p.pagina }}</span><span class="rs-txt" data-label="Clics">{{ p.clics }}</span><span class="rs-txt" data-label="Apariciones">{{ p.impresiones }}</span><span class="rs-txt" data-label="CTR">{{ p.ctr }} %</span><span class="rs-txt" data-label="Posición">{{ p.posicion }}</span></div></div>
+        </ng-container>
+      </ng-container>
+    </section>
+
+    <section class="cfg-card">
+      <h2 class="rs-h2">Visibilidad en asistentes de IA</h2>
+      <p class="rs-txt rs-suave">Escribe entre {{ minimo }} y {{ maximo }} preguntas que tu cliente le haría a ChatGPT, Perplexity o Gemini. Medimos cuántas veces te mencionan o citan tu página.</p>
+      <label class="rs-campo"><span class="rs-etiqueta">Preguntas (una por línea)</span>
+        <textarea class="rs-input rs-area" rows="8" [(ngModel)]="textoPrompts" name="rs-prompts" maxlength="9000"></textarea></label>
+      <p class="cfg-aviso" *ngIf="avisoIA"><span class="rs-txt">{{ avisoIA }}</span></p>
+      <div class="rs-pie rs-pie--varios">
+        <button type="button" class="cfg-btn cfg-btn--sec" [disabled]="ocupadoIA" (click)="sugerirPrompts()"><span>Sugerir con mis datos</span></button>
+        <button type="button" class="cfg-btn" [disabled]="ocupadoIA" (click)="guardarPrompts()"><span>Guardar preguntas</span></button>
+        <button type="button" class="cfg-btn cfg-btn--sec" [disabled]="ocupadoIA || !prompts.length" (click)="medirIA()"><span>Medir ahora</span></button>
+      </div>
+      <p class="rs-txt rs-suave" *ngIf="!motores.length">La medición en vivo en ChatGPT, Perplexity y Google necesita un proveedor de consulta que Katuq todavía no tiene activo. Tus preguntas quedan guardadas para cuando se active.</p>
+      <ng-container *ngIf="resumenIA && resumenIA.medido">
+        <section class="rs-cifras rs-cifras--2"><div class="rs-cifra"><span class="rs-etiqueta">Te mencionan</span><strong class="rs-numero">{{ resumenIA.tasaMencion }} %</strong></div><div class="rs-cifra"><span class="rs-etiqueta">Citan tu página</span><strong class="rs-numero">{{ resumenIA.tasaCita }} %</strong></div></section>
+        <ul class="rs-lista"><li class="rs-txt" *ngFor="let s of resumenIA.sugerencias">{{ s }}</li></ul>
+      </ng-container>
+    </section>
+  </ng-container>
+</div>

@@ -4081,6 +4081,17 @@
           </div>
         </div>
 
+        <!-- Ticket 1399 (E2.6): Microsoft Clarity; con consentimiento exigido, solo carga cuando el visitante acepta. -->
+        <div class="grupo">
+          <h3>Mapas de calor</h3>
+          <div class="campo">
+            <label>Microsoft Clarity</label>
+            <input type="text" [(ngModel)]="contenido.analitica.clarity" (ngModelChange)="marcarSucio()" placeholder="abcd1234xy"
+                   name="katuq-pauta-clarity" autocomplete="off" spellcheck="false" maxlength="12" />
+            <small>El código del proyecto en clarity.microsoft.com. Ves dónde hace clic tu visitante y cómo baja por la página. Si pides consentimiento, solo carga cuando la persona acepta las cookies. También puedes ponerlo una vez para todos tus sitios en «Rastreo y SEO».</small>
+          </div>
+        </div>
+
         <div class="grupo">
           <h3>Privacidad</h3>
           <button class="opcion" [class.is-active]="contenido.analitica.consentimiento"
@@ -4321,6 +4332,42 @@
             <small *ngIf="contenido.seo.hechos === true && sitio?.hechos as h">
               Último cálculo ({{ h.fecha }}): {{ h.pedidosEntregados | number }} pedidos entregados y {{ h.calificacion?.total || 0 }} opiniones publicadas.
             </small>
+          </div>
+        </div>
+
+        <!-- Ticket 1397 (E3.5, RL10, RL11): respuesta directa, fechas de campaña y revisión de los datos estructurados. -->
+        <div class="grupo">
+          <h3>Respuesta directa para buscadores e IA</h3>
+          <div class="campo">
+            <label>Resumen de tu negocio</label>
+            <textarea [(ngModel)]="contenido.seo.respuestaDirecta" (ngModelChange)="marcarSucio()" rows="5" maxlength="1200"
+                      name="katuq-seo-respuesta-directa" placeholder="Qué vendes, para quién, desde qué precio, dónde entregas y en cuánto tiempo."></textarea>
+            <small>De 100 a 200 palabras con datos reales. Sale en las primeras líneas de tu página y es lo que Google y los asistentes de IA citan. Si lo dejas vacío, no se muestra.</small>
+            <div class="acciones-publicacion">
+              <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="seoOcupado" (click)="proponerRespuestaDirecta(false)">Proponer con mis datos</button>
+              <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="seoOcupado" (click)="proponerRespuestaDirecta(true)">Redactar con Opttia</button>
+            </div>
+            <small *ngIf="seoAviso">{{ seoAviso }}</small>
+          </div>
+          <div class="campo">
+            <label>Vigencia de la campaña (opcional)</label>
+            <div class="favicon-fila">
+              <input type="date" [ngModel]="contenido.vigencia?.desde || ''" (ngModelChange)="cambiarVigencia('desde', $event)" name="katuq-vigencia-desde" aria-label="Desde" />
+              <input type="date" [ngModel]="contenido.vigencia?.hasta || ''" (ngModelChange)="cambiarVigencia('hasta', $event)" name="katuq-vigencia-hasta" aria-label="Hasta" />
+            </div>
+            <small>Una página con fechas es de campaña: no se indexa en Google (así no queda un resultado viejo cuando termina). Tu portada sigue entrando a Google si marcas la casilla de abajo.</small>
+          </div>
+          <div class="campo" *ngIf="contenido.vigencia?.desde || contenido.vigencia?.hasta">
+            <label class="casilla">
+              <input type="checkbox" [ngModel]="contenido.seo.indexar === true" (ngModelChange)="contenido.seo.indexar = $event; marcarSucio()" name="katuq-seo-indexar" />
+              Dejar que Google indexe esta página aunque tenga vigencia
+            </label>
+          </div>
+          <div class="campo">
+            <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="seoOcupado" (click)="revisarDatosEstructurados()">Revisar datos estructurados</button>
+            <small *ngFor="let e of seoErrores" class="error-campo">{{ e }}</small>
+            <small *ngFor="let a of seoAvisos">{{ a }}</small>
+            <small *ngIf="seoRevisado && !seoErrores.length && !seoAvisos.length">Todo en orden: tus datos para Google están completos.</small>
           </div>
         </div>
 

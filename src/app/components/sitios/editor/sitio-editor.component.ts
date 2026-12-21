@@ -7056,6 +7056,52 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
    * conexión funciona. Se guarda primero porque la prueba corre contra lo que
    * está guardado en el servidor, no contra lo que hay en pantalla.
    */
+  // ── Ticket 1397 (KLAN-E3): respuesta directa, vigencia y revisión de datos estructurados ──
+  seoOcupado = false;
+  seoAviso = "";
+  seoErrores: string[] = [];
+  seoAvisos: string[] = [];
+  seoRevisado = false;
+
+  /** Pone en el borrador un texto propuesto; el comercio lo lee, lo ajusta y lo guarda: nada se publica solo. */
+  proponerRespuestaDirecta(conIa: boolean): void {
+    if (this.seoOcupado || !this.id) return;
+    this.seoOcupado = true;
+    this.seoAviso = "";
+    this.service.seoRespuestaDirecta(this.id, conIa).subscribe({
+      next: (res) => {
+        this.seoOcupado = false;
+        if (res && res.data && res.data.texto) {
+          this.contenido.seo.respuestaDirecta = res.data.texto;
+          this.marcarSucio();
+          this.seoAviso = `Propuesta de ${res.data.palabras} palabras. Léela y ajústala antes de publicar.`;
+        }
+      },
+      error: (e) => { this.seoOcupado = false; this.seoAviso = (e && e.error && e.error.message) || "No se pudo preparar el texto."; },
+    });
+  }
+
+  cambiarVigencia(campo: "desde" | "hasta", valor: string): void {
+    const v = { ...(this.contenido.vigencia || {}) } as { desde?: string; hasta?: string };
+    if (valor) v[campo] = valor; else delete v[campo];
+    this.contenido.vigencia = v;
+    this.marcarSucio();
+  }
+
+  revisarDatosEstructurados(): void {
+    if (this.seoOcupado || !this.id) return;
+    this.seoOcupado = true;
+    this.service.seoValidar(this.id).subscribe({
+      next: (res) => {
+        this.seoOcupado = false;
+        this.seoRevisado = true;
+        this.seoErrores = (res.data && res.data.errores) || [];
+        this.seoAvisos = (res.data && res.data.avisos) || [];
+      },
+      error: () => { this.seoOcupado = false; this.toastr.error("No se pudo revisar."); },
+    });
+  }
+
   probarMedicion(): void {
     if (this.probandoMedicion) return;
     this.probandoMedicion = true;

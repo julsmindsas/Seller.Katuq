@@ -292,6 +292,28 @@ export interface ReglasCuotasRespuesta {
  * servidor arma las etiquetas y abre la política de seguridad para los
  * dominios que hagan falta.
  */
+/** Ticket 1399 (KLAN-E2): lo que el comercio configura una vez para todos sus sitios. Los tokens nunca vuelven, solo si están puestos. */
+export interface RastreoComercio {
+  metaPixel?: string; ga4?: string; googleAds?: string; googleAdsConversion?: string; gtm?: string; tiktokPixel?: string; clarity?: string;
+  metaVerificacion?: string; googleVerificacion?: string;
+  consentimiento: boolean;
+  canales: { landing?: boolean; catalogoWeb?: boolean; catalogoLink?: boolean };
+  metaConversionsPuesto: boolean; ga4SecretoPuesto: boolean; tiktokEventsPuesto: boolean;
+  ultimaPrueba: { fecha: string; partes: { proveedor: string; ok: boolean; detalle?: string; evento?: string }[] } | null;
+}
+export interface RegistroRastreo { fecha: string; sitio: string; evento: string; pedido?: string; completo: boolean; partes: { proveedor: string; ok: boolean; estado: number; intentos: number; omitido?: string }[] }
+export interface AlertaRastreo { tipo: string; sitio: string; detalle: string; siteId: string }
+export interface CifrasRastreo { visitas: number; visitantes: number; clics: number; leads: number; pedidos: number; valor: number; ticket: number; conversion: number }
+export interface PanelRastreo {
+  periodo: { desde: string; hasta: string; dias: number };
+  actual: CifrasRastreo; anterior: CifrasRastreo; comparacion: Record<string, number | null>;
+  serie: ({ dia: string } & CifrasRastreo)[];
+  desglose: { dimension: string; etiqueta: string; filas: ({ clave: string } & CifrasRastreo)[] };
+}
+/** Ticket 1397 (KLAN-E3). */
+export interface ResumenVisibilidadIA { medido: boolean; fecha?: string; tasaMencion?: number; tasaCita?: number; cambioMencion?: number | null; cambioCita?: number | null; serie?: { fecha: string; tasaMencion: number; tasaCita: number }[]; sugerencias?: string[] }
+export interface RendimientoBuscador { conectado: boolean; disponible?: boolean; motivo?: string; error?: string; propiedad?: string; desde?: string; hasta?: string; total?: { clics: number; impresiones: number }; paginas?: { pagina: string; clics: number; impresiones: number; ctr: number; posicion: number }[] }
+
 export interface AnaliticaSitio {
   ga4: string;
   googleAds: string;
@@ -300,6 +322,8 @@ export interface AnaliticaSitio {
   metaPixel: string;
   gtm: string;
   tiktokPixel: string;
+  /** Ticket 1399 (E2.6): Microsoft Clarity (mapas de calor y grabaciones), solo con consentimiento si el comercio lo exige. */
+  clarity?: string;
   /** Verificaciones de propiedad del dominio (etiquetas meta). */
   metaVerificacion: string;
   googleVerificacion: string;
@@ -382,7 +406,9 @@ export interface ContenidoSitio {
    * `bloquearIA` (ticket 1397): los asistentes de IA no leen la página (robots.txt y llms.txt).
    * `hechos` (ticket 1397): la página muestra los pedidos entregados y la calificación que calcula Katuq.
    */
-  seo: { titulo: string; descripcion: string; imagen: string; favicon?: string; bloquearIA?: boolean; hechos?: boolean };
+  seo: { titulo: string; descripcion: string; imagen: string; favicon?: string; bloquearIA?: boolean; hechos?: boolean; indexar?: boolean; respuestaDirecta?: string };
+  /** Ticket 1397 (RL10): fechas de la campaña (AAAA-MM-DD). Una landing con vigencia no se indexa salvo que el comercio lo pida. */
+  vigencia?: { desde?: string; hasta?: string };
   tienda: TiendaSitio;
   analitica: AnaliticaSitio;
   /** Ticket 1245: redirecciones 301 desde la página anterior (rutas del sitio). */
@@ -681,6 +707,52 @@ export class SitiosService extends BaseService {
 
   listar(): Observable<Respuesta<Sitio[]>> {
     return this.get<Respuesta<Sitio[]>>("/v1/sites/all");
+  }
+
+  // ── Ticket 1399 (KLAN-E2): rastreo por comercio ──
+  rastreoLeer(): Observable<Respuesta<RastreoComercio>> {
+    return this.get<Respuesta<RastreoComercio>>("/v1/sites/rastreo");
+  }
+  rastreoGuardar(cuerpo: Record<string, unknown>): Observable<Respuesta<RastreoComercio>> {
+    return this.put<Respuesta<RastreoComercio>>("/v1/sites/rastreo", cuerpo);
+  }
+  rastreoProbar(testCode: string): Observable<Respuesta<{ partes: { proveedor: string; ok: boolean; detalle?: string; evento?: string }[] }>> {
+    return this.post<Respuesta<{ partes: { proveedor: string; ok: boolean; detalle?: string; evento?: string }[] }>>("/v1/sites/rastreo/prueba", { testCode });
+  }
+  rastreoRegistro(): Observable<Respuesta<RegistroRastreo[]>> {
+    return this.get<Respuesta<RegistroRastreo[]>>("/v1/sites/rastreo/registro");
+  }
+  rastreoAlertas(): Observable<Respuesta<AlertaRastreo[]>> {
+    return this.get<Respuesta<AlertaRastreo[]>>("/v1/sites/rastreo/alertas");
+  }
+  rastreoPanel(id: string, dias: number, desglose: string): Observable<Respuesta<PanelRastreo>> {
+    return this.get<Respuesta<PanelRastreo>>(`/v1/sites/${id}/rastreo/panel?dias=${dias}&desglose=${desglose}`);
+  }
+
+  // ── Ticket 1397 (KLAN-E3): SEO y visibilidad en IA ──
+  seoRespuestaDirecta(id: string, ia: boolean): Observable<Respuesta<{ texto: string; origen: string; palabras: number }>> {
+    return this.post<Respuesta<{ texto: string; origen: string; palabras: number }>>(`/v1/sites/${id}/seo/respuesta-directa`, { ia });
+  }
+  seoPreguntas(id: string, ia: boolean): Observable<Respuesta<{ preguntas: { pregunta: string; respuesta: string; origen: string }[] }>> {
+    return this.post<Respuesta<{ preguntas: { pregunta: string; respuesta: string; origen: string }[] }>>(`/v1/sites/${id}/seo/preguntas`, { ia });
+  }
+  seoValidar(id: string): Observable<Respuesta<{ ok: boolean; errores: string[]; avisos: string[] }>> {
+    return this.get<Respuesta<{ ok: boolean; errores: string[]; avisos: string[] }>>(`/v1/sites/${id}/seo/validar`);
+  }
+  seoBuscador(id: string): Observable<Respuesta<RendimientoBuscador>> {
+    return this.get<Respuesta<RendimientoBuscador>>(`/v1/sites/${id}/seo/search-console`);
+  }
+  visibilidadLeer(): Observable<Respuesta<{ prompts: { texto: string }[]; minimo: number; maximo: number; resumen: ResumenVisibilidadIA; motoresDisponibles: string[] }>> {
+    return this.get<Respuesta<{ prompts: { texto: string }[]; minimo: number; maximo: number; resumen: ResumenVisibilidadIA; motoresDisponibles: string[] }>>("/v1/sites/seo/visibilidad");
+  }
+  visibilidadSugerir(): Observable<Respuesta<{ prompts: { texto: string }[] }>> {
+    return this.post<Respuesta<{ prompts: { texto: string }[] }>>("/v1/sites/seo/visibilidad/sugerir", {});
+  }
+  visibilidadGuardar(prompts: { texto: string }[]): Observable<Respuesta<{ prompts: { texto: string }[]; avisoMinimo: string | null }>> {
+    return this.put<Respuesta<{ prompts: { texto: string }[]; avisoMinimo: string | null }>>("/v1/sites/seo/visibilidad/prompts", { prompts });
+  }
+  visibilidadMedir(): Observable<Respuesta<{ resumen: ResumenVisibilidadIA }>> {
+    return this.post<Respuesta<{ resumen: ResumenVisibilidadIA }>>("/v1/sites/seo/visibilidad/medir", {});
   }
 
   obtener(id: string): Observable<Respuesta<Sitio>> {

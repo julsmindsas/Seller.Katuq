@@ -1,0 +1,69 @@
+// «Rastreo y SEO» (tickets 1399 y 1397). Base config-pagina (D-400); plano, sin gradientes. Ningún nombre de clase
+// contiene «p-» y todo span lleva color propio (trampas del reset global).
+@import '../../../shared/styles/config-pagina';
+
+@include config-pagina;
+
+.rs-txt { color: #211F3A; font-size: 13.5px; line-height: 1.5; }
+.rs-suave { color: #6B6788 !important; }
+.rs-fuerte { font-weight: 700; }
+.rs-corta { overflow-wrap: anywhere; }
+.rs-nota { margin: 0 4px; }
+.rs-h2 { margin: 0 0 6px; font-size: 16px !important; font-weight: 800; color: #211F3A; letter-spacing: normal; }
+.rs-etiqueta { display: inline-flex; gap: 8px; align-items: center; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #6B6788; }
+.rs-sep { margin: 16px 0 8px; }
+
+.rs-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
+.rs-tab, .rs-chip {
+  appearance: none; min-height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #DDD6FB; background: #fff;
+  color: #211F3A; font-size: 13px; font-weight: 700; cursor: pointer;
+  &.is-activo { background: #5F3FE0; border-color: #5F3FE0; color: #fff; }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+}
+.rs-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.rs-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; }
+.rs-campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; margin-top: 10px; &--corto { margin-top: 0; min-width: 160px; } }
+.rs-input {
+  width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid #DDD6FB; border-radius: 11px; background: #fff; color: #211F3A; font-size: 14px;
+  &:focus { outline: 3px solid #7C5CFF; outline-offset: 0; }
+}
+.rs-area { padding: 10px 12px; min-height: 160px; resize: vertical; }
+.rs-quitar { align-self: flex-start; appearance: none; border: 0; background: none; color: #B42318; font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 4px 0; }
+
+.rs-opcion {
+  appearance: none; width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; padding: 14px; margin-top: 8px;
+  border: 1px solid #DDD6FB; border-radius: 16px; background: #fff; cursor: pointer;
+  &.is-activo { border-color: #5F3FE0; background: #F4F0FF; }
+  &__texto { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+}
+.rs-palanca { width: 40px; height: 24px; border-radius: 12px; background: #CFC8EE; position: relative; flex: none;
+  span { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; }
+}
+.is-activo > .rs-palanca { background: #5F3FE0; span { transform: translateX(16px); } }
+
+.rs-pie { display: flex; justify-content: flex-end; margin-top: 16px; &--varios { gap: 10px; flex-wrap: wrap; justify-content: flex-start; } }
+.rs-barra { display: flex; gap: 12px; flex-wrap: wrap; }
+.rs-cab-tabla { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.rs-lista { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rs-alerta { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+
+.rs-cifras { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 0 0 8px;
+  &--2 { grid-template-columns: repeat(2, 1fr); margin-top: 12px; } }
+.rs-cifra { background: #fff; border: 1px solid #E7E1FB; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rs-numero { font-size: 22px; font-weight: 800; color: #211F3A; overflow-wrap: anywhere; }
+.rs-var { font-size: 12px; font-weight: 700; }
+.var-sube { color: #067647; } .var-baja { color: #B42318; } .var-neutro { color: #6B6788; }
+
+.rs-tabla { display: flex; flex-direction: column; margin-top: 8px; }
+.rs-fila { display: grid; grid-template-columns: 1.1fr 1.2fr 1.4fr 2fr; gap: 10px; padding: 10px 4px; border-top: 1px solid #EEE9FC; align-items: center; min-width: 0;
+  &--7 { grid-template-columns: 2fr repeat(6, 1fr); } &--5 { grid-template-columns: 3fr repeat(4, 1fr); }
+  &--cab { border-top: 0; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #6B6788; span { color: #6B6788; } }
+  > span { min-width: 0; overflow-wrap: anywhere; } }
+
+@media (max-width: 767px) {
+  .rs-cifras { grid-template-columns: repeat(2, 1fr); }
+  .rs-fila--cab { display: none; }
+  .rs-fila, .rs-fila--7, .rs-fila--5 { grid-template-columns: 1fr 1fr; padding: 12px 4px;
+    > span::before { content: attr(data-label); display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: #6B6788; } }
+}

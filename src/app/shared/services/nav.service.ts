@@ -986,6 +986,8 @@ export class NavService implements OnDestroy {
         // D-546: las landings son un tipo de sitio dentro de «Mis sitios» (como los catálogos, ticket 1175).
         // No tiene permiso propio: la ve quien ve «Mis sitios» (`inheritsPermissionFrom`), igual que D-416.
         { path: "sitios/landings", title: "Landings", type: "link", icon: "layout", inheritsPermissionFrom: "sitios" },
+        // Tickets 1399 y 1397: píxeles por comercio, resultados de campañas y SEO. Hereda el permiso de «Mis sitios».
+        { path: "sitios/rastreo", title: "Rastreo y SEO", type: "link", icon: "activity", inheritsPermissionFrom: "sitios" },
         // D-633 (fase 1): bandeja de leads de las landings; solo con la bandera `landingsV2`. Hereda el permiso de «Mis sitios».
         { path: "sitios/leads", title: "Leads landing", type: "link", icon: "users", inheritsPermissionFrom: "sitios" },
         // Ticket 1175: acceso directo a los catálogos digitales (vitrina D-141).

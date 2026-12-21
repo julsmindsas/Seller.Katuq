@@ -6201,6 +6201,8 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       o.fuente,
       o.campana ? `${this.translate.instant("ventas.origenCampana.campana")} ${o.campana}` : "",
       o.anuncio ? `${this.translate.instant("ventas.origenCampana.anuncio")} ${o.anuncio}` : "",
+      o.variante ? `${this.translate.instant("ventas.origenCampana.variante")} ${o.variante}` : "",
+      o.vendedor ? `${this.translate.instant("ventas.origenCampana.vendedor")} ${o.vendedor}` : "",
     ].filter(Boolean).join(" · ");
   }
 
