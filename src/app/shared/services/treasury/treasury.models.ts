@@ -571,3 +571,34 @@ export interface CorreccionPagoConfig {
   alertaDesde: number | null;
   porDefecto: number;
 }
+
+/** Ticket 1458: configuración de recibos de caja hacia Siigo (`companyConfig/{empresa}.siigoRecibos`). */
+export interface SiigoRecibosConfig {
+  modo: 'apagado' | 'manual' | 'lote';
+  desdeFecha: string;
+  tipoDocumentoId: number | null;
+  centroCostoId: number | null;
+  formasPago: { [formaKatuq: string]: { paymentTypeId: number | null; noEnviar: boolean } };
+  ajuste: { cuentaGasto: string; cuentaIngreso: string };
+}
+
+export interface SiigoLoteFila {
+  paymentId: string;
+  saldria?: boolean;
+  codigo?: string | null;
+  motivo?: string;
+  resumen?: { recibido: number; faltante: number; sobrante: number; pedidos: string[]; facturas: number };
+  estado?: string;
+  reciboNumero?: string | null;
+}
+
+export interface SiigoLoteResultado {
+  success: boolean;
+  simulacion: boolean;
+  candidatos: number;
+  procesados: number;
+  saldrian?: number;
+  enviados?: number;
+  quedan?: number;
+  resultados: SiigoLoteFila[];
+}

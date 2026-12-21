@@ -4,6 +4,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ActivatedRoute } from '@angular/router';
 import { AjustesComprobanteComponent } from '../components/ajustes-comprobante/ajustes-comprobante.component';
 import { AjusteAlPesoComponent } from '../components/ajuste-al-peso/ajuste-al-peso.component';
+import { RecibosSiigoComponent } from '../components/recibos-siigo/recibos-siigo.component';
 import { Subject } from 'rxjs';
 import { takeUntil, timeout } from 'rxjs/operators';
 import { TreasuryService } from '../../../shared/services/treasury/treasury.service';
@@ -91,6 +92,20 @@ export class GestionPagosComponent implements OnInit, OnDestroy {
     } catch {
       return false;
     }
+  }
+
+  /** Ticket 1458: recibos de caja hacia Siigo (solo Administrador; no hace nada hasta que se configura el modo). */
+  get puedeConfigurarRecibosSiigo(): boolean {
+    try {
+      const rol = JSON.parse(localStorage.getItem('user') || '{}')?.rol;
+      return rol === 'Administrador' || rol === 'Super Administrador';
+    } catch {
+      return false;
+    }
+  }
+
+  abrirRecibosSiigo(): void {
+    this.modal.open(RecibosSiigoComponent, { size: 'lg', backdrop: 'static', scrollable: true });
   }
 
   abrirAjusteAlPeso(): void {

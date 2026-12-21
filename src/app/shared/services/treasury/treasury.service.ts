@@ -30,6 +30,8 @@ import {
   AprobacionAutomaticaConfigVista,
   AjusteAlPesoConfigPayload,
   AjusteAlPesoReporte,
+  SiigoRecibosConfig,
+  SiigoLoteResultado,
   CorregirPagoPayload,
   CorregirPagoResponse,
   CorreccionPagoConfig,
@@ -160,6 +162,24 @@ export class TreasuryService extends BaseService {
   /** POST /payments/:id/annul — ticket 1361: deshace un pago Aprobado (motivo obligatorio). */
   annulPayment(paymentId: string, motivo: string): Observable<{ success: boolean; estadoPago: string; valorRestante: number }> {
     return this.post<{ success: boolean; estadoPago: string; valorRestante: number }>(`${this.base}/payments/${paymentId}/annul`, { motivo });
+  }
+
+  // ── Ticket 1458: recibos de caja hacia Siigo ───────────────────────────────────────────────────────
+  getSiigoRecibosConfig(): Observable<{ success: boolean; config: SiigoRecibosConfig }> {
+    return this.get(`${this.base}/siigo-receipts/config`);
+  }
+
+  saveSiigoRecibosConfig(config: Partial<SiigoRecibosConfig>): Observable<{ success: boolean; config: SiigoRecibosConfig }> {
+    return this.put(`${this.base}/siigo-receipts/config`, config);
+  }
+
+  getSiigoRecibosResumen(): Observable<{ success: boolean; modo: string; porEstado: { [estado: string]: number } }> {
+    return this.get(`${this.base}/siigo-receipts/summary`);
+  }
+
+  /** Lote: por omisión SIMULA. `simular: false` exige `confirmar: true` y envía de a uno, con tope por llamada. */
+  siigoRecibosLote(cuerpo: { simular?: boolean; confirmar?: boolean; desde?: string; hasta?: string; ids?: string[] }): Observable<SiigoLoteResultado> {
+    return this.post(`${this.base}/siigo-receipts/batch`, cuerpo);
   }
 
   /** POST /orders/:orderId/sobrante-a-favor — ticket 1453: pasa lo que el pedido recibió de más a saldo a favor del cliente. */
