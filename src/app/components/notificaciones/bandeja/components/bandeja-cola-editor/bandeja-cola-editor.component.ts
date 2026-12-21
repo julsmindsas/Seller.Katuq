@@ -132,6 +132,14 @@ export class BandejaColaEditorComponent implements OnChanges {
     this.m = { ...this.m, reparto: v };
   }
 
+  /** Ticket 1303: tope de chats abiertos por asesor en la cola; vacío o inválido = sin tope. */
+  cambiarTope(v: number | string | null): void {
+    const n = Number(v);
+    const { topeChats, ...resto } = this.m;
+    void topeChats;
+    this.m = Number.isInteger(n) && n >= 1 && n <= 200 ? { ...resto, topeChats: n } : { ...resto };
+  }
+
   cambiarAsesores(emails: string[]): void {
     this.m = { ...this.m, asesores: [...(emails || [])] };
   }

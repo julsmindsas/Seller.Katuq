@@ -143,7 +143,8 @@ export interface NotaChat {
 }
 
 /** Disponibilidad del asesor para el reparto automático. */
-export type EstadoAsesor = 'disponible' | 'ausente';
+/** Estados del sistema (`disponible`, `ausente`, `ocupado`, `pausa`, `desconectado`) o uno creado por el comercio (ticket 1303). */
+export type EstadoAsesor = string;
 
 /** Persona del equipo con su estado (`GET /atencion/equipo`). */
 export interface MiembroAtencion {
@@ -292,7 +293,8 @@ export interface Transferencia {
 
 /* ---------- Colas, horarios y entrada (D-727, fase D de CONV) ---------- */
 
-export type RepartoCola = 'turnos' | 'manual';
+/** Ticket 1303: `carga` = a quien menos chats tiene; `cliente` = al asesor del cliente en el CRM (si no, por carga). */
+export type RepartoCola = 'turnos' | 'manual' | 'carga' | 'cliente';
 
 /** Franja de un día: horas locales de Colombia, `cierra` después de `abre`. */
 export interface FranjaCola {
@@ -327,6 +329,8 @@ export interface ColaAtencion extends Omit<ColaBasica, 'id'> {
   /** Correos del equipo. */
   asesores: string[];
   reparto: RepartoCola;
+  /** Ticket 1303: máximo de chats abiertos por asesor en esta cola (1 a 200). Sin valor = sin tope. */
+  topeChats?: number;
   horario: HorarioCola;
   /** 0 a 500 caracteres. Vacío = no se envía nada. */
   mensajeFuera: string;
@@ -353,6 +357,26 @@ export interface ColasAtencion {
   lineas: LineaDeCola[];
 }
 
+/** Ticket 1303: estado del sistema (`recibe` = si le llegan chats nuevos) o creado por el comercio. */
+export interface EstadoPropio {
+  id?: string;
+  nombre: string;
+  recibe: boolean;
+}
+
+export interface EstadosAtencion {
+  base: EstadoPropio[];
+  propios: EstadoPropio[];
+  max: number;
+}
+
+/** Segundos que cada persona pasó en cada estado entre `desde` y `hasta`. */
+export interface TiemposEstados {
+  desde: string;
+  hasta: string;
+  personas: Array<{ email: string; estados: Record<string, number> }>;
+}
+
 /** Una fila de `porCola` en el resumen. */
 export interface ResumenCola {
   id: string;
@@ -363,6 +387,13 @@ export interface ResumenCola {
   enEspera: number;
   sinResponder: number;
   chats: number;
+  /** Ticket 1303: sin dueño y atendidos por Opttia. */
+  enBot?: number;
+  /** Ticket 1303: espera promedio (segundos) de los chats que esperan respuesta; null si nadie espera. */
+  esperaPromedioSeg?: number | null;
+  conAsesor?: number;
+  /** Ticket 1303: chats con asesor sobre el cupo total (tope × asesores); null sin tope. */
+  capacidad?: { usados: number; total: number } | null;
 }
 
 /* ---------- Cerrar con motivo, etiquetas y respuestas rápidas (D-728, fase E de CONV) ---------- */

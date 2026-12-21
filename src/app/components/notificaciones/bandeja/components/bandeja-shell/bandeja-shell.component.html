@@ -64,6 +64,18 @@
           <span class="bj-estado__texto">{{ 'notificaciones.bandeja.estado.ausente' | translate }}</span>
         </button>
       </div>
+      <select
+        class="bj-estado__otro"
+        *ngIf="atencion"
+        [ngModel]="estadoEnSelector"
+        (ngModelChange)="elegirEstado($event)"
+        [disabled]="cambiandoEstado"
+        [attr.aria-label]="'notificaciones.estados.otro' | translate"
+      >
+        <option value="" disabled>{{ 'notificaciones.estados.otro' | translate }}</option>
+        <option *ngFor="let e of estadosBaseExtra" [value]="e">{{ nombreEstado(e) }}</option>
+        <option *ngFor="let p of estadosPropios" [value]="p.id">{{ p.nombre }}</option>
+      </select>
       <span class="bj-estado__error" role="alert" *ngIf="errorEstado">{{ 'notificaciones.bandeja.estado.error' | translate }}</span>
     </div>
   </header>
@@ -152,6 +164,7 @@
     [attr.role]="vista === 'equipo' ? 'tabpanel' : null"
     [attr.aria-labelledby]="vista === 'equipo' ? 'bj-tab-equipo' : null"
     [modo]="vista === 'ajustes' ? 'ajustes' : 'supervision'"
+    [estadosPropios]="estadosPropios"
     [resumen]="resumen"
     [cargando]="resumenCargando"
     [error]="resumenError"

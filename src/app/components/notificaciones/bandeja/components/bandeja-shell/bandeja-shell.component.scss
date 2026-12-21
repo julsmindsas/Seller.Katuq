@@ -395,6 +395,18 @@ $bj-ficha-al-lado: 1600px;
     &--aus { background: $cfg-warn; }
   }
 
+  &__otro {
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--ds-line-strong);
+    border-radius: 12px;
+    background: var(--ds-surface);
+    color: $cfg-body;
+    font-size: 13px;
+    font-weight: 700;
+    &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 2px; }
+  }
+
   &__error { color: $cfg-err; font-size: 12.5px; font-weight: 700; }
 }
 

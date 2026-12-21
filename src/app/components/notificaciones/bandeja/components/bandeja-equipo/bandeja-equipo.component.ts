@@ -24,6 +24,7 @@ import {
 import { MAX_COLAS, paraGuardar } from "../../bandeja.colas";
 import { mapaDeEquipo, nombreConMapa } from "../../../inbox-core/chat-dueno/nombre-asesor";
 import { ASESOR_SIN_ASIGNAR } from "../../bandeja.models";
+import { CLAVE_ESTADO_BASE } from "../bandeja-shell/estados-asesor.util";
 import { numeroOpcional as numero, textoSegundos } from "../bandeja-informes/bandeja-informes.util";
 
 /** Una fila de la tarjeta «Colas»: la cola con sus cifras del resumen. */
@@ -35,6 +36,10 @@ export interface FilaCola {
   enEspera: number;
   sinResponder: number;
   chats: number;
+  /** Ticket 1303: cifras del tablero por cola; llegan solo con un servidor nuevo. */
+  enBot?: number;
+  esperaPromedioSeg?: number | null;
+  capacidad?: { usados: number; total: number } | null;
 }
 
 /**
@@ -78,6 +83,8 @@ export class BandejaEquipoComponent implements OnChanges {
   @Input() colasGuardadoOk = false;
   /** Mensaje del servidor al fallar el guardado; vacío = el texto general. */
   @Input() errorColas = "";
+  /** Ticket 1303: estados que creó el comercio, para nombrar el de cada asesor. */
+  @Input() estadosPropios: Array<{ id?: string; nombre: string; recibe: boolean }> = [];
 
   // ─── Catálogos de la fase E (D-728): campos estables de quien aloja; solo el administrador los edita ───
   @Input() motivosCierre: string[] = [];
@@ -139,6 +146,7 @@ export class BandejaEquipoComponent implements OnChanges {
     { id: 'enrutado', icono: 'pi pi-directions', soloAdmin: true },
     { id: 'campos', icono: 'pi pi-list', soloAdmin: true },
     { id: 'entradas', icono: 'pi pi-qrcode', soloAdmin: true },
+    { id: 'estados', icono: 'pi pi-clock', soloAdmin: true },
     { id: 'informes', icono: 'pi pi-chart-bar', soloAdmin: true },
     { id: 'supervisor', icono: 'pi pi-eye', soloAdmin: true },
     { id: 'gestion', icono: 'pi pi-shield', soloAdmin: false },
@@ -270,6 +278,16 @@ export class BandejaEquipoComponent implements OnChanges {
     return numero(this.resumen?.fueraDeVentana?.sinResponder) || 0;
   }
 
+  /** Ticket 1303: clave de traducción de un estado del sistema, o null si es uno del comercio. */
+  claveEstado(id: string): string | null {
+    return CLAVE_ESTADO_BASE[id] || null;
+  }
+
+  /** Ticket 1303: nombre de un estado creado por el comercio (si ya no existe, su id). */
+  nombreEstadoPropio(id: string): string {
+    return (this.estadosPropios || []).find((e) => e.id === id)?.nombre || id;
+  }
+
   /** «45 s», «12 min» o «1 h 5 min». */
   tiempo(seg: number): string {
     return textoSegundos(seg);
@@ -359,6 +377,9 @@ export class BandejaEquipoComponent implements OnChanges {
           enEspera: r?.enEspera || 0,
           sinResponder: r?.sinResponder || 0,
           chats: r?.chats || 0,
+          ...(r?.enBot !== undefined ? { enBot: r.enBot } : {}),
+          ...(r?.esperaPromedioSeg !== undefined ? { esperaPromedioSeg: r.esperaPromedioSeg } : {}),
+          ...(r?.capacidad ? { capacidad: r.capacidad } : {}),
         };
       });
     // Colas que el resumen conoce y la lista aún no (entre dos refrescos).

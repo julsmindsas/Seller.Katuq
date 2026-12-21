@@ -17,7 +17,8 @@ import { debounceTime, distinctUntilChanged, map, switchMap, takeUntil, throttle
 import { CompanyFeaturesService } from "../../../../../shared/services/company-features.service";
 import { LoaderService } from "../../../../../shared/services/loader.service";
 import { AtencionService } from "../../../../../shared/services/messaging/atencion.service";
-import { ItemRelacionado } from "../../../../../shared/services/messaging/messaging.models";
+import { EstadoPropio, ItemRelacionado } from "../../../../../shared/services/messaging/messaging.models";
+import { nombreDeEstado } from "./estados-asesor.util";
 import { MessagingLinesService } from "../../../../../shared/services/messaging/messaging-lines.service";
 import {
   BandejaEnVivoService,
@@ -175,6 +176,10 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
   coordina = false;
   esAdmin = false;
   estado: EstadoAsesor = "disponible";
+  /** Ticket 1303: estados propios del comercio (los del sistema aparte); se piden al entrar a la atención. */
+  estadosPropios: EstadoPropio[] = [];
+  /** Estados del sistema que no tienen botón propio (el selector «Otro estado»). */
+  readonly estadosBaseExtra: ReadonlyArray<string> = ["ocupado", "pausa", "desconectado"];
   cambiandoEstado = false;
   errorEstado = false;
   asesores: MiembroAtencion[] = [];
@@ -1269,6 +1274,20 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
       });
   }
 
+  /** Ticket 1303: el estado elegido en el selector «Otro estado». */
+  elegirEstado(id: string): void {
+    if (id) this.cambiarEstado(id);
+  }
+
+  nombreEstado(id: string): string {
+    return nombreDeEstado(id, this.estadosPropios, (c) => this.translate.instant(c));
+  }
+
+  /** El selector muestra «Otro estado» salvo que el estado actual sea uno de ellos. */
+  get estadoEnSelector(): string {
+    return this.estado === "disponible" || this.estado === "ausente" ? "" : this.estado;
+  }
+
   guardarAjustes(ajustes: AjustesAtencion): void {
     if (this.guardandoAjustes) return;
     this.guardandoAjustes = true;
@@ -1622,7 +1641,11 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
           this.atencion = true;
           this.coordina = !!yo.coordina;
           this.esAdmin = !!yo.esAdmin;
-          this.estado = yo.estado === "ausente" ? "ausente" : "disponible";
+          this.estado = typeof yo.estado === "string" && yo.estado ? yo.estado : "disponible";
+          this.atencionSrv
+            .estados()
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({ next: (e) => (this.estadosPropios = e?.propios || []), error: () => (this.estadosPropios = []) });
           this.miNombre = yo.nombre || "";
           this.cupoAyuda = esCupoAyuda(yo.cupoAyuda) ? yo.cupoAyuda : undefined;
           this.objetivoRespuesta = minutosObjetivo(yo.minutosSinResponder);

@@ -97,7 +97,26 @@
           <span class="ce-check__ayuda">{{ 'notificaciones.bandeja.colas.editor.repartoManualAyuda' | translate }}</span>
         </span>
       </label>
+      <label class="ce-opcion" [class.is-activa]="m.reparto === 'carga'">
+        <input type="radio" class="ce-check__caja" name="reparto" value="carga" [ngModel]="m.reparto" (ngModelChange)="cambiarReparto($event)" />
+        <span class="ce-check__texto">
+          <span class="ce-check__titulo">{{ 'notificaciones.estados.reparto.carga' | translate }}</span>
+          <span class="ce-check__ayuda">{{ 'notificaciones.estados.reparto.cargaAyuda' | translate }}</span>
+        </span>
+      </label>
+      <label class="ce-opcion" [class.is-activa]="m.reparto === 'cliente'">
+        <input type="radio" class="ce-check__caja" name="reparto" value="cliente" [ngModel]="m.reparto" (ngModelChange)="cambiarReparto($event)" />
+        <span class="ce-check__texto">
+          <span class="ce-check__titulo">{{ 'notificaciones.estados.reparto.cliente' | translate }}</span>
+          <span class="ce-check__ayuda">{{ 'notificaciones.estados.reparto.clienteAyuda' | translate }}</span>
+        </span>
+      </label>
     </div>
+    <label class="ce-campo" *ngIf="m.reparto !== 'manual'">
+      <span class="ce-campo__etiqueta">{{ 'notificaciones.estados.reparto.tope' | translate }}</span>
+      <input class="ce-campo__caja" type="number" min="1" max="200" name="topeChats" [ngModel]="m.topeChats" (ngModelChange)="cambiarTope($event)" />
+      <span class="ce-check__ayuda">{{ 'notificaciones.estados.reparto.topeAyuda' | translate }}</span>
+    </label>
   </fieldset>
 
   <!-- Horario -->
