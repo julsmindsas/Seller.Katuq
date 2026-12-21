@@ -1,0 +1,9 @@
+@import '../catalogo-comun';
+:host { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.cs-interruptor { display: flex; align-items: center; gap: 8px; input { accent-color: #5F3FE0; } }
+.cs-nombre { color: $cfg-ink; font-size: 14px; font-weight: 700; letter-spacing: normal; }
+.cs-filtros { display: flex; flex-wrap: wrap; gap: 8px; }
+.cs-caja-tabla { overflow-x: auto; }
+.cs-tabla { width: 100%; border-collapse: collapse; }
+.cs-th { padding: 8px 10px; color: $cfg-muted; font-size: 11.5px; font-weight: 700; text-transform: uppercase; text-align: left; letter-spacing: .04em; white-space: nowrap; }
+.cs-td { padding: 8px 10px; border-top: 1px solid $cfg-line; color: $cfg-ink; font-size: 13px; font-weight: 600; }

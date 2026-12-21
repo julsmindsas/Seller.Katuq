@@ -15,6 +15,57 @@ export interface CampoChat {
   obligatorioAlCerrar?: boolean;
 }
 
+/** Ticket 1305: mensajes automáticos nuevos, interruptores y cierre por motivo. */
+export type ClaveAutomatico = 'sinAgentes' | 'enEspera' | 'agenteAsignado' | 'inactividad' | 'volverConAsesor' | 'cierreAuto';
+export type InterruptorAutomatico = 'bienvenida' | 'fueraHorario' | 'cierre';
+export interface MensajeAutomatico {
+  activo: boolean;
+  texto: string;
+  minutos?: number;
+}
+export interface ConfigAutomaticos {
+  apagados: InterruptorAutomatico[];
+  mensajes: Partial<Record<ClaveAutomatico, MensajeAutomatico>>;
+  cierrePorMotivo: Array<{ motivo: string; texto: string }>;
+  claves?: ClaveAutomatico[];
+  interruptores?: InterruptorAutomatico[];
+  motivos?: string[];
+}
+
+/** Ticket 1305: configuración de seguimientos (`usoMes` y `estimado` los calcula el servidor). */
+export interface ConfigSeguimientos {
+  automatico: { activo: boolean; horas: number; texto: string; colas: string[] };
+  topeChat: number;
+  topeMes: number;
+  costoMensaje?: number;
+  opttia: { activo: boolean; cupoDia: number };
+  usoMes: number;
+  estimado: { mensajesMax: number; costoMax: number | null };
+}
+
+export type EstadoSeguimiento = 'pendiente' | 'propuesto' | 'enviado' | 'cancelado' | 'sin_ventana' | 'descartado';
+export interface SeguimientoChat {
+  id: string;
+  cuando: string;
+  texto: string;
+  estado: EstadoSeguimiento;
+  origen: 'asesor' | 'opttia';
+  por?: string;
+  motivo?: string;
+  enviadoEn?: string;
+}
+
+export interface RegistroConsentimiento {
+  threadId: string;
+  canal: string;
+  nombre: string;
+  estado: 'acepta' | 'baja';
+  en: string;
+  fuente: 'cliente' | 'asesor';
+  por?: string;
+  nota?: string;
+}
+
 /** Ticket 1675: un punto de entrada (enlace de WhatsApp con origen). `enlace` lo calcula el servidor. */
 export interface EntradaChat {
   codigo: string;
@@ -290,6 +341,52 @@ export class GestionService extends BaseService {
 
   guardarFavoritosInformes(favoritos: FavoritoInforme[]): Observable<{ favoritos: FavoritoInforme[] }> {
     return this.put(`${this.base}/informes/favoritos`, { favoritos });
+  }
+
+  /** Ticket 1305: mensajes automáticos, seguimientos y consentimiento. */
+  automaticos(): Observable<ConfigAutomaticos> {
+    return this.get(`${this.base}/automaticos`);
+  }
+
+  guardarAutomaticos(c: Partial<Pick<ConfigAutomaticos, 'apagados' | 'cierrePorMotivo'>> & { mensajes?: Partial<Record<ClaveAutomatico, MensajeAutomatico | null>> }): Observable<ConfigAutomaticos> {
+    return this.put(`${this.base}/automaticos`, c);
+  }
+
+  configSeguimientos(): Observable<ConfigSeguimientos> {
+    return this.get(`${this.base}/seguimientos/config`);
+  }
+
+  guardarConfigSeguimientos(c: Record<string, unknown>): Observable<ConfigSeguimientos> {
+    return this.put(`${this.base}/seguimientos/config`, c);
+  }
+
+  seguimientosDeChat(threadId: string): Observable<{ seguimientos: SeguimientoChat[]; enviados: number }> {
+    return this.getSinLoader(`${this.base}/threads/${encodeURIComponent(threadId)}/seguimientos`);
+  }
+
+  agendarSeguimiento(threadId: string, cuando: string, texto: string): Observable<SeguimientoChat> {
+    return this.post(`${this.base}/threads/${encodeURIComponent(threadId)}/seguimientos`, { cuando, texto });
+  }
+
+  accionSeguimiento(threadId: string, segId: string, accion: 'cancelar' | 'aprobar' | 'descartar'): Observable<SeguimientoChat> {
+    return this.post(`${this.base}/threads/${encodeURIComponent(threadId)}/seguimientos/${encodeURIComponent(segId)}/${accion}`, {});
+  }
+
+  avisoConsentimiento(): Observable<{ activo: boolean; texto: string }> {
+    return this.get(`${this.base}/consentimiento/aviso`);
+  }
+
+  guardarAvisoConsentimiento(a: { activo: boolean; texto: string }): Observable<{ activo: boolean; texto: string }> {
+    return this.put(`${this.base}/consentimiento/aviso`, a);
+  }
+
+  registrarConsentimiento(threadId: string, estado: 'acepta' | 'baja', nota?: string): Observable<RegistroConsentimiento> {
+    return this.put(`${this.base}/threads/${encodeURIComponent(threadId)}/consentimiento`, { estado, ...(nota ? { nota } : {}) });
+  }
+
+  consentimientos(filtros: { estado?: string; desde?: string; hasta?: string } = {}): Observable<{ total: number; items: RegistroConsentimiento[]; recortado: boolean }> {
+    const q = Object.entries(filtros).filter(([, v]) => !!v).map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&');
+    return this.get(`${this.base}/consentimientos${q ? '?' + q : ''}`);
   }
 
   /** Ticket 1675: campos personalizados del chat y puntos de entrada. */

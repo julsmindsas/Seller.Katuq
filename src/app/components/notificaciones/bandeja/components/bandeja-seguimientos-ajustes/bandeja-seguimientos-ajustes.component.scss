@@ -1,0 +1,13 @@
+@import '../catalogo-comun';
+:host { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.sg-bloque { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid $cfg-line; border-radius: 16px; }
+.sg-interruptor { display: flex; align-items: center; gap: 8px; input { accent-color: #5F3FE0; } }
+.sg-nombre { color: $cfg-ink; font-size: 14px; font-weight: 700; letter-spacing: normal; }
+.sg-fila { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+.sg-campo { display: flex; flex-direction: column; gap: 4px; }
+.sg-campo__texto { color: $cfg-muted; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
+.sg-colas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.sg-cola { display: flex; align-items: center; gap: 6px; input { accent-color: #5F3FE0; } }
+.sg-cola__texto { color: $cfg-ink; font-size: 13px; font-weight: 600; letter-spacing: normal; }
+.sg-estimado { margin: 0; padding: 8px 12px; border-radius: 11px; background: $cfg-accent-soft; }
+.sg-estimado__texto { color: $cfg-accent-ink; font-size: 13px; font-weight: 700; letter-spacing: normal; }

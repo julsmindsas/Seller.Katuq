@@ -421,7 +421,13 @@ export interface RespuestaRapida {
   id?: string;
   comando: string;
   texto: string;
+  /** Ticket 1305: solo se ofrece en los chats de estas colas; sin valor = en todos. */
+  colaIds?: string[];
+  /** Ticket 1305: enlace que se agrega al mensaje (pago, archivo, imagen o producto); siempre https. */
+  enlace?: { tipo: TipoEnlaceRapido; url: string };
 }
+
+export type TipoEnlaceRapido = 'pago' | 'archivo' | 'imagen' | 'producto';
 
 /** `GET /atencion/catalogos`: siempre todos, con los valores por defecto del servidor. */
 export interface CatalogosAtencion {

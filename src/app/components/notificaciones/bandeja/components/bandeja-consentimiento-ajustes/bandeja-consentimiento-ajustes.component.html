@@ -1,0 +1,60 @@
+<section class="ca-card" aria-labelledby="cs-titulo">
+  <div class="ca-cabeza">
+    <h2 class="ca-titulo" id="cs-titulo">{{ 'notificaciones.consentimiento.titulo' | translate }}</h2>
+  </div>
+  <p class="ca-ayuda">{{ 'notificaciones.consentimiento.ayuda' | translate }}</p>
+  <p class="ca-ayuda" *ngIf="cargando">{{ 'notificaciones.whatsapp.list.loading' | translate }}</p>
+  <form class="ca-form" *ngIf="!cargando" (ngSubmit)="guardar()">
+    <label class="cs-interruptor">
+      <input type="checkbox" name="cs-activo" [ngModel]="activo" (ngModelChange)="activo = $event; tocar()" />
+      <span class="cs-nombre">{{ 'notificaciones.consentimiento.aviso' | translate }}</span>
+    </label>
+    <textarea class="ca-caja ca-caja--area" rows="4" maxlength="800" name="cs-texto" [ngModel]="texto" (ngModelChange)="texto = $event; tocar()" [attr.aria-label]="'notificaciones.consentimiento.aviso' | translate" [placeholder]="'notificaciones.consentimiento.ejemplo' | translate"></textarea>
+    <p class="ca-ayuda">{{ 'notificaciones.consentimiento.palabras' | translate }}</p>
+    <div class="ca-pie">
+      <button type="submit" class="ca-btn" [disabled]="guardando">{{ 'notificaciones.bandeja.equipo.ajustes.guardar' | translate }}</button>
+      <span class="ca-ok" role="status" *ngIf="ok">{{ 'notificaciones.bandeja.equipo.ajustes.guardado' | translate }}</span>
+      <span class="ca-errores ca-errores--servidor" role="alert" *ngIf="error">{{ error }}</span>
+    </div>
+  </form>
+</section>
+
+<section class="ca-card" aria-labelledby="cs-registros">
+  <div class="ca-cabeza">
+    <h2 class="ca-titulo" id="cs-registros">{{ 'notificaciones.consentimiento.registros' | translate }}</h2>
+    <button type="button" class="ca-btn ca-btn--sec" [disabled]="!items.length" (click)="descargar()">{{ 'notificaciones.consentimiento.csv' | translate }}</button>
+  </div>
+  <form class="cs-filtros" (ngSubmit)="consultar()">
+    <select class="ca-caja ca-caja--corta" name="cs-estado" [(ngModel)]="estado" [attr.aria-label]="'notificaciones.consentimiento.estado' | translate">
+      <option value="">{{ 'notificaciones.consentimiento.todos' | translate }}</option>
+      <option value="acepta">{{ 'notificaciones.consentimiento.acepta' | translate }}</option>
+      <option value="baja">{{ 'notificaciones.consentimiento.baja' | translate }}</option>
+    </select>
+    <input class="ca-caja ca-caja--corta" type="date" name="cs-desde" [(ngModel)]="desde" [attr.aria-label]="'notificaciones.consentimiento.desde' | translate" />
+    <input class="ca-caja ca-caja--corta" type="date" name="cs-hasta" [(ngModel)]="hasta" [attr.aria-label]="'notificaciones.consentimiento.hasta' | translate" />
+    <button type="submit" class="ca-btn ca-btn--sec">{{ 'notificaciones.consentimiento.consultar' | translate }}</button>
+  </form>
+  <p class="ca-errores ca-errores--servidor" role="alert" *ngIf="errorLista">{{ errorLista }}</p>
+  <p class="ca-ayuda" *ngIf="consultado && !items.length && !errorLista">{{ 'notificaciones.consentimiento.vacio' | translate }}</p>
+  <p class="ca-ayuda" *ngIf="recortado">{{ 'notificaciones.consentimiento.recortado' | translate: { n: items.length, total: total } }}</p>
+  <div class="cs-caja-tabla" *ngIf="items.length">
+    <table class="cs-tabla">
+      <thead>
+        <tr>
+          <th class="cs-th" scope="col">{{ 'notificaciones.consentimiento.fecha' | translate }}</th>
+          <th class="cs-th" scope="col">{{ 'notificaciones.consentimiento.estado' | translate }}</th>
+          <th class="cs-th" scope="col">{{ 'notificaciones.consentimiento.contacto' | translate }}</th>
+          <th class="cs-th" scope="col">{{ 'notificaciones.consentimiento.fuente' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of items; trackBy: trackFila">
+          <td class="cs-td">{{ r.en | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td class="cs-td">{{ (r.estado === 'baja' ? 'notificaciones.consentimiento.baja' : 'notificaciones.consentimiento.acepta') | translate }}</td>
+          <td class="cs-td">{{ r.nombre || r.canal }}</td>
+          <td class="cs-td">{{ (r.fuente === 'cliente' ? 'notificaciones.consentimiento.porCliente' : 'notificaciones.consentimiento.porAsesor') | translate }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

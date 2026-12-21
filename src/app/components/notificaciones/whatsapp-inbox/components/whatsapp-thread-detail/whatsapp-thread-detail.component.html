@@ -410,6 +410,7 @@
                o sin catálogo el componente queda cerrado y no ocupa lugar. -->
           <app-chat-rapidos
             [rapidos]="rapidos"
+            [colaId]="chat?.colaId || null"
             [texto]="composerText"
             [cliente]="nombreCliente"
             [asesor]="miNombre"

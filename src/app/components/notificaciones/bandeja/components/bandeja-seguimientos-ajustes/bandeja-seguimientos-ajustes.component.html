@@ -1,0 +1,76 @@
+<section class="ca-card" aria-labelledby="sg-titulo">
+  <div class="ca-cabeza">
+    <h2 class="ca-titulo" id="sg-titulo">{{ 'notificaciones.seguimientos.titulo' | translate }}</h2>
+  </div>
+  <p class="ca-ayuda">{{ 'notificaciones.seguimientos.ayuda' | translate }}</p>
+  <p class="ca-ayuda" *ngIf="cargando">{{ 'notificaciones.whatsapp.list.loading' | translate }}</p>
+
+  <form class="ca-form" *ngIf="!cargando && cfg" (ngSubmit)="guardar()">
+    <div class="sg-bloque">
+      <label class="sg-interruptor">
+        <input type="checkbox" name="sg-activo" [ngModel]="activo" (ngModelChange)="activo = $event; tocar()" />
+        <span class="sg-nombre">{{ 'notificaciones.seguimientos.automatico' | translate }}</span>
+      </label>
+      <span class="ca-ayuda">{{ 'notificaciones.seguimientos.automaticoAyuda' | translate }}</span>
+      <label class="sg-campo">
+        <span class="sg-campo__texto">{{ 'notificaciones.seguimientos.horas' | translate }}</span>
+        <input class="ca-caja ca-caja--corta" type="number" min="1" max="23" name="sg-horas" [ngModel]="horas" (ngModelChange)="horas = $event; tocar()" />
+      </label>
+      <textarea class="ca-caja ca-caja--area" rows="3" maxlength="500" name="sg-texto" [ngModel]="texto" (ngModelChange)="texto = $event; tocar()" [attr.aria-label]="'notificaciones.seguimientos.texto' | translate" [placeholder]="'notificaciones.seguimientos.textoEjemplo' | translate"></textarea>
+      <div class="sg-colas" *ngIf="colasActivas.length" role="group" [attr.aria-label]="'notificaciones.seguimientos.colas' | translate">
+        <span class="sg-campo__texto">{{ 'notificaciones.seguimientos.colas' | translate }}</span>
+        <label class="sg-cola" *ngFor="let q of colasActivas">
+          <input type="checkbox" [name]="'sg-cola-' + q.id" [ngModel]="colasSel.includes(q.id || '')" (ngModelChange)="alternarCola(q.id || '', $event)" />
+          <span class="sg-cola__texto">{{ q.nombre }}</span>
+        </label>
+        <span class="ca-ayuda">{{ 'notificaciones.seguimientos.colasAyuda' | translate }}</span>
+      </div>
+    </div>
+
+    <div class="sg-bloque">
+      <span class="sg-nombre">{{ 'notificaciones.seguimientos.topes' | translate }}</span>
+      <div class="sg-fila">
+        <label class="sg-campo">
+          <span class="sg-campo__texto">{{ 'notificaciones.seguimientos.topeChat' | translate }}</span>
+          <input class="ca-caja ca-caja--corta" type="number" min="1" max="3" name="sg-tope-chat" [ngModel]="topeChat" (ngModelChange)="topeChat = $event; tocar()" />
+        </label>
+        <label class="sg-campo">
+          <span class="sg-campo__texto">{{ 'notificaciones.seguimientos.topeMes' | translate }}</span>
+          <input class="ca-caja ca-caja--corta" type="number" min="1" max="5000" name="sg-tope-mes" [ngModel]="topeMes" (ngModelChange)="topeMes = $event; tocar()" />
+        </label>
+        <label class="sg-campo">
+          <span class="sg-campo__texto">{{ 'notificaciones.seguimientos.costo' | translate }}</span>
+          <input class="ca-caja ca-caja--corta" type="number" min="0" max="100000" name="sg-costo" [ngModel]="costo" (ngModelChange)="costo = $event; tocar()" />
+        </label>
+      </div>
+      <p class="sg-estimado" role="status">
+        <span class="sg-estimado__texto" *ngIf="costoEstimado !== null">{{ 'notificaciones.seguimientos.estimado' | translate: { n: topeMes, costo: costoEstimado } }}</span>
+        <span class="sg-estimado__texto" *ngIf="costoEstimado === null">{{ 'notificaciones.seguimientos.estimadoSinCosto' | translate: { n: topeMes } }}</span>
+      </p>
+      <p class="ca-ayuda">{{ 'notificaciones.seguimientos.usoMes' | translate: { n: cfg.usoMes, max: cfg.topeMes } }}</p>
+      <label class="sg-interruptor" *ngIf="pideConfirmar">
+        <input type="checkbox" name="sg-confirmo" [ngModel]="confirmo" (ngModelChange)="confirmo = $event; tocar()" />
+        <span class="sg-nombre">{{ 'notificaciones.seguimientos.confirmo' | translate }}</span>
+      </label>
+    </div>
+
+    <div class="sg-bloque">
+      <label class="sg-interruptor">
+        <input type="checkbox" name="sg-opttia" [ngModel]="opttia" (ngModelChange)="opttia = $event; tocar()" />
+        <span class="sg-nombre">{{ 'notificaciones.seguimientos.opttia' | translate }}</span>
+      </label>
+      <span class="ca-ayuda">{{ 'notificaciones.seguimientos.opttiaAyuda' | translate }}</span>
+      <label class="sg-campo">
+        <span class="sg-campo__texto">{{ 'notificaciones.seguimientos.cupoDia' | translate }}</span>
+        <input class="ca-caja ca-caja--corta" type="number" min="1" max="100" name="sg-cupo" [ngModel]="cupoDia" (ngModelChange)="cupoDia = $event; tocar()" />
+      </label>
+    </div>
+    <p class="ca-ayuda">{{ 'notificaciones.seguimientos.programadoAyuda' | translate }}</p>
+
+    <div class="ca-pie">
+      <button type="submit" class="ca-btn" [disabled]="guardando">{{ 'notificaciones.bandeja.equipo.ajustes.guardar' | translate }}</button>
+      <span class="ca-ok" role="status" *ngIf="ok">{{ 'notificaciones.bandeja.equipo.ajustes.guardado' | translate }}</span>
+      <span class="ca-errores ca-errores--servidor" role="alert" *ngIf="error">{{ error }}</span>
+    </div>
+  </form>
+</section>

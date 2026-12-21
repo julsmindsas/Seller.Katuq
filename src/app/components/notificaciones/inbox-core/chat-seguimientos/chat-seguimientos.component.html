@@ -1,0 +1,41 @@
+<section class="cs" role="region" [attr.aria-label]="'notificaciones.seguimientos.chat.titulo' | translate">
+  <button type="button" class="cs__cabeza" [attr.aria-expanded]="abierto" (click)="alternar()">
+    <span class="cs__icono" aria-hidden="true"><i class="pi pi-clock"></i></span>
+    <span class="cs__titulo">{{ 'notificaciones.seguimientos.chat.titulo' | translate }}</span>
+    <span class="cs__falta" *ngIf="propuestas">{{ 'notificaciones.seguimientos.chat.propuestas' | translate: { n: propuestas } }}</span>
+    <span class="cs__flecha" aria-hidden="true"><i class="pi" [ngClass]="abierto ? 'pi-chevron-up' : 'pi-chevron-down'"></i></span>
+  </button>
+  <div class="cs__cuerpo" *ngIf="abierto">
+    <ul class="cs__lista" *ngIf="seguimientos.length">
+      <li class="cs__item" *ngFor="let s of seguimientos; trackBy: trackSeg">
+        <span class="cs__cuando">{{ s.cuando | date: 'dd/MM HH:mm' }}</span>
+        <span class="cs__estado" [class.cs__estado--propuesto]="s.estado === 'propuesto'">{{ claveEstado[s.estado] | translate }}</span>
+        <span class="cs__texto">{{ s.texto }}</span>
+        <span class="cs__acciones">
+          <button type="button" class="cs__btn cs__btn--sec" *ngIf="s.estado === 'propuesto'" (click)="accion(s, 'aprobar')">{{ 'notificaciones.seguimientos.chat.aprobar' | translate }}</button>
+          <button type="button" class="cs__btn cs__btn--sec" *ngIf="s.estado === 'propuesto'" (click)="accion(s, 'descartar')">{{ 'notificaciones.seguimientos.chat.descartar' | translate }}</button>
+          <button type="button" class="cs__btn cs__btn--sec" *ngIf="s.estado === 'pendiente'" (click)="accion(s, 'cancelar')">{{ 'notificaciones.seguimientos.chat.cancelar' | translate }}</button>
+        </span>
+      </li>
+    </ul>
+    <form class="cs__form" (ngSubmit)="agendar()">
+      <label class="cs__campo">
+        <span class="cs__etiqueta">{{ 'notificaciones.seguimientos.chat.cuando' | translate }}</span>
+        <input class="cs__caja" type="datetime-local" name="cs-cuando" [min]="minimo" [(ngModel)]="cuando" />
+      </label>
+      <label class="cs__campo">
+        <span class="cs__etiqueta">{{ 'notificaciones.seguimientos.chat.mensaje' | translate }}</span>
+        <textarea class="cs__caja" rows="2" maxlength="500" name="cs-texto" [(ngModel)]="texto"></textarea>
+      </label>
+      <p class="cs__ayuda">{{ 'notificaciones.seguimientos.chat.ayuda' | translate }}</p>
+      <button type="submit" class="cs__btn" [disabled]="guardando || !texto.trim()">{{ 'notificaciones.seguimientos.chat.agendar' | translate }}</button>
+    </form>
+    <div class="cs__consent" role="group" [attr.aria-label]="'notificaciones.consentimiento.chat.titulo' | translate">
+      <span class="cs__etiqueta">{{ 'notificaciones.consentimiento.chat.titulo' | translate }}</span>
+      <button type="button" class="cs__btn cs__btn--sec" [class.cs__btn--marcado]="consentimiento === 'acepta'" (click)="anotar('acepta')">{{ 'notificaciones.consentimiento.chat.acepto' | translate }}</button>
+      <button type="button" class="cs__btn cs__btn--sec" [class.cs__btn--marcado]="consentimiento === 'baja'" (click)="anotar('baja')">{{ 'notificaciones.consentimiento.chat.baja' | translate }}</button>
+    </div>
+    <span class="cs__ok" role="status" *ngIf="ok">{{ ok | translate }}</span>
+    <span class="cs__error" role="alert" *ngIf="error">{{ error | translate }}</span>
+  </div>
+</section>

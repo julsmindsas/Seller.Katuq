@@ -1,0 +1,44 @@
+// Seguimientos y consentimiento del chat (ticket 1305). Plano, acento #5F3FE0, tokens --ds-*. Ningún nombre de clase lleva «p-».
+@import '../../../../shared/styles/config-pagina';
+
+:host { display: block; min-width: 0; }
+
+.cs { margin: 8px 12px 0; border: 1px solid var(--ds-line-strong); border-radius: 16px; background: var(--ds-surface); }
+.cs__cabeza {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; border: 0; background: transparent;
+  font-family: inherit; text-align: left; cursor: pointer; border-radius: 16px;
+  &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 2px; }
+}
+.cs__icono i { color: $cfg-accent-ink; font-size: 14px !important; }
+.cs__titulo { color: $cfg-ink; font-size: 13px; font-weight: 800; letter-spacing: normal; }
+.cs__falta { margin-left: auto; padding: 2px 10px; border-radius: 999px; background: $cfg-accent-soft; color: $cfg-accent-ink; font-size: 11px; font-weight: 800; }
+.cs__flecha { margin-left: auto; i { color: $cfg-muted; font-size: 12px !important; } }
+.cs__falta + .cs__flecha { margin-left: 0; }
+.cs__cuerpo { display: flex; flex-direction: column; gap: 10px; padding: 0 14px 14px; }
+.cs__lista { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.cs__item { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; border: 1px solid var(--ds-line); border-radius: 11px; }
+.cs__cuando { color: $cfg-ink; font-size: 12.5px; font-weight: 800; letter-spacing: normal; }
+.cs__estado { padding: 1px 8px; border-radius: 999px; background: var(--ds-surface-2, #f6f3ff); color: $cfg-muted; font-size: 11px; font-weight: 800; letter-spacing: normal; }
+.cs__estado--propuesto { background: $cfg-accent-soft; color: $cfg-accent-ink; }
+.cs__texto { flex: 1 1 200px; color: $cfg-ink; font-size: 13px; letter-spacing: normal; }
+.cs__acciones { display: flex; gap: 6px; }
+.cs__form { display: flex; flex-direction: column; gap: 8px; }
+.cs__campo { display: flex; flex-direction: column; gap: 4px; }
+.cs__etiqueta { color: $cfg-muted; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
+.cs__caja {
+  min-height: 36px; padding: 6px 10px; border: 1px solid var(--ds-line-strong); border-radius: 11px; background: var(--ds-surface);
+  color: $cfg-ink; font-family: inherit; font-size: 13px; letter-spacing: normal;
+  &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 2px; }
+}
+.cs__ayuda { margin: 0; color: $cfg-muted; font-size: 12px; letter-spacing: normal; }
+.cs__consent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cs__btn {
+  min-height: 34px; padding: 0 14px; border: 1px solid $cfg-accent; border-radius: 11px; background: $cfg-accent; color: #fff;
+  font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: normal; cursor: pointer; align-self: flex-start;
+  &:disabled { opacity: .6; cursor: default; }
+  &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 2px; }
+}
+.cs__btn--sec { background: var(--ds-surface); color: $cfg-ink; border-color: var(--ds-line-strong); }
+.cs__btn--marcado { background: $cfg-accent-soft; color: $cfg-accent-ink; border-color: $cfg-accent; }
+.cs__ok { color: $cfg-ink; font-size: 12.5px; font-weight: 700; }
+.cs__error { color: #b3261e; font-size: 12.5px; font-weight: 700; }

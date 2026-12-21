@@ -389,6 +389,9 @@
       <!-- Ticket 1675: campos personalizados del chat (los de su cola); no se muestran si no hay -->
       <app-chat-campos *ngIf="seleccion && atencion && threadIdAbierto" [threadId]="threadIdAbierto"></app-chat-campos>
 
+      <!-- Ticket 1305: seguimientos al cliente y consentimiento; igual en WhatsApp, Instagram, Facebook y TikTok -->
+      <app-chat-seguimientos *ngIf="seleccion && atencion && threadIdAbierto" [threadId]="threadIdAbierto"></app-chat-seguimientos>
+
       <!-- WhatsApp: el detalle de hoy (dueño, bot, carrito, plantillas) con las mismas entradas del buzón -->
       <app-whatsapp-thread-detail
         *ngIf="whatsappAbierto as chat"

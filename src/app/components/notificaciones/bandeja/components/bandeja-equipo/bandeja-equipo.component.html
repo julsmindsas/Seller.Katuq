@@ -311,6 +311,7 @@
           <app-bandeja-rapidos
             *ngIf="esAdmin && modo === 'ajustes'"
             [rapidos]="rapidos"
+            [colas]="colas"
             [guardando]="guardandoCat === 'rapidos'"
             [guardadoOk]="okCat === 'rapidos'"
             [errorServidor]="errorCatClave === 'rapidos' ? errorCatMensaje : ''"
@@ -329,6 +330,15 @@
           </div>
           <div class="eq-aj__panel" [hidden]="seccionActiva !== 'estados'">
           <app-bandeja-estados-ajustes *ngIf="modo === 'ajustes' && seccionActiva === 'estados'" [equipo]="equipoCola"></app-bandeja-estados-ajustes>
+          </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'automaticos'">
+          <app-bandeja-automaticos-ajustes *ngIf="modo === 'ajustes' && seccionActiva === 'automaticos'"></app-bandeja-automaticos-ajustes>
+          </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'seguimientos'">
+          <app-bandeja-seguimientos-ajustes *ngIf="modo === 'ajustes' && seccionActiva === 'seguimientos'" [colas]="colas"></app-bandeja-seguimientos-ajustes>
+          </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'consentimiento'">
+          <app-bandeja-consentimiento-ajustes *ngIf="modo === 'ajustes' && seccionActiva === 'consentimiento'"></app-bandeja-consentimiento-ajustes>
           </div>
           <div class="eq-aj__panel" [hidden]="seccionActiva !== 'informes'">
           <app-bandeja-informes-ajustes *ngIf="modo === 'ajustes' && seccionActiva === 'informes'" [equipo]="equipoCola"></app-bandeja-informes-ajustes>

@@ -37,6 +37,20 @@
           [ngModel]="f.texto"
           (ngModelChange)="cambiarTexto(f, $event)"
         ></textarea>
+        <div class="rq-extra">
+          <select class="ca-caja ca-caja--corta" [name]="'enlace-tipo-' + f.k" [ngModel]="f.enlaceTipo" (ngModelChange)="cambiarEnlace(f, { enlaceTipo: $event })" [attr.aria-label]="'notificaciones.rapidos.enlace.tipo' | translate">
+            <option *ngFor="let t of tiposEnlace" [value]="t.id">{{ t.clave | translate }}</option>
+          </select>
+          <input type="url" class="ca-caja" [name]="'enlace-url-' + f.k" maxlength="500" autocapitalize="off" [ngModel]="f.enlaceUrl" (ngModelChange)="cambiarEnlace(f, { enlaceUrl: $event })" [attr.aria-label]="'notificaciones.rapidos.enlace.url' | translate" [placeholder]="'notificaciones.rapidos.enlace.placeholder' | translate" />
+        </div>
+        <div class="rq-colas" *ngIf="colasActivas.length" role="group" [attr.aria-label]="'notificaciones.rapidos.colas' | translate">
+          <span class="rq-colas__titulo">{{ 'notificaciones.rapidos.colas' | translate }}</span>
+          <label class="rq-cola" *ngFor="let q of colasActivas">
+            <input type="checkbox" [name]="'rq-cola-' + f.k + '-' + q.id" [ngModel]="f.colaIds.includes(q.id || '')" (ngModelChange)="alternarCola(f, q.id || '', $event)" />
+            <span class="rq-cola__texto">{{ q.nombre }}</span>
+          </label>
+          <span class="rq-colas__ayuda">{{ 'notificaciones.rapidos.colasAyuda' | translate }}</span>
+        </div>
         <button
           type="button"
           class="ca-btn ca-btn--sec ca-btn--quitar"

@@ -1,1 +1,9 @@
 @import '../catalogo-comun';
+
+// Ticket 1305: enlace y colas de cada respuesta.
+.rq-extra { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.rq-colas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; width: 100%; }
+.rq-colas__titulo { color: $cfg-muted; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
+.rq-colas__ayuda { color: $cfg-muted; font-size: 12px; letter-spacing: normal; }
+.rq-cola { display: flex; align-items: center; gap: 6px; input { accent-color: #5F3FE0; } }
+.rq-cola__texto { color: $cfg-ink; font-size: 13px; font-weight: 600; letter-spacing: normal; }
