@@ -92,6 +92,11 @@ export class CatalogoPublicoService extends BaseService {
     return this.post<{ success: boolean; data: ResultadoPedidoV3 }>(`/v1/catalogos/public/${encodeURIComponent(ref)}/checkout`, body);
   }
 
+  /** E6.8: el comprador adjunta el comprobante de su transferencia (foto o PDF, máx. 3 MB). */
+  subirComprobanteV3(ref: string, nro: string, token: string, archivo: { nombre: string; base64: string }): Observable<{ success: boolean; data: { ok: boolean; subidoEn: string } }> {
+    return this.post<{ success: boolean; data: { ok: boolean; subidoEn: string } }>(`/v1/catalogos/public/${encodeURIComponent(ref)}/orders/${encodeURIComponent(nro)}/comprobante?token=${encodeURIComponent(token)}`, archivo);
+  }
+
   pedidoV3(ref: string, nro: string, token: string): Observable<{ success: boolean; data: EstadoPedidoV3 }> {
     return this.get<{ success: boolean; data: EstadoPedidoV3 }>(`/v1/catalogos/public/${encodeURIComponent(ref)}/orders/${encodeURIComponent(nro)}?token=${encodeURIComponent(token)}`);
   }
@@ -145,4 +150,4 @@ export interface TotalesV3 {
 }
 export interface ValidacionV3 { totales: TotalesV3 | null; avisos: { tipo: string; mensaje: string; productoId?: string; sugerida?: number }[]; valido: boolean; }
 export interface ResultadoPedidoV3 { nroPedido: string; estadoPago: string; total: number; trackingToken: string; pago: { url?: string; error?: string } | null; whatsappUrl: string | null; posibleDuplicado: boolean; }
-export interface EstadoPedidoV3 { nroPedido: string; estadoPago: string; pagoRecibido: boolean; pagoVencido: boolean; total: number; formaDePago: string; motivoRechazo?: string; pagoUrl?: string; lineas: { titulo: string; cantidad: number }[]; }
+export interface EstadoPedidoV3 { nroPedido: string; estadoPago: string; pagoRecibido: boolean; pagoVencido: boolean; total: number; formaDePago: string; motivoRechazo?: string; pagoUrl?: string; aceptaComprobante?: boolean; comprobanteSolicitado?: boolean; comprobanteSubidoEn?: string; lineas: { titulo: string; cantidad: number }[]; }

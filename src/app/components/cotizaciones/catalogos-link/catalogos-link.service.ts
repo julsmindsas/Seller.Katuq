@@ -59,6 +59,11 @@ export class CatalogosLinkService extends BaseService {
     return this.post<RespuestaCatalogos<any>>(`/v1/catalogos/pedidos/${encodeURIComponent(id)}/${accion}`, cuerpo);
   }
 
+  /** E6.8: dirección firmada (5 min) del comprobante que subió el comprador. */
+  comprobante(id: string): Observable<RespuestaCatalogos<{ url: string; tipo: string; nombre: string; subidoEn: string }>> {
+    return this.get<RespuestaCatalogos<{ url: string; tipo: string; nombre: string; subidoEn: string }>>(`/v1/catalogos/pedidos/${encodeURIComponent(id)}/comprobante`);
+  }
+
   informe(desde?: string, hasta?: string): Observable<RespuestaCatalogos<InformeCatalogos>> {
     const q = [desde ? `desde=${encodeURIComponent(desde)}` : "", hasta ? `hasta=${encodeURIComponent(hasta)}` : ""].filter(Boolean).join("&");
     return this.get<RespuestaCatalogos<InformeCatalogos>>(`/v1/catalogos/informe${q ? "?" + q : ""}`);

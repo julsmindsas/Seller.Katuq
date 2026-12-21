@@ -357,6 +357,29 @@ export class CatalogoPedidoComponent implements OnInit, OnDestroy {
     });
   }
 
+  // E6.8: comprobante de transferencia
+  subiendoComprobante = false;
+  errorComprobante = "";
+  alElegirComprobante(ev: Event): void {
+    const input = ev.target as HTMLInputElement;
+    const f = input.files && input.files[0];
+    input.value = "";
+    if (!f || !this.ultimoPedido) return;
+    this.errorComprobante = "";
+    if (f.size > 3 * 1024 * 1024) { this.errorComprobante = "El archivo pesa más de 3 MB. Toma la foto de nuevo o envía un PDF más liviano."; return; }
+    if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.type)) { this.errorComprobante = "Solo se aceptan fotos (JPG, PNG, WEBP) o PDF."; return; }
+    const lector = new FileReader();
+    lector.onload = () => {
+      this.subiendoComprobante = true;
+      const { nro, token } = this.ultimoPedido as { nro: string; token: string };
+      this.service.subirComprobanteV3(this.token, nro, token, { nombre: f.name, base64: String(lector.result) }).subscribe({
+        next: () => { this.subiendoComprobante = false; this.aviso = "Recibimos tu comprobante. El comercio lo revisará."; this.refrescarEstado(nro, token); },
+        error: (e) => { this.subiendoComprobante = false; this.errorComprobante = e.status === 429 ? "Ya enviaste varios comprobantes. Escríbele al comercio." : (e.error?.message || "No pudimos enviar el comprobante. Intenta de nuevo."); },
+      });
+    };
+    lector.readAsDataURL(f);
+  }
+
   verMiPedido(): void { if (!this.ultimoPedido) return; this.vista = "listo"; this.resultado = null; this.refrescarEstado(this.ultimoPedido.nro, this.ultimoPedido.token); }
   volverAlCatalogo(): void { this.vista = "catalogo"; window.scrollTo({ top: 0 }); }
 

@@ -92,6 +92,8 @@ export interface PedidoCatalogo {
   estadoPago: string; estadoProceso?: string; checkoutMethod?: string; total: number; formaDePago?: string;
   fecha?: string; comprador: string; posibleDuplicado?: { de?: string } | null; pagoRecibido: boolean; pagoVencido: boolean;
   telefono?: string; reservaVenceEn?: string | null; motivoRechazo?: string | null; utm?: Record<string, string> | null;
+  /** E6.8: comprobante de transferencia que subió el comprador. */
+  comprobante?: { tipo: string; subidoEn: string } | null;
 }
 
 /** Producto tal como lo ve el comprador (`utils/vitrinaProducto.js`). */

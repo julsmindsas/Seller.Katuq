@@ -242,6 +242,15 @@
       <ul class="kc-lineas"><li class="kc-linea" *ngFor="let l of estadoPedido.lineas"><span class="kc-linea-nombre">{{ l.cantidad }} × {{ l.titulo }}</span></li></ul>
       <p class="kc-total-linea"><span>Total</span><strong>{{ moneda(estadoPedido.total) }}</strong></p>
       <a class="kc-btn" *ngIf="estadoPedido.pagoUrl" [href]="estadoPedido.pagoUrl">Pagar ahora</a>
+      <div class="kc-comprobante" *ngIf="estadoPedido.aceptaComprobante && ultimoPedido">
+        <p class="kc-nota" *ngIf="estadoPedido.comprobanteSolicitado && !estadoPedido.comprobanteSubidoEn">El comercio te pidió el comprobante de tu transferencia.</p>
+        <p class="kc-nota" *ngIf="estadoPedido.comprobanteSubidoEn">Comprobante enviado. Si te equivocaste, puedes enviar otro.</p>
+        <label class="kc-btn kc-btn--sec" [class.kc-btn--off]="subiendoComprobante">
+          {{ subiendoComprobante ? 'Enviando…' : (estadoPedido.comprobanteSubidoEn ? 'Enviar otro comprobante' : 'Adjuntar comprobante de pago') }}
+          <input type="file" class="kc-archivo" accept="image/jpeg,image/png,image/webp,application/pdf" [disabled]="subiendoComprobante" (change)="alElegirComprobante($event)">
+        </label>
+        <p class="kc-aviso kc-aviso--error" *ngIf="errorComprobante"><span class="kc-aviso-texto">{{ errorComprobante }}</span></p>
+      </div>
       <p class="kc-aviso kc-aviso--warn" *ngIf="estadoPedido.pagoVencido"><span class="kc-aviso-texto">Tu enlace de pago venció. El comercio te enviará uno nuevo.</span></p>
     </ng-container>
     <ng-template #sinEstado><p class="kc-nro" *ngIf="resultado">Pedido {{ resultado.nroPedido }}</p><p class="kc-nota">Consultando el estado…</p></ng-template>

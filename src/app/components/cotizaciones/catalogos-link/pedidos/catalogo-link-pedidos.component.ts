@@ -106,6 +106,15 @@ export class CatalogoLinkPedidosComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** E6.8: abre el comprobante del comprador en una pestaña nueva (la dirección vence a los 5 minutos). */
+  verComprobante(f: PedidoCatalogo): void {
+    this.trabajando.add(f.id);
+    this.service.comprobante(f.id).subscribe({
+      next: (r) => { this.trabajando.delete(f.id); if (r.data && r.data.url) window.open(r.data.url, "_blank", "noopener"); },
+      error: (e) => { this.trabajando.delete(f.id); this.toastr.error(mensajeDeError(e, "No pudimos abrir el comprobante.")); },
+    });
+  }
+
   preAprobar(f: PedidoCatalogo): void { this.ejecutar(f, "pre-aprobar", "Pedido pre-aprobado. El comprador ya fue avisado."); }
   pedirComprobante(f: PedidoCatalogo): void { this.ejecutar(f, "pedir-comprobante", "Le pedimos el comprobante al comprador."); }
   reenviarPago(f: PedidoCatalogo): void { this.ejecutar(f, "reenviar-pago", "Enlace de pago nuevo generado."); }
