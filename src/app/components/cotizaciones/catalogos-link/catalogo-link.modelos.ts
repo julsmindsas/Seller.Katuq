@@ -29,6 +29,7 @@ export interface CatalogoLink {
   stockModo?: StockModo;
   sinInventario?: boolean;
   repartoVendedores?: boolean;
+  colecciones?: boolean;
   mediosPago?: string[];
   pedidoMinimo?: number;
   entrega?: { domicilio: boolean; recoge: boolean };
@@ -63,6 +64,7 @@ export interface ConfigCatalogo {
   stockModo?: StockModo;
   sinInventario?: boolean | null;
   repartoVendedores?: boolean | null;
+  colecciones?: boolean | null;
   mediosPago?: string[] | null;
   pedidoMinimo?: number | null;
   entrega?: { domicilio: boolean; recoge: boolean } | null;

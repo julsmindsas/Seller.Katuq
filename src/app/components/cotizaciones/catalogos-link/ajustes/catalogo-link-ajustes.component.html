@@ -84,6 +84,7 @@
       </label>
     </div>
     <label class="opcion" *ngIf="esPedido"><input type="checkbox" [(ngModel)]="sinInventario" name="sininv" /><span class="opcion-texto">Vender aunque no haya existencias registradas</span></label>
+    <label class="opcion"><input type="checkbox" [(ngModel)]="colecciones" name="colecciones" /><span class="opcion-texto">Mostrar colecciones automáticas: Nuevos (últimos 30 días), Ofertas (con precio tachado) y Más vendidos (últimos 30 días)</span></label>
     <label class="opcion" *ngIf="esPedido"><input type="checkbox" [(ngModel)]="repartoVendedores" name="reparto" /><span class="opcion-texto">Repartir por turnos entre tus comerciales los pedidos que llegan sin comercial</span></label>
 
     <div class="doble">
