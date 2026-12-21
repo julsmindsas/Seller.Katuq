@@ -55,6 +55,7 @@
             <tr>
               <th scope="col">Unidades Inicial</th>
               <th scope="col">Limite Unidades</th>
+              <th scope="col" *ngIf="puedeElegirModo">Tipo de precio</th>
               <th scope="col">Precio Unitario (sin IVA)</th>
               <th scope="col">% IVA</th>
               <th scope="col">Valor IVA</th>
@@ -92,6 +93,17 @@
                   </small>
                 </div>
               </td>
+              <td *ngIf="puedeElegirModo">
+                <select class="form-control form-control-sm" [disabled]="i === 0"
+                        [value]="item.get('modo').value" (change)="alCambiarModo(i, $any($event.target).value)">
+                  <option value="fijo">Precio fijo</option>
+                  <option value="porcentaje">% de descuento</option>
+                </select>
+                <div class="input-group input-group-sm mt-1" *ngIf="item.get('modo').value === 'porcentaje'">
+                  <input class="form-control" type="number" min="0" max="100" step="0.01" formControlName="descuentoVolumenPct" placeholder="0" />
+                  <span class="input-group-text">%</span>
+                </div>
+              </td>
               <td>
                 <!-- La primera fila ES el precio base de 1 unidad: se muestra,
                      no se edita. Al vender, el rango le gana al precio unitario
@@ -104,10 +116,11 @@
                     formControlName="valorUnitarioPorVolumenSinIVA"
                     type="number"
                     placeholder="0"
-                    [attr.disabled]="i === 0 ? true : null"
+                    [attr.disabled]="i === 0 || item.get('modo').value === 'porcentaje' ? true : null"
                   />
                 </div>
                 <small *ngIf="i === 0" class="text-muted">Precio base del producto</small>
+                <small *ngIf="item.get('modo').value === 'porcentaje'" class="text-muted">Se calcula con el precio base</small>
               </td>
               <td>
                 <select class="form-control form-control-sm" formControlName="valorIVAPorVolumen"
@@ -147,6 +160,8 @@
         <i class="pi pi-info-circle me-2"></i>
         No hay precios por volumen configurados. Haz clic en "Añadir precio por Volumen" para agregar rangos de precios.
       </div>
+
+      <div class="alert alert-warning mt-3" *ngIf="avisoConversion"><small>{{ avisoConversion }}</small></div>
 
       <div class="alert alert-light mt-3 border">
         <small>

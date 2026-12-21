@@ -452,5 +452,6 @@
   {"fecha": "2026-12-21T23:50:00Z", "tipo": "MEJORA", "modulos": ["ventas"], "texto": "Si corriges el teléfono, el correo o la dirección de entrega en un pedido, ahora también se actualizan en la ficha del cliente, y el historial del pedido anota quién lo cambió."},
   {"fecha": "2026-12-21T23:55:00Z", "tipo": "NUEVO", "modulos": ["tesoreria"], "texto": "Ahora Tesorería puede cerrar con ajuste un pedido al que solo le falta (o le sobra) una cantidad pequeña, dejando el motivo escrito."},
   {"fecha": "2026-12-22T00:05:00Z", "tipo": "NUEVO", "modulos": ["ventas"], "texto": "Ahora, si tu rol tiene el permiso, puedes corregir el precio de un producto con precio editable en un pedido ya creado: ves el antes y el después y queda escrito en el historial."},
-  {"fecha": "2026-12-22T00:06:00Z", "tipo": "NUEVO", "modulos": ["ventas"], "texto": "Ahora puedes cambiar el tipo de precio (lista) de un pedido ya creado, revisar producto por producto cómo queda y, si quieres, actualizar también al cliente."}
+  {"fecha": "2026-12-22T00:06:00Z", "tipo": "NUEVO", "modulos": ["ventas"], "texto": "Ahora puedes cambiar el tipo de precio (lista) de un pedido ya creado, revisar producto por producto cómo queda y, si quieres, actualizar también al cliente."},
+  {"fecha": "2026-12-22T00:07:00Z", "tipo": "NUEVO", "modulos": ["productos", "lista-precios/lista-precios"], "texto": "Ahora cada escala de precio por volumen puede ser un precio fijo o un porcentaje de descuento sobre el precio base, y también se importa con la columna % DESCUENTO."}
 ]
