@@ -128,6 +128,15 @@ export class InvoicingTrayComponent implements OnInit, OnChanges {
     });
   }
 
+  /** D-419: «No requiere factura» de una venta POS (se puede deshacer mientras no tenga documento). */
+  alternarSinFactura(i: TrayItem): void {
+    this.enviando.add(i.orderId); this.cdr.markForCheck();
+    this.dianExtra.setNoInvoice(i.orderId, !i.noInvoiceRequested).subscribe({
+      next: () => { this.enviando.delete(i.orderId); this.cargar(true); },
+      error: (e) => { this.enviando.delete(i.orderId); this.cdr.markForCheck(); Swal.fire({ icon: 'error', title: this.traducir.instant('facturacionElectronica.pos.noSeMarco'), text: (e && e.error && e.error.message) || '' }); },
+    });
+  }
+
   refacturar(i: TrayItem): void {
     const opciones: Record<string, string> = {};
     for (const c of this.motivosNota) opciones[c] = this.traducir.instant('facturacionElectronica.bandeja.motivo.' + c);

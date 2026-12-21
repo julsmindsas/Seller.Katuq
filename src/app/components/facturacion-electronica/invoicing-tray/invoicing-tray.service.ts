@@ -5,7 +5,7 @@ import { BaseService } from '../../../shared/services/base.service';
 
 export type TrayView = 'toInvoice' | 'toReinvoice' | 'inProgress' | 'invoiced' | 'voided' | 'posWithoutDocument';
 export type TrayState = 'pending' | 'sending' | 'accepted' | 'rejected' | 'providerError' | 'voided';
-export type TrayAction = 'invoice' | 'retry' | 'reinvoice' | 'creditNote' | 'verify' | 'completeEmail' | 'openOrder' | 'openInvoice' | 'reinvoiceWithNote' | 'posTicket';
+export type TrayAction = 'invoice' | 'retry' | 'reinvoice' | 'creditNote' | 'verify' | 'completeEmail' | 'openOrder' | 'openInvoice' | 'reinvoiceWithNote' | 'posTicket' | 'markNoInvoice' | 'unmarkNoInvoice';
 
 export interface TrayItem {
   orderId: string;
@@ -15,6 +15,7 @@ export interface TrayItem {
   total: number;
   typeOrder: string | null;
   requestedByCustomer?: boolean;
+  noInvoiceRequested?: boolean;
   requestedAt?: string | null;
   state: TrayState;
   uncertain?: boolean;

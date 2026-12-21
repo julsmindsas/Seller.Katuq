@@ -387,5 +387,6 @@
   { "fecha": "2026-12-21T22:22:36Z", "tipo": "NUEVO", "modulos": ["facturacion-electronica"], "texto": "Nueva pestaña «Facturas recibidas»: carga las facturas de tus proveedores, da acuse y acepta ante la DIAN, y anótalas en tu orden de compra como cuenta por pagar." },
   { "fecha": "2026-12-21T22:28:30Z", "tipo": "NUEVO", "modulos": ["facturacion-electronica"], "texto": "Nuevo «Documento soporte» para tus compras a quien no factura, con su nota de ajuste; cuando falta algo de la DIAN, la pantalla te dice qué." },
   { "fecha": "2026-12-21T22:31:45Z", "tipo": "NUEVO", "modulos": ["facturacion-electronica"], "texto": "En «Ventas POS sin documento» ahora puedes emitir el tiquete POS electrónico de cada venta." },
-  { "fecha": "2026-12-21T22:34:29Z", "tipo": "NUEVO", "modulos": ["facturacion-electronica"], "texto": "Nueva pestaña «Habilitación» en Facturación electrónica: te muestra el paso que sigue ante la DIAN y cuántos documentos llevas este mes." }
+  { "fecha": "2026-12-21T22:34:29Z", "tipo": "NUEVO", "modulos": ["facturacion-electronica"], "texto": "Nueva pestaña «Habilitación» en Facturación electrónica: te muestra el paso que sigue ante la DIAN y cuántos documentos llevas este mes." },
+  { "fecha": "2026-12-21T22:40:09Z", "tipo": "MEJORA", "modulos": ["facturacion-electronica"], "texto": "En la bandeja de facturación puedes marcar o deshacer «No requiere factura» en las ventas del punto de venta." }
 ]

@@ -111,4 +111,7 @@ export class DianExtraService extends BaseService {
   enablement() {
     return this.get<{ success: boolean; data: Enablement }>('/v1/accounting/dian/enablement').pipe(timeout(30000), this.unwrap<Enablement>());
   }
+  setNoInvoice(orderId: string, noInvoice: boolean) {
+    return this.put<{ success: boolean; data: { noInvoiceRequested: boolean } }>('/v1/accounting/dian/pos-orders/' + encodeURIComponent(orderId) + '/no-invoice', { noInvoice }).pipe(timeout(30000), this.unwrap<{ noInvoiceRequested: boolean }>());
+  }
 }

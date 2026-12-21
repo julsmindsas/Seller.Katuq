@@ -66,6 +66,7 @@
           <td>
             <a href="#" class="bj-enlace" (click)="$event.preventDefault(); abrirPedido(i)">{{ i.orderNumber || '—' }}</a>
             <small>{{ i.createdAt | date:'dd/MM/yyyy' }}</small>
+            <span class="bj-marca" *ngIf="i.noInvoiceRequested">{{ 'facturacionElectronica.pos.sinFactura' | translate }}</span>
             <span class="bj-marca" *ngIf="i.requestedByCustomer">{{ 'facturacionElectronica.bandeja.pidioCliente' | translate }}</span>
           </td>
           <td>{{ i.customer.name || '—' }}<small *ngIf="i.customer.documentMasked">{{ i.customer.documentMasked }}</small></td>
@@ -83,6 +84,7 @@
             <button type="button" class="bj-boton bj-boton--chico" *ngIf="puede(i, 'invoice')" [disabled]="enviando.has(i.orderId) || procesandoLote" (click)="facturar(i)">{{ 'facturacionElectronica.bandeja.facturar' | translate }}</button>
             <button type="button" class="bj-boton bj-boton--chico" *ngIf="puede(i, 'retry')" [disabled]="enviando.has(i.orderId) || procesandoLote" (click)="facturar(i)">{{ 'facturacionElectronica.bandeja.reintentar' | translate }}</button>
             <button type="button" class="bj-boton bj-boton--chico" *ngIf="puede(i, 'posTicket') && canConfigure" [disabled]="enviando.has(i.orderId) || procesandoLote" (click)="tiquetePos(i)">{{ 'facturacionElectronica.pos.emitir' | translate }}</button>
+            <button type="button" class="bj-boton bj-boton--chico bj-boton--sec" *ngIf="(puede(i, 'markNoInvoice') || puede(i, 'unmarkNoInvoice')) && canConfigure" [disabled]="enviando.has(i.orderId)" (click)="alternarSinFactura(i)">{{ (i.noInvoiceRequested ? 'facturacionElectronica.pos.deshacerSinFactura' : 'facturacionElectronica.pos.sinFactura') | translate }}</button>
             <button type="button" class="bj-boton bj-boton--chico bj-boton--sec" *ngIf="puede(i, 'completeEmail')" (click)="completarCorreo(i)">{{ 'facturacionElectronica.bandeja.completarCorreo' | translate }}</button>
             <button type="button" class="bj-boton bj-boton--chico" *ngIf="puede(i, 'reinvoiceWithNote') && canConfigure" [disabled]="enviando.has(i.orderId) || procesandoLote" (click)="refacturar(i)">{{ 'facturacionElectronica.bandeja.anularYRefacturar' | translate }}</button>
             <button type="button" class="bj-boton bj-boton--chico bj-boton--sec" *ngIf="puede(i, 'creditNote') || puede(i, 'reinvoice')" (click)="abrirFactura(i)">{{ 'facturacionElectronica.bandeja.corregirFactura' | translate }}</button>
