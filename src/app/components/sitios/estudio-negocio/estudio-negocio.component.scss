@@ -1,0 +1,162 @@
+// «Qué vender». Base config-pagina (D-400); plano, sin gradientes. Ningún nombre de clase contiene «p-» (el
+// reset global le fuerza el tamaño de letra) y todo span lleva color propio.
+@import '../../../shared/styles/config-pagina';
+
+@include config-pagina;
+
+.en-hereda { color: inherit; font-size: 13.5px; }
+.en-texto { margin: 0; color: $cfg-body; font-size: 13.5px; line-height: 1.55; overflow-wrap: anywhere; }
+.en-fuerte { margin: 0; color: $cfg-ink; font-size: 14.5px; font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
+.en-nota { margin: 0; color: $cfg-muted; font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.en-subtitulo { margin: 20px 0 8px; color: $cfg-ink; font-size: 14px; font-weight: 800; }
+.en-arriba { margin-top: 12px; }
+.en-ok { color: $cfg-ok; }
+.en-alerta { color: $cfg-warn; }
+
+.en-form { display: flex; flex-direction: column; gap: 16px; }
+
+.en-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.en-chip {
+  appearance: none;
+  min-height: 40px;
+  padding: 0 16px;
+  background: $cfg-chip-bg;
+  border: 1px solid $cfg-chip-border;
+  border-radius: 20px;
+  color: $cfg-body;
+  font-size: 13.5px;
+  font-weight: 700;
+
+  &.is-activo { background: $cfg-accent-soft; border-color: $cfg-accent; color: $cfg-accent-ink; }
+}
+
+.en-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  min-width: 0;
+
+  input, textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    background: $cfg-chip-bg;
+    border: 1px solid $cfg-chip-border;
+    border-radius: 11px;
+    color: $cfg-ink;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  textarea { resize: vertical; }
+}
+
+.en-dos { display: grid; gap: 16px; @media (min-width: 768px) { grid-template-columns: 1fr 1fr; } }
+.en-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+.en-fila {
+  appearance: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 8px;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid $cfg-line;
+  text-align: left;
+
+  &:hover { background: $cfg-row-hover; }
+}
+
+.en-fila__titulo { flex: 1 1 220px; min-width: 0; color: $cfg-ink; font-size: 13.5px; font-weight: 700; overflow-wrap: anywhere; }
+.en-fila__fecha { color: $cfg-muted; font-size: 12.5px; }
+
+.en-pasos { display: flex; flex-direction: column; gap: 10px; margin: 0 0 12px; padding: 0; list-style: none; }
+.en-paso { display: flex; align-items: center; gap: 10px; color: $cfg-accent-ink; }
+
+.en-cabeza { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 12px; }
+
+.en-destacado {
+  margin-top: 16px;
+  padding: 16px;
+  background: $cfg-tint;
+  border: 1px solid $cfg-line;
+  border-radius: 11px;
+}
+
+.en-rejilla {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+
+  @media (min-width: 768px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.en-caja {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid $cfg-line;
+  border-radius: 11px;
+}
+
+.en-abajo { margin-top: auto; }
+
+.en-contactos, .en-datos { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.en-contactos { gap: 6px; max-width: 100%; i { margin-right: 6px; color: $cfg-accent-ink; } }
+
+.en-datos li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  border-top: 1px solid $cfg-line;
+
+  &:first-child { border-top: 0; padding-top: 0; }
+}
+
+.en-lista, .en-fuentes { margin: 0; padding-left: 20px; color: $cfg-body; font-size: 13.5px; line-height: 1.6; }
+.en-fuentes { margin-bottom: 12px; overflow-wrap: anywhere; }
+// El reset global quita las viñetas y vuelve los <li> en línea.
+.en-lista li { display: list-item; list-style: disc; }
+.en-fuentes li { display: list-item; list-style: decimal; }
+.en-junto { margin-left: 6px; }
+
+.en-enlace {
+  appearance: none;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: $cfg-accent-ink;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &:hover { text-decoration: underline; }
+}
+
+.en-citas { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.en-cita {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  background: $cfg-accent-soft;
+  border-radius: 20px;
+  color: $cfg-accent-ink;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}

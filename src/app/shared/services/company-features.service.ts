@@ -214,6 +214,10 @@ export const COMPANY_FEATURE_FLAGS = [
   // API pública de Katuq: el comercio crea y revoca sus llaves en Integraciones › API de Katuq. Mismo nombre que
   // el backend (`requireFeature('publicApi')`). Nace apagada. Dueño: Daniel.
   'publicApi',
+  // «Qué vender» en Sitio web: Opttia estudia el mercado de una idea y busca proveedores sin inventario. Mismo nombre
+  // que el backend. Se prende con un clic desde la ficha del comercio en la consola de plataforma. Primero Julsmind.
+  // Dueño: Daniel. Se retira el 2027-06-30: encendida para todos o eliminada.
+  'estudioNegocio',
 ] as const;
 
 export type CompanyFeatureFlag = typeof COMPANY_FEATURE_FLAGS[number];

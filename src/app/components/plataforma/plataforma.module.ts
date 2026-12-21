@@ -33,6 +33,7 @@ import { CobrosComponent } from './componentes/cobros/cobros.component';
 import { AdopcionComponent } from './componentes/adopcion/adopcion.component';
 import { ExportarComerciosComponent } from './componentes/exportar/exportar-comercios.component';
 import { FichaIntegracionesComponent } from './componentes/ficha/ficha-integraciones.component';
+import { FichaFuncionesComponent } from './componentes/ficha/ficha-funciones.component';
 import { FichaInformeComponent } from './componentes/ficha/ficha-informe.component';
 import { TipoCuentaDialogComponent } from './componentes/dialogos/tipo-cuenta-dialog.component';
 import { MotivoBajaDialogComponent } from './componentes/dialogos/motivo-baja-dialog.component';
@@ -80,7 +81,7 @@ const rutas: Routes = [
     ComercioFichaComponent, FichaSeccionComponent, FichaIdentidadComponent, FichaSuscripcionPagosComponent,
     FichaUsoComponent, FichaSaludComponent, FichaSoporteComponent, FichaHistorialComponent, CuentasExcluidasComponent,
     SegmentosComponent, CalidadDatosComponent, SugerenciasComponent, CobrosComponent, AdopcionComponent, ExportarComerciosComponent,
-    FichaIntegracionesComponent, FichaInformeComponent, TipoCuentaDialogComponent, MotivoBajaDialogComponent, PagoManualDialogComponent,
+    FichaIntegracionesComponent, FichaFuncionesComponent, FichaInformeComponent, TipoCuentaDialogComponent, MotivoBajaDialogComponent, PagoManualDialogComponent,
     SenalesComponent, PagosPersonaComponent, OpttiaPlataformaPanelComponent, ResumenMensualComponent,
   ],
   providers: [PlataformaContextoService],

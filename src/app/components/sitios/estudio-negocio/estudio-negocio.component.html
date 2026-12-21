@@ -1,0 +1,223 @@
+<div class="cfg-pagina">
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">Sitio web</span>
+      <h1 class="cfg-titulo">Qué vender</h1>
+      <p class="cfg-sub">Opttia investiga en internet si tu idea tiene mercado y busca proveedores para vender sin tener inventario.</p>
+    </div>
+    <div class="cfg-acciones" *ngIf="estudio">
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="nuevo()">
+        <i class="pi pi-arrow-left" aria-hidden="true"></i><span>Otro estudio</span>
+      </button>
+    </div>
+  </header>
+
+  <p class="cfg-aviso cfg-aviso--error" *ngIf="error" role="alert">
+    <i class="pi pi-exclamation-circle" aria-hidden="true"></i><span class="en-hereda">{{ error }}</span>
+  </p>
+
+  <section class="cfg-card" *ngIf="abriendo">
+    <div class="cfg-vacio"><span class="cfg-vacio__icono" aria-hidden="true"><i class="pi pi-spin pi-spinner"></i></span>
+      <p class="cfg-vacio__titulo">Abriendo el estudio…</p></div>
+  </section>
+
+  <!-- Pedir un estudio -->
+  <ng-container *ngIf="!estudio && !abriendo">
+    <form class="cfg-card en-form" (ngSubmit)="empezar()">
+      <div class="en-chips" role="group" aria-label="¿Ya sabes qué vender?">
+        <button type="button" class="en-chip" [class.is-activo]="conIdea" [attr.aria-pressed]="conIdea" (click)="conIdea = true">Ya tengo una idea</button>
+        <button type="button" class="en-chip" [class.is-activo]="!conIdea" [attr.aria-pressed]="!conIdea" (click)="conIdea = false">No sé qué vender</button>
+      </div>
+
+      <label class="en-campo" *ngIf="conIdea">
+        <span class="cfg-label">¿Qué quieres vender?</span>
+        <textarea name="idea" rows="3" maxlength="600" [(ngModel)]="entrada.idea" placeholder="Por ejemplo: joyas de plata y oro, sin tener inventario"></textarea>
+      </label>
+      <label class="en-campo" *ngIf="!conIdea">
+        <span class="cfg-label">¿Qué te gusta o qué sabes hacer?</span>
+        <textarea name="gustos" rows="3" maxlength="400" [(ngModel)]="entrada.gustos" placeholder="Por ejemplo: me gusta la moda y tengo tiempo en las noches"></textarea>
+      </label>
+      <div class="en-dos">
+        <label class="en-campo">
+          <span class="cfg-label">Tu ciudad (opcional)</span>
+          <input type="text" name="ciudad" maxlength="60" autocomplete="address-level2" [(ngModel)]="entrada.ciudad" />
+        </label>
+        <label class="en-campo">
+          <span class="cfg-label">Con cuánto empiezas (opcional)</span>
+          <input type="text" name="presupuesto" maxlength="80" [(ngModel)]="entrada.presupuesto" placeholder="Por ejemplo: $500.000" />
+        </label>
+      </div>
+      <div class="en-pie">
+        <button type="submit" class="cfg-btn" [disabled]="!puedeEmpezar">
+          <i class="pi" [ngClass]="enviando ? 'pi-spin pi-spinner' : 'pi-search'" aria-hidden="true"></i><span>Empezar estudio</span>
+        </button>
+        <p class="en-nota">Tarda unos minutos. Puedes salir y volver: queda guardado.</p>
+      </div>
+    </form>
+
+    <section class="cfg-card" *ngIf="errorLista || estudios.length">
+      <h2 class="cfg-card__titulo">Tus estudios</h2>
+      <p class="cfg-aviso cfg-aviso--error" *ngIf="errorLista">
+        <span class="en-hereda">No pudimos cargar tus estudios.</span>
+        <button type="button" class="en-enlace" (click)="cargarLista()">Reintentar</button>
+      </p>
+      <button type="button" class="en-fila" *ngFor="let e of estudios" (click)="abrir(e.id)">
+        <span class="en-fila__titulo">{{ titulo(e) }}</span>
+        <span class="en-fila__fecha">{{ e.createdAt | date: 'd/MM/yyyy' }}</span>
+        <span class="cfg-pill" [ngClass]="ESTADO[e.status].clase">{{ ESTADO[e.status].texto }}</span>
+      </button>
+    </section>
+  </ng-container>
+
+  <!-- El estudio -->
+  <ng-container *ngIf="estudio as e">
+    <section class="cfg-card" *ngIf="e.status !== 'done'" aria-live="polite">
+      <h2 class="cfg-card__titulo">{{ titulo(e) }}</h2>
+      <ol class="en-pasos">
+        <li class="en-paso">
+          <i class="pi" [ngClass]="e.market ? 'pi-check-circle en-ok' : e.status === 'running' ? 'pi-spin pi-spinner' : 'pi-exclamation-circle en-alerta'" aria-hidden="true"></i>
+          <span class="en-texto">Estudiar el mercado: demanda, precios y competencia</span>
+        </li>
+        <li class="en-paso" *ngIf="e.input.idea">
+          <i class="pi" [ngClass]="e.suppliers ? 'pi-check-circle en-ok' : !e.market ? 'pi-circle' : e.status === 'running' ? 'pi-spin pi-spinner' : 'pi-exclamation-circle en-alerta'" aria-hidden="true"></i>
+          <span class="en-texto">Buscar proveedores y ver si despachan por ti</span>
+        </li>
+      </ol>
+      <p class="en-nota" *ngIf="e.status === 'running'">Opttia está leyendo páginas de internet. Puedes salir y volver más tarde.</p>
+      <ng-container *ngIf="e.status === 'failed'">
+        <p class="cfg-aviso cfg-aviso--warn"><span class="en-hereda">{{ e.message }}</span></p>
+        <button type="button" class="cfg-btn en-arriba" *ngIf="e.canRetry" [disabled]="enviando" (click)="continuar()">
+          <i class="pi" [ngClass]="enviando ? 'pi-spin pi-spinner' : 'pi-refresh'" aria-hidden="true"></i><span>Continuar</span>
+        </button>
+      </ng-container>
+    </section>
+
+    <ng-container *ngIf="e.market?.resultado as m">
+      <section class="cfg-card">
+        <div class="en-cabeza">
+          <h2 class="cfg-card__titulo">{{ e.status === 'done' ? titulo(e) : 'El mercado' }}</h2>
+          <span class="cfg-pill" *ngIf="e.input.idea" [ngClass]="VEREDICTO[m.veredicto].clase">{{ VEREDICTO[m.veredicto].texto }}</span>
+        </div>
+        <p class="en-texto">{{ m.resumen }}</p>
+        <div class="en-destacado" *ngIf="m.recomendacion.queVender">
+          <span class="cfg-label">Opttia recomienda empezar con</span>
+          <p class="en-fuerte">{{ m.recomendacion.queVender }}</p>
+          <p class="en-texto" *ngIf="m.recomendacion.primerPaso">{{ m.recomendacion.primerPaso }}</p>
+          <button type="button" class="cfg-btn en-arriba" *ngIf="e.status === 'done' && e.input.idea && m.recomendacion.nombreTienda && features.isEnabled('singleStepStore')" (click)="crearTienda()">
+            <i class="pi pi-shopping-bag" aria-hidden="true"></i><span>Crear mi tienda</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="cfg-card" *ngIf="m.oportunidades.length">
+        <h2 class="cfg-card__titulo">{{ e.input.idea ? 'Formas de entrar' : 'Ideas para ti' }}</h2>
+        <div class="en-rejilla">
+          <article class="en-caja" *ngFor="let o of m.oportunidades">
+            <span class="cfg-pill" [ngClass]="SIN_INVENTARIO[o.sinInventario].clase">{{ SIN_INVENTARIO[o.sinInventario].texto }}</span>
+            <h3 class="en-fuerte">{{ o.titulo }}</h3>
+            <p class="en-texto">{{ o.porQue }}</p>
+            <p class="en-nota" *ngIf="o.inversion">Para empezar: {{ o.inversion }}</p>
+            <ng-container *ngTemplateOutlet="citas; context: { $implicit: o.fuentes }"></ng-container>
+            <button type="button" class="cfg-btn cfg-btn--sec en-abajo" *ngIf="!e.input.idea && e.status !== 'running'" (click)="estudiarIdea(o)">
+              <i class="pi pi-search" aria-hidden="true"></i><span>Estudiar esta idea</span>
+            </button>
+          </article>
+        </div>
+      </section>
+    </ng-container>
+
+    <ng-container *ngIf="e.suppliers?.resultado as p">
+      <section class="cfg-card">
+        <h2 class="cfg-card__titulo">Proveedores</h2>
+        <p class="en-texto">{{ p.resumen }}</p>
+        <p class="en-texto" *ngIf="!p.proveedores.length">Opttia no encontró proveedores con información confiable para esta idea.</p>
+        <div class="en-rejilla" *ngIf="p.proveedores.length">
+          <article class="en-caja" *ngFor="let v of p.proveedores">
+            <span class="cfg-pill" [ngClass]="DESPACHO[v.despachoDirecto].clase">{{ DESPACHO[v.despachoDirecto].texto }}</span>
+            <h3 class="en-fuerte">{{ v.nombre }}</h3>
+            <p class="en-nota" *ngIf="v.ubicacion">{{ v.ubicacion }}</p>
+            <p class="en-texto">{{ v.queOfrece }}</p>
+            <p class="en-nota" *ngIf="v.pruebaDespacho">
+              Su página dice: «{{ v.pruebaDespacho }}»
+              <a class="en-enlace" [href]="v.fuenteDespacho" target="_blank" rel="noopener noreferrer nofollow">Ver</a>
+            </p>
+            <p class="en-nota" *ngIf="v.pedidoMinimo">Compra mínima: {{ v.pedidoMinimo }}</p>
+            <ul class="en-contactos" *ngIf="v.sitio || v.contactos.length">
+              <li *ngIf="v.sitio"><i class="pi pi-globe" aria-hidden="true"></i>
+                <a class="en-enlace" [href]="v.sitio" target="_blank" rel="noopener noreferrer nofollow">{{ dominio(v.sitio) }}</a></li>
+              <li *ngFor="let c of v.contactos"><i class="pi" [ngClass]="ICONO[c.tipo]" aria-hidden="true"></i>
+                <a class="en-enlace" *ngIf="enlace(c) as url; else sinEnlace" [href]="url" target="_blank" rel="noopener noreferrer nofollow">{{ c.valor }}</a>
+                <ng-template #sinEnlace><span class="en-texto">{{ c.valor }}</span></ng-template>
+                <span class="en-nota en-junto" *ngIf="!c.verificado">(sin verificar)</span></li>
+            </ul>
+            <ng-container *ngIf="v.porConfirmar.length">
+              <span class="cfg-label">Pregúntale</span>
+              <ul class="en-lista"><li *ngFor="let t of v.porConfirmar">{{ t }}</li></ul>
+            </ng-container>
+            <ng-container *ngTemplateOutlet="citas; context: { $implicit: v.fuentes }"></ng-container>
+          </article>
+        </div>
+        <ng-container *ngIf="p.preguntas.length">
+          <h3 class="en-subtitulo">Para negociar con cualquiera</h3>
+          <ul class="en-lista"><li *ngFor="let t of p.preguntas">{{ t }}</li></ul>
+        </ng-container>
+        <ng-container *ngIf="p.alternativa">
+          <h3 class="en-subtitulo">Si ninguno despacha por ti</h3>
+          <p class="en-texto">{{ p.alternativa }}</p>
+        </ng-container>
+      </section>
+    </ng-container>
+
+    <ng-container *ngIf="e.market?.resultado as m">
+      <section class="cfg-card" *ngIf="m.precios.length || m.demanda.length || m.publico.length || m.competidores.length || m.riesgos.length">
+        <h2 class="cfg-card__titulo">Lo que encontró en el mercado</h2>
+        <ng-container *ngIf="m.precios.length">
+          <h3 class="en-subtitulo">A cómo se vende hoy</h3>
+          <ul class="en-datos"><li *ngFor="let x of m.precios">
+            <span class="en-texto">{{ x.producto }}</span>
+            <span class="en-fuerte">{{ pesos(x.minimo) }}<ng-container *ngIf="x.maximo > x.minimo"> a {{ pesos(x.maximo) }}</ng-container></span>
+            <ng-container *ngTemplateOutlet="citas; context: { $implicit: x.fuentes }"></ng-container>
+          </li></ul>
+        </ng-container>
+        <ng-container *ngIf="m.demanda.length">
+          <h3 class="en-subtitulo">Demanda</h3>
+          <ul class="en-datos"><li *ngFor="let x of m.demanda"><span class="en-texto">{{ x.hallazgo }}</span>
+            <ng-container *ngTemplateOutlet="citas; context: { $implicit: x.fuentes }"></ng-container></li></ul>
+        </ng-container>
+        <ng-container *ngIf="m.publico.length">
+          <h3 class="en-subtitulo">Quién compra</h3>
+          <ul class="en-datos"><li *ngFor="let x of m.publico"><span class="en-fuerte">{{ x.quien }}</span><span class="en-texto">{{ x.queBusca }}</span></li></ul>
+        </ng-container>
+        <ng-container *ngIf="m.competidores.length">
+          <h3 class="en-subtitulo">Quién compite</h3>
+          <ul class="en-datos"><li *ngFor="let x of m.competidores">
+            <a class="en-enlace" *ngIf="x.sitio; else sinSitio" [href]="x.sitio" target="_blank" rel="noopener noreferrer nofollow">{{ x.nombre }}</a>
+            <ng-template #sinSitio><span class="en-fuerte">{{ x.nombre }}</span></ng-template>
+            <span class="en-texto">{{ x.queHace }}</span>
+            <ng-container *ngTemplateOutlet="citas; context: { $implicit: x.fuentes }"></ng-container></li></ul>
+        </ng-container>
+        <ng-container *ngIf="m.riesgos.length">
+          <h3 class="en-subtitulo">Riesgos y permisos</h3>
+          <ul class="en-datos"><li *ngFor="let x of m.riesgos"><span class="en-fuerte">{{ x.riesgo }}</span><span class="en-texto">{{ x.queHacer }}</span>
+            <ng-container *ngTemplateOutlet="citas; context: { $implicit: x.fuentes }"></ng-container></li></ul>
+        </ng-container>
+      </section>
+    </ng-container>
+
+    <section class="cfg-card" *ngIf="fuentes.length">
+      <h2 class="cfg-card__titulo">De dónde salió</h2>
+      <ol class="en-fuentes"><li *ngFor="let f of fuentes">
+        <a class="en-enlace" [href]="f.url" target="_blank" rel="noopener noreferrer nofollow">{{ f.titulo }}</a> <span class="en-nota en-junto">{{ dominio(f.url) }}</span></li></ol>
+      <p class="en-nota">Opttia investigó esto el {{ e.createdAt | date: 'd/MM/yyyy' }}. Los precios y las condiciones cambian: confírmalos antes de invertir.</p>
+    </section>
+  </ng-container>
+</div>
+
+<!-- Números que llevan a la página de donde salió cada dato -->
+<ng-template #citas let-urls>
+  <span class="en-citas" *ngIf="urls?.length">
+    <ng-container *ngFor="let u of urls">
+      <a class="en-cita" *ngIf="numero(u) as n" [href]="u" target="_blank" rel="noopener noreferrer nofollow" [attr.aria-label]="'Fuente ' + n + ': ' + dominio(u)" [title]="dominio(u)">{{ n }}</a>
+    </ng-container>
+  </span>
+</ng-template>

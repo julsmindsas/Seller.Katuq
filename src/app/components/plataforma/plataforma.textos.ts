@@ -162,6 +162,16 @@ export const TEXTOS = {
     } as Record<string, string>,
     planesNombres: { gratuito: 'Gratuito', pago: 'De pago', desconocido: 'Sin clasificar' } as Record<string, string>,
   },
+  funciones: {
+    titulo: 'Funciones',
+    prendida: 'Activada. El comercio la ve la próxima vez que inicie sesión.',
+    apagada: 'Desactivada.',
+    error: 'No se pudo guardar. No se cambió nada; inténtalo de nuevo.',
+    duplicada: 'Otra empresa tiene el mismo nombre comercial. Corrígelo antes de activarla.',
+    nombres: {
+      estudioNegocio: { nombre: 'Qué vender', ayuda: 'Opttia estudia el mercado y busca proveedores para una tienda nueva.' },
+    } as Record<string, { nombre: string; ayuda: string }>,
+  },
   ficha: {
     volver: 'Volver a comercios',
     administrarCuenta: 'Plan, estado y datos',
