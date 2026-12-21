@@ -1169,6 +1169,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
           return;
         }
         this.sitio = res.data;
+        if (res.data.tipo === "landing") this.cargarTiposLanding();
         // D-518 (F5-29·1): quién publica y quién es administrador, desde la carga.
         this.aplicarPermisos((res.data as any).permisos);
         this.contenido = this.completar(res.data.draft);
@@ -7124,6 +7125,32 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
         }
       },
       error: (e) => { this.seoOcupado = false; this.seoAviso = (e && e.error && e.error.message) || "No se pudo preparar el texto."; },
+    });
+  }
+
+  // ── Ticket 1398 (KLAN-E4): tipos de landing (reserva, referidos, en vivo) ──
+  tiposLanding: { id: string; nombre: string; pista: string }[] = [];
+  tipoLandingOcupado = false;
+
+  cargarTiposLanding(): void {
+    if (this.tipoLandingOcupado) return;
+    this.tipoLandingOcupado = true;
+    this.service.landingTipos().subscribe({
+      next: (res) => { this.tipoLandingOcupado = false; this.tiposLanding = res.data || []; },
+      error: () => { this.tipoLandingOcupado = false; this.toastr.error("No se pudieron leer los tipos de landing."); },
+    });
+  }
+
+  /** Arma las secciones del tipo en el borrador (pide confirmar si la página ya tiene secciones). Avisa si hay cambios sin guardar. */
+  armarTipoLanding(t: { id: string; nombre: string }): void {
+    if (this.tipoLandingOcupado || !this.id) return;
+    const hay = (this.contenido?.bloques || []).length > 0;
+    if (this.sucio && !confirm("Tienes cambios sin guardar; al armar el tipo se pierden. ¿Continuar?")) return;
+    if (hay && !confirm(`¿Reemplazar las secciones de esta página por las de «${t.nombre}»? Lo publicado no cambia hasta que publiques.`)) return;
+    this.tipoLandingOcupado = true;
+    this.service.landingAplicarTipo(this.id, t.id, hay).subscribe({
+      next: (res) => { this.tipoLandingOcupado = false; this.toastr.success(res.data.mensaje); location.reload(); },
+      error: (e) => { this.tipoLandingOcupado = false; this.toastr.error((e && e.error && e.error.message) || "No se pudo armar la landing."); },
     });
   }
 

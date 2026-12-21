@@ -4146,6 +4146,15 @@
           </div>
         </div>
 
+        <!-- Ticket 1398 (E4.2, E4.10, E4.12): armar la página según su objetivo (reserva, referidos, en vivo). Solo landings. -->
+        <div class="grupo" *ngIf="sitio?.tipo === 'landing'">
+          <h3>Tipo de landing</h3>
+          <p class="nota nota--simple">Arma en tu borrador las secciones de un objetivo: un solo botón y un solo camino. No cambia lo publicado hasta que publiques.</p>
+          <button type="button" class="opcion" *ngFor="let t of tiposLanding" [disabled]="tipoLandingOcupado" (click)="armarTipoLanding(t)">
+            <span class="opcion__texto"><strong>{{ t.nombre }}</strong><small>{{ t.pista }}</small></span>
+          </button>
+        </div>
+
         <!-- Ticket 1398 (E4.4 y E4.8): prueba A/B de una sola variable y campaña recurrente (solo landings). -->
         <div class="grupo" *ngIf="sitio?.tipo === 'landing'">
           <h3>Prueba A/B</h3>

@@ -769,6 +769,14 @@ export class SitiosService extends BaseService {
     return this.post<Respuesta<{ id: string; nombre: string; slug: string }>>(`/v1/sites/${id}/campana-recurrente`, { desplazarDias, sufijoCampana });
   }
 
+  // ── Ticket 1398 (KLAN-E4): tipos de landing (reserva, referidos, en vivo) ──
+  landingTipos(): Observable<Respuesta<{ id: string; nombre: string; pista: string }[]>> {
+    return this.get<Respuesta<{ id: string; nombre: string; pista: string }[]>>(`/v1/sites/landing-tipos`);
+  }
+  landingAplicarTipo(id: string, tipo: string, reemplazar: boolean): Observable<Respuesta<{ tipo: string; secciones: number; mensaje: string }>> {
+    return this.post<Respuesta<{ tipo: string; secciones: number; mensaje: string }>>(`/v1/sites/${id}/landing-tipo`, { tipo, reemplazar });
+  }
+
   // ── Ticket 1397 (KLAN-E3): SEO y visibilidad en IA ──
   seoRespuestaDirecta(id: string, ia: boolean): Observable<Respuesta<{ texto: string; origen: string; palabras: number }>> {
     return this.post<Respuesta<{ texto: string; origen: string; palabras: number }>>(`/v1/sites/${id}/seo/respuesta-directa`, { ia });
