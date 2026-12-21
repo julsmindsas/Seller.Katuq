@@ -4257,3 +4257,14 @@ input.is-error { border-color: #b42318 !important; }
   &.is-abierto > h3.grupo__plegar { margin-bottom: 4px; }
   &.is-abierto > h3.grupo__plegar::after { transform: rotate(45deg); }
 }
+
+/* Ticket 1398 (E4.5): estado del dominio propio, siempre a la vista junto al título. */
+.dominio-estado {
+  display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 11px; font-size: 12px; font-weight: 600;
+  letter-spacing: normal; vertical-align: middle; background: #F1EEFF; color: #5F3FE0; border: 1px solid #DDD5FF;
+  &--ok { background: #E7F7EE; color: #17794A; border-color: #BFE8D1; }
+  &--aviso { background: #FFF4DE; color: #8A5A00; border-color: #F4DDA8; }
+  &--error { background: #FDECEC; color: #B3261E; border-color: #F5C2C0; }
+}
+.dominio-hora { display: block; margin: -4px 0 8px; color: #6E6A8C; }
+.enlace-vendedor__titulo { margin: 16px 0 4px; font-size: 14px; font-weight: 700; color: #211F3A; letter-spacing: normal; }

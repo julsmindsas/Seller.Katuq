@@ -1195,6 +1195,8 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
         if (this.disenoNuevo && this.modoPrevia === "editable") {
           this.fielAlAbrir = true;
           this.verVistaFiel();
+        // Ticket 1398 (E4.5): con un dominio ya guardado el estado del DNS se lee solo, sin pedirle al comercio que lo comprobara.
+        if (this.dominioPropio) this.comprobarDominio(true);
         }
         setTimeout(() => this.observarLienzo());
         this.service.categorias(this.id).subscribe({
@@ -4289,7 +4291,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   /** Pregunta al servidor si el DNS del dominio ya apunta a nosotros. */
-  comprobarDominio(): void {
+  comprobarDominio(silencioso = false): void {
     const dominio = this.dominioPropio.trim();
     if (!dominio) return;
     this.comprobandoDominio = true;
@@ -4298,19 +4300,20 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
       next: (res) => {
         this.comprobandoDominio = false;
         if (!res || !res.success || !res.data) {
-          this.toastr.error((res && res.message) || "No pudimos comprobar el dominio.");
+          if (!silencioso) this.toastr.error((res && res.message) || "No pudimos comprobar el dominio.");
           return;
         }
         this.estadoDominio = res.data;
       },
       error: (e) => {
         this.comprobandoDominio = false;
-        this.toastr.error((e && e.error && e.error.message) || "No pudimos comprobar el dominio.");
+        if (!silencioso) this.toastr.error((e && e.error && e.error.message) || "No pudimos comprobar el dominio.");
       },
     });
   }
 
   /**
+        this.dominioComprobadoEn = new Date();
    * El dominio escrito, partido en raíz y subdominio. Decide qué registros se
    * piden: un subdominio (tienda.baudiocorp.com) lleva UN registro y deja la
    * web de la raíz intacta; la raíz lleva A en @ y reemplaza lo que haya ahí.
@@ -4319,6 +4322,20 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   get partesDominio(): { raiz: string; subdominio: string } {
     const dobles = ["com.co", "net.co", "org.co", "edu.co", "gov.co", "nom.co", "mil.co",
       "com.mx", "com.ar", "com.pe", "com.ec", "com.br", "com.ve", "com.uy", "com.py",
+  /** Cuándo se leyó el DNS por última vez (para que se vea que el estado es de ahora). */
+  dominioComprobadoEn: Date | null = null;
+
+  /** La etiqueta corta del estado: Conectado, Falta algo, Apunta a otro lado o Esperando el DNS. */
+  get etiquetaDominio(): { texto: string; clase: "ok" | "aviso" | "error" | "espera" } | null {
+    const d = this.estadoDominio;
+    if (!d) return null;
+    if (d.subdominio) return d.raiz ? { texto: "Conectado", clase: "ok" } : { texto: "Esperando el DNS", clase: "espera" };
+    if (d.raiz && d.www) return { texto: "Conectado", clase: "ok" };
+    if (d.raiz || d.www) return { texto: "Falta un registro", clase: "aviso" };
+    if (d.raizApuntaOtroLado) return { texto: "Apunta a otro servidor", clase: "error" };
+    return { texto: "Esperando el DNS", clase: "espera" };
+  }
+
       "com.bo", "com.gt", "com.pa", "com.do", "co.uk", "com.es", "com.au"];
     const limpio = (this.dominioPropio || "").trim().toLowerCase()
       .replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "");
@@ -7719,6 +7736,46 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
       const QRCode = await import("qrcode");
       const datos = await QRCode.toDataURL(this.urlCorta(e), {
         width: 720, margin: 2, errorCorrectionLevel: "M", color: { dark: "#211F3A", light: "#FFFFFF" },
+  // ── Ticket 1398 (E4): enlace por vendedor (`?v=`) para saber quién trajo cada visita, contacto y venta ──
+  vendedoresTexto = "";
+  vendedoresPrefijoCampana = true;
+
+  /** El código de un vendedor: letras y números sin tildes ni espacios (lo que acepta el servidor: 1 a 40, A-Z a-z 0-9 _ -). */
+  private codigoVendedor(v: string): string {
+    return String(v || "").trim().toLowerCase()
+      .normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+  }
+
+  /** Un enlace por cada nombre escrito (separados por coma o salto de línea), hasta 30; sin repetir. */
+  get enlacesVendedor(): { nombre: string; codigo: string; url: string }[] {
+    const nombres = String(this.vendedoresTexto || "").split(/[,\n]/).map((x) => x.trim()).filter(Boolean);
+    const vistos = new Set<string>();
+    const lista: { nombre: string; codigo: string; url: string }[] = [];
+    for (const nombre of nombres) {
+      const codigo = this.codigoVendedor(nombre);
+      if (!codigo || vistos.has(codigo)) continue;
+      vistos.add(codigo);
+      const p = new URLSearchParams({ v: codigo });
+      if (this.vendedoresPrefijoCampana) {
+        const f = this.limpiarUtm(this.utmFuente);
+        const m = this.limpiarUtm(this.utmMedio);
+        const c = this.limpiarUtm(this.utmCampana);
+        if (f) p.set("utm_source", f);
+        if (m) p.set("utm_medium", m);
+        if (c) p.set("utm_campaign", c);
+      }
+      lista.push({ nombre, codigo, url: `${this.enlacePublico}/?${p.toString()}` });
+      if (lista.length >= 30) break;
+    }
+    return lista;
+  }
+
+  copiarTodosLosEnlacesVendedor(): void {
+    const texto = this.enlacesVendedor.map((e) => `${e.nombre}: ${e.url}`).join("\n");
+    if (!texto) return;
+    this.copiarTexto(texto, "Enlaces copiados");
+  }
+
       });
       const a = document.createElement("a");
       a.href = datos;

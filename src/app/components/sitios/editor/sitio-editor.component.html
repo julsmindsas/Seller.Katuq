@@ -4094,6 +4094,29 @@
                    name="katuq-pauta-meta-pixel" autocomplete="off" spellcheck="false" inputmode="numeric" [class.is-error]="errorPauta('metaPixel')" />
             <small class="error-campo" *ngIf="errorPauta('metaPixel')">{{ errorPauta('metaPixel') }}</small>
             <small>Con el píxel puesto, tu sitio reporta quién te escribe, quién deja sus datos y
+          <!-- Ticket 1398 (E4): un enlace por vendedor -->
+          <h4 class="enlace-vendedor__titulo">Un enlace para cada vendedor</h4>
+          <p class="nota nota--simple">
+            Escribe los nombres de tu equipo (separados por coma). Cada uno recibe su enlace; en «Cómo va», eligiendo
+            «Vendedor», ves cuántas visitas, contactos y ventas trajo cada uno.
+          </p>
+          <div class="campo">
+            <label>Vendedores</label>
+            <textarea rows="2" [(ngModel)]="vendedoresTexto" maxlength="600" placeholder="Ana, Carlos, Sofía"></textarea>
+          </div>
+          <label class="check">
+            <input type="checkbox" [(ngModel)]="vendedoresPrefijoCampana" />
+            <span>Incluir la fuente, el tipo y la campaña de arriba</span>
+          </label>
+          <div class="repetible enlace-corto" *ngFor="let e of enlacesVendedor">
+            <strong class="enlace-corto__nombre">{{ e.nombre }}</strong>
+            <div class="feed-url">
+              <code>{{ e.url }}</code>
+              <button type="button" class="feed-url__copiar" (click)="copiarTexto(e.url, 'Enlace de ' + e.nombre + ' copiado')">Copiar</button>
+            </div>
+          </div>
+          <button type="button" class="boton-secundario" *ngIf="enlacesVendedor.length > 1" (click)="copiarTodosLosEnlacesVendedor()">Copiar todos</button>
+
               quién compra. Sin eso, Meta no puede buscar más gente como ellos.</small>
           </div>
           <div class="campo">
@@ -4358,7 +4381,12 @@
         </div>
 
         <div class="grupo">
-          <h3>Tu propio dominio</h3>
+          <h3>Tu propio dominio
+            <span class="dominio-estado" *ngIf="etiquetaDominio as e" [ngClass]="'dominio-estado--' + e.clase">{{ e.texto }}</span>
+          </h3>
+          <small class="dominio-hora" *ngIf="dominioPropio && dominioComprobadoEn">
+            Revisado a las {{ dominioComprobadoEn | date: 'shortTime' }}.
+          </small>
           <div class="campo">
             <label>Dominio (opcional)</label>
             <input type="text" [(ngModel)]="dominioPropio" (ngModelChange)="marcarSucio()"
