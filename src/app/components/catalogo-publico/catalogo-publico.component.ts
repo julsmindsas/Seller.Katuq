@@ -58,6 +58,8 @@ export class CatalogoPublicoComponent implements OnInit, OnDestroy {
   /** KCAT-E2: con `resultado: "pedido"` la página es el catálogo de pedidos (carrito, checkout, seguimiento). */
   v3: InfoCatalogoV3 | null = null;
   token = "";
+  /** KCAT-E2.8: contacto del comercio cuando el catálogo no está disponible (410). */
+  contactoWhatsapp = "";
 
   // ── KCAT-E5: tema y modo (solo con `catalogo.presentacion`) ───────────────
   pagina = 1;
@@ -93,6 +95,8 @@ export class CatalogoPublicoComponent implements OnInit, OnDestroy {
         if (e?.status === 410) {
           this.cargando = false;
           const motivo = e?.error?.motivo;
+          const w = String(e?.error?.whatsapp || "").replace(/[^0-9]/g, "");
+          this.contactoWhatsapp = w ? `https://wa.me/${w}` : "";
           this.error = motivo === "programado" ? "Este catálogo aún no está disponible." : motivo === "vencido" ? "Este catálogo ya venció." : "Este catálogo no está disponible por ahora.";
         } else this.cargarVitrina();
       },

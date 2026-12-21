@@ -2,6 +2,8 @@
 
   <!-- KCAT-E2: catálogo que recibe pedidos -->
   <app-catalogo-pedido *ngIf="v3" [token]="token" [info]="v3"></app-catalogo-pedido>
+  <!-- KCAT-E4.5: asistente KAI, solo si el comercio lo encendió en este catálogo. -->
+  <app-catalogo-kai *ngIf="v3 && v3.kai" [token]="token" [info]="v3"></app-catalogo-kai>
 
   <!-- Cargando -->
   <div class="vit__estado" *ngIf="cargando">
@@ -19,6 +21,7 @@
     </div>
     <h2 class="pub-h2">{{ error }}</h2>
     <p class="pub-fine">Pídele al vendedor un enlace nuevo.</p>
+    <a class="pub-fine" *ngIf="contactoWhatsapp" [href]="contactoWhatsapp" target="_blank" rel="noopener">Escribir al comercio por WhatsApp</a>
   </div>
 
   <!-- Confirmación -->

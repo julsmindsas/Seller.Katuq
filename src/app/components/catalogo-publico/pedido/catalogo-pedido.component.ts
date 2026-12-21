@@ -72,6 +72,8 @@ export class CatalogoPedidoComponent implements OnInit, OnDestroy {
   private temporizador: ReturnType<typeof setTimeout> | null = null;
   private buscar: ReturnType<typeof setTimeout> | null = null;
   private utm: Record<string, string> = {};
+  /** KCAT-E2.12: link por comercial (`?v=correo`); el servidor lo valida contra los usuarios de la empresa. */
+  private vendedor = "";
 
   constructor(private service: CatalogoPublicoService) {}
 
@@ -82,6 +84,7 @@ export class CatalogoPedidoComponent implements OnInit, OnDestroy {
     this.guardarLS("sesion", this.sesion);
     const params = new URLSearchParams(window.location.search);
     ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach((k) => { const v = params.get(k); if (v) this.utm[k] = v.slice(0, 80); });
+    this.vendedor = (params.get("v") || "").slice(0, 150);
     this.favoritos = new Set(this.leerLS<string[]>("fav") || []);
     const c = this.leerLS<{ nombre: string; telefono: string; email: string; documento: string }>("cliente");
     if (c) { this.nombre = c.nombre || ""; this.telefono = c.telefono || ""; this.email = c.email || ""; this.documento = c.documento || ""; }
@@ -108,7 +111,7 @@ export class CatalogoPedidoComponent implements OnInit, OnDestroy {
   private nuevaSesion(): string { return "s" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); }
 
   private evento(tipo: string, extra: Record<string, unknown> = {}): void {
-    this.service.eventoV3(this.token, { tipo, sessionId: this.sesion, utm: this.utm, ...extra }).subscribe({ error: () => undefined });
+    this.service.eventoV3(this.token, { tipo, sessionId: this.sesion, utm: this.utm, vendedor: this.vendedor || undefined, ...extra }).subscribe({ error: () => undefined });
   }
 
   // ── Catálogo ───────────────────────────────────────────────────────────────
@@ -258,7 +261,7 @@ export class CatalogoPedidoComponent implements OnInit, OnDestroy {
       items: this.lineas.map((l) => ({ productoId: l.producto.productoId, cantidad: l.cantidad })),
       cliente: { nombre: this.nombre.trim(), telefono: this.telefono.trim(), email: this.email.trim(), documento: this.documento.trim() },
       entrega: { modo: this.modoEntrega, ciudad: c ? { cityId: c.cityId, city: c.city, department: c.department } : undefined, direccion: this.direccion.trim(), barrio: this.barrio.trim(), notas },
-      paymentMethodId: this.medioId, checkoutMethod: this.metodo, utm: this.utm, sessionId: this.sesion, confirmarDuplicado,
+      paymentMethodId: this.medioId, checkoutMethod: this.metodo, utm: this.utm, vendedor: this.vendedor || undefined, sessionId: this.sesion, confirmarDuplicado,
       urlRetorno: window.location.href.split("?")[0].replace("http://", "https://"),
     }).subscribe({
       next: (r) => {
