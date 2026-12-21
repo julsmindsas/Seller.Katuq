@@ -29,6 +29,7 @@ import {
   AjusteAlPesoConfigVista,
   AprobacionAutomaticaConfigVista,
   AjusteAlPesoConfigPayload,
+  AjusteAlPesoReporte,
   CorregirPagoPayload,
   CorregirPagoResponse,
   CorreccionPagoConfig,
@@ -113,6 +114,11 @@ export class TreasuryService extends BaseService {
   /** GET /ajuste-al-peso/config — ticket 1452: tolerancias del ajuste al peso; con la bandera apagada, `habilitada: false`. */
   getAjusteAlPesoConfig(): Observable<AjusteAlPesoConfigVista> {
     return this.get<AjusteAlPesoConfigVista>(`${this.base}/ajuste-al-peso/config`);
+  }
+
+  /** GET /adjustments/report — ticket 1452 (1.9): informe mensual del ajuste al peso (mes = AAAA-MM). */
+  getAjusteAlPesoReporte(mes: string): Observable<AjusteAlPesoReporte> {
+    return this.get<AjusteAlPesoReporte>(`${this.base}/adjustments/report?mes=${encodeURIComponent(mes)}`);
   }
 
   /** PUT /ajuste-al-peso/config — ticket 1452: solo Administrador. */

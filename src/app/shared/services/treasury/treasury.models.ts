@@ -92,10 +92,36 @@ export interface AjusteAlPesoConfigVista {
   sobrante?: AjusteAlPesoLado;
   techoPesos?: number;
   techoPorcentaje?: number;
+  cuentas?: AjusteAlPesoCuentasVista;
+}
+
+/** Ticket 1452 (1.8): cuentas contables del ajuste; sin valor por defecto, las confirma el contador. */
+export interface AjusteAlPesoCuentaRecomendada { codigo: string; nombre: string }
+export interface AjusteAlPesoCuentasVista {
+  ajusteFaltante: string | null;
+  ajusteSobrante: string | null;
+  recomendadas?: { ajusteFaltante: AjusteAlPesoCuentaRecomendada; ajusteSobrante: AjusteAlPesoCuentaRecomendada };
+}
+
+/** Ticket 1452 (1.9): GET /adjustments/report?mes=AAAA-MM. */
+export interface AjusteAlPesoReporteItem {
+  paymentId: string; fecha: string; nroPedido: string; orderId: string; tipo: 'faltante' | 'sobrante'; valor: number;
+  origen: 'manual' | 'automatico'; usuario: string; motivo: string; estado: string;
+}
+export interface AjusteAlPesoReporte {
+  success: boolean;
+  mes: string;
+  totales: { faltante: { cantidad: number; valor: number }; sobrante: { cantidad: number; valor: number }; netoAjustado: number; cantidad: number };
+  porDia: Array<{ dia: string; faltante: number; sobrante: number; cantidad: number }>;
+  porUsuario: Array<{ usuario: string; faltante: number; sobrante: number; cantidad: number }>;
+  items: AjusteAlPesoReporteItem[];
+  anulados: { cantidad: number; valor: number; items: AjusteAlPesoReporteItem[] };
+  truncado?: boolean;
 }
 
 /** Ticket 1452: cuerpo de PUT /ajuste-al-peso/config. */
 export interface AjusteAlPesoConfigPayload {
+  cuentas?: { ajusteFaltante?: string | null; ajusteSobrante?: string | null };
   activo?: boolean;
   faltante?: AjusteAlPesoLado;
   sobrante?: AjusteAlPesoLado;
