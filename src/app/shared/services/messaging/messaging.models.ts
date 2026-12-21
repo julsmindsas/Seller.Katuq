@@ -557,7 +557,8 @@ export interface TextoSugerido {
 export type CanalRelacionados = 'whatsapp' | 'instagram' | 'facebook' | 'tiktok';
 
 /** Por qué el servidor une el chat con el abierto. `mismo_telefono` y `misma_ficha` son deducidos al leer; solo `vinculo_manual` lo hizo una persona. */
-export type PorqueRelacionado = 'mismo_telefono' | 'misma_ficha' | 'vinculo_manual';
+/** `mismo_usuario_meta` (ticket 1671): el chat «Sin número» y el del mismo cliente con teléfono, unidos por su identificador de WhatsApp. */
+export type PorqueRelacionado = 'mismo_telefono' | 'misma_ficha' | 'vinculo_manual' | 'mismo_usuario_meta';
 
 export interface AnclaRelacionados {
   tipo: 'telefono' | 'cliente';

@@ -12496,5 +12496,10 @@
     "notificaciones.etapa.errorGanado": "To close it as won, the customer needs a purchase. Do it from the Pipeline.",
     "notificaciones.gestion.filtro.etiquetaContacto": "Customer label",
     "notificaciones.gestion.filtro.etiquetaContactoTodas": "All",
-    "notificaciones.gestion.filtro.etiquetaContactoLimite": "More than 200 customers have this label: showing the first ones."
+    "notificaciones.gestion.filtro.etiquetaContactoLimite": "More than 200 customers have this label: showing the first ones.",
+    "notificaciones.bandeja.relacionados.porque.mismo_usuario_meta": "Same customer: wrote without a number",
+    "notificaciones.chatPedido.ponerEnlace": "Put payment link in the message",
+    "notificaciones.chatPedido.enlaceListo": "Done: the link is in the message box. Check it and send it.",
+    "notificaciones.chatPedido.enlaceVencido": "This order's payment link has expired. Create a new one from the order.",
+    "notificaciones.chatPedido.textoEnlace": "Hi, here is the link to pay your order {{nro}} for {{monto}}: {{enlace}}"
 }

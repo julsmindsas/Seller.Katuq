@@ -12316,5 +12316,10 @@
     "notificaciones.etapa.errorGanado": "Para cerrarla como ganada, el cliente debe tener una compra. Hazlo desde el Pipeline.",
     "notificaciones.gestion.filtro.etiquetaContacto": "Etiqueta del cliente",
     "notificaciones.gestion.filtro.etiquetaContactoTodas": "Todas",
-    "notificaciones.gestion.filtro.etiquetaContactoLimite": "Hay más de 200 clientes con esta etiqueta: se muestran los primeros."
+    "notificaciones.gestion.filtro.etiquetaContactoLimite": "Hay más de 200 clientes con esta etiqueta: se muestran los primeros.",
+    "notificaciones.bandeja.relacionados.porque.mismo_usuario_meta": "Mismo cliente: escribió sin número",
+    "notificaciones.chatPedido.ponerEnlace": "Poner enlace de pago en el mensaje",
+    "notificaciones.chatPedido.enlaceListo": "Listo: el enlace está en el cuadro de mensaje. Revísalo y envíalo.",
+    "notificaciones.chatPedido.enlaceVencido": "El enlace de pago de este pedido venció. Genera uno nuevo desde el pedido.",
+    "notificaciones.chatPedido.textoEnlace": "Hola, aquí está el enlace para pagar tu pedido {{nro}} por {{monto}}: {{enlace}}"
 }

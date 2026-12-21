@@ -12316,5 +12316,10 @@
     "notificaciones.etapa.errorGanado": "Für «Gewonnen» braucht der Kunde einen Kauf. Mach das im Pipeline.",
     "notificaciones.gestion.filtro.etiquetaContacto": "Kunden-Label",
     "notificaciones.gestion.filtro.etiquetaContactoTodas": "Alle",
-    "notificaciones.gestion.filtro.etiquetaContactoLimite": "Mehr als 200 Kunden haben dieses Label: die ersten werden gezeigt."
+    "notificaciones.gestion.filtro.etiquetaContactoLimite": "Mehr als 200 Kunden haben dieses Label: die ersten werden gezeigt.",
+    "notificaciones.bandeja.relacionados.porque.mismo_usuario_meta": "Gleicher Kunde: schrieb ohne Nummer",
+    "notificaciones.chatPedido.ponerEnlace": "Zahlungslink in die Nachricht einfügen",
+    "notificaciones.chatPedido.enlaceListo": "Fertig: Der Link steht im Nachrichtenfeld. Prüfe und sende ihn.",
+    "notificaciones.chatPedido.enlaceVencido": "Der Zahlungslink dieser Bestellung ist abgelaufen. Erstelle in der Bestellung einen neuen.",
+    "notificaciones.chatPedido.textoEnlace": "Hallo, hier ist der Link zur Zahlung deiner Bestellung {{nro}} über {{monto}}: {{enlace}}"
 }

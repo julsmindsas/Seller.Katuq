@@ -7,6 +7,7 @@ import { ChatEtiquetasComponent } from "../../../inbox-core/chat-etiquetas/chat-
 import { ChatGestionComponent } from "../../../inbox-core/chat-gestion/chat-gestion.component";
 import { GestionService, PrioridadChat, ResumenDia } from "../../../../../shared/services/messaging/gestion.service";
 import { ClientConfigService } from "../../../../ventas/clientes/services/client-config.service";
+import { ChatInsercionService } from "../../../inbox-core/chat-insercion.service";
 import { WhatsappInboxService } from "../../../whatsapp-inbox/whatsapp-inbox.service";
 import { BandejaRelacionadosComponent } from "../bandeja-relacionados/bandeja-relacionados.component";
 import { TranslateService } from "@ngx-translate/core";
@@ -353,6 +354,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
     private readonly whatsappSrv: WhatsappInboxService,
     private readonly gestionSrv: GestionService,
     private readonly clientConfig: ClientConfigService,
+    private readonly insercion: ChatInsercionService,
     private readonly loader: LoaderService,
     private readonly translate: TranslateService,
     private readonly enVivoSrv: BandejaEnVivoService,
@@ -395,7 +397,12 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
       this.cargarSesionesBot();
     });
     this.escucharEnVivo();
+    // Ticket 1671: textos que otras piezas (el enlace de pago del pedido) ponen en el cuadro de mensaje.
+    this.desregistrarInsercion = this.insercion.registrar();
+    this.insercion.texto$.pipe(takeUntil(this.destroy$)).subscribe((t) => this.usarSugerencia(t));
   }
+
+  private desregistrarInsercion: (() => void) | null = null;
 
   /**
    * Ticket 1663: «En bot» se saca de las sesiones de Opttia que ya existen (solo lectura): el chat no guarda nada
@@ -592,6 +599,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.desregistrarInsercion?.();
     if (this.temporizadorConfirmacion) clearTimeout(this.temporizadorConfirmacion);
     this.temporizadorConfirmacion = null;
     this.loader.releaseGlobalLoader();
