@@ -29,6 +29,9 @@
                         </small>
                     </div>
                     <div class="pedidos-topbar__actions">
+                        <a class="pedidos-viewtoggle__btn" routerLink="/ventas/suscripciones" *ngIf="!isFromProduction && rolPuedeSuscribir()">
+                            <i class="pi pi-calendar"></i> {{ "Suscripciones" | translate }}
+                        </a>
                         <!-- En produccion la vista siempre la pinta app-list-produccion-orders,
                              asi que el toggle Panel/Tabla no aplica. -->
                         <div class="pedidos-viewtoggle" role="group" aria-label="Cambiar vista"

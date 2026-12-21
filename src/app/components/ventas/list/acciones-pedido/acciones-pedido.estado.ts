@@ -65,6 +65,8 @@ export interface EntradaEstadoAcciones {
   despachoRapido?: boolean;
   /** Por qué este pedido no se puede despachar todavía (en producción, recogida en tienda, ya está en una orden…). */
   despachoRapidoMotivo?: string;
+  /** Tickets 1230 y 1235: el rol puede gestionar suscripciones (Administrador, Vendedor, Tesorero). Ausente o `false`, la acción no existe. */
+  suscripcion?: boolean;
 }
 
 export interface EstadoAccion {
@@ -142,6 +144,9 @@ export function estadoAcciones(e: EntradaEstadoAcciones): EstadoAcciones {
   if (e.despachoRapido === true && !e.produccion && !e.esPOS && !e.despachadoOEntregado) {
     r.quickDispatch = e.despachoRapidoMotivo ? bloqueada(e.despachoRapidoMotivo) : ok();
   }
+
+  // Tickets 1230 y 1235: Suscripción. Fuera de Producción y de los pedidos POS (el servidor tampoco los admite); el resto de reglas las dice el servidor.
+  if (e.suscripcion === true && !e.produccion && !e.esPOS) r.subscription = ok();
 
   // ── Pie ───────────────────────────────────────────────────────────────────
   if (e.puedeEliminar && !e.produccion) r.deleteOrder = ok();

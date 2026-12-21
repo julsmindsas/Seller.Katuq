@@ -68,6 +68,8 @@ export const PLAN_ACCIONES: Record<AccionEjecutable, PasoAccion> = {
   changeCustomer:     { metodo: 'abrirCambiarCliente',         plantilla: null,                    cerrar: true },
   // D-624 (ticket 1473): lleva a Envíos con la ventana «Generar orden de envío» abierta y este pedido cargado.
   quickDispatch:      { metodo: 'abrirDespachoRapido',         plantilla: null,                    cerrar: true },
+  // Tickets 1230 y 1235: abre la ventana «Suscripción» de este pedido.
+  subscription:       { metodo: 'abrirSuscripcion',            plantilla: null,                    cerrar: true },
   // El ternario de hoy (`revisadoParaProduccion ? quitarRevision : marcarComoRevisado`) envuelto en un método.
   reviewMark:         { metodo: 'marcarOQuitarRevision',       plantilla: null,                    cerrar: true,
                         envuelve: ['marcarComoRevisado', 'quitarRevision'] },

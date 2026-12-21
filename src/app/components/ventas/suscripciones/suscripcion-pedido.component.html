@@ -1,0 +1,78 @@
+<!-- Suscripción desde un pedido (tickets 1230 y 1235). Clases con prefijo sus- (ninguna lleva «p-»). -->
+<div class="sus-modal" role="dialog" aria-labelledby="sus-titulo">
+  <header class="sus-cabeza">
+    <div class="sus-titulos">
+      <span class="sus-eyebrow">Pedido {{ numeroPedido ? '#' + numeroPedido : '' }}</span>
+      <h2 id="sus-titulo" class="sus-titulo">Suscripción</h2>
+      <span class="sus-sub">Repite este pedido en las fechas que elijas. Cada entrega se crea sola ese día.</span>
+    </div>
+    <button type="button" class="sus-cerrar-x" aria-label="Cerrar" [disabled]="guardando" (click)="cerrar()">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </header>
+
+  <div class="sus-cuerpo">
+    <label class="sus-etiqueta" for="sus-frecuencia">Cada cuánto</label>
+    <select id="sus-frecuencia" class="sus-campo" [(ngModel)]="frecuencia" (ngModelChange)="cambiar()">
+      <option *ngFor="let f of frecuencias" [value]="f.id">{{ f.texto }}</option>
+    </select>
+
+    <ng-container *ngIf="!conFechasExactas">
+      <label class="sus-etiqueta" for="sus-desde">Primera entrega</label>
+      <input id="sus-desde" class="sus-campo" type="date" [(ngModel)]="desde" (ngModelChange)="cambiar()">
+
+      <div class="sus-opciones" role="radiogroup" aria-label="Hasta cuándo">
+        <label class="sus-opcion"><input type="radio" name="sus-modo" value="cantidad" [(ngModel)]="modo" (ngModelChange)="cambiar()"> Número de entregas</label>
+        <label class="sus-opcion"><input type="radio" name="sus-modo" value="rango" [(ngModel)]="modo" (ngModelChange)="cambiar()"> Hasta una fecha</label>
+      </div>
+      <ng-container *ngIf="modo === 'cantidad'">
+        <label class="sus-etiqueta" for="sus-entregas">Entregas</label>
+        <input id="sus-entregas" class="sus-campo" type="number" min="1" max="52" inputmode="numeric" [(ngModel)]="entregas" (ngModelChange)="cambiar()">
+      </ng-container>
+      <ng-container *ngIf="modo === 'rango'">
+        <label class="sus-etiqueta" for="sus-hasta">Hasta</label>
+        <input id="sus-hasta" class="sus-campo" type="date" [(ngModel)]="hasta" (ngModelChange)="cambiar()">
+      </ng-container>
+    </ng-container>
+
+    <ng-container *ngIf="conFechasExactas">
+      <label class="sus-etiqueta" for="sus-fechas">Fechas de entrega</label>
+      <textarea id="sus-fechas" class="sus-campo sus-campo--area" rows="3" placeholder="2027-03-05, 2027-03-19, 2027-04-02" [(ngModel)]="fechasTexto" (ngModelChange)="cambiar()"></textarea>
+      <span class="sus-ayuda">Año-mes-día, separadas por coma o por espacio. Todas desde mañana en adelante.</span>
+    </ng-container>
+
+    <ng-container *ngIf="pedirFormaDePago">
+      <label class="sus-etiqueta" for="sus-pago">Forma de pago de las entregas</label>
+      <select id="sus-pago" class="sus-campo" [(ngModel)]="formaDePago" (ngModelChange)="cambiar()">
+        <option value="">Elige una</option>
+        <option *ngFor="let f of formasManuales" [value]="f">{{ f }}</option>
+      </select>
+    </ng-container>
+    <ng-container *ngIf="pedirBodega">
+      <label class="sus-etiqueta" for="sus-bodega">Bodega de la que salen las entregas</label>
+      <input id="sus-bodega" class="sus-campo" type="text" placeholder="BOD-001" autocomplete="off" [(ngModel)]="bodegaId" (ngModelChange)="cambiar()">
+    </ng-container>
+
+    <div class="sus-aviso sus-aviso--error" role="alert" *ngIf="error"><span class="sus-aviso-texto">{{ error }}</span></div>
+
+    <section class="sus-vista" *ngIf="vista" aria-live="polite">
+      <h3 class="sus-sub-titulo">{{ vista.entregas.length }} entregas · {{ vista.cliente }}</h3>
+      <ul class="sus-lineas">
+        <li *ngFor="let l of vista.lineas">{{ l.cantidad }} × {{ l.titulo }}</li>
+      </ul>
+      <ol class="sus-fechas">
+        <li *ngFor="let e of vista.entregas; trackBy: trackFecha">
+          <span class="sus-fecha">{{ e.fecha }}</span><span class="sus-valor">{{ pesos(e.valor) }}</span>
+        </li>
+      </ol>
+      <div class="sus-total"><span>Total de la suscripción</span><strong>{{ pesos(vista.total) }}</strong></div>
+      <div class="sus-aviso sus-aviso--info"><span class="sus-aviso-texto">{{ vista.aviso }}</span></div>
+    </section>
+  </div>
+
+  <footer class="sus-pie">
+    <button type="button" class="sus-btn sus-btn--sec" [disabled]="guardando" (click)="cerrar()">Cancelar</button>
+    <button type="button" class="sus-btn sus-btn--sec" *ngIf="!vista" [disabled]="calculando" (click)="calcular()">{{ calculando ? 'Calculando…' : 'Ver entregas' }}</button>
+    <button type="button" class="sus-btn" *ngIf="vista" [disabled]="guardando" (click)="confirmar()">{{ guardando ? 'Creando…' : 'Crear suscripción' }}</button>
+  </footer>
+</div>

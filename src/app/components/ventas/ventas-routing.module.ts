@@ -9,6 +9,7 @@ import { ClientesListaComponent } from "./clientes/lista/clientes-lista.componen
 import { ClientesCorporativosComponent } from "./clientes/corporativos/clientes-corporativos.component";
 import { CargaVentasComponent } from "./carga-ventas/carga-ventas.component";
 import { PosComponent } from "./pos2/pos.component";
+import { SuscripcionesListaComponent } from "./suscripciones/suscripciones-lista.component";
 
 const routes: Routes = [
   {
@@ -28,6 +29,11 @@ const routes: Routes = [
   {
     path: "pedidos",
     component: ListOrdersComponent,
+  },
+  {
+    // Tickets 1230 y 1235: suscripciones de los pedidos (botón en Todos los pedidos; sin entrada nueva en el menú).
+    path: "suscripciones",
+    component: SuscripcionesListaComponent,
   },
   {
     path: "clienteslista",

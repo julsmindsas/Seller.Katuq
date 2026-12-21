@@ -155,3 +155,11 @@ test('fuera de Producción las 16 fijas son siempre visibles, sean cuales sean l
   assert.deepEqual(bloqueadas(peor).sort(), ['billingData', 'changeSeller', 'discount', 'editAddress', 'editProducts', 'notes', 'taxes']);
   for (const id of bloqueadas(peor)) assert(peor[id].motivo, `${id} sin motivo`);
 });
+
+test('Suscripción (tickets 1230 y 1235): solo con el rol, fuera de Producción y de POS', () => {
+  assert.equal(estadoAcciones(base()).subscription.visible, false, 'sin rol no se ve');
+  assert.deepEqual(estadoAcciones(base({ suscripcion: true })).subscription, { visible: true, habilitada: true });
+  assert.deepEqual(contextoVisible(estadoAcciones(base({ suscripcion: true }))), ['subscription']);
+  assert.equal(estadoAcciones(base({ suscripcion: true, produccion: true })).subscription.visible, false);
+  assert.equal(estadoAcciones(base({ suscripcion: true, esPOS: true })).subscription.visible, false);
+});
