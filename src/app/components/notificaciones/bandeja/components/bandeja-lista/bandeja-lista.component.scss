@@ -693,3 +693,26 @@ $canal-tiktok-fondo: #eef0f3;
     pointer-events: none;
   }
 }
+
+// Ticket 1663: estados de la fila (pospuesto, prioridad, fijado, ventana cerrada, número) y chat marcado.
+.bj-fila__estados { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.bj-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 1px 8px;
+  border-radius: 20px;
+  background: var(--ds-chip-bg);
+  color: var(--ds-body);
+  font-size: 11px !important;
+  font-weight: 700;
+  letter-spacing: normal;
+  i { color: inherit; font-size: 11px !important; }
+  &--alta { background: var(--ds-err-soft); color: var(--ds-err); }
+  &--pospuesto { background: var(--ds-warn-soft); color: var(--ds-warn); }
+  &--ventana { background: var(--ds-warn-soft); color: var(--ds-warn); }
+  &--anclada, &--marca { background: var(--ds-accent-soft); color: var(--ds-accent-ink); }
+}
+.bj-fila.is-marcada { background: var(--ds-accent-soft); }
+.bj-hoy { margin: 6px 14px 0; color: var(--ds-muted); font-size: 12px !important; font-weight: 700; letter-spacing: normal; }

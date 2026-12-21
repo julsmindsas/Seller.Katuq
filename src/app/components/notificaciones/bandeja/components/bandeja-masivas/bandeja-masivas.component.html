@@ -1,0 +1,71 @@
+<section class="ms" role="region" [attr.aria-label]="'notificaciones.gestion.masivas.titulo' | translate">
+  <div class="ms__cabeza">
+    <span class="ms__titulo">{{ 'notificaciones.gestion.masivas.titulo' | translate }}</span>
+    <button type="button" class="ms__cerrar" [attr.aria-label]="'comun.cerrar' | translate" (click)="cerrar.emit()">
+      <i class="fa fa-times" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div class="ms__origen" role="group">
+    <button type="button" class="ms__opcion" [class.is-activo]="origen === 'marcados'" [attr.aria-pressed]="origen === 'marcados'" (click)="cambiarOrigen('marcados')">
+      {{ 'notificaciones.gestion.masivas.marcados' | translate: { n: ids.length } }}
+    </button>
+    <button type="button" class="ms__opcion" [class.is-activo]="origen === 'viejos'" [attr.aria-pressed]="origen === 'viejos'" (click)="cambiarOrigen('viejos')">
+      {{ 'notificaciones.gestion.masivas.viejos' | translate }}
+    </button>
+  </div>
+
+  <label class="ms__campo" *ngIf="origen === 'viejos'">
+    <span class="ms__etiqueta">{{ 'notificaciones.gestion.masivas.dias' | translate }}</span>
+    <input type="number" class="ms__control" min="1" max="365" [(ngModel)]="dias" name="ms-dias" (ngModelChange)="limpiar()" />
+  </label>
+
+  <label class="ms__campo">
+    <span class="ms__etiqueta">{{ 'notificaciones.gestion.masivas.accion' | translate }}</span>
+    <select class="ms__control" [(ngModel)]="accion" name="ms-accion" (ngModelChange)="limpiar()">
+      <option *ngFor="let a of acciones" [value]="a">{{ (a === 'cerrar' ? 'notificaciones.gestion.masivas.acciones.cerrar' : a === 'pasar' ? 'notificaciones.gestion.masivas.acciones.pasar' : a === 'etiquetar' ? 'notificaciones.gestion.masivas.acciones.etiquetar' : 'notificaciones.gestion.masivas.acciones.quitar_etiqueta') | translate }}</option>
+    </select>
+  </label>
+
+  <label class="ms__campo" *ngIf="accion === 'cerrar'">
+    <span class="ms__etiqueta">{{ 'notificaciones.gestion.masivas.motivo' | translate }}</span>
+    <select class="ms__control" [(ngModel)]="motivo" name="ms-motivo" (ngModelChange)="limpiar()">
+      <option value="">{{ 'notificaciones.gestion.masivas.elegir' | translate }}</option>
+      <option *ngFor="let m of motivos" [value]="m">{{ m }}</option>
+    </select>
+  </label>
+  <label class="ms__campo" *ngIf="accion === 'pasar'">
+    <span class="ms__etiqueta">{{ 'notificaciones.gestion.masivas.persona' | translate }}</span>
+    <select class="ms__control" [(ngModel)]="email" name="ms-email" (ngModelChange)="limpiar()">
+      <option value="">{{ 'notificaciones.gestion.masivas.elegir' | translate }}</option>
+      <option *ngFor="let a of asesores" [value]="a.email">{{ a.nombre || a.email }}</option>
+    </select>
+  </label>
+  <label class="ms__campo" *ngIf="accion === 'etiquetar' || accion === 'quitar_etiqueta'">
+    <span class="ms__etiqueta">{{ 'notificaciones.gestion.masivas.etiqueta' | translate }}</span>
+    <select class="ms__control" [(ngModel)]="etiqueta" name="ms-etiqueta" (ngModelChange)="limpiar()">
+      <option value="">{{ 'notificaciones.gestion.masivas.elegir' | translate }}</option>
+      <option *ngFor="let e of etiquetas" [value]="e.id">{{ e.nombre }}</option>
+    </select>
+  </label>
+
+  <button type="button" class="ms__btn ms__btn--sec" *ngIf="!vista" [disabled]="!puedePreparar" (click)="preparar()">
+    {{ 'notificaciones.gestion.masivas.vistaPrevia' | translate }}
+  </button>
+
+  <div class="ms__vista" *ngIf="vista" role="status">
+    <p class="ms__texto">{{ 'notificaciones.gestion.masivas.alcanza' | translate: { n: vista.alcanzados, total: vista.total } }}</p>
+    <p class="ms__texto ms__texto--aviso" *ngIf="vista.pasaElTope">{{ 'notificaciones.gestion.masivas.tope' | translate: { n: vista.tope } }}</p>
+    <div class="ms__acciones">
+      <button type="button" class="ms__btn ms__btn--fuerte" [disabled]="ocupado || vista.alcanzados < 1" (click)="confirmar()">
+        {{ 'notificaciones.gestion.masivas.confirmar' | translate: { n: vista.alcanzados } }}
+      </button>
+      <button type="button" class="ms__btn ms__btn--sec" [disabled]="ocupado" (click)="limpiar()">{{ 'comun.cancelar' | translate }}</button>
+    </div>
+  </div>
+
+  <p class="ms__texto ms__texto--ok" role="status" *ngIf="resultado">
+    {{ 'notificaciones.gestion.masivas.resultado' | translate: { hechos: resultado.hechos, fallidos: resultado.fallidos } }}
+  </p>
+  <p class="ms__texto ms__texto--error" role="alert" *ngIf="error">{{ error }}</p>
+</section>

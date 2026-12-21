@@ -1,0 +1,144 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import { BaseService } from '../base.service';
+
+/** Ticket 1663: prioridad de un chat (normal = sin marca). */
+export type PrioridadChat = 'alta' | 'normal' | 'baja';
+
+export interface PospuestoChat {
+  hasta: string;
+  nota?: string;
+  por: string;
+  nombre: string;
+}
+
+/** Ticket 1663: cifras de hoy del asesor. */
+export interface ResumenDia {
+  abiertos: number;
+  respondidos: number;
+  cerrados: number;
+  pasados: number;
+  pospuestos: number;
+  desde: string;
+}
+
+export type AccionMasiva = 'cerrar' | 'pasar' | 'etiquetar' | 'quitar_etiqueta';
+
+/** Datos de una acción masiva: motivo (cerrar), persona o cola (pasar), etiqueta (etiquetar). */
+export interface DatosMasiva {
+  motivo?: string;
+  email?: string;
+  colaId?: string;
+  etiqueta?: string;
+}
+
+/** Qué chats alcanza: una lista de ids o un filtro (nunca los dos). */
+export interface SeleccionMasiva {
+  ids?: string[];
+  filtro?: { sinAsignar?: boolean; sinActividadDias?: number; cola?: string; canal?: string };
+}
+
+export interface VistaPreviaMasiva {
+  accion: AccionMasiva;
+  total: number;
+  alcanzados: number;
+  tope: number;
+  pasaElTope: boolean;
+  omitidos: number;
+  muestra: { id: string; conDueno: boolean; canal: string }[];
+}
+
+export interface ResultadoMasiva {
+  hechos: number;
+  sinCambio: number;
+  fallidos: number;
+  total: number;
+  errores: { id: string; code: string }[];
+}
+
+export interface RegistroMasiva {
+  id: string;
+  accion: AccionMasiva;
+  por: string;
+  nombre: string;
+  en: string;
+  total: number;
+  hechos: number;
+  fallidos: number;
+  via: 'lista' | 'filtro';
+}
+
+/** Ticket 1663: «Retomar» de un chat de WhatsApp. */
+export interface VistaRetomar {
+  disponible: boolean;
+  motivo?: string;
+  plantilla?: string;
+  idioma?: string;
+  costoCOP?: number | null;
+  cobra?: 'saldo' | 'meta';
+}
+
+export interface ConfigRetomar {
+  plantilla: string;
+  idioma: string;
+  categoria: 'UTILITY' | 'MARKETING';
+}
+
+/**
+ * Gestión de la bandeja (tickets 1663 y siguientes): rutas de `/v1/messaging/atencion` que se suman a las de
+ * `AtencionService`. El servidor decide los permisos (403).
+ */
+@Injectable({ providedIn: 'root' })
+export class GestionService extends BaseService {
+  private readonly base = '/v1/messaging/atencion';
+
+  constructor(http: HttpClient) {
+    super(http);
+  }
+
+  posponer(threadId: string, hasta: string, nota?: string): Observable<{ threadId: string; pospuesto: PospuestoChat }> {
+    return this.post(`${this.base}/threads/${encodeURIComponent(threadId)}/posponer`, { hasta, ...(nota ? { nota } : {}) });
+  }
+
+  reactivar(threadId: string): Observable<{ threadId: string; pospuesto: null }> {
+    return this.post(`${this.base}/threads/${encodeURIComponent(threadId)}/reactivar`, {});
+  }
+
+  prioridad(threadId: string, valor: PrioridadChat): Observable<{ threadId: string; prioridad: PrioridadChat }> {
+    return this.put(`${this.base}/threads/${encodeURIComponent(threadId)}/prioridad`, { valor });
+  }
+
+  fijar(threadId: string, fijar: boolean): Observable<{ fijados: string[] }> {
+    return this.put(`${this.base}/yo/fijados`, { threadId, fijar });
+  }
+
+  resumenDia(): Observable<ResumenDia> {
+    return this.getSinLoader<ResumenDia>(`${this.base}/resumen-dia`);
+  }
+
+  masivaPreparar(accion: AccionMasiva, seleccion: SeleccionMasiva, datos: DatosMasiva): Observable<VistaPreviaMasiva> {
+    return this.post(`${this.base}/masivas/preparar`, { accion, ...seleccion, datos });
+  }
+
+  masivaEjecutar(accion: AccionMasiva, seleccion: SeleccionMasiva, datos: DatosMasiva, esperados: number): Observable<ResultadoMasiva> {
+    return this.post(`${this.base}/masivas/ejecutar`, { accion, ...seleccion, datos, confirmar: true, esperados });
+  }
+
+  masivasRegistro(): Observable<{ items: RegistroMasiva[] }> {
+    return this.get(`${this.base}/masivas`);
+  }
+
+  retomarConfig(): Observable<{ retomar: ConfigRetomar | null }> {
+    return this.get(`${this.base}/retomar`);
+  }
+
+  guardarRetomar(config: Partial<ConfigRetomar> | null): Observable<{ retomar: ConfigRetomar | null }> {
+    return this.put(`${this.base}/retomar`, config === null ? { plantilla: null } : config);
+  }
+
+  retomarVista(threadId: string): Observable<VistaRetomar> {
+    return this.getSinLoader<VistaRetomar>(`${this.base}/threads/${encodeURIComponent(threadId)}/retomar`);
+  }
+}

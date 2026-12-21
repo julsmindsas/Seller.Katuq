@@ -10,6 +10,7 @@ import { WhatsappInboxPiezasModule } from "../whatsapp-inbox/whatsapp-inbox-piez
 import { BandejaRoutingModule } from "./bandeja-routing.module";
 import { BandejaShellComponent } from "./components/bandeja-shell/bandeja-shell.component";
 import { BandejaListaComponent } from "./components/bandeja-lista/bandeja-lista.component";
+import { BandejaMasivasComponent } from "./components/bandeja-masivas/bandeja-masivas.component";
 import { BandejaEquipoComponent } from "./components/bandeja-equipo/bandeja-equipo.component";
 import { BandejaColaEditorComponent } from "./components/bandeja-cola-editor/bandeja-cola-editor.component";
 import { BandejaMotivosComponent } from "./components/bandeja-motivos/bandeja-motivos.component";
@@ -31,6 +32,7 @@ import { BandejaPuestaMarchaComponent } from "./components/bandeja-puesta-marcha
   declarations: [
     BandejaShellComponent,
     BandejaListaComponent,
+    BandejaMasivasComponent,
     BandejaEquipoComponent,
     BandejaColaEditorComponent,
     BandejaMotivosComponent,

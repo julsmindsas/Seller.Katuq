@@ -230,6 +230,12 @@
         [fijada]="fijadaInforme"
         [sinResponderServidor]="sinResponderServidor"
         [objetivoRespuesta]="objetivoRespuesta"
+        [resumenDia]="resumenDia"
+        [sesionesBot]="sesionesBot"
+        [motivosCierre]="motivosCierre"
+        [fijados]="fijados"
+        [esCoordinador]="coordina"
+        (masivaHecha)="alCambiarGestion()"
         [canalesSinConectar]="ajustesVisible ? canalesSinConectar : []"
         [rutaConectar]="rutaAjustes"
         (colaChange)="elegirCola($event)"
@@ -283,6 +289,20 @@
           (guardar)="etiquetarChat($event)"
           (abrio)="alAbrirPanel('etiquetas')"
         ></app-chat-etiquetas>
+        <app-chat-gestion
+          [threadId]="threadIdAbierto"
+          [canal]="seleccion?.canal || 'whatsapp'"
+          [cerrado]="cerradoAbierto"
+          [pospuestoHasta]="pospuestoHastaAbierto"
+          [pospuestoNota]="pospuestoNotaAbierto"
+          [prioridad]="prioridadAbierta"
+          [anclado]="ancladoAbierto"
+          [phoneHash]="relCanal === 'whatsapp' ? relHash : null"
+          [lineId]="relLineId"
+          [ventanaCerrada]="ventanaCerradaAbierta"
+          (cambio)="alCambiarGestion()"
+          (abrio)="alAbrirPanel('gestion')"
+        ></app-chat-gestion>
         <app-chat-ayuda
           [threadId]="threadIdAbierto"
           [resultado]="resultadoUso"

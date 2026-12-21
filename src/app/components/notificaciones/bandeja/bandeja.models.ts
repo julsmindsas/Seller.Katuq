@@ -44,6 +44,11 @@ interface ConversacionBase {
   cerradoPorNombre?: string;
   /** Fase E (D-728): ids de etiqueta vigentes del catálogo. */
   etiquetas?: string[];
+  /** Ticket 1663: pospuesto hasta esta hora (ISO) y su nota; ausente = no está pospuesto. */
+  pospuestoHasta?: string;
+  pospuestoNota?: string;
+  /** Ticket 1663: prioridad marcada por el equipo; ausente = normal. */
+  prioridad?: "alta" | "baja";
   /**
    * Desde cuándo el cliente espera a una persona (ISO), según el hilo de atención; `null` = nadie espera (hubo un
    * saliente, de una persona o de Opttia, o el chat se cerró; tras un traspaso de Opttia el servidor lo vuelve a
@@ -97,6 +102,10 @@ export interface FiltroBandeja {
    * plantilla (ver `esVentanaPorVencer`). Solo cuenta en «Abiertos».
    */
   ventanaPorVencer: boolean;
+  /** Ticket 1663: vista «En bot», chats que hoy atiende Opttia (sesiones del bot, solo lectura). Solo en «Abiertos». */
+  enBot: boolean;
+  /** Ticket 1663: vista «Pospuestos», chats con recordatorio. Solo en «Abiertos»; los demás los esconden hasta que vuelven. */
+  pospuestos: boolean;
   /** Búsqueda por nombre. */
   busqueda: string;
   /** Solo quien coordina: correo del asesor, 'sin-asignar' o null (todos). */
@@ -129,6 +138,8 @@ export const FILTRO_BANDEJA_VACIO: FiltroBandeja = {
   enCurso: false,
   esperaLarga: false,
   ventanaPorVencer: false,
+  enBot: false,
+  pospuestos: false,
   busqueda: "",
   asesor: null,
   colaId: null,

@@ -168,6 +168,8 @@ export interface YoAtencion {
    * la lista no muestra la espera.
    */
   minutosSinResponder?: number;
+  /** Ticket 1663: hilos que esta persona fijó arriba de su lista (hasta 10). */
+  fijados?: string[];
 }
 
 /** Ticket 1671: lo que queda del cupo mensual de la ayuda de Opttia. `null` y `null` = el plan no tiene tope. */
