@@ -53,6 +53,16 @@ import { mensajeDeError } from './tat-util';
       <p class="tat-nota" *ngIf="!rep.noSaleReasons.length">Sin visitas «no venta» en el rango.</p>
     </section>
 
+    <section class="cfg-card" *ngIf="com">
+      <div class="tat-fila tat-fila--entre"><p class="cfg-card__titulo">Comisiones del período</p>
+        <button class="cfg-btn cfg-btn--sec" type="button" (click)="excelComisiones()">Descargar Excel de comisiones</button></div>
+      <p class="tat-nota" *ngIf="!com.hasSchemes">Todavía no hay esquemas de comisión. El administrador los crea en Configurar rutas → Comisiones.</p>
+      <p class="tat-nota">Es un cálculo de reporte (base: {{ com.base === 'collected' ? 'lo recaudado' : 'venta neta' }}); no genera movimientos contables ni de nómina.</p>
+      <div class="tat-tabla-caja"><table class="tat-tabla"><thead><tr><th>Vendedor</th><th>Ventas</th><th>Devoluciones</th><th>Venta neta</th><th>Recaudado</th><th>Comisión</th></tr></thead>
+        <tbody><tr *ngFor="let c of com.sellers"><td>{{ c.sellerName }}</td><td>{{ cop(c.sales) }}</td><td>{{ cop(c.returns) }}</td><td>{{ cop(c.net) }}</td><td>{{ cop(c.collected) }}</td><td><strong>{{ cop(c.commission) }}</strong></td></tr>
+          <tr *ngIf="com.sellers.length"><td><strong>Total</strong></td><td>{{ cop(com.totals.sales) }}</td><td>{{ cop(com.totals.returns) }}</td><td>{{ cop(com.totals.net) }}</td><td>{{ cop(com.totals.collected) }}</td><td><strong>{{ cop(com.totals.commission) }}</strong></td></tr></tbody></table></div>
+    </section>
+
     <section class="cfg-card"><p class="cfg-card__titulo">Liquidaciones</p>
       <div class="tat-tabla-caja"><table class="tat-tabla"><thead><tr><th>Fecha</th><th>Ruta</th><th>Vendedor</th><th>Estado</th><th></th></tr></thead>
         <tbody><tr *ngFor="let s of liqs"><td>{{ s.date }}</td><td>{{ s.routeName }}</td><td>{{ s.sellerName }}</td><td>{{ estado(s.status) }}</td>
@@ -62,7 +72,7 @@ import { mensajeDeError } from './tat-util';
 </div>`,
 })
 export class TableroComponent implements OnInit {
-  b: any = null; al: any = null; rep: any = null; liqs: any[] = []; error = '';
+  com: any = null; b: any = null; al: any = null; rep: any = null; liqs: any[] = []; error = '';
   hasta = new Date().toISOString().slice(0, 10); desde = this.hasta; cop = cop;
   constructor(private tat: VentasTatService) {}
   ngOnInit(): void { this.cargar(); }
@@ -73,7 +83,18 @@ export class TableroComponent implements OnInit {
     this.tat.board(q).subscribe({ next: (r) => (this.b = r), error: (e) => (this.error = mensajeDeError(e)) });
     this.tat.alerts().subscribe((r) => (this.al = r));
     this.tat.reports(q).subscribe((r) => (this.rep = r));
+    this.tat.commissions(q).subscribe((r) => (this.com = r), () => (this.com = null));
     this.tat.settlements(q).subscribe((r) => (this.liqs = r.settlements || []));
+  }
+  excelComisiones(): void {
+    this.tat.commissionsExport({ from: this.desde, to: this.hasta }).subscribe({
+      next: (r) => {
+        const wb = XLSX.utils.book_new();
+        for (const h of r.sheets) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([h.columns, ...h.rows]), String(h.name).slice(0, 31));
+        XLSX.writeFile(wb, `comisiones-${this.desde}-${this.hasta}.xlsx`);
+      },
+      error: (e) => (this.error = mensajeDeError(e)),
+    });
   }
   excel(): void {
     this.tat.boardExport({ from: this.desde, to: this.hasta }).subscribe({

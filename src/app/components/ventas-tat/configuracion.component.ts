@@ -41,6 +41,7 @@ import { mensajeDeError } from './tat-util';
     <p class="cfg-card__titulo">Alertas al supervisor</p>
     <div class="tat-fila">
       <label class="tat-nota"><input type="checkbox" [(ngModel)]="cfg.alerts.enabled"> Alertas encendidas</label>
+      <label class="tat-nota"><input type="checkbox" [(ngModel)]="cfg.alerts.bell"> Avisar al supervisor en la campana (solo a tu equipo, nunca a los clientes)</label>
       <div class="tat-campo"><label for="a1">Tienda sin compra en (días)</label><input id="a1" type="number" [(ngModel)]="cfg.alerts.staleDays"></div>
       <div class="tat-campo"><label for="a2">Aviso si va por debajo de (% de la meta)</label><input id="a2" type="number" [(ngModel)]="cfg.alerts.belowGoalPct"></div>
     </div>
@@ -114,10 +115,41 @@ import { mensajeDeError } from './tat-util';
     <div class="tat-tabla-caja"><table class="tat-tabla"><thead><tr><th>Vendedor / ruta</th><th>Período</th><th>Valor</th><th>Desde</th><th></th></tr></thead>
       <tbody><tr *ngFor="let t of metas"><td>{{ t.sellerEmail || t.routeId }}</td><td>{{ t.period }}</td><td>{{ cop(t.amount) }}</td><td>{{ t.startDate }}</td><td><button class="cfg-btn cfg-btn--sec" type="button" (click)="borrarMeta(t.id)">Quitar</button></td></tr></tbody></table></div>
   </section>
+  <section class="cfg-card" *ngIf="tab==='comisiones' && cfg">
+    <p class="cfg-card__titulo">Comisiones</p>
+    <p class="tat-nota">Es un cálculo de reporte: no crea movimientos contables ni de nómina. Se descuentan los pedidos anulados y las devoluciones. Si varios esquemas aplican a la misma persona, gana el más específico (vendedor y ruta, luego vendedor, luego ruta, luego todos).</p>
+    <div class="tat-campo"><label for="cb">Se calcula sobre</label><select id="cb" [(ngModel)]="cfg.commissions.base"><option value="net">Venta neta (ventas menos devoluciones)</option><option value="collected">Lo recaudado</option></select></div>
+    <div class="tat-tarjeta" *ngFor="let m of cfg.commissions.schemes; let i = index">
+      <div class="tat-fila">
+        <div class="tat-campo"><label [attr.for]="'cm1'+i">Nombre</label><input [id]="'cm1'+i" [(ngModel)]="m.name"></div>
+        <div class="tat-campo"><label [attr.for]="'cm2'+i">Tipo</label><select [id]="'cm2'+i" [(ngModel)]="m.type"><option value="percent">Porcentaje fijo</option><option value="scale">Escala por cumplimiento de meta</option></select></div>
+        <div class="tat-campo" *ngIf="m.type==='percent'"><label [attr.for]="'cm3'+i">Porcentaje</label><input [id]="'cm3'+i" type="number" min="0" max="100" [(ngModel)]="m.percent"></div>
+        <div class="tat-campo" *ngIf="m.type==='scale'"><label [attr.for]="'cm4'+i">Período de la meta</label><select [id]="'cm4'+i" [(ngModel)]="m.period"><option value="day">Día</option><option value="week">Semana</option><option value="month">Mes</option></select></div>
+      </div>
+      <div class="tat-fila">
+        <div class="tat-campo"><label [attr.for]="'cm5'+i">Vendedor (opcional)</label><select [id]="'cm5'+i" [(ngModel)]="m.sellerEmail"><option value="">Todos</option><option *ngFor="let u of gente" [value]="u.email">{{ u.name }}</option></select></div>
+        <div class="tat-campo"><label [attr.for]="'cm6'+i">Ruta (opcional)</label><select [id]="'cm6'+i" [(ngModel)]="m.routeId"><option value="">Todas</option><option *ngFor="let r of rutas" [value]="r.id">{{ r.name }}</option></select></div>
+        <div class="tat-campo" *ngIf="cfg.commissions.base==='net'"><label [attr.for]="'cm7'+i">Categoría (opcional)</label><input [id]="'cm7'+i" [(ngModel)]="m.category" placeholder="Ej.: Ramos"></div>
+      </div>
+      <div *ngIf="m.type==='scale'" class="tat-col">
+        <p class="tat-nota">Tramos: desde qué % de cumplimiento de la meta se paga qué % de comisión.</p>
+        <div class="tat-fila" *ngFor="let t of m.scale; let j = index">
+          <div class="tat-campo"><label [attr.for]="'ct1'+i+'_'+j">Desde (% de la meta)</label><input [id]="'ct1'+i+'_'+j" type="number" min="0" [(ngModel)]="t.fromPct"></div>
+          <div class="tat-campo"><label [attr.for]="'ct2'+i+'_'+j">Paga (% de comisión)</label><input [id]="'ct2'+i+'_'+j" type="number" min="0" max="100" [(ngModel)]="t.percent"></div>
+          <button class="cfg-btn cfg-btn--sec" type="button" (click)="m.scale.splice(j,1)">Quitar tramo</button>
+        </div>
+        <button class="cfg-btn cfg-btn--sec" type="button" (click)="m.scale.push({fromPct: 0, percent: 0})">Agregar tramo</button>
+      </div>
+      <div class="tat-fila"><label class="tat-nota"><input type="checkbox" [(ngModel)]="m.active"> Activo</label>
+        <button class="cfg-btn cfg-btn--sec" type="button" (click)="cfg.commissions.schemes.splice(i,1)">Quitar esquema</button></div>
+    </div>
+    <div class="tat-fila"><button class="cfg-btn cfg-btn--sec" type="button" (click)="nuevoEsquema()">Agregar esquema</button>
+      <button class="cfg-btn" type="button" (click)="guardarComisiones()">Guardar comisiones</button></div>
+  </section>
 </div>`,
 })
 export class ConfiguracionComponent implements OnInit {
-  tabs = [{ id: 'legal', nombre: 'Aviso legal' }, { id: 'reglas', nombre: 'Reglas' }, { id: 'motivos', nombre: 'Motivos' }, { id: 'rutas', nombre: 'Rutas' }, { id: 'plan', nombre: 'Plan de visitas' }, { id: 'metas', nombre: 'Metas' }];
+  tabs = [{ id: 'legal', nombre: 'Aviso legal' }, { id: 'reglas', nombre: 'Reglas' }, { id: 'motivos', nombre: 'Motivos' }, { id: 'rutas', nombre: 'Rutas' }, { id: 'plan', nombre: 'Plan de visitas' }, { id: 'metas', nombre: 'Metas' }, { id: 'comisiones', nombre: 'Comisiones' }];
   tab = 'legal'; cfg: any = null; error = ''; legalOk = false; cop = cop;
   rutas: any[] = []; gente: any[] = []; bodegas: any[] = []; metas: any[] = [];
   dias = [{ n: 1, t: 'Lun' }, { n: 2, t: 'Mar' }, { n: 3, t: 'Mié' }, { n: 4, t: 'Jue' }, { n: 5, t: 'Vie' }, { n: 6, t: 'Sáb' }, { n: 7, t: 'Dom' }];
@@ -127,7 +159,7 @@ export class ConfiguracionComponent implements OnInit {
 
   ngOnInit(): void {
     this.tat.getConfig().subscribe({
-      next: (c) => { this.cfg = { ...c, templates: c.templates || {}, alerts: c.alerts || {} }; this.tab = c.legalAcceptance ? 'reglas' : 'legal'; this.cargarTodo(); },
+      next: (c) => { this.cfg = { ...c, templates: c.templates || {}, alerts: c.alerts || {}, commissions: c.commissions || { base: 'net', schemes: [] } }; this.tab = c.legalAcceptance ? 'reglas' : 'legal'; this.cargarTodo(); },
       error: (e) => (this.error = mensajeDeError(e)),
     });
   }
@@ -140,9 +172,18 @@ export class ConfiguracionComponent implements OnInit {
   aceptar(): void { this.tat.acceptLegal(true).subscribe({ next: () => { this.toastr.success('Aviso aceptado'); this.ngOnInit(); }, error: (e) => this.toastr.error(mensajeDeError(e)) }); }
   guardarReglas(): void {
     const { defaultMode, rules, alerts, templates } = this.cfg;
-    this.tat.saveConfig({ defaultMode, rules, alerts, templates: { receiptText: templates.receiptText } }).subscribe({ next: () => this.toastr.success('Guardado'), error: (e) => this.toastr.error(mensajeDeError(e)) });
+    this.tat.saveConfig({ defaultMode, rules, alerts: { enabled: alerts.enabled, bell: alerts.bell, staleDays: alerts.staleDays, belowGoalPct: alerts.belowGoalPct }, templates: { receiptText: templates.receiptText } }).subscribe({ next: () => this.toastr.success('Guardado'), error: (e) => this.toastr.error(mensajeDeError(e)) });
   }
   nuevoMotivo(type: string): void { this.cfg.reasons.push({ name: '', type, active: true, ...(type === 'return' ? { productTo: 'sellable', treatment: 'credit_note' } : {}) }); }
+  nuevoEsquema(): void { this.cfg.commissions.schemes.push({ name: '', type: 'percent', percent: 0, active: true, sellerEmail: '', routeId: '', category: '', period: 'month', scale: [{ fromPct: 0, percent: 0 }] }); }
+  guardarComisiones(): void {
+    const schemes = this.cfg.commissions.schemes.map((m: any) => {
+      const o: any = { id: m.id, name: m.name, type: m.type, active: m.active !== false, sellerEmail: m.sellerEmail || '', routeId: m.routeId || '', category: this.cfg.commissions.base === 'net' ? (m.category || '') : '' };
+      if (m.type === 'percent') o.percent = Number(m.percent); else { o.period = m.period; o.scale = (m.scale || []).map((t: any) => ({ fromPct: Number(t.fromPct), percent: Number(t.percent) })); }
+      return o;
+    });
+    this.tat.saveConfig({ commissions: { base: this.cfg.commissions.base, schemes } }).subscribe({ next: (c) => { this.cfg.commissions = c.commissions; this.toastr.success('Comisiones guardadas'); }, error: (e) => this.toastr.error(mensajeDeError(e)) });
+  }
   guardarMotivos(): void { this.tat.saveConfig({ reasons: this.cfg.reasons }).subscribe({ next: (c) => { this.cfg.reasons = c.reasons; this.toastr.success('Motivos guardados'); }, error: (e) => this.toastr.error(mensajeDeError(e)) }); }
 
   rutaVacia(): any { return { name: '', zonesTxt: '', mode: 'mixed', days: [1, 2, 3, 4, 5], sellerEmail: '', deliveryEmail: '', supervisorEmail: '', warehouseCode: '', sourceWarehouseCode: '', vehiclePlate: '' }; }
