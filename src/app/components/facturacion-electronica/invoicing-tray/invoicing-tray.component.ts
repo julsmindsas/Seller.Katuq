@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
+import { DianExtraService } from '../dian-extra.service';
 import Swal from 'sweetalert2';
 import { IntegrationsService } from '../../integrations/integrations.service';
 import { InvoicingTrayService, TrayAction, TrayItem, TrayResponse, TrayView } from './invoicing-tray.service';
@@ -49,6 +50,7 @@ export class InvoicingTrayComponent implements OnInit, OnChanges {
 
   constructor(
     private servicio: InvoicingTrayService,
+    private dianExtra: DianExtraService,
     private integraciones: IntegrationsService,
     private router: Router,
     private traducir: TranslateService,
@@ -117,6 +119,15 @@ export class InvoicingTrayComponent implements OnInit, OnChanges {
    * FE-06: anula con nota crédito total y deja lista la factura nueva para confirmar. Primero se explica qué pasa y se pide el
    * motivo (tabla de la DIAN); la factura nueva no se envía hasta que se confirme su resumen.
    */
+  /** FE-09 (ticket 1264): tiquete POS electrónico de una venta del punto de venta; el sistema impide emitir dos para la misma venta. */
+  tiquetePos(i: TrayItem): void {
+    this.enviando.add(i.orderId); this.cdr.markForCheck();
+    this.dianExtra.posTicket(i.orderId).subscribe({
+      next: (res) => { this.enviando.delete(i.orderId); Swal.fire({ icon: 'success', title: this.traducir.instant('facturacionElectronica.pos.emitido', { numero: res.document.number }) }); this.cargar(true); },
+      error: (e) => { this.enviando.delete(i.orderId); this.cdr.markForCheck(); Swal.fire({ icon: 'error', title: this.traducir.instant('facturacionElectronica.pos.noSeEmitio'), text: (e && e.error && e.error.message) || '' }); },
+    });
+  }
+
   refacturar(i: TrayItem): void {
     const opciones: Record<string, string> = {};
     for (const c of this.motivosNota) opciones[c] = this.traducir.instant('facturacionElectronica.bandeja.motivo.' + c);

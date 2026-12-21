@@ -385,5 +385,6 @@
   { "fecha": "2026-12-21T22:05:19Z", "tipo": "NUEVO", "modulos": ["facturacion-electronica"], "texto": "En la Bandeja de facturación, con una factura aceptada puedes «Anular y refacturar»: se anula con nota crédito y te deja lista la factura nueva para revisar." },
   { "fecha": "2026-12-21T22:17:10Z", "tipo": "NUEVO", "modulos": ["facturacion-electronica"], "texto": "En el detalle de cada factura ves ahora los eventos de tu comprador (acuse, recibo, aceptación o reclamo) y si ya es título valor; si reclama, te avisamos." },
   { "fecha": "2026-12-21T22:22:36Z", "tipo": "NUEVO", "modulos": ["facturacion-electronica"], "texto": "Nueva pestaña «Facturas recibidas»: carga las facturas de tus proveedores, da acuse y acepta ante la DIAN, y anótalas en tu orden de compra como cuenta por pagar." },
-  { "fecha": "2026-12-21T22:28:30Z", "tipo": "NUEVO", "modulos": ["facturacion-electronica"], "texto": "Nuevo «Documento soporte» para tus compras a quien no factura, con su nota de ajuste; cuando falta algo de la DIAN, la pantalla te dice qué." }
+  { "fecha": "2026-12-21T22:28:30Z", "tipo": "NUEVO", "modulos": ["facturacion-electronica"], "texto": "Nuevo «Documento soporte» para tus compras a quien no factura, con su nota de ajuste; cuando falta algo de la DIAN, la pantalla te dice qué." },
+  { "fecha": "2026-12-21T22:31:45Z", "tipo": "NUEVO", "modulos": ["facturacion-electronica"], "texto": "En «Ventas POS sin documento» ahora puedes emitir el tiquete POS electrónico de cada venta." }
 ]

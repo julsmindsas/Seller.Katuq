@@ -95,4 +95,10 @@ export class DianExtraService extends BaseService {
   payroll() {
     return this.get<{ success: boolean; data: PayrollInfo }>('/v1/accounting/dian/payroll').pipe(timeout(20000), this.unwrap<PayrollInfo>());
   }
+  posTicket(orderId: string, caja = 'default') {
+    return this.post<{ success: boolean; data: { duplicate: boolean; document: SpecialDocument } }>('/v1/accounting/dian/pos-tickets/' + encodeURIComponent(orderId), { caja }).pipe(timeout(120000), this.unwrap<{ duplicate: boolean; document: SpecialDocument }>());
+  }
+  posList() {
+    return this.get<{ success: boolean; data: { items: SpecialDocument[] } }>('/v1/accounting/dian/pos-tickets').pipe(timeout(30000), this.unwrap<{ items: SpecialDocument[] }>());
+  }
 }
