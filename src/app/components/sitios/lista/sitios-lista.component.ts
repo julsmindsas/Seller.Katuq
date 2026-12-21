@@ -47,6 +47,8 @@ const NOMBRE_BLOQUE: { [tipo: string]: string } = {
   whatsapp: "WhatsApp",
   formulario: "Formulario",
   faq: "Preguntas frecuentes",
+  sobre: "Sobre nosotros",
+  comoComprar: "Cómo comprar",
   video: "Video",
   resenas: "Reseñas",
   ubicacion: "Ubicación",
@@ -180,12 +182,12 @@ export class SitiosListaComponent implements OnInit, OnDestroy {
     private agencia: AgencyAccessService
   ) {}
 
-  // ── Tienda en minutos con IA, en un solo paso (bandera singleStepStore) ──────
-  // Nace APAGADA: con la bandera ausente nada de esto se dibuja y la lista se ve y se
   /** Ticket 1253: el acceso de agencia está disponible, y si esta sesión ya es de agencia. */
   agenciaHabilitada = false;
   enModoAgencia = !!leerSesionAgencia();
 
+  // ── Tienda en minutos con IA, en un solo paso (bandera singleStepStore) ──────
+  // Nace APAGADA: con la bandera ausente nada de esto se dibuja y la lista se ve y se
   // comporta exactamente como antes. Quien manda es el servidor (responde 403 si está apagada).
 
   mostrandoTiendaEnUnPaso = false;
@@ -240,9 +242,9 @@ export class SitiosListaComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.leerEnlaceDelChat();
+    if (!this.enModoAgencia) this.agencia.habilitado().subscribe((h) => (this.agenciaHabilitada = h));
     this.cargar();
     this.cargarMarca();
-    if (!this.enModoAgencia) this.agencia.habilitado().subscribe((h) => (this.agenciaHabilitada = h));
   }
 
   /**

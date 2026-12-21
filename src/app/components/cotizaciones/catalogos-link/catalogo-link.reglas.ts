@@ -79,7 +79,7 @@ export function datosParaDuplicar(cat: CatalogoLink, ahora = new Date()): DatosC
  * Solo lo que cambió: el backend actualiza lo que llega, así que mandar el formulario entero
  * podría pisar una edición hecha desde la app mientras esta pantalla estaba abierta.
  */
-export function cambiosCatalogo(original: CatalogoLink, nuevo: Required<Omit<DatosCatalogo, "activo" | "tema" | "modoPresentacion">>): DatosCatalogo {
+export function cambiosCatalogo(original: CatalogoLink, nuevo: Required<Omit<DatosCatalogo, "activo" | "tema" | "modoPresentacion" | "kaiPedidos">>): DatosCatalogo {
   const cambios: DatosCatalogo = {};
   const nombre = nuevo.nombre.trim();
   if (nombre && nombre !== original.nombre) cambios.nombre = nombre;

@@ -1119,6 +1119,64 @@
             </button>
           </ng-container>
 
+          <!-- KCAT-E3 (ticket 1391): Sobre nosotros -->
+          <ng-container *ngIf="b.tipo === 'sobre'">
+            <div class="campo">
+              <label>Título</label>
+              <input type="text" [(ngModel)]="b.datos.titulo" (ngModelChange)="marcarSucio()" maxlength="120" />
+            </div>
+            <div class="campo">
+              <label>Tu historia</label>
+              <textarea rows="5" [(ngModel)]="b.datos.cuerpo" (ngModelChange)="marcarSucio()" maxlength="2000"
+                        placeholder="Quiénes son, desde cuándo y qué los hace distintos. Deja una línea en blanco para separar párrafos."></textarea>
+            </div>
+            <div class="campo">
+              <label>Foto</label>
+              <div class="miniaturas" *ngIf="b.datos.imagen">
+                <div class="miniatura"><img [src]="b.datos.imagen" alt="" /><button (click)="b.datos.imagen = ''; marcarSucio()" title="Quitar" aria-label="Quitar">×</button></div>
+              </div>
+              <label class="archivo">
+                {{ subiendo ? 'Subiendo…' : (b.datos.imagen ? 'Cambiar foto' : 'Subir foto') }}
+                <input type="file" accept="image/*" (change)="subirImagen($event, 'promo')" [disabled]="subiendo" />
+              </label>
+            </div>
+            <button class="opcion" [class.is-active]="b.datos.mostrarHechos"
+                    title="Katuq calcula cuántos pedidos entregaste y cómo te califican; tú no los escribes"
+                    (click)="b.datos.mostrarHechos = !b.datos.mostrarHechos; marcarSucio()">
+              <span class="opcion__texto"><strong>Mostrar datos reales de tu tienda</strong><small>Pedidos entregados y calificación, con su fecha. Solo salen si ya son cifras significativas.</small></span>
+              <span class="palanca"><span></span></span>
+            </button>
+          </ng-container>
+
+          <!-- KCAT-E3 (ticket 1391): Cómo comprar y medios de pago -->
+          <ng-container *ngIf="b.tipo === 'comoComprar'">
+            <div class="campo">
+              <label>Título</label>
+              <input type="text" [(ngModel)]="b.datos.titulo" (ngModelChange)="marcarSucio()" maxlength="120" />
+            </div>
+            <div class="campo">
+              <label>Pasos</label>
+              <div class="repetible" *ngFor="let paso of b.datos.pasos; let i = index; trackBy: trackPorIndice">
+                <span class="repetible__rotulo">Paso {{ i + 1 }}</span>
+                <input type="text" [ngModel]="paso" (ngModelChange)="b.datos.pasos[i] = $event; marcarSucio()" maxlength="200" />
+                <button class="repetible__quitar" (click)="quitarPasoDeCompra(b, i)">Quitar</button>
+              </div>
+              <button class="agregar agregar--sm" *ngIf="(b.datos.pasos || []).length < 8" (click)="agregarPasoDeCompra(b)">Agregar paso</button>
+            </div>
+            <div class="campo">
+              <label>Medios de pago que aceptas</label>
+              <button *ngFor="let m of MEDIOS_DE_PAGO" class="opcion" [class.is-active]="(b.datos.medios || []).includes(m.clave)"
+                      (click)="alternarMedioDePago(b, m.clave)">
+                <span class="opcion__texto"><strong>{{ m.nombre }}</strong></span>
+                <span class="palanca"><span></span></span>
+              </button>
+            </div>
+            <div class="campo">
+              <label>Nota (opcional)</label>
+              <input type="text" [(ngModel)]="b.datos.nota" (ngModelChange)="marcarSucio()" maxlength="300" />
+            </div>
+          </ng-container>
+
           <!-- Catálogo completo -->
           <ng-container *ngIf="b.tipo === 'catalogo'">
             <p class="nota">
@@ -3681,6 +3739,13 @@
               </ng-container>
             </ng-container>
 
+            <!-- KCAT-E4.3 (ticket 1393): recordar el carrito a las 2 h y a las 24 h, con permiso del comprador. -->
+            <button class="opcion" [class.is-active]="contenido.tienda.carritoRecordatorios === 'dos'"
+                    title="Pide permiso al comprador (casilla en el pago) y le escribe a las 2 horas y a las 24 horas si no terminó su compra. Máximo dos avisos."
+                    (click)="contenido.tienda.carritoRecordatorios = contenido.tienda.carritoRecordatorios === 'dos' ? undefined : 'dos'; marcarSucio()">
+              <span class="opcion__texto"><strong>Recordar el carrito dos veces</strong><small>A las 2 y a las 24 horas, solo a quien da permiso. Máximo dos avisos.</small></span>
+              <span class="palanca"><span></span></span>
+            </button>
             <button class="opcion" [class.is-active]="contenido.tienda.ventaCruzada !== false"
                     (click)="contenido.tienda.ventaCruzada = contenido.tienda.ventaCruzada === false; marcarSucio()">
               <span class="opcion__texto">
@@ -4454,6 +4519,12 @@
           </p>
         </div>
 
+        <!-- Ticket 1253 (F5-29·7): comentarios internos y «Pedir aprobación» -->
+        <div class="grupo" id="campo-comentarios" *ngIf="sitio?.id">
+          <h3>Comentarios</h3>
+          <app-comentarios-sitio [sitioId]="sitio!.id" [puedePublicar]="puedePublicarVersiones" [paginas]="versionesPaginasEditor"></app-comentarios-sitio>
+        </div>
+
         <div class="grupo">
           <h3>Historial de versiones</h3>
           <button type="button" class="boton-secundario" *ngIf="!versionesCargadas" (click)="cargarVersiones()">Ver versiones publicadas</button>
@@ -4567,12 +4638,6 @@
           </button>
         </div>
       </div>
-
-        <!-- Ticket 1253 (F5-29·7): comentarios internos y «Pedir aprobación» -->
-        <div class="grupo" id="campo-comentarios" *ngIf="sitio?.id">
-          <h3>Comentarios</h3>
-          <app-comentarios-sitio [sitioId]="sitio!.id" [puedePublicar]="puedePublicarVersiones" [paginas]="versionesPaginasEditor"></app-comentarios-sitio>
-        </div>
 
       <div class="previa__lienzo" [class.previa__lienzo--fiel]="modoPrevia === 'fiel'">
         <!-- PLAN-V2 T04: el marco no envía formularios, no abre ventanas y no navega el editor (sandbox sin allow-forms,

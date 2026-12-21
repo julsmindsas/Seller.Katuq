@@ -145,6 +145,18 @@ const CATALOGO_BLOQUES: { tipo: string; nombre: string; descripcion: string; ico
     icono: "M4 5h16v14H4zM8 10h8M8 14h5",
   },
   {
+    tipo: "sobre",
+    nombre: "Sobre nosotros",
+    descripcion: "Tu historia, una foto y datos reales de tu tienda",
+    icono: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0",
+  },
+  {
+    tipo: "comoComprar",
+    nombre: "Cómo comprar",
+    descripcion: "Los pasos para pedir y tus medios de pago",
+    icono: "M4 6h16M4 12h10M4 18h7",
+  },
+  {
     tipo: "faq",
     nombre: "Preguntas frecuentes",
     descripcion: "Responde dudas antes de que pregunten",
@@ -759,6 +771,9 @@ const BLOQUE_NUEVO: { [tipo: string]: any } = {
     textoBoton: "Enviar",
   },
   faq: { titulo: "Preguntas frecuentes", preguntas: [{ pregunta: "¿Pregunta?", respuesta: "Respuesta." }] },
+  // KCAT-E3 (ticket 1391): bloques informativos del catálogo web.
+  sobre: { titulo: "Sobre nosotros", cuerpo: "", imagen: "", imagenAlt: "", mostrarHechos: false },
+  comoComprar: { titulo: "Cómo comprar", pasos: ["Elige tus productos.", "Escríbenos o llena tus datos.", "Paga y recibe tu pedido."], medios: [], nota: "" },
   catalogo: {
     titulo: "Nuestro catálogo",
     mostrarBuscador: true,
@@ -998,7 +1013,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
    */
   readonly FAMILIAS_BLOQUE: { nombre: string; tipos: string[] }[] = [
     { nombre: "Para vender", tipos: ["catalogo", "productos", "destacado", "categorias", "buscador", "promo", "contador"] },
-    { nombre: "Para contarles", tipos: ["hero", "texto", "columnas", "seccion", "galeria", "imagen", "video", "banner", "resenas", "faq", "marcas", "instagram"] },
+    { nombre: "Para contarles", tipos: ["hero", "texto", "columnas", "seccion", "galeria", "imagen", "video", "banner", "resenas", "faq", "sobre", "comoComprar", "marcas", "instagram"] },
     { nombre: "Para que te escriban", tipos: ["whatsapp", "formulario", "suscripcion", "ubicacion", "sucursales", "agenda", "popup"] },
     { nombre: "Estructura", tipos: ["encabezado", "anuncio", "botones", "separador", "footer"] },
   ];
@@ -1091,6 +1106,8 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   slugValido = true;
 
   private id = "";
+  private usabilidad: UsabilidadRonda | null = null;
+  private publicoEnSesion = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -1108,13 +1125,14 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
     // Ticket 1253: mantiene viva la renovación del token si esta sesión es de agencia.
     private agenciaAcceso: AgencyAccessService
   ) {}
-  private usabilidad: UsabilidadRonda | null = null;
-  private publicoEnSesion = false;
 
   ngOnInit(): void {
     this.cargarTextosCorreo();
     this.ofrecerHerramientasAsistentes();
     this.id = this.route.snapshot.paramMap.get("id") || "";
+    // Ticket 1251 (TX-38): medición de una ronda de pruebas; solo con `?ronda=` en el enlace y con consentimiento.
+    this.usabilidad = new UsabilidadRonda(this.service, this.id);
+    this.usabilidad.iniciar();
     // El editor ocupa la pantalla entera: sin menú ni cabecera del panel, la
     // previa "Computador" cabe de verdad y hay un solo scroll por columna.
     document.body.classList.add("kq-editor-lleno");
@@ -1130,9 +1148,6 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
     this.service.plantillas().subscribe({
       next: (res: any) => {
         this.maquetas = (res && res.meta && res.meta.maquetas) || [];
-    // Ticket 1251 (TX-38): medición de una ronda de pruebas; solo con `?ronda=` en el enlace y con consentimiento.
-    this.usabilidad = new UsabilidadRonda(this.service, this.id);
-    this.usabilidad.iniciar();
         // Los vestidos SON los temas de las plantillas: once combinaciones de
         // color, tipografías y estilo de página que ya están hechas y que ya se
         // distinguen entre sí. No hace falta inventar otra lista.
@@ -2623,21 +2638,6 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
     return this.rolesPublicar.join(", ");
   }
 
-  cargarVersiones(): void {
-    if (!this.id) return;
-    this.service.versiones(this.id).subscribe({
-      next: (res) => {
-        this.versionesCargadas = true;
-        this.versiones = (res && res.data) || [];
-        this.programada = (res && res.programada) || null;
-        this.puedePublicarVersiones = !res || res.puedePublicar !== false;
-        if (res && typeof res.esAdministrador === "boolean") this.esAdministradorServidor = res.esAdministrador;
-        this.rolesPublicar = (res && res.rolesPublicar) || [];
-        this.borradoresGuardados = (res && res.borradores) || [];
-        this.programacionFallida = (res && res.ultimaProgramacionFallida) || null;
-        this.comparacionDe = null;
-        this.comparacion = null;
-        this.comparacionPagina = null;
   /** Ticket 1253 (F5-29·9): páginas del sitio y filtro del historial por página (`null` = todas; `""` es Inicio). */
   versionesPaginas: { ruta: string; nombre: string }[] = [];
   filtroVersionPagina: string | null = null;
@@ -2668,14 +2668,29 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
     return nombres.length ? `Cambió: ${nombres.join(", ")}` : "Sin cambios visibles";
   }
 
+  cargarVersiones(): void {
+    if (!this.id) return;
+    this.service.versiones(this.id).subscribe({
+      next: (res) => {
+        this.versionesCargadas = true;
+        this.versiones = (res && res.data) || [];
+        this.versionesPaginas = (res && res.paginas) || [];
+        this.filtroVersionPagina = null;
+        this.programada = (res && res.programada) || null;
+        this.puedePublicarVersiones = !res || res.puedePublicar !== false;
+        if (res && typeof res.esAdministrador === "boolean") this.esAdministradorServidor = res.esAdministrador;
+        this.rolesPublicar = (res && res.rolesPublicar) || [];
+        this.borradoresGuardados = (res && res.borradores) || [];
+        this.programacionFallida = (res && res.ultimaProgramacionFallida) || null;
+        this.comparacionDe = null;
+        this.comparacion = null;
+        this.comparacionPagina = null;
       },
       error: () => { this.versionesCargadas = true; },
     });
   }
 
   // ── Ticket 1253 (F5-29·4): «Ver qué cambió» de una versión del historial (una abierta a la vez; solo lectura) ──
-        this.versionesPaginas = (res && res.paginas) || [];
-        this.filtroVersionPagina = null;
   comparacionDe: string | null = null;
   comparacion: ComparacionVersion | null = null;
   comparando = false;
@@ -4622,6 +4637,36 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
         "Ese campo tiene que quedar"
       );
     }
+    this.marcarSucio();
+  }
+
+  /** Medios de pago que se pueden mostrar en «Cómo comprar» (la lista cerrada del servidor, utils/siteInfoCatalogo.js). */
+  readonly MEDIOS_DE_PAGO: { clave: string; nombre: string }[] = [
+    { clave: "efectivo", nombre: "Efectivo" },
+    { clave: "contraentrega", nombre: "Pago contra entrega" },
+    { clave: "transferencia", nombre: "Transferencia bancaria" },
+    { clave: "nequi", nombre: "Nequi" },
+    { clave: "daviplata", nombre: "Daviplata" },
+    { clave: "tarjeta", nombre: "Tarjeta débito o crédito" },
+    { clave: "pse", nombre: "PSE" },
+    { clave: "addi", nombre: "Addi (a cuotas)" },
+    { clave: "wompi", nombre: "Wompi" },
+    { clave: "mercadopago", nombre: "Mercado Pago" },
+  ];
+
+  alternarMedioDePago(b: any, clave: string): void {
+    const medios: string[] = Array.isArray(b.datos.medios) ? b.datos.medios : [];
+    b.datos.medios = medios.includes(clave) ? medios.filter((m) => m !== clave) : [...medios, clave];
+    this.marcarSucio();
+  }
+
+  agregarPasoDeCompra(b: any): void {
+    b.datos.pasos = [...(b.datos.pasos || []), ""];
+    this.marcarSucio();
+  }
+
+  quitarPasoDeCompra(b: any, i: number): void {
+    b.datos.pasos = (b.datos.pasos || []).filter((_: string, k: number) => k !== i);
     this.marcarSucio();
   }
 
@@ -6606,6 +6651,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   private programarAutoguardado(espera = this.ESPERA_AUTOGUARDADO): void {
     if (this.relojAutoguardado) clearTimeout(this.relojAutoguardado);
     if (!this.sucio || this.restaurando || this.aplicandoVersion) return;
+    this.usabilidad?.marcar("edito_texto");
     this.relojAutoguardado = setTimeout(() => this.autoguardar(), espera);
   }
 
@@ -6651,7 +6697,6 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
     if (this.estadoAutoguardado === "pendiente" && this.sucio) return "Sin guardar";
     if (this.sucio) return "Guardando…";
     return this.estadoAutoguardado === "guardado" ? "Guardado hace un momento" : "Guardado";
-    this.usabilidad?.marcar("edito_texto");
   }
 
   /** Ticket 1219: avisar al cerrar o recargar la pestaña con cambios sin guardar. */
@@ -6680,6 +6725,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   ngOnDestroy(): void {
     this.editorCerrado = true;
     this.retirarHerramientasAsistentes();
+    this.usabilidad?.terminar(this.publicoEnSesion);
     if (this.relojAutoguardado) clearTimeout(this.relojAutoguardado);
     if (this.relojAvanceIA) clearInterval(this.relojAvanceIA);
     if (this.relojFiel) clearTimeout(this.relojFiel);
@@ -6725,7 +6771,6 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   /** Al aplicar un paso del historial no se debe volver a guardar ese estado. */
   private restaurando = false;
 
-    this.usabilidad?.terminar(this.publicoEnSesion);
   private guardarEnHistorial(): void {
     if (this.restaurando || !this.contenido) return;
 
@@ -7316,6 +7361,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   /** Publicar guarda primero: nadie espera publicar una versión vieja. */
   publicar(): void {
     if (this.publicando) return;
+    this.usabilidad?.marcar("abrio_publicar");
     // Ticket 1213: con un pendiente crítico no se publica; se lleva a corregirlo.
     const critico = this.pendientesCriticos[0];
     if (critico) {
@@ -7407,7 +7453,6 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   private publicarAhora(): void {
-    this.usabilidad?.marcar("abrio_publicar");
     this.publicando = true;
     this.service.publicar(this.id).subscribe({
       next: (res) => {
@@ -7417,6 +7462,8 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
           return;
         }
         if (this.sitio) this.sitio.estado = "publicado";
+        this.publicoEnSesion = true;
+        this.usabilidad?.marcar("publico");
         this.toastr.success("Tu sitio está en línea");
       },
       error: (e) => {
@@ -7424,6 +7471,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
         // Plan gratis (D-319): se explica con la opción de mejorar el plan.
         if (this.plan.manejar(e)) return;
         const cuerpo = (e && e.error) || {};
+        this.usabilidad?.marcar("error", String(cuerpo.codigo || cuerpo.code || e?.status || "sin_codigo"));
         // Ticket 1221: el servidor encontró promesas sin confirmar.
         if (cuerpo.codigo === "PROMESAS_SIN_CONFIRMAR") {
           this.confirmarPromesas(((cuerpo.data && cuerpo.data.promesas) || []) as PromesaSitio[], {
@@ -7508,8 +7556,6 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   utmCampana = "";
 
   /** La dirección de la página con los UTM que mide «Cómo va» (fuente, medio, campaña). */
-        this.publicoEnSesion = true;
-        this.usabilidad?.marcar("publico");
   get enlaceCampana(): string {
     const limpio = (v: string) => String(v || "").trim().toLowerCase()
       .normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
@@ -7517,7 +7563,6 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
     const campana = limpio(this.utmCampana);
     if (campana) p.set("utm_campaign", campana);
     return `${this.enlacePublico}/?${p.toString()}`;
-        this.usabilidad?.marcar("error", String(cuerpo.codigo || cuerpo.code || e?.status || "sin_codigo"));
   }
 
   copiarEnlaceCampana(): void {

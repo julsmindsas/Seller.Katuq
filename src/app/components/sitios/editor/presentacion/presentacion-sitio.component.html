@@ -65,3 +65,6 @@
   <p class="pres__nota" *ngIf="cargando">Cargando…</p>
   <p class="pres__nota pres__nota--error" *ngIf="!cargando && error">{{ error }}</p>
 </ng-template>
+
+<!-- KCAT-E4.1 (ticket 1393): cómo le va al catálogo. -->
+<app-catalogo-embudo *ngIf="sitioId" [catalogoId]="sitioId"></app-catalogo-embudo>

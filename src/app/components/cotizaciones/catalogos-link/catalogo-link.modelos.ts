@@ -19,6 +19,8 @@ export interface CatalogoLink {
   /** KCAT-E5: solo existen si el vendedor los eligió; sin ellos la vitrina es la grilla de siempre. */
   tema?: TemaLink;
   modoPresentacion?: string;
+  /** KCAT-E4.5: KAI toma pedidos en este catálogo (apagado de fábrica: el campo no existe). */
+  kaiPedidos?: boolean;
   /** KCAT-E2: ajustes v3. Todos opcionales: un catálogo de siempre no trae ninguno (cotización, sin lista ni mínimo). */
   resultado?: ResultadoCatalogo;
   seleccion?: SeleccionCatalogo;
@@ -119,6 +121,7 @@ export interface DatosCatalogo {
   /** KCAT-E5: `""` quita lo elegido y vuelve a la grilla de siempre. */
   tema?: TemaLink | "";
   modoPresentacion?: string;
+  kaiPedidos?: boolean;
 }
 
 export interface RespuestaCatalogos<T> {

@@ -10,6 +10,7 @@ import { CatalogoLinkDetalleComponent } from "./detalle/catalogo-link-detalle.co
 import { CatalogoLinkAjustesComponent } from "./ajustes/catalogo-link-ajustes.component";
 import { CatalogoLinkPedidosComponent } from "./pedidos/catalogo-link-pedidos.component";
 import { AlBodyModule } from "../../../shared/directives/al-body.module";
+import { CatalogoEmbudoComponent } from "../../sitios/embudo/catalogo-embudo.component";
 import { FotosUniformesComponent } from "../../productos/fotos-uniformes/fotos-uniformes.component";
 
 /**
@@ -19,6 +20,6 @@ import { FotosUniformesComponent } from "../../productos/fotos-uniformes/fotos-u
 @NgModule({
   declarations: [CatalogosLinkListaComponent, CatalogoLinkDetalleComponent, CatalogoLinkAjustesComponent, CatalogoLinkPedidosComponent],
   // FotosUniformesComponent (standalone): «Uniformar fotos de este catálogo» (TX-37 · 7.12).
-  imports: [CommonModule, FormsModule, RouterModule, TableModule, SelectorProductosModule, CatalogosLinkRoutingModule, AlBodyModule, FotosUniformesComponent],
+  imports: [CommonModule, FormsModule, RouterModule, TableModule, SelectorProductosModule, CatalogosLinkRoutingModule, AlBodyModule, FotosUniformesComponent, CatalogoEmbudoComponent],
 })
 export class CatalogosLinkModule {}

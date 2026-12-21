@@ -1,0 +1,80 @@
+<section class="emb" aria-label="Medición del catálogo">
+  <header class="emb__cabeza">
+    <div>
+      <p class="emb__eyebrow">Medición</p>
+      <h2 class="emb__titulo">Cómo le va a este catálogo</h2>
+    </div>
+    <div class="emb__filtros">
+      <label class="emb__campo">
+        <span class="emb__label">Periodo</span>
+        <select [(ngModel)]="dias" (ngModelChange)="cargar()" name="dias">
+          <option [ngValue]="7">7 días</option>
+          <option [ngValue]="30">30 días</option>
+          <option [ngValue]="90">90 días</option>
+        </select>
+      </label>
+      <label class="emb__campo" *ngIf="embudo && embudo.vendedores.length">
+        <span class="emb__label">Vendedor</span>
+        <select [(ngModel)]="vendedor" (ngModelChange)="cargar()" name="vendedor">
+          <option value="">Todos</option>
+          <option *ngFor="let v of embudo.vendedores" [value]="v">{{ v }}</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <p class="emb__aviso" *ngIf="error">{{ error }}</p>
+  <p class="emb__vacio" *ngIf="cargando && !embudo">Calculando…</p>
+
+  <ng-container *ngIf="embudo">
+    <ol class="emb__pasos">
+      <li *ngFor="let p of embudo.pasos; trackBy: trackPorClave" class="emb__paso">
+        <div class="emb__fila">
+          <span class="emb__rotulo">{{ p.rotulo }}</span>
+          <strong class="emb__total">{{ p.total }}</strong>
+          <span class="emb__pct" *ngIf="p.sobreAnterior !== null">{{ p.sobreAnterior }}% del paso anterior</span>
+        </div>
+        <div class="emb__barra"><span [style.width.%]="ancho(p.total)"></span></div>
+      </li>
+    </ol>
+    <p class="emb__resumen">De cada 100 personas que lo abren, <strong>{{ embudo.conversion }}</strong> piden.</p>
+    <p class="emb__nota" *ngIf="embudo.truncado">Hay más actividad de la que cabe en el cálculo: las cifras son de lo más reciente.</p>
+
+    <div class="emb__bloque" *ngIf="embudo.topProductos.length">
+      <h3 class="emb__sub">Productos que más se miran</h3>
+      <table class="emb__tabla">
+        <thead><tr><th>Producto</th><th>Vistas</th><th>Al carrito</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let t of embudo.topProductos; trackBy: trackPorClave">
+            <td>{{ t.productoId }}</td><td>{{ t.vistas }}</td><td>{{ t.alCarrito }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="emb__vacio" *ngIf="!embudo.pasos[0].total">Todavía nadie ha abierto este catálogo en este periodo.</p>
+  </ng-container>
+
+  <div class="emb__bloque">
+    <h3 class="emb__sub">Ventas por vendedor</h3>
+    <label class="emb__campo emb__campo--pct">
+      <span class="emb__label">Comisión (%)</span>
+      <input type="number" min="0" max="100" step="0.5" [(ngModel)]="porcentaje" (ngModelChange)="cargarComisiones()" name="porcentaje" placeholder="Ej: 5" />
+    </label>
+    <p class="emb__vacio" *ngIf="!comisiones.length">Aún no hay pedidos de este catálogo.</p>
+    <table class="emb__tabla" *ngIf="comisiones.length">
+      <thead>
+        <tr><th>Vendedor</th><th>Pedidos</th><th>Total</th><th>Pagado</th><th *ngIf="hayComision">Comisión</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let c of comisiones; trackBy: trackPorClave">
+          <td>{{ c.vendedor === 'sin-vendedor' ? 'Sin vendedor' : c.vendedor }}</td>
+          <td>{{ c.pedidos }}</td>
+          <td>{{ c.total | currency: 'COP':'symbol-narrow':'1.0-0' }}</td>
+          <td>{{ c.pagado | currency: 'COP':'symbol-narrow':'1.0-0' }}</td>
+          <td *ngIf="hayComision">{{ c.comision | currency: 'COP':'symbol-narrow':'1.0-0' }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="emb__nota">La comisión se calcula sobre lo ya pagado y no se guarda.</p>
+  </div>
+</section>

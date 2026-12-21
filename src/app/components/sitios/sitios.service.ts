@@ -204,6 +204,26 @@ export interface CategoriaSitio {
 }
 
 /** KCAT-E5: el tema y el modo de presentación de un sitio (`GET /v1/sites/:id/presentacion`). */
+/** KCAT-E4.1 */
+export interface EmbudoCatalogo {
+  dias: number;
+  vendedor: string;
+  pasos: { paso: string; rotulo: string; total: number; sobreAnterior: number | null; sobreInicio: number | null }[];
+  conversion: number;
+  topProductos: { productoId: string; vistas: number; alCarrito: number }[];
+  vendedores: string[];
+  truncado: boolean;
+}
+
+/** KCAT-E4.6 */
+export interface ComisionVendedor {
+  vendedor: string;
+  pedidos: number;
+  total: number;
+  pagado: number;
+  comision?: number;
+}
+
 export interface PresentacionSitio {
   tema: { key: string; sector: string; density: string; sectionOrder: string[] };
   tieneCatalogo: boolean;
@@ -435,6 +455,8 @@ export interface Sitio {
   draft: ContenidoSitio;
   published: (ContenidoSitio & { publishedAt: string }) | null;
   vistasCount: number;
+  /** Ticket 1253 (F5-29·7): «Pedir aprobación» abiertos, para avisar en Mis sitios. */
+  approvalRequestsOpen?: number;
   leadsCount: number;
   pedidosCount: number;
   /** Ticket 1397: datos citables que calcula el backend una vez al día (solo lectura). */
@@ -461,8 +483,6 @@ export interface DiaMetricas {
   vista: number;
   lead: number;
   pedido: number;
-  /** Ticket 1253 (F5-29·7): «Pedir aprobación» abiertos, para avisar en Mis sitios. */
-  approvalRequestsOpen?: number;
   clic: number;
   ingresos: number;
 }
@@ -476,6 +496,12 @@ export interface VersionSitio {
   motivo: string;
   secciones: number;
   paginas: number;
+  /** Ticket 1253 (F5-29·8): si la publicó una agencia. */
+  porAgencia?: { name: string; agencyCompany: string; grantId: string };
+  /** Ticket 1253 (F5-29·9): rutas de las páginas que cambió esta publicación («» = Inicio). Ausente = versión anterior al resumen. */
+  paginasCambiadas?: string[];
+  /** También cambió algo que no es de una página (colores, tienda…). */
+  cambioGeneral?: boolean;
 }
 
 /** D-518 (F5-29·6): borrador sin publicar que se guardó antes de restaurar. */
@@ -502,12 +528,6 @@ export interface PermisosSitio {
 }
 
 /** Ticket 1253 (F5-29·4): qué cambiaría en la página pública al restaurar una versión, en palabras. */
-  /** Ticket 1253 (F5-29·8): si la publicó una agencia. */
-  porAgencia?: { name: string; agencyCompany: string; grantId: string };
-  /** Ticket 1253 (F5-29·9): rutas de las páginas que cambió esta publicación («» = Inicio). Ausente = versión anterior al resumen. */
-  paginasCambiadas?: string[];
-  /** También cambió algo que no es de una página (colores, tienda…). */
-  cambioGeneral?: boolean;
 export interface ComparacionVersion {
   id: string;
   publicadaEn: string;
@@ -529,6 +549,22 @@ export interface RespuestaVersiones {
   puedePublicar?: boolean;
   esAdministrador?: boolean;
   rolesPublicar?: string[];
+  /** Páginas del sitio para el filtro del historial («» = Inicio). */
+  paginas?: { ruta: string; nombre: string }[];
+}
+
+/** Ticket 1253 (F5-29·7): comentario interno o «Pedir aprobación» de un sitio. Nunca sale a la página pública. */
+export interface ComentarioSitio {
+  id: string;
+  kind: 'comment' | 'approval_request';
+  status: 'open' | 'resolved';
+  text: string;
+  target: { kind: 'site' | 'page' | 'section'; pageId?: string; sectionId?: string };
+  parentId?: string;
+  author: { email: string; name: string; agencyCompany?: string };
+  createdAt: string;
+  resolvedAt?: string;
+  resolvedBy?: { email: string; name: string };
 }
 
 export interface FilaOrigen {
@@ -555,22 +591,6 @@ export interface MetricasSitio {
     contactos: number;
     ingresos: number;
   };
-  /** Páginas del sitio para el filtro del historial («» = Inicio). */
-  paginas?: { ruta: string; nombre: string }[];
-}
-
-/** Ticket 1253 (F5-29·7): comentario interno o «Pedir aprobación» de un sitio. Nunca sale a la página pública. */
-export interface ComentarioSitio {
-  id: string;
-  kind: 'comment' | 'approval_request';
-  status: 'open' | 'resolved';
-  text: string;
-  target: { kind: 'site' | 'page' | 'section'; pageId?: string; sectionId?: string };
-  parentId?: string;
-  author: { email: string; name: string; agencyCompany?: string };
-  createdAt: string;
-  resolvedAt?: string;
-  resolvedBy?: { email: string; name: string };
   clicsPorDestino: { [destino: string]: number };
   /**
    * De dónde vienen las visitas, contadas por la baliza del navegador (los
@@ -859,6 +879,23 @@ export class SitiosService extends BaseService {
     return this.get<Respuesta<PresentacionSitio>>(`/v1/sites/${id}/presentacion`);
   }
 
+  /** KCAT-E4.1: embudo, productos más vistos y vendedores de un sitio o catálogo por link. */
+  embudo(id: string, dias = 30, vendedor = ""): Observable<Respuesta<EmbudoCatalogo>> {
+    const v = vendedor ? `&vendedor=${encodeURIComponent(vendedor)}` : "";
+    return this.get<Respuesta<EmbudoCatalogo>>(`/v1/sites/${id}/embudo?dias=${dias}${v}`);
+  }
+
+  /** KCAT-E4.6: ventas y comisión por vendedor (el porcentaje no se guarda: solo se calcula). */
+  comisiones(id: string, dias = 30, porcentaje?: number): Observable<Respuesta<{ vendedores: ComisionVendedor[] }>> {
+    const p = porcentaje !== undefined && porcentaje !== null && !isNaN(porcentaje) ? `&porcentaje=${porcentaje}` : "";
+    return this.get<Respuesta<{ vendedores: ComisionVendedor[] }>>(`/v1/sites/${id}/comisiones?dias=${dias}${p}`);
+  }
+
+  /** KCAT-E4.4: «Redactar con KAI». Devuelve una sugerencia; no guarda nada. */
+  redactar(campo: "bienvenida" | "descripcion_catalogo" | "descripcion_producto", datos: { catalogo?: string; productoId?: string; instruccion?: string }): Observable<Respuesta<{ texto: string }>> {
+    return this.post<Respuesta<{ texto: string }>>(`/v1/sites/redactar`, { campo, ...datos });
+  }
+
   /** KCAT-E5: `""` = como estaba, `auto` = según el tamaño, o un modo fijo. Solo el borrador. */
   cambiarModo(id: string, modo: string): Observable<Respuesta<{ modo: string }>> {
     return this.put<Respuesta<{ modo: string }>>(`/v1/sites/${id}/presentacion`, { modo });
@@ -1075,6 +1112,22 @@ export class SitiosService extends BaseService {
     return this.get<RespuestaVersiones>(`/v1/sites/${encodeURIComponent(id)}/versiones`);
   }
 
+  /** Ticket 1253 (F5-29·7): comentarios internos del sitio y «Pedir aprobación». */
+  comentarios(id: string): Observable<{ success: boolean; data: ComentarioSitio[] }> {
+    return this.get(`/v1/sites/${encodeURIComponent(id)}/comments`);
+  }
+  comentar(id: string, cuerpo: { text: string; kind?: 'comment' | 'approval_request'; parentId?: string; target?: { kind: 'site' | 'page'; pageId?: string } }): Observable<{ success: boolean; data: ComentarioSitio }> {
+    return this.post(`/v1/sites/${encodeURIComponent(id)}/comments`, cuerpo);
+  }
+  resolverComentario(id: string, cid: string): Observable<{ success: boolean; data: ComentarioSitio }> {
+    return this.post(`/v1/sites/${encodeURIComponent(id)}/comments/${encodeURIComponent(cid)}/resolve`, {});
+  }
+
+  /** Ticket 1251 (TX-38): eventos de una sesión de ronda de usabilidad (solo con consentimiento). */
+  registrarUsabilidad(cuerpo: { consentimiento: true; ronda: string; sesion: string; sitioId?: string; eventos: { paso: string; ms: number; codigo?: string }[] }): Observable<unknown> {
+    return this.postSinLoader('/v1/sites/usabilidad', cuerpo);
+  }
+
   /** Ticket 1253 (F5-29·4): qué cambiaría al restaurar esa versión, frente a lo publicado. Solo lectura. */
   compararVersion(id: string, vid: string): Observable<Respuesta<ComparacionVersion>> {
     return this.get<Respuesta<ComparacionVersion>>(`/v1/sites/${encodeURIComponent(id)}/versiones/${encodeURIComponent(vid)}/comparar`);
@@ -1147,22 +1200,6 @@ export class SitiosService extends BaseService {
   }
 
   guardarKitDeMarca(kit: Partial<KitDeMarca>): Observable<Respuesta<KitDeMarca>> {
-  /** Ticket 1253 (F5-29·7): comentarios internos del sitio y «Pedir aprobación». */
-  comentarios(id: string): Observable<{ success: boolean; data: ComentarioSitio[] }> {
-    return this.get(`/v1/sites/${encodeURIComponent(id)}/comments`);
-  }
-  comentar(id: string, cuerpo: { text: string; kind?: 'comment' | 'approval_request'; parentId?: string; target?: { kind: 'site' | 'page'; pageId?: string } }): Observable<{ success: boolean; data: ComentarioSitio }> {
-    return this.post(`/v1/sites/${encodeURIComponent(id)}/comments`, cuerpo);
-  }
-  resolverComentario(id: string, cid: string): Observable<{ success: boolean; data: ComentarioSitio }> {
-    return this.post(`/v1/sites/${encodeURIComponent(id)}/comments/${encodeURIComponent(cid)}/resolve`, {});
-  }
-
-  /** Ticket 1251 (TX-38): eventos de una sesión de ronda de usabilidad (solo con consentimiento). */
-  registrarUsabilidad(cuerpo: { consentimiento: true; ronda: string; sesion: string; sitioId?: string; eventos: { paso: string; ms: number; codigo?: string }[] }): Observable<unknown> {
-    return this.postSinLoader('/v1/sites/usabilidad', cuerpo);
-  }
-
     return this.put<Respuesta<KitDeMarca>>("/v1/companies/brand-kit", kit);
   }
 
