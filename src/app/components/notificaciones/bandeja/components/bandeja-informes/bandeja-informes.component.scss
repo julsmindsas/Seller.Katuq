@@ -279,3 +279,27 @@
   &__titulo { margin: 0; color: $cfg-ink; font-size: 15px; font-weight: 800; }
   &__texto { margin: 0; color: $cfg-muted; font-size: 12.5px; }
 }
+
+// ── Ticket 1695: favoritos, más cifras y conversión ──
+.inf-chk {
+  display: inline-flex; align-items: center; gap: 8px;
+  input { accent-color: #5F3FE0; }
+}
+.inf-chk__texto { color: $cfg-ink; font-size: 13px; font-weight: 600; }
+.inf-favs { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; border-top: 1px solid $cfg-line-soft; }
+.inf-favs__lista { display: flex; flex-wrap: wrap; gap: 8px; }
+.inf-favs__nuevo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; .inf-caja { flex: 1 1 200px; max-width: 320px; } }
+.inf-fav {
+  display: inline-flex; align-items: center; border: 1px solid $cfg-line; border-radius: 999px; background: var(--ds-surface);
+}
+.inf-fav__usar, .inf-fav__quitar {
+  border: 0; background: transparent; color: $cfg-ink; font-size: 13px; font-weight: 700; cursor: pointer;
+  &:focus-visible { outline: 3px solid #7C5CFF !important; }
+}
+.inf-fav__usar { padding: 6px 4px 6px 12px; }
+.inf-fav__quitar { padding: 6px 10px 6px 4px; color: $cfg-muted; }
+.inf-lista { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.inf-lista__fila { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.inf-lista__et { color: $cfg-muted; font-size: 13px; font-weight: 600; }
+.inf-lista__val { margin: 0; color: $cfg-ink; font-size: 14px; font-weight: 800; }
+.inf-subtitulo { margin: 8px 0 0; color: $cfg-ink; font-size: 13px !important; font-weight: 800; letter-spacing: normal; }

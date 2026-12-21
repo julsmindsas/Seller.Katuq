@@ -1,0 +1,55 @@
+<section class="ca-card" aria-labelledby="au-titulo">
+  <div class="ca-cabeza">
+    <h2 class="ca-titulo" id="au-titulo">{{ 'notificaciones.automaticos.titulo' | translate }}</h2>
+  </div>
+  <p class="ca-ayuda">{{ 'notificaciones.automaticos.ayuda' | translate }}</p>
+  <p class="ca-ayuda" *ngIf="cargando">{{ 'notificaciones.whatsapp.list.loading' | translate }}</p>
+
+  <form class="ca-form" *ngIf="!cargando" (ngSubmit)="guardar()">
+    <ul class="ca-lista">
+      <li class="au-fila" *ngFor="let f of filas; let i = index; trackBy: trackIndice">
+        <label class="au-interruptor">
+          <input type="checkbox" [name]="'au-activo-' + i" [ngModel]="f.activo" (ngModelChange)="cambiar(i, { activo: $event })" />
+          <span class="au-nombre">{{ f.clave | translate }}</span>
+        </label>
+        <span class="ca-ayuda">{{ f.ayuda | translate }}</span>
+        <textarea class="ca-caja ca-caja--area" rows="2" maxlength="500" [name]="'au-texto-' + i" [ngModel]="f.texto" (ngModelChange)="cambiar(i, { texto: $event })" [attr.aria-label]="f.clave | translate"></textarea>
+        <label class="au-minutos" *ngIf="f.conMinutos">
+          <span class="au-minutos__texto">{{ 'notificaciones.automaticos.minutos' | translate }}</span>
+          <input class="ca-caja ca-caja--corta" type="number" min="1" max="1440" [name]="'au-min-' + i" [ngModel]="f.minutos" (ngModelChange)="cambiar(i, { minutos: $event })" />
+        </label>
+      </li>
+    </ul>
+    <p class="ca-ayuda">{{ 'notificaciones.automaticos.variables' | translate }}</p>
+
+    <h3 class="au-sub">{{ 'notificaciones.automaticos.swTitulo' | translate }}</h3>
+    <p class="ca-ayuda">{{ 'notificaciones.automaticos.swAyuda' | translate }}</p>
+    <div class="au-sw">
+      <label class="au-interruptor" *ngFor="let s of interruptores; let i = index">
+        <input type="checkbox" [name]="'au-sw-' + i" [ngModel]="s.encendido" (ngModelChange)="cambiarInterruptor(i, $event)" />
+        <span class="au-nombre">{{ s.clave | translate }}</span>
+      </label>
+    </div>
+
+    <h3 class="au-sub">{{ 'notificaciones.automaticos.motivoTitulo' | translate }}</h3>
+    <p class="ca-ayuda">{{ 'notificaciones.automaticos.motivoAyuda' | translate }}</p>
+    <ul class="ca-lista">
+      <li class="au-fila" *ngFor="let r of porMotivo; let i = index; trackBy: trackIndice">
+        <div class="ca-fila">
+          <select class="ca-caja" [name]="'au-mot-' + i" [ngModel]="r.motivo" (ngModelChange)="cambiarMotivo(i, { motivo: $event })" [attr.aria-label]="'notificaciones.automaticos.motivo' | translate">
+            <option *ngFor="let m of motivos" [value]="m">{{ m }}</option>
+          </select>
+          <button type="button" class="ca-btn ca-btn--sec" (click)="quitarMotivo(i)">{{ 'notificaciones.enrutado.quitar' | translate }}</button>
+        </div>
+        <textarea class="ca-caja ca-caja--area" rows="2" maxlength="500" [name]="'au-mot-texto-' + i" [ngModel]="r.texto" (ngModelChange)="cambiarMotivo(i, { texto: $event })" [attr.aria-label]="'notificaciones.automaticos.motivoTexto' | translate"></textarea>
+      </li>
+    </ul>
+    <button type="button" class="ca-btn ca-btn--sec au-agregar" (click)="agregarMotivo()" [disabled]="porMotivo.length >= motivos.length">{{ 'notificaciones.automaticos.motivoAgregar' | translate }}</button>
+
+    <div class="ca-pie">
+      <button type="submit" class="ca-btn" [disabled]="guardando">{{ 'notificaciones.bandeja.equipo.ajustes.guardar' | translate }}</button>
+      <span class="ca-ok" role="status" *ngIf="ok">{{ 'notificaciones.bandeja.equipo.ajustes.guardado' | translate }}</span>
+      <span class="ca-errores ca-errores--servidor" role="alert" *ngIf="error">{{ error }}</span>
+    </div>
+  </form>
+</section>

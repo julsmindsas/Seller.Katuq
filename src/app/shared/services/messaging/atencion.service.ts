@@ -19,6 +19,9 @@ import {
   CuentasAtencion,
   DuenoChat,
   EstadoAsesor,
+  EstadoPropio,
+  EstadosAtencion,
+  TiemposEstados,
   FiltrosInformeAtencion,
   HiloAtencion,
   InformeAtencion,
@@ -53,6 +56,24 @@ export class AtencionService extends BaseService {
     return this.put<{ estado: EstadoAsesor }>(`${this.base}/yo/estado`, { estado }).pipe(
       map((res) => res?.estado || estado),
     );
+  }
+
+  /** Ticket 1303: estados del sistema y los que creó el comercio (todo el equipo de atención los lee). */
+  estados(): Observable<EstadosAtencion> {
+    return this.get<EstadosAtencion>(`${this.base}/estados`);
+  }
+
+  /** Ticket 1303: solo el administrador. */
+  guardarEstados(estados: EstadoPropio[]): Observable<EstadosAtencion> {
+    return this.put<EstadosAtencion>(`${this.base}/estados`, { estados });
+  }
+
+  /** Ticket 1303: quien coordina; segundos por estado de cada persona entre dos días (AAAA-MM-DD). */
+  tiemposDeEstado(desde?: string, hasta?: string): Observable<TiemposEstados> {
+    const q: string[] = [];
+    if (desde) q.push(`desde=${encodeURIComponent(desde)}`);
+    if (hasta) q.push(`hasta=${encodeURIComponent(hasta)}`);
+    return this.get<TiemposEstados>(`${this.base}/estados/tiempos${q.length ? '?' + q.join('&') : ''}`);
   }
 
   equipo(): Observable<MiembroAtencion[]> {

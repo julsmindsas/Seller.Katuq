@@ -1,0 +1,4 @@
+@import '../catalogo-comun';
+:host { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.sa-interruptor { flex-direction: row; align-items: center; gap: 8px; input { accent-color: #5F3FE0; } }
+.sa-numero { max-width: 140px; }

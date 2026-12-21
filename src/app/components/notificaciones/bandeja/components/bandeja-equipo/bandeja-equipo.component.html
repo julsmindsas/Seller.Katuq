@@ -78,8 +78,8 @@
                 <span class="eq-asesor__nombre">{{ nombreAsesor(a) }}</span>
                 <span class="eq-solo-lector">{{ 'notificaciones.informes2.verChatsLector' | translate }}</span>
               </button>
-              <span class="eq-pill" [class.eq-pill--ausente]="a.estado === 'ausente'">
-                {{ (a.estado === 'ausente' ? 'notificaciones.bandeja.estado.ausente' : 'notificaciones.bandeja.estado.disponible') | translate }}
+              <span class="eq-pill" [class.eq-pill--ausente]="a.estado && a.estado !== 'disponible'">
+                {{ claveEstado(a.estado) ? (claveEstado(a.estado) | translate) : nombreEstadoPropio(a.estado) }}
               </span>
             </td>
             <td
@@ -131,6 +131,9 @@
               <span class="eq-cola__cifra">{{ 'notificaciones.bandeja.colas.enEspera' | translate: { n: c.enEspera } }}</span>
               <span class="eq-cola__cifra" [class.eq-cola__cifra--alerta]="c.sinResponder > 0">{{ 'notificaciones.bandeja.colas.sinResponder' | translate: { n: c.sinResponder } }}</span>
               <span class="eq-cola__cifra">{{ 'notificaciones.bandeja.colas.chats' | translate: { n: c.chats } }}</span>
+              <span class="eq-cola__cifra" *ngIf="c.enBot">{{ 'notificaciones.bandeja.colas.enBot' | translate: { n: c.enBot } }}</span>
+              <span class="eq-cola__cifra" *ngIf="c.esperaPromedioSeg">{{ 'notificaciones.bandeja.colas.esperaPromedio' | translate: { t: tiempo(c.esperaPromedioSeg) } }}</span>
+              <span class="eq-cola__cifra" *ngIf="c.capacidad">{{ 'notificaciones.bandeja.colas.capacidad' | translate: { usados: c.capacidad.usados, total: c.capacidad.total } }}</span>
             </span>
             <span class="eq-solo-lector">{{ 'notificaciones.informes2.verChatsLector' | translate }}</span>
           </button>
@@ -182,6 +185,7 @@
         [errorCatMensaje]="errorCatMensaje"
         (irSeccion)="irASeccion($event)"
         (cargarSugeridas)="cargarSugeridas.emit($event)"
+        (ordenarArrastre)="ordenarArrastre.emit()"
       ></app-bandeja-puesta-marcha>
 
       <div class="eq-aj" [class.eq-aj--abierta]="!!seccion" [class.eq-aj--sola]="secciones.length < 2">
@@ -307,12 +311,44 @@
           <app-bandeja-rapidos
             *ngIf="esAdmin && modo === 'ajustes'"
             [rapidos]="rapidos"
+            [colas]="colas"
             [guardando]="guardandoCat === 'rapidos'"
             [guardadoOk]="okCat === 'rapidos'"
             [errorServidor]="errorCatClave === 'rapidos' ? errorCatMensaje : ''"
             (guardar)="guardarCat('rapidos', $event)"
           ></app-bandeja-rapidos>
 
+          </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'enrutado'">
+          <app-bandeja-enrutado *ngIf="modo === 'ajustes' && seccionActiva === 'enrutado'" [colas]="colas"></app-bandeja-enrutado>
+          </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'campos'">
+          <app-bandeja-campos-ajustes *ngIf="modo === 'ajustes' && seccionActiva === 'campos'" [colas]="colas"></app-bandeja-campos-ajustes>
+          </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'entradas'">
+          <app-bandeja-entradas *ngIf="modo === 'ajustes' && seccionActiva === 'entradas'" [colas]="colas" [lineas]="lineasCola"></app-bandeja-entradas>
+          </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'estados'">
+          <app-bandeja-estados-ajustes *ngIf="modo === 'ajustes' && seccionActiva === 'estados'" [equipo]="equipoCola"></app-bandeja-estados-ajustes>
+          </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'automaticos'">
+          <app-bandeja-automaticos-ajustes *ngIf="modo === 'ajustes' && seccionActiva === 'automaticos'"></app-bandeja-automaticos-ajustes>
+          </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'seguimientos'">
+          <app-bandeja-seguimientos-ajustes *ngIf="modo === 'ajustes' && seccionActiva === 'seguimientos'" [colas]="colas"></app-bandeja-seguimientos-ajustes>
+          </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'consentimiento'">
+          <app-bandeja-consentimiento-ajustes *ngIf="modo === 'ajustes' && seccionActiva === 'consentimiento'"></app-bandeja-consentimiento-ajustes>
+          </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'informes'">
+          <app-bandeja-informes-ajustes *ngIf="modo === 'ajustes' && seccionActiva === 'informes'" [equipo]="equipoCola"></app-bandeja-informes-ajustes>
+          </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'supervisor'">
+          <app-bandeja-supervisor-ajustes *ngIf="modo === 'ajustes' && seccionActiva === 'supervisor'"></app-bandeja-supervisor-ajustes>
+          </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'gestion'">
+          <app-bandeja-ajustes-gestion *ngIf="modo === 'ajustes' && seccionActiva === 'gestion'" [esAdmin]="esAdmin"></app-bandeja-ajustes-gestion>
+          <app-bandeja-mis-avisos *ngIf="modo === 'ajustes' && seccionActiva === 'gestion'"></app-bandeja-mis-avisos>
           </div>
         </div>
       </div>

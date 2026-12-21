@@ -1,0 +1,54 @@
+<section class="cfg-card avl" aria-labelledby="avl-titulo" *ngIf="!falloCarga || estado">
+  <header class="avl__cabeza">
+    <h2 class="avl__titulo" id="avl-titulo">{{ 'notificaciones.avisosLinea.titulo' | translate }}</h2>
+    <p class="avl__sub">{{ 'notificaciones.avisosLinea.sub' | translate }}</p>
+  </header>
+
+  <p class="avl__estado" *ngIf="cargando && !estado">{{ 'notificaciones.avisosLinea.cargando' | translate }}</p>
+
+  <ng-container *ngIf="estado as e">
+    <p class="cfg-aviso avl__aviso" role="status" *ngIf="!e.canalEncendido">
+      {{ 'notificaciones.avisosLinea.canalApagado' | translate }}
+      <a routerLink="/integrations/canales-de-atencion" class="avl__enlace">{{ 'notificaciones.avisosLinea.irIntegraciones' | translate }}</a>
+    </p>
+
+    <ul class="avl__lista" role="radiogroup" [attr.aria-label]="'notificaciones.avisosLinea.titulo' | translate">
+      <li class="avl__opcion" [class.avl__opcion--activa]="esActiva(null)">
+        <label class="avl__etiqueta">
+          <input type="radio" name="avl-linea" [checked]="esActiva(null)" [disabled]="!esAdmin || guardando" (change)="elegir(null)" />
+          <span class="avl__textos">
+            <span class="avl__nombre">{{ 'notificaciones.avisosLinea.katuq' | translate }}</span>
+            <span class="avl__costo">{{ 'notificaciones.avisosLinea.costoKatuq' | translate: { precio: e.costos.katuq.precioCOP } }}</span>
+          </span>
+        </label>
+      </li>
+      <li class="avl__opcion" *ngFor="let l of e.lineas; trackBy: trackLinea" [class.avl__opcion--activa]="esActiva(l.id)">
+        <label class="avl__etiqueta">
+          <input type="radio" name="avl-linea" [checked]="esActiva(l.id)" [disabled]="!esAdmin || guardando" (change)="elegir(l.id)" />
+          <span class="avl__textos">
+            <span class="avl__nombre">{{ l.nombre }}<ng-container *ngIf="l.telefono"> · {{ l.telefono }}</ng-container></span>
+            <span class="avl__costo" *ngIf="l.metaDirecto">{{ 'notificaciones.avisosLinea.costoMeta' | translate }}</span>
+            <span class="avl__costo" *ngIf="!l.metaDirecto">{{ 'notificaciones.avisosLinea.costoKatuq' | translate: { precio: e.costos.katuq.precioCOP } }}</span>
+          </span>
+        </label>
+      </li>
+    </ul>
+
+    <p class="avl__nota" *ngIf="!esAdmin">{{ 'notificaciones.avisosLinea.soloAdmin' | translate }}</p>
+
+    <p class="cfg-aviso avl__aviso avl__aviso--error" role="alert" *ngIf="errorClave">
+      {{ errorClave | translate }}
+      <span class="avl__faltan" *ngIf="faltan.length">{{ faltan.join(', ') }}</span>
+    </p>
+
+    <ul class="avl__notas">
+      <li>{{ 'notificaciones.avisosLinea.notaCobro' | translate }}</li>
+      <li>{{ 'notificaciones.avisosLinea.notaSms' | translate }}</li>
+    </ul>
+  </ng-container>
+
+  <div class="avl__estado avl__estado--fallo" *ngIf="falloCarga && !estado">
+    <span class="avl__nota">{{ 'notificaciones.avisosLinea.noCargo' | translate }}</span>
+    <button type="button" class="cfg-btn cfg-btn--sec" (click)="cargar()">{{ 'notificaciones.avisosLinea.reintentar' | translate }}</button>
+  </div>
+</section>

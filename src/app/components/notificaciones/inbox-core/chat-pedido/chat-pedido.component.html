@@ -55,6 +55,14 @@
       </div>
     </dl>
 
+    <!-- Ticket 1671: el enlace de pago del pedido va al cuadro de mensaje, sin enviarse -->
+    <button type="button" class="cp__enlace" *ngIf="puedePonerEnlace" (click)="ponerEnlace()">
+      <i class="fa fa-credit-card" aria-hidden="true"></i>
+      <span class="cp__texto">{{ 'notificaciones.chatPedido.ponerEnlace' | translate }}</span>
+    </button>
+    <p class="cp__estado" role="status" *ngIf="enlaceListo">{{ 'notificaciones.chatPedido.enlaceListo' | translate }}</p>
+    <p class="cp__estado" *ngIf="enlaceVencidoVisible">{{ 'notificaciones.chatPedido.enlaceVencido' | translate }}</p>
+
     <a class="cp__abrir" [routerLink]="['/ventas/pedidos']" [queryParams]="enlacePedidos">
       <span class="cp__texto">{{ 'notificaciones.chatPedido.abrir' | translate }}</span>
       <i class="fa fa-external-link" aria-hidden="true"></i>

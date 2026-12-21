@@ -4,6 +4,11 @@ import { ChatNotasComponent } from "../../../inbox-core/chat-notas/chat-notas.co
 import { ChatAyudaComponent } from "../../../inbox-core/chat-ayuda/chat-ayuda.component";
 import { ChatCierreComponent } from "../../../inbox-core/chat-cierre/chat-cierre.component";
 import { ChatEtiquetasComponent } from "../../../inbox-core/chat-etiquetas/chat-etiquetas.component";
+import { ChatGestionComponent } from "../../../inbox-core/chat-gestion/chat-gestion.component";
+import { GestionService, PrioridadChat, ResumenDia } from "../../../../../shared/services/messaging/gestion.service";
+import { ClientConfigService } from "../../../../ventas/clientes/services/client-config.service";
+import { ChatInsercionService } from "../../../inbox-core/chat-insercion.service";
+import { WhatsappInboxService } from "../../../whatsapp-inbox/whatsapp-inbox.service";
 import { BandejaRelacionadosComponent } from "../bandeja-relacionados/bandeja-relacionados.component";
 import { TranslateService } from "@ngx-translate/core";
 import { Subject, Subscription, asyncScheduler, interval, of } from "rxjs";
@@ -12,7 +17,8 @@ import { debounceTime, distinctUntilChanged, map, switchMap, takeUntil, throttle
 import { CompanyFeaturesService } from "../../../../../shared/services/company-features.service";
 import { LoaderService } from "../../../../../shared/services/loader.service";
 import { AtencionService } from "../../../../../shared/services/messaging/atencion.service";
-import { ItemRelacionado } from "../../../../../shared/services/messaging/messaging.models";
+import { EstadoPropio, ItemRelacionado } from "../../../../../shared/services/messaging/messaging.models";
+import { nombreDeEstado } from "./estados-asesor.util";
 import { MessagingLinesService } from "../../../../../shared/services/messaging/messaging-lines.service";
 import {
   BandejaEnVivoService,
@@ -62,7 +68,7 @@ import {
   CargaBandeja,
   ConversacionResumen,
 } from "../../bandeja.models";
-import { claveRelacionado, desdeHiloDelInforme, desdeRelacionado, mezclar } from "../../bandeja.util";
+import { claveRelacionado, desdeHiloDelInforme, desdeRelacionado, mezclar, ventanaCerrada } from "../../bandeja.util";
 import { normalizarCola } from "../../bandeja.colas";
 import { construirCsv } from "../bandeja-informes/bandeja-informes.util";
 import { ChatDelInforme } from "../bandeja-informes/bandeja-informes.component";
@@ -154,11 +160,26 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
   /** Ticket 1303: minutos del objetivo de respuesta (de `/atencion/yo`); null = no se sabe (la lista no muestra la espera). */
   objetivoRespuesta: number | null = null;
 
+  /** Ticket 1663: chats que Opttia atiende hoy (`phoneHash` de las sesiones del bot en estado «bot»; solo lectura). */
+  sesionesBot: ReadonlySet<string> = new Set<string>();
+  /** Ticket 1663: hilos que esta persona fijó arriba de su lista. */
+  fijados: string[] = [];
+  /** Ticket 1663: cifras de hoy de esta persona; null = no se sabe. */
+  resumenDia: ResumenDia | null = null;
+  /** Ticket 1664: etiquetas de contacto (catálogo de Clientes) y hilos de los clientes con la elegida. */
+  etiquetasContactoCat: string[] = [];
+  hilosEtiquetaContacto: ReadonlySet<string> | null = null;
+  etiquetaContactoLimitada = false;
+
   // ─── Atención multiagente (D-725). Si `/atencion/yo` falla, todo queda como antes ───
   atencion = false;
   coordina = false;
   esAdmin = false;
   estado: EstadoAsesor = "disponible";
+  /** Ticket 1303: estados propios del comercio (los del sistema aparte); se piden al entrar a la atención. */
+  estadosPropios: EstadoPropio[] = [];
+  /** Estados del sistema que no tienen botón propio (el selector «Otro estado»). */
+  readonly estadosBaseExtra: ReadonlyArray<string> = ["ocupado", "pausa", "desconectado"];
   cambiandoEstado = false;
   errorEstado = false;
   asesores: MiembroAtencion[] = [];
@@ -335,6 +356,10 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
     private readonly nav: NavService,
     private readonly lineasService: MessagingLinesService,
     private readonly atencionSrv: AtencionService,
+    private readonly whatsappSrv: WhatsappInboxService,
+    private readonly gestionSrv: GestionService,
+    private readonly clientConfig: ClientConfigService,
+    private readonly insercion: ChatInsercionService,
     private readonly loader: LoaderService,
     private readonly translate: TranslateService,
     private readonly enVivoSrv: BandejaEnVivoService,
@@ -374,8 +399,90 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
       // número compartido de WhatsApp, que no producen eventos: ahí sigue el de siempre.
       if (this.enVivo && !this.hayWhatsappSinHilo() && Date.now() - this.ultimoRefrescoCompleto < SONDEO_RESPALDO_MS) return;
       this.cargar(true);
+      this.cargarSesionesBot();
     });
     this.escucharEnVivo();
+    // Ticket 1671: textos que otras piezas (el enlace de pago del pedido) ponen en el cuadro de mensaje.
+    this.desregistrarInsercion = this.insercion.registrar();
+    this.insercion.texto$.pipe(takeUntil(this.destroy$)).subscribe((t) => this.usarSugerencia(t));
+  }
+
+  private desregistrarInsercion: (() => void) | null = null;
+
+  /**
+   * Ticket 1663: «En bot» se saca de las sesiones de Opttia que ya existen (solo lectura): el chat no guarda nada
+   * nuevo. Sin WhatsApp o sin atención no se pide; un fallo deja la vista vacía.
+   */
+  private cargarSesionesBot(): void {
+    if (this.atencion) {
+      this.gestionSrv
+        .resumenDia()
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({ next: (r) => (this.resumenDia = r), error: () => undefined });
+    }
+    if (!this.atencion || !this.canales.includes("whatsapp")) return;
+    this.whatsappSrv
+      .getBotSesiones()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((items) => {
+        this.sesionesBot = new Set(items.filter((i) => i.estado === "bot").map((i) => i.phoneHash));
+      });
+  }
+
+  private cargarEtiquetasContacto(): void {
+    this.clientConfig
+      .loadClientTags()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({ next: (tags) => (this.etiquetasContactoCat = (tags || []).map((t) => t.name)), error: () => undefined });
+  }
+
+  /** Ticket 1664: el filtro por etiqueta de contacto pide al servidor los chats de esos clientes. */
+  alElegirEtiquetaContacto(etiqueta: string | null): void {
+    this.hilosEtiquetaContacto = null;
+    this.etiquetaContactoLimitada = false;
+    if (!etiqueta) return;
+    this.gestionSrv
+      .chatsDeEtiquetaContacto(etiqueta)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (r) => {
+          this.hilosEtiquetaContacto = new Set(r.threadIds || []);
+          this.etiquetaContactoLimitada = !!r.limitado;
+        },
+        // Sin poder preguntar, la lista queda sin ese filtro en vez de vacía.
+        error: () => (this.hilosEtiquetaContacto = null),
+      });
+  }
+
+  /** Ticket 1663: posponer, prioridad o fijar cambió algo: se vuelve a pedir quién soy (fijados) y la lista. */
+  alCambiarGestion(): void {
+    this.atencionSrv
+      .yo()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({ next: (yo) => (this.fijados = Array.isArray(yo.fijados) ? yo.fijados : []), error: () => undefined });
+    this.cargar(true);
+  }
+
+  get pospuestoHastaAbierto(): string | null {
+    return this.seleccion?.pospuestoHasta || null;
+  }
+
+  get pospuestoNotaAbierto(): string {
+    return this.seleccion?.pospuestoNota || "";
+  }
+
+  get prioridadAbierta(): PrioridadChat {
+    return this.seleccion?.prioridad || "normal";
+  }
+
+  get ancladoAbierto(): boolean {
+    const id = this.threadIdAbierto;
+    return !!id && this.fijados.includes(id);
+  }
+
+  get ventanaCerradaAbierta(): boolean {
+    const s = this.seleccion;
+    return !!s && ventanaCerrada(s);
   }
 
   // ─── Canal en vivo ───
@@ -497,6 +604,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.desregistrarInsercion?.();
     if (this.temporizadorConfirmacion) clearTimeout(this.temporizadorConfirmacion);
     this.temporizadorConfirmacion = null;
     this.loader.releaseGlobalLoader();
@@ -845,6 +953,15 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
   }
 
   /** Pestañas: cambian la dirección; la vista la pone `escucharVista` al llegar. */
+  /** Ticket 1661: contador que le pide a la lista abrir las acciones en bloque sobre los chats viejos sin asignar. */
+  abrirViejosN = 0;
+
+  ordenarArrastre(): void {
+    if (!this.coordina) return;
+    this.cambiarVista("chats");
+    this.abrirViejosN += 1;
+  }
+
   cambiarVista(vista: VistaBandeja): void {
     if (vista === this.vista) return;
     if (vista !== "chats" && !this.coordina) return;
@@ -1157,6 +1274,20 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
       });
   }
 
+  /** Ticket 1303: el estado elegido en el selector «Otro estado». */
+  elegirEstado(id: string): void {
+    if (id) this.cambiarEstado(id);
+  }
+
+  nombreEstado(id: string): string {
+    return nombreDeEstado(id, this.estadosPropios, (c) => this.translate.instant(c));
+  }
+
+  /** El selector muestra «Otro estado» salvo que el estado actual sea uno de ellos. */
+  get estadoEnSelector(): string {
+    return this.estado === "disponible" || this.estado === "ausente" ? "" : this.estado;
+  }
+
   guardarAjustes(ajustes: AjustesAtencion): void {
     if (this.guardandoAjustes) return;
     this.guardandoAjustes = true;
@@ -1423,12 +1554,14 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
   @ViewChild(ChatCierreComponent) private panelCierre?: ChatCierreComponent;
   @ViewChild(ChatEtiquetasComponent) private panelEtiquetas?: ChatEtiquetasComponent;
   @ViewChild(ChatAyudaComponent) private panelAyuda?: ChatAyudaComponent;
+  @ViewChild(ChatGestionComponent) private panelGestion?: ChatGestionComponent;
 
-  alAbrirPanel(cual: "relacionados" | "cierre" | "etiquetas" | "ayuda" | "notas"): void {
+  alAbrirPanel(cual: "relacionados" | "cierre" | "etiquetas" | "ayuda" | "notas" | "gestion"): void {
     if (cual !== "relacionados") this.panelRelacionados?.cerrarPanel();
     if (cual !== "cierre") this.panelCierre?.cerrarPanel();
     if (cual !== "etiquetas") this.panelEtiquetas?.cerrarPanel();
     if (cual !== "ayuda") this.panelAyuda?.cerrarPanel();
+    if (cual !== "gestion") this.panelGestion?.cerrarPanel();
     if (cual !== "notas") this.notasAbiertas = false;
   }
 
@@ -1508,10 +1641,17 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
           this.atencion = true;
           this.coordina = !!yo.coordina;
           this.esAdmin = !!yo.esAdmin;
-          this.estado = yo.estado === "ausente" ? "ausente" : "disponible";
+          this.estado = typeof yo.estado === "string" && yo.estado ? yo.estado : "disponible";
+          this.atencionSrv
+            .estados()
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({ next: (e) => (this.estadosPropios = e?.propios || []), error: () => (this.estadosPropios = []) });
           this.miNombre = yo.nombre || "";
           this.cupoAyuda = esCupoAyuda(yo.cupoAyuda) ? yo.cupoAyuda : undefined;
           this.objetivoRespuesta = minutosObjetivo(yo.minutosSinResponder);
+          this.fijados = Array.isArray(yo.fijados) ? yo.fijados : [];
+          this.cargarSesionesBot();
+          this.cargarEtiquetasContacto();
           this.cargarCatalogos();
           this.cargarEquipo();
           if (this.coordina) this.cargarResumen();

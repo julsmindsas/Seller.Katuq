@@ -80,4 +80,15 @@
       </span>
     </li>
   </ol>
+
+  <!-- Ordenar el arrastre: no es un paso de la lista, es una acción sobre los chats viejos sin asignar -->
+  <div class="arr-arrastre" *ngIf="!plegada && esAdmin">
+    <span class="arr-paso__textos">
+      <span class="arr-paso__titulo">{{ 'notificaciones.bandeja.puestaMarcha.arrastre.titulo' | translate }}</span>
+      <span class="arr-paso__desc">{{ 'notificaciones.bandeja.puestaMarcha.arrastre.desc' | translate }}</span>
+    </span>
+    <button type="button" class="arr-btn arr-btn--sec" (click)="ordenar()">
+      {{ 'notificaciones.bandeja.puestaMarcha.arrastre.boton' | translate }}
+    </button>
+  </div>
 </section>

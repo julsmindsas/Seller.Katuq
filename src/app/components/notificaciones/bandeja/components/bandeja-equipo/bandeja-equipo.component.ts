@@ -24,6 +24,7 @@ import {
 import { MAX_COLAS, paraGuardar } from "../../bandeja.colas";
 import { mapaDeEquipo, nombreConMapa } from "../../../inbox-core/chat-dueno/nombre-asesor";
 import { ASESOR_SIN_ASIGNAR } from "../../bandeja.models";
+import { CLAVE_ESTADO_BASE } from "../bandeja-shell/estados-asesor.util";
 import { numeroOpcional as numero, textoSegundos } from "../bandeja-informes/bandeja-informes.util";
 
 /** Una fila de la tarjeta «Colas»: la cola con sus cifras del resumen. */
@@ -35,6 +36,10 @@ export interface FilaCola {
   enEspera: number;
   sinResponder: number;
   chats: number;
+  /** Ticket 1303: cifras del tablero por cola; llegan solo con un servidor nuevo. */
+  enBot?: number;
+  esperaPromedioSeg?: number | null;
+  capacidad?: { usados: number; total: number } | null;
 }
 
 /**
@@ -78,6 +83,8 @@ export class BandejaEquipoComponent implements OnChanges {
   @Input() colasGuardadoOk = false;
   /** Mensaje del servidor al fallar el guardado; vacío = el texto general. */
   @Input() errorColas = "";
+  /** Ticket 1303: estados que creó el comercio, para nombrar el de cada asesor. */
+  @Input() estadosPropios: Array<{ id?: string; nombre: string; recibe: boolean }> = [];
 
   // ─── Catálogos de la fase E (D-728): campos estables de quien aloja; solo el administrador los edita ───
   @Input() motivosCierre: string[] = [];
@@ -117,6 +124,8 @@ export class BandejaEquipoComponent implements OnChanges {
   @Output() guardarAsesores = new EventEmitter<AsesorMarcado[]>();
   @Output() reintentarAsesores = new EventEmitter<void>();
   /** Ticket 1661: sugeridas confirmadas en la puesta en marcha (quien aloja revisa que la lista siga vacía). */
+  /** Ticket 1661: la guía pide limpiar los chats viejos sin asignar (se hace en la Bandeja). */
+  @Output() ordenarArrastre = new EventEmitter<void>();
   @Output() cargarSugeridas = new EventEmitter<{ clave: 'rapidos' | 'etiquetas'; parcial: Partial<CatalogosAtencion> }>();
 
   readonly minutosMax = 240;
@@ -134,6 +143,16 @@ export class BandejaEquipoComponent implements OnChanges {
     { id: 'cierre', icono: 'pi pi-check-circle', soloAdmin: true },
     { id: 'etiquetas', icono: 'pi pi-tags', soloAdmin: true },
     { id: 'rapidos', icono: 'pi pi-bolt', soloAdmin: true },
+    { id: 'enrutado', icono: 'pi pi-directions', soloAdmin: true },
+    { id: 'campos', icono: 'pi pi-list', soloAdmin: true },
+    { id: 'entradas', icono: 'pi pi-qrcode', soloAdmin: true },
+    { id: 'estados', icono: 'pi pi-clock', soloAdmin: true },
+    { id: 'automaticos', icono: 'pi pi-comments', soloAdmin: true },
+    { id: 'seguimientos', icono: 'pi pi-replay', soloAdmin: true },
+    { id: 'consentimiento', icono: 'pi pi-verified', soloAdmin: true },
+    { id: 'informes', icono: 'pi pi-chart-bar', soloAdmin: true },
+    { id: 'supervisor', icono: 'pi pi-eye', soloAdmin: true },
+    { id: 'gestion', icono: 'pi pi-shield', soloAdmin: false },
   ];
   /** Sección que eligió el usuario; `null` = ninguna todavía (en el celular se ve el menú). */
   seccion: string | null = null;
@@ -262,6 +281,16 @@ export class BandejaEquipoComponent implements OnChanges {
     return numero(this.resumen?.fueraDeVentana?.sinResponder) || 0;
   }
 
+  /** Ticket 1303: clave de traducción de un estado del sistema, o null si es uno del comercio. */
+  claveEstado(id: string): string | null {
+    return CLAVE_ESTADO_BASE[id] || null;
+  }
+
+  /** Ticket 1303: nombre de un estado creado por el comercio (si ya no existe, su id). */
+  nombreEstadoPropio(id: string): string {
+    return (this.estadosPropios || []).find((e) => e.id === id)?.nombre || id;
+  }
+
   /** «45 s», «12 min» o «1 h 5 min». */
   tiempo(seg: number): string {
     return textoSegundos(seg);
@@ -351,6 +380,9 @@ export class BandejaEquipoComponent implements OnChanges {
           enEspera: r?.enEspera || 0,
           sinResponder: r?.sinResponder || 0,
           chats: r?.chats || 0,
+          ...(r?.enBot !== undefined ? { enBot: r.enBot } : {}),
+          ...(r?.esperaPromedioSeg !== undefined ? { esperaPromedioSeg: r.esperaPromedioSeg } : {}),
+          ...(r?.capacidad ? { capacidad: r.capacidad } : {}),
         };
       });
     // Colas que el resumen conoce y la lista aún no (entre dos refrescos).

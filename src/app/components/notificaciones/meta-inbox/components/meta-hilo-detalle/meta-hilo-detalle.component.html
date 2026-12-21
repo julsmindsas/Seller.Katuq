@@ -190,6 +190,7 @@
       <app-chat-rapidos
         *ngIf="atencion && rapidos.length"
         [rapidos]="rapidos"
+        [colaId]="hilo?.colaId || null"
         [texto]="borrador"
         [cliente]="nombreCliente"
         [asesor]="miNombre"

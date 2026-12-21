@@ -1,13 +1,16 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   EventEmitter,
   Input,
   OnChanges,
+  OnInit,
   Output,
   SimpleChanges,
 } from "@angular/core";
 import { TranslateService } from "@ngx-translate/core";
+import { FavoritoInforme, GestionService } from "../../../../../shared/services/messaging/gestion.service";
 
 import {
   CifraInforme,
@@ -63,7 +66,7 @@ const ASESOR_SISTEMA = "sistema";
   styleUrls: ["./bandeja-informes.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BandejaInformesComponent implements OnChanges {
+export class BandejaInformesComponent implements OnChanges, OnInit {
   @Input() informe: InformeAtencion | null = null;
   @Input() cargando = false;
   /** Mensaje del servidor (422); vacío = el texto general. */
@@ -94,7 +97,16 @@ export class BandejaInformesComponent implements OnChanges {
   readonly sistema = ASESOR_SISTEMA;
 
   /** Lo que la persona escribe en el formulario. */
-  form = { desde: "", hasta: "", canal: "", lineId: "", colaId: "", asesor: "" };
+  form = { desde: "", hasta: "", canal: "", lineId: "", colaId: "", asesor: "", motivo: "", cerroPor: "" };
+  /** Ticket 1695: pedir también la conversión a cotización y pedido (consulta más pesada, solo si se marca). */
+  conConversion = false;
+  /** Ticket 1695: informes favoritos de la persona. */
+  favoritos: FavoritoInforme[] = [];
+  nombreFavorito = "";
+  guardandoFavorito = false;
+  errorFavorito = "";
+  /** Motivos de cierre que la persona ya ha visto en informes (para el filtro). */
+  motivosConocidos: string[] = [];
   /** Los filtros con los que se leyó el informe que se ve: lo que usan las páginas y la descarga. */
   aplicados: FiltrosInformeAtencion = {};
   errorFiltro = "";
@@ -126,8 +138,96 @@ export class BandejaInformesComponent implements OnChanges {
   demorasHora: FilaDemora[] = [];
   demorasDia: FilaDemora[] = [];
 
-  constructor(private translate: TranslateService) {
+  constructor(
+    private translate: TranslateService,
+    private gestion: GestionService,
+    private cdr: ChangeDetectorRef,
+  ) {
     this.rangoPorDefecto();
+  }
+
+  ngOnInit(): void {
+    this.gestion.favoritosInformes().subscribe({
+      next: (r) => {
+        this.favoritos = r.favoritos || [];
+        this.cdr.markForCheck();
+      },
+      error: () => undefined, // sin favoritos el informe funciona igual
+    });
+  }
+
+  /** Aplica un favorito: los últimos N días con sus filtros, y lo consulta. */
+  usarFavorito(f: FavoritoInforme): void {
+    const hoy = hoyColombia();
+    this.form = { desde: sumarDias(hoy, -(f.dias - 1)), hasta: hoy, canal: "", lineId: "", colaId: "", asesor: "", motivo: "", cerroPor: "", ...f.filtros };
+    this.sucio = true;
+    this.ver();
+  }
+
+  guardarComoFavorito(): void {
+    const nombre = this.nombreFavorito.trim();
+    if (!nombre || this.guardandoFavorito) return;
+    const dias = diasDelRango(this.form.desde, this.form.hasta);
+    if (isNaN(dias) || dias < 1 || dias > MAX_DIAS_INFORME) {
+      this.errorFavorito = "notificaciones.informes3.errorFavoritoRango";
+      return;
+    }
+    const filtros = this.limpiar({ canal: this.form.canal, lineId: this.form.lineId, colaId: this.form.colaId, asesor: this.form.asesor, motivo: this.form.motivo, cerroPor: this.form.cerroPor }) as FavoritoInforme["filtros"];
+    this.guardandoFavorito = true;
+    this.errorFavorito = "";
+    this.gestion.guardarFavoritosInformes([...this.favoritos, { nombre, dias, filtros }]).subscribe({
+      next: (r) => {
+        this.favoritos = r.favoritos || [];
+        this.nombreFavorito = "";
+        this.guardandoFavorito = false;
+        this.cdr.markForCheck();
+      },
+      error: (e) => {
+        this.guardandoFavorito = false;
+        this.errorFavorito = e?.status === 422 && e?.error?.message ? e.error.message : "notificaciones.informes3.errorFavorito";
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  quitarFavorito(f: FavoritoInforme): void {
+    this.gestion.guardarFavoritosInformes(this.favoritos.filter((x) => x !== f)).subscribe({
+      next: (r) => {
+        this.favoritos = r.favoritos || [];
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.errorFavorito = "notificaciones.informes3.errorFavorito";
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  trackFavorito(_i: number, f: FavoritoInforme): string {
+    return f.nombre;
+  }
+
+  /** Tablas de conversión que trae el servidor, con su título por clave literal. */
+  get tablasConversion(): { titulo: string; filas: import("../../../../../shared/services/messaging/messaging.models").FilaConversion[] }[] {
+    const c = this.informe?.resumen?.conversion;
+    if (!c) return [];
+    return [
+      { titulo: "notificaciones.informes3.conv.porAsesor", filas: c.porAsesor },
+      { titulo: "notificaciones.informes3.conv.porCola", filas: c.porCola },
+      { titulo: "notificaciones.informes3.conv.porCanal", filas: c.porCanal },
+      { titulo: "notificaciones.informes3.conv.porLinea", filas: c.porLinea },
+      { titulo: "notificaciones.informes3.conv.porOrigen", filas: c.porOrigen },
+    ].filter((t) => t.filas && t.filas.length);
+  }
+
+  /** Moneda sin decimales, como se lee en Colombia. */
+  dinero(v: number | null | undefined): string {
+    return new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(v || 0);
+  }
+
+  get hayMasCifras(): boolean {
+    const r = this.informe?.resumen;
+    return !!r && (r.resolucionSeg !== undefined || !!r.opttia || (r.porOrigen || []).length > 0 || !!r.conversion);
   }
 
   /** Nombre visible del número o cuenta de una fila (D-729); el mapa se arma al cambiar `lineas`. */
@@ -158,6 +258,7 @@ export class BandejaInformesComponent implements OnChanges {
     if (cambios["asesores"]) this.mapaAsesores = mapaDeEquipo(this.asesores);
     if (cambios["lineas"]) this.nombresLinea = new Map((this.lineas || []).map((l) => [l.id, l.nombre]));
     if (cambios["informe"]) {
+      this.anotarMotivos();
       this.armarVista();
       this.demorasHora = filasDemora(this.informe?.resumen?.demoras?.porHora);
       this.demorasDia = filasDemora(this.informe?.resumen?.demoras?.porDia);
@@ -172,6 +273,12 @@ export class BandejaInformesComponent implements OnChanges {
       this.aplicados = { desde: this.informe.rango.desde, hasta: this.informe.rango.hasta };
     }
     if (!this.informe && !this.form.desde) this.rangoPorDefecto();
+  }
+
+  /** Los motivos del informe que se ve alimentan el filtro de motivo (sin perder los ya vistos). */
+  private anotarMotivos(): void {
+    const nuevos = (this.informe?.resumen?.porMotivo || []).map((m) => m.nombre).filter((n) => !!n);
+    this.motivosConocidos = Array.from(new Set([...this.motivosConocidos, ...nuevos])).sort((a, b) => a.localeCompare(b, "es"));
   }
 
   private rangoPorDefecto(): void {
@@ -203,6 +310,7 @@ export class BandejaInformesComponent implements OnChanges {
     this.errorFiltro = "";
     this.sucio = true;
     this.pedidos = this.limpiar({ ...this.form });
+    if (this.conConversion) this.pedidos = { ...this.pedidos, conversion: true };
     // Una sola lectura con todas las filas (`pagina` 0): las páginas y la descarga ya no vuelven al servidor.
     this.consultar.emit({ ...this.pedidos, pagina: 0 });
   }

@@ -233,6 +233,42 @@
         >{{ ventanaTexto }}</span>
         <span class="bj-solo-lector" *ngIf="ventanaTexto && puedeHaberMas">{{ 'notificaciones.bandeja2.cuentaCargados' | translate }}</span>
       </button>
+      <!-- Ticket 1663: «En bot» (Opttia atiende) y «Pospuestos» (con recordatorio); los pospuestos no estorban en «Abiertos» -->
+      <button
+        type="button"
+        class="bj-filtro"
+        *ngIf="mostrarEnBot"
+        [class.is-activo]="filtro.enBot"
+        [attr.aria-pressed]="filtro.enBot"
+        [attr.title]="'notificaciones.gestion.filtro.enBotAyuda' | translate"
+        (click)="alternarEnBot()"
+      >
+        {{ 'notificaciones.gestion.filtro.enBot' | translate }}
+        <span class="bj-filtro__cuenta" *ngIf="enBotTexto">{{ enBotTexto }}</span>
+      </button>
+      <button
+        type="button"
+        class="bj-filtro"
+        *ngIf="mostrarPospuestos"
+        [class.is-activo]="filtro.pospuestos"
+        [attr.aria-pressed]="filtro.pospuestos"
+        [attr.title]="'notificaciones.gestion.filtro.pospuestosAyuda' | translate"
+        (click)="alternarPospuestos()"
+      >
+        {{ 'notificaciones.gestion.filtro.pospuestos' | translate }}
+        <span class="bj-filtro__cuenta" *ngIf="pospuestosTexto">{{ pospuestosTexto }}</span>
+      </button>
+      <button
+        type="button"
+        class="bj-filtro"
+        *ngIf="esCoordinador && atencion"
+        [class.is-activo]="modoSeleccion"
+        [attr.aria-pressed]="modoSeleccion"
+        (click)="alternarSeleccion()"
+      >
+        <i class="fa fa-check-square-o" aria-hidden="true"></i>
+        {{ 'notificaciones.gestion.masivas.boton' | translate }}
+      </button>
       <!-- Ticket 1660: un canal sin conectar se ofrece para conectarlo en Canales de atención -->
       <a
         class="bj-filtro bj-filtro--conectar"
@@ -292,6 +328,20 @@
         <option value="">{{ 'notificaciones.bandeja.etiquetas.todas' | translate }}</option>
         <option *ngFor="let e of etiquetasCat" [value]="e.id">{{ e.nombre }}</option>
       </select>
+    </label>
+
+    <label class="bj-numero" *ngIf="mostrarEtiquetaContacto">
+      <span class="bj-numero__etiqueta">{{ 'notificaciones.gestion.filtro.etiquetaContacto' | translate }}</span>
+      <select
+        class="bj-numero__campo"
+        [ngModel]="filtro.etiquetaContacto || ''"
+        (ngModelChange)="elegirEtiquetaContacto($event)"
+        [attr.aria-label]="'notificaciones.gestion.filtro.etiquetaContacto' | translate"
+      >
+        <option value="">{{ 'notificaciones.gestion.filtro.etiquetaContactoTodas' | translate }}</option>
+        <option *ngFor="let e of etiquetasContactoCat" [value]="e">{{ e }}</option>
+      </select>
+      <span class="bj-numero__etiqueta" *ngIf="etiquetaContactoLimitada && filtro.etiquetaContacto">{{ 'notificaciones.gestion.filtro.etiquetaContactoLimite' | translate }}</span>
     </label>
 
     <label class="bj-numero" *ngIf="mostrarCola">
@@ -359,12 +409,29 @@
       </button>
     </div>
 
+    <p class="bj-hoy" *ngIf="atencion && resumenDia">
+      {{ 'notificaciones.gestion.resumen.hoy' | translate: { respondidos: resumenDia.respondidos, cerrados: resumenDia.cerrados, pasados: resumenDia.pasados } }}
+    </p>
+
+    <app-bandeja-masivas
+      *ngIf="modoSeleccion"
+      [ids]="marcadosLista"
+      [origenInicial]="origenMasivas"
+      [asesores]="asesores"
+      [etiquetas]="etiquetasCat"
+      [motivos]="motivosCierre"
+      (hecho)="alTerminarMasiva()"
+      (cerrar)="alternarSeleccion()"
+    ></app-bandeja-masivas>
+
     <button
       type="button"
       class="bj-fila"
       *ngFor="let fila of filas; trackBy: trackFila"
       [class.is-activa]="esSeleccionada(fila)"
       [class.is-fijada]="fila.fijada"
+      [class.is-marcada]="fila.marcada"
+      [attr.aria-pressed]="modoSeleccion ? fila.marcada : null"
       [class.is-sin-leer]="(fila.conversacion.sinLeer || 0) > 0"
       (click)="alElegir(fila)"
     >
@@ -418,6 +485,16 @@
         </span>
 
         <!-- Etiquetas del chat (D-728): color del catálogo, fondo suave -->
+        <!-- Ticket 1663: pospuesto, prioridad, fijado, ventana cerrada y número -->
+        <span class="bj-fila__estados" *ngIf="fila.pospuestoTexto || fila.prioridad || fila.anclada || fila.ventanaCerrada || fila.lineaNombre || fila.marcada">
+          <span class="bj-estado bj-estado--marca" *ngIf="fila.marcada"><i class="fa fa-check" aria-hidden="true"></i>{{ 'notificaciones.gestion.fila.marcado' | translate }}</span>
+          <span class="bj-estado bj-estado--anclada" *ngIf="fila.anclada"><i class="fa fa-thumb-tack" aria-hidden="true"></i>{{ 'notificaciones.gestion.fila.fijado' | translate }}</span>
+          <span class="bj-estado bj-estado--alta" *ngIf="fila.prioridad === 'alta'"><i class="fa fa-flag" aria-hidden="true"></i>{{ 'notificaciones.gestion.prioridad.alta' | translate }}</span>
+          <span class="bj-estado bj-estado--baja" *ngIf="fila.prioridad === 'baja'">{{ 'notificaciones.gestion.prioridad.baja' | translate }}</span>
+          <span class="bj-estado bj-estado--pospuesto" *ngIf="fila.pospuestoTexto"><i class="fa fa-clock-o" aria-hidden="true"></i>{{ fila.pospuestoTexto }}</span>
+          <span class="bj-estado bj-estado--ventana" *ngIf="fila.ventanaCerrada"><i class="fa fa-lock" aria-hidden="true"></i>{{ 'notificaciones.gestion.fila.ventanaCerrada' | translate }}</span>
+          <span class="bj-estado" *ngIf="fila.lineaNombre"><i class="fa fa-phone" aria-hidden="true"></i>{{ fila.lineaNombre }}</span>
+        </span>
         <span class="bj-fila__marcas" *ngIf="fila.etiquetas.length">
           <span class="bj-et" *ngFor="let e of fila.etiquetas" [ngClass]="'bj-et--' + e.color">
             <span class="bj-et__texto">{{ e.nombre }}</span>

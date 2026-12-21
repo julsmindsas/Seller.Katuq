@@ -1,0 +1,44 @@
+<section class="ca-card" aria-labelledby="ma-titulo">
+  <div class="ca-cabeza">
+    <h2 class="ca-titulo" id="ma-titulo">{{ 'notificaciones.misAvisos.titulo' | translate }}</h2>
+  </div>
+  <p class="ca-ayuda">{{ 'notificaciones.misAvisos.ayuda' | translate }}</p>
+  <p class="ca-ayuda" *ngIf="cargando">{{ 'notificaciones.whatsapp.list.loading' | translate }}</p>
+
+  <form class="ca-form" *ngIf="!cargando" (ngSubmit)="guardar()">
+    <div class="ca-campo">
+      <span class="ca-campo__etiqueta">{{ 'notificaciones.misAvisos.cualesAvisos' | translate }}</span>
+      <label class="ma-opcion" *ngFor="let t of tipos; trackBy: trackTipo">
+        <input type="checkbox" [name]="'ma-' + t.id" [ngModel]="recibe(t.id)" (ngModelChange)="alternar(t.id, $event)" />
+        <span class="ma-opcion__texto">{{ t.clave | translate }}</span>
+      </label>
+    </div>
+
+    <label class="ma-opcion">
+      <input type="checkbox" name="ma-ausente" [(ngModel)]="silencioAusente" (ngModelChange)="tocar()" />
+      <span class="ma-opcion__texto">{{ 'notificaciones.misAvisos.silencioAusente' | translate }}</span>
+    </label>
+
+    <label class="ma-opcion">
+      <input type="checkbox" name="ma-horario" [(ngModel)]="conHorario" (ngModelChange)="tocar()" />
+      <span class="ma-opcion__texto">{{ 'notificaciones.misAvisos.conHorario' | translate }}</span>
+    </label>
+    <div class="ma-horas" *ngIf="conHorario">
+      <label class="ca-campo">
+        <span class="ca-campo__etiqueta">{{ 'notificaciones.misAvisos.desde' | translate }}</span>
+        <input class="ca-caja ma-hora" type="time" name="ma-desde" [(ngModel)]="desde" (ngModelChange)="tocar()" />
+      </label>
+      <label class="ca-campo">
+        <span class="ca-campo__etiqueta">{{ 'notificaciones.misAvisos.hasta' | translate }}</span>
+        <input class="ca-caja ma-hora" type="time" name="ma-hasta" [(ngModel)]="hasta" (ngModelChange)="tocar()" />
+      </label>
+    </div>
+    <p class="ca-ayuda" *ngIf="conHorario">{{ 'notificaciones.misAvisos.horarioAyuda' | translate }}</p>
+
+    <div class="ca-pie">
+      <button type="submit" class="ca-btn" [disabled]="guardando">{{ 'notificaciones.misAvisos.guardar' | translate }}</button>
+      <span class="ca-ok" role="status" *ngIf="ok">{{ 'notificaciones.misAvisos.guardado' | translate }}</span>
+      <span class="ca-errores ca-errores--servidor" role="alert" *ngIf="error">{{ error }}</span>
+    </div>
+  </form>
+</section>

@@ -1,0 +1,113 @@
+<button
+  type="button"
+  class="gs-btn gs-btn--barra"
+  [class.is-activo]="abierto"
+  [attr.aria-expanded]="abierto"
+  aria-controls="gs-bloque"
+  [attr.title]="'notificaciones.gestion.boton' | translate"
+  (click)="alternar()"
+>
+  <i class="fa fa-sliders" aria-hidden="true"></i>
+  <span class="gs-btn__texto">{{ 'notificaciones.gestion.boton' | translate }}</span>
+  <span class="gs-btn__cuenta" *ngIf="marca">{{ marca }}</span>
+</button>
+
+<div
+  class="gs-bloque"
+  id="gs-bloque"
+  role="region"
+  [attr.aria-label]="'notificaciones.gestion.boton' | translate"
+  *ngIf="abierto"
+  (keydown.escape)="alternar()"
+>
+  <div class="gs-cabeza">
+    <span class="gs-cabeza__titulo">{{ 'notificaciones.gestion.boton' | translate }}</span>
+    <button type="button" class="gs-cabeza__cerrar" [attr.aria-label]="'comun.cerrar' | translate" [attr.title]="'comun.cerrar' | translate" (click)="alternar()">
+      <i class="fa fa-times" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <!-- Posponer -->
+  <section class="gs-seccion" *ngIf="!cerrado">
+    <h3 class="gs-seccion__titulo">{{ 'notificaciones.gestion.posponer.titulo' | translate }}</h3>
+    <ng-container *ngIf="pospuestoHasta; else formPosponer">
+      <p class="gs-texto">{{ 'notificaciones.gestion.posponer.vuelve' | translate: { cuando: (pospuestoHasta | date: 'short') } }}</p>
+      <p class="gs-texto gs-texto--nota" *ngIf="pospuestoNota">{{ pospuestoNota }}</p>
+      <button type="button" class="gs-btn gs-btn--sec" [disabled]="ocupado" (click)="reactivar()">{{ 'notificaciones.gestion.posponer.reactivar' | translate }}</button>
+    </ng-container>
+    <ng-template #formPosponer>
+      <div class="gs-atajos">
+        <button type="button" class="gs-btn gs-btn--sec" (click)="atajo('hora')">{{ 'notificaciones.gestion.posponer.enUnaHora' | translate }}</button>
+        <button type="button" class="gs-btn gs-btn--sec" (click)="atajo('manana')">{{ 'notificaciones.gestion.posponer.manana' | translate }}</button>
+      </div>
+      <label class="gs-campo">
+        <span class="gs-campo__etiqueta">{{ 'notificaciones.gestion.posponer.cuando' | translate }}</span>
+        <input type="datetime-local" class="gs-campo__control" [(ngModel)]="hasta" name="gs-hasta" [attr.min]="minimo" />
+      </label>
+      <label class="gs-campo">
+        <span class="gs-campo__etiqueta">{{ 'notificaciones.gestion.posponer.nota' | translate }}</span>
+        <input type="text" class="gs-campo__control" [(ngModel)]="nota" name="gs-nota" maxlength="120" [placeholder]="'notificaciones.gestion.posponer.notaEjemplo' | translate" />
+      </label>
+      <button type="button" class="gs-btn gs-btn--fuerte" [disabled]="ocupado || !hasta" (click)="posponer()">{{ 'notificaciones.gestion.posponer.boton' | translate }}</button>
+    </ng-template>
+  </section>
+
+  <!-- Prioridad -->
+  <section class="gs-seccion" *ngIf="!cerrado">
+    <label class="gs-campo">
+      <span class="gs-campo__etiqueta">{{ 'notificaciones.gestion.prioridad.titulo' | translate }}</span>
+      <select class="gs-campo__control" [ngModel]="prioridad" name="gs-prioridad" [disabled]="ocupado" (ngModelChange)="cambiarPrioridad($event)">
+        <option value="alta">{{ 'notificaciones.gestion.prioridad.alta' | translate }}</option>
+        <option value="normal">{{ 'notificaciones.gestion.prioridad.normal' | translate }}</option>
+        <option value="baja">{{ 'notificaciones.gestion.prioridad.baja' | translate }}</option>
+      </select>
+    </label>
+  </section>
+
+  <!-- Fijar -->
+  <section class="gs-seccion">
+    <button type="button" class="gs-btn gs-btn--sec" [disabled]="ocupado" (click)="alternarAnclado()">
+      <i class="fa fa-thumb-tack" aria-hidden="true"></i>
+      <span class="gs-btn__texto">{{ (anclado ? 'notificaciones.gestion.fijar.soltar' : 'notificaciones.gestion.fijar.fijar') | translate }}</span>
+    </button>
+  </section>
+
+  <!-- Retomar (WhatsApp, ventana cerrada) -->
+  <section class="gs-seccion" *ngIf="esWhatsapp && ventanaCerrada && !cerrado && retomar?.disponible">
+    <h3 class="gs-seccion__titulo">{{ 'notificaciones.gestion.retomar.titulo' | translate }}</h3>
+    <p class="gs-texto">{{ 'notificaciones.gestion.retomar.ayuda' | translate }}</p>
+    <ng-container *ngIf="!retomarConfirmar; else confirmar">
+      <button type="button" class="gs-btn gs-btn--fuerte" [disabled]="ocupado" (click)="pedirRetomar()">
+        <i class="fa fa-repeat" aria-hidden="true"></i>
+        <span class="gs-btn__texto">{{ 'notificaciones.gestion.retomar.boton' | translate }}</span>
+      </button>
+    </ng-container>
+    <ng-template #confirmar>
+      <p class="gs-texto gs-texto--costo">{{ 'notificaciones.gestion.retomar.costo' | translate: { costo: costoTexto() } }}</p>
+      <div class="gs-atajos">
+        <button type="button" class="gs-btn gs-btn--fuerte" [disabled]="ocupado" (click)="confirmarRetomar()">{{ 'notificaciones.gestion.retomar.enviar' | translate }}</button>
+        <button type="button" class="gs-btn gs-btn--sec" [disabled]="ocupado" (click)="retomarConfirmar = false">{{ 'comun.cancelar' | translate }}</button>
+      </div>
+    </ng-template>
+  </section>
+
+  <!-- Bloquear contacto (ticket 1664) -->
+  <section class="gs-seccion">
+    <ng-container *ngIf="!bloquearConfirmar; else confirmarBloqueo">
+      <button type="button" class="gs-btn gs-btn--sec" [disabled]="ocupado" (click)="pedirBloquear()">
+        <i class="fa fa-ban" aria-hidden="true"></i>
+        <span class="gs-btn__texto">{{ 'notificaciones.gestion.bloquear.boton' | translate }}</span>
+      </button>
+    </ng-container>
+    <ng-template #confirmarBloqueo>
+      <p class="gs-texto">{{ 'notificaciones.gestion.bloquear.ayuda' | translate }}</p>
+      <div class="gs-atajos">
+        <button type="button" class="gs-btn gs-btn--fuerte" [disabled]="ocupado" (click)="bloquear()">{{ 'notificaciones.gestion.bloquear.confirmar' | translate }}</button>
+        <button type="button" class="gs-btn gs-btn--sec" [disabled]="ocupado" (click)="bloquearConfirmar = false">{{ 'comun.cancelar' | translate }}</button>
+      </div>
+    </ng-template>
+  </section>
+
+  <p class="gs-aviso" role="status" *ngIf="aviso">{{ aviso }}</p>
+  <p class="gs-error" role="alert" *ngIf="error">{{ error }}</p>
+</div>

@@ -143,7 +143,8 @@ export interface NotaChat {
 }
 
 /** Disponibilidad del asesor para el reparto automático. */
-export type EstadoAsesor = 'disponible' | 'ausente';
+/** Estados del sistema (`disponible`, `ausente`, `ocupado`, `pausa`, `desconectado`) o uno creado por el comercio (ticket 1303). */
+export type EstadoAsesor = string;
 
 /** Persona del equipo con su estado (`GET /atencion/equipo`). */
 export interface MiembroAtencion {
@@ -168,6 +169,8 @@ export interface YoAtencion {
    * la lista no muestra la espera.
    */
   minutosSinResponder?: number;
+  /** Ticket 1663: hilos que esta persona fijó arriba de su lista (hasta 10). */
+  fijados?: string[];
 }
 
 /** Ticket 1671: lo que queda del cupo mensual de la ayuda de Opttia. `null` y `null` = el plan no tiene tope. */
@@ -290,7 +293,8 @@ export interface Transferencia {
 
 /* ---------- Colas, horarios y entrada (D-727, fase D de CONV) ---------- */
 
-export type RepartoCola = 'turnos' | 'manual';
+/** Ticket 1303: `carga` = a quien menos chats tiene; `cliente` = al asesor del cliente en el CRM (si no, por carga). */
+export type RepartoCola = 'turnos' | 'manual' | 'carga' | 'cliente';
 
 /** Franja de un día: horas locales de Colombia, `cierra` después de `abre`. */
 export interface FranjaCola {
@@ -325,6 +329,8 @@ export interface ColaAtencion extends Omit<ColaBasica, 'id'> {
   /** Correos del equipo. */
   asesores: string[];
   reparto: RepartoCola;
+  /** Ticket 1303: máximo de chats abiertos por asesor en esta cola (1 a 200). Sin valor = sin tope. */
+  topeChats?: number;
   horario: HorarioCola;
   /** 0 a 500 caracteres. Vacío = no se envía nada. */
   mensajeFuera: string;
@@ -332,6 +338,10 @@ export interface ColaAtencion extends Omit<ColaBasica, 'id'> {
   mensajeBienvenida?: string;
   /** Fase E (D-728): 0 a 500 caracteres; se envía al cerrar el chat a mano. Vacío = no se envía. */
   mensajeCierre?: string;
+  /** Ticket 1694: id de la cola de arriba (subcola de un solo nivel). Sin valor = cola principal. */
+  padreId?: string | null;
+  /** Ticket 1675: restricciones de la cola; solo existe lo que se restringe (`false`). Sin valor = permitido. */
+  permisos?: { cerrarSinResponder?: false; notasDeVoz?: false };
 }
 
 /** Número o cuenta que se puede meter en una cola (`lineas` de `GET /atencion/colas`). */
@@ -347,6 +357,26 @@ export interface ColasAtencion {
   lineas: LineaDeCola[];
 }
 
+/** Ticket 1303: estado del sistema (`recibe` = si le llegan chats nuevos) o creado por el comercio. */
+export interface EstadoPropio {
+  id?: string;
+  nombre: string;
+  recibe: boolean;
+}
+
+export interface EstadosAtencion {
+  base: EstadoPropio[];
+  propios: EstadoPropio[];
+  max: number;
+}
+
+/** Segundos que cada persona pasó en cada estado entre `desde` y `hasta`. */
+export interface TiemposEstados {
+  desde: string;
+  hasta: string;
+  personas: Array<{ email: string; estados: Record<string, number> }>;
+}
+
 /** Una fila de `porCola` en el resumen. */
 export interface ResumenCola {
   id: string;
@@ -357,6 +387,13 @@ export interface ResumenCola {
   enEspera: number;
   sinResponder: number;
   chats: number;
+  /** Ticket 1303: sin dueño y atendidos por Opttia. */
+  enBot?: number;
+  /** Ticket 1303: espera promedio (segundos) de los chats que esperan respuesta; null si nadie espera. */
+  esperaPromedioSeg?: number | null;
+  conAsesor?: number;
+  /** Ticket 1303: chats con asesor sobre el cupo total (tope × asesores); null sin tope. */
+  capacidad?: { usados: number; total: number } | null;
 }
 
 /* ---------- Cerrar con motivo, etiquetas y respuestas rápidas (D-728, fase E de CONV) ---------- */
@@ -384,7 +421,13 @@ export interface RespuestaRapida {
   id?: string;
   comando: string;
   texto: string;
+  /** Ticket 1305: solo se ofrece en los chats de estas colas; sin valor = en todos. */
+  colaIds?: string[];
+  /** Ticket 1305: enlace que se agrega al mensaje (pago, archivo, imagen o producto); siempre https. */
+  enlace?: { tipo: TipoEnlaceRapido; url: string };
 }
+
+export type TipoEnlaceRapido = 'pago' | 'archivo' | 'imagen' | 'producto';
 
 /** `GET /atencion/catalogos`: siempre todos, con los valores por defecto del servidor. */
 export interface CatalogosAtencion {
@@ -416,6 +459,34 @@ export interface FiltrosInformeAtencion {
   colaId?: string;
   asesor?: string;
   pagina?: number;
+  /** Ticket 1695: solo los cierres con ese motivo / hechos por esa persona (correo o «sistema»). */
+  motivo?: string;
+  cerroPor?: string;
+  /** Ticket 1695: pide también la conversión a cotización y pedido. */
+  conversion?: boolean;
+}
+
+/** Ticket 1695: una fila de la tabla de conversión (por asesor, cola, canal, línea u origen). */
+export interface FilaConversion {
+  nombre: string;
+  pedidos: number;
+  valorPedidos: number;
+  cotizaciones: number;
+  valorCotizaciones: number;
+}
+
+export interface ConversionInforme {
+  pedidos: number;
+  valorPedidos: number;
+  cotizaciones: number;
+  valorCotizaciones: number;
+  chatsConPedido: number;
+  tasaPct: number | null;
+  porAsesor: FilaConversion[];
+  porCola: FilaConversion[];
+  porCanal: FilaConversion[];
+  porLinea: FilaConversion[];
+  porOrigen: FilaConversion[];
 }
 
 /**
@@ -500,6 +571,15 @@ export interface ResumenInforme {
   porAsesor: CifraAsesorInforme[];
   porMotivo: TotalInforme[];
   porEtiqueta: TotalInforme[];
+  /** Ticket 1695: segunda fase (el servidor anterior no las manda). */
+  resolucionSeg?: number | null;
+  resolucionP90Seg?: number | null;
+  conResolucion?: number;
+  transferencias?: number | null;
+  opttia?: { chats: number; pasaronAAsesor: number };
+  porOrigen?: TotalInforme[];
+  corteCargaInicial?: string | null;
+  conversion?: ConversionInforme | null;
 }
 
 /** Fila de auditoría: nunca trae teléfonos completos ni texto de mensajes. */
@@ -555,7 +635,8 @@ export interface TextoSugerido {
 export type CanalRelacionados = 'whatsapp' | 'instagram' | 'facebook' | 'tiktok';
 
 /** Por qué el servidor une el chat con el abierto. `mismo_telefono` y `misma_ficha` son deducidos al leer; solo `vinculo_manual` lo hizo una persona. */
-export type PorqueRelacionado = 'mismo_telefono' | 'misma_ficha' | 'vinculo_manual';
+/** `mismo_usuario_meta` (ticket 1671): el chat «Sin número» y el del mismo cliente con teléfono, unidos por su identificador de WhatsApp. */
+export type PorqueRelacionado = 'mismo_telefono' | 'misma_ficha' | 'vinculo_manual' | 'mismo_usuario_meta';
 
 export interface AnclaRelacionados {
   tipo: 'telefono' | 'cliente';

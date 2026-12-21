@@ -7,6 +7,8 @@ import { SecurityService } from '../../../../shared/services/security/security.s
 export interface OpcionRapida {
   comando: string;
   texto: string;
+  /** Ticket 1305: enlace que se agrega al final del texto. */
+  enlace?: string;
 }
 
 /** Cuántas opciones se ven a la vez. */
@@ -37,6 +39,8 @@ export class ChatRapidosComponent implements OnChanges {
   @Input() cliente = '';
   /** Nombre de quien escribe. */
   @Input() asesor = '';
+  /** Ticket 1305: cola del chat; las respuestas con colas definidas solo salen en esas colas. */
+  @Input() colaId: string | null = null;
   /** El cuadro no se puede usar (enviando o solo lectura). */
   @Input() deshabilitado = false;
 
@@ -111,7 +115,9 @@ export class ChatRapidosComponent implements OnChanges {
     if (!o) return;
     this.abierta = false;
     this.cdr.markForCheck();
-    this.elegir.emit(this.resolver(o.texto));
+    const texto = this.resolver(o.texto);
+    // Ticket 1305: el enlace (de pago, archivo, imagen o producto) va en su propia línea.
+    this.elegir.emit(o.enlace ? `${texto}\n${o.enlace}` : texto);
   }
 
   /**
@@ -144,9 +150,10 @@ export class ChatRapidosComponent implements OnChanges {
     const q = t.slice(1).toLowerCase();
     const previa = this.opciones[this.indice]?.comando;
     this.opciones = this.rapidos
+      .filter((r) => !r.colaIds?.length || (!!this.colaId && r.colaIds.includes(this.colaId)))
       .filter((r) => r.comando.toLowerCase().slice(1).includes(q))
       .slice(0, MAX_VISIBLES)
-      .map((r) => ({ comando: r.comando, texto: r.texto }));
+      .map((r) => ({ comando: r.comando, texto: r.texto, ...(r.enlace ? { enlace: r.enlace.url } : {}) }));
     const i = previa ? this.opciones.findIndex((o) => o.comando === previa) : -1;
     this.indice = i >= 0 ? i : 0;
     this.abierta = this.opciones.length > 0;

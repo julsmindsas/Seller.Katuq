@@ -33,6 +33,7 @@ export function desdeWhatsapp(hilo: WhatsappThread): ConversacionWhatsapp {
     etiquetas: hilo.etiquetas || undefined,
     sinResponderDesde: hilo.threadId ? leerSinResponderDesde(hilo) : undefined,
     ultimoEntranteEn: isoValido(hilo.lastInboundAt),
+    ...gestionDeHilo(hilo),
     origen: hilo,
   };
 }
@@ -211,8 +212,48 @@ export function desdeRed(hilo: MetaHilo): ConversacionRed {
     sinResponderDesde: hilo.threadId ? leerSinResponderDesde(hilo) : undefined,
     // Ticket 1404: Instagram y Facebook traen la ventana del servidor (último entrante + 24 h). TikTok tiene otra regla.
     ultimoEntranteEn: hilo.canal === "tiktok" ? undefined : entranteDeVentana(hilo.ventana?.expiraEn),
+    ...gestionDeHilo(hilo),
     origen: hilo,
   };
+}
+
+/** Ticket 1663: pospuesto y prioridad tal como los manda el servidor en la fila (solo si el chat los tiene). */
+function gestionDeHilo(hilo: { pospuestoHasta?: unknown; pospuestoNota?: unknown; prioridad?: unknown }): Pick<
+  ConversacionResumen,
+  "pospuestoHasta" | "pospuestoNota" | "prioridad"
+> {
+  const r: Pick<ConversacionResumen, "pospuestoHasta" | "pospuestoNota" | "prioridad"> = {};
+  const hasta = isoValido(hilo.pospuestoHasta);
+  if (hasta) {
+    r.pospuestoHasta = hasta;
+    if (typeof hilo.pospuestoNota === "string" && hilo.pospuestoNota.trim()) r.pospuestoNota = hilo.pospuestoNota;
+  }
+  if (hilo.prioridad === "alta" || hilo.prioridad === "baja") r.prioridad = hilo.prioridad;
+  return r;
+}
+
+/** Ticket 1663: ¿el chat está pospuesto y su hora aún no llega? Pasada la hora, vuelve solo a la lista. */
+export function esPospuesto(c: ConversacionResumen, ahoraMs: number = Date.now()): boolean {
+  if (c.cerrado || !c.pospuestoHasta) return false;
+  const t = Date.parse(c.pospuestoHasta);
+  return Number.isFinite(t) && t > ahoraMs;
+}
+
+/**
+ * Ticket 1663: ¿Opttia atiende hoy este chat? Las sesiones del bot (solo lectura) se identifican por
+ * `phoneHash` (solo en estado «bot», WhatsApp); las redes no tienen bot.
+ */
+export function esEnBot(c: ConversacionResumen, sesionesBot: ReadonlySet<string>): boolean {
+  if (c.cerrado || c.canal !== "whatsapp" || sesionesBot.size === 0) return false;
+  const hash = (c.origen as { phoneHash?: string }).phoneHash || "";
+  return !!hash && sesionesBot.has(hash);
+}
+
+/** Ticket 1663: la ventana de 24 h ya cerró (el chat solo admite plantilla). Sin dato, no se afirma. */
+export function ventanaCerrada(c: ConversacionResumen, ahoraMs: number = Date.now()): boolean {
+  if (c.cerrado) return false;
+  const cierre = cierreVentana(c);
+  return cierre !== null && cierre <= ahoraMs;
 }
 
 /** Texto ISO legible o `undefined` (un dato raro cuenta como «no se sabe»). */
@@ -444,6 +485,8 @@ export function filtrar(
   filtro: FiltroBandeja,
   miEmail: string,
   colas: ColaConLineas[] = [],
+  sesionesBot: ReadonlySet<string> = new Set<string>(),
+  hilosDeEtiquetaContacto: ReadonlySet<string> | null = null,
 ): ConversacionResumen[] {
   const busqueda = normalizarTexto(filtro.busqueda);
   const yo = (miEmail || "").trim().toLowerCase();
@@ -454,6 +497,9 @@ export function filtrar(
     if (filtro.mios && (!yo || (c.dueno?.email || "").trim().toLowerCase() !== yo)) return false;
     // Ticket 1663: «Nuevos», «En curso» y «+15 min» solo existen en «Abiertos».
     if (filtro.estado === "abiertos") {
+      // Ticket 1663: los chats pospuestos salen de la lista hasta que vuelven; «Pospuestos» los muestra.
+      if (filtro.pospuestos ? !esPospuesto(c) : esPospuesto(c)) return false;
+      if (filtro.enBot && !esEnBot(c, sesionesBot)) return false;
       if (filtro.nuevos && !esNuevo(c)) return false;
       if (filtro.enCurso && !esEnCurso(c)) return false;
       if (filtro.esperaLarga && !esEsperaLarga(c)) return false;
@@ -474,6 +520,8 @@ export function filtrar(
     // Ticket 1671: motivo, quién cerró y fecha, solo en «Cerrados».
     if (filtro.estado === "cerrados" && !cumpleFiltrosDeCierre(c, filtro)) return false;
     if (filtro.etiqueta && !(c.etiquetas || []).includes(filtro.etiqueta)) return false;
+    // Ticket 1664: con la etiqueta de contacto elegida solo pasan los chats de esos clientes (mientras carga, no se filtra).
+    if (filtro.etiquetaContacto && hilosDeEtiquetaContacto && !(c.threadId && hilosDeEtiquetaContacto.has(c.threadId))) return false;
     if (busqueda && !coincideBusqueda(c, busqueda)) return false;
     return true;
   });

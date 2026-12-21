@@ -82,6 +82,10 @@ export interface MetaHilo {
   cerradoPorNombre?: string | null;
   /** [D-728] Ids de etiqueta vigentes. */
   etiquetas?: string[];
+  /** Ticket 1663: chat pospuesto hasta esta hora (con su nota) y prioridad (ausente = normal). */
+  pospuestoHasta?: string;
+  pospuestoNota?: string;
+  prioridad?: 'alta' | 'baja';
 }
 
 /** Mensaje individual dentro de un hilo. */

@@ -1,0 +1,34 @@
+<section class="ca-card" aria-labelledby="inf-aj-titulo">
+  <div class="ca-cabeza">
+    <h2 class="ca-titulo" id="inf-aj-titulo">{{ 'notificaciones.informes3.ajustes.titulo' | translate }}</h2>
+  </div>
+  <p class="ca-ayuda" *ngIf="cargando">{{ 'notificaciones.whatsapp.list.loading' | translate }}</p>
+
+  <form class="ca-form" *ngIf="!cargando" (ngSubmit)="guardar()">
+    <label class="ca-campo">
+      <span class="ca-campo__etiqueta">{{ 'notificaciones.informes3.ajustes.corte' | translate }}</span>
+      <input class="ca-caja ia-fecha" type="date" name="ia-corte" [(ngModel)]="corte" (ngModelChange)="tocar()" />
+      <span class="ca-ayuda">{{ 'notificaciones.informes3.ajustes.corteAyuda' | translate }}</span>
+    </label>
+
+    <label class="ca-campo ia-interruptor">
+      <input type="checkbox" name="ia-envio" [(ngModel)]="envioActivo" (ngModelChange)="tocar()" />
+      <span class="ca-campo__etiqueta">{{ 'notificaciones.informes3.ajustes.envio' | translate }}</span>
+    </label>
+    <p class="ca-ayuda">{{ 'notificaciones.informes3.ajustes.envioAyuda' | translate }}</p>
+
+    <div class="ca-campo" *ngIf="envioActivo">
+      <span class="ca-campo__etiqueta">{{ 'notificaciones.informes3.ajustes.destinatarios' | translate }}</span>
+      <label class="ia-opcion" *ngFor="let m of equipo; trackBy: trackEmail">
+        <input type="checkbox" [name]="'ia-dest-' + m.email" [ngModel]="esDestinatario(m.email)" (ngModelChange)="alternar(m.email, $event)" />
+        <span class="ia-opcion__texto">{{ m.nombre || m.email }}</span>
+      </label>
+    </div>
+
+    <div class="ca-pie">
+      <button type="submit" class="ca-btn" [disabled]="guardando">{{ 'notificaciones.informes3.ajustes.guardar' | translate }}</button>
+      <span class="ca-ok" role="status" *ngIf="ok">{{ 'notificaciones.informes3.ajustes.guardado' | translate }}</span>
+      <span class="ca-errores ca-errores--servidor" role="alert" *ngIf="error">{{ error }}</span>
+    </div>
+  </form>
+</section>

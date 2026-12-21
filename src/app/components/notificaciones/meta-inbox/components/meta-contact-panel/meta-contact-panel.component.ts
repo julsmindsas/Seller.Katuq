@@ -232,6 +232,17 @@ export class MetaContactPanelComponent implements OnChanges, OnDestroy {
    * Ticket 1664: guarda las etiquetas de contacto del cliente vinculado. El servidor toma la ficha del vínculo y
    * devuelve las que quedaron; se pintan sin recargar el perfil. Una respuesta de otro chat se ignora.
    */
+  /** Ticket 1664: el asesor movió la oportunidad de etapa desde el chat. */
+  alCambiarEtapa(etapa: string): void {
+    if (this.perfil?.lead) this.perfil = { ...this.perfil, lead: { ...this.perfil.lead, stage: etapa } };
+  }
+
+  /** Ticket 1664: nació la oportunidad sobre la ficha del cliente vinculado. */
+  alCrearOportunidad(leadId: string, etapa: string): void {
+    if (!this.perfil) return;
+    this.perfil = { ...this.perfil, lead: { leadId, name: this.perfil.cliente?.nombre || null, stage: etapa, ownerName: null } };
+  }
+
   guardarEtiquetasCliente(etiquetas: string[]): void {
     if (!this.perfil?.cliente || this.guardandoEtiquetas) return;
     const { canal, identidadHash } = this;
