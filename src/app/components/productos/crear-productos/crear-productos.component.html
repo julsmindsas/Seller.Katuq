@@ -1242,6 +1242,15 @@
 								</app-planes-suscripcion>
 							</ng-template>
 						</p-tabPanel>
+						<!-- Ticket 1389 (E1.7): cómo se ve el producto en el catálogo web y el catálogo por link. Vacío = dato del producto. -->
+						<p-tabPanel header="Catálogo">
+							<ng-template pTemplate="content">
+								<app-catalogo-producto
+									[productoId]="cd"
+									[guardado]="edit?.catalogo">
+								</app-catalogo-producto>
+							</ng-template>
+						</p-tabPanel>
 						<p-tabPanel header="Proceso Comercial">
 							<form [formGroup]="procesoComercial">
 

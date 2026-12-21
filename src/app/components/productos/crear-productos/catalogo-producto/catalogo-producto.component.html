@@ -1,0 +1,49 @@
+<!-- Pestaña «Catálogo» del producto (ticket 1389, E1.7). -->
+<div class="cp">
+  <p class="cp__texto">Lo que pongas aquí solo cambia cómo se ve este producto en tu catálogo web y en tus catálogos por link. No cambia el precio de venta, el inventario ni tus otras tiendas. Lo que dejes vacío se muestra como está en el producto.</p>
+  <p class="cp__ayuda" *ngIf="!productoId">Guarda el producto primero para poder personalizar su catálogo.</p>
+
+  <div class="cp__fila">
+    <label class="cp__campo">
+      <span class="cp__etiqueta">Precio tachado (antes)</span>
+      <input class="cp__input" type="number" min="0" inputmode="numeric" placeholder="Ej. 120000" [(ngModel)]="precioTachado" [disabled]="!productoId">
+      <span class="cp__ayuda">Solo se muestra si es mayor que el precio de venta; así sale el descuento.</span>
+    </label>
+    <label class="cp__marca">
+      <input type="checkbox" [(ngModel)]="destacado" [disabled]="!productoId">
+      <span class="cp__marca-t">Producto destacado</span>
+    </label>
+  </div>
+
+  <label class="cp__campo">
+    <span class="cp__etiqueta">Descripción pública</span>
+    <textarea class="cp__input cp__input--area" rows="5" maxlength="2000" [(ngModel)]="descripcionPublica" [disabled]="!productoId" placeholder="Si la dejas vacía se usa la descripción del producto"></textarea>
+    <span class="cp__ayuda">{{ descripcionPublica.length }} / 2000</span>
+  </label>
+
+  <div class="cp__fila">
+    <label class="cp__campo">
+      <span class="cp__etiqueta">Etiquetas (hasta 5, separadas por coma)</span>
+      <input class="cp__input" type="text" placeholder="Nuevo, Más vendido" [(ngModel)]="etiquetasTexto" [disabled]="!productoId">
+    </label>
+    <label class="cp__campo">
+      <span class="cp__etiqueta">Palabras clave (hasta 10, separadas por coma)</span>
+      <input class="cp__input" type="text" placeholder="rosas, regalo" [(ngModel)]="keywordsTexto" [disabled]="!productoId">
+    </label>
+  </div>
+
+  <div class="cp__campo">
+    <span class="cp__etiqueta">Imágenes extra (hasta {{ maxImagenes }})</span>
+    <div class="cp__imgs">
+      <div class="cp__img" *ngFor="let u of imagenes; let i = index">
+        <img [src]="u" alt="Imagen extra {{ i + 1 }}" loading="lazy">
+        <button type="button" class="cp__quitar" (click)="quitarImagen(i)" [attr.aria-label]="'Quitar imagen ' + (i + 1)">Quitar</button>
+      </div>
+    </div>
+    <input class="cp__input" type="file" accept="image/*" multiple (change)="alElegirImagenes($event)" [disabled]="!productoId || subiendo || imagenes.length >= maxImagenes">
+    <span class="cp__ayuda" *ngIf="subiendo">Subiendo imágenes…</span>
+  </div>
+
+  <div class="cp__aviso" [class.cp__aviso--error]="avisoError" role="status" *ngIf="aviso">{{ aviso }}</div>
+  <button type="button" class="cp__btn" [disabled]="!productoId || guardando || subiendo" (click)="guardar()">{{ guardando ? 'Guardando…' : 'Guardar catálogo' }}</button>
+</div>
