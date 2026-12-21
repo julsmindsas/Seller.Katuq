@@ -1,0 +1,17 @@
+// FE-10 (ticket 1273) eventos del comprador. Plano, acento #5F3FE0; clases «rd-» (nunca con «p-»).
+$acento: #5F3FE0; $tinta: #211F3A; $suave: #8a86a8; $lila: #f4f1ff; $borde: #e4defa;
+:host { display: block; }
+.rd-bloque { margin: 14px 0; }
+.rd-titulo { font-size: .78rem; text-transform: uppercase; color: $suave; font-weight: 600; margin: 0 0 8px; letter-spacing: normal; }
+.rd-estado { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.rd-chip { background: $lila; color: $acento; border-radius: 20px; padding: 3px 10px; font-size: .8rem; font-weight: 600;
+  &--reclamada { background: #fdecec; color: #a12b2b; } &--titulo { background: #e6f6ee; color: #1b7a4b; } }
+.rd-boton { border: 1px solid $borde; background: #fff; color: $tinta; border-radius: 11px; padding: 4px 10px; font-size: .82rem; cursor: pointer;
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; } &[disabled] { opacity: .6; cursor: default; } }
+.rd-lista { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px;
+  li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-size: .88rem; color: $tinta; }
+  small { color: $suave; font-size: .78rem; } }
+.rd-motivo { color: #a12b2b !important; }
+.rd-nota { color: $suave; font-size: .82rem; margin: 4px 0; letter-spacing: normal; &--error { color: #a12b2b; } }
+.rd-aviso { display: flex; gap: 10px; align-items: flex-start; border-radius: 11px; padding: 10px 14px; margin: 0 0 10px; font-size: .88rem;
+  &--error { background: #fdecec; color: #a12b2b; } ul { margin: 4px 0 0; padding-left: 18px; } }

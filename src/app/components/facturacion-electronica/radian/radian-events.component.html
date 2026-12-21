@@ -1,0 +1,26 @@
+<section class="rd-bloque" *ngIf="data?.supported">
+  <h3 class="rd-titulo">{{ 'facturacionElectronica.radian.titulo' | translate }}</h3>
+  <ng-container *ngIf="data.enabled; else faltan">
+    <div class="rd-estado">
+      <span class="rd-chip rd-chip--{{ data.status }}">{{ 'facturacionElectronica.radian.estado.' + data.status | translate }}</span>
+      <span class="rd-chip rd-chip--titulo" *ngIf="data.tituloValor"><i class="pi pi-verified"></i> {{ 'facturacionElectronica.radian.tituloValor' | translate }}</span>
+      <button type="button" class="rd-boton" *ngIf="canRefresh" (click)="refresh()" [disabled]="loading"><i class="pi pi-refresh"></i> {{ 'facturacionElectronica.radian.actualizar' | translate }}</button>
+    </div>
+    <div class="rd-aviso rd-aviso--error" *ngIf="data.status === 'reclamada'" role="alert">
+      <i class="pi pi-exclamation-triangle"></i><span>{{ 'facturacionElectronica.radian.avisoReclamo' | translate }}</span>
+    </div>
+    <ul class="rd-lista" *ngIf="data.eventos.length; else sinEventos">
+      <li *ngFor="let e of data.eventos">
+        <strong>{{ e.name }}</strong>
+        <small *ngIf="e.date">{{ e.date }}</small>
+        <small class="rd-motivo" *ngIf="e.reason">{{ 'facturacionElectronica.radian.motivo' | translate }}: {{ e.reason }}</small>
+      </li>
+    </ul>
+    <ng-template #sinEventos><p class="rd-nota">{{ 'facturacionElectronica.radian.sinEventos' | translate }}</p></ng-template>
+  </ng-container>
+  <ng-template #faltan>
+    <p class="rd-nota">{{ 'facturacionElectronica.radian.faltaHabilitar' | translate }}</p>
+    <ul class="rd-lista"><li *ngFor="let m of data.missing">{{ m }}</li></ul>
+  </ng-template>
+  <p class="rd-nota rd-nota--error" *ngIf="error">{{ 'facturacionElectronica.radian.error' | translate }}</p>
+</section>

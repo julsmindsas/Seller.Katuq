@@ -209,7 +209,7 @@ export class InvoiceComposerComponent implements OnInit, OnDestroy {
     this.mode = original.source;
     this.loadObservations(original.observations || '', original.source); this.observationsDirty = false;
     if (original.source === 'manual') {
-      this.manualForm?.restoreDraft(original.invoice);
+      this.manualForm?.restoreDraft({ ...original.invoice, ...((original as any).adjustments ? { adjustments: (original as any).adjustments } : {}) });
       this.draftMessage = this.translate.instant('facturacionElectronica.composer.datosRecuperadosDelIntentoAnterior');
     } else this.reviewOrder(original.orderId);
   }
@@ -255,7 +255,7 @@ export class InvoiceComposerComponent implements OnInit, OnDestroy {
           this.restored = false; this.mode = 'manual'; this.record = null; this.preview = null;
           this.requestId = ''; this.confirmed = false; this.unknown = false;
           try { localStorage.removeItem(this.storageKey); } catch (_) {}
-          this.manualForm?.restoreDraft(record.selection.invoice);
+          this.manualForm?.restoreDraft({ ...record.selection.invoice, ...((record.selection as any).adjustments ? { adjustments: (record.selection as any).adjustments } : {}) });
           this.loadObservations(record.selection.observations || '', 'manual'); this.observationsDirty = false;
           this.draftId = id; this.draftVersion = record.version || 0;
           this.draftMessage = this.translate.instant('facturacionElectronica.composer.borradorRecuperadoComprobamosNuevamenteLos');
@@ -372,6 +372,30 @@ export class InvoiceComposerComponent implements OnInit, OnDestroy {
       },
     });
   }
+  /** FE-19: abre la vista previa en PDF de la revisión, con marca de agua y sin consecutivo. */
+  openPdfPreview(): void {
+    if (!this.requestId || this.loading || this.companyChanged) return;
+    const ventana = window.open('', '_blank');
+    this.loading = true;
+    this.invoices.previewPdf(this.requestId).pipe(finalize(() => this.loading = false)).subscribe({
+      next: ({ pdfBase64 }) => {
+        const bytes = Uint8Array.from(atob(pdfBase64), c => c.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+        if (ventana) ventana.location.href = url; else window.open(url, '_blank');
+      },
+      error: error => { ventana?.close(); this.error = error?.error?.message || this.translate.instant('facturacionElectronica.ajustes.noPudimosAbrirLaVistaPrevia'); },
+    });
+  }
+  /** FE-19: copia la factura libre que se está viendo como borrador nuevo. */
+  duplicateInvoice(): void {
+    if (!this.requestId || this.loading || this.companyChanged) return;
+    this.loading = true;
+    this.invoices.duplicate(this.requestId).pipe(finalize(() => this.loading = false)).subscribe({
+      next: record => { this.openDraft(record.requestId); },
+      error: error => { this.error = error?.error?.message || this.translate.instant('facturacionElectronica.ajustes.noPudimosDuplicar'); },
+    });
+  }
+  get canDuplicate(): boolean { return this.record?.source === 'manual' && ['accepted', 'rejected', 'failed', 'ready'].includes(this.record?.status || '') && !this.pending; }
   recoverDocuments(): void {
     if (this.loading || this.companyChanged || this.record?.status !== 'accepted' || this.record.invoice?.artifactsAvailable) return;
     this.loading = true; this.error = '';
@@ -416,15 +440,14 @@ export class InvoiceComposerComponent implements OnInit, OnDestroy {
   }
   // ===== Resumen en vivo y lista de pendientes (panel lateral) =====
   get liveTotals() {
-    const items = this.manualForm?.items.getRawValue() || [];
-    return invoiceTotals(items);
+    return invoiceTotals(this.manualForm?.lineValues() || [], this.manualForm?.adjustmentsValue());
   }
   get liveItemCount(): number { return this.manualForm?.items.length || 0; }
   get customerDone(): boolean { return !!this.manualForm?.form.get('customerId')?.value; }
   get itemsDone(): boolean {
     const items = this.manualForm?.items;
     if (!items || !items.length) return false;
-    return items.controls.every(item => item.valid) && this.liveTotals.total > 0;
+    return items.controls.every(item => item.valid && (item.get('taxRate')?.value !== 'inc' || Number(item.get('incRate')?.value) > 0)) && this.liveTotals.total > 0 && !this.manualForm?.form.get('adjustments')?.invalid;
   }
   get paymentDone(): boolean { return !!this.manualForm?.form.get('payment')?.valid; }
   get readyToReview(): boolean {

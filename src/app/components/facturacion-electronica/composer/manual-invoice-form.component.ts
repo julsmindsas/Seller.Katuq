@@ -4,7 +4,10 @@ import { Subscription } from 'rxjs';
 import { CompanyFeaturesService } from '../../../shared/services/company-features.service';
 import { DianInvoiceService } from './dian-invoice.service';
 import { InvoiceCustomerPickerComponent } from './invoice-customer-picker.component';
-import { CREDIT_TERM_OPTIONS, daysUntilDue, dueDateFromDays, invoiceTotals, ManualInvoice, MAX_CREDIT_DAYS, PAYMENT_METHODS, todayInColombia } from './invoice-composer.models';
+import { TranslateService } from '@ngx-translate/core';
+import Swal from 'sweetalert2';
+import { DianExtraService } from '../dian-extra.service';
+import { CHARGE_REASONS, CREDIT_TERM_OPTIONS, daysUntilDue, dueDateFromDays, FiscalAdjustments, invoiceTotals, ManualInvoice, ManualInvoiceItem, MAX_CREDIT_DAYS, PAYMENT_METHODS, RETENTION_LABELS, RetentionType, todayInColombia, UNIT_OPTIONS } from './invoice-composer.models';
 
 @Component({
   selector: 'app-manual-invoice-form',
@@ -19,6 +22,16 @@ export class ManualInvoiceFormComponent implements OnDestroy {
   @Output() edited = new EventEmitter<void>();
   @ViewChild(InvoiceCustomerPickerComponent) customerPicker?: InvoiceCustomerPickerComponent;
   paymentMethods = PAYMENT_METHODS;
+  readonly unitOptions = UNIT_OPTIONS;
+  readonly chargeReasons = CHARGE_REASONS;
+  readonly retentionTypes: RetentionType[] = ['reteFuente', 'reteIva', 'reteIca'];
+  readonly retentionLabels = RETENTION_LABELS;
+  /** FE-19: panel de ajustes fiscales abierto o cerrado. */
+  adjustmentsOpen = false;
+  /** FE-08: retenciones de la última factura del cliente, para ofrecerlas (nunca se aplican solas). */
+  suggestedRetentions: { type: RetentionType; percent: number }[] = [];
+  private suggestionFor = '';
+  private suggestion?: Subscription;
   readonly paymentIcons: Record<string, string> = { '10': 'pi-money-bill', '42': 'pi-building', '47': 'pi-arrow-right-arrow-left', '48': 'pi-credit-card', '49': 'pi-credit-card' };
   attempted = false;
   readonly termOptions = CREDIT_TERM_OPTIONS;
@@ -33,15 +46,113 @@ export class ManualInvoiceFormComponent implements OnDestroy {
     customerId: ['', Validators.required], billingProfile: [-1], addressIndex: [null],
     items: this.fb.array([this.createItem()]),
     payment: this.fb.group({ meansId: ['1', Validators.required], meansCode: ['', Validators.required], dueDate: [''] }),
+    // FE-08 / FE-19: todo opcional; vacío = la factura sale como siempre.
+    adjustments: this.fb.group({
+      pricesIncludeTax: [false],
+      globalDiscountPercent: [null as number | null, [Validators.min(0), Validators.max(99.99), Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
+      reteFuente: [null as number | null, [Validators.min(0), Validators.max(100), Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
+      reteIva: [null as number | null, [Validators.min(0), Validators.max(100), Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
+      reteIca: [null as number | null, [Validators.min(0), Validators.max(100), Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
+      prepaidAmount: [null as number | null, [Validators.min(0), Validators.max(1000000000)]],
+      chargeReason: ['Transporte'], chargeAmount: [null as number | null, [Validators.min(0), Validators.max(1000000000)]],
+      exportOn: [false], exportCurrency: ['USD'], exportRate: [null as number | null], exportCountry: [''],
+      // FE-19 (ticket 1278)
+      copyEmails: [''], seller: [''], costCenter: [''], numberingKey: ['main'], mixedOn: [false], mixed: this.fb.array([] as any[]),
+    }),
   });
   private changes: Subscription = this.form.valueChanges.subscribe(() => this.edited.emit());
-  constructor(private fb: FormBuilder, private invoices: DianInvoiceService, private features: CompanyFeaturesService) {}
+  /** Resoluciones vigentes entre las que se puede elegir (solo se ofrece cuando hay más de una). */
+  numberings: { key: string; prefix: string; resolutionNumber: string; remaining: number }[] = [];
+  readonly mixedMethods = ['10', '42', '47', '48', '49'];
+  constructor(private fb: FormBuilder, private invoices: DianInvoiceService, private features: CompanyFeaturesService, private extra: DianExtraService, private translate: TranslateService) {
+    this.extra.readiness().subscribe({ next: (r) => { this.numberings = r.numberings || []; }, error: () => {} });
+  }
+  /** Ticket 1278: guarda lo que hay en el formulario como plantilla recurrente (por defecto deja un borrador cada vez). */
+  async repeatInvoice(): Promise<void> {
+    const raw = this.form.getRawValue() as any; const t = (k: string) => this.translate.instant('facturacionElectronica.recurrentes.' + k);
+    const credit = raw.payment.meansId === '2';
+    if (!raw.customerId || !this.lineValues().length || !raw.payment.meansCode || this.items.controls.some(i => i.invalid)) { Swal.fire({ icon: 'info', title: t('repetirInvalida') }); return; }
+    const dias = credit ? this.creditDays : null;
+    const today = todayInColombia();
+    const r = await Swal.fire({ title: t('repetir'), showCancelButton: true, confirmButtonText: t('repetirGuardar'), cancelButtonText: t('cancelar'), focusConfirm: false,
+      html: `<div style="text-align:left;display:grid;gap:8px"><label>${t('repetirNombre')}<input id="rc-n" class="swal2-input" maxlength="100" style="margin:4px 0 0;width:100%"></label>`
+        + `<label>${t('repetirFrecuencia')}<select id="rc-f" class="swal2-select" style="margin:4px 0 0;width:100%"><option value="weekly">${t('f.weekly')}</option><option value="monthly" selected>${t('f.monthly')}</option><option value="quarterly">${t('f.quarterly')}</option><option value="yearly">${t('f.yearly')}</option></select></label>`
+        + `<label>${t('repetirFecha')}<input id="rc-d" type="date" class="swal2-input" min="${today}" value="${today}" style="margin:4px 0 0;width:100%"></label>`
+        + `<label>${t('repetirModo')}<select id="rc-m" class="swal2-select" style="margin:4px 0 0;width:100%"><option value="draft" selected>${t('m.draft')}</option><option value="auto">${t('m.auto')}</option></select></label></div>`,
+      preConfirm: () => ({ name: (document.getElementById('rc-n') as HTMLInputElement).value.trim(), frequency: (document.getElementById('rc-f') as HTMLSelectElement).value,
+        nextRunDate: (document.getElementById('rc-d') as HTMLInputElement).value, mode: (document.getElementById('rc-m') as HTMLSelectElement).value }) });
+    if (!r.isConfirmed || !r.value) return;
+    if (credit && !(dias && dias >= 1 && dias <= 365)) { Swal.fire({ icon: 'info', title: t('repetirErrorPlazo') }); return; }
+    const adj = this.adjustmentsValue();
+    const invoice = { customerId: raw.customerId, billingProfile: raw.billingProfile, addressIndex: raw.addressIndex, items: this.lineValues(),
+      payment: { meansId: raw.payment.meansId, meansCode: raw.payment.meansCode, ...(credit ? { dueDays: dias } : {}) } };
+    this.extra.recurringCreate({ ...r.value, template: { invoice, ...(adj ? { adjustments: adj } : {}) } }).subscribe({
+      next: () => Swal.fire({ icon: 'success', title: t('repetirListo') }),
+      error: (e) => Swal.fire({ icon: 'error', title: e?.error?.message || t('errorAccion') }) });
+  }
+  get mixed(): FormArray { return this.form.get('adjustments.mixed') as FormArray; }
+  addMixed(): void { if (this.mixed.length < 5) this.mixed.push(this.fb.group({ meansCode: ['10'], amount: [null as number | null, [Validators.min(0.01)]] })); }
+  removeMixed(i: number): void { this.mixed.removeAt(i); }
+  toggleMixed(): void { if (this.form.get('adjustments.mixedOn')?.value && this.mixed.length < 2) { this.mixed.clear(); this.addMixed(); this.addMixed(); } }
   /** Bandera `facturaFormularioMejorado` (D-623 fase 1): plazo en días, IVA sugerido y medio de pago recordado. */
   get improved(): boolean { return this.features.isEnabled('facturaFormularioMejorado'); }
   get items(): FormArray { return this.form.get('items') as FormArray; }
-  get totals() { return invoiceTotals(this.items.getRawValue()); }
-  lineTotal(index: number): number { return invoiceTotals([this.items.at(index).value]).total; }
-  lineDiscount(index: number): number { return invoiceTotals([this.items.at(index).value]).discount; }
+  get totals() { return invoiceTotals(this.lineValues(), this.adjustmentsValue()); }
+  lineTotal(index: number): number { return invoiceTotals([this.lineValues()[index]]).total; }
+  lineDiscount(index: number): number { return invoiceTotals([this.lineValues()[index]]).discount; }
+  /** Líneas como las ve el servidor: el tipo de impuesto sale de la lista de IVA y, si los valores incluyen IVA, se les quita. */
+  lineValues(): ManualInvoiceItem[] {
+    const includes = !!this.form.get('adjustments.pricesIncludeTax')?.value;
+    return this.items.getRawValue().map((raw: any) => {
+      const special = raw.taxRate === 'excluido' || raw.taxRate === 'inc';
+      const rate = special ? 0 : Number(raw.taxRate) || 0;
+      const price = Number(raw.unitPrice) || 0;
+      const line: ManualInvoiceItem = { description: raw.description, reference: raw.reference, quantity: Number(raw.quantity), taxRate: rate,
+        unitPrice: includes && !special ? Math.round(price / (1 + rate / 100) * 100) / 100 : price,
+        discountPercent: Number(raw.discountPercent) || 0 };
+      if (special) { line.taxType = raw.taxRate; if (raw.taxRate === 'inc') line.incRate = Number(raw.incRate) || 0; }
+      if (raw.unitCode && raw.unitCode !== 'EA') line.unitCode = raw.unitCode;
+      return line;
+    });
+  }
+  /** Los ajustes del formulario con la forma que recibe el servidor; undefined si no hay ninguno. */
+  adjustmentsValue(): FiscalAdjustments | undefined {
+    const v: any = this.form.get('adjustments')?.getRawValue() || {};
+    const out: FiscalAdjustments = {};
+    const num = (x: unknown) => (x === null || x === undefined || x === '' ? null : Number(x));
+    const retentions = this.retentionTypes.map(type => ({ type, percent: num(v[type]) })).filter(r => r.percent !== null && (r.percent as number) > 0) as { type: RetentionType; percent: number }[];
+    if (retentions.length) out.retentions = retentions;
+    if (num(v.prepaidAmount)) out.prepaid = [{ id: 'ANT-1', amount: num(v.prepaidAmount) as number }];
+    if (num(v.globalDiscountPercent)) out.globalDiscountPercent = num(v.globalDiscountPercent) as number;
+    if (num(v.chargeAmount)) out.charge = { reason: v.chargeReason, amount: num(v.chargeAmount) as number };
+    if (v.exportOn) out.export = { currency: String(v.exportCurrency || '').toUpperCase(), rate: num(v.exportRate) as number, countryCode: String(v.exportCountry || '').toUpperCase() };
+    // FE-19 (ticket 1278)
+    const copias = String(v.copyEmails || '').split(/[,;\s]+/).map((x: string) => x.trim()).filter(Boolean);
+    if (copias.length) out.copyEmails = copias;
+    if (String(v.seller || '').trim()) out.seller = String(v.seller).trim();
+    if (String(v.costCenter || '').trim()) out.costCenter = String(v.costCenter).trim();
+    if (v.numberingKey && v.numberingKey !== 'main') out.numberingKey = v.numberingKey;
+    if (v.mixedOn && Array.isArray(v.mixed) && v.mixed.length >= 2) out.payments = v.mixed.map((p: any) => ({ meansCode: p.meansCode, amount: Number(p.amount) }));
+    return Object.keys(out).length ? out : undefined;
+  }
+  /** FE-19: cuántos ajustes hay activos (para el aviso del panel cerrado). */
+  get adjustmentsCount(): number {
+    const a = this.adjustmentsValue() || {};
+    return Object.keys(a).length + (this.form.get('adjustments.pricesIncludeTax')?.value ? 1 : 0);
+  }
+  taxChoiceIs(item: AbstractControl, value: string): boolean { return item.get('taxRate')?.value === value; }
+  applySuggestedRetentions(): void {
+    for (const r of this.suggestedRetentions) this.form.get('adjustments.' + r.type)?.setValue(r.percent);
+    this.suggestedRetentions = []; this.form.get('adjustments')?.markAsDirty();
+  }
+  private suggestRetentions(customerId: string): void {
+    if (!this.improved || customerId === this.suggestionFor) return;
+    this.suggestionFor = customerId; this.suggestion?.unsubscribe(); this.suggestedRetentions = [];
+    this.suggestion = this.invoices.suggestedRetentions(customerId).subscribe({
+      next: ({ retentions }) => { if (this.form.get('customerId')?.value === customerId) this.suggestedRetentions = retentions || []; },
+      error: () => { /* Solo es una ayuda. */ },
+    });
+  }
   get customerDone(): boolean { return !!this.form.get('customerId')?.value; }
   get itemsDone(): boolean { return this.items.length > 0 && this.items.controls.every(item => item.valid) && this.totals.total > 0; }
   get paymentDone(): boolean { return !!this.form.get('payment')?.valid; }
@@ -91,14 +202,15 @@ export class ManualInvoiceFormComponent implements OnDestroy {
     return this.fb.group({
       description: ['', [Validators.required, Validators.maxLength(300)]], reference: ['', Validators.maxLength(50)],
       quantity: [1, [Validators.required, Validators.min(0.001), Validators.max(1000000)]],
-      unitPrice: [null as number | null, [Validators.required, Validators.min(0.01), Validators.max(1000000000)]], taxRate: [null as number | null, Validators.required],
+      unitPrice: [null as number | null, [Validators.required, Validators.min(0.01), Validators.max(1000000000)]], taxRate: [null as number | string | null, Validators.required],
+      incRate: [null as number | null, [Validators.min(0.01), Validators.max(100)]], unitCode: ['EA'],
       discountPercent: [0, [Validators.required, Validators.min(0), Validators.max(99.99), Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
     });
   }
   chooseCustomer(customer: { customerId: string; billingProfile: number; addressIndex?: number } | null): void {
     this.form.patchValue({ customerId: customer?.customerId || '', billingProfile: customer?.billingProfile ?? -1, addressIndex: customer?.addressIndex ?? null });
-    if (customer?.customerId) this.recallPaymentMethod(customer.customerId);
-    else this.dropRecalledMethod();
+    if (customer?.customerId) { this.recallPaymentMethod(customer.customerId); this.suggestRetentions(customer.customerId); }
+    else { this.dropRecalledMethod(); this.suggestion?.unsubscribe(); this.suggestionFor = ''; this.suggestedRetentions = []; }
   }
   /** Quita el medio de pago solo si venía de la precarga (nunca el que la persona eligió) y cancela la consulta en vuelo. */
   private dropRecalledMethod(): void {
@@ -150,21 +262,45 @@ export class ManualInvoiceFormComponent implements OnDestroy {
     const control = this.form.get(path);
     return !!(control?.invalid && (control.touched || this.attempted));
   }
+  /** Lo que se manda al servidor: líneas con su tipo de impuesto y los ajustes en su forma final. */
+  payload(): ManualInvoice {
+    const raw: any = this.form.getRawValue();
+    return { customerId: raw.customerId, billingProfile: raw.billingProfile, addressIndex: raw.addressIndex ?? undefined,
+      items: this.lineValues(), payment: raw.payment, ...(this.adjustmentsValue() ? { adjustments: this.adjustmentsValue() } : {}) };
+  }
   reviewInvoice(): void {
     this.attempted = true; this.form.markAllAsTouched();
     if (this.disabled || this.form.invalid) return;
-    this.review.emit(this.form.getRawValue() as ManualInvoice);
+    this.review.emit(this.payload());
   }
   storeDraft(): void {
-    if (!this.disabled) this.saveDraft.emit(this.form.getRawValue() as ManualInvoice);
+    if (!this.disabled) this.saveDraft.emit(this.payload());
   }
   restoreDraft(value: ManualInvoice): void {
     this.attempted = false; this.recall?.unsubscribe(); this.recalledFor = ''; this.recalledMethod = '';
     this.items.clear({emitEvent: false});
     for (const line of value.items?.length ? value.items : [{}]) {
-      const item = this.createItem(); item.patchValue(line, {emitEvent: false}); this.items.push(item, {emitEvent: false});
+      const item = this.createItem(); const l: any = line;
+      item.patchValue({ ...l, taxRate: l.taxType === 'excluido' || l.taxType === 'inc' ? l.taxType : l.taxRate, incRate: l.incRate ?? null, unitCode: l.unitCode || 'EA' }, {emitEvent: false}); this.items.push(item, {emitEvent: false});
     }
-    this.form.patchValue(value, {emitEvent: false});
+    const { adjustments, ...rest } = value as any;
+    this.form.patchValue(rest, {emitEvent: false});
+    this.mixed.clear(); (this.form.get('adjustments') as any)?.reset({ pricesIncludeTax: false, chargeReason: 'Transporte', exportOn: false, exportCurrency: 'USD', numberingKey: 'main', mixedOn: false }, {emitEvent: false});
+    if (adjustments) {
+      const a: any = {};
+      for (const r of adjustments.retentions || []) a[r.type] = r.percent;
+      if (adjustments.prepaid?.length) a.prepaidAmount = adjustments.prepaid.reduce((t: number, p: any) => t + (Number(p.amount) || 0), 0);
+      if (adjustments.globalDiscountPercent != null) a.globalDiscountPercent = adjustments.globalDiscountPercent;
+      if (adjustments.charge) { a.chargeReason = adjustments.charge.reason; a.chargeAmount = adjustments.charge.amount; }
+      if (adjustments.copyEmails?.length) a.copyEmails = adjustments.copyEmails.join(', ');
+      if (adjustments.seller) a.seller = adjustments.seller;
+      if (adjustments.costCenter) a.costCenter = adjustments.costCenter;
+      if (adjustments.numberingKey) a.numberingKey = adjustments.numberingKey;
+      if (adjustments.payments?.length) { a.mixedOn = true; this.mixed.clear(); for (const p of adjustments.payments) this.mixed.push(this.fb.group({ meansCode: [p.meansCode], amount: [p.amount, [Validators.min(0.01)]] })); }
+      if (adjustments.export) { a.exportOn = true; a.exportCurrency = adjustments.export.currency; a.exportRate = adjustments.export.rate; a.exportCountry = adjustments.export.countryCode; }
+      this.form.get('adjustments')?.patchValue(a, {emitEvent: false});
+      this.adjustmentsOpen = Object.keys(a).length > 0;
+    }
     this.changePayment(); this.form.markAsPristine();
     if (this.customerPicker) {
       this.customerPicker.reset();
@@ -179,9 +315,11 @@ export class ManualInvoiceFormComponent implements OnDestroy {
     this.attempted = false; this.customerPicker?.reset();
     this.recall?.unsubscribe(); this.recalledFor = ''; this.recalledMethod = '';
     this.items.clear(); this.items.push(this.createItem());
-    this.form.reset({ customerId: '', billingProfile: -1, addressIndex: null, payment: { meansId: '1', meansCode: '', dueDate: '' } });
-    this.items.at(0).patchValue({ quantity: 1, reference: '', discountPercent: 0 });
+    this.form.reset({ customerId: '', billingProfile: -1, addressIndex: null, payment: { meansId: '1', meansCode: '', dueDate: '' }, adjustments: { pricesIncludeTax: false, chargeReason: 'Transporte', exportOn: false, exportCurrency: 'USD', numberingKey: 'main', mixedOn: false } });
+    this.mixed.clear();
+    this.suggestion?.unsubscribe(); this.suggestionFor = ''; this.suggestedRetentions = []; this.adjustmentsOpen = false;
+    this.items.at(0).patchValue({ quantity: 1, reference: '', discountPercent: 0, unitCode: 'EA' });
     this.changePayment();
   }
-  ngOnDestroy(): void { this.changes.unsubscribe(); this.recall?.unsubscribe(); }
+  ngOnDestroy(): void { this.changes.unsubscribe(); this.recall?.unsubscribe(); this.suggestion?.unsubscribe(); }
 }

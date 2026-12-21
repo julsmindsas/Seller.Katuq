@@ -1,0 +1,42 @@
+// Bandeja única de facturación (FE-02, ticket 1277). Plana, acento #5F3FE0, sin gradientes.
+// Las clases llevan «bj-» y nunca contienen «p-» (el reset global les fuerza el tamaño de letra).
+$acento: #5F3FE0; $tinta: #211F3A; $suave: #8a86a8; $lila: #f4f1ff; $borde: #e4defa;
+
+:host { display: block; }
+.bj-tarjeta { background: #fff; border: 1px solid $borde; border-radius: 16px; padding: 20px; color: $tinta; }
+.bj-cabeza { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 12px;
+  h2 { font-size: 1.15rem; margin: 0 0 2px; font-weight: 700; color: $tinta; }
+  p { margin: 0; color: $suave; font-size: .85rem; letter-spacing: normal; } }
+.bj-regla { display: flex; flex-direction: column; gap: 4px; font-size: .75rem; text-transform: uppercase; color: $suave; font-weight: 600;
+  select { text-transform: none; font-size: .9rem; color: $tinta; border: 1px solid $borde; border-radius: 11px; padding: 6px 10px; background: #fff; } }
+.bj-pestanas { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid $borde; margin-bottom: 14px;
+  button { border: 0; background: transparent; padding: 10px 12px; font-size: .9rem; color: $suave; border-bottom: 2px solid transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 600;
+    &.activa { color: $acento; border-bottom-color: $acento; }
+    &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; } } }
+.bj-cuenta { background: $lila; color: $acento; border-radius: 20px; padding: 1px 8px; font-size: .75rem; }
+.bj-nota { color: $suave; font-size: .8rem; margin: 0 0 10px; letter-spacing: normal; }
+.bj-aviso { display: flex; align-items: center; gap: 10px; border-radius: 11px; padding: 10px 14px; margin-bottom: 12px; font-size: .88rem;
+  &--error { background: #fdecec; color: #a12b2b; } &--info { background: $lila; color: $acento; } span { flex: 1; } }
+.bj-barra { margin-bottom: 10px; }
+.bj-carga, .bj-vacio { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 36px 0; color: $suave; text-align: center;
+  i { font-size: 1.6rem; color: $acento; } strong { color: $tinta; font-weight: 600; } }
+.bj-envoltura { overflow-x: auto; }
+.bj-tabla { width: 100%; border-collapse: collapse; font-size: .88rem;
+  th { text-align: left; text-transform: uppercase; font-size: .72rem; color: $suave; font-weight: 600; padding: 8px 10px; border-bottom: 1px solid $borde; white-space: nowrap; }
+  td { padding: 10px; border-bottom: 1px solid #f0ecfb; vertical-align: top; }
+  small { display: block; color: $suave; font-size: .75rem; letter-spacing: normal; margin-top: 2px; } }
+.bj-der { text-align: right !important; }
+.bj-marca { width: 32px; }
+.bj-enlace { color: $acento; font-weight: 600; text-decoration: none; letter-spacing: normal; &:hover { text-decoration: underline; } }
+.bj-etiqueta { display: inline-block; border-radius: 20px; padding: 2px 10px; font-size: .75rem; font-weight: 600; background: $lila; color: $acento;
+  &--accepted { background: #e6f6ee; color: #1b7a4b; } &--rejected, &--providerError { background: #fdecec; color: #a12b2b; }
+  &--sending { background: #fff4de; color: #9a6200; } &--voided { background: #eceaf3; color: #5b5675; } &--pending { background: $lila; color: $acento; } }
+.bj-motivo { color: #9a6200 !important; }
+.bj-acciones { white-space: nowrap; }
+.bj-boton { border: 0; border-radius: 11px; background: $acento; color: #fff; padding: 8px 14px; font-weight: 600; font-size: .88rem; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; letter-spacing: normal;
+  &:disabled { opacity: .5; cursor: default; } &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+  &--sec { background: #fff; color: $acento; border: 1px solid $borde; } &--chico { padding: 5px 10px; font-size: .8rem; margin-left: 6px; } }
+.bj-mas { text-align: center; margin-top: 14px; }
+@media (max-width: 600px) { .bj-tarjeta { padding: 12px; } .bj-cabeza { flex-direction: column; } }
+
+.bj-marca { display: inline-block; margin-top: 4px; background: $lila; color: $acento; border-radius: 20px; padding: 2px 9px; font-size: .72rem; font-weight: 600; letter-spacing: normal; }

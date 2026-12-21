@@ -1,0 +1,18 @@
+.rc-card { background: #fff; border: 1px solid #E4DEFA; border-radius: 16px; padding: 20px; }
+.rc-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; }
+.rc-head h3 { margin: 0 0 4px; font-size: 1.1rem; color: #211F3A; }
+.rc-head p { margin: 0; color: #6B6890; font-size: .9rem; letter-spacing: normal; }
+.rc-aviso { padding: 10px 14px; border-radius: 11px; margin-bottom: 12px; font-size: .9rem; }
+.rc-aviso--error { background: #FDECEC; color: #B42318; }
+.rc-vacio { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 32px 12px; text-align: center; color: #6B6890; }
+.rc-vacio i { font-size: 1.8rem; color: #5F3FE0; }
+.rc-vacio b { color: #211F3A; }
+.rc-tabla { width: 100%; border-collapse: collapse; }
+.rc-tabla th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: #6B6890; padding: 8px 10px; border-bottom: 1px solid #E4DEFA; }
+.rc-tabla td { padding: 12px 10px; border-bottom: 1px solid #F0ECFD; color: #211F3A; vertical-align: top; }
+.rc-error { display: block; color: #B42318; font-size: .8rem; margin-top: 2px; }
+.rc-etiq { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #E7F6EC; color: #1B7A3D; font-size: .8rem; }
+.rc-etiq--pausa { background: #F3F1FB; color: #6B6890; }
+.rc-acciones { display: flex; gap: 6px; justify-content: flex-end; }
+.rc-acciones button:focus-visible, .rc-head button:focus-visible { outline: 3px solid #7C5CFF !important; }
+@media (max-width: 640px) { .rc-tabla thead { display: none; } .rc-tabla tr { display: block; padding: 8px 0; } .rc-tabla td { display: block; border: 0; padding: 3px 10px; } .rc-acciones { justify-content: flex-start; } }

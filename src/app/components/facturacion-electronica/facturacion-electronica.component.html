@@ -151,16 +151,39 @@
 
   <!-- ===== Pestañas ===== -->
   <nav #tabsNav class="fe-tabs" [attr.aria-label]="'facturacionElectronica.facturacionElectronica.opcionesDeFacturacion' | translate">
+    <button type="button" *ngIf="trayEnabled" [class.is-active]="activeTab === 'tray'" (click)="selectTab('tray')">
+      <i class="pi pi-inbox"></i> {{ 'facturacionElectronica.bandeja.pestana' | translate }}
+    </button>
     <button type="button" [class.is-active]="activeTab === 'documents'" (click)="selectTab('documents')">
       <i class="pi pi-file"></i> {{ 'facturacionElectronica.facturacionElectronica.facturasYNotas' | translate }} <span class="fe-tabs__count">{{ cargandoDocumentos ? '…' : documents.length }}</span>
     </button>
     <button type="button" [class.is-active]="activeTab === 'invoice'" (click)="selectTab('invoice')">
       <i class="pi pi-send"></i> {{ 'facturacionElectronica.facturacionElectronica.desdePedidos' | translate }} <span class="fe-tabs__count">{{ cargandoPedidos ? '…' : pendingOrders.length }}</span>
     </button>
+    <button type="button" [class.is-active]="activeTab === 'received'" (click)="selectTab('received')">
+      <i class="pi pi-download"></i> {{ 'facturacionElectronica.recibidas.pestana' | translate }}
+    </button>
+    <button type="button" [class.is-active]="activeTab === 'support'" (click)="selectTab('support')">
+      <i class="pi pi-id-card"></i> {{ 'facturacionElectronica.soporte.pestana' | translate }}
+    </button>
+    <button type="button" [class.is-active]="activeTab === 'recurring'" (click)="selectTab('recurring')">
+      <i class="pi pi-replay"></i> {{ 'facturacionElectronica.recurrentes.pestana' | translate }}
+    </button>
+    <button type="button" *ngIf="puedeResponderRecibidas" [class.is-active]="activeTab === 'enablement'" (click)="selectTab('enablement')">
+      <i class="pi pi-check-square"></i> {{ 'facturacionElectronica.habilitacion.pestana' | translate }}
+    </button>
     <button type="button" [class.is-active]="activeTab === 'guide'" (click)="selectTab('guide')">
       <i class="pi pi-question-circle"></i> {{ 'facturacionElectronica.facturacionElectronica.guiaPasoAPaso' | translate }}
     </button>
   </nav>
+
+  <!-- FE-02 (ticket 1277): bandeja única de facturación. -->
+  <app-radian-summary *ngIf="activeTab === 'documents' || activeTab === 'tray'"></app-radian-summary>
+  <app-received-invoices *ngIf="activeTab === 'received'" [canAct]="puedeResponderRecibidas"></app-received-invoices>
+  <app-recurring-invoices *ngIf="activeTab === 'recurring'" [canAct]="puedeResponderRecibidas"></app-recurring-invoices>
+  <app-enablement *ngIf="activeTab === 'enablement'"></app-enablement>
+  <app-support-documents *ngIf="activeTab === 'support'" [canAct]="puedeResponderRecibidas"></app-support-documents>
+  <app-invoicing-tray *ngIf="trayEnabled && activeTab === 'tray'" [canConfigure]="!!resumenFacturacion?.canConfigure" [refreshKey]="trayRefresh" (openInvoice)="abrirFacturaDesdeBandeja($event)" (openReview)="abrirRevision($event)"></app-invoicing-tray>
 
   <!-- ===== Nueva factura ===== -->
   <section #composerPanel class="fe-composer" tabindex="-1" [attr.aria-label]="'facturacionElectronica.facturacionElectronica.prepararNuevaFactura' | translate" [hidden]="activeTab !== 'compose'">
@@ -217,6 +240,8 @@
           <option value="invoice">{{ 'facturacionElectronica.facturacionElectronica.facturas' | translate }}</option>
           <option value="creditNote">{{ 'facturacionElectronica.facturacionElectronica.notasCredito' | translate }}</option>
           <option value="debitNote">{{ 'facturacionElectronica.facturacionElectronica.notasDebito' | translate }}</option>
+          <option value="supportDocument">{{ 'facturacionElectronica.soporte.pestana' | translate }}</option>
+          <option value="posTicket">{{ 'facturacionElectronica.pos.pestana' | translate }}</option>
           <option value="notes">{{ 'facturacionElectronica.facturacionElectronica.todasLasNotas' | translate }}</option>
         </select>
       </label>
@@ -309,7 +334,7 @@
               <!-- Ticket 1487: las acciones quedan fijas a la derecha aunque la tabla tenga scroll. -->
               <td class="fe-table__actions" [class.is-menu-open]="isMenuOpen(document)">
                 <div class="fe-rowactions" data-menu-cell="1">
-                  <button type="button" class="fe-btn fe-btn--sm fe-btn--ghost" (click)="download(document, 'pdf')" [disabled]="document.status !== 'accepted'" [title]="'facturacionElectronica.facturacionElectronica.descargarRepresentacionGrafica' | translate">
+                  <button type="button" class="fe-btn fe-btn--sm fe-btn--ghost" (click)="download(document, 'pdf')" [disabled]="document.status !== 'accepted' || !tienePdf(document)" [title]="'facturacionElectronica.facturacionElectronica.descargarRepresentacionGrafica' | translate">
                     <i class="pi pi-file-pdf fe-red"></i> PDF
                   </button>
                   <button type="button" class="fe-kebab" [class.is-open]="isMenuOpen(document)" (click)="toggleMenu(document, $event)" [title]="'facturacionElectronica.facturacionElectronica.masAcciones' | translate" aria-haspopup="menu" [attr.aria-expanded]="isMenuOpen(document)">
@@ -322,7 +347,7 @@
                     <button type="button" role="menuitem" class="fe-menu__item fe-menu__item--accent" (click)="checkStatus(document)" [disabled]="!document.cufe && !document.cude">
                       <i class="pi pi-search"></i> {{ 'facturacionElectronica.facturacionElectronica.consultarEnLaDian' | translate }}
                     </button>
-                    <button type="button" role="menuitem" class="fe-menu__item fe-menu__item--blue" (click)="download(document, 'attachedDocument')" [disabled]="document.status !== 'accepted'">
+                    <button type="button" role="menuitem" class="fe-menu__item fe-menu__item--blue" (click)="download(document, 'attachedDocument')" [disabled]="!tienePdf(document) || document.status !== 'accepted'">
                       <i class="pi pi-download"></i> {{ 'facturacionElectronica.facturacionElectronica.descargarXml' | translate }}
                     </button>
                     <ng-container *ngIf="document.type === 'invoice'">
@@ -486,7 +511,7 @@
           <div><strong>{{ 'facturacionElectronica.facturacionElectronica.elCorreoAlCompradorNo' | translate }}</strong><span [title]="$any(d.emailDelivery)?.error || ''">{{ $any(d.emailDelivery)?.error ? mensajeCorreo($any(d.emailDelivery)?.error) : ('facturacionElectronica.facturacionElectronica.reenvialoDesdeAqui' | translate) }}</span></div>
         </div>
 
-        <div class="fe-detalle__acciones" *ngIf="d.status === 'accepted'">
+        <div class="fe-detalle__acciones" *ngIf="d.status === 'accepted' && tienePdf(d)">
           <button type="button" class="fe-btn fe-btn--sm fe-btn--ghost" (click)="download(d, 'pdf')"><i class="pi pi-file-pdf fe-red"></i> PDF</button>
           <button type="button" class="fe-btn fe-btn--sm fe-btn--ghost" (click)="download(d, 'xml')"><i class="pi pi-download"></i> {{ 'facturacionElectronica.facturacionElectronica.xmlFirmado' | translate }}</button>
           <button type="button" class="fe-btn fe-btn--sm fe-btn--ghost" (click)="download(d, 'attachedDocument')" [title]="'facturacionElectronica.facturacionElectronica.contenedorDianAyuda' | translate"><i class="pi pi-download"></i> {{ 'facturacionElectronica.facturacionElectronica.contenedorDian' | translate }}</button>
@@ -497,6 +522,8 @@
             <button type="button" class="fe-btn fe-btn--sm fe-btn--ghost" (click)="cerrarDetalle(); iniciarNota(d, 'debit')"><i class="pi pi-plus-circle"></i> {{ 'facturacionElectronica.facturacionElectronica.notaDebito' | translate }}</button>
           </ng-container>
         </div>
+
+        <app-radian-events *ngIf="d.type === 'invoice' && d.status === 'accepted' && d.number" [number]="d.number" [canRefresh]="!!resumenFacturacion?.canConfigure"></app-radian-events>
 
         <h3 class="fe-detalle__titulo">{{ 'facturacionElectronica.facturacionElectronica.lineaDeTiempo' | translate }}</h3>
         <ol class="fe-linea">

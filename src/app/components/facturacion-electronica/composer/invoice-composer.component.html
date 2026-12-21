@@ -6,7 +6,7 @@
       <section class="invoice-panel composer-origin">
         <div class="composer-origin__title">
           <h2>{{ restored ? (pending ? ('facturacionElectronica.invoiceComposer.verificarOperacionAnterior' | translate) : ('facturacionElectronica.invoiceComposer.facturaGuardada' | translate)) : ('facturacionElectronica.invoiceComposer.nuevaFactura' | translate) }}</h2>
-          <p>{{ restored ? ('facturacionElectronica.invoiceComposer.consultaElEstadoOContinua' | translate) : (mode === 'manual' ? ('facturacionElectronica.invoiceComposer.ventaSinPedidoEligeEl' | translate) : ('facturacionElectronica.invoiceComposer.traemosClienteItemsYTotales' | translate)) }}</p>
+          <p><span class="composer-chip composer-chip--muted">{{ 'facturacionElectronica.ajustes.seEmiteCon' | translate }}</span> {{ restored ? ('facturacionElectronica.invoiceComposer.consultaElEstadoOContinua' | translate) : (mode === 'manual' ? ('facturacionElectronica.invoiceComposer.ventaSinPedidoEligeEl' | translate) : ('facturacionElectronica.invoiceComposer.traemosClienteItemsYTotales' | translate)) }}</p>
         </div>
         <div class="composer-origin__tools">
           <div class="pedidos-viewtoggle" role="group" [attr.aria-label]="'facturacionElectronica.invoiceComposer.origenDeLaFactura' | translate">
@@ -41,6 +41,7 @@
           <button type="button" class="btn btn-primary" *ngIf="canCorrect" (click)="correctInvoice()"><i class="pi pi-pencil"></i> {{ 'facturacionElectronica.invoiceComposer.corregirYVolverARevisar' | translate }}</button>
           <button type="button" class="btn btn-outline-primary" (click)="refreshStatus()" [disabled]="loading || companyChanged"><i class="pi pi-search"></i> {{ 'facturacionElectronica.invoiceComposer.consultarEstado' | translate }}</button>
           <button type="button" class="btn btn-light" (click)="documentsRequested.emit()">{{ 'facturacionElectronica.invoiceComposer.verFacturasYNotas' | translate }}</button>
+          <button type="button" class="btn btn-light" *ngIf="canDuplicate" (click)="duplicateInvoice()" [disabled]="loading || companyChanged"><i class="pi pi-copy"></i> {{ 'facturacionElectronica.ajustes.duplicar' | translate }}</button>
           <button type="button" class="btn btn-light" *ngIf="!pending" (click)="startNew()" [disabled]="loading || companyChanged"><i class="pi pi-plus"></i> {{ 'facturacionElectronica.invoiceComposer.prepararOtraFactura' | translate }}</button>
         </div>
       </div>
@@ -108,9 +109,13 @@
               <div><dt>{{ 'facturacionElectronica.invoiceComposer.baseNeta' | translate }}</dt><dd>{{ liveTotals.subtotal | copMoneda }}</dd></div>
               <div *ngIf="liveTotals.discount"><dt>{{ 'facturacionElectronica.invoiceComposer.descuentos' | translate }}</dt><dd class="is-green">− {{ liveTotals.discount | copMoneda }}</dd></div>
               <div><dt>{{ 'facturacionElectronica.invoiceComposer.iva' | translate }}</dt><dd>{{ liveTotals.tax | copMoneda }}</dd></div>
+              <div *ngIf="liveTotals.inc"><dt>{{ 'facturacionElectronica.ajustes.inc' | translate }}</dt><dd>{{ liveTotals.inc | copMoneda }}</dd></div>
+              <div *ngIf="liveTotals.charge"><dt>{{ 'facturacionElectronica.ajustes.cargoMotivo' | translate }}</dt><dd>{{ liveTotals.charge | copMoneda }}</dd></div>
+              <div *ngIf="liveTotals.prepaid"><dt>{{ 'facturacionElectronica.ajustes.anticipo' | translate }}</dt><dd class="is-green">− {{ liveTotals.prepaid | copMoneda }}</dd></div>
             </dl>
             <div class="summary-total">
-              <div><span>{{ 'facturacionElectronica.invoiceComposer.total' | translate }}</span><strong>{{ liveTotals.total | copMoneda }}</strong></div>
+              <div><span>{{ 'facturacionElectronica.invoiceComposer.total' | translate }}</span><strong>{{ liveTotals.payable | copMoneda }}</strong></div>
+              <small *ngIf="liveTotals.retention > 0">{{ 'facturacionElectronica.ajustes.retencionesInformativas' | translate:{valor: (liveTotals.retention | copMoneda)} }} · {{ 'facturacionElectronica.ajustes.netoARecibir' | translate }}: {{ liveTotals.net | copMoneda }}</small>
               <small>{{ liveItemCount }} {{ liveItemCount === 1 ? ('facturacionElectronica.invoiceComposer.concepto' | translate) : ('facturacionElectronica.invoiceComposer.conceptos' | translate) }} {{ 'facturacionElectronica.invoiceComposer.proximoNumero' | translate:{nextNumber: nextNumber} }}</small>
               <small class="summary-total__obs" *ngIf="observations.trim()"><i class="pi pi-comment"></i> {{ 'facturacionElectronica.invoiceComposer.conObservacionesParaElCliente' | translate }}</small>
             </div>
@@ -146,12 +151,19 @@
             <ng-template #ivaSoloTotal><div><dt>{{ 'facturacionElectronica.invoiceComposer.iva' | translate }}</dt><dd>{{ preview.totals.taxTotal | currency:'COP':'symbol-narrow':'1.2-2' }}</dd></div></ng-template>
             <div *ngIf="preview.totals.allowanceTotal"><dt>{{ 'facturacionElectronica.invoiceComposer.descuentoDelPedido' | translate }}</dt><dd class="is-green">− {{ preview.totals.allowanceTotal | currency:'COP':'symbol-narrow':'1.2-2' }}</dd></div>
             <div *ngIf="preview.totals.chargeTotal"><dt>{{ 'facturacionElectronica.invoiceComposer.envioDelPedido' | translate }}</dt><dd>{{ preview.totals.chargeTotal | currency:'COP':'symbol-narrow':'1.2-2' }}</dd></div>
+            <div *ngIf="preview.totals.incTotal"><dt>{{ 'facturacionElectronica.ajustes.inc' | translate }}</dt><dd>{{ preview.totals.incTotal | currency:'COP':'symbol-narrow':'1.2-2' }}</dd></div>
+            <div *ngIf="preview.totals.prepaidTotal"><dt>{{ 'facturacionElectronica.ajustes.anticipo' | translate }}</dt><dd class="is-green">− {{ preview.totals.prepaidTotal | currency:'COP':'symbol-narrow':'1.2-2' }}</dd></div>
           </dl>
           <div class="summary-total">
             <div><span>{{ 'facturacionElectronica.invoiceComposer.totalAFacturar' | translate }}</span><strong>{{ preview.totals.payable | currency:'COP':'symbol-narrow':'1.2-2' }}</strong></div>
             <small>{{ preview.payment.meansId === '2' ? ('facturacionElectronica.invoiceComposer.aCredito' | translate) : ('facturacionElectronica.invoiceComposer.deContado' | translate) }} · {{ paymentLabel(preview.payment.meansCode) }}<ng-container *ngIf="preview.payment.dueDate"> {{ 'facturacionElectronica.invoiceComposer.vence' | translate:{dueDate: preview.payment.dueDate} }}</ng-container></small>
             <small class="summary-total__obs" *ngIf="preview.observations"><i class="pi pi-comment"></i> {{ 'facturacionElectronica.invoiceComposer.conObservacionesParaElCliente' | translate }}</small>
           </div>
+          <dl class="summary-lines" *ngIf="preview.retentions?.length">
+            <div *ngFor="let r of preview.retentions"><dt>{{ r.name }} {{ r.percent }} % <small>{{ 'facturacionElectronica.invoiceComposer.ivaSobreBase' | translate:{base: (r.base | currency:'COP':'symbol-narrow':'1.2-2')} }}</small></dt><dd>− {{ r.amount | currency:'COP':'symbol-narrow':'1.2-2' }}</dd></div>
+            <div><dt><b>{{ 'facturacionElectronica.ajustes.netoARecibir' | translate }}</b></dt><dd><b>{{ preview.totals.netPayable | currency:'COP':'symbol-narrow':'1.2-2' }}</b></dd></div>
+          </dl>
+          <p class="composer-message" *ngIf="preview.retentions?.length"><i class="pi pi-info-circle"></i> {{ 'facturacionElectronica.ajustes.netoAyuda' | translate }}</p>
           <p class="composer-message composer-message--aviso" *ngIf="sinIva"><i class="pi pi-info-circle"></i> {{ 'facturacionElectronica.invoiceComposer.facturaSinIva' | translate }}</p>
           <p class="composer-message" *ngIf="mode === 'order'"><i class="pi pi-lock"></i> {{ 'facturacionElectronica.invoiceComposer.losImportesVienenDelPedido' | translate }}</p>
           <div class="preview-observations" *ngIf="preview.observations"><strong>{{ 'facturacionElectronica.invoiceComposer.observaciones' | translate }}</strong><p>{{ preview.observations }}</p></div>
@@ -184,6 +196,7 @@
           <span><b>{{ 'facturacionElectronica.invoiceComposer.posibleDuplicadoTitulo' | translate }}</b>{{ 'facturacionElectronica.invoiceComposer.posibleDuplicado' | translate:{numero: d.number, fecha: fechaCorta(d.issueDate)} }}</span>
         </div>
         <label class="invoice-confirmation"><input type="checkbox" [(ngModel)]="confirmed" [disabled]="loading || companyChanged"> {{ 'facturacionElectronica.invoiceComposer.confirmoQueElClienteLos' | translate }}</label>
+        <button type="button" class="btn btn-light btn-cta" [disabled]="loading || companyChanged" (click)="openPdfPreview()"><i class="pi pi-file-pdf"></i> {{ 'facturacionElectronica.ajustes.vistaPreviaPdf' | translate }}</button>
         <button type="button" class="btn btn-primary btn-cta" [disabled]="!canEmit" (click)="emitInvoice()"><i class="pi" [ngClass]="loading ? 'pi-spin pi-spinner' : 'pi-send'"></i> {{ 'facturacionElectronica.invoiceComposer.emitirFacturaReal' | translate }}</button>
         <p class="field-error" *ngIf="integration?.config?.environment !== 'produccion' || !integration?.enabled">{{ 'facturacionElectronica.invoiceComposer.antesDeEmitirCompletaY' | translate }}</p>
       </div>

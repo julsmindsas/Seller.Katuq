@@ -1,0 +1,40 @@
+<section class="rc-card">
+  <header class="rc-head">
+    <div>
+      <h3>{{ 'facturacionElectronica.recurrentes.titulo' | translate }}</h3>
+      <p>{{ 'facturacionElectronica.recurrentes.subtitulo' | translate }}</p>
+    </div>
+    <button type="button" class="btn btn-soft" *ngIf="canAct && items.length" [disabled]="busy" (click)="runNow()">
+      <i class="pi pi-play"></i> {{ 'facturacionElectronica.recurrentes.correrAhora' | translate }}
+    </button>
+  </header>
+  <div class="rc-aviso rc-aviso--error" *ngIf="error">{{ error }}</div>
+  <div class="rc-vacio" *ngIf="!loading && !items.length && !error">
+    <i class="pi pi-replay" aria-hidden="true"></i>
+    <b>{{ 'facturacionElectronica.recurrentes.vacioTitulo' | translate }}</b>
+    <span>{{ 'facturacionElectronica.recurrentes.vacioTexto' | translate }}</span>
+  </div>
+  <table class="rc-tabla" *ngIf="items.length">
+    <thead><tr>
+      <th>{{ 'facturacionElectronica.recurrentes.nombre' | translate }}</th>
+      <th>{{ 'facturacionElectronica.recurrentes.frecuencia' | translate }}</th>
+      <th>{{ 'facturacionElectronica.recurrentes.proxima' | translate }}</th>
+      <th>{{ 'facturacionElectronica.recurrentes.modo' | translate }}</th>
+      <th>{{ 'facturacionElectronica.recurrentes.estado' | translate }}</th>
+      <th></th>
+    </tr></thead>
+    <tbody>
+      <tr *ngFor="let i of items">
+        <td><b>{{ i.name }}</b><small *ngIf="i.lastError" class="rc-error">{{ i.lastError }}</small></td>
+        <td>{{ 'facturacionElectronica.recurrentes.f.' + i.frequency | translate }}</td>
+        <td>{{ i.nextRunDate }}</td>
+        <td>{{ 'facturacionElectronica.recurrentes.m.' + i.mode | translate }}</td>
+        <td><span class="rc-etiq" [class.rc-etiq--pausa]="i.status !== 'active'">{{ 'facturacionElectronica.recurrentes.s.' + i.status | translate }}</span></td>
+        <td class="rc-acciones" *ngIf="canAct">
+          <button type="button" class="btn btn-soft" [disabled]="busy" (click)="toggle(i)">{{ (i.status === 'active' ? 'facturacionElectronica.recurrentes.pausar' : 'facturacionElectronica.recurrentes.reanudar') | translate }}</button>
+          <button type="button" class="btn btn-soft" [disabled]="busy" (click)="remove(i)" [attr.aria-label]="'facturacionElectronica.recurrentes.quitar' | translate"><i class="pi pi-trash"></i></button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>

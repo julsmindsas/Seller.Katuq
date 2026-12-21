@@ -1,0 +1,36 @@
+<section class="hb-tarjeta">
+  <header class="hb-cabeza"><h2>{{ 'facturacionElectronica.habilitacion.titulo' | translate }}</h2><p>{{ 'facturacionElectronica.habilitacion.subtitulo' | translate }}</p></header>
+  <p class="hb-nota" *ngIf="loading">{{ 'facturacionElectronica.habilitacion.cargando' | translate }}</p>
+  <div class="hb-aviso hb-aviso--error" *ngIf="failed"><span>{{ 'facturacionElectronica.habilitacion.error' | translate }}</span><button type="button" class="hb-boton" (click)="load()">{{ 'facturacionElectronica.habilitacion.reintentar' | translate }}</button></div>
+
+  <ng-container *ngIf="data">
+    <div class="hb-aviso hb-aviso--ok" *ngIf="data.complete"><i class="pi pi-check-circle"></i><span>{{ 'facturacionElectronica.habilitacion.listo' | translate }}</span></div>
+    <ol class="hb-pasos">
+      <li *ngFor="let p of data.steps; let i = index" class="hb-paso hb-paso--{{ p.state }}">
+        <span class="hb-num"><i class="pi pi-check" *ngIf="p.state === 'done'"></i><ng-container *ngIf="p.state !== 'done'">{{ i + 1 }}</ng-container></span>
+        <div class="hb-texto">
+          <strong>{{ 'facturacionElectronica.habilitacion.paso.' + p.id + '.titulo' | translate }}</strong>
+          <span>{{ 'facturacionElectronica.habilitacion.paso.' + p.id + '.ayuda' | translate }}</span>
+          <span class="hb-detalle" *ngIf="p.detail && p.detail !== 'sent'">{{ p.detail }}</span>
+          <span class="hb-detalle" *ngIf="p.detail === 'sent'">{{ 'facturacionElectronica.habilitacion.enviado' | translate }}</span>
+        </div>
+        <button type="button" class="hb-boton hb-boton--primario" *ngIf="p.state === 'current'" (click)="configurar()">{{ 'facturacionElectronica.habilitacion.ir' | translate }}</button>
+      </li>
+    </ol>
+
+    <h3 class="hb-sub">{{ 'facturacionElectronica.habilitacion.certificado' | translate }}</h3>
+    <p class="hb-nota">{{ 'facturacionElectronica.habilitacion.certificadoTexto' | translate }}</p>
+
+    <h3 class="hb-sub">{{ 'facturacionElectronica.habilitacion.consumo' | translate }} · {{ data.usage.month }}</h3>
+    <div class="hb-consumo">
+      <strong class="hb-total">{{ data.usage.total }}</strong>
+      <span>{{ 'facturacionElectronica.habilitacion.documentos' | translate }}</span>
+      <span *ngIf="data.usage.limit !== null">{{ 'facturacionElectronica.habilitacion.deLimite' | translate: { limite: data.usage.limit } }}</span>
+    </div>
+    <div class="hb-barra" *ngIf="data.usage.percent !== null"><span [style.width.%]="data.usage.percent > 100 ? 100 : data.usage.percent"></span></div>
+    <div class="hb-aviso hb-aviso--aviso" *ngIf="data.usage.nearLimit && !data.usage.overLimit"><i class="pi pi-exclamation-triangle"></i><span>{{ 'facturacionElectronica.habilitacion.cercaLimite' | translate }}</span></div>
+    <div class="hb-aviso hb-aviso--error" *ngIf="data.usage.overLimit"><i class="pi pi-exclamation-triangle"></i><span>{{ 'facturacionElectronica.habilitacion.pasoLimite' | translate }}</span></div>
+    <ul class="hb-tipos" *ngIf="tipos.length"><li *ngFor="let t of tipos">{{ 'facturacionElectronica.habilitacion.tipo.' + t | translate }}: <strong>{{ data.usage.byType[t] }}</strong></li></ul>
+    <p class="hb-nota" *ngIf="data.usage.limit === null">{{ 'facturacionElectronica.habilitacion.sinTope' | translate }}</p>
+  </ng-container>
+</section>

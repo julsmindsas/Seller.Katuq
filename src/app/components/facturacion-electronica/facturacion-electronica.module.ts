@@ -1,3 +1,7 @@
+import { EnablementComponent } from './habilitacion/enablement.component';
+import { SupportDocumentsComponent } from './soporte/support-documents.component';
+import { ReceivedInvoicesComponent } from './recibidas/received-invoices.component';
+import { RadianEventsComponent, RadianSummaryComponent } from './radian/radian-events.component';
 import { AlBodyModule } from '../../shared/directives/al-body.module';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -13,9 +17,12 @@ import { ClientesSharedModule } from '../ventas/clientes/clientes-shared.module'
 import { InvoiceConceptPickerComponent } from './composer/invoice-concept-picker.component';
 import { InvoiceDraftsComponent } from './composer/invoice-drafts.component';
 import { InvoiceMembresiasComponent } from './composer/invoice-membresias.component';
+import { InvoicingTrayComponent } from './invoicing-tray/invoicing-tray.component';
+
+import { RecurringInvoicesComponent } from './recurrentes/recurring-invoices.component';
 
 @NgModule({
-  declarations: [FacturacionElectronicaComponent, InvoiceComposerComponent, ManualInvoiceFormComponent, InvoiceOrderPickerComponent, InvoiceCustomerPickerComponent, InvoiceConceptPickerComponent, InvoiceDraftsComponent, InvoiceMembresiasComponent],
+  declarations: [FacturacionElectronicaComponent, InvoiceComposerComponent, ManualInvoiceFormComponent, InvoiceOrderPickerComponent, InvoiceCustomerPickerComponent, InvoiceConceptPickerComponent, InvoiceDraftsComponent, InvoiceMembresiasComponent, InvoicingTrayComponent, RadianEventsComponent, RadianSummaryComponent, ReceivedInvoicesComponent, SupportDocumentsComponent, EnablementComponent, RecurringInvoicesComponent],
   imports: [
     CommonModule,
     FormsModule,

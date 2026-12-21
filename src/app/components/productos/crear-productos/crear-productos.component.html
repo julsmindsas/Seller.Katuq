@@ -445,6 +445,18 @@
 											Campo requerido
 										</div>
 									</div>
+									<div class="col-md-3 mb-3">
+										<label class="form-label">Impuesto en la factura electrónica</label>
+										<select formControlName="tipoImpuesto" class="form-control digits">
+											<option value="">IVA según el porcentaje</option>
+											<option value="excluido">Excluido de IVA</option>
+											<option value="inc">Impuesto al consumo (INC)</option>
+										</select>
+									</div>
+									<div class="col-md-3 mb-3" *ngIf="precio.controls['tipoImpuesto'].value === 'inc'">
+										<label class="form-label">Tarifa INC %</label>
+										<input type="number" min="0.01" max="100" step="0.01" formControlName="tarifaInc" class="form-control digits" />
+									</div>
 									<div class="col-md-3 mb-3" style="text-align: right">
 										<label class="form-label" for="validationCustom01">Valor IVA</label><br />
 										<div class="currencyDivInfo currencyDivInfoTax">

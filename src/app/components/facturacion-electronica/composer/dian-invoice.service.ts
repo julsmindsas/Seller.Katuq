@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, timeout } from 'rxjs/operators';
 import { BaseService } from '../../../shared/services/base.service';
-import { InvoiceConcept, InvoiceCustomer, InvoicePreview, InvoiceRequest, InvoiceSelection, ManualInvoice, InvoiceDraftSummary, MembresiasPendientes, MembresiaCambios, FacturaDelComercio, EnvioMembresia, SiguienteCobro } from './invoice-composer.models';
+import { InvoiceConcept, InvoiceCustomer, InvoicePreview, InvoiceRequest, InvoiceSelection, ManualInvoice, InvoiceDraftSummary, MembresiasPendientes, MembresiaCambios, FacturaDelComercio, EnvioMembresia, SiguienteCobro, RetentionType } from './invoice-composer.models';
 
 @Injectable({ providedIn: 'root' })
 export class DianInvoiceService extends BaseService {
@@ -33,6 +33,24 @@ export class DianInvoiceService extends BaseService {
     return this.get<{ success: boolean; data: { meansCode: string | null } }>(
       '/v1/accounting/dian/invoice-customers/' + encodeURIComponent(customerId) + '/last-payment-method',
     ).pipe(timeout(15000), this.unwrap<{ meansCode: string | null }>());
+  }
+  /** FE-08: retenciones de la última factura libre aceptada del cliente (sugerencia, solo lectura). */
+  suggestedRetentions(customerId: string) {
+    return this.get<{ success: boolean; data: { retentions: { type: RetentionType; percent: number }[] } }>(
+      '/v1/accounting/dian/invoice-customers/' + encodeURIComponent(customerId) + '/suggested-retentions',
+    ).pipe(timeout(15000), this.unwrap<{ retentions: { type: RetentionType; percent: number }[] }>());
+  }
+  /** FE-19: PDF de vista previa de la revisión (sin consecutivo ni envío). */
+  previewPdf(requestId: string) {
+    return this.get<{ success: boolean; data: { pdfBase64: string } }>(
+      '/v1/accounting/dian/invoice-requests/' + encodeURIComponent(requestId) + '/preview-pdf',
+    ).pipe(timeout(45000), this.unwrap<{ pdfBase64: string }>());
+  }
+  /** FE-19: copia una factura libre como borrador nuevo. */
+  duplicate(requestId: string) {
+    return this.post<{ success: boolean; data: InvoiceRequest }>(
+      '/v1/accounting/dian/invoice-requests/' + encodeURIComponent(requestId) + '/duplicate', {},
+    ).pipe(timeout(45000), this.unwrap<InvoiceRequest>());
   }
   drafts() {
     return this.get<{success: boolean; data: {items: InvoiceDraftSummary[]; limit: number}}>('/v1/accounting/dian/invoice-drafts')

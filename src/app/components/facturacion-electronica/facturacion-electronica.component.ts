@@ -16,10 +16,10 @@ import {
 } from '../integrations/dian-tablero-estado';
 
 import { TranslateService } from '@ngx-translate/core';
-type DianDocumentType = 'invoice' | 'creditNote' | 'debitNote';
+type DianDocumentType = 'invoice' | 'creditNote' | 'debitNote' | 'supportDocument' | 'supportAdjustment' | 'posTicket';
 type DianStatus = 'accepted' | 'rejected' | 'failed' | string;
 type DianStatusGroup = 'accepted' | 'rejected' | 'pending';
-type DashboardTab = 'documents' | 'invoice' | 'compose' | 'guide';
+type DashboardTab = 'tray' | 'documents' | 'invoice' | 'compose' | 'guide' | 'received' | 'support' | 'pos' | 'enablement' | 'recurring';
 
 interface DianDocument {
   id?: string;
@@ -89,6 +89,8 @@ const AVATAR_PALETTE = ['#6C4CE0', '#14B8A6', '#E0891B', '#2F6FE0', '#C43E74', '
 })
 export class FacturacionElectronicaComponent implements OnInit, OnDestroy {
   activeTab: DashboardTab = 'documents';
+  /** FE-02 (ticket 1277): sube cada vez que algo pide recargar la bandeja. */
+  trayRefresh = 0;
   composerOpened = false;
   @ViewChild('composerPanel', { static: true }) composerPanel: ElementRef<HTMLElement>;
   @ViewChild('tabsNav', { static: true }) tabsNav: ElementRef<HTMLElement>;
@@ -184,6 +186,8 @@ export class FacturacionElectronicaComponent implements OnInit, OnDestroy {
     // (lista, indicadores, nueva factura); el velo global la dejaba bloqueada
     // hasta que respondía la consulta más lenta, también las de otros módulos.
     this.loaderService.suppressGlobalLoader();
+    // FE-02: con la bandeja única, es lo primero que se ve.
+    if (this.trayEnabled) this.activeTab = 'tray';
     this.loadDashboard();
     this.cargarResumenFacturacion();
 
@@ -384,7 +388,7 @@ export class FacturacionElectronicaComponent implements OnInit, OnDestroy {
       const matchesStatus = this.statusFilter === 'all'
         || (this.statusFilter === 'rejected' ? this.necesitaRevision(document) : this.statusGroup(document) === this.statusFilter);
       const matchesType = this.typeFilter === 'all'
-        || (this.typeFilter === 'notes' ? document.type !== 'invoice' : document.type === this.typeFilter);
+        || (this.typeFilter === 'notes' ? (document.type === 'creditNote' || document.type === 'debitNote' || document.type === 'supportAdjustment') : document.type === this.typeFilter);
       const fecha = this.documentDate(document);
       const matchesDate = (!desde || (!!fecha && fecha >= desde)) && (!hasta || (!!fecha && fecha <= hasta));
       const valor = Number(document.amount);
@@ -849,6 +853,26 @@ export class FacturacionElectronicaComponent implements OnInit, OnDestroy {
       const ids = new Set(this.pendingOrders.map((order) => this.orderId(order)));
       this.selectedOrders.forEach((id) => { if (!ids.has(id)) this.selectedOrders.delete(id); });
     });
+  }
+
+  /** FE-02 (ticket 1277): la bandeja única, solo con la bandera `invoicingTray`. */
+  /** Mismos roles que el servidor deja cargar, responder y anotar facturas recibidas, y liberar o anular facturas. */
+  get puedeResponderRecibidas(): boolean {
+    try { return ['Administrador', 'Super Administrador', 'Tesorero', 'Tesoreria'].includes(JSON.parse(localStorage.getItem('user') || '{}').rol); } catch (_) { return false; }
+  }
+  get trayEnabled(): boolean { return this.features.isEnabled('invoicingTray'); }
+
+  /** Desde la bandeja: abre la factura en «Facturas y notas», buscada por su número. */
+  abrirFacturaDesdeBandeja(numero: string): void {
+    this.search = numero;
+    this.selectTab('documents', true);
+  }
+
+  /** FE-06: lleva a «Nueva factura» con la revisión que dejó «Anular y refacturar», lista para confirmar. */
+  abrirRevision(requestId: string): void {
+    this.activeTab = 'compose'; this.openMenu = ''; this.composerOpened = true;
+    this.changeDetector.detectChanges();
+    this.composer?.openDraft(requestId);
   }
 
   /** `desplazar`: llamado desde arriba de la página (aviso, ayuda, tarjetas), lleva la vista a las pestañas (ticket 1484). */
@@ -1349,9 +1373,15 @@ export class FacturacionElectronicaComponent implements OnInit, OnDestroy {
     return true;
   }
 
+  /** Factura y notas tienen PDF, XML y correo; el documento soporte y el tiquete POS se ven en su pantalla (sin descargas desde aquí). */
+  tienePdf(d: { type: string }): boolean { return d.type === 'invoice' || d.type === 'creditNote' || d.type === 'debitNote'; }
+
   documentTypeLabel(type: DianDocumentType): string {
     if (type === 'creditNote') return 'Nota crédito';
     if (type === 'debitNote') return 'Nota débito';
+    if (type === 'supportDocument') return this.translate.instant('facturacionElectronica.soporte.pestana');
+    if (type === 'supportAdjustment') return this.translate.instant('facturacionElectronica.soporte.ajustar');
+    if (type === 'posTicket') return this.translate.instant('facturacionElectronica.pos.pestana');
     return 'Factura';
   }
 
