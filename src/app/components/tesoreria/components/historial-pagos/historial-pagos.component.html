@@ -81,7 +81,11 @@
 
     <ng-template pTemplate="body" let-item>
       <tr>
-        <td class="tk-cell-order">{{ item?.nroPedido }}</td>
+        <td class="tk-cell-order">
+          <!-- Ticket 1739: el número abre el pedido. -->
+          <a *ngIf="item?.nroPedido; else sinNroHist" class="tk-enlace-pedido" [routerLink]="['/ventas/pedidos']" [queryParams]="{ buscar: item.nroPedido }" [attr.aria-label]="'tesoreria.abrirPedido' | translate:{ nroPedido: item.nroPedido }" [title]="'tesoreria.abrirPedido' | translate:{ nroPedido: item.nroPedido }">{{ item.nroPedido }}</a>
+          <ng-template #sinNroHist>—</ng-template>
+        </td>
         <td>
           <span class="tk-method">
             <span class="tk-method-chip" aria-hidden="true"><i class="pi pi-building"></i></span>

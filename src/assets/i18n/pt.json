@@ -4198,6 +4198,7 @@
   "tesoreria.revisarPago.rechazar": "Rejeitar",
   "tesoreria.revisarPago.aprobar": "Aprovar",
   "tesoreria.revisarPago.confirmarRechazo": "Confirmar rejeição",
+  "tesoreria.abrirPedido": "Abrir o pedido {nroPedido}",
   "tesoreria.tablaPagosPedidos.nroDePedidoONombre": "Nº do pedido ou nome do cliente",
   "tesoreria.tablaPagosPedidos.todas": "Todas",
   "tesoreria.tablaPagosPedidos.mostrandoFirstALastDe": "Mostrando {first} a {last} de {totalRecords} pedidos",

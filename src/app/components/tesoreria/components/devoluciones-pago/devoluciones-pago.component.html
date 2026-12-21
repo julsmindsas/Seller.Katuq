@@ -94,7 +94,11 @@
         </tr>
         <tr *ngFor="let f of filas; trackBy: trackFila" [class.is-atrasada]="f.atrasada">
           <td>
-            <div class="tk-dev-pedido">{{ f.nroPedido }}</div>
+            <div class="tk-dev-pedido">
+              <!-- Ticket 1739: el número abre el pedido. -->
+              <a *ngIf="f.nroPedido; else sinNroDev" class="tk-enlace-pedido" [routerLink]="['/ventas/pedidos']" [queryParams]="{ buscar: f.nroPedido }" [attr.aria-label]="'tesoreria.abrirPedido' | translate:{ nroPedido: f.nroPedido }" [title]="'tesoreria.abrirPedido' | translate:{ nroPedido: f.nroPedido }">{{ f.nroPedido }}</a>
+              <ng-template #sinNroDev>—</ng-template>
+            </div>
             <div class="tk-dev-cliente">{{ f.cliente }}</div>
           </td>
           <td>

@@ -83,7 +83,9 @@
         </td>
         <!-- Pedido: nro + fecha -->
         <td>
-          <div class="tk-cell-order">{{ pedido?.nroPedido }}</div>
+          <!-- Ticket 1739: el número abre el pedido (Ctrl/Cmd+clic o clic central: pestaña nueva, sin perder los filtros). -->
+          <a *ngIf="pedido?.nroPedido; else sinNroPedido" class="tk-cell-order tk-enlace-pedido" [routerLink]="['/ventas/pedidos']" [queryParams]="{ buscar: pedido.nroPedido }" [attr.aria-label]="'tesoreria.abrirPedido' | translate:{ nroPedido: pedido.nroPedido }" [title]="'tesoreria.abrirPedido' | translate:{ nroPedido: pedido.nroPedido }">{{ pedido.nroPedido }}</a>
+          <ng-template #sinNroPedido><div class="tk-cell-order">—</div></ng-template>
           <div class="tk-cell-muted">{{ pedido?.fechaCreacion | date:'dd/MM/yyyy' }}</div>
         </td>
 

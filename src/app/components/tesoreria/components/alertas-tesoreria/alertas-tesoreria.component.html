@@ -64,7 +64,8 @@
             <i class="pi pi-shopping-cart"></i> {{ 'tesoreria.alertasTesoreria.pedidosAfectados' | translate }}
           </div>
           <div class="tk-alert-chips">
-            <span class="tk-order-chip" *ngFor="let pedido of pedidosVisibles(grupo)">{{ pedido }}</span>
+            <!-- Ticket 1739: cada chip abre su pedido. -->
+            <a class="tk-order-chip tk-enlace-pedido" *ngFor="let pedido of pedidosVisibles(grupo)" [routerLink]="['/ventas/pedidos']" [queryParams]="{ buscar: pedido }" [attr.aria-label]="'tesoreria.abrirPedido' | translate:{ nroPedido: pedido }" [title]="'tesoreria.abrirPedido' | translate:{ nroPedido: pedido }">{{ pedido }}</a>
             <span class="tk-order-chip is-more" *ngIf="pedidosRestantes(grupo) > 0">
               {{ 'tesoreria.alertasTesoreria.mas' | translate:{alert: (pedidosRestantes(grupo))} }}
             </span>
