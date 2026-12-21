@@ -1,6 +1,6 @@
 <div class="cfg-pagina rent-pagina">
   <header class="cfg-cabeza">
-    <div>
+    <div class="cfg-cabeza__textos">
       <p class="cfg-eyebrow">Reportes</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
       <h1 class="cfg-titulo">Rentabilidad</h1> <!-- i18n-ignorar: texto nuevo, sin traducir -->
       <p class="cfg-sub">Cuánto te deja cada producto o canal, no solo cuánto vende.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
@@ -25,10 +25,10 @@
     </div>
 
     <div *ngIf="cargando" class="cfg-vacio" aria-live="polite"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Calculando… </div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
-    <div *ngIf="error" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ error }}</div>
+    <div *ngIf="error" class="cfg-aviso cfg-aviso--error" role="alert">{{ error }}</div>
 
     <ng-container *ngIf="datos as r">
-      <div *ngIf="!r.calidad.confiable" class="cfg-aviso cfg-aviso--peligro" role="alert"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <div *ngIf="!r.calidad.confiable" class="cfg-aviso cfg-aviso--error" role="alert"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
         <strong>Cifra no confiable todavía.</strong> {{ r.calidad.pctVentaSinCosto | number: '1.0-1' }} % de la venta es de productos sin costo cargado (el máximo es {{ r.calidad.umbralPct }} %).
         <button type="button" class="cfg-btn cfg-btn--sec rent-completar" (click)="completarCostos()">Completar costos</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
       </div>

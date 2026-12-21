@@ -1,3 +1,6 @@
+@import '../../../shared/styles/config-pagina';
+@include config-pagina;
+
 .rent-pagina { max-width: 1040px; }
 .rent-vistas { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
 .rent-vista { padding: 8px 14px; border: 1px solid var(--ds-line); border-radius: 11px; background: var(--ds-surface); color: var(--ds-ink); font-size: 13px; font-weight: 600; letter-spacing: normal; cursor: pointer; text-align: left;

@@ -1,6 +1,6 @@
 <div class="cfg-pagina tablero-pagina">
   <header class="cfg-cabeza">
-    <div>
+    <div class="cfg-cabeza__textos">
       <p class="cfg-eyebrow">Reportes</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
       <h1 class="cfg-titulo">Tablero</h1> <!-- i18n-ignorar: texto nuevo, sin traducir -->
       <p class="cfg-sub">Cómo va el negocio, contra el período anterior y contra la meta del mes.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
@@ -44,7 +44,7 @@
   </div>
 
   <div *ngIf="cargando" class="cfg-vacio" aria-live="polite"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Armando el tablero… </div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
-  <div *ngIf="error" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ error }}</div>
+  <div *ngIf="error" class="cfg-aviso cfg-aviso--error" role="alert">{{ error }}</div>
 
   <ng-container *ngIf="tablero as t">
     <p *ngIf="lectura" class="tab-lectura"><i class="fa fa-comment-o" aria-hidden="true"></i> {{ lectura }}</p>
@@ -161,7 +161,7 @@
     </div>
     <button type="button" class="cfg-btn cfg-btn--sec" (click)="agregarFila(metaCategorias)"><i class="fa fa-plus" aria-hidden="true"></i> Agregar categoría</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
 
-    <div *ngIf="metasError" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ metasError }}</div>
+    <div *ngIf="metasError" class="cfg-aviso cfg-aviso--error" role="alert">{{ metasError }}</div>
     <div class="tab-acciones">
       <button type="button" class="cfg-btn" (click)="guardarMetas()" [disabled]="guardandoMetas">Guardar metas</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
       <button type="button" class="cfg-btn cfg-btn--sec" (click)="editandoMetas = false">Cancelar</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
@@ -178,7 +178,7 @@
     </div>
     <p *ngIf="excelNombre" class="tab-nota">{{ excelNombre }}</p>
     <div *ngIf="excelTrabajando" class="cfg-vacio" aria-live="polite"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Revisando… </div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
-    <div *ngIf="excelError" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ excelError }}</div>
+    <div *ngIf="excelError" class="cfg-aviso cfg-aviso--error" role="alert">{{ excelError }}</div>
     <ng-container *ngIf="excelVista as v">
       <p class="tab-lectura"><i class="fa fa-list-alt" aria-hidden="true"></i> {{ excelResumen(v) }}</p>
       <div class="tab-prev-caja">
@@ -199,5 +199,5 @@
     </ng-container>
     <div class="tab-acciones"><button type="button" class="cfg-btn cfg-btn--sec" (click)="cargaExcel = false">Cerrar</button></div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
   </section>
-  <div *ngIf="metasError && !editandoMetas" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ metasError }}</div>
+  <div *ngIf="metasError && !editandoMetas" class="cfg-aviso cfg-aviso--error" role="alert">{{ metasError }}</div>
 </div>

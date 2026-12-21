@@ -1,0 +1,15 @@
+@import '../../../shared/styles/config-pagina';
+@include config-pagina;
+
+      .rec-fondo { position: fixed; inset: 0; z-index: 1080; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(33, 31, 58, .45); }
+      .rec-tarjeta { position: relative; width: 100%; max-width: 460px; padding: 28px 24px 22px; border-radius: 20px; background: var(--ds-surface, #fff); box-shadow: 0 18px 48px rgba(95, 63, 224, .22); text-align: center; }
+      .rec-saltar { position: absolute; top: 12px; right: 14px; border: 0; background: transparent; color: var(--ds-muted, #6b6a85); font-size: 12px; font-weight: 600; letter-spacing: normal; cursor: pointer; }
+      .rec-saltar:focus-visible, .rec-video:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+      .rec-icono { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 16px; background: var(--ds-accent-soft, #efeaff); color: var(--ds-accent-ink, #5F3FE0); font-size: 24px; }
+      .rec-icono i { color: inherit; font-size: inherit; }
+      .rec-conteo { margin: 12px 0 2px; color: var(--ds-muted, #6b6a85); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+      .rec-titulo { margin: 0 0 8px; color: var(--ds-ink, #211F3A); font-size: 19px !important; font-weight: 700; }
+      .rec-texto { margin: 0 0 14px; color: var(--ds-ink-2, #4a4864); font-size: 14px; line-height: 1.5; letter-spacing: normal; }
+      .rec-video { display: inline-block; margin-bottom: 14px; color: var(--ds-accent-ink, #5F3FE0); font-size: 13px; font-weight: 700; letter-spacing: normal; }
+      .rec-acciones { display: flex; justify-content: center; gap: 10px; }
+      @media (max-width: 480px) { .rec-tarjeta { padding: 24px 16px 18px; } }

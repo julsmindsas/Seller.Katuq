@@ -1,3 +1,6 @@
+@import '../../../shared/styles/config-pagina';
+@include config-pagina;
+
 .tablero-pagina { max-width: 1040px; }
 .tab-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 0 0 16px; }
 .tab-periodos { display: flex; flex-wrap: wrap; gap: 6px; }

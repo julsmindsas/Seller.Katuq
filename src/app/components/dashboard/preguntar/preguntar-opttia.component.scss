@@ -1,3 +1,6 @@
+@import '../../../shared/styles/config-pagina';
+@include config-pagina;
+
 .pre-caja { margin: 0 0 18px; padding: 16px 18px; border: 1px solid var(--ds-line); border-radius: 16px; background: var(--ds-surface); }
 .pre-titulo { margin: 0 0 4px; color: var(--ds-ink); font-size: 16px !important; font-weight: 800; letter-spacing: normal; i { color: #5F3FE0; margin-right: 6px; } }
 .pre-sub { margin: 0 0 10px; color: var(--ds-muted); font-size: 13px; letter-spacing: normal; }

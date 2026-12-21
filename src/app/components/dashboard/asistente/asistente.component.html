@@ -1,6 +1,6 @@
 <div class="cfg-pagina asi-pagina">
   <header class="cfg-cabeza">
-    <div>
+    <div class="cfg-cabeza__textos">
       <p class="cfg-eyebrow">Reportes</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
       <h1 class="cfg-titulo">{{ modo === 'pregunta' && pregunta ? pregunta.texto : '¿Qué quieres saber hoy?' }}</h1> <!-- i18n-ignorar: texto nuevo, sin traducir -->
       <p class="cfg-sub" *ngIf="modo === 'pregunta' && pregunta">{{ pregunta.detalle }}</p>
@@ -55,7 +55,7 @@
   <!-- Resultado -->
   <ng-container *ngIf="!pregunta?.destino && !noExiste">
     <div *ngIf="cargando" class="cfg-vacio" aria-live="polite"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Calculando… </div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
-    <div *ngIf="error" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ error }}</div>
+    <div *ngIf="error" class="cfg-aviso cfg-aviso--error" role="alert">{{ error }}</div>
 
     <section *ngIf="result && !cargando" class="cfg-card asi-resultado">
       <div class="asi-resultado-cabeza">
