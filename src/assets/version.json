@@ -1,8 +1,25 @@
 {
-  "version": "2026.12.18.10 - 18 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-18T21:00:43.786Z",
-  "notas": [],
+  "version": "2026.12.21.1 - 21 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-21T12:04:16.374Z",
+  "notas": [
+    {
+      "fecha": "2026-12-21T12:05:00Z",
+      "tipo": "MEJORA",
+      "texto": "En Tesorería, el número de cada pedido ahora abre el pedido, también en los avisos de pedidos afectados. Con Ctrl o Cmd + clic se abre en otra pestaña y no pierdes tus filtros.",
+      "modulos": [
+        "tesoreria"
+      ]
+    }
+  ],
   "recientes": [
+    {
+      "fecha": "2026-12-21T12:05:00Z",
+      "tipo": "MEJORA",
+      "texto": "En Tesorería, el número de cada pedido ahora abre el pedido, también en los avisos de pedidos afectados. Con Ctrl o Cmd + clic se abre en otra pestaña y no pierdes tus filtros.",
+      "modulos": [
+        "tesoreria"
+      ]
+    },
     {
       "fecha": "2026-12-18T17:21:30Z",
       "tipo": "CORRIGE",
@@ -479,17 +496,8 @@
       "modulos": [
         "integrations"
       ]
-    },
-    {
-      "fecha": "2026-12-11T00:47:00Z",
-      "tipo": "NUEVO",
-      "texto": "Ahora te avisamos en la campana si Meta baja a roja la calidad de uno de tus números de WhatsApp o restringe tu cuenta. Si tenías envíos masivos en curso por ese número, los pausamos hasta que tú los reanudes; al tocar el aviso ves tus números.",
-      "modulos": [
-        "integrations/canales-de-atencion",
-        "notificaciones/whatsapp/inbox"
-      ]
     }
   ],
-  "commit": "20fb82d3d459115e69f1481f7f54b7c574859f50",
+  "commit": "72d6837ae1aff8d6db1807fb29e86ec92051c91e",
   "cambiosSinCommit": 0
 }
