@@ -26,6 +26,9 @@ export class InvoicingTrayComponent implements OnInit, OnChanges {
   @Input() refreshKey = 0;
   /** Pide a la pantalla abrir una factura en «Facturas y notas». */
   @Output() openInvoice = new EventEmitter<string>();
+  /** Pide a la pantalla abrir una revisión de factura lista para confirmar (la que deja «Anular y refacturar»). */
+  @Output() openReview = new EventEmitter<string>();
+  readonly motivosNota = ['1', '2', '3', '4', '5', '6'];
 
   readonly vistas: { id: TrayView; icon: string }[] = [
     { id: 'toInvoice', icon: 'pi-inbox' },
@@ -109,6 +112,42 @@ export class InvoicingTrayComponent implements OnInit, OnChanges {
   abrirPedido(i: TrayItem): void { if (i.orderNumber) this.router.navigate(['/ventas/pedidos'], { queryParams: { buscar: i.orderNumber } }); }
   abrirFactura(i: TrayItem): void { if (i.invoice && i.invoice.number != null) this.openInvoice.emit(String(i.invoice.number)); }
   completarCorreo(i: TrayItem): void { this.abrirPedido(i); }
+
+  /**
+   * FE-06: anula con nota crédito total y deja lista la factura nueva para confirmar. Primero se explica qué pasa y se pide el
+   * motivo (tabla de la DIAN); la factura nueva no se envía hasta que se confirme su resumen.
+   */
+  refacturar(i: TrayItem): void {
+    const opciones: Record<string, string> = {};
+    for (const c of this.motivosNota) opciones[c] = this.traducir.instant('facturacionElectronica.bandeja.motivo.' + c);
+    Swal.fire({
+      icon: 'warning',
+      title: this.traducir.instant('facturacionElectronica.bandeja.refacturarTitulo', { pedido: i.orderNumber || i.orderId }),
+      html: '<p>' + this.escapar(this.traducir.instant('facturacionElectronica.bandeja.refacturarExplica', { factura: (i.invoice && i.invoice.number) || '' })) + '</p>',
+      input: 'select', inputOptions: opciones, inputValue: '2',
+      showCancelButton: true, confirmButtonColor: '#5F3FE0',
+      confirmButtonText: this.traducir.instant('facturacionElectronica.bandeja.siRefacturar'),
+      cancelButtonText: this.traducir.instant('facturacionElectronica.bandeja.ahoraNo'),
+    }).then((r) => {
+      if (!r.isConfirmed) return;
+      const code = String(r.value || '2');
+      this.enviando.add(i.orderId); this.cdr.markForCheck();
+      this.servicio.reinvoice(i.orderId, { code, description: opciones[code] }).subscribe({
+        next: (res) => {
+          this.enviando.delete(i.orderId);
+          const d = res.data;
+          if (d.warning) Swal.fire({ icon: 'warning', title: this.traducir.instant('facturacionElectronica.bandeja.salioConAvisos'), text: d.warning });
+          else Swal.fire({ icon: 'success', title: this.traducir.instant('facturacionElectronica.bandeja.facturaAnulada'), text: this.traducir.instant('facturacionElectronica.bandeja.revisaLaNueva', { nota: d.creditNote || '' }) });
+          if (d.review) this.openReview.emit(d.review.requestId);
+          this.cargar(true);
+        },
+        error: (e) => {
+          this.enviando.delete(i.orderId); this.cdr.markForCheck();
+          Swal.fire({ icon: 'error', title: this.traducir.instant('facturacionElectronica.bandeja.noSeRefacturo'), text: (e && e.error && e.error.message) || '' });
+        },
+      });
+    });
+  }
 
   facturar(i: TrayItem): void {
     Swal.fire({

@@ -166,7 +166,7 @@
   </nav>
 
   <!-- FE-02 (ticket 1277): bandeja única de facturación. -->
-  <app-invoicing-tray *ngIf="trayEnabled && activeTab === 'tray'" [canConfigure]="!!resumenFacturacion?.canConfigure" [refreshKey]="trayRefresh" (openInvoice)="abrirFacturaDesdeBandeja($event)"></app-invoicing-tray>
+  <app-invoicing-tray *ngIf="trayEnabled && activeTab === 'tray'" [canConfigure]="!!resumenFacturacion?.canConfigure" [refreshKey]="trayRefresh" (openInvoice)="abrirFacturaDesdeBandeja($event)" (openReview)="abrirRevision($event)"></app-invoicing-tray>
 
   <!-- ===== Nueva factura ===== -->
   <section #composerPanel class="fe-composer" tabindex="-1" [attr.aria-label]="'facturacionElectronica.facturacionElectronica.prepararNuevaFactura' | translate" [hidden]="activeTab !== 'compose'">

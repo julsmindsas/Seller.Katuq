@@ -5,7 +5,7 @@ import { BaseService } from '../../../shared/services/base.service';
 
 export type TrayView = 'toInvoice' | 'toReinvoice' | 'inProgress' | 'invoiced' | 'voided' | 'posWithoutDocument';
 export type TrayState = 'pending' | 'sending' | 'accepted' | 'rejected' | 'providerError' | 'voided';
-export type TrayAction = 'invoice' | 'retry' | 'reinvoice' | 'creditNote' | 'verify' | 'completeEmail' | 'openOrder' | 'openInvoice';
+export type TrayAction = 'invoice' | 'retry' | 'reinvoice' | 'creditNote' | 'verify' | 'completeEmail' | 'openOrder' | 'openInvoice' | 'reinvoiceWithNote';
 
 export interface TrayItem {
   orderId: string;
@@ -50,5 +50,11 @@ export class InvoicingTrayService extends BaseService {
 
   saveRule(invoiceWhen: TrayResponse['rule']) {
     return this.put<{ success: boolean; invoiceWhen: string }>('/v1/accounting/invoicing-tray/rule', { invoiceWhen }).pipe(timeout(30000));
+  }
+
+  /** FE-06 (ticket 1275): nota crédito total + liberar la factura + revisión de la factura nueva, con DIAN directa. */
+  reinvoice(orderId: string, correction: { code: string; description: string }) {
+    return this.post<{ success: boolean; data: { creditNote: string | null; resumed: boolean; review: { requestId: string } | null; warning: string | null } }>(
+      '/v1/accounting/dian/orders/' + encodeURIComponent(orderId) + '/reinvoice', { correction });
   }
 }

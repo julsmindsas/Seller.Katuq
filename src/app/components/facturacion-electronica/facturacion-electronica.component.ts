@@ -864,6 +864,13 @@ export class FacturacionElectronicaComponent implements OnInit, OnDestroy {
     this.selectTab('documents', true);
   }
 
+  /** FE-06: lleva a «Nueva factura» con la revisión que dejó «Anular y refacturar», lista para confirmar. */
+  abrirRevision(requestId: string): void {
+    this.activeTab = 'compose'; this.openMenu = ''; this.composerOpened = true;
+    this.changeDetector.detectChanges();
+    this.composer?.openDraft(requestId);
+  }
+
   /** `desplazar`: llamado desde arriba de la página (aviso, ayuda, tarjetas), lleva la vista a las pestañas (ticket 1484). */
   selectTab(tab: DashboardTab, desplazar = false): void {
     this.activeTab = tab;
