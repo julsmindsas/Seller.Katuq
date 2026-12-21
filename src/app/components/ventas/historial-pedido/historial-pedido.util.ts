@@ -210,6 +210,8 @@ const ASPECTOS: Record<string, AspectoEvento> = {
   billing_data_changed: { icono: 'pi pi-file', tono: 'info' },
   // D-670 (ticket 1505): la deuda y los correos futuros cambian de dueño; se lee con el par de alerta.
   customer_changed: { icono: 'pi pi-users', tono: 'alerta' },
+  // Ticket 1746: datos del mismo cliente corregidos en el pedido.
+  customer_data_changed: { icono: 'pi pi-id-card', tono: 'info' },
 };
 
 /**

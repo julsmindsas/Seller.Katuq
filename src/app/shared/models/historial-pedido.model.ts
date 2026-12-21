@@ -37,7 +37,9 @@ export type TipoEventoPedido =
   | 'advisor_changed'
   | 'billing_data_changed'
   // D-670 (ticket 1505): «Cliente cambiado», con «De A (••1234) a B (••5678)» y el motivo.
-  | 'customer_changed';
+  | 'customer_changed'
+  // Ticket 1746: se corrigió el teléfono, el correo o el nombre del mismo cliente dentro del pedido.
+  | 'customer_data_changed';
 
 export interface ActorHistorialPedido {
   /** Nombre de la persona, o su correo si no tiene nombre, o «Sistema», «Mensajero» o «Cliente». */
