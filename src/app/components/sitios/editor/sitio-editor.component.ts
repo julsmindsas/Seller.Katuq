@@ -1037,7 +1037,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
    * leerla entera; con familias, quien busca "algo para vender" mira una sola.
    */
   readonly FAMILIAS_BLOQUE: { nombre: string; tipos: string[] }[] = [
-    { nombre: "Para vender", tipos: ["catalogo", "productos", "destacado", "categorias", "buscador", "promo", "contador", "referidos", "landingTipo"] },
+    { nombre: "Para vender", tipos: ["catalogo", "productos", "destacado", "categorias", "buscador", "promo", "contador", "referidos", "envivo", "landingTipo"] },
     { nombre: "Para contarles", tipos: ["hero", "texto", "columnas", "seccion", "galeria", "imagen", "video", "banner", "resenas", "faq", "sobre", "comoComprar", "marcas", "instagram"] },
     { nombre: "Para que te escriban", tipos: ["whatsapp", "formulario", "suscripcion", "ubicacion", "sucursales", "agenda", "popup"] },
     { nombre: "Estructura", tipos: ["encabezado", "anuncio", "botones", "separador", "footer"] },
