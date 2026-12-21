@@ -1,0 +1,175 @@
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import Swal from 'sweetalert2';
+import { IntegrationsService } from '../../integrations/integrations.service';
+import { InvoicingTrayService, TrayAction, TrayItem, TrayResponse, TrayView } from './invoicing-tray.service';
+
+/** Seis estados iguales para todos los proveedores (ticket 1277). */
+const ESTADOS = ['pending', 'sending', 'accepted', 'rejected', 'providerError', 'voided'];
+const TANDA = 20;
+
+/**
+ * FE-02 (ticket 1277): bandeja única de facturación. Muestra pedidos por facturar, por refacturar, en curso,
+ * facturados y anulados con el proveedor que usa la empresa. Solo ofrece lo que ese proveedor soporta
+ * (el servidor manda `actions`); no hay `if (proveedor === …)` aquí.
+ */
+@Component({
+  selector: 'app-invoicing-tray',
+  templateUrl: './invoicing-tray.component.html',
+  styleUrls: ['./invoicing-tray.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class InvoicingTrayComponent implements OnInit, OnChanges {
+  /** Quien puede cambiar la regla (Administrador o Contador). */
+  @Input() canConfigure = false;
+  @Input() refreshKey = 0;
+  /** Pide a la pantalla abrir una factura en «Facturas y notas». */
+  @Output() openInvoice = new EventEmitter<string>();
+
+  readonly vistas: { id: TrayView; icon: string }[] = [
+    { id: 'toInvoice', icon: 'pi-inbox' },
+    { id: 'toReinvoice', icon: 'pi-replay' },
+    { id: 'inProgress', icon: 'pi-clock' },
+    { id: 'invoiced', icon: 'pi-check-circle' },
+    { id: 'voided', icon: 'pi-ban' },
+  ];
+  view: TrayView = 'toInvoice';
+  data: TrayResponse | null = null;
+  items: TrayItem[] = [];
+  cargando = false;
+  error = '';
+  seleccion = new Set<string>();
+  enviando = new Set<string>();
+  procesandoLote = false;
+  private readonly COP = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+
+  constructor(
+    private servicio: InvoicingTrayService,
+    private integraciones: IntegrationsService,
+    private router: Router,
+    private traducir: TranslateService,
+    private cdr: ChangeDetectorRef,
+  ) {}
+
+  ngOnInit(): void { this.cargar(true); }
+
+  ngOnChanges(cambios: SimpleChanges): void {
+    if (cambios.refreshKey && !cambios.refreshKey.firstChange) this.cargar(true);
+  }
+
+  get proveedor(): string { return (this.data && this.data.provider && this.data.provider.id) || ''; }
+  get nombreProveedor(): string { return (this.data && this.data.provider && this.data.provider.name) || ''; }
+  get sinProveedor(): boolean { return !!this.data && !this.proveedor; }
+  get conteo(): Record<string, number> { return (this.data && this.data.counts) || {}; }
+  get seleccionables(): TrayItem[] { return this.items.filter((i) => this.puede(i, 'invoice') || this.puede(i, 'retry')); }
+  get todosSeleccionados(): boolean { const s = this.seleccionables; return s.length > 0 && s.every((i) => this.seleccion.has(i.orderId)); }
+
+  cambiarVista(v: TrayView): void {
+    if (v === this.view) return;
+    this.view = v; this.seleccion.clear(); this.cargar(true);
+  }
+
+  cargar(reiniciar: boolean): void {
+    this.cargando = true; this.error = '';
+    const cursor = reiniciar ? null : (this.data && this.data.nextCursor);
+    this.servicio.tray(this.view, cursor).subscribe({
+      next: (r) => {
+        this.data = r;
+        this.items = reiniciar ? r.items : [...this.items, ...r.items];
+        this.cargando = false; this.cdr.markForCheck();
+      },
+      error: (e) => {
+        this.cargando = false;
+        this.error = (e && e.error && e.error.message) || this.traducir.instant('facturacionElectronica.bandeja.errorCarga');
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  cambiarRegla(valor: string): void {
+    this.servicio.saveRule(valor as TrayResponse['rule']).subscribe({
+      next: () => { this.cargar(true); },
+      error: (e) => Swal.fire({ icon: 'error', title: this.traducir.instant('facturacionElectronica.bandeja.reglaNoGuardada'), text: (e && e.error && e.error.message) || '' }),
+    });
+  }
+
+  puede(i: TrayItem, a: TrayAction): boolean { return i.actions.indexOf(a) >= 0; }
+  etiquetaEstado(s: string): string { return ESTADOS.indexOf(s) >= 0 ? this.traducir.instant('facturacionElectronica.bandeja.estado.' + s) : s; }
+  dinero(v: number): string { return this.COP.format(Math.round(Number(v) || 0)); }
+  trackItem(_: number, i: TrayItem): string { return i.orderId + (i.creditNote || '') + i.state; }
+
+  alternar(i: TrayItem): void {
+    if (this.seleccion.has(i.orderId)) this.seleccion.delete(i.orderId); else this.seleccion.add(i.orderId);
+  }
+  alternarTodos(): void {
+    if (this.todosSeleccionados) this.seleccion.clear(); else this.seleccionables.forEach((i) => this.seleccion.add(i.orderId));
+  }
+
+  abrirPedido(i: TrayItem): void { if (i.orderNumber) this.router.navigate(['/ventas/pedidos'], { queryParams: { buscar: i.orderNumber } }); }
+  abrirFactura(i: TrayItem): void { if (i.invoice && i.invoice.number != null) this.openInvoice.emit(String(i.invoice.number)); }
+  completarCorreo(i: TrayItem): void { this.abrirPedido(i); }
+
+  facturar(i: TrayItem): void {
+    Swal.fire({
+      icon: 'question',
+      title: this.traducir.instant('facturacionElectronica.bandeja.confirmaUno', { pedido: i.orderNumber || i.orderId }),
+      text: this.traducir.instant('facturacionElectronica.bandeja.confirmaCon', { proveedor: this.nombreProveedor }),
+      showCancelButton: true, confirmButtonColor: '#5F3FE0',
+      confirmButtonText: this.traducir.instant('facturacionElectronica.bandeja.siFacturar'),
+      cancelButtonText: this.traducir.instant('facturacionElectronica.bandeja.ahoraNo'),
+    }).then((r) => { if (r.isConfirmed) this.enviarLote([i]); });
+  }
+
+  facturarSeleccion(): void {
+    const lote = this.items.filter((i) => this.seleccion.has(i.orderId) && (this.puede(i, 'invoice') || this.puede(i, 'retry')));
+    if (!lote.length) return;
+    Swal.fire({
+      icon: 'question',
+      title: this.traducir.instant('facturacionElectronica.bandeja.confirmaVarios', { cantidad: lote.length }),
+      text: this.traducir.instant('facturacionElectronica.bandeja.confirmaCon', { proveedor: this.nombreProveedor }),
+      showCancelButton: true, confirmButtonColor: '#5F3FE0',
+      confirmButtonText: this.traducir.instant('facturacionElectronica.bandeja.siFacturar'),
+      cancelButtonText: this.traducir.instant('facturacionElectronica.bandeja.ahoraNo'),
+    }).then((r) => { if (r.isConfirmed) this.enviarLote(lote); });
+  }
+
+  /**
+   * Envía en serie, hasta 20 por tanda: el servidor limita las escrituras por IP. Si responde 429 se
+   * detiene y deja marcados los que faltan (nunca se reintenta solo, para no duplicar una factura).
+   */
+  private async enviarLote(lote: TrayItem[]): Promise<void> {
+    this.procesandoLote = true; this.cdr.markForCheck();
+    const tanda = lote.slice(0, TANDA);
+    const fallidos: string[] = [];
+    let pausado = false;
+    for (const i of tanda) {
+      this.enviando.add(i.orderId); this.cdr.markForCheck();
+      try {
+        await this.integraciones.createAccountingInvoiceAsync(this.proveedor, i.orderId).toPromise();
+        this.seleccion.delete(i.orderId);
+      } catch (e: any) {
+        this.enviando.delete(i.orderId);
+        if (e && e.status === 429) { pausado = true; break; }
+        fallidos.push((i.orderNumber || i.orderId) + ': ' + ((e && e.error && e.error.message) || ''));
+      }
+    }
+    this.procesandoLote = false;
+    const faltan = lote.length - tanda.length;
+    const html = [
+      fallidos.length ? `<p>${this.traducir.instant('facturacionElectronica.bandeja.noSalieron')}</p><ul style="text-align:left">${fallidos.map((f) => '<li>' + this.escapar(f) + '</li>').join('')}</ul>` : '',
+      pausado || faltan > 0 ? `<p>${this.traducir.instant('facturacionElectronica.bandeja.faltanPorEnviar')}</p>` : '',
+    ].join('');
+    await Swal.fire({
+      icon: fallidos.length || pausado ? 'warning' : 'success',
+      title: this.traducir.instant(fallidos.length ? 'facturacionElectronica.bandeja.salioConAvisos' : 'facturacionElectronica.bandeja.enviadas'),
+      html: html || this.traducir.instant('facturacionElectronica.bandeja.katuqLasProcesa'),
+      confirmButtonText: this.traducir.instant('comun.entendido'),
+    });
+    setTimeout(() => this.cargar(true), 2500);
+  }
+
+  private escapar(t: string): string {
+    return String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as any)[c]);
+  }
+}

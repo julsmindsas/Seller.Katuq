@@ -13,9 +13,10 @@ import { ClientesSharedModule } from '../ventas/clientes/clientes-shared.module'
 import { InvoiceConceptPickerComponent } from './composer/invoice-concept-picker.component';
 import { InvoiceDraftsComponent } from './composer/invoice-drafts.component';
 import { InvoiceMembresiasComponent } from './composer/invoice-membresias.component';
+import { InvoicingTrayComponent } from './invoicing-tray/invoicing-tray.component';
 
 @NgModule({
-  declarations: [FacturacionElectronicaComponent, InvoiceComposerComponent, ManualInvoiceFormComponent, InvoiceOrderPickerComponent, InvoiceCustomerPickerComponent, InvoiceConceptPickerComponent, InvoiceDraftsComponent, InvoiceMembresiasComponent],
+  declarations: [FacturacionElectronicaComponent, InvoiceComposerComponent, ManualInvoiceFormComponent, InvoiceOrderPickerComponent, InvoiceCustomerPickerComponent, InvoiceConceptPickerComponent, InvoiceDraftsComponent, InvoiceMembresiasComponent, InvoicingTrayComponent],
   imports: [
     CommonModule,
     FormsModule,

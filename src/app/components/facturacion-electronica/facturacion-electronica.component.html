@@ -151,6 +151,9 @@
 
   <!-- ===== Pestañas ===== -->
   <nav #tabsNav class="fe-tabs" [attr.aria-label]="'facturacionElectronica.facturacionElectronica.opcionesDeFacturacion' | translate">
+    <button type="button" *ngIf="trayEnabled" [class.is-active]="activeTab === 'tray'" (click)="selectTab('tray')">
+      <i class="pi pi-inbox"></i> {{ 'facturacionElectronica.bandeja.pestana' | translate }}
+    </button>
     <button type="button" [class.is-active]="activeTab === 'documents'" (click)="selectTab('documents')">
       <i class="pi pi-file"></i> {{ 'facturacionElectronica.facturacionElectronica.facturasYNotas' | translate }} <span class="fe-tabs__count">{{ cargandoDocumentos ? '…' : documents.length }}</span>
     </button>
@@ -161,6 +164,9 @@
       <i class="pi pi-question-circle"></i> {{ 'facturacionElectronica.facturacionElectronica.guiaPasoAPaso' | translate }}
     </button>
   </nav>
+
+  <!-- FE-02 (ticket 1277): bandeja única de facturación. -->
+  <app-invoicing-tray *ngIf="trayEnabled && activeTab === 'tray'" [canConfigure]="!!resumenFacturacion?.canConfigure" [refreshKey]="trayRefresh" (openInvoice)="abrirFacturaDesdeBandeja($event)"></app-invoicing-tray>
 
   <!-- ===== Nueva factura ===== -->
   <section #composerPanel class="fe-composer" tabindex="-1" [attr.aria-label]="'facturacionElectronica.facturacionElectronica.prepararNuevaFactura' | translate" [hidden]="activeTab !== 'compose'">

@@ -19,7 +19,7 @@ import { TranslateService } from '@ngx-translate/core';
 type DianDocumentType = 'invoice' | 'creditNote' | 'debitNote';
 type DianStatus = 'accepted' | 'rejected' | 'failed' | string;
 type DianStatusGroup = 'accepted' | 'rejected' | 'pending';
-type DashboardTab = 'documents' | 'invoice' | 'compose' | 'guide';
+type DashboardTab = 'tray' | 'documents' | 'invoice' | 'compose' | 'guide';
 
 interface DianDocument {
   id?: string;
@@ -89,6 +89,8 @@ const AVATAR_PALETTE = ['#6C4CE0', '#14B8A6', '#E0891B', '#2F6FE0', '#C43E74', '
 })
 export class FacturacionElectronicaComponent implements OnInit, OnDestroy {
   activeTab: DashboardTab = 'documents';
+  /** FE-02 (ticket 1277): sube cada vez que algo pide recargar la bandeja. */
+  trayRefresh = 0;
   composerOpened = false;
   @ViewChild('composerPanel', { static: true }) composerPanel: ElementRef<HTMLElement>;
   @ViewChild('tabsNav', { static: true }) tabsNav: ElementRef<HTMLElement>;
@@ -184,6 +186,8 @@ export class FacturacionElectronicaComponent implements OnInit, OnDestroy {
     // (lista, indicadores, nueva factura); el velo global la dejaba bloqueada
     // hasta que respondía la consulta más lenta, también las de otros módulos.
     this.loaderService.suppressGlobalLoader();
+    // FE-02: con la bandeja única, es lo primero que se ve.
+    if (this.trayEnabled) this.activeTab = 'tray';
     this.loadDashboard();
     this.cargarResumenFacturacion();
 
@@ -849,6 +853,15 @@ export class FacturacionElectronicaComponent implements OnInit, OnDestroy {
       const ids = new Set(this.pendingOrders.map((order) => this.orderId(order)));
       this.selectedOrders.forEach((id) => { if (!ids.has(id)) this.selectedOrders.delete(id); });
     });
+  }
+
+  /** FE-02 (ticket 1277): la bandeja única, solo con la bandera `invoicingTray`. */
+  get trayEnabled(): boolean { return this.features.isEnabled('invoicingTray'); }
+
+  /** Desde la bandeja: abre la factura en «Facturas y notas», buscada por su número. */
+  abrirFacturaDesdeBandeja(numero: string): void {
+    this.search = numero;
+    this.selectTab('documents', true);
   }
 
   /** `desplazar`: llamado desde arriba de la página (aviso, ayuda, tarjetas), lleva la vista a las pestañas (ticket 1484). */

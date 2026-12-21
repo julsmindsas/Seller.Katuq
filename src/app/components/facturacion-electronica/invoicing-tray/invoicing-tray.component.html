@@ -1,0 +1,97 @@
+<section class="bj-tarjeta" [attr.aria-label]="'facturacionElectronica.bandeja.titulo' | translate">
+  <header class="bj-cabeza">
+    <div>
+      <h2>{{ 'facturacionElectronica.bandeja.titulo' | translate }}</h2>
+      <p *ngIf="nombreProveedor">{{ 'facturacionElectronica.bandeja.conProveedor' | translate:{ proveedor: nombreProveedor } }}</p>
+    </div>
+    <div class="bj-regla" *ngIf="canConfigure && data && !sinProveedor">
+      <label for="bj-regla-sel">{{ 'facturacionElectronica.bandeja.facturarCuando' | translate }}</label>
+      <select id="bj-regla-sel" [ngModel]="data.rule" (ngModelChange)="cambiarRegla($event)">
+        <option value="any">{{ 'facturacionElectronica.bandeja.regla.any' | translate }}</option>
+        <option value="paid">{{ 'facturacionElectronica.bandeja.regla.paid' | translate }}</option>
+        <option value="dispatched">{{ 'facturacionElectronica.bandeja.regla.dispatched' | translate }}</option>
+        <option value="delivered">{{ 'facturacionElectronica.bandeja.regla.delivered' | translate }}</option>
+      </select>
+    </div>
+  </header>
+
+  <nav class="bj-pestanas" role="tablist">
+    <button type="button" role="tab" *ngFor="let v of vistas" [class.activa]="view === v.id" [attr.aria-selected]="view === v.id" (click)="cambiarVista(v.id)">
+      <i class="pi" [ngClass]="v.icon"></i>
+      {{ 'facturacionElectronica.bandeja.vista.' + v.id | translate }}
+      <span class="bj-cuenta">{{ data ? (conteo[v.id] || 0) : '…' }}</span>
+    </button>
+  </nav>
+
+  <p class="bj-nota" *ngIf="data?.countsPartial">{{ 'facturacionElectronica.bandeja.parcial' | translate }}</p>
+  <p class="bj-nota" *ngIf="data && view === 'toInvoice' && conteo['notReady']">{{ 'facturacionElectronica.bandeja.sinCumplirRegla' | translate:{ cantidad: conteo['notReady'] } }}</p>
+
+  <div class="bj-aviso bj-aviso--error" *ngIf="error"><i class="pi pi-exclamation-triangle"></i><span>{{ error }}</span>
+    <button type="button" class="bj-boton bj-boton--sec" (click)="cargar(true)">{{ 'facturacionElectronica.bandeja.reintentar' | translate }}</button></div>
+  <div class="bj-aviso bj-aviso--info" *ngIf="sinProveedor"><i class="pi pi-info-circle"></i><span>{{ data?.providerReason?.message || ('facturacionElectronica.bandeja.sinProveedor' | translate) }}</span></div>
+
+  <div class="bj-barra" *ngIf="(view === 'toInvoice' || view === 'toReinvoice') && seleccionables.length">
+    <button type="button" class="bj-boton" [disabled]="!seleccion.size || procesandoLote" (click)="facturarSeleccion()">
+      <i class="pi pi-send"></i> {{ 'facturacionElectronica.bandeja.facturarSeleccion' | translate }}<ng-container *ngIf="seleccion.size"> ({{ seleccion.size }})</ng-container>
+    </button>
+  </div>
+
+  <div class="bj-carga" *ngIf="cargando && !items.length"><i class="pi pi-spin pi-spinner"></i> {{ 'facturacionElectronica.bandeja.cargando' | translate }}</div>
+
+  <div class="bj-vacio" *ngIf="!cargando && !error && !items.length && !sinProveedor">
+    <i class="pi pi-check-circle"></i>
+    <strong>{{ 'facturacionElectronica.bandeja.vacio.' + view | translate }}</strong>
+  </div>
+
+  <div class="bj-envoltura" *ngIf="items.length">
+    <table class="bj-tabla">
+      <thead>
+        <tr>
+          <th class="bj-marca" *ngIf="view === 'toInvoice' || view === 'toReinvoice'">
+            <input type="checkbox" [checked]="todosSeleccionados" (change)="alternarTodos()" [attr.aria-label]="'facturacionElectronica.bandeja.seleccionarTodos' | translate" />
+          </th>
+          <th>{{ 'facturacionElectronica.bandeja.col.pedido' | translate }}</th>
+          <th>{{ 'facturacionElectronica.bandeja.col.cliente' | translate }}</th>
+          <th class="bj-der">{{ 'facturacionElectronica.bandeja.col.total' | translate }}</th>
+          <th>{{ 'facturacionElectronica.bandeja.col.estado' | translate }}</th>
+          <th>{{ 'facturacionElectronica.bandeja.col.factura' | translate }}</th>
+          <th class="bj-der">{{ 'facturacionElectronica.bandeja.col.acciones' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let i of items; trackBy: trackItem">
+          <td class="bj-marca" *ngIf="view === 'toInvoice' || view === 'toReinvoice'">
+            <input type="checkbox" *ngIf="puede(i, 'invoice') || puede(i, 'retry')" [checked]="seleccion.has(i.orderId)" (change)="alternar(i)" [attr.aria-label]="i.orderNumber" />
+          </td>
+          <td>
+            <a href="#" class="bj-enlace" (click)="$event.preventDefault(); abrirPedido(i)">{{ i.orderNumber || '—' }}</a>
+            <small>{{ i.createdAt | date:'dd/MM/yyyy' }}</small>
+          </td>
+          <td>{{ i.customer.name || '—' }}<small *ngIf="i.customer.documentMasked">{{ i.customer.documentMasked }}</small></td>
+          <td class="bj-der">{{ dinero(i.total) }}</td>
+          <td>
+            <span class="bj-etiqueta bj-etiqueta--{{ i.state }}">{{ etiquetaEstado(i.state) }}</span>
+            <small class="bj-motivo" *ngFor="let r of i.reasons">{{ r.message }}</small>
+            <small class="bj-motivo" *ngIf="i.uncertain">{{ 'facturacionElectronica.bandeja.incierto' | translate }}</small>
+          </td>
+          <td>
+            <ng-container *ngIf="i.invoice">{{ i.invoice.number || '—' }}</ng-container>
+            <small *ngIf="i.creditNote">{{ 'facturacionElectronica.bandeja.notaCredito' | translate:{ numero: i.creditNote } }}</small>
+          </td>
+          <td class="bj-der bj-acciones">
+            <button type="button" class="bj-boton bj-boton--chico" *ngIf="puede(i, 'invoice')" [disabled]="enviando.has(i.orderId) || procesandoLote" (click)="facturar(i)">{{ 'facturacionElectronica.bandeja.facturar' | translate }}</button>
+            <button type="button" class="bj-boton bj-boton--chico" *ngIf="puede(i, 'retry')" [disabled]="enviando.has(i.orderId) || procesandoLote" (click)="facturar(i)">{{ 'facturacionElectronica.bandeja.reintentar' | translate }}</button>
+            <button type="button" class="bj-boton bj-boton--chico bj-boton--sec" *ngIf="puede(i, 'completeEmail')" (click)="completarCorreo(i)">{{ 'facturacionElectronica.bandeja.completarCorreo' | translate }}</button>
+            <button type="button" class="bj-boton bj-boton--chico bj-boton--sec" *ngIf="puede(i, 'creditNote') || puede(i, 'reinvoice')" (click)="abrirFactura(i)">{{ 'facturacionElectronica.bandeja.corregirFactura' | translate }}</button>
+            <button type="button" class="bj-boton bj-boton--chico bj-boton--sec" *ngIf="puede(i, 'openInvoice') && !(puede(i, 'creditNote') || puede(i, 'reinvoice'))" (click)="abrirFactura(i)">{{ 'facturacionElectronica.bandeja.verFactura' | translate }}</button>
+            <button type="button" class="bj-boton bj-boton--chico bj-boton--sec" *ngIf="puede(i, 'openOrder')" (click)="abrirPedido(i)">{{ 'facturacionElectronica.bandeja.verPedido' | translate }}</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="bj-mas" *ngIf="data?.nextCursor">
+    <button type="button" class="bj-boton bj-boton--sec" [disabled]="cargando" (click)="cargar(false)">{{ 'facturacionElectronica.bandeja.verMas' | translate }}</button>
+  </div>
+</section>
