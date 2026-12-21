@@ -104,6 +104,7 @@ import { GlobalMetricsComponent } from "./clientes/global-metrics/global-metrics
 import { EditarIvaLineaPedidoComponent } from "./editar-iva-linea-pedido/editar-iva-linea-pedido.component";
 
 import { ImagenProductoPipe } from '../../shared/pipes/imagen-producto.pipe';
+import { FuentePedidoPipe } from '../../shared/pipes/fuente-pedido.pipe';
 import { VisorImagenModule } from '../../shared/components/visor-imagen/visor-imagen.module';
 // Ticket 1455: «Historial de pagos» en el detalle del pedido (solo el módulo pequeño, no todo Tesorería).
 import { LineaTiempoPagoModule } from '../tesoreria/components/linea-tiempo-pago/linea-tiempo-pago.module';
@@ -111,6 +112,7 @@ import { LineaTiempoPagoModule } from '../tesoreria/components/linea-tiempo-pago
   imports: [
     ModuloIaComponent,
     ImagenProductoPipe,
+    FuentePedidoPipe, // ticket 1389 (E1.15)
     IconoTablerComponent, // D-547: íconos Tabler del modal «Opciones del pedido» (mismo registro de D-546)
     VisorImagenModule,
     NgSelectModule,

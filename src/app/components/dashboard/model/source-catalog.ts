@@ -21,6 +21,7 @@ export const SOURCE_CATALOG: SourceDef[] = [
       // Canal
       { id: 'canal_nombre', label: 'Canal', type: 'string', group: 'Canal' },
       { id: 'canal_tipo', label: 'Tipo de canal', type: 'string', group: 'Canal' },
+      { id: 'fuente', label: 'Fuente', type: 'string', group: 'Canal' }, // ticket 1389 (E1.15): CATÁLOGO WEB / CATÁLOGO LINK / OTRAS FUENTES
       { id: 'tipo_orden', label: 'Tipo de orden', type: 'string', group: 'Canal' },
       // Estado
       { id: 'estado_proceso', label: 'Estado proceso', type: 'string', group: 'Estado' },
