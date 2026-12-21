@@ -10865,6 +10865,8 @@
   "cartera.portal.copiar": "Copiar enlace para el cliente",
   "cartera.portal.copiado": "Enlace copiado. Pégalo en WhatsApp o en un correo.",
   "cartera.portal.copiadoSinCorreo": "Enlace copiado. Ojo: este cliente no tiene correo registrado y no podrá recibir el código para entrar.",
+  "cartera.portal.facturar": "Emitir la factura cuando un pedido se paga en línea",
+  "cartera.portal.facturarAyuda": "Sale sola con tu proveedor de facturación. Si no lo marcas, el pedido queda en «Por facturar».",
   "rol.roles.usuariosMovidos": "{{movidos}} usuario(s) quedaron con el nombre nuevo; lo verán al volver a iniciar sesión.",
   "tesoreria.historialPagos.anular": "Anular",
   "tesoreria.historialPagos.anularPagoDe": "Anular el pago de {{pedido}}",

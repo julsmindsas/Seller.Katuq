@@ -11033,6 +11033,8 @@
   "cartera.portal.copiar": "Copiar link para o cliente",
   "cartera.portal.copiado": "Link copiado. Cole no WhatsApp ou em um e-mail.",
   "cartera.portal.copiadoSinCorreo": "Link copiado. Atenção: este cliente não tem e-mail cadastrado e não poderá receber o código.",
+  "cartera.portal.facturar": "Emitir a fatura quando um pedido é pago online",
+  "cartera.portal.facturarAyuda": "É emitida sozinha com seu provedor de faturamento. Se não marcar, o pedido fica em «A faturar».",
   "rol.roles.usuariosMovidos": "{{movidos}} usuário(s) ficaram com o novo nome; verão ao entrar novamente.",
   "tesoreria.historialPagos.anular": "Anular",
   "tesoreria.historialPagos.anularPagoDe": "Anular o pagamento de {{pedido}}",

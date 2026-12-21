@@ -11045,6 +11045,8 @@
   "cartera.portal.copiar": "Copy link for the customer",
   "cartera.portal.copiado": "Link copied. Paste it in WhatsApp or an email.",
   "cartera.portal.copiadoSinCorreo": "Link copied. Note: this customer has no email on file and cannot receive the sign-in code.",
+  "cartera.portal.facturar": "Issue the invoice when an order is paid online",
+  "cartera.portal.facturarAyuda": "It is issued automatically with your invoicing provider. If unchecked, the order stays in \"To invoice\".",
   "rol.roles.usuariosMovidos": "{{movidos}} user(s) now have the new name; they will see it the next time they sign in.",
   "tesoreria.historialPagos.anular": "Void",
   "tesoreria.historialPagos.anularPagoDe": "Void the payment for {{pedido}}",

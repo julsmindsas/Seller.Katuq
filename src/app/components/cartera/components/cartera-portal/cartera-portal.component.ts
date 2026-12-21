@@ -81,5 +81,5 @@ export class CarteraPortalComponent implements OnInit, OnDestroy {
 
   private listaCorreos(): string[] { return this.correos.split(/[\s,;]+/).map((c) => c.trim()).filter(Boolean); }
   private tomar(c: PortalConfig): void { this.config = JSON.parse(JSON.stringify(c)); this.correos = c.avisos.correos.join(', '); this.guardado = this.foto(); }
-  private foto(): string { const c = this.config; return c ? JSON.stringify([c.enLinea, c.abonos, c.pasarelaPrincipal, c.avisos.campana, [...c.avisos.eventos].sort(), c.portal, this.correos]) : ''; }
+  private foto(): string { const c = this.config; return c ? JSON.stringify([c.enLinea, c.abonos, c.facturarAlPagar, c.pasarelaPrincipal, c.avisos.campana, [...c.avisos.eventos].sort(), c.portal, this.correos]) : ''; }
 }

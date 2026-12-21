@@ -561,6 +561,8 @@ export interface RetencionPorCertificar {
 export interface PortalConfig {
   enLinea: boolean;
   abonos: boolean;
+  /** Al pagarse un pedido en línea: true = emite la factura sola; false = queda listo para facturar. */
+  facturarAlPagar: boolean;
   /** '' = la de siempre; 'cliente' = escoge el cliente; o el id de la principal. */
   pasarelaPrincipal: string;
   avisos: { campana: boolean; correos: string[]; eventos: string[] };

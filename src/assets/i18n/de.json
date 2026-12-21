@@ -10865,6 +10865,8 @@
   "cartera.portal.copiar": "Link für den Kunden kopieren",
   "cartera.portal.copiado": "Link kopiert. Füge ihn in WhatsApp oder eine E-Mail ein.",
   "cartera.portal.copiadoSinCorreo": "Link kopiert. Achtung: Dieser Kunde hat keine E-Mail hinterlegt und kann den Code nicht erhalten.",
+  "cartera.portal.facturar": "Rechnung ausstellen, wenn eine Bestellung online bezahlt wird",
+  "cartera.portal.facturarAyuda": "Sie wird automatisch mit deinem Rechnungsanbieter ausgestellt. Ohne Häkchen bleibt die Bestellung unter „Zu fakturieren“.",
     "rol.roles.usuariosMovidos": "{{movidos}} Benutzer haben jetzt den neuen Namen; sie sehen ihn bei der nächsten Anmeldung.",
     "tesoreria.historialPagos.anular": "Stornieren",
     "tesoreria.historialPagos.anularPagoDe": "Zahlung der Bestellung {{pedido}} stornieren",
