@@ -1199,6 +1199,8 @@ export class SitioRenderComponent implements OnChanges, OnInit, OnDestroy {
     sucursales: "Sucursales",
     agenda: "Agenda de visitas",
     referidos: "Referidos",
+    envivo: "Venta en vivo",
+    landingTipo: "Landing por objetivo",
     footer: "Pie de página",
   };
 
