@@ -10806,6 +10806,8 @@
     "tesoreria.tablaPagosPedidos.mora": "Verzug",
     "cartera.recordatorio.enviandoAvance": "Wird gesendet… {{hechos}} von {{total}}",
     "cartera.recordatorio.envioInterrumpido": "Der Versand wurde nach {{hechos}} von {{total}} unterbrochen. Was schon gesendet wurde, ist festgehalten. Öffnen Sie für die übrigen «Zahlung erinnern» erneut: Wer heute schon erinnert wurde, bekommt nichts doppelt.",
+  "cartera.recordatorio.pedidoTitulo": "Zahlungserinnerungen",
+  "cartera.recordatorio.pedidoVacioTitulo": "Keine Erinnerungen",
     "cartera.acciones.eventoRecordatorio": "Zahlungserinnerung",
   "cartera.facturas.tab": "Rechnungen",
   "cartera.facturas.desde": "Ausgestellt ab",

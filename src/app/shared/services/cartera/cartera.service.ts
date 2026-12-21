@@ -162,6 +162,11 @@ export class CarteraService extends BaseService {
     return this.getSinLoader(`${this.base}/cobro/recordatorio/historial?${q}`);
   }
 
+  /** GET /cobro/recordatorio/historial?orderId= — ticket 1385: recordatorios enviados que incluyeron este pedido (el servidor saca el cliente del pedido). */
+  recordatorioHistorialDePedido(orderId: string): Observable<{ success: boolean; eventos: EventoRecordatorio[] }> {
+    return this.getSinLoader(`${this.base}/cobro/recordatorio/historial?orderId=${encodeURIComponent(orderId)}`);
+  }
+
   /** POST /cartera/mora — días de mora y rango de los pedidos de la página visible de «Sin pago» (bandera `carteraVendedorMora`). */
   moraDePedidos(orderIds: string[]): Observable<{ success: boolean; pedidos: { [orderId: string]: MoraPedido } }> {
     return this.postSinLoader(`${this.base}/cartera/mora`, { orderIds });
