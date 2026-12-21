@@ -19,11 +19,41 @@
       <button *ngIf="porRevisarDisponible" type="button" class="cfg-btn cfg-btn--sec" (click)="openCuadre()" title="La venta del mes contra lo facturado"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
         <i class="fa fa-balance-scale" aria-hidden="true"></i> Cuadre con facturación <!-- i18n-ignorar: texto nuevo, sin traducir -->
       </button>
-      <button type="button" class="cfg-btn" (click)="newReport()">
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="newReport()" title="El constructor completo, para armar tablas dinámicas"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <i class="fa fa-sliders" aria-hidden="true"></i> Modo avanzado <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </button>
+      <button type="button" class="cfg-btn" (click)="openAsistente()">
         <i class="fa fa-plus"></i> {{ 'dashboard.home.newReport' | translate }}
       </button>
     </div>
   </header>
+
+  <!-- Ticket 1344: «¿Qué quieres saber hoy?» — preguntas listas que se responden con un clic. -->
+  <section *ngIf="!loading" class="saber-hoy" aria-labelledby="saber-hoy-titulo">
+    <header class="saber-cabeza">
+      <h2 id="saber-hoy-titulo"><i class="fa fa-lightbulb-o me-1" aria-hidden="true"></i> ¿Qué quieres saber hoy?</h2> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <div class="saber-paquete">
+        <label for="saber-paquete-sel" class="saber-etq">Tu tipo de negocio</label> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <select id="saber-paquete-sel" class="saber-sel" [ngModel]="paquete" (ngModelChange)="cambiarPaquete($event)" [disabled]="!puedeCambiarPaquete">
+          <option [ngValue]="null">Sin elegir</option> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <option *ngFor="let o of opcionesPaquete" [ngValue]="o.id">{{ o.titulo }}</option>
+        </select>
+      </div>
+    </header>
+    <div class="saber-temas">
+      <button *ngFor="let t of temasConPreguntas" type="button" class="saber-tema" [class.is-elegido]="temaElegido === t.id" (click)="temaElegido = (temaElegido === t.id ? null : t.id)" [attr.aria-pressed]="temaElegido === t.id">
+        <i class="fa" [ngClass]="t.icon" aria-hidden="true"></i> {{ t.titulo }} <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </button>
+    </div>
+    <ul class="saber-lista">
+      <li *ngFor="let q of preguntasVisibles">
+        <button type="button" class="saber-pregunta" [class.is-destacada]="destacada(q)" (click)="abrirPregunta(q)">
+          <span class="saber-q">{{ q.texto }}</span> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <span class="saber-d">{{ q.detalle }}</span> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        </button>
+      </li>
+    </ul>
+  </section>
 
   <div *ngIf="loading" class="state-empty">
     <i class="fa fa-spinner fa-spin"></i> {{ 'dashboard.home.loading' | translate }}

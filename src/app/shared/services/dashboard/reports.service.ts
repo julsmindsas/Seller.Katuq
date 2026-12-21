@@ -13,6 +13,7 @@ import {
   FrescuraRespuesta,
   SourceDef,
 } from '../../../components/dashboard/model/report-spec.interfaces';
+import { VentasPorProductoRespuesta } from '../../../components/dashboard/model/ventas-productos';
 import { EstimacionConsulta } from '../../../components/dashboard/model/consulta-pesada';
 
 @Injectable({ providedIn: 'root' })
@@ -68,6 +69,23 @@ export class ReportsService extends BaseService {
   getCuadre(mes: string): Observable<CuadreRespuesta> {
     const params = new HttpParams().set('mes', mes);
     return this.getSinLoader<CuadreRespuesta>(`/v1/reports/cuadre?${params.toString()}`);
+  }
+
+  /** Ranking de ventas por producto (ticket 1344). Solo con permiso de ver todas las ventas (si no, 403). */
+  getVentasPorProducto(desde: string, hasta: string, comparar: boolean): Observable<VentasPorProductoRespuesta> {
+    let params = new HttpParams().set('desde', desde).set('hasta', hasta).set('base', 'entrega').set('limite', '50');
+    if (comparar) params = params.set('comparar', 'periodo_anterior');
+    return this.getSinLoader<VentasPorProductoRespuesta>(`/v1/reports/ventas-por-producto?${params.toString()}`);
+  }
+
+  /** El tipo de negocio que eligió la empresa (para ordenar las preguntas). Si falla, sin paquete. */
+  getPaquete(): Observable<{ paquete: string | null; opciones: string[] } | null> {
+    return this.getSinLoader<{ paquete: string | null; opciones: string[] }>('/v1/reports/paquete').pipe(catchError(() => of(null)));
+  }
+
+  /** Solo administración (el servidor responde 403 al resto). */
+  setPaquete(paquete: string | null): Observable<{ paquete: string | null }> {
+    return this.put<{ paquete: string | null }>('/v1/reports/paquete', { paquete });
   }
 
   /** ¿Alguna sincronización con el sistema contable está atrasada? Si falla, no se avisa nada. */

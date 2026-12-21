@@ -319,3 +319,15 @@ button:focus-visible { outline: 3px solid var(--ds-focus) !important; outline-of
 
   &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
 }
+
+// Ticket 1344: lectura en palabras bajo el resultado.
+.lectura-datos {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 11px;
+  background: #efeaff;
+  color: #211F3A;
+
+  p { margin: 0 0 4px; color: inherit; font-size: 14px; line-height: 1.45; letter-spacing: normal; }
+  p:last-child { margin-bottom: 0; }
+}

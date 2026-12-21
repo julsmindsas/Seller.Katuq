@@ -16,6 +16,7 @@ import { avisoFilasGrandes, cargarLogo, componerImagenDeMarca, ajustarLogo, Logo
 import { CacheResultados, claveDeConsulta } from '../model/cache-resultado';
 import { HoraDatosMemo, PartesHoraDatos } from '../model/hora-datos';
 
+import { lecturaEnPalabras } from '../model/lectura';
 import { laCifraCambio } from '../model/regla-version';
 import { ReportsService } from '../../../shared/services/dashboard/reports.service';
 import { findDimension, findMeasure, findSource } from '../model/source-catalog';
@@ -148,6 +149,18 @@ export class ReportViewComponent implements OnInit, OnDestroy {
   }
 
   /** Vuelve a correr el reporte después de cancelar o de un corte por tiempo. */
+  private lecturaDe: ReportResult | null = null;
+  private lecturaFrases: string[] = [];
+
+  /** La lectura en palabras del resultado en pantalla (ticket 1344); se recalcula solo cuando cambia el resultado. */
+  get lectura(): string[] {
+    if (this.result !== this.lecturaDe) {
+      this.lecturaDe = this.result;
+      this.lecturaFrases = this.result ? lecturaEnPalabras(this.result, { sumables: camposSumables(this.result.columns, this.savedReport?.spec?.values) }) : [];
+    }
+    return this.lecturaFrases;
+  }
+
   /** ¿La definición de venta cambió desde que se guardó este reporte? (ticket 1346) */
   get cifraCambio(): boolean {
     return !this.avisoReglaOculto && laCifraCambio(this.savedReport?.reglaVersion, this.result?.meta?.reglaVersion);

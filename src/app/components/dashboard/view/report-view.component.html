@@ -146,6 +146,11 @@
         <app-viz-chart *ngIf="activeVizTypes.has('pie')"   [result]="result" [chartType]="'pie'" [top]="topBarras" [nombreOtros]="'dashboard.chart.others' | translate"></app-viz-chart>
       </section>
 
+      <!-- Ticket 1344: lo que dicen los datos, en palabras. Cada número sale del resultado de arriba. -->
+      <section *ngIf="lectura.length" class="lectura-datos" aria-label="Lo que dicen los datos"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <p *ngFor="let f of lectura">{{ f }}</p>
+      </section>
+
     </main>
 
   </ng-container>

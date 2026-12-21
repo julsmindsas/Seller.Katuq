@@ -1,0 +1,80 @@
+<div class="cfg-pagina asi-pagina">
+  <header class="cfg-cabeza">
+    <div>
+      <p class="cfg-eyebrow">Reportes</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <h1 class="cfg-titulo">{{ modo === 'pregunta' && pregunta ? pregunta.texto : '¿Qué quieres saber hoy?' }}</h1> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <p class="cfg-sub" *ngIf="modo === 'pregunta' && pregunta">{{ pregunta.detalle }}</p>
+      <p class="cfg-sub" *ngIf="modo === 'pasos'">Responde tres preguntas y mira el resultado al instante.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </div>
+    <div class="cfg-acciones">
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="volver()"><i class="fa fa-arrow-left" aria-hidden="true"></i> Reportes</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </div>
+  </header>
+
+  <div *ngIf="noExiste" class="cfg-vacio"><i class="fa fa-question-circle" aria-hidden="true"></i><p>Esa pregunta no existe.</p></div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+
+  <!-- Pregunta que la responde otro módulo -->
+  <div *ngIf="pregunta?.destino as d" class="cfg-card asi-destino">
+    <p>{{ pregunta!.detalle }}</p>
+    <button type="button" class="cfg-btn" (click)="irADestino()">{{ d.boton }}</button>
+  </div>
+
+  <!-- Los 3 pasos -->
+  <ol *ngIf="modo === 'pasos'" class="asi-pasos" aria-label="Pasos"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <li *ngFor="let t of ['¿Qué quieres medir?', '¿Cómo lo quieres ver?', '¿De qué período?']; let i = index" [class.is-activo]="paso === i + 1" [class.is-hecho]="paso > i + 1"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <button type="button" class="asi-paso-btn" (click)="irAPaso(i + 1)"><span class="asi-paso-n">{{ i + 1 }}</span> {{ t }}</button>
+    </li>
+  </ol>
+
+  <section *ngIf="modo === 'pasos' && paso === 1" class="cfg-card asi-opciones">
+    <button type="button" *ngFor="let o of queMedir" class="asi-opcion" [class.is-elegida]="medir?.id === o.id" (click)="elegirMedir(o)">{{ o.titulo }}</button>
+  </section>
+  <section *ngIf="modo === 'pasos' && paso === 2" class="cfg-card asi-opciones">
+    <button type="button" class="asi-opcion" [class.is-elegida]="!ver && paso > 2" (click)="elegirVer(null)">Solo el total</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <button type="button" *ngFor="let o of comoVer" class="asi-opcion" [class.is-elegida]="ver?.id === o.id" (click)="elegirVer(o)">{{ o.titulo }}</button>
+  </section>
+
+  <!-- Período y comparación (paso 3 y preguntas) -->
+  <section *ngIf="(modo === 'pasos' && paso === 3) || (modo === 'pregunta' && !pregunta?.destino)" class="cfg-card asi-periodo">
+    <div class="asi-grupo" role="group" aria-label="Período"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <button type="button" *ngFor="let p of presets" class="asi-chip" [class.is-elegida]="periodoId === p.id" (click)="elegirPeriodo(p.id)">{{ p.label }}</button>
+    </div>
+    <div class="asi-grupo" role="group" aria-label="Comparar con"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <span class="asi-etq">Comparar con</span> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <button type="button" *ngFor="let c of comparaciones" class="asi-chip" [class.is-elegida]="comparar === c.id" (click)="elegirComparacion(c.id)">{{ c.label }}</button>
+    </div>
+    <p class="asi-nota" *ngIf="periodo">{{ textoPeriodo }}<ng-container *ngIf="textoComparacion"> · comparado con {{ textoComparacion }}</ng-container></p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+  </section>
+
+  <!-- Resultado -->
+  <ng-container *ngIf="!pregunta?.destino && !noExiste">
+    <div *ngIf="cargando" class="cfg-vacio" aria-live="polite"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Calculando… </div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <div *ngIf="error" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ error }}</div>
+
+    <section *ngIf="result && !cargando" class="cfg-card asi-resultado">
+      <div class="asi-resultado-cabeza">
+        <h2 class="asi-resultado-titulo">{{ titulo }}</h2>
+        <div class="asi-grupo" role="group" aria-label="Tipo de gráfico"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <button type="button" *ngFor="let v of vizOpciones" class="asi-chip" [class.is-elegida]="viz === v.id" (click)="cambiarViz(v.id)"><i class="fa" [ngClass]="v.icono" aria-hidden="true"></i> {{ v.titulo }}</button>
+        </div>
+      </div>
+
+      <div *ngIf="lectura.length" class="asi-lectura" aria-label="Lo que dicen los datos"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <p *ngFor="let f of lectura">{{ f }}</p>
+      </div>
+
+      <div *ngIf="result.rows.length === 0" class="cfg-vacio"><i class="fa fa-inbox" aria-hidden="true"></i><p>No hay datos en este período. Prueba con otro.</p></div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <ng-container *ngIf="result.rows.length > 0">
+        <app-viz-kpi *ngIf="viz === 'kpi'" [result]="result"></app-viz-kpi>
+        <app-viz-table *ngIf="viz === 'table'" [result]="result" [pivot]="false"></app-viz-table>
+        <app-viz-chart *ngIf="viz === 'bar'" [result]="result" [chartType]="'bar'" [top]="10"></app-viz-chart>
+        <app-viz-chart *ngIf="viz === 'line'" [result]="result" [chartType]="'line'"></app-viz-chart>
+      </ng-container>
+
+      <div class="asi-acciones">
+        <button type="button" class="cfg-btn" (click)="guardar(false)" [disabled]="!sePuedeGuardar || guardando"><i class="fa fa-bookmark-o" aria-hidden="true"></i> Guardar como reporte</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <button type="button" class="cfg-btn cfg-btn--sec" (click)="guardar(true)" [disabled]="!sePuedeGuardar || guardando"><i class="fa fa-sliders" aria-hidden="true"></i> Abrir en modo avanzado</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </div>
+    </section>
+  </ng-container>
+</div>

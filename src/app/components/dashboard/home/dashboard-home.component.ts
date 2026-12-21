@@ -8,6 +8,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { traducirCatalogo } from '../model/catalog-i18n';
 import { ReportResult, SavedReport, SourceDef, VizType } from '../model/report-spec.interfaces';
 import { plantillaDisponible, plantillasPorTema, REPORT_PRESETS, ReportPreset } from './preset-reports';
+import { PAQUETES, TEMAS, TemaPregunta, TipoNegocio, Pregunta, esDestacada, preguntasOrdenadas } from '../model/preguntas';
 import { claveRecorrido } from '../guia/pasos-recorrido';
 import { sourceLabel, vizLabel } from '../model/report-labels';
 import { CompanyFeaturesService } from '../../../shared/services/company-features.service';
@@ -39,6 +40,11 @@ export class DashboardHomeComponent implements OnInit, OnDestroy {
   readonly temas = plantillasPorTema();
   /** Fuentes que el servidor le ofrece a la empresa; null mientras no se sabe. */
   private fuentesDisponibles: Set<string> | null = null;
+  /** «¿Qué quieres saber hoy?» (ticket 1344): el tipo de negocio de la empresa y el tema elegido. */
+  paquete: TipoNegocio | null = null;
+  temaElegido: TemaPregunta | null = null;
+  readonly opcionesPaquete = (Object.keys(PAQUETES) as TipoNegocio[]).map((id) => ({ id, titulo: PAQUETES[id].titulo }));
+  puedeCambiarPaquete = /administrador|super|gerente|gerencia|direcci[oó]n/i.test(this.rolActual());
   /** Solo los reportes que marqué con la estrella. */
   soloFavoritos = false;
   /** Recorrido guiado: se abre solo la primera vez y con «¿Cómo funciona?». */
@@ -73,6 +79,34 @@ export class DashboardHomeComponent implements OnInit, OnDestroy {
     if (!this.disponible(preset)) return;
     this.router.navigate(['/dashboards/builder'], {
       queryParams: { preset: preset.id },
+    });
+  }
+
+  private rolActual(): string {
+    try { const u = JSON.parse(localStorage.getItem('user') || '{}'); return String(u?.rol || u?.role || ''); } catch { return ''; }
+  }
+
+  get temasConPreguntas() {
+    return TEMAS.filter((t) => preguntasOrdenadas(this.paquete).some((p) => p.tema === t.id));
+  }
+
+  get preguntasVisibles(): Pregunta[] {
+    const todas = preguntasOrdenadas(this.paquete);
+    return this.temaElegido ? todas.filter((p) => p.tema === this.temaElegido) : todas;
+  }
+
+  destacada(p: Pregunta): boolean { return esDestacada(p, this.paquete); }
+
+  abrirPregunta(p: Pregunta): void { this.router.navigate(['/dashboards/pregunta', p.id]); }
+
+  openAsistente(): void { this.router.navigate(['/dashboards/asistente']); }
+
+  /** El tipo de negocio solo cambia el orden de las preguntas; si no se puede guardar, vuelve al anterior. */
+  cambiarPaquete(valor: TipoNegocio | null): void {
+    const anterior = this.paquete;
+    this.paquete = valor;
+    this.reportsService.setPaquete(valor).pipe(takeUntil(this.destroy$), catchError(() => of(null))).subscribe((r) => {
+      if (!r) this.paquete = anterior;
     });
   }
 
@@ -126,6 +160,9 @@ export class DashboardHomeComponent implements OnInit, OnDestroy {
     try {
       if (!localStorage.getItem(claveRecorrido(this.usuarioCorreo()))) this.recorridoAbierto = true;
     } catch { /* nada */ }
+    this.reportsService.getPaquete().pipe(takeUntil(this.destroy$)).subscribe((r) => {
+      this.paquete = r && r.paquete && PAQUETES[r.paquete as TipoNegocio] ? (r.paquete as TipoNegocio) : null;
+    });
     this.reportsService
       .getSources()
       .pipe(takeUntil(this.destroy$), catchError(() => of(null)))

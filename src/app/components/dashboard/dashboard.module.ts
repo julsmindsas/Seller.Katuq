@@ -10,6 +10,7 @@ import { ReportBuilderComponent } from './builder/report-builder.component';
 import { ReportVizModule } from '../../shared/report-viz/report-viz.module';
 import { ReportViewComponent } from './view/report-view.component';
 import { PorRevisarComponent } from './por-revisar/por-revisar.component';
+import { AsistenteComponent } from './asistente/asistente.component';
 import { CuadreComponent } from './cuadre/cuadre.component';
 import { AvisoFrescuraComponent } from './guia/aviso-frescura.component';
 import { AyudaCampoComponent } from './guia/ayuda-campo.component';
@@ -69,6 +70,7 @@ import { AnalyticsService } from '../../shared/services/dashboard/analytics.serv
     RecorridoReportesComponent,
     CuadreComponent,
     AvisoFrescuraComponent,
+    AsistenteComponent,
   ],
 })
 export class DashboardModule {}

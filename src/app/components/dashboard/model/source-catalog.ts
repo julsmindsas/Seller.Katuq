@@ -16,6 +16,8 @@ export const SOURCE_CATALOG: SourceDef[] = [
       // Tiempo
       { id: 'fecha_dia', label: 'Fecha de creación', type: 'date', granularities: ['day', 'week', 'month', 'quarter', 'year'], group: 'Tiempo' },
       { id: 'fecha_base', label: 'Fecha de la venta', type: 'date', granularities: ['day', 'week', 'month', 'quarter', 'year'], group: 'Tiempo' },
+      { id: 'dia_semana', label: 'Día de la semana', type: 'string', group: 'Tiempo' },
+      { id: 'hora_dia', label: 'Hora del día', type: 'string', group: 'Tiempo' },
       { id: 'fecha_procesamiento', label: 'Fecha en que se procesó', type: 'date', granularities: ['day', 'week', 'month'], group: 'Tiempo' },
       { id: 'fecha_despacho', label: 'Fecha de despacho', type: 'date', granularities: ['day', 'week', 'month'], group: 'Tiempo' },
       { id: 'fecha_entrega', label: 'Fecha de entrega', type: 'date', granularities: ['day', 'week', 'month'], group: 'Tiempo' },
