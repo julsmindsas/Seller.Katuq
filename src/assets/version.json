@@ -1,16 +1,7 @@
 {
-  "version": "2026.12.21.4 - 21 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-21T21:09:29.127Z",
-  "notas": [
-    {
-      "fecha": "2026-12-21T19:00:27Z",
-      "tipo": "MEJORA",
-      "texto": "En los chats de Instagram y Facebook ahora tienes lo mismo que en WhatsApp: emojis, compartir un catálogo, tomar una foto con la cámara y pasar de una foto a otra del chat.",
-      "modulos": [
-        "notificaciones"
-      ]
-    }
-  ],
+  "version": "2026.12.21.5 - 21 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-21T21:22:48.769Z",
+  "notas": [],
   "recientes": [
     {
       "fecha": "2026-12-21T19:00:27Z",
@@ -498,6 +489,6 @@
       ]
     }
   ],
-  "commit": "446ff48f31a4b5be9fbf78011bad9d1de422a764",
+  "commit": "58394921191a561c4d5e7da0fe0deb2bf7960979",
   "cambiosSinCommit": 0
 }
