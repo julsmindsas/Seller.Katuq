@@ -49,7 +49,7 @@
           <ng-container *ngIf="horaDatos as hora">
             <span class="meta-sep">·</span>
             <span class="hora-datos" [title]="'dashboard.horaDatos.ayuda' | translate">
-              <i class="fa fa-clock-o me-1" aria-hidden="true"></i>{{ 'dashboard.horaDatos.texto' | translate: hora }}
+              <i class="fa fa-clock-o me-1" aria-hidden="true"></i>{{ 'dashboard.horaDatos.texto' | translate: hora }}<ng-container *ngIf="resultadoGuardadoMs"> · guardado</ng-container> <!-- i18n-ignorar: texto nuevo, sin traducir -->
             </span>
             <button type="button" class="btn-actualizar" (click)="calcularDeNuevo()" [disabled]="running">
               <i class="fa fa-refresh me-1" aria-hidden="true"></i>{{ 'dashboard.horaDatos.actualizar' | translate }}

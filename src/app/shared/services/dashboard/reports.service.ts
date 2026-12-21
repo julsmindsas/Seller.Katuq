@@ -11,6 +11,7 @@ import {
   SavedReport,
   SourceDef,
 } from '../../../components/dashboard/model/report-spec.interfaces';
+import { EstimacionConsulta } from '../../../components/dashboard/model/consulta-pesada';
 
 @Injectable({ providedIn: 'root' })
 export class ReportsService extends BaseService {
@@ -59,6 +60,14 @@ export class ReportsService extends BaseService {
   getPorRevisar(desde: string, hasta: string, base: 'entrega' | 'creacion' = 'entrega'): Observable<PorRevisarRespuesta> {
     const params = new HttpParams().set('desde', desde).set('hasta', hasta).set('base', base);
     return this.getSinLoader<PorRevisarRespuesta>(`/v1/reports/por-revisar?${params.toString()}`);
+  }
+
+  /**
+   * Cuántos registros traería una consulta, sin leer documentos (ticket 1348). Sin el cargador de pantalla
+   * completa. Si falla, el llamador sigue sin aviso.
+   */
+  estimar(spec: ReportSpec): Observable<EstimacionConsulta> {
+    return this.postSinLoader<EstimacionConsulta>('/v1/reports/estimar', spec);
   }
 
   runQuery(spec: ReportSpec): Observable<ReportResult> {

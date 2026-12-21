@@ -91,6 +91,11 @@ export interface ReportSpec {
   orderBy?: OrderClause[];
   limit?: number;
   /**
+   * Período en días de Colombia (D-551 3.4): lo manda el constructor y la vista para pedidos, en vez de
+   * filtros de fecha en UTC. `base` es la fecha que manda: entrega (por omisión) o creación.
+   */
+  periodo?: { desde: string; hasta: string; base?: 'entrega' | 'creacion' };
+  /**
    * Medidas calculadas — evaluadas en frontend tras recibir el result.
    * Persistidas en el SavedReport para que se restauren al reabrir.
    */

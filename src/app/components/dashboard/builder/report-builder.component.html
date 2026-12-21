@@ -24,6 +24,13 @@
         [title]="'dashboard.builder.to' | translate" [attr.aria-label]="'dashboard.builder.to' | translate" />
     </div>
 
+    <!-- Fecha que manda (ticket 1346): solo pedidos -->
+    <select *ngIf="source?.id === 'orders'" class="date-input" [(ngModel)]="baseFecha"
+      title="Qué fecha cuenta para el período: la de entrega o la de creación del pedido" aria-label="Fecha que manda"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <option value="entrega">Fecha de entrega</option> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <option value="creacion">Fecha de creación</option> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </select>
+
     <!-- Comparativo (Harmony Lens punto 5; ticket 1347: período anterior o mismo período del año pasado) -->
     <select class="date-input" [(ngModel)]="compareMode"
       [title]="'dashboard.builder.compareTitle' | translate" [attr.aria-label]="'dashboard.builder.compareTitle' | translate">
@@ -203,7 +210,21 @@
           </div>
         </div>
 
-        <div *ngIf="!result && !running && !errorMsg && !corte" class="result-empty">
+        <!-- Ticket 1348: antes de una consulta pesada se avisa y se ofrece el filtro a un clic. -->
+        <div *ngIf="estimando" class="result-empty" aria-live="polite"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <i class="fa fa-spinner fa-spin fa-2x"></i>
+          <p>Revisando cuántos datos trae este reporte…</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        </div>
+        <div *ngIf="avisoPesada as aviso" class="result-error result-corte aviso-pesada" role="alert"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <i class="fa fa-clock-o me-1"></i><strong class="corte-titulo">Este reporte puede tardar</strong> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <p class="corte-texto">Trae unos {{ aviso.registros }} registros. Te sugerimos filtrar por este mes: sale en segundos.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <div class="corte-sugerencias">
+            <button type="button" class="cfg-btn rb-btn" (click)="filtrarPorSugerencia()">Filtrar por este mes</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+            <button type="button" class="cfg-btn cfg-btn--sec rb-btn" (click)="seguirSinFiltro()">Seguir sin filtro</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          </div>
+        </div>
+
+        <div *ngIf="!result && !running && !errorMsg && !corte && !avisoPesada && !estimando" class="result-empty">
           <i class="fa fa-area-chart"></i>
           <p>Arrastra los datos que quieres agrupar y medir. Después haz clic en <strong>Ejecutar</strong>.</p> <!-- i18n-ignorar: texto nuevo de la rama principal, sin traducir (pendiente en el ticket de Traducción) -->
         </div>
@@ -221,6 +242,10 @@
           <!-- D-551 D8 (ticket 1346): hora de los datos del resultado en pantalla. -->
           <p *ngIf="horaDatos as hora" class="hora-datos" [title]="'dashboard.horaDatos.ayuda' | translate">
             <i class="fa fa-clock-o me-1" aria-hidden="true"></i>{{ 'dashboard.horaDatos.texto' | translate: hora }}
+            <!-- Ticket 1348: si salió de la memoria del navegador, se dice y se ofrece «Actualizar». -->
+            <ng-container *ngIf="resultadoGuardadoMs"> · <span>Resultado guardado hace unos minutos</span> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+              <button type="button" class="btn-actualizar" (click)="actualizar()"><i class="fa fa-refresh me-1" aria-hidden="true"></i>{{ 'dashboard.horaDatos.actualizar' | translate }}</button>
+            </ng-container>
           </p>
           <app-viz-kpi *ngIf="activeVizTypes.has('kpi')" [result]="result"></app-viz-kpi>
           <app-viz-table *ngIf="activeVizTypes.has('table')" [result]="result" [pivot]="false"></app-viz-table>

@@ -10,6 +10,8 @@ import { ExtensionDeExporte, nombreDeArchivo } from '../model/nombre-archivo';
 import { agregarHojaDeDatos, ARGB_ACENTO, ARGB_ACENTO_SUAVE, camposSumables } from '../model/excel-reporte';
 import { SecurityService } from '../../../shared/services/security/security.service';
 import { OpcionTop, TOP_BARRAS_POR_OMISION } from '../../../shared/report-viz/top-con-otros';
+import { aplicarFechas, BaseDeFecha, quitarFiltrosDeFecha } from '../model/spec-periodo';
+import { CacheResultados, claveDeConsulta } from '../model/cache-resultado';
 import { HoraDatosMemo, PartesHoraDatos } from '../model/hora-datos';
 
 import { ReportsService } from '../../../shared/services/dashboard/reports.service';
@@ -60,6 +62,10 @@ export class ReportViewComponent implements OnInit, OnDestroy {
   savedReport: SavedReport | null = null;
 
   private readonly horaMemo = new HoraDatosMemo();
+  /** Ticket 1348: memoria del navegador (sessionStorage, unos minutos). */
+  private readonly cache = new CacheResultados(typeof sessionStorage !== 'undefined' ? sessionStorage : null);
+  /** Hora (ms) del resultado mostrado desde la memoria del navegador; null si se acaba de calcular. */
+  resultadoGuardadoMs: number | null = null;
 
   /** D-551 D8 (ticket 1346): «Datos de las…» en hora de Colombia; null si el backend no mandó `calculadoAt`. */
   get horaDatos(): PartesHoraDatos | null {
@@ -139,7 +145,7 @@ export class ReportViewComponent implements OnInit, OnDestroy {
 
   /** Vuelve a correr el reporte después de cancelar o de un corte por tiempo. */
   calcularDeNuevo(): void {
-    if (this.savedReport && !this.running) this.runQuery(this.savedReport);
+    if (this.savedReport && !this.running) this.runQuery(this.savedReport, true);
   }
 
   private iniciarReloj(): void {
@@ -154,9 +160,22 @@ export class ReportViewComponent implements OnInit, OnDestroy {
     this.reloj = null;
   }
 
-  private runQuery(r: SavedReport): void {
+  private runQuery(r: SavedReport, forzar = false): void {
     const spec = this.buildSpec(r);
     if (!spec) { this.running = false; return; }
+    const info = this.security.getCompanyInformationLogged?.();
+    const clave = claveDeConsulta({ spec, calc: r.spec.calculated || null }, `${localStorage.getItem('user') ? this.userEmail() : ''}|${info?.nombreComercio || ''}`);
+    if (!forzar) {
+      const guardado = this.cache.leer<ReportResult>(clave);
+      if (guardado) {
+        this.cancelar$.next();
+        this.errorMsg = null; this.corte = null; this.cancelada = false; this.running = false;
+        this.resultadoGuardadoMs = guardado.guardadoMs;
+        this.result = guardado.resultado;
+        return;
+      }
+    }
+    this.resultadoGuardadoMs = null;
 
     this.cancelar$.next();
     this.errorMsg = null;
@@ -194,20 +213,22 @@ export class ReportViewComponent implements OnInit, OnDestroy {
         } else {
           this.result = res;
         }
+        if (this.result) this.cache.guardar(clave, this.result);
       });
+  }
+
+  private userEmail(): string {
+    try { return JSON.parse(localStorage.getItem('user') || '{}')?.email || ''; } catch { return ''; }
   }
 
   private buildSpec(r: SavedReport): ReportSpec | null {
     if (!this.source) return null;
-    const allFilters = [...(r.spec.filters || [])];
-    if (this.dateFrom || this.dateTo) {
-      const dateField = this.source.dimensions.find((d) => d.type === 'date');
-      if (dateField) {
-        if (this.dateFrom) allFilters.push({ field: dateField.id, op: 'gte', value: this.dateFrom + 'T00:00:00.000Z' });
-        if (this.dateTo)   allFilters.push({ field: dateField.id, op: 'lte', value: this.dateTo   + 'T23:59:59.999Z' });
-      }
-    }
-    return { ...r.spec, filters: allFilters };
+    // Pedidos: el período viaja en días de Colombia (ticket 1348). Reportes viejos traen las fechas como filtros UTC.
+    const base: BaseDeFecha = r.spec.periodo?.base === 'creacion' ? 'creacion' : 'entrega';
+    const sinFechas = quitarFiltrosDeFecha(r.spec.filters || [], this.dateFrom, this.dateTo);
+    const fechas = aplicarFechas(sinFechas, this.source, this.dateFrom, this.dateTo, base);
+    const { periodo: _anterior, ...resto } = r.spec;
+    return { ...resto, filters: fechas.filters, periodo: fechas.periodo ?? (this.dateFrom || this.dateTo ? undefined : r.spec.periodo) };
   }
 
   // ─── Exports ──────────────────────────────────────────────────

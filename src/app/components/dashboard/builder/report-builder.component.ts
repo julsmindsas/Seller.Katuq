@@ -13,6 +13,9 @@ import { agregarHojaDeDatos, ARGB_ACENTO, ARGB_ACENTO_SUAVE, camposSumables } fr
 import { SecurityService } from '../../../shared/services/security/security.service';
 import { OpcionTop, TOP_BARRAS_POR_OMISION } from '../../../shared/report-viz/top-con-otros';
 import { HoraDatosMemo, PartesHoraDatos } from '../model/hora-datos';
+import { aplicarFechas, BaseDeFecha, quitarFiltrosDeFecha } from '../model/spec-periodo';
+import { AvisoPesada, avisoDeConsultaPesada, necesitaEstimar } from '../model/consulta-pesada';
+import { CacheResultados, claveDeConsulta } from '../model/cache-resultado';
 
 import { ReportsService } from '../../../shared/services/dashboard/reports.service';
 import { SOURCE_CATALOG, findDimension, findMeasure, findSource } from '../model/source-catalog';
@@ -110,6 +113,8 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
   // Filtro global de fecha
   dateFrom: string = '';
   dateTo: string = '';
+  /** Fecha que manda en pedidos (ticket 1346): la de entrega (por omisión) o la de creación. */
+  baseFecha: BaseDeFecha = 'entrega';
   /**
    * Fecha rápida elegida (ticket 1347). Solo llena `dateFrom`/`dateTo` con `periodoDePreset`; no se
    * guarda en el reporte ni cambia la consulta. Si la persona toca las fechas a mano vuelve a «Personalizado».
@@ -160,6 +165,13 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
   private reloj: Subscription | null = null;
 
   private readonly horaMemo = new HoraDatosMemo();
+
+  /** Ticket 1348: el servidor dice que la consulta es pesada; se pregunta antes de correrla. */
+  avisoPesada: AvisoPesada | null = null;
+  estimando = false;
+  /** Hora (ms) del resultado que se muestra desde la memoria del navegador; null si se acaba de calcular. */
+  resultadoGuardadoMs: number | null = null;
+  private readonly cache = new CacheResultados(typeof sessionStorage !== 'undefined' ? sessionStorage : null);
 
   /**
    * D-551 D8 (ticket 1346): «Datos de las…» del resultado en pantalla, en hora de Colombia; null si el
@@ -433,25 +445,9 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
       return null;
     }
 
-    // Construir filtros incluyendo rango de fecha global.
-    // El input <type="date"> devuelve "YYYY-MM-DD" (sin hora). Lo expandimos
-    // a ISO con hora explícita para que `gte` incluya desde las 00:00:00 del
-    // primer día y `lte` cubra hasta el final del último día. El backend
-    // (firestore.engine.coerceFilterValue) además convierte el string a Date
-    // antes de Firestore.where() para que la comparación contra Timestamp
-    // funcione (sin esto la comparación string vs Timestamp falla silencioso).
-    const allFilters: FilterClause[] = [...this.filters];
-    if (this.dateFrom || this.dateTo) {
-      const dateField = this.source.dimensions.find(d => d.type === 'date');
-      if (dateField) {
-        if (this.dateFrom) {
-          allFilters.push({ field: dateField.id, op: 'gte', value: this.dateFrom + 'T00:00:00.000Z' });
-        }
-        if (this.dateTo) {
-          allFilters.push({ field: dateField.id, op: 'lte', value: this.dateTo + 'T23:59:59.999Z' });
-        }
-      }
-    }
+    // Fechas: pedidos manda `periodo` en días de Colombia (ticket 1348); las demás fuentes, el filtro de siempre.
+    const fechas = aplicarFechas(this.filters, this.source, this.dateFrom, this.dateTo, this.baseFecha);
+    const allFilters: FilterClause[] = fechas.filters;
 
     const hasKpi = this.activeVizTypes.has('kpi');
     return {
@@ -460,6 +456,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
       cols: this.cols.map<DimensionRef>((c) => ({ id: c.id, granularity: c.granularity })),
       values: this.values.map<MeasureRef>((v) => ({ id: v.id, agg: v.agg || 'sum' })),
       filters: allFilters,
+      periodo: fechas.periodo,
       limit: hasKpi && this.activeVizTypes.size === 1 ? 1 : this.rowsLimit,
       calculated: this.calculated.length > 0 ? [...this.calculated] : undefined,
     };
@@ -492,29 +489,85 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
     this.periodoRapido = 'personalizado';
   }
 
-  run(): void {
+  /**
+   * «Ejecutar». `forzar` salta la memoria del navegador («Actualizar»); `sinAviso` salta la pregunta de
+   * consulta pesada («Seguir sin filtro»). Sin ninguno: si el mismo reporte se calculó hace poco, se muestra
+   * al instante con su hora; si es pesado (pedidos sin período o de más de 90 días), se avisa antes.
+   */
+  run(forzar = false, sinAviso = false): void {
     this.errorMsg = null;
     this.corte = null;
+    this.avisoPesada = null;
     const spec = this.buildSpec();
-    console.log('[ReportBuilder] spec:', spec);
     if (!spec) {
-      console.warn('[ReportBuilder] buildSpec() returned null');
       return;
     }
+    const clave = claveDeConsulta({ spec, comparar: this.compareMode, base: this.baseFecha }, this.quienConsulta());
+    if (!forzar) {
+      const guardado = this.cache.leer<ReportResult>(clave);
+      if (guardado) {
+        this.cancelar$.next();
+        this.periodoDelResultado = { desde: this.dateFrom, hasta: this.dateTo };
+        this.medidasDelResultado = spec.values || [];
+        this.resultadoGuardadoMs = guardado.guardadoMs;
+        this.result = guardado.resultado;
+        return;
+      }
+    }
+    if (!sinAviso && necesitaEstimar(spec)) {
+      this.estimando = true;
+      this.cancelar$.next();
+      this.reportsService
+        .estimar(spec)
+        .pipe(takeUntil(this.cancelar$), takeUntil(this.destroy$), catchError(() => of(null)), finalize(() => (this.estimando = false)))
+        .subscribe((est) => {
+          this.avisoPesada = avisoDeConsultaPesada(est);
+          if (!this.avisoPesada) this.ejecutar(spec, clave);
+        });
+      return;
+    }
+    this.ejecutar(spec, clave);
+  }
+
+  /** «Filtrar por este mes»: aplica el período que sugirió el servidor y corre el reporte. */
+  filtrarPorSugerencia(): void {
+    const a = this.avisoPesada;
+    if (!a) return;
+    this.dateFrom = a.desde;
+    this.dateTo = a.hasta;
+    this.baseFecha = a.base;
+    this.periodoRapido = 'mes';
+    this.run(false, true);
+  }
+
+  /** «Seguir sin filtro»: corre el reporte tal como está. */
+  seguirSinFiltro(): void {
+    this.run(true, true);
+  }
+
+  /** «Actualizar»: vuelve a calcular aunque haya un resultado guardado en el navegador. */
+  actualizar(): void {
+    this.run(true);
+  }
+
+  private quienConsulta(): string {
+    return `${this.userEmail}|${this.security?.getCompanyInformationLogged?.()?.nombreComercio || ''}`;
+  }
+
+  private ejecutar(spec: ReportSpec, clave: string): void {
     // Una consulta nueva corta la anterior (y su comparativo), para que no llegue tarde y pise esta.
     this.cancelar$.next();
     this.running = true;
+    this.resultadoGuardadoMs = null;
     this.iniciarReloj();
     this.periodoDelResultado = { desde: this.dateFrom, hasta: this.dateTo };
     this.medidasDelResultado = spec.values || [];
-    console.log('[ReportBuilder] Calling runQuery...');
     this.reportsService
       .runQuery(spec)
       .pipe(
         takeUntil(this.cancelar$),
         takeUntil(this.destroy$),
         catchError((err) => {
-          console.error('[ReportBuilder] Query error:', err);
           // D-551 6.8: el tope de 30 s llega como 408 con un mensaje y sugerencias; se muestran tal cual.
           this.corte = leerCorteConsulta(err);
           if (!this.corte) {
@@ -528,7 +581,6 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
         })
       )
       .subscribe((res) => {
-        console.log('[ReportBuilder] Query result:', res);
         this.result = res;
         // Aplicar medidas calculadas sobre las filas agregadas que vienen del backend.
         // Mutamos result.rows/columns in-place; el pivot y los charts las consumen
@@ -539,7 +591,9 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
         // Si el usuario activó comparativo, ejecutar run adicional con periodo anterior
         // y mergear columnas. Request Harmony Lens punto 5.
         if (res && this.compareMode !== 'ninguna') {
-          this.runComparePeriod(spec);
+          this.runComparePeriod(spec, clave);
+        } else if (res) {
+          this.cache.guardar(clave, this.result);
         }
       });
   }
@@ -739,7 +793,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
    * - anio_pasado: los mismos días un año antes.
    * Sin date range definido, no hace nada.
    */
-  private runComparePeriod(currentSpec: ReportSpec): void {
+  private runComparePeriod(currentSpec: ReportSpec, clave?: string): void {
     if (!esDia(this.dateFrom) || !esDia(this.dateTo) || !this.source || !this.result) return;
     const dateField = this.source.dimensions.find((d) => d.type === 'date');
     if (!dateField) return;
@@ -748,13 +802,16 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
     if (!periodo) return;
     const prev = { from: periodo.desde, to: periodo.hasta, label: this.compareMode === 'anio_pasado' ? 'año_anterior' : 'período_anterior' };
 
-    const compareSpec: ReportSpec = {
-      ...currentSpec,
-      filters: (currentSpec.filters || []).filter((f) => f.field !== dateField.id).concat([
-        { field: dateField.id, op: 'gte', value: prev.from + 'T00:00:00.000Z' },
-        { field: dateField.id, op: 'lte', value: prev.to + 'T23:59:59.999Z' },
-      ]),
-    };
+    // Pedidos: el período anterior viaja como `periodo` con la misma fecha base; las demás fuentes, con filtros de fecha.
+    const compareSpec: ReportSpec = currentSpec.periodo
+      ? { ...currentSpec, periodo: { desde: prev.from, hasta: prev.to, base: currentSpec.periodo.base } }
+      : {
+          ...currentSpec,
+          filters: (currentSpec.filters || []).filter((f) => f.field !== dateField.id).concat([
+            { field: dateField.id, op: 'gte', value: prev.from + 'T00:00:00.000Z' },
+            { field: dateField.id, op: 'lte', value: prev.to + 'T23:59:59.999Z' },
+          ]),
+        };
 
     this.reportsService
       .runQuery(compareSpec)
@@ -762,6 +819,7 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
       .subscribe((compareRes) => {
         if (!compareRes || !this.result) return;
         this.mergeCompareResult(compareRes, prev.label);
+        if (clave) this.cache.guardar(clave, this.result);
       });
   }
 
@@ -1577,7 +1635,8 @@ export class ReportBuilderComponent implements OnInit, OnDestroy {
         this.rows = (r.spec.rows || []).map((d) => this.dimRefToField(d));
         this.cols = (r.spec.cols || []).map((d) => this.dimRefToField(d));
         this.values = (r.spec.values || []).map((m) => this.measureRefToField(m));
-        this.filters = r.spec.filters || [];
+        this.baseFecha = r.spec.periodo?.base === 'creacion' ? 'creacion' : 'entrega';
+        this.filters = quitarFiltrosDeFecha(r.spec.filters || [], this.dateFrom, this.dateTo);
         this.calculated = Array.isArray(r.spec.calculated) ? [...r.spec.calculated] : [];
         this.run();
       });
