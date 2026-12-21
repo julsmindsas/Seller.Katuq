@@ -11,6 +11,8 @@ import { agregarHojaDeDatos, ARGB_ACENTO, ARGB_ACENTO_SUAVE, camposSumables } fr
 import { SecurityService } from '../../../shared/services/security/security.service';
 import { OpcionTop, TOP_BARRAS_POR_OMISION } from '../../../shared/report-viz/top-con-otros';
 import { aplicarFechas, BaseDeFecha, quitarFiltrosDeFecha } from '../model/spec-periodo';
+import { calcularKpis, textoDeVariacion } from '../../../shared/report-viz/kpi-calculo';
+import { avisoFilasGrandes, cargarLogo, componerImagenDeMarca, ajustarLogo, LogoParaExporte, pieDeExporte, resumenEnPalabras, textoDePeriodoParaExporte } from '../model/exporte-marca';
 import { CacheResultados, claveDeConsulta } from '../model/cache-resultado';
 import { HoraDatosMemo, PartesHoraDatos } from '../model/hora-datos';
 
@@ -282,13 +284,32 @@ export class ReportViewComponent implements OnInit, OnDestroy {
     return nombreDeArchivo(this.reportName, { desde: this.dateFrom, hasta: this.dateTo }, extension);
   }
 
+  /** Más de 10.000 filas: se avisa antes de armar el archivo (ticket 1345, D-551 7.9). */
+  private async confirmarExporteGrande(extension: 'xlsx' | 'pdf' | 'png', filas: number): Promise<boolean> {
+    const aviso = avisoFilasGrandes(filas, extension);
+    if (!aviso) return true;
+    const r = await Swal.fire({ title: aviso.titulo, text: aviso.texto, icon: 'warning', showCancelButton: true, confirmButtonText: 'Exportar igual', cancelButtonText: 'Cancelar', confirmButtonColor: '#5F3FE0' }); // i18n-ignorar: texto nuevo, sin traducir
+    return r.isConfirmed === true;
+  }
+
+  private logoDeLaEmpresa(): Promise<LogoParaExporte | null> {
+    return cargarLogo(this.security.getCompanyInformationLogged()?.imgUrlLogo);
+  }
+
   async exportPng(): Promise<void> {
     if (!this.result || this.exporting) return;
     this.exporting = true;
     Swal.fire({ title: this.translate.instant('dashboard.common.generatingImage'), allowOutsideClick: false, allowEscapeKey: false, didOpen: () => Swal.showLoading() });
     try {
-      const canvas = await this.captureVizCanvas();
-      if (!canvas) return;
+      const captura = await this.captureVizCanvas();
+      if (!captura) return;
+      // Ticket 1345: a 2x, con título, período y logo, lista para WhatsApp o una presentación.
+      const canvas = await componerImagenDeMarca(captura, {
+        titulo: this.reportName,
+        subtitulo: textoDePeriodoParaExporte(this.dateFrom, this.dateTo),
+        empresa: this.security.getCompanyInformationLogged()?.nombreComercio,
+        logo: await this.logoDeLaEmpresa(),
+      });
       canvas.toBlob((blob) => {
         if (!blob) return;
         const url = URL.createObjectURL(blob);
@@ -302,12 +323,14 @@ export class ReportViewComponent implements OnInit, OnDestroy {
 
   async exportPdf(): Promise<void> {
     if (!this.result || this.exporting) return;
+    if (!(await this.confirmarExporteGrande('pdf', this.result?.rows?.length ?? 0))) return;
     this.exporting = true;
     Swal.fire({ title: this.translate.instant('dashboard.common.generatingPdf'), html: this.translate.instant('dashboard.common.capturing'), allowOutsideClick: false, allowEscapeKey: false, didOpen: () => Swal.showLoading() });
     try {
       const { default: jsPDF } = await import('jspdf');
       const { default: autoTable } = await import('jspdf-autotable');
 
+      const logo = await this.logoDeLaEmpresa();
       const pdf = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
       const W = pdf.internal.pageSize.getWidth();
       const H = pdf.internal.pageSize.getHeight();
@@ -320,7 +343,12 @@ export class ReportViewComponent implements OnInit, OnDestroy {
         pdf.setFont('helvetica', 'bold'); pdf.setFontSize(16); pdf.setTextColor(255, 255, 255);
         const titleLines = pdf.splitTextToSize(this.reportName, W - M * 2 - 60);
         pdf.text(titleLines[0], M, 33);
-        pdf.setFontSize(10); pdf.setTextColor(239, 233, 255); pdf.text('KATUQ', W - M - 36, 33);
+        if (logo) {
+          // Sobre un recuadro blanco para que cualquier logo se lea sobre el morado de marca.
+          const t = ajustarLogo(logo, 84, 32);
+          pdf.setFillColor(255, 255, 255); pdf.roundedRect(W - M - 92, 8, 92, 36, 4, 4, 'F');
+          pdf.addImage(logo.dataUrl, logo.extension === 'png' ? 'PNG' : 'JPEG', W - M - 92 + (92 - t.ancho) / 2, 8 + (36 - t.alto) / 2, t.ancho, t.alto);
+        } else { pdf.setFontSize(10); pdf.setTextColor(239, 233, 255); pdf.text('KATUQ', W - M - 36, 33); }
 
         pdf.setFillColor(250, 249, 254); pdf.rect(0, 52, W, 28, 'F');
         pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5); pdf.setTextColor(91, 88, 120);
@@ -346,11 +374,19 @@ export class ReportViewComponent implements OnInit, OnDestroy {
         pdf.setFillColor(248, 250, 252); pdf.rect(0, H - FOOTER_H, W, FOOTER_H, 'F');
         pdf.setDrawColor(226, 232, 240); pdf.line(0, H - FOOTER_H, W, H - FOOTER_H);
         pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5); pdf.setTextColor(148, 163, 184);
-        pdf.text('Katuq · Reportes Inteligentes', M, H - 7);
+        pdf.text(`${pieDeExporte()} · ${this.security.getCompanyInformationLogged()?.nombreComercio || 'Reportes'}`, M, H - 7);
       };
 
       drawPageHeader();
       let curY = HEADER_H;
+      // Ticket 1345: el resumen en palabras (solo cifras del resultado) antes del gráfico y la tabla.
+      const resumen = resumenEnPalabras(this.result, camposSumables(this.result.columns, this.savedReport?.spec?.values));
+      if (resumen) {
+        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9); pdf.setTextColor(33, 31, 58);
+        const lineas = pdf.splitTextToSize(resumen, W - M * 2).slice(0, 3);
+        pdf.text(lineas, M, curY + 2);
+        curY += lineas.length * 11 + 8;
+      }
       const hasKpi   = this.activeVizTypes.has('kpi');
       const hasChart = this.activeVizTypes.has('bar') || this.activeVizTypes.has('line') || this.activeVizTypes.has('pie');
       const hasTable = this.activeVizTypes.has('table') || this.activeVizTypes.has('pivot');
@@ -407,21 +443,26 @@ export class ReportViewComponent implements OnInit, OnDestroy {
 
       if (hasKpi && this.result.rows.length > 0) {
         const measCols = this.result.columns.filter(c => c.type === 'measure');
-        const firstRow = this.result.rows[0];
-        const kpiItems = measCols.map(col => ({ label: col.label, value: this.pdfFormatValue(firstRow[col.field], col) }));
+        const kpiItems = calcularKpis(this.result).map(k => ({ label: k.label, value: this.pdfFormatValue(k.valor, k.col), variacion: k.variacion }));
         const count = Math.min(kpiItems.length, 4);
         const kpiW = (W - M * 2 - (count - 1) * 10) / count;
         if (H - curY - FOOTER_H - 10 < 66) { drawPageFooter(); pdf.addPage(); drawPageHeader(); curY = HEADER_H; }
         kpiItems.slice(0, count).forEach((kpi, i) => {
           const x = M + i * (kpiW + 10);
           pdf.setFillColor(255, 255, 255); pdf.setDrawColor(229, 231, 235); pdf.rect(x, curY, kpiW, 54, 'FD');
-          pdf.setFillColor(95, 63, 224); pdf.rect(x, curY, 4, 54, 'F');
+          
           pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7); pdf.setTextColor(107, 114, 128);
           pdf.text(pdf.splitTextToSize(kpi.label.toUpperCase(), kpiW - 20)[0], x + 12, curY + 16);
           pdf.setTextColor(17, 24, 39); pdf.setFont('helvetica', 'bold');
           let valueFontSize = 15; pdf.setFontSize(valueFontSize);
           while (pdf.getTextWidth(kpi.value) > kpiW - 20 && valueFontSize > 8) { valueFontSize--; pdf.setFontSize(valueFontSize); }
           pdf.text(kpi.value, x + 12, curY + 40);
+          if (kpi.variacion) {
+            const v = kpi.variacion;
+            pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7);
+            if (v.direccion === 'sube') pdf.setTextColor(27, 107, 58); else if (v.direccion === 'baja') pdf.setTextColor(179, 38, 30); else pdf.setTextColor(107, 114, 128);
+            pdf.text(pdf.splitTextToSize(textoDeVariacion(v).replace('−', '-') /* la fuente del PDF no trae el signo menos ni flechas */, kpiW - 20)[0], x + 12, curY + 50);
+          }
         });
         curY += 66;
         drawPageFooter();
@@ -440,6 +481,7 @@ export class ReportViewComponent implements OnInit, OnDestroy {
 
   async exportExcel(): Promise<void> {
     if (!this.result || this.exporting) return;
+    if (!(await this.confirmarExporteGrande('xlsx', this.result?.rows?.length ?? 0))) return;
     this.exporting = true;
     Swal.fire({ title: this.translate.instant('dashboard.common.generatingExcel'), allowOutsideClick: false, allowEscapeKey: false, didOpen: () => Swal.showLoading() });
     try {
@@ -447,7 +489,9 @@ export class ReportViewComponent implements OnInit, OnDestroy {
       const wb = new ExcelJS.Workbook();
       wb.creator = 'Katuq';
       // D-551 7.7: encabezado, acento de marca, filtros y fila de totales (helper compartido con el constructor).
+      const logo = await this.logoDeLaEmpresa();
       agregarHojaDeDatos(wb, {
+        logo,
         columnas: this.result.columns,
         filas: this.result.rows,
         encabezado: {
