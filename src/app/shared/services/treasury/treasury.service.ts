@@ -87,6 +87,11 @@ export class TreasuryService extends BaseService {
     return this.post<LecturaComprobanteResponse>(`${this.base}/payments/read-receipt`, { orderId, archivoUrl });
   }
 
+  /** Ticket 1705 (parte b): igual que `readReceipt`, para el comprobante del pago a varios pedidos (carpeta `grupo_<documento>`). */
+  readReceiptGroup(documento: string, archivoUrl: string): Observable<LecturaComprobanteResponse> {
+    return this.post<LecturaComprobanteResponse>(`${this.base}/payments/read-receipt`, { documento, archivoUrl });
+  }
+
   /** GET /comprobante/config — ticket 1449: cuentas activas, comprobante obligatorio y formas sin referencia. `completo`: solo Administrador. */
   getComprobanteConfig(completo = false): Observable<ComprobanteConfigVista> {
     return this.get<ComprobanteConfigVista>(`${this.base}/comprobante/config${completo ? '?completo=1' : ''}`);

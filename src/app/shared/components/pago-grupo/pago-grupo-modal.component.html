@@ -25,15 +25,31 @@
 
     <ng-container *ngIf="pedidos.length > 0">
       <!-- 1. Datos del pago -->
+      <div class="pgv-grid pgv-grid-primero" *ngIf="comprobantePrimero">
+        <div class="pgv-campo pgv-campo-ancho">
+          <label class="pgv-etiqueta" for="pgv-archivo">{{ (comprobantePrimero ? 'tesoreria.pagoGrupo.comprobantePrimero' : 'tesoreria.pagoGrupo.comprobante') | translate }} *</label>
+          <div class="pgv-archivo" [class.is-arrastrando]="arrastrando" [class.tiene-archivo]="archivo"
+               (dragover)="$event.preventDefault(); arrastrando = true" (dragleave)="arrastrando = false" (drop)="alSoltarArchivo($event)">
+            <input id="pgv-archivo" type="file" class="pgv-archivo-input" accept=".pdf,.jpg,.jpeg,.png" (change)="alElegirArchivo($event)">
+            <div class="pgv-archivo-texto" *ngIf="!archivo"><i class="pi pi-cloud-upload" aria-hidden="true"></i> {{ 'tesoreria.registrarPago.arrastraElComprobanteOHaz' | translate }}</div>
+            <div class="pgv-archivo-texto" *ngIf="archivo"><i class="pi pi-file" aria-hidden="true"></i> {{ archivo.name }}</div>
+          </div>
+                  <div class="pgv-lectura" *ngIf="comprobantePrimero && (subiendoArchivo || leyendo || mensajeLectura)" role="status">
+            <ng-container *ngIf="subiendoArchivo">{{ 'tesoreria.pagoGrupo.subiendo' | translate }}</ng-container>
+            <ng-container *ngIf="!subiendoArchivo && leyendo">{{ 'tesoreria.pagoGrupo.leyendo' | translate }}</ng-container>
+            <ng-container *ngIf="!subiendoArchivo && !leyendo">{{ mensajeLectura }}</ng-container>
+          </div>
+        </div>
+      </div>
       <div class="pgv-seccion">{{ 'tesoreria.pagoGrupo.datos' | translate }}</div>
       <div class="pgv-grid">
         <div class="pgv-campo">
-          <label class="pgv-etiqueta" for="pgv-valor">{{ 'tesoreria.historialPagos.valor' | translate }} *</label>
+          <label class="pgv-etiqueta" for="pgv-valor">{{ 'tesoreria.historialPagos.valor' | translate }} * <ng-container *ngTemplateOutlet="insignia; context: { o: origenCampo('valor') }"></ng-container></label>
           <input id="pgv-valor" type="number" class="pgv-input" min="1" inputmode="numeric" placeholder="0"
                  [ngModel]="pago.valor" (ngModelChange)="alCambiarValor($event)" name="pgvValor">
         </div>
         <div class="pgv-campo">
-          <label class="pgv-etiqueta" for="pgv-fecha">{{ 'tesoreria.historialPagos.fecha' | translate }} *</label>
+          <label class="pgv-etiqueta" for="pgv-fecha">{{ 'tesoreria.historialPagos.fecha' | translate }} * <ng-container *ngTemplateOutlet="insignia; context: { o: origenCampo('fecha') }"></ng-container></label>
           <input id="pgv-fecha" type="date" class="pgv-input" [(ngModel)]="pago.fecha" name="pgvFecha">
         </div>
         <div class="pgv-campo">
@@ -44,22 +60,29 @@
           </select>
         </div>
         <div class="pgv-campo">
-          <label class="pgv-etiqueta" for="pgv-ref">{{ 'tesoreria.registrarPago.numeroDeComprobante' | translate }} *</label>
+          <label class="pgv-etiqueta" for="pgv-ref">{{ 'tesoreria.registrarPago.numeroDeComprobante' | translate }} * <ng-container *ngTemplateOutlet="insignia; context: { o: origenCampo('referencia') }"></ng-container></label>
           <input id="pgv-ref" type="text" class="pgv-input" maxlength="80" [(ngModel)]="pago.referencia" name="pgvRef">
         </div>
         <div class="pgv-campo pgv-campo-ancho">
           <label class="pgv-etiqueta" for="pgv-notas">{{ 'tesoreria.historialPagos.notas' | translate }}</label>
           <input id="pgv-notas" type="text" class="pgv-input" maxlength="500" [(ngModel)]="pago.notas" name="pgvNotas">
         </div>
+        <ng-container *ngIf="!comprobantePrimero">
         <div class="pgv-campo pgv-campo-ancho">
-          <label class="pgv-etiqueta" for="pgv-archivo">{{ 'tesoreria.pagoGrupo.comprobante' | translate }} *</label>
+          <label class="pgv-etiqueta" for="pgv-archivo">{{ (comprobantePrimero ? 'tesoreria.pagoGrupo.comprobantePrimero' : 'tesoreria.pagoGrupo.comprobante') | translate }} *</label>
           <div class="pgv-archivo" [class.is-arrastrando]="arrastrando" [class.tiene-archivo]="archivo"
                (dragover)="$event.preventDefault(); arrastrando = true" (dragleave)="arrastrando = false" (drop)="alSoltarArchivo($event)">
             <input id="pgv-archivo" type="file" class="pgv-archivo-input" accept=".pdf,.jpg,.jpeg,.png" (change)="alElegirArchivo($event)">
             <div class="pgv-archivo-texto" *ngIf="!archivo"><i class="pi pi-cloud-upload" aria-hidden="true"></i> {{ 'tesoreria.registrarPago.arrastraElComprobanteOHaz' | translate }}</div>
             <div class="pgv-archivo-texto" *ngIf="archivo"><i class="pi pi-file" aria-hidden="true"></i> {{ archivo.name }}</div>
           </div>
+                  <div class="pgv-lectura" *ngIf="comprobantePrimero && (subiendoArchivo || leyendo || mensajeLectura)" role="status">
+            <ng-container *ngIf="subiendoArchivo">{{ 'tesoreria.pagoGrupo.subiendo' | translate }}</ng-container>
+            <ng-container *ngIf="!subiendoArchivo && leyendo">{{ 'tesoreria.pagoGrupo.leyendo' | translate }}</ng-container>
+            <ng-container *ngIf="!subiendoArchivo && !leyendo">{{ mensajeLectura }}</ng-container>
+          </div>
         </div>
+        </ng-container>
       </div>
 
       <!-- 2. Reparto -->
@@ -167,3 +190,9 @@
     {{ (incompleto ? 'tesoreria.pagoGrupo.reintentar' : 'tesoreria.pagoGrupo.registrar') | translate }}
   </button>
 </div>
+
+<ng-template #insignia let-o="o">
+  <span class="pgv-insignia" [class.pgv-insignia-ia]="o === 'ia'" [class.pgv-insignia-editado]="o === 'editado'" [class.pgv-insignia-revisar]="o === 'revisar'" *ngIf="o">
+    {{ 'tesoreria.pagoGrupo.insignia.' + o | translate }}
+  </span>
+</ng-template>

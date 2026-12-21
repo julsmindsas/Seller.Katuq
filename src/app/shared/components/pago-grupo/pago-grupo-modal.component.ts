@@ -9,12 +9,14 @@ import { ToastrService } from 'ngx-toastr';
 import { TreasuryService } from '../../services/treasury/treasury.service';
 import { MaestroService } from '../../services/maestros/maestro.service';
 import {
+  LecturaComprobanteResponse,
   PagoGrupoPayload,
   PedidoAbiertoGrupo,
   ResultadoParteGrupo,
   VistaPreviaPagoGrupo,
 } from '../../services/treasury/treasury.models';
 import { CENTAVO, redondear2, repartirPago } from '../../utils/reparto-pago';
+import { CONFIANZA_MINIMA_LECTURA, esImagenLegible } from '../../services/treasury/comprobante-lectura';
 import { metaEstado } from '../../../components/tesoreria/tesoreria.constants';
 
 import { claveFormaPago, nombreFormaPago } from 'src/app/shared/utils/forma-de-pago';
@@ -74,6 +76,18 @@ export class PagoGrupoModalComponent implements OnInit {
   };
   archivo: File | null = null;
   arrastrando = false;
+  /**
+   * Ticket 1705 (parte b, bandera `comprobantePrimero` de la empresa): el comprobante es lo primero. Se sube al elegirlo,
+   * se lee y llena valor, fecha y número como SUGERENCIA. Sin la bandera todo queda como antes.
+   */
+  comprobantePrimero = false;
+  subiendoArchivo = false;
+  leyendo = false;
+  lectura: LecturaComprobanteResponse | null = null;
+  mensajeLectura = '';
+  /** Campos que dejó la lectura y la persona no ha tocado: 'valor' | 'fecha' | 'referencia'. */
+  autollenados = new Set<string>();
+  private fechaInicial = '';
   private archivoSubido: { file: File; url: string; hash: string } | null = null;
 
   guardando = false;
@@ -100,6 +114,12 @@ export class PagoGrupoModalComponent implements OnInit {
     this.maestro.consultarFormaPago().subscribe({
       next: (fp: any) => (this.formasPago = Array.isArray(fp) ? fp : []),
       error: () => (this.formasPago = []),
+    });
+    this.fechaInicial = this.pago.fecha;
+    // ¿Pide primero el comprobante? Si algo falla, la ventana queda como siempre.
+    this.treasury.getConfig().subscribe({
+      next: (cfg) => (this.comprobantePrimero = cfg?.comprobantePrimero === true),
+      error: () => (this.comprobantePrimero = false),
     });
     this.cargar(true);
   }
@@ -225,24 +245,117 @@ export class PagoGrupoModalComponent implements OnInit {
   // ── Comprobante ───────────────────────────────────────────────────────────
   alElegirArchivo(evento: Event): void {
     const input = evento.target as HTMLInputElement;
-    this.archivo = input.files && input.files[0] ? input.files[0] : null;
+    this.elegirArchivo(input.files && input.files[0] ? input.files[0] : null);
   }
 
   alSoltarArchivo(evento: DragEvent): void {
     evento.preventDefault();
     this.arrastrando = false;
     const f = evento.dataTransfer?.files?.[0];
-    if (f) this.archivo = f;
+    if (f) this.elegirArchivo(f);
   }
 
   quitarArchivo(): void {
-    this.archivo = null;
+    this.elegirArchivo(null);
+  }
+
+  private elegirArchivo(file: File | null): void {
+    this.archivo = file;
     this.archivoSubido = null;
+    this.limpiarLectura();
+    if (!file || !this.comprobantePrimero) return;
+    this.subiendoArchivo = true;
+    Promise.all([this.calcularHash(file), this.subirArchivo(file)])
+      .then(([hash, url]) => {
+        if (this.archivo !== file) return; // la persona eligió otro archivo mientras tanto
+        this.archivoSubido = { file, url, hash };
+        this.subiendoArchivo = false;
+        this.leerComprobante(file, url);
+      })
+      .catch(() => {
+        if (this.archivo !== file) return;
+        this.subiendoArchivo = false;
+        this.mensajeLectura = this.translate.instant('tesoreria.pagoGrupo.errorArchivo');
+      });
+  }
+
+  private leerComprobante(file: File, url: string): void {
+    if (!esImagenLegible(file)) {
+      this.mensajeLectura = this.translate.instant('tesoreria.registrarPago.lecturaSoloImagenes');
+      return;
+    }
+    this.leyendo = true;
+    this.treasury.readReceiptGroup(this.documento, url).subscribe({
+      next: (r) => {
+        if (this.archivo !== file) return;
+        this.leyendo = false;
+        this.lectura = r;
+        if (r?.modo === 'ia' && r.campos) {
+          this.aplicarLectura(r);
+          this.mensajeLectura = this.translate.instant('tesoreria.pagoGrupo.lecturaLista');
+        } else {
+          this.mensajeLectura = r?.message || this.translate.instant('tesoreria.registrarPago.lecturaManual');
+        }
+      },
+      error: () => {
+        if (this.archivo !== file) return;
+        this.leyendo = false;
+        this.lectura = null;
+        this.mensajeLectura = this.translate.instant('tesoreria.registrarPago.lecturaManual');
+      },
+    });
+  }
+
+  /** Pone lo leído como SUGERENCIA; no pisa lo que la persona ya escribió mientras la lectura tardaba. */
+  private aplicarLectura(r: LecturaComprobanteResponse): void {
+    const c = r.campos;
+    if (!c) return;
+    if (c.valor != null && Number(c.valor) > 0 && !this.pago.valor) {
+      this.alCambiarValor(Number(c.valor));
+      this.autollenados.add('valor');
+    }
+    if (c.fecha && this.pago.fecha === this.fechaInicial) {
+      this.pago.fecha = c.fecha;
+      this.autollenados.add('fecha');
+    }
+    if (c.referencia && !this.pago.referencia.trim()) {
+      this.pago.referencia = c.referencia;
+      this.autollenados.add('referencia');
+    }
+  }
+
+  /** Al quitar o cambiar el archivo, lo que dejó su lectura y nadie tocó se borra: no queda un dato de otro comprobante. */
+  private limpiarLectura(): void {
+    const era = this.autollenados;
+    if (era.has('valor') && this.pago.valor === this.valorLeido) this.alCambiarValor(null);
+    if (era.has('fecha') && this.pago.fecha === this.lectura?.campos?.fecha) this.pago.fecha = this.fechaInicial;
+    if (era.has('referencia') && this.pago.referencia === this.lectura?.campos?.referencia) this.pago.referencia = '';
+    this.autollenados = new Set<string>();
+    this.lectura = null;
+    this.mensajeLectura = '';
+    this.leyendo = false;
+    this.subiendoArchivo = false;
+  }
+
+  private get valorLeido(): number | null {
+    const v = this.lectura?.campos?.valor;
+    return v == null ? null : Number(v);
+  }
+
+  /** Insignia de un campo: 'ia' (lo dejó la lectura), 'editado' (la persona lo cambió) o 'revisar' (la lectura dudaba). */
+  origenCampo(campo: 'valor' | 'fecha' | 'referencia'): '' | 'ia' | 'editado' | 'revisar' {
+    const leido = this.lectura?.campos?.[campo];
+    if (this.lectura?.modo !== 'ia' || leido == null) return '';
+    const actual = campo === 'valor' ? this.pago.valor : campo === 'fecha' ? this.pago.fecha : this.pago.referencia;
+    const igual = campo === 'valor' ? Math.abs(Number(actual) - Number(leido)) < 0.5 : String(actual ?? '').trim().toLowerCase() === String(leido).trim().toLowerCase();
+    if (!igual) return 'editado';
+    return (this.lectura?.confianza?.[campo] ?? 0) < CONFIANZA_MINIMA_LECTURA ? 'revisar' : 'ia';
   }
 
   // ── Confirmar ─────────────────────────────────────────────────────────────
   get puedeRegistrar(): boolean {
     return !this.guardando && !this.cargando && !!this.vista &&
+      !this.subiendoArchivo && !this.leyendo &&
       this.valor > 0 && !!this.pago.formaPago && !!this.pago.referencia.trim() && !!this.pago.fecha && !!this.archivo &&
       this.conParte.length > 0 && this.conParte.length <= this.maxPedidos &&
       !this.hayParteInvalida && Math.abs(this.sinRepartir) <= CENTAVO;
