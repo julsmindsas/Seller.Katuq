@@ -21,6 +21,12 @@ import {
   EventoCobro,
   MarcarRelacionResponse,
   TipoRelacion,
+  AnticipoCliente,
+  AplicacionPago,
+  FacturasCarteraResponse,
+  OperacionPago,
+  OperacionPagoResponse,
+  RetencionPorCertificar,
 } from './cartera.models';
 
 /**
@@ -156,6 +162,45 @@ export class CarteraService extends BaseService {
   /** POST /cartera/mora — días de mora y rango de los pedidos de la página visible de «Sin pago» (bandera `carteraVendedorMora`). */
   moraDePedidos(orderIds: string[]): Observable<{ success: boolean; pedidos: { [orderId: string]: MoraPedido } }> {
     return this.postSinLoader(`${this.base}/cartera/mora`, { orderIds });
+  }
+
+  // ── Tickets 1730 y 1280: facturas, pagos con retención, anticipos y recibos de caja ────────────────
+
+  /** GET /cartera/facturas — facturas emitidas en un período con su estado de pago. */
+  getFacturas(desde: string, hasta: string): Observable<FacturasCarteraResponse> {
+    return this.getSinLoader<FacturasCarteraResponse>(`${this.base}/cartera/facturas?desde=${desde}&hasta=${hasta}`);
+  }
+
+  /** POST /cartera/pagos — un pago que puede cubrir facturas y pedidos, con retenciones y anticipo. */
+  registrarOperacion(op: OperacionPago): Observable<OperacionPagoResponse> {
+    return this.postSinLoader<OperacionPagoResponse>(`${this.base}/cartera/pagos`, op);
+  }
+
+  getAnticipos(documento: string): Observable<{ success: boolean; anticipos: AnticipoCliente[] }> {
+    return this.getSinLoader(`${this.base}/cartera/anticipos?documento=${encodeURIComponent(documento)}`);
+  }
+
+  /** POST /cartera/anticipos/:id/cruzar — usa un anticipo para pagar facturas o pedidos del mismo cliente. */
+  cruzarAnticipo(paymentId: string, aplicar: AplicacionPago[], idempotencyKey: string): Observable<OperacionPagoResponse> {
+    return this.postSinLoader(`${this.base}/cartera/anticipos/${encodeURIComponent(paymentId)}/cruzar`, { aplicar, idempotencyKey });
+  }
+
+  getRetenciones(): Observable<{ success: boolean; retenciones: RetencionPorCertificar[] }> {
+    return this.getSinLoader(`${this.base}/cartera/retenciones`);
+  }
+
+  recibirCertificado(paymentId: string): Observable<{ success: boolean }> {
+    return this.postSinLoader(`${this.base}/cartera/retenciones/${encodeURIComponent(paymentId)}/certificado`, {});
+  }
+
+  /** PDF del recibo de caja de un pago aprobado. */
+  reciboPdf(paymentId: string): Observable<Blob> {
+    return this.http.get(`${environment.urlApi}${this.base}/payments/${encodeURIComponent(paymentId)}/recibo.pdf`, { responseType: 'blob' });
+  }
+
+  /** PDF de una factura electrónica propia (sale por la sesión: el archivo no es público). */
+  facturaPdf(numero: string): Observable<Blob> {
+    return this.http.get(`${environment.urlApi}/v1/accounting/dian/documents/${encodeURIComponent(numero)}/artifacts/pdf`, { responseType: 'blob' });
   }
 
   private soloDatos(destinatarios: DestinatarioRecordatorio[]): { documento?: string; orderIds?: string[] }[] {

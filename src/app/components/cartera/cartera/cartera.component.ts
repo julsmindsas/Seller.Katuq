@@ -157,11 +157,11 @@ export class CarteraComponent implements OnInit, OnDestroy {
 
   private indiceDeVista(vista: string | null): number {
     if (vista === 'castigada') return this.castigoActivo ? 3 : 0;
-    return vista === 'aging' ? 1 : vista === 'interna' ? 2 : 0;
+    return vista === 'aging' ? 1 : vista === 'interna' ? 2 : vista === 'facturas' ? 4 : 0;
   }
 
   private vistaDeIndice(indice: number): string | null {
-    return indice === 1 ? 'aging' : indice === 2 ? 'interna' : indice === 3 ? 'castigada' : null;
+    return indice === 1 ? 'aging' : indice === 2 ? 'interna' : indice === 3 ? 'castigada' : indice === 4 ? 'facturas' : null;
   }
 
   /** Ticket 1461: la cartera de empleados, socios y empresa propia (el servidor la manda aparte). */
@@ -195,6 +195,18 @@ export class CarteraComponent implements OnInit, OnDestroy {
   alCambiarRelacion(): void {
     this.dataInterna = null;
     this.load();
+  }
+
+  /** Ticket 1280: tras un pago desde «Facturas» se vuelve a pedir la cartera sin quitar la pestaña que se está usando. */
+  refrescarSinParpadeo(): void {
+    this.dataInterna = null;
+    this.cartera.getCartera(this.filtros.incluirInternos).pipe(timeout(15000), takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        this.data = res;
+        this.cdr.markForCheck();
+      },
+      error: () => undefined,
+    });
   }
 
   /** Un tab cambió un filtro: se guarda para los dos tabs y en la dirección. */

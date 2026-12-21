@@ -1,0 +1,51 @@
+// Tickets 1730 y 1280: pago desde Cartera. Plano, acento #5F3FE0. Clases con prefijo pgc- y sin «p-» (trampa de CSS global).
+.pgc-cabeza { border-bottom: 1px solid var(--kc-line-strong, #e4dff7); align-items: flex-start; }
+.pgc-titulo { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--kc-ink, #211f3a); font-size: 17px; font-weight: 800; i { color: #5f3fe0; font-size: 16px; } }
+.pgc-sub { margin-top: 4px; font-size: 12.5px; color: var(--kc-muted, #6b6890); letter-spacing: normal; overflow-wrap: anywhere; }
+.pgc-cuerpo { color: var(--kc-ink, #211f3a); font-size: 14px; }
+.pgc-pie { border-top: 1px solid var(--kc-line-strong, #e4dff7); gap: 8px; flex-wrap: wrap; }
+
+.pgc-origen { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; padding: 10px 14px; border-radius: 11px; background: var(--kc-accent-wash, #f3f0ff); }
+.pgc-opcion { display: flex; align-items: center; gap: 10px; min-height: 32px; margin: 0; font-size: 13.5px; font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--kc-ink, #211f3a); cursor: pointer;
+  input { width: 18px; height: 18px; margin: 0; flex: 0 0 auto; accent-color: #5f3fe0; } input:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 2px; } }
+
+.pgc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pgc-ancho { grid-column: 1 / -1; }
+.pgc-etiqueta { display: block; margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: normal; text-transform: none; color: var(--kc-muted, #6b6890); }
+.pgc-input { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid var(--kc-line-strong, #d9d3f0); border-radius: 11px; background: var(--kc-surface, #fff); color: var(--kc-ink, #211f3a); font-family: inherit; font-size: 14px; letter-spacing: normal;
+  &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 1px; } &.is-mal { border-color: #b42318; } }
+.pgc-num { text-align: right; font-variant-numeric: tabular-nums; }
+.pgc-adjunto { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.pgc-adjunto:focus-within .pgc-btn { outline: 3px solid #7c5cff; outline-offset: 2px; }
+.pgc-archivo { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.pgc-quitar { width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--kc-muted, #6b6890); }
+
+.pgc-barra { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 18px 0 8px; }
+.pgc-seccion { font-size: 14px; font-weight: 800; color: var(--kc-ink, #211f3a); }
+
+.pgc-fila { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 8px 14px; align-items: start; padding: 12px 0; border-top: 1px solid var(--kc-line, #eeecf7); }
+.pgc-marca { display: flex; align-items: flex-start; gap: 10px; margin: 0; min-height: 40px; cursor: pointer; letter-spacing: normal; text-transform: none;
+  input { width: 18px; height: 18px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #5f3fe0; } input:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 2px; } }
+.pgc-doc { font-size: 14px; font-weight: 700; color: var(--kc-ink, #211f3a); }
+.pgc-det { margin-top: 2px; font-size: 12.5px; font-weight: 500; color: var(--kc-muted, #6b6890); }
+.pgc-retenciones { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 12px; border-radius: 11px; background: var(--kc-accent-wash, #f5f2ff); }
+.pgc-enlace { padding: 6px 0; border: 0; background: transparent; color: #5f3fe0; font-size: 13px; font-weight: 700; letter-spacing: normal; text-align: left; cursor: pointer; &:focus-visible { outline: 3px solid #7c5cff !important; } }
+
+.pgc-cuadre { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 6px 0 10px; padding: 12px 0 0; border-top: 1px solid var(--kc-line-strong, #e4dff7); font-size: 13.5px; strong { font-variant-numeric: tabular-nums; } }
+.pgc-sobra { color: #8a5a10; }
+.pgc-falta { color: #b42318; }
+.pgc-aviso { padding: 10px 14px; margin: 10px 0; border-radius: 11px; background: var(--kc-accent-wash, #f3f0ff); font-size: 13px; line-height: 1.45; }
+.pgc-aviso-error { background: #fdeceb; color: #b42318; }
+
+.pgc-listo { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 0; text-align: center; > i { font-size: 34px; color: #17994f; } }
+.pgc-listo-titulo { font-size: 15px; font-weight: 700; }
+.pgc-listo-num { font-size: 24px; font-weight: 800; color: #5f3fe0; font-variant-numeric: tabular-nums; }
+
+.pgc-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin: 0; padding: 8px 16px; border: 1px solid #5f3fe0; border-radius: 11px; background: #5f3fe0; color: #fff; font-family: inherit; font-size: 13.5px; font-weight: 700; letter-spacing: normal; text-transform: none; cursor: pointer;
+  &:disabled { opacity: 0.55; cursor: not-allowed; } &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 2px; } }
+.pgc-btn-sec { background: var(--kc-surface, #fff); color: #5f3fe0; border-color: var(--kc-line-strong, #d9d3f0); }
+
+@media (max-width: 600px) {
+  .pgc-grid, .pgc-retenciones { grid-template-columns: minmax(0, 1fr); }
+  .pgc-fila { grid-template-columns: minmax(0, 1fr); }
+}

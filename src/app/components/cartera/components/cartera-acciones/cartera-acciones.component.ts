@@ -16,6 +16,7 @@ import { ModoAccionCartera } from './cartera-accion-modal.component';
 import { abrirAccionCartera } from './cartera-accion-abrir';
 import { CompanyFeaturesService } from '../../../../shared/services/company-features.service';
 import { abrirRecordatorioCobro } from '../../../../shared/components/recordatorio-cobro/recordatorio-cobro-modal.component';
+import { abrirPagoCartera } from '../pago-cartera/pago-cartera.component';
 import { abrirPagoGrupo } from '../../../../shared/components/pago-grupo/pago-grupo-modal.component';
 import { claveDocumento } from '../../../../shared/utils/clave-documento';
 import { esFamiliaAdministrador, normalizarRol } from '../../../../shared/utils/roles';
@@ -23,7 +24,7 @@ import { esFamiliaAdministrador, normalizarRol } from '../../../../shared/utils/
 /** Una entrada del menú «Acciones». */
 interface EntradaMenu {
   /** `recordatorio` (tickets 1385 y 1457) abre «Recordar pago»; los demás, la ventana de acciones de la tarjeta. */
-  modo: ModoAccionCartera | 'recordatorio';
+  modo: ModoAccionCartera | 'recordatorio' | 'pagoCartera';
   icono: string;
   claveTexto: string;
   peligro?: boolean;
@@ -106,6 +107,8 @@ export class CarteraAccionesComponent implements OnInit, OnDestroy {
   get entradas(): EntradaMenu[] {
     const lista: EntradaMenu[] = [];
     if (this.accionesActivas) lista.push({ modo: 'pago', icono: 'pi-wallet', claveTexto: 'cartera.acciones.registrarPago' });
+    // Ticket 1280: pago con retención, anticipo o reparto entre facturas y pedidos, con su recibo de caja (rol de Tesorería).
+    if (this.esRolDeTesoreria() && !this.tieneFacturaLibre && this.conDocumento) lista.push({ modo: 'pagoCartera', icono: 'pi-percentage', claveTexto: 'cartera.pago.menu' });
     // Tickets 1385 y 1457: bandera `recordatoriosCobro`.
     if (this.features.isEnabled('recordatoriosCobro')) {
       lista.push({ modo: 'recordatorio', icono: 'pi-send', claveTexto: 'cartera.recordatorio.menu' });
@@ -186,8 +189,32 @@ export class CarteraAccionesComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Ticket 1730: con facturas sin pedido el pago entra por la ventana que las sabe abonar. */
+  private get tieneFacturaLibre(): boolean {
+    return (this.cliente?.pedidos || []).some((p) => p.facturaLibre);
+  }
+
+  private get conDocumento(): boolean {
+    const documento = String(this.cliente?.documento || '').trim();
+    return !!claveDocumento(documento) && !documento.includes('@');
+  }
+
+  private abrirPagoDeCartera(): void {
+    abrirPagoCartera(this.modal, {
+      documento: String(this.cliente.documento).trim(),
+      nombre: this.cliente.nombre,
+      documentos: (this.cliente.pedidos || []).map((p) => ({ id: p.orderId, nroPedido: p.nroPedido, factura: p.factura || '', saldo: p.saldo, diasVencido: p.diasVencido })),
+    }).then((hubo) => {
+      if (hubo) this.cambio.emit();
+    });
+  }
+
   elegir(entrada: EntradaMenu): void {
     this.cerrar(false);
+    if (entrada.modo === 'pagoCartera' || (entrada.modo === 'pago' && this.tieneFacturaLibre && this.esRolDeTesoreria())) {
+      this.abrirPagoDeCartera();
+      return;
+    }
     if (entrada.modo === 'pago' && this.usaPagoGrupo) {
       abrirPagoGrupo(this.modal, {
         documento: String(this.cliente.documento).trim(),

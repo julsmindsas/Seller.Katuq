@@ -72,6 +72,7 @@
   overflow-x: auto;
 }
 .cx-tab {
+  flex: 0 0 auto; // cinco pestañas: en celular se deslizan, no se montan
   @include kc-btn-base;
   background: transparent;
   color: var(--kc-muted);

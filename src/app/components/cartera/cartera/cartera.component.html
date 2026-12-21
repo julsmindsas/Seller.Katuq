@@ -64,6 +64,12 @@
         <i class="pi pi-ban"></i>
         <span>{{ 'cartera.castigada.tab' | translate }}</span>
       </button>
+      <!-- Ticket 1280: las facturas y lo que falta por cobrar de cada una -->
+      <button type="button" role="tab" class="cx-tab" [class.is-active]="activeIndex === 4"
+              [attr.aria-selected]="activeIndex === 4" (click)="onTabChange({ index: 4 })">
+        <i class="pi pi-file"></i>
+        <span>{{ 'cartera.facturas.tab' | translate }}</span>
+      </button>
     </div>
 
     <app-cartera-clientes *ngIf="activeIndex === 0" [data]="data" [evolucion]="evolucion"
@@ -91,6 +97,8 @@
 
     <!-- Ticket 1463: reporte «Cartera castigada» (bandera carteraCastigo) -->
     <app-cartera-castigada *ngIf="activeIndex === 3 && castigoActivo" [esAdmin]="esAdmin" (cambio)="alCambiarRelacion()"></app-cartera-castigada>
+
+    <app-cartera-facturas *ngIf="activeIndex === 4" (cambio)="refrescarSinParpadeo()"></app-cartera-facturas>
 
   </ng-container>
 </div>

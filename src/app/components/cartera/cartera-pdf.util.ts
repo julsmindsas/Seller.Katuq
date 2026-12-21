@@ -199,7 +199,7 @@ export function gruposDetalle(vista: VistaCartera): GrupoDetallePdf[] {
     const pedidos = f.pedidos.map((p: CarteraPedido) => {
       const dias = Number(p.diasVencido) || 0;
       return {
-        pedido: p.nroPedido || '', factura: p.factura || '', compra: fechaPdf(p.fechaCompra), limite: fechaPdf(p.payDueDate),
+        pedido: p.nroPedido || (p.facturaLibre ? 'Sin pedido' : ''), factura: p.factura || '', compra: fechaPdf(p.fechaCompra), limite: fechaPdf(p.payDueDate),
         dias: dias > 0 ? dias : 0, rango: rangoAntiguedad(dias),
         total: pesos(p.total), pagado: pesos(p.pagado), saldo: pesos(p.saldo),
       };

@@ -617,7 +617,7 @@
                      target="_blank"
                      rel="noopener"
                      (click)="$event.stopPropagation()">{{ p.nroPedido }} <i class="pi pi-external-link"></i></a>
-                  <ng-template #sinNroPedido>—</ng-template>
+                  <ng-template #sinNroPedido>{{ p.facturaLibre ? ('cartera.facturas.sinPedido' | translate) : '—' }}</ng-template>
                 </td>
                 <!-- Ticket 1384: factura electrónica y fecha de compra. Ticket 1430: el número abre su PDF -->
                 <td>
@@ -627,7 +627,11 @@
                      target="_blank"
                      rel="noopener"
                      (click)="$event.stopPropagation()">{{ p.factura }} <i class="pi pi-file-pdf"></i></a>
-                  <ng-template #facturaSinPdf>{{ p.factura || '—' }}</ng-template>
+                  <ng-template #facturaSinPdf>
+                    <!-- Ticket 1730: el PDF de una factura propia sale con la sesión, no por una dirección pública -->
+                    <button type="button" class="cx-link-pedido cx-link-boton" *ngIf="p.facturaLibre; else soloFactura" (click)="verFactura(p, $event)">{{ p.factura }} <i class="pi pi-file-pdf"></i></button>
+                    <ng-template #soloFactura>{{ p.factura || '—' }}</ng-template>
+                  </ng-template>
                 </td>
                 <td class="text-center">
                   <span class="cx-badge" [ngClass]="metaPago(p.estadoPago).badgeClass">{{ metaPago(p.estadoPago).label }}</span>

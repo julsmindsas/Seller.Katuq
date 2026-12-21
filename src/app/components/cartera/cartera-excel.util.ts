@@ -126,7 +126,7 @@ export function filasDetalle(vista: VistaCartera, origen: string): FilaDetalle[]
         ciudad: p.ciudad || '',
         vendedor: c.vendedor || '',
         plazo: Math.max(0, Number(c.payTermDays) || 0),
-        pedido: p.nroPedido || '',
+        pedido: p.nroPedido || (p.facturaLibre ? 'Sin pedido' : ''),
         factura: p.factura || '',
         facturaUrl: p.facturaUrl || '',
         estadoPago: estadoPagoEs(p.estadoPago),

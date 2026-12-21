@@ -1,0 +1,63 @@
+<div class="cf-pagina">
+  <div class="cf-barra">
+    <div class="cf-campo"><label class="cf-etiqueta" for="cf-desde">{{ 'cartera.facturas.desde' | translate }}</label><input id="cf-desde" type="date" class="cf-input" [max]="hasta" [(ngModel)]="desde" (change)="cargar()"></div>
+    <div class="cf-campo"><label class="cf-etiqueta" for="cf-hasta">{{ 'cartera.facturas.hasta' | translate }}</label><input id="cf-hasta" type="date" class="cf-input" [min]="desde" [(ngModel)]="hasta" (change)="cargar()"></div>
+    <div class="cf-campo cf-campo-buscar"><label class="cf-etiqueta" for="cf-buscar">{{ 'cartera.facturas.buscar' | translate }}</label><input id="cf-buscar" type="search" class="cf-input" [(ngModel)]="buscar" [placeholder]="'cartera.facturas.buscarEjemplo' | translate" autocomplete="off"></div>
+    <div class="cf-ayuda">{{ 'cartera.facturas.ayudaPeriodo' | translate }}</div>
+  </div>
+
+  <div class="cf-aviso cf-aviso-error" *ngIf="error && !cargando" role="alert">{{ error }} <button type="button" class="cf-btn cf-btn-sec" (click)="cargar()">{{ 'cartera.cartera.reintentar' | translate }}</button></div>
+  <div class="cf-cargando" *ngIf="cargando" aria-busy="true"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i></div>
+
+  <ng-container *ngIf="data && !cargando && !error">
+    <div class="cf-estados" role="group" [attr.aria-label]="'cartera.facturas.estado' | translate">
+      <button type="button" class="cf-estado" *ngFor="let e of estados" [ngClass]="'es-' + e" [class.is-activo]="estado === e" [attr.aria-pressed]="estado === e" (click)="elegirEstado(e)">
+        <div class="cf-estado-nombre">{{ 'cartera.facturas.estados.' + e | translate }} · {{ data.resumen[e].cantidad }}</div>
+        <div class="cf-estado-valor">{{ (e === 'pagada' || e === 'anulada' ? data.resumen[e].total : data.resumen[e].saldo) | copMoneda }}</div>
+      </button>
+    </div>
+
+    <!-- Certificados de retención que faltan -->
+    <div class="cf-retenciones" *ngIf="retenciones.length">
+      <button type="button" class="cf-retenciones-boton" (click)="verRetenciones = !verRetenciones" [attr.aria-expanded]="verRetenciones">
+        <i class="pi" [ngClass]="verRetenciones ? 'pi-chevron-down' : 'pi-chevron-right'" aria-hidden="true"></i> {{ 'cartera.facturas.certificadosPendientes' | translate:{ n: retenciones.length } }}
+      </button>
+      <ul class="cf-lista-ret" *ngIf="verRetenciones">
+        <li *ngFor="let r of retenciones">
+          <div><strong>{{ r.cliente || r.documento }}</strong><div class="cf-menor">{{ r.nombreTipo }} · {{ r.valor | copMoneda }} · {{ r.factura || r.nroPedido }}</div></div>
+          <button type="button" class="cf-btn cf-btn-sec" (click)="recibirCertificado(r)">{{ 'cartera.facturas.yaLoRecibi' | translate }}</button>
+        </li>
+      </ul>
+    </div>
+
+    <div class="cf-vacio" *ngIf="!filtradas.length">
+      <i class="pi pi-file" aria-hidden="true"></i>
+      <div class="cf-vacio-titulo">{{ 'cartera.facturas.vacio' | translate }}</div>
+      <div>{{ 'cartera.facturas.vacioAyuda' | translate }}</div>
+    </div>
+
+    <div class="cf-tabla-caja" *ngIf="filtradas.length">
+      <table class="cf-tabla">
+        <thead><tr>
+          <th>{{ 'cartera.carteraClientes.factura' | translate }}</th><th>{{ 'cartera.facturas.cliente' | translate }}</th><th>{{ 'cartera.carteraClientes.pedido' | translate }}</th>
+          <th>{{ 'cartera.facturas.vence' | translate }}</th><th class="cf-der">{{ 'cartera.carteraAging.total' | translate }}</th><th class="cf-der">{{ 'cartera.carteraClientes.pagado' | translate }}</th>
+          <th class="cf-der">{{ 'cartera.carteraClientes.saldo' | translate }}</th><th>{{ 'cartera.facturas.estado' | translate }}</th><th><div class="cf-sr">{{ 'cartera.acciones.registrarPago' | translate }}</div></th>
+        </tr></thead>
+        <tbody>
+          <tr *ngFor="let f of visibles; trackBy: trackById">
+            <td [attr.data-titulo]="'cartera.carteraClientes.factura' | translate"><button type="button" class="cf-enlace" *ngIf="f.proveedor === 'dian'; else soloNumero" (click)="verPdf(f)">{{ f.numero }} <i class="pi pi-file-pdf" aria-hidden="true"></i></button><ng-template #soloNumero><strong>{{ f.numero }}</strong></ng-template><div class="cf-menor">{{ f.fecha | date:'dd/MM/yyyy' }}</div></td>
+            <td [attr.data-titulo]="'cartera.facturas.cliente' | translate"><div class="cf-cliente">{{ f.clienteNombre }}</div><div class="cf-menor">{{ f.documento }}</div></td>
+            <td [attr.data-titulo]="'cartera.carteraClientes.pedido' | translate"><a *ngIf="f.nroPedido; else sinPedido" class="cf-enlace" [routerLink]="['/ventas/pedidos']" [queryParams]="{ buscar: f.nroPedido }">{{ f.nroPedido }}</a><ng-template #sinPedido><div class="cf-menor">{{ 'cartera.facturas.sinPedido' | translate }}</div></ng-template></td>
+            <td [attr.data-titulo]="'cartera.facturas.vence' | translate">{{ f.vence ? (f.vence | date:'dd/MM/yyyy') : '—' }}<div class="cf-tarde" *ngIf="f.saldo > 0 && f.diasVencido > 0">{{ 'cartera.pago.vencida' | translate:{ dias: f.diasVencido } }}</div></td>
+            <td class="cf-der" [attr.data-titulo]="'cartera.carteraAging.total' | translate">{{ f.total | copMoneda }}<div class="cf-menor" *ngIf="f.notasCredito > 0">{{ 'cartera.facturas.notaCredito' | translate:{ valor: (f.notasCredito | copMoneda) } }}</div></td>
+            <td class="cf-der" [attr.data-titulo]="'cartera.carteraClientes.pagado' | translate">{{ f.pagado | copMoneda }}</td>
+            <td class="cf-der cf-fuerte" [attr.data-titulo]="'cartera.carteraClientes.saldo' | translate">{{ f.saldo | copMoneda }}</td>
+            <td [attr.data-titulo]="'cartera.facturas.estado' | translate"><div class="cf-chip" [ngClass]="'es-' + f.estado">{{ 'cartera.facturas.estados1.' + f.estado | translate }}</div></td>
+            <td class="cf-accion"><button type="button" class="cf-btn" *ngIf="f.saldo > 0" (click)="pagar(f)">{{ 'cartera.acciones.registrarPago' | translate }}</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="cf-mas" *ngIf="filtradas.length > tope"><button type="button" class="cf-btn cf-btn-sec" (click)="verMas()">{{ 'tesoreria.lineaTiempo.verMas' | translate }} ({{ filtradas.length - tope }})</button></div>
+  </ng-container>
+</div>

@@ -1,0 +1,53 @@
+// Ticket 1280: «Facturas» de Cartera. Plano, tarjetas blancas, acento #5F3FE0. Clases con prefijo cf- y sin «p-».
+.cf-pagina { display: flex; flex-direction: column; gap: 16px; color: var(--kc-ink, #211f3a); }
+.cf-barra { display: flex; flex-wrap: wrap; gap: 12px; padding: 14px 16px; border: 1px solid var(--kc-line-strong, #e4dff7); border-radius: 16px; background: var(--kc-surface, #fff); }
+.cf-campo { flex: 0 1 170px; min-width: 0; }
+.cf-campo-buscar { flex: 1 1 240px; }
+.cf-etiqueta { display: block; margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: normal; text-transform: none; color: var(--kc-muted, #6b6890); }
+.cf-input { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid var(--kc-line-strong, #d9d3f0); border-radius: 11px; background: var(--kc-surface, #fff); color: var(--kc-ink, #211f3a); font-family: inherit; font-size: 14px; &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 1px; } }
+.cf-cargando { padding: 28px; text-align: center; color: var(--kc-muted, #6b6890); }
+.cf-aviso { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 10px 14px; border-radius: 11px; font-size: 13px; }
+.cf-aviso-error { background: #fdeceb; color: #b42318; }
+
+.cf-estados { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.cf-estado { min-width: 0; padding: 12px 14px; border: 1px solid var(--kc-line-strong, #e4dff7); border-radius: 16px; background: var(--kc-surface, #fff); text-align: left; cursor: pointer; font-family: inherit;
+  &:hover { border-color: #b9aef0; } &.is-activo { border-color: #5f3fe0; background: var(--kc-accent-wash, #f3f0ff); } &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 2px; } }
+.cf-estado-nombre { font-size: 12.5px; font-weight: 600; color: var(--kc-muted, #6b6890); }
+.cf-estado-valor { margin-top: 4px; font-size: 18px; font-weight: 800; color: var(--kc-ink, #211f3a); font-variant-numeric: tabular-nums; }
+.cf-estado.es-vencida .cf-estado-valor { color: #b42318; }
+
+.cf-retenciones { padding: 4px 16px; border: 1px solid #f3e2b3; border-radius: 16px; background: #fffaf0; }
+.cf-retenciones-boton { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; border: 0; background: transparent; color: #8a5a10; font-family: inherit; font-size: 13.5px; font-weight: 700; text-align: left; cursor: pointer; &:focus-visible { outline: 3px solid #7c5cff !important; } }
+.cf-lista-ret { margin: 0 0 10px; padding: 0; list-style: none; li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #f3e2b3; font-size: 13.5px; } }
+
+.cf-vacio { padding: 36px 20px; border: 1px dashed var(--kc-line-strong, #d9d3f0); border-radius: 16px; background: var(--kc-surface, #fff); text-align: center; font-size: 13.5px; color: var(--kc-muted, #6b6890); i { display: block; margin-bottom: 8px; font-size: 26px; color: #5f3fe0; } }
+.cf-vacio-titulo { margin-bottom: 4px; font-size: 16px; font-weight: 800; color: var(--kc-ink, #211f3a); }
+
+.cf-tabla-caja { overflow-x: auto; border: 1px solid var(--kc-line-strong, #e4dff7); border-radius: 16px; background: var(--kc-surface, #fff); }
+.cf-tabla { width: 100%; border-collapse: collapse; font-size: 13.5px;
+  th { padding: 10px 14px; background: var(--kc-accent-wash, #f5f2ff); color: var(--kc-muted, #6b6890); font-size: 11px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; text-align: left; white-space: nowrap; }
+  td { padding: 11px 14px; border-top: 1px solid var(--kc-line, #efeaff); color: var(--kc-ink, #211f3a); vertical-align: top; } }
+.cf-der { text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cf-fuerte { font-weight: 800; }
+.cf-cliente { max-width: 260px; font-weight: 600; overflow-wrap: anywhere; }
+.cf-menor { margin-top: 2px; font-size: 12px; color: var(--kc-muted, #6b6890); }
+.cf-tarde { margin-top: 2px; font-size: 12px; font-weight: 700; color: #b42318; }
+.cf-chip { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; background: #f3f0ff; color: #5f3fe0;
+  &.es-vencida { background: #fdeceb; color: #b42318; } &.es-abonada { background: #fdf6dc; color: #8a5a10; } &.es-pagada { background: #e7f6ec; color: #12703a; } &.es-anulada { background: #eeedf4; color: #57546f; } }
+.cf-enlace { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: transparent; color: #5f3fe0; font-family: inherit; font-size: 13.5px; font-weight: 700; letter-spacing: normal; cursor: pointer; &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 2px; } }
+.cf-accion { text-align: right; }
+.cf-btn { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px; border: 1px solid #5f3fe0; border-radius: 11px; background: #5f3fe0; color: #fff; font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: normal; white-space: nowrap; cursor: pointer; &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 2px; } }
+.cf-btn-sec { background: var(--kc-surface, #fff); color: #5f3fe0; border-color: var(--kc-line-strong, #d9d3f0); }
+.cf-mas { text-align: center; }
+.cf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+@media (max-width: 1100px) { .cf-estados { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+// En celular cada factura es una ficha: la tabla de nueve columnas no cabe.
+@media (max-width: 760px) {
+  .cf-tabla-caja { overflow: visible; border: 0; background: transparent; }
+  .cf-tabla { display: block; thead { display: none; } tbody { display: grid; gap: 12px; }
+    tr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; padding: 14px 16px; border: 1px solid var(--kc-line-strong, #e4dff7); border-radius: 16px; background: var(--kc-surface, #fff); }
+    td { display: block; padding: 0; border: 0; text-align: left !important; &[data-titulo]::before { content: attr(data-titulo); display: block; margin-bottom: 2px; font-size: 11.5px; font-weight: 600; color: var(--kc-muted, #6b6890); } } }
+  .cf-accion { grid-column: 1 / -1; .cf-btn { width: 100%; justify-content: center; min-height: 44px; } }
+}
+.cf-ayuda { flex: 1 1 100%; font-size: 12.5px; color: var(--kc-muted, #6b6890); }

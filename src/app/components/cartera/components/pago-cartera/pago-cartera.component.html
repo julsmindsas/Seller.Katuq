@@ -1,0 +1,102 @@
+<div class="modal-header pgc-cabeza">
+  <div>
+    <h5 class="pgc-titulo"><i class="pi pi-wallet" aria-hidden="true"></i> {{ 'cartera.pago.titulo' | translate }}</h5>
+    <div class="pgc-sub">{{ nombre }}<ng-container *ngIf="documento"> · {{ documento }}</ng-container></div>
+  </div>
+  <button type="button" class="btn-close" [attr.aria-label]="'comun.cerrar' | translate" (click)="cerrar()"></button>
+</div>
+
+<!-- Listo: el recibo de caja -->
+<div class="modal-body pgc-cuerpo" *ngIf="hecho">
+  <div class="pgc-listo">
+    <i class="pi pi-check-circle" aria-hidden="true"></i>
+    <div class="pgc-listo-titulo">{{ 'cartera.pago.listo' | translate }}</div>
+    <div class="pgc-listo-num">{{ hecho.recibo }}</div>
+    <button type="button" class="pgc-btn" (click)="verRecibo()"><i class="pi pi-file-pdf" aria-hidden="true"></i> {{ 'cartera.pago.verRecibo' | translate }}</button>
+  </div>
+  <div class="pgc-aviso pgc-aviso-error" *ngIf="error" role="alert">{{ error }}</div>
+</div>
+
+<div class="modal-body pgc-cuerpo" *ngIf="!hecho">
+  <!-- De dónde sale la plata -->
+  <div class="pgc-origen" *ngIf="anticipos.length" role="radiogroup" [attr.aria-label]="'cartera.pago.origen' | translate">
+    <label class="pgc-opcion"><input type="radio" name="pgcOrigen" value="" [(ngModel)]="anticipoUsado"> <div>{{ 'cartera.pago.pagoNuevo' | translate }}</div></label>
+    <label class="pgc-opcion" *ngFor="let a of anticipos">
+      <input type="radio" name="pgcOrigen" [value]="a.paymentId" [(ngModel)]="anticipoUsado">
+      <div>{{ 'cartera.pago.usarAnticipo' | translate:{ recibo: a.recibo, valor: (a.disponible | copMoneda) } }}</div>
+    </label>
+  </div>
+
+  <div class="pgc-grid" *ngIf="!anticipoUsado">
+    <div>
+      <label class="pgc-etiqueta" for="pgc-valor">{{ 'cartera.pago.recibido' | translate }}</label>
+      <input id="pgc-valor" type="number" class="pgc-input" min="0" step="any" inputmode="decimal" placeholder="0" name="pgcValor" [(ngModel)]="valor" autocomplete="off">
+    </div>
+    <div>
+      <label class="pgc-etiqueta" for="pgc-forma">{{ 'tesoreria.registrarPago.formaDePago' | translate }}</label>
+      <select id="pgc-forma" class="pgc-input" name="pgcForma" [(ngModel)]="formaPago">
+        <option value="">{{ 'tesoreria.registrarPago.seleccionar' | translate }}</option>
+        <option *ngFor="let f of formas" [value]="f.nombre">{{ f.nombre }}</option>
+      </select>
+    </div>
+    <div>
+      <label class="pgc-etiqueta" for="pgc-fecha">{{ 'tesoreria.historialPagos.fecha' | translate }}</label>
+      <input id="pgc-fecha" type="date" class="pgc-input" name="pgcFecha" [max]="hoy" [(ngModel)]="fecha">
+    </div>
+    <div>
+      <label class="pgc-etiqueta" for="pgc-ref">{{ 'tesoreria.historialPagos.referencia' | translate }}</label>
+      <input id="pgc-ref" type="text" class="pgc-input" name="pgcRef" maxlength="100" [(ngModel)]="referencia" autocomplete="off">
+    </div>
+    <div class="pgc-ancho pgc-adjunto">
+      <label class="pgc-btn pgc-btn-sec" for="pgc-archivo"><i class="pi" [ngClass]="subiendo ? 'pi-spin pi-spinner' : 'pi-paperclip'" aria-hidden="true"></i> {{ (subiendo ? 'tesoreria.corregirPago.subiendo' : 'cartera.pago.adjuntar') | translate }}</label>
+      <input id="pgc-archivo" class="visually-hidden" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" (change)="elegirArchivo($event)">
+      <div class="pgc-archivo" *ngIf="archivo">{{ archivo.nombre }} <button type="button" class="pgc-quitar" (click)="archivo = null" [attr.aria-label]="'tesoreria.corregirPago.quitar' | translate:{ nombre: archivo.nombre }"><i class="pi pi-times" aria-hidden="true"></i></button></div>
+    </div>
+  </div>
+
+  <div class="pgc-barra">
+    <div class="pgc-seccion">{{ 'cartera.pago.queCubre' | translate }}</div>
+    <button type="button" class="pgc-btn pgc-btn-sec" (click)="repartir()" [disabled]="!(recibido > 0) || !filas.length">{{ 'cartera.pago.repartir' | translate }}</button>
+  </div>
+  <div class="pgc-aviso" *ngIf="!filas.length">{{ 'cartera.pago.sinDeuda' | translate }}</div>
+
+  <div class="pgc-fila" *ngFor="let f of filas; let i = index" [class.is-marcada]="f.marcada">
+    <label class="pgc-marca" [for]="'pgc-m-' + i">
+      <input [id]="'pgc-m-' + i" type="checkbox" [checked]="f.marcada" (change)="alternar(f)">
+      <div>
+        <div class="pgc-doc">{{ f.factura ? ('cartera.pago.factura' | translate:{ n: f.factura }) : ('cartera.pago.pedido' | translate:{ n: f.nroPedido }) }}</div>
+        <div class="pgc-det">{{ f.factura && f.nroPedido ? ('cartera.pago.pedido' | translate:{ n: f.nroPedido }) + ' · ' : '' }}{{ 'cartera.pago.debe' | translate:{ valor: (f.saldo | copMoneda) } }}<ng-container *ngIf="f.diasVencido > 0"> · {{ 'cartera.pago.vencida' | translate:{ dias: f.diasVencido } }}</ng-container></div>
+      </div>
+    </label>
+    <div class="pgc-valores" *ngIf="f.marcada">
+      <label class="pgc-etiqueta" [for]="'pgc-v-' + i">{{ 'cartera.pago.aplicar' | translate }}</label>
+      <input [id]="'pgc-v-' + i" type="number" class="pgc-input pgc-num" min="0" step="any" [(ngModel)]="f.valor" [name]="'pgcV' + i" [class.is-mal]="quedaDebiendo(f) <= -1">
+      <button type="button" class="pgc-enlace" *ngIf="!f.conRetencion && !anticipoUsado" (click)="f.conRetencion = true">{{ 'cartera.pago.conRetencion' | translate }}</button>
+    </div>
+    <div class="pgc-retenciones" *ngIf="f.marcada && f.conRetencion && !anticipoUsado">
+      <div *ngFor="let t of tipos">
+        <label class="pgc-etiqueta" [for]="'pgc-' + t + i">{{ 'cartera.pago.' + t | translate }}</label>
+        <input [id]="'pgc-' + t + i" type="number" class="pgc-input pgc-num" min="0" step="any" [(ngModel)]="f[t]" (ngModelChange)="alCambiarRetencion(f)" [name]="'pgc' + t + i">
+      </div>
+      <button type="button" class="pgc-enlace" (click)="quitarRetencion(f)">{{ 'cartera.pago.sinRetencion' | translate }}</button>
+    </div>
+  </div>
+
+  <div class="pgc-cuadre" role="status">
+    <div>{{ 'cartera.pago.aplicado' | translate }} <strong>{{ aplicado | copMoneda }}</strong></div>
+    <div *ngIf="totalRetenido > 0">{{ 'cartera.pago.retenido' | translate }} <strong>{{ totalRetenido | copMoneda }}</strong></div>
+    <div *ngIf="diferencia > 0" class="pgc-sobra">{{ (anticipoUsado ? 'cartera.pago.quedaAnticipo' : 'cartera.pago.sobra') | translate }} <strong>{{ diferencia | copMoneda }}</strong></div>
+    <div *ngIf="diferencia < 0" class="pgc-falta">{{ 'cartera.pago.falta' | translate }} <strong>{{ -diferencia | copMoneda }}</strong></div>
+  </div>
+  <label class="pgc-opcion" *ngIf="!anticipoUsado && diferencia > 0"><input type="checkbox" [(ngModel)]="dejarAnticipo" name="pgcAnticipo"> <div>{{ 'cartera.pago.dejarAnticipo' | translate:{ valor: (diferencia | copMoneda) } }}</div></label>
+
+  <div class="pgc-aviso pgc-aviso-error" *ngIf="sobrepasada" role="alert">{{ 'cartera.pago.pasaSaldo' | translate }}</div>
+  <div class="pgc-aviso pgc-aviso-error" *ngIf="error" role="alert">{{ error }}</div>
+</div>
+
+<div class="modal-footer pgc-pie">
+  <button type="button" class="pgc-btn pgc-btn-sec" (click)="cerrar()" [disabled]="guardando">{{ (hecho ? 'comun.cerrar' : 'comun.cancelar') | translate }}</button>
+  <button type="button" class="pgc-btn" *ngIf="!hecho" (click)="guardar()" [disabled]="!valido">
+    <i class="pi" [ngClass]="guardando ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i> {{ (anticipoUsado ? 'cartera.pago.cruzar' : 'cartera.pago.registrar') | translate }}
+  </button>
+</div>

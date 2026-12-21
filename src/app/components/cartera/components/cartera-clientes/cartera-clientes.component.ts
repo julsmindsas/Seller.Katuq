@@ -14,6 +14,7 @@ import {
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import Swal from 'sweetalert2';
+import { abrirPdf } from '../pago-cartera/pago-cartera.component';
 import { CarteraService } from '../../../../shared/services/cartera/cartera.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { abrirAccionCartera } from '../cartera-acciones/cartera-accion-abrir';
@@ -1081,6 +1082,15 @@ export class CarteraClientesComponent implements OnChanges {
 
   trackByDoc(_index: number, cliente: CarteraCliente): string {
     return cliente.documento || `row-${_index}`;
+  }
+
+  /** Ticket 1730: PDF de una factura sin pedido. */
+  verFactura(p: CarteraPedido, evento: Event): void {
+    evento.stopPropagation();
+    this.carteraService.facturaPdf(p.factura || '').subscribe({
+      next: abrirPdf,
+      error: () => Swal.fire({ icon: 'info', title: this.translate.instant('cartera.facturas.sinPdf'), confirmButtonColor: '#5F3FE0' }),
+    });
   }
 
   trackByPedido(_index: number, pedido: { orderId?: string; nroPedido?: string }): string {

@@ -26,6 +26,8 @@ export interface CarteraPedido {
   nroPedido: string;
   /** Ticket 1384: número de la factura electrónica del pedido ('' si no tiene). */
   factura?: string;
+  /** Ticket 1730: factura a crédito sin pedido. `orderId` es `factura:<id>` y el PDF se pide con la sesión. */
+  facturaLibre?: boolean;
   /** Ticket 1430: PDF de esa factura ('' si no tiene); el mismo que abre el detalle del pedido. */
   facturaUrl?: string;
   /** Ticket 1384: fecha de compra = creación del pedido (ISO) o null. */
@@ -464,4 +466,93 @@ export interface MoraPedido {
   payDueDate: string | null;
   plazo: number;
   saldo: number;
+}
+
+// ── Tickets 1730 y 1280: facturas en Cartera, pagos con retención, anticipos y recibos de caja ─────────
+
+export type EstadoPagoFactura = 'pendiente' | 'abonada' | 'vencida' | 'pagada' | 'anulada';
+
+export interface FacturaCartera {
+  /** `factura:<id>` si no tiene pedido; si no, el id del pedido. Es el id que se manda al registrar un pago. */
+  id: string;
+  tipo: 'factura' | 'pedido';
+  orderId: string;
+  nroPedido: string;
+  numero: string;
+  proveedor: string;
+  fecha: string;
+  vence: string | null;
+  total: number;
+  notasCredito: number;
+  pagado: number;
+  saldo: number;
+  diasVencido: number;
+  estado: EstadoPagoFactura;
+  contado?: boolean;
+  clienteNombre: string;
+  documento: string;
+}
+
+export interface FacturasCarteraResponse {
+  success: boolean;
+  facturas: FacturaCartera[];
+  resumen: { [k in EstadoPagoFactura]: { cantidad: number; saldo: number; total: number } };
+  aging: { [rango: string]: number };
+  desde: string;
+  hasta: string;
+}
+
+export type TipoRetencion = 'reteFuente' | 'reteIva' | 'reteIca';
+
+export interface AplicacionPago {
+  id: string;
+  valor: number;
+  retenciones?: { tipo: TipoRetencion; valor: number }[];
+}
+
+export interface OperacionPago {
+  documento: string;
+  nombre: string;
+  valor: number;
+  formaPago: string;
+  fecha: string;
+  referencia: string;
+  archivo: string;
+  notas: string;
+  anticipo: number;
+  aplicar: AplicacionPago[];
+  /** La misma llave dos veces es el mismo pago: un doble clic no cobra dos veces. */
+  idempotencyKey: string;
+}
+
+export interface OperacionPagoResponse {
+  success: boolean;
+  recibo: string;
+  /** Un pago de la operación: con él se pide el PDF del recibo. */
+  paymentId: string;
+}
+
+export interface AnticipoCliente {
+  paymentId: string;
+  documento: string;
+  nombre: string;
+  valor: number;
+  disponible: number;
+  fecha: string;
+  formaPago: string;
+  referencia: string;
+  recibo: string;
+}
+
+export interface RetencionPorCertificar {
+  paymentId: string;
+  tipo: TipoRetencion;
+  nombreTipo: string;
+  valor: number;
+  cliente: string;
+  documento: string;
+  factura: string;
+  nroPedido: string;
+  fecha: string;
+  certificado: 'pendiente' | 'recibido';
 }
