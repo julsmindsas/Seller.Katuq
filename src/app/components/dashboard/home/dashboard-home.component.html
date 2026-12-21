@@ -9,6 +9,9 @@
       <button type="button" class="cfg-btn cfg-btn--sec" (click)="openTablero()" title="Ventas, pedidos, cartera y la meta del mes en una pantalla"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
         <i class="fa fa-line-chart" aria-hidden="true"></i> Tablero <!-- i18n-ignorar: texto nuevo, sin traducir -->
       </button>
+      <button *ngIf="puedeConfigurarEnvios" type="button" class="cfg-btn cfg-btn--sec" (click)="openEnvios()" title="Resúmenes programados y alertas por WhatsApp, correo o Katuq"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <i class="fa fa-bell-o" aria-hidden="true"></i> Envíos y alertas <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </button>
       <button *ngIf="puedeVerRentabilidad" type="button" class="cfg-btn cfg-btn--sec" (click)="openRentabilidad()" title="Cuánto te deja cada producto y cada canal"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
         <i class="fa fa-money" aria-hidden="true"></i> Rentabilidad <!-- i18n-ignorar: texto nuevo, sin traducir -->
       </button>
@@ -33,6 +36,9 @@
       </button>
     </div>
   </header>
+
+  <!-- Ticket 1341: «Pregúntale a Opttia». -->
+  <app-preguntar-opttia *ngIf="!loading"></app-preguntar-opttia>
 
   <!-- Ticket 1344: «¿Qué quieres saber hoy?» — preguntas listas que se responden con un clic. -->
   <section *ngIf="!loading" class="saber-hoy" aria-labelledby="saber-hoy-titulo">

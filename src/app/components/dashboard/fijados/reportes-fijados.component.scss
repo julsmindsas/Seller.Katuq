@@ -1,0 +1,11 @@
+.fij-seccion { margin: 0 0 18px; }
+.fij-titulo { margin: 0 0 10px; color: var(--ds-ink); font-size: 16px !important; font-weight: 800; letter-spacing: normal; i { color: #5F3FE0; margin-right: 6px; } }
+.fij-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.fij-card { padding: 14px 16px; border: 1px solid var(--ds-line); border-radius: 16px; background: var(--ds-surface); min-width: 0; }
+.fij-cabeza { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.fij-nombre { margin: 0; color: var(--ds-ink); font-size: 14px !important; font-weight: 800; letter-spacing: normal; }
+.fij-botones { display: flex; gap: 4px; }
+.fij-btn { padding: 4px 8px; border: 1px solid var(--ds-line); border-radius: 11px; background: #fff; color: var(--ds-ink); cursor: pointer; i { color: inherit; }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; } }
+.fij-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fij-periodo, .fij-error { margin: 4px 0 8px; color: var(--ds-muted); font-size: 12px; letter-spacing: normal; }

@@ -221,6 +221,8 @@ export interface SavedReport {
   updatedAt?: string;
   /** Solo de lectura: lo calcula el servidor para quien pregunta (los correos de los demás no salen). */
   esFavorito?: boolean;
+  /** Solo de lectura: si ESTA persona fijó el reporte en su tablero (ticket 1341). */
+  esFijado?: boolean;
   /** Versión de la definición de venta con la que se guardó (la pone el servidor; solo reportes de pedidos). */
   reglaVersion?: string;
 }

@@ -1,0 +1,144 @@
+<div class="cfg-pagina env-pagina">
+  <header class="cfg-cabeza">
+    <div>
+      <p class="cfg-eyebrow">Reportes</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <h1 class="cfg-titulo">Envíos y alertas</h1> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <p class="cfg-sub">Recibe el resumen del negocio sin entrar a Katuq, y entérate solo de lo que de verdad hay que atender.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </div>
+    <div class="cfg-acciones">
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="volver()"><i class="fa fa-arrow-left" aria-hidden="true"></i> Reportes</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <button *ngIf="datos && !editando" type="button" class="cfg-btn" (click)="nuevo()"><i class="fa fa-plus" aria-hidden="true"></i> Nuevo envío</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </div>
+  </header>
+
+  <div *ngIf="cargando" class="cfg-vacio" aria-live="polite"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Cargando… </div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+  <div *ngIf="error" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ error }}</div>
+
+  <ng-container *ngIf="datos">
+    <p class="env-modo" role="status"><i class="fa fa-info-circle" aria-hidden="true"></i> {{ textoModo }}</p>
+
+    <!-- Formulario -->
+    <section *ngIf="editando as p" class="cfg-card env-form" aria-label="Envío"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <h2 class="env-sub">{{ editandoId ? 'Editar envío' : 'Nuevo envío' }}</h2> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <label class="env-etq" for="env-nombre">Nombre</label> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <input id="env-nombre" class="env-input" type="text" [(ngModel)]="p.nombre" maxlength="80" placeholder="Resumen del lunes" /> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+
+      <label class="env-etq" for="env-contenido">Qué se envía</label> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <select id="env-contenido" class="env-input" [(ngModel)]="p.contenido">
+        <option value="resumen">Resumen del negocio (ventas, lo más vendido y avisos)</option> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <option value="tablero">Tablero del período</option> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <option value="reporte">Un reporte guardado</option> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </select>
+      <ng-container *ngIf="p.contenido === 'reporte'">
+        <label class="env-etq" for="env-reporte">Reporte</label> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <select id="env-reporte" class="env-input" [(ngModel)]="p.reporteId">
+          <option [ngValue]="undefined">Elige uno…</option> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <option *ngFor="let r of reportes" [value]="r.id">{{ r.name }}</option>
+        </select>
+      </ng-container>
+
+      <div class="env-fila">
+        <div>
+          <label class="env-etq" for="env-frec">Cada</label> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <select id="env-frec" class="env-input" [(ngModel)]="p.frecuencia">
+            <option value="diaria">Día</option> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+            <option value="semanal">Semana</option> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+            <option value="mensual">Mes</option> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          </select>
+        </div>
+        <div *ngIf="p.frecuencia === 'semanal'">
+          <label class="env-etq" for="env-dia">Día</label> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <select id="env-dia" class="env-input" [(ngModel)]="p.diaSemana"><option *ngFor="let d of dias; let i = index" [ngValue]="i + 1">{{ d }}</option></select>
+        </div>
+        <div *ngIf="p.frecuencia === 'mensual'">
+          <label class="env-etq" for="env-diames">Día del mes</label> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <input id="env-diames" class="env-input" type="number" min="1" max="28" [(ngModel)]="p.diaMes" />
+        </div>
+        <div>
+          <label class="env-etq" for="env-hora">Hora (0 a 23)</label> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <input id="env-hora" class="env-input" type="number" min="0" max="23" [(ngModel)]="p.hora" />
+        </div>
+      </div>
+
+      <p class="env-etq">Por dónde</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <div class="env-grupo" role="group" aria-label="Canales"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <button *ngFor="let c of canales" type="button" class="env-chip" [class.es-elegido]="p.canales.includes(c)" [attr.aria-pressed]="p.canales.includes(c)" (click)="alternarCanal(c)">{{ nombreCanal[c] }}</button>
+      </div>
+
+      <p class="env-etq">Quién lo recibe</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <div class="env-grupo" role="group" aria-label="Roles"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <button *ngFor="let r of roles" type="button" class="env-chip" [class.es-elegido]="p.destinatarios.roles.includes(r)" [attr.aria-pressed]="p.destinatarios.roles.includes(r)" (click)="alternarRol(r)">{{ r }}</button>
+      </div>
+      <label class="env-etq" for="env-usuarios">Personas del equipo (correos separados por coma)</label> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <input id="env-usuarios" class="env-input" type="text" [(ngModel)]="usuariosTexto" placeholder="dueno@minegocio.com" /> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+
+      <p class="env-etq">Personas de fuera (hasta 5)</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <p class="env-nota">Solo reciben ventas, pedidos y lo más vendido. Nunca cartera, márgenes ni nombres de clientes.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <ul class="env-lista" *ngIf="p.destinatarios.externos.length">
+        <li *ngFor="let e of p.destinatarios.externos; let i = index">{{ e.nombre }} · {{ e.correo || e.celular }} <button type="button" class="env-link" (click)="quitarExterno(i)">Quitar</button></li> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </ul>
+      <div class="env-fila">
+        <input class="env-input" type="text" [(ngModel)]="externoNombre" placeholder="Nombre" aria-label="Nombre" /> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <input class="env-input" type="text" [(ngModel)]="externoContacto" placeholder="Correo o celular" aria-label="Correo o celular" /> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <button type="button" class="cfg-btn cfg-btn--sec" (click)="agregarExterno()">Agregar</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </div>
+
+      <div *ngIf="errorForm" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ errorForm }}</div>
+      <div class="env-acciones">
+        <button type="button" class="cfg-btn" (click)="guardar()" [disabled]="guardando">Guardar</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <button type="button" class="cfg-btn cfg-btn--sec" (click)="cancelar()">Cancelar</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </div>
+    </section>
+
+    <!-- Lista -->
+    <section *ngIf="!editando" class="env-seccion" aria-label="Envíos programados"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <h2 class="env-sub">Envíos programados</h2> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <div *ngIf="!datos.programaciones.length" class="cfg-vacio"><i class="fa fa-envelope-o" aria-hidden="true"></i><p>Aún no tienes envíos. Crea uno, por ejemplo el resumen de cada lunes.</p></div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <article *ngFor="let p of datos.programaciones" class="cfg-card env-item">
+        <div class="env-item-texto">
+          <h3 class="env-item-nombre">{{ p.nombre }} <span *ngIf="p.activa === false" class="env-pausado">En pausa</span></h3> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <p class="env-nota">{{ frecuencia(p) }} · {{ canalesTexto(p) }}</p>
+          <p class="env-nota" *ngIf="p.ultima">Último: {{ p.ultima.clave }} ({{ p.ultima.estado }})</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        </div>
+        <div class="env-item-botones">
+          <button type="button" class="cfg-btn cfg-btn--sec" (click)="probar(p)">Probar</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <button type="button" class="cfg-btn cfg-btn--sec" (click)="editar(p)">Editar</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <button type="button" class="cfg-btn cfg-btn--sec" (click)="alternarActiva(p)">{{ p.activa === false ? 'Reanudar' : 'Pausar' }}</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <button type="button" class="cfg-btn cfg-btn--sec cfg-btn--peligro" (click)="borrar(p)">Borrar</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        </div>
+      </article>
+      <div *ngIf="vista" class="cfg-card env-vista" aria-label="Vista previa"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <p class="env-etq">Así se ve en WhatsApp</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <pre class="env-pre">{{ vista.whatsapp }}</pre>
+        <p class="env-etq">Asunto del correo</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <p class="env-nota">{{ vista.asunto }}</p>
+      </div>
+    </section>
+
+    <!-- Alertas -->
+    <section *ngIf="!editando && alertas" class="env-seccion" aria-label="Alertas"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <h2 class="env-sub">Alertas</h2> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <p class="env-nota">Solo avisan cuando hay algo para atender, en un solo mensaje al día, y no repiten lo que ya te dijeron.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <div class="cfg-card env-alertas">
+        <label class="env-check"><input type="checkbox" [(ngModel)]="alertas.activas" /> Alertas encendidas</label> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <ul class="env-reglas">
+          <li *ngFor="let t of tipos()">
+            <label class="env-check"><input type="checkbox" [(ngModel)]="alertas.reglas[t].activa" /> {{ nombreAlerta[t] }}</label>
+            <span *ngIf="silenciada(t) as h" class="env-pausado">Silenciada hasta el {{ h }}</span> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+            <span class="env-silencio">
+              <button *ngIf="!silenciada(t)" type="button" class="env-link" (click)="silenciar(t, 7)">Silenciar 7 días</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+              <button *ngIf="silenciada(t)" type="button" class="env-link" (click)="silenciar(t, 0)">Reactivar</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+            </span>
+          </li>
+        </ul>
+        <p class="env-etq">Por dónde</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <div class="env-grupo" role="group" aria-label="Canales de las alertas"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <button *ngFor="let c of canales" type="button" class="env-chip" [class.es-elegido]="alertas.canales.includes(c)" [attr.aria-pressed]="alertas.canales.includes(c)" (click)="alternarCanalAlerta(c)">{{ nombreCanal[c] }}</button>
+        </div>
+        <label class="env-etq" for="env-alert-usuarios">Quién las recibe (correos separados por coma)</label> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <input id="env-alert-usuarios" class="env-input" type="text" [ngModel]="usuariosAlertas()" (ngModelChange)="cambiarUsuariosAlertas($event)" placeholder="dueno@minegocio.com" /> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        <div class="env-acciones"><button type="button" class="cfg-btn" (click)="guardarAlertas()" [disabled]="guardandoAlertas">Guardar alertas</button></div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </div>
+    </section>
+  </ng-container>
+</div>

@@ -8,6 +8,7 @@ import { ReportViewComponent } from './view/report-view.component';
 import { AsistenteComponent } from './asistente/asistente.component';
 import { CuadreComponent } from './cuadre/cuadre.component';
 import { TableroComponent } from './tablero/tablero.component';
+import { EnviosComponent } from './envios/envios.component';
 import { RentabilidadComponent } from './rentabilidad/rentabilidad.component';
 import { PorRevisarComponent } from './por-revisar/por-revisar.component';
 
@@ -23,6 +24,7 @@ const routes: Routes = [
   { path: 'cuadre', component: CuadreComponent },
   { path: 'tablero', component: TableroComponent },
   { path: 'rentabilidad', component: RentabilidadComponent },
+  { path: 'envios', component: EnviosComponent },
   // Ticket 1344: preguntas listas (un clic) y asistente de 3 pasos.
   { path: 'pregunta/:id', component: AsistenteComponent },
   { path: 'asistente', component: AsistenteComponent },

@@ -1,0 +1,40 @@
+<section class="pre-caja" aria-labelledby="pre-titulo">
+  <h2 id="pre-titulo" class="pre-titulo"><i class="fa fa-comments-o" aria-hidden="true"></i> Pregúntale a Opttia</h2> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+  <p class="pre-sub">Escribe tu pregunta como se la harías a una persona. Las cifras salen de tus reportes, nunca de la memoria de la IA.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+  <form class="pre-form" (ngSubmit)="preguntar()">
+    <label for="pre-in" class="pre-oculto">Tu pregunta</label> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <input id="pre-in" name="pregunta" class="pre-input" type="text" [(ngModel)]="pregunta" maxlength="400" placeholder="Por ejemplo: ¿cuánto vendí el mes pasado por canal?" autocomplete="off" /> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <button type="submit" class="cfg-btn" [disabled]="pensando || cargando"><i class="fa" [ngClass]="pensando ? 'fa-spinner fa-spin' : 'fa-paper-plane'" aria-hidden="true"></i> Preguntar</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+  </form>
+  <div class="pre-ejemplos" *ngIf="!interpretaciones.length && !result && !pensando">
+    <button *ngFor="let e of ejemplos" type="button" class="pre-ejemplo" (click)="usarEjemplo(e)">{{ e }}</button>
+  </div>
+
+  <div *ngIf="error" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ error }}</div>
+  <p *ngIf="aclaracion" class="pre-aclaracion" role="status">{{ aclaracion }}</p>
+
+  <div *ngIf="interpretaciones.length > 1" class="pre-interp" role="group" aria-label="Interpretaciones"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <p class="pre-eleccion-etq">Tu pregunta se puede entender de varias formas. ¿Cuál quisiste decir?</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <button *ngFor="let i of interpretaciones" type="button" class="pre-opcion" [class.es-elegida]="elegida?.id === i.id" (click)="elegir(i)">{{ i.titulo }}</button>
+  </div>
+
+  <div *ngIf="cargando" class="cfg-vacio" aria-live="polite"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Calculando… </div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+
+  <div *ngIf="result && !cargando" class="pre-resultado">
+    <h3 class="pre-res-titulo">{{ elegida?.titulo }}</h3>
+    <div *ngIf="lectura.length" class="pre-lectura" aria-label="Lo que dicen los datos"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <p *ngFor="let f of lectura">{{ f }}</p>
+    </div>
+    <div *ngIf="result.rows.length === 0" class="cfg-vacio"><i class="fa fa-inbox" aria-hidden="true"></i><p>No hay datos para esa pregunta. Prueba con otro período.</p></div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <ng-container *ngIf="result.rows.length > 0">
+      <app-viz-kpi *ngIf="viz === 'kpi'" [result]="result"></app-viz-kpi>
+      <app-viz-table *ngIf="viz === 'table'" [result]="result" [pivot]="false"></app-viz-table>
+      <app-viz-chart *ngIf="viz === 'bar'" [result]="result" [chartType]="'bar'" [top]="10"></app-viz-chart>
+    </ng-container>
+    <div class="pre-acciones">
+      <button type="button" class="cfg-btn" (click)="guardar(true)" [disabled]="!sePuedeGuardar || guardando"><i class="fa fa-thumb-tack" aria-hidden="true"></i> Fijar en el tablero</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="guardar(false)" [disabled]="!sePuedeGuardar || guardando"><i class="fa fa-bookmark-o" aria-hidden="true"></i> Guardar como reporte</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <button *ngIf="guardadoId" type="button" class="cfg-btn cfg-btn--sec" (click)="abrirAvanzado()"><i class="fa fa-sliders" aria-hidden="true"></i> Abrir en modo avanzado</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </div>
+  </div>
+</section>

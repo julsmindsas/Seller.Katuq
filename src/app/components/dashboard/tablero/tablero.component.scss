@@ -8,6 +8,13 @@
 .tab-etq { color: var(--ds-muted); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .tab-input { padding: 6px 10px; border: 1px solid var(--ds-line); border-radius: 11px; background: var(--ds-surface); color: var(--ds-ink); font-size: 14px; min-width: 0;
   &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; } }
+.tab-avisos { margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--ds-line); border-radius: 16px; background: var(--ds-surface); }
+.tab-avisos-lista { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.tab-aviso { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; padding: 8px 12px; border-radius: 11px; background: #fff4e0; color: #8a5300; font-size: 13px; letter-spacing: normal;
+  strong, span { color: inherit; font-size: 13px; }
+  &.es-alta { background: #fde8e6; color: #b42318; } }
+.tab-aviso-ver { margin-left: auto; padding: 2px 10px; border: 1px solid currentColor; border-radius: 11px; background: transparent; color: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; } }
 .tab-lectura { margin: 0 0 14px; padding: 10px 14px; border-radius: 11px; background: #efeaff; color: #3b2a8f; font-size: 14px; letter-spacing: normal; i { color: inherit; margin-right: 6px; } }
 .tab-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .tab-kpi { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--ds-line); border-radius: 16px; background: var(--ds-surface); }

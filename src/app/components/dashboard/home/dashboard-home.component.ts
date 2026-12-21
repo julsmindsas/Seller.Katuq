@@ -246,9 +246,15 @@ export class DashboardHomeComponent implements OnInit, OnDestroy {
 
   /** Solo quien ya ve costos y márgenes (ticket 1342). */
   puedeVerRentabilidad = puedeVerRentabilidad(this.rolActual());
+  /** Solo administración configura los envíos y las alertas (el servidor lo vuelve a exigir). */
+  puedeConfigurarEnvios = /administrador|super|gerente|gerencia|direcci[oó]n/i.test(this.rolActual());
 
   openRentabilidad(): void {
     this.router.navigate(['/dashboards/rentabilidad']);
+  }
+
+  openEnvios(): void {
+    this.router.navigate(['/dashboards/envios']);
   }
 
   openTablero(): void {

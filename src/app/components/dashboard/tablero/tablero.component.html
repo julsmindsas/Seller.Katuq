@@ -11,6 +11,25 @@
     </div>
   </header>
 
+  <!-- Ticket 1341: avisos del día (solo lo que hay para atender) -->
+  <section *ngIf="hayAvisos" class="tab-avisos" aria-label="Para atender"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <h2 class="tab-sub"><i class="fa fa-bell-o" aria-hidden="true"></i> Para atender</h2> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    <ul class="tab-avisos-lista">
+      <li *ngFor="let a of avisos!.alertas" class="tab-aviso" [class.es-alta]="a.severidad === 'alta'">
+        <strong>{{ a.titulo }}</strong> <span>{{ a.mensaje }}</span>
+        <button *ngIf="a.enlace" type="button" class="tab-aviso-ver" (click)="irA(a.enlace)">Ver</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </li>
+      <li *ngFor="let b of avisos!.bandeja" class="tab-aviso">
+        <strong>{{ b.titulo }}</strong> <span>{{ b.texto }}</span>
+        <button *ngIf="b.enlace" type="button" class="tab-aviso-ver" (click)="irA(b.enlace)">Ver</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      </li>
+    </ul>
+  </section>
+
+  <!-- Ticket 1341: «Pregúntale a Opttia» y los reportes fijados -->
+  <app-preguntar-opttia (fijado)="fijados?.cargar()"></app-preguntar-opttia>
+  <app-reportes-fijados></app-reportes-fijados>
+
   <div class="tab-filtros">
     <div class="tab-periodos" role="group" aria-label="Período"> <!-- i18n-ignorar: texto nuevo, sin traducir -->
       <button *ngFor="let p of periodos" type="button" class="tab-chip" [class.es-activo]="p.id === periodo" (click)="elegirPeriodo(p.id)">{{ p.titulo }}</button>

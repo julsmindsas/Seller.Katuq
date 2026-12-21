@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subject } from 'rxjs';
@@ -6,6 +6,8 @@ import { finalize, takeUntil } from 'rxjs/operators';
 
 import { ReportsService } from '../../../shared/services/dashboard/reports.service';
 import { puntosDeTendencia } from '../../../shared/report-viz/kpi-calculo';
+import { ReportesFijadosComponent } from '../fijados/reportes-fijados.component';
+import { AvisosRespuesta } from '../model/envios';
 import { puedeVerRentabilidad } from '../model/rentabilidad';
 import {
   KpiTablero, MetaMes, PERIODOS_RAPIDOS, PeriodoRapido, TableroRespuesta,
@@ -43,10 +45,23 @@ export class TableroComponent implements OnInit, OnDestroy {
   metasError: string | null = null;
   guardandoMetas = false;
 
+  /** Ticket 1341: lo que hay para atender hoy (alertas según el rol) y los avisos que llegaron «en Katuq». */
+  avisos: AvisosRespuesta | null = null;
+  @ViewChild(ReportesFijadosComponent) fijados?: ReportesFijadosComponent;
+
   constructor(private readonly reports: ReportsService, private readonly router: Router) {}
 
   ngOnInit(): void {
     this.cargar();
+    this.reports.getAvisos().pipe(takeUntil(this.destroy$)).subscribe((a) => (this.avisos = a));
+  }
+
+  irA(enlace?: string): void {
+    if (enlace && enlace.startsWith('/')) this.router.navigateByUrl(enlace);
+  }
+
+  get hayAvisos(): boolean {
+    return !!this.avisos && (this.avisos.alertas.length > 0 || this.avisos.bandeja.length > 0);
   }
 
   ngOnDestroy(): void {

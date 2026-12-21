@@ -16,6 +16,8 @@ import {
 import { VentasPorProductoRespuesta } from '../../../components/dashboard/model/ventas-productos';
 import { RentabilidadRespuesta, AgruparPor } from '../../../components/dashboard/model/rentabilidad';
 import { MetaMes, TableroRespuesta } from '../../../components/dashboard/model/tablero';
+import { RespuestaPreguntar } from '../../../components/dashboard/model/preguntar';
+import { AvisosRespuesta, ConfigAlertas, EnviosRespuesta, ProgramacionEnvio } from '../../../components/dashboard/model/envios';
 import { EstimacionConsulta } from '../../../components/dashboard/model/consulta-pesada';
 
 @Injectable({ providedIn: 'root' })
@@ -125,6 +127,32 @@ export class ReportsService extends BaseService {
   /** Ticket 1347: marca o quita el reporte de MIS favoritos (solo guarda mi correo en el reporte). */
   setFavorito(id: string, favorito: boolean): Observable<{ esFavorito: boolean }> {
     return this.postSinLoader<{ esFavorito: boolean }>(`/v1/reports/${id}/favorito`, { favorito });
+  }
+
+  /** Ticket 1341: «fijar en el tablero» (por persona, hasta 6). */
+  setFijado(id: string, fijar: boolean): Observable<{ esFijado: boolean }> {
+    return this.postSinLoader<{ esFijado: boolean }>(`/v1/reports/${id}/fijar`, { fijar });
+  }
+
+  /** Ticket 1341: «Pregúntale a Opttia». Devuelve de 1 a 3 interpretaciones ya validadas; las cifras salen después del motor. */
+  preguntar(pregunta: string): Observable<RespuestaPreguntar> {
+    return this.postSinLoader<RespuestaPreguntar>('/v1/reports/preguntar', { pregunta });
+  }
+
+  /** Ticket 1341: envíos programados y alertas (solo administración los cambia). */
+  getEnvios(): Observable<EnviosRespuesta> { return this.getSinLoader<EnviosRespuesta>('/v1/reports/envios'); }
+  crearEnvio(p: ProgramacionEnvio): Observable<ProgramacionEnvio> { return this.postSinLoader<ProgramacionEnvio>('/v1/reports/envios', p); }
+  editarEnvio(id: string, p: ProgramacionEnvio): Observable<ProgramacionEnvio> { return this.put<ProgramacionEnvio>(`/v1/reports/envios/${id}`, p); }
+  borrarEnvio(id: string): Observable<void> { return this.delete<void>(`/v1/reports/envios/${id}`); }
+  probarEnvio(id: string, celular?: string): Observable<{ modo: string; estado: string; enviados: number; errores: number; vistaPrevia: { whatsapp: string; asunto: string; katuq: { titulo: string; texto: string } } | null }> {
+    return this.postSinLoader(`/v1/reports/envios/${id}/probar`, celular ? { celular } : {});
+  }
+  guardarAlertas(c: Partial<ConfigAlertas>): Observable<ConfigAlertas> { return this.put<ConfigAlertas>('/v1/reports/alertas', c); }
+  silenciarAlerta(tipo: string, dias: number): Observable<{ tipo: string; hasta: string | null }> {
+    return this.postSinLoader('/v1/reports/alertas/silenciar', { tipo, dias });
+  }
+  getAvisos(): Observable<AvisosRespuesta | null> {
+    return this.getSinLoader<AvisosRespuesta>('/v1/reports/avisos').pipe(catchError(() => of(null)));
   }
 
   remove(id: string): Observable<void> {

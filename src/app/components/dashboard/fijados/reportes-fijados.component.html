@@ -1,0 +1,23 @@
+<section *ngIf="fijados.length" class="fij-seccion" aria-labelledby="fij-titulo">
+  <h2 id="fij-titulo" class="fij-titulo"><i class="fa fa-thumb-tack" aria-hidden="true"></i> Fijados en tu tablero</h2> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+  <div class="fij-grid">
+    <article *ngFor="let f of fijados" class="fij-card">
+      <header class="fij-cabeza">
+        <h3 class="fij-nombre">{{ f.reporte.name }}</h3>
+        <div class="fij-botones">
+          <button type="button" class="fij-btn" (click)="abrir(f)" title="Abrir el reporte completo"><i class="fa fa-external-link" aria-hidden="true"></i><span class="fij-oculto">Abrir</span></button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+          <button type="button" class="fij-btn" (click)="quitar(f)" title="Quitar del tablero"><i class="fa fa-times" aria-hidden="true"></i><span class="fij-oculto">Quitar</span></button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+        </div>
+      </header>
+      <p *ngIf="f.reporte.dateFrom && f.reporte.dateTo" class="fij-periodo">{{ f.reporte.dateFrom }} al {{ f.reporte.dateTo }}</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <p *ngIf="f.error" class="fij-error">No se pudo calcular este reporte ahora.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+      <ng-container *ngIf="f.result && f.result.rows.length">
+        <app-viz-kpi *ngIf="f.viz === 'kpi'" [result]="f.result"></app-viz-kpi>
+        <app-viz-table *ngIf="f.viz === 'table'" [result]="f.result" [pivot]="false"></app-viz-table>
+        <app-viz-chart *ngIf="f.viz === 'bar'" [result]="f.result" [chartType]="'bar'" [top]="6"></app-viz-chart>
+        <app-viz-chart *ngIf="f.viz === 'line'" [result]="f.result" [chartType]="'line'"></app-viz-chart>
+      </ng-container>
+      <p *ngIf="f.result && !f.result.rows.length" class="fij-error">Sin datos en este período.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+    </article>
+  </div>
+</section>
