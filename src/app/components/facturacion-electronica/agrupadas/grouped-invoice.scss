@@ -1,0 +1,36 @@
+// Facturas de varios pedidos (ticket 1281). Plano, acento #5F3FE0. Clases «ga-», sin «p-».
+$acento: #5F3FE0; $tinta: var(--kc-ink, #211F3A); $suave: var(--kc-muted, #6b6890); $borde: var(--kc-line-strong, #e4defa); $fondo: var(--kc-surface, #fff);
+:host { display: block; color: $tinta; font-size: 14px; }
+.ga-tarjeta { margin-bottom: 16px; padding: 20px; border: 1px solid $borde; border-radius: 16px; background: $fondo; }
+.ga-titulo { margin: 0 0 4px; font-size: 17px !important; font-weight: 700; color: $tinta; }
+.ga-texto { margin: 0 0 14px; font-size: 13.5px; line-height: 1.5; letter-spacing: normal; color: $suave; }
+.ga-menor { margin-top: 2px; font-size: 12.5px; line-height: 1.45; color: $suave; overflow-wrap: anywhere; }
+.ga-error { color: #a12b2b; }
+.ga-aviso { margin-bottom: 12px; padding: 10px 14px; border-radius: 11px; background: #fdecec; color: #a12b2b; }
+.ga-carga { padding: 30px; text-align: center; font-size: 24px; color: $acento; }
+.ga-fila, .ga-corte { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid $borde; }
+.ga-fila-datos, .ga-corte-nombre { flex: 1 1 260px; min-width: 0; }
+.ga-chip { display: inline-block; padding: 2px 10px; border-radius: 20px; background: #f4f1ff; color: $acento; font-size: 12px; font-weight: 600; &.es-issued { background: #e6f6ee; color: #1b7a4b; } &.es-failed { background: #fdecec; color: #a12b2b; } &.es-unconfirmed, &.es-issuing { background: #fff4de; color: #8a5a00; } &.es-voided { background: #eceaf3; color: #5b5675; } }
+.ga-vacio { padding: 30px 10px; text-align: center; color: $suave; i { display: block; margin-bottom: 8px; font-size: 26px; color: $acento; } strong { color: $tinta; } }
+.ga-barra { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; select { flex: 1 1 260px; max-width: 420px; } }
+.ga-input { min-height: 40px; padding: 7px 11px; border: 1px solid $borde; border-radius: 11px; background: $fondo; color: $tinta; font: inherit; &.is-mal { border-color: #D64545; } &:focus-visible { outline: 3px solid #7C5CFF !important; } }
+.ga-ancho { width: 100%; }
+.ga-btn { min-height: 40px; padding: 7px 16px; border: 1px solid $acento; border-radius: 11px; background: $acento; color: #fff; font: inherit; font-weight: 700; cursor: pointer; &.es-sec { border-color: $borde; background: $fondo; color: $acento; } &:disabled { opacity: .55; cursor: default; } &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; } }
+.ga-enlace { padding: 6px 0; border: 0; background: none; color: $acento; font: inherit; font-weight: 700; letter-spacing: normal; cursor: pointer; &:focus-visible { outline: 3px solid #7C5CFF !important; } }
+// Ventana
+.ga-cabeza { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid $borde; }
+.ga-cerrar { width: 38px; height: 38px; border: 0; border-radius: 11px; background: #f4f1ff; color: $acento; cursor: pointer; &:focus-visible { outline: 3px solid #7C5CFF !important; } }
+.ga-cliente { margin-bottom: 12px; }
+.ga-opcion { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 14px; letter-spacing: normal; text-transform: none; color: $tinta; cursor: pointer; input { width: 18px; height: 18px; accent-color: $acento; } }
+.ga-pedido { margin-bottom: 10px; padding: 12px 14px; border: 1px solid $borde; border-radius: 11px; }
+.ga-pedido-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; .ga-enlace { margin-left: auto; padding: 0; } }
+.ga-linea { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid $borde; margin-top: 8px; .ga-input { width: 96px; text-align: right; } }
+.ga-linea-nombre { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ga-campo { margin: 14px 0; } .ga-rotulo { display: block; margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: normal; text-transform: none; color: $suave; }
+.ga-segmento { display: inline-flex; border: 1px solid $borde; border-radius: 11px; overflow: hidden; button { min-height: 40px; padding: 7px 14px; border: 0; background: $fondo; color: $suave; font: inherit; font-weight: 600; cursor: pointer; &.is-activo { background: #efe9ff; color: $acento; } &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: -3px; } } }
+.ga-tabla { width: 100%; border-collapse: collapse; font-size: 13.5px; th { padding: 8px 6px; border-bottom: 1px solid $borde; font-size: 11.5px; font-weight: 700; text-align: left; text-transform: uppercase; color: $suave; } td { padding: 8px 6px; border-bottom: 1px solid $borde; overflow-wrap: anywhere; } }
+.ga-der { text-align: right !important; white-space: nowrap; }
+.ga-total { margin-top: 12px; text-align: right; strong { font-size: 18px; } }
+.ga-listo { padding: 20px 0; text-align: center; i { font-size: 38px; color: #1b7a4b; } h3 { margin: 10px 0 4px; font-size: 18px !important; } ul { margin: 14px 0 0; padding: 0; list-style: none; } }
+.ga-pie { gap: 10px; border-top: 1px solid $borde; }
+@media (max-width: 600px) { .ga-tarjeta { padding: 14px; } .ga-corte .ga-input { flex: 1 1 130px; } }

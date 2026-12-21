@@ -2,7 +2,9 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, In
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { DianExtraService } from '../dian-extra.service';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import Swal from 'sweetalert2';
+import { abrirFacturaAgrupada } from '../agrupadas/grouped-invoice-modal.component';
 import { IntegrationsService } from '../../integrations/integrations.service';
 import { InvoicingTrayService, TrayAction, TrayItem, TrayResponse, TrayView } from './invoicing-tray.service';
 
@@ -55,6 +57,7 @@ export class InvoicingTrayComponent implements OnInit, OnChanges {
     private router: Router,
     private traducir: TranslateService,
     private cdr: ChangeDetectorRef,
+    private modal: NgbModal,
   ) {}
 
   ngOnInit(): void { this.cargar(true); }
@@ -67,7 +70,7 @@ export class InvoicingTrayComponent implements OnInit, OnChanges {
   get nombreProveedor(): string { return (this.data && this.data.provider && this.data.provider.name) || ''; }
   get sinProveedor(): boolean { return !!this.data && !this.proveedor; }
   get conteo(): Record<string, number> { return (this.data && this.data.counts) || {}; }
-  get seleccionables(): TrayItem[] { return this.items.filter((i) => this.puede(i, 'invoice') || this.puede(i, 'retry')); }
+  get seleccionables(): TrayItem[] { return this.items.filter((i) => this.puede(i, 'invoice') || this.puede(i, 'retry') || this.puede(i, 'invoicePart')); }
   get todosSeleccionados(): boolean { const s = this.seleccionables; return s.length > 0 && s.every((i) => this.seleccion.has(i.orderId)); }
 
   cambiarVista(v: TrayView): void {
@@ -110,6 +113,11 @@ export class InvoicingTrayComponent implements OnInit, OnChanges {
   alternarTodos(): void {
     if (this.todosSeleccionados) this.seleccion.clear(); else this.seleccionables.forEach((i) => this.seleccion.add(i.orderId));
   }
+
+  /** Ticket 1281: los escogidos en una sola factura, o una parte de un pedido. */
+  get agrupables(): TrayItem[] { return this.items.filter((i) => this.seleccion.has(i.orderId) && this.puede(i, 'invoicePart')); }
+  async facturarJuntos(): Promise<void> { if (await abrirFacturaAgrupada(this.modal, this.agrupables.map((i) => i.orderId), { agrupar: 'producto' })) { this.seleccion.clear(); this.cargar(true); } }
+  async facturarParte(i: TrayItem): Promise<void> { if (await abrirFacturaAgrupada(this.modal, [i.orderId])) this.cargar(true); }
 
   abrirPedido(i: TrayItem): void { if (i.orderNumber) this.router.navigate(['/ventas/pedidos'], { queryParams: { buscar: i.orderNumber } }); }
   abrirFactura(i: TrayItem): void { if (i.invoice && i.invoice.number != null) this.openInvoice.emit(String(i.invoice.number)); }

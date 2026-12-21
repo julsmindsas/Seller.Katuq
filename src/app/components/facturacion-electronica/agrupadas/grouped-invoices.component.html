@@ -1,0 +1,26 @@
+<section class="ga-tarjeta">
+  <h2 class="ga-titulo">{{ 'facturacionElectronica.agrupadas.pestana' | translate }}</h2>
+  <p class="ga-texto">{{ 'facturacionElectronica.agrupadas.ayuda' | translate }}</p>
+  <div class="ga-aviso" *ngIf="error" role="alert">{{ error }}</div>
+  <div class="ga-carga" *ngIf="!grupos && !error" aria-busy="true"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i></div>
+  <ng-container *ngIf="grupos">
+    <article class="ga-fila es-borrador" *ngFor="let g of borradores"><div class="ga-fila-datos"><strong>{{ g.cliente }}</strong> · {{ g.total | copMoneda }}<div class="ga-menor">{{ 'facturacionElectronica.agrupadas.borradorDe' | translate:{ n: g.pedidos.length } }}: {{ pedidosDe(g) }}</div></div>
+      <button type="button" class="ga-btn" (click)="revisar(g)">{{ 'facturacionElectronica.agrupadas.revisar' | translate }}</button><button type="button" class="ga-btn es-sec" [disabled]="ocupado === g.id" (click)="descartar(g)">{{ 'facturacionElectronica.agrupadas.descartar' | translate }}</button></article>
+    <article class="ga-fila" *ngFor="let g of emitidas"><div class="ga-fila-datos"><strong>{{ g.numero || '—' }}</strong> · {{ g.cliente }} · {{ g.total | copMoneda }} <div class="ga-chip" [ngClass]="'es-' + g.estado">{{ 'facturacionElectronica.agrupadas.estado.' + g.estado | translate }}</div><div class="ga-menor">{{ g.creado | date:'dd/MM/yyyy HH:mm' }} · {{ pedidosDe(g) }}</div><div class="ga-menor ga-error" *ngIf="g.error">{{ g.error }}</div></div>
+      <button type="button" class="ga-btn es-sec" *ngIf="g.estado === 'unconfirmed' || g.estado === 'issuing'" [disabled]="ocupado === g.id" (click)="reintentar(g)">{{ 'facturacionElectronica.agrupadas.consultar' | translate }}</button><button type="button" class="ga-btn es-sec" *ngIf="g.estado === 'failed'" (click)="revisar(g)">{{ 'facturacionElectronica.agrupadas.revisar' | translate }}</button></article>
+    <div class="ga-vacio" *ngIf="!grupos.length"><i class="pi pi-clone" aria-hidden="true"></i><strong>{{ 'facturacionElectronica.agrupadas.vacio' | translate }}</strong><div>{{ 'facturacionElectronica.agrupadas.vacioAyuda' | translate }}</div></div>
+  </ng-container>
+</section>
+
+<section class="ga-tarjeta">
+  <h2 class="ga-titulo">{{ 'facturacionElectronica.agrupadas.cortes' | translate }}</h2>
+  <p class="ga-texto">{{ 'facturacionElectronica.agrupadas.cortesAyuda' | translate }}</p>
+  <div class="ga-corte" *ngFor="let c of cortes; let i = index"><div class="ga-corte-nombre"><strong>{{ c.nombre || c.documento }}</strong><div class="ga-menor">{{ c.documento }}</div></div>
+    <select class="ga-input" [(ngModel)]="c.frecuencia" (ngModelChange)="ajustar(c)" [attr.aria-label]="'facturacionElectronica.agrupadas.frecuencia' | translate"><option value="semanal">{{ 'facturacionElectronica.agrupadas.semanal' | translate }}</option><option value="quincenal">{{ 'facturacionElectronica.agrupadas.quincenal' | translate }}</option><option value="mensual">{{ 'facturacionElectronica.agrupadas.mensual' | translate }}</option></select>
+    <select class="ga-input" *ngIf="c.frecuencia === 'semanal'" [(ngModel)]="c.dia" [attr.aria-label]="'facturacionElectronica.agrupadas.dia' | translate"><option *ngFor="let d of dias" [ngValue]="d">{{ 'facturacionElectronica.agrupadas.semana.' + d | translate }}</option></select>
+    <select class="ga-input" *ngIf="c.frecuencia === 'mensual'" [(ngModel)]="c.dia" [attr.aria-label]="'facturacionElectronica.agrupadas.dia' | translate"><option *ngFor="let d of diasMes" [ngValue]="d">{{ d === 31 ? ('facturacionElectronica.agrupadas.ultimoDia' | translate) : ('facturacionElectronica.agrupadas.diaN' | translate:{ d: d }) }}</option></select>
+    <select class="ga-input" [(ngModel)]="c.agrupar" [attr.aria-label]="'facturacionElectronica.agrupadas.renglones' | translate"><option value="producto">{{ 'facturacionElectronica.agrupadas.porProducto' | translate }}</option><option value="pedido">{{ 'facturacionElectronica.agrupadas.porPedido' | translate }}</option></select>
+    <button type="button" class="ga-enlace" (click)="quitar(c)">{{ 'facturacionElectronica.agrupadas.quitar' | translate }}</button></div>
+  <div class="ga-barra"><select class="ga-input" [(ngModel)]="nuevo" (ngModelChange)="agregar()" [attr.aria-label]="'facturacionElectronica.agrupadas.agregarCliente' | translate"><option value="">{{ 'facturacionElectronica.agrupadas.agregarCliente' | translate }}</option><option *ngFor="let c of disponibles" [value]="c.documento">{{ c.nombre || c.documento }} · {{ c.documento }}</option></select>
+    <button type="button" class="ga-btn" [disabled]="!cambio || ocupado === 'cortes'" (click)="guardar()">{{ 'facturacionElectronica.agrupadas.guardar' | translate }}</button><button type="button" class="ga-btn es-sec" *ngIf="cortes.length && !cambio" [disabled]="!!ocupado" (click)="armar()">{{ 'facturacionElectronica.agrupadas.armarAhora' | translate }}</button></div>
+</section>

@@ -1,0 +1,37 @@
+<div class="modal-header ga-cabeza"><h2 class="ga-titulo">{{ (orderIds.length > 1 ? 'facturacionElectronica.agrupadas.tituloVarios' : 'facturacionElectronica.agrupadas.tituloParte') | translate:{ n: orderIds.length } }}</h2><button type="button" class="ga-cerrar" (click)="modal.close(!!lista)" [attr.aria-label]="'comun.cerrar' | translate"><i class="pi pi-times" aria-hidden="true"></i></button></div>
+<div class="modal-body ga-cuerpo">
+  <div class="ga-listo" *ngIf="lista as f; else revisar" role="status">
+    <i class="pi pi-check-circle" aria-hidden="true"></i><h3>{{ 'facturacionElectronica.agrupadas.salio' | translate:{ numero: f.numero } }}</h3>
+    <div>{{ f.total | copMoneda }}</div>
+    <ul><li *ngFor="let p of f.pedidos">{{ p.nroPedido }} · {{ p.valor | copMoneda }} · {{ (p.completo ? 'facturacionElectronica.agrupadas.completo' : 'facturacionElectronica.agrupadas.parcial') | translate }}</li></ul>
+  </div>
+  <ng-template #revisar>
+    <div class="ga-aviso" *ngIf="error" role="alert">{{ error }}</div>
+    <div class="ga-carga" *ngIf="cargando && !previa" aria-busy="true"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i></div>
+    <ng-container *ngIf="previa as v">
+      <div class="ga-cliente"><strong>{{ v.cliente.nombre || v.cliente.documento }}</strong><div>{{ v.cliente.documento }} · {{ (v.credito ? 'facturacionElectronica.invoiceComposer.aCredito' : 'facturacionElectronica.invoiceComposer.deContado') | translate }}</div></div>
+
+      <label class="ga-opcion" *ngIf="orderIds.length > 1"><input type="checkbox" [(ngModel)]="porCantidad" (ngModelChange)="ver()"> {{ 'facturacionElectronica.agrupadas.escogerCantidades' | translate }}</label>
+      <section class="ga-pedido" *ngFor="let o of v.pedidos">
+        <div class="ga-pedido-cabeza"><strong>{{ o.nroPedido }}</strong><div>{{ 'facturacionElectronica.agrupadas.porFacturar' | translate }} {{ o.porFacturar | copMoneda }}<ng-container *ngIf="o.facturado > 0"> · {{ 'facturacionElectronica.agrupadas.yaFacturado' | translate }} {{ o.facturado | copMoneda }}</ng-container></div><button type="button" class="ga-enlace" *ngIf="orderIds.length > 1" (click)="quitar(o.orderId)">{{ 'facturacionElectronica.agrupadas.quitar' | translate }}</button></div>
+        <div class="ga-menor" *ngFor="let f of o.facturas">{{ 'facturacionElectronica.agrupadas.enFactura' | translate:{ numero: f.numero || '…' } }} · {{ f.valor | copMoneda }}</div>
+        <ng-container *ngIf="porCantidad && cantidades[o.orderId]">
+          <div class="ga-linea" *ngFor="let l of o.lineas"><div class="ga-linea-nombre">{{ l.titulo }}<div class="ga-menor">{{ 'facturacionElectronica.agrupadas.quedan' | translate:{ pendiente: l.pendiente, total: l.cantidad } }} · {{ l.valorUnidad | copMoneda }}</div></div>
+            <input type="number" class="ga-input" min="0" [max]="l.pendiente" step="any" [disabled]="!l.pendiente" [class.is-mal]="pasada(o, l.i, l.pendiente)" [(ngModel)]="cantidades[o.orderId][l.i]" (ngModelChange)="cambio()" [attr.aria-label]="('facturacionElectronica.agrupadas.cantidad' | translate) + ' ' + l.titulo"></div>
+          <div class="ga-menor" *ngIf="o.envioPendiente">{{ 'facturacionElectronica.agrupadas.conEnvio' | translate:{ valor: (o.envio | copMoneda) } }}</div>
+        </ng-container>
+      </section>
+
+      <div class="ga-campo" *ngIf="orderIds.length > 1"><div class="ga-rotulo">{{ 'facturacionElectronica.agrupadas.renglones' | translate }}</div>
+        <div class="ga-segmento" role="group"><button type="button" [class.is-activo]="agrupar === 'pedido'" [attr.aria-pressed]="agrupar === 'pedido'" (click)="agrupar = 'pedido'; ver()">{{ 'facturacionElectronica.agrupadas.porPedido' | translate }}</button><button type="button" [class.is-activo]="agrupar === 'producto'" [attr.aria-pressed]="agrupar === 'producto'" (click)="agrupar = 'producto'; ver()">{{ 'facturacionElectronica.agrupadas.porProducto' | translate }}</button></div></div>
+      <table class="ga-tabla"><thead><tr><th>{{ 'facturacionElectronica.agrupadas.producto' | translate }}</th><th class="ga-der">{{ 'facturacionElectronica.agrupadas.cantidad' | translate }}</th><th class="ga-der">{{ 'facturacionElectronica.agrupadas.sinIva' | translate }}</th><th class="ga-der">IVA</th></tr></thead>
+        <tbody><tr *ngFor="let r of v.renglones"><td>{{ r.titulo }}</td><td class="ga-der">{{ r.cantidad }}</td><td class="ga-der">{{ r.unitario | copMoneda }}</td><td class="ga-der">{{ r.iva }}%</td></tr></tbody></table>
+      <div class="ga-total"><div *ngIf="v.envio > 0">{{ 'facturacionElectronica.agrupadas.envio' | translate }} {{ v.envio | copMoneda }}</div><strong>{{ 'facturacionElectronica.agrupadas.total' | translate }} {{ v.total | copMoneda }}</strong></div>
+      <div class="ga-campo"><label class="ga-rotulo" for="ga-obs">{{ 'facturacionElectronica.agrupadas.observaciones' | translate }}</label><input id="ga-obs" class="ga-input ga-ancho" maxlength="300" [(ngModel)]="observaciones"></div>
+    </ng-container>
+  </ng-template>
+</div>
+<div class="modal-footer ga-pie">
+  <ng-container *ngIf="!lista; else cerrar"><button type="button" class="ga-btn es-sec" [disabled]="enviando" (click)="modal.dismiss()">{{ 'facturacionElectronica.bandeja.ahoraNo' | translate }}</button><button type="button" class="ga-btn" [disabled]="!valida || cargando || enviando || (!!error && !previa)" (click)="emitir()">{{ (enviando ? 'facturacionElectronica.agrupadas.emitiendo' : 'facturacionElectronica.agrupadas.emitir') | translate }}</button></ng-container>
+  <ng-template #cerrar><button type="button" class="ga-btn" (click)="modal.close(true)">{{ 'comun.entendido' | translate }}</button></ng-template>
+</div>

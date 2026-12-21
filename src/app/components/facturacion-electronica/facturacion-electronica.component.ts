@@ -19,7 +19,7 @@ import { TranslateService } from '@ngx-translate/core';
 type DianDocumentType = 'invoice' | 'creditNote' | 'debitNote' | 'supportDocument' | 'supportAdjustment' | 'posTicket';
 type DianStatus = 'accepted' | 'rejected' | 'failed' | string;
 type DianStatusGroup = 'accepted' | 'rejected' | 'pending';
-type DashboardTab = 'tray' | 'documents' | 'invoice' | 'compose' | 'guide' | 'received' | 'support' | 'pos' | 'enablement' | 'recurring';
+type DashboardTab = 'tray' | 'documents' | 'invoice' | 'compose' | 'guide' | 'received' | 'support' | 'pos' | 'enablement' | 'recurring' | 'grouped';
 
 interface DianDocument {
   id?: string;
@@ -200,6 +200,7 @@ export class FacturacionElectronicaComponent implements OnInit, OnDestroy {
     // vista de detalle por documento, y fabricarle una para esto sería un
     // módulo nuevo. La lista filtrada muestra lo mismo que se necesita ver.
     this.route.queryParamMap.pipe(takeUntil(this.destroy$)).subscribe((params) => {
+      if (params.get('vista') === 'agrupadas') this.selectTab('grouped');
       const documento = (params.get('documento') || '').trim();
       if (!documento) return;
       this.statusFilter = 'all';

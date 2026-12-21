@@ -5,7 +5,7 @@ import { BaseService } from '../../../shared/services/base.service';
 
 export type TrayView = 'toInvoice' | 'toReinvoice' | 'inProgress' | 'invoiced' | 'voided' | 'posWithoutDocument';
 export type TrayState = 'pending' | 'sending' | 'accepted' | 'rejected' | 'providerError' | 'voided';
-export type TrayAction = 'invoice' | 'retry' | 'reinvoice' | 'creditNote' | 'verify' | 'completeEmail' | 'openOrder' | 'openInvoice' | 'reinvoiceWithNote' | 'posTicket' | 'markNoInvoice' | 'unmarkNoInvoice' | 'retryQueue' | 'convertPosTicket';
+export type TrayAction = 'invoice' | 'retry' | 'reinvoice' | 'creditNote' | 'verify' | 'completeEmail' | 'openOrder' | 'openInvoice' | 'reinvoiceWithNote' | 'posTicket' | 'markNoInvoice' | 'unmarkNoInvoice' | 'retryQueue' | 'convertPosTicket' | 'invoicePart';
 
 export interface TrayItem {
   orderId: string;
@@ -17,6 +17,8 @@ export interface TrayItem {
   requestedByCustomer?: boolean;
   noInvoiceRequested?: boolean;
   requestedAt?: string | null;
+  /** Ticket 1281: lo ya facturado de este pedido en otras facturas. */
+  invoicedAmount?: number;
   state: TrayState;
   uncertain?: boolean;
   reasons: { code: string; message: string; detail?: string | null }[];

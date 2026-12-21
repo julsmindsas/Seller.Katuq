@@ -1222,6 +1222,8 @@
     "cuentaCliente.estado.",
     "cuentaCliente.resultado.",
     "formasPago.dian.",
+    "facturacionElectronica.agrupadas.estado.",
+    "facturacionElectronica.agrupadas.semana.",
     "notificaciones.bandeja.colas.dia.",
     "notificaciones.bandeja.catalogos.etiquetas.colores.",
     "notificaciones.bandeja.informes.estado."

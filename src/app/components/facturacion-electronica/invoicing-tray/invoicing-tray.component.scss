@@ -17,7 +17,7 @@ $acento: #5F3FE0; $tinta: #211F3A; $suave: #8a86a8; $lila: #f4f1ff; $borde: #e4d
 .bj-nota { color: $suave; font-size: .8rem; margin: 0 0 10px; letter-spacing: normal; }
 .bj-aviso { display: flex; align-items: center; gap: 10px; border-radius: 11px; padding: 10px 14px; margin-bottom: 12px; font-size: .88rem;
   &--error { background: #fdecec; color: #a12b2b; } &--info { background: $lila; color: $acento; } span { flex: 1; } }
-.bj-barra { margin-bottom: 10px; }
+.bj-barra { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .bj-carga, .bj-vacio { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 36px 0; color: $suave; text-align: center;
   i { font-size: 1.6rem; color: $acento; } strong { color: $tinta; font-weight: 600; } }
 .bj-envoltura { overflow-x: auto; }
@@ -39,4 +39,4 @@ $acento: #5F3FE0; $tinta: #211F3A; $suave: #8a86a8; $lila: #f4f1ff; $borde: #e4d
 .bj-mas { text-align: center; margin-top: 14px; }
 @media (max-width: 600px) { .bj-tarjeta { padding: 12px; } .bj-cabeza { flex-direction: column; } }
 
-.bj-marca { display: inline-block; margin-top: 4px; background: $lila; color: $acento; border-radius: 20px; padding: 2px 9px; font-size: .72rem; font-weight: 600; letter-spacing: normal; }
+.bj-sello { display: inline-block; margin-top: 4px; background: $lila; color: $acento; border-radius: 20px; padding: 2px 9px; font-size: .72rem; font-weight: 600; letter-spacing: normal; }

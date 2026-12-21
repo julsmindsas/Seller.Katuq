@@ -34,6 +34,7 @@
     <button type="button" class="bj-boton" [disabled]="!seleccion.size || procesandoLote" (click)="facturarSeleccion()">
       <i class="pi pi-send"></i> {{ 'facturacionElectronica.bandeja.facturarSeleccion' | translate }}<ng-container *ngIf="seleccion.size"> ({{ seleccion.size }})</ng-container>
     </button>
+    <button type="button" class="bj-boton bj-boton--sec" *ngIf="canConfigure && agrupables.length > 1" [disabled]="procesandoLote" (click)="facturarJuntos()"><i class="pi pi-clone"></i> {{ 'facturacionElectronica.agrupadas.enUna' | translate:{ n: agrupables.length } }}</button>
   </div>
 
   <div class="bj-carga" *ngIf="cargando && !items.length"><i class="pi pi-spin pi-spinner"></i> {{ 'facturacionElectronica.bandeja.cargando' | translate }}</div>
@@ -61,16 +62,16 @@
       <tbody>
         <tr *ngFor="let i of items; trackBy: trackItem">
           <td class="bj-marca" *ngIf="view === 'toInvoice' || view === 'toReinvoice'">
-            <input type="checkbox" *ngIf="puede(i, 'invoice') || puede(i, 'retry')" [checked]="seleccion.has(i.orderId)" (change)="alternar(i)" [attr.aria-label]="i.orderNumber" />
+            <input type="checkbox" *ngIf="puede(i, 'invoice') || puede(i, 'retry') || puede(i, 'invoicePart')" [checked]="seleccion.has(i.orderId)" (change)="alternar(i)" [attr.aria-label]="i.orderNumber" />
           </td>
           <td>
             <a href="#" class="bj-enlace" (click)="$event.preventDefault(); abrirPedido(i)">{{ i.orderNumber || '—' }}</a>
             <small>{{ i.createdAt | date:'dd/MM/yyyy' }}</small>
-            <span class="bj-marca" *ngIf="i.noInvoiceRequested">{{ 'facturacionElectronica.pos.sinFactura' | translate }}</span>
-            <span class="bj-marca" *ngIf="i.requestedByCustomer">{{ 'facturacionElectronica.bandeja.pidioCliente' | translate }}</span>
+            <span class="bj-sello" *ngIf="i.noInvoiceRequested">{{ 'facturacionElectronica.pos.sinFactura' | translate }}</span>
+            <span class="bj-sello" *ngIf="i.requestedByCustomer">{{ 'facturacionElectronica.bandeja.pidioCliente' | translate }}</span>
           </td>
           <td>{{ i.customer.name || '—' }}<small *ngIf="i.customer.documentMasked">{{ i.customer.documentMasked }}</small></td>
-          <td class="bj-der">{{ dinero(i.total) }}</td>
+          <td class="bj-der">{{ dinero(i.total) }}<small *ngIf="i.invoicedAmount">{{ 'facturacionElectronica.agrupadas.yaFacturado' | translate }} {{ dinero(i.invoicedAmount) }}</small></td>
           <td>
             <span class="bj-etiqueta bj-etiqueta--{{ i.state }}">{{ etiquetaEstado(i.state) }}</span>
             <small class="bj-motivo" *ngFor="let r of i.reasons">{{ r.message }}</small>
@@ -82,6 +83,7 @@
           </td>
           <td class="bj-der bj-acciones">
             <button type="button" class="bj-boton bj-boton--chico" *ngIf="puede(i, 'invoice')" [disabled]="enviando.has(i.orderId) || procesandoLote" (click)="facturar(i)">{{ 'facturacionElectronica.bandeja.facturar' | translate }}</button>
+            <button type="button" class="bj-boton bj-boton--chico bj-boton--sec" *ngIf="puede(i, 'invoicePart') && canConfigure" [disabled]="enviando.has(i.orderId) || procesandoLote" (click)="facturarParte(i)">{{ (i.invoicedAmount ? 'facturacionElectronica.agrupadas.elResto' : 'facturacionElectronica.agrupadas.unaParte') | translate }}</button>
             <button type="button" class="bj-boton bj-boton--chico" *ngIf="puede(i, 'retry')" [disabled]="enviando.has(i.orderId) || procesandoLote" (click)="facturar(i)">{{ 'facturacionElectronica.bandeja.reintentar' | translate }}</button>
             <button type="button" class="bj-boton bj-boton--chico" *ngIf="puede(i, 'posTicket') && canConfigure" [disabled]="enviando.has(i.orderId) || procesandoLote" (click)="tiquetePos(i)">{{ 'facturacionElectronica.pos.emitir' | translate }}</button>
             <button type="button" class="bj-boton bj-boton--chico bj-boton--sec" *ngIf="(puede(i, 'markNoInvoice') || puede(i, 'unmarkNoInvoice')) && canConfigure" [disabled]="enviando.has(i.orderId)" (click)="alternarSinFactura(i)">{{ (i.noInvoiceRequested ? 'facturacionElectronica.pos.deshacerSinFactura' : 'facturacionElectronica.pos.sinFactura') | translate }}</button>
