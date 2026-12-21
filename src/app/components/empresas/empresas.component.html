@@ -1,18 +1,13 @@
 <!-- ══════════════════════════════════════════════════════════════════════════
-     Esta pantalla tiene DOS caras según quién entra, y es a propósito: es un
-     solo sitio para "configurar la empresa", no dos pantallas que se parecen.
+     «Mi empresa»: los datos y el Modo de precios del comercio.
 
-     · Julsmind (dueño de la plataforma) → la CONSOLA: todas las empresas que
-       usan Katuq, con sus métricas. NO ve "Modo de precios": Katuq vende planes
-       y servicios, no productos, así que ese ajuste no le aplica.
-     · Cualquier otro comercio → SU configuración: sus datos y su Modo de
-       precios, que es el que decide cómo le cobra a sus clientes.
+     Julsmind (dueño de la plataforma) no se queda aquí: desde D-856 su consola
+     de empresas vive en `/plataforma/cuentas`, junto a las métricas, y esta
+     pantalla lo lleva allá sin pintar nada.
 
-     Las dos con el estilo del registro (D-383): pastilla + título grande,
-     paneles planos con borde lila, Geometr415 en títulos y botones.
+     Estilo del registro (D-383): pastilla + título grande, paneles planos con
+     borde lila, Geometr415 en títulos y botones.
      ══════════════════════════════════════════════════════════════════════ -->
-<app-consola-plataforma *ngIf="isJulsmind && !resolviendoConsola"></app-consola-plataforma>
-
 <div class="em" *ngIf="!isJulsmind && !resolviendoConsola">
 
   <header class="em-head">

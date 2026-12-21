@@ -1,53 +1,32 @@
 <div class="consola">
 
-  <!-- Encabezado -->
+  <!-- Encabezado. D-856: la consola vive dentro de `/plataforma`, que pone el título y las pestañas; aquí
+       queda una barra corta con lo propio de esta parte (cuándo se calcularon los datos, actualizar, crear). -->
   <header class="consola-head">
-    <div>
-      <span class="consola-eyebrow">{{ 'empresas.consolaPlataforma.plataformaKatuq' | translate }}</span>
-      <h1 class="consola-titulo">{{ 'empresas.consolaPlataforma.consolaDe' | translate }} <span>{{ 'empresas.consolaPlataforma.plataforma' | translate }}</span></h1>
-      <p class="consola-sub">
-        {{ 'empresas.consolaPlataforma.lasEmpresasQueUsanKatuq' | translate }}
-        <span class="sello" *ngIf="generadoEn && !cargando">{{ 'empresas.consolaPlataforma.datos' | translate:{generadoEn: (antiguedad(generadoEn))} }}</span>
-      </p>
-    </div>
+    <p class="consola-sub">
+      <span class="consola-sub__texto">{{ (vista === 'cobros' ? 'empresas.consolaPlataforma.subCobrosDelMes' : 'empresas.consolaPlataforma.subCuentas') | translate }}</span>
+      <span class="sello" *ngIf="vista === 'empresas' && generadoEn && !cargando">{{ 'empresas.consolaPlataforma.datos' | translate:{generadoEn: (antiguedad(generadoEn))} }}</span>
+    </p>
     <div class="head-acciones">
-      <!-- Dos oficios, una pantalla: administrar empresas y cobrarles. -->
-      <div class="vista-switch" role="tablist">
-        <button type="button" role="tab" [class.activa]="vista === 'empresas'"
-                (click)="cambiarVista('empresas')">{{ 'empresas.consolaPlataforma.empresas2' | translate }}</button>
-        <button type="button" role="tab" [class.activa]="vista === 'cobros'"
-                (click)="cambiarVista('cobros')">{{ 'empresas.consolaPlataforma.cobrosDelMes' | translate }}</button>
-        <button type="button" role="tab" [class.activa]="vista === 'pauta'"
-                (click)="cambiarVista('pauta')"
-                [title]="'empresas.consolaPlataforma.registrosYVendedoresActivosPor' | translate">{{ 'empresas.consolaPlataforma.pauta' | translate }}</button>
-        <button type="button" role="tab" [class.activa]="vista === 'constructor'"
-                (click)="cambiarVista('constructor')"
-                [title]="'empresas.consolaPlataforma.sitiosVentasDeLasWebs' | translate">{{ 'empresas.consolaPlataforma.constructorWeb' | translate }}</button>
-      </div>
-
-      <a class="btn-refrescar btn-nueva-consola" *ngIf="mostrarNuevaConsola" routerLink="/plataforma">
-        <i class="fa fa-line-chart"></i> {{ 'empresas.consolaPlataforma.nuevaConsola' | translate }}
-      </a>
-
-      <button type="button" class="btn-refrescar" (click)="refrescar()" [disabled]="cargando"
+      <button type="button" class="btn-refrescar" (click)="refrescar()" [disabled]="cargando || cargandoCobros"
               [title]="'empresas.consolaPlataforma.vuelveACalcularLasMetricas' | translate">
         <i class="fa" [ngClass]="cargando ? 'fa-spinner fa-spin' : 'fa-refresh'"></i>
         {{ cargando ? (recalculando ? ('empresas.consolaPlataforma.recalculando' | translate) : ('comun.cargando' | translate)) : ('empresas.consolaPlataforma.actualizar' | translate) }}
       </button>
-      <button type="button" class="btn-primario" (click)="crearEmpresa()">
+      <button type="button" class="btn-primario" *ngIf="vista === 'empresas'" (click)="crearEmpresa()">
         <i class="fa fa-plus"></i> {{ 'empresas.consolaPlataforma.crearEmpresa' | translate }}
       </button>
     </div>
   </header>
 
-  <!-- D-700 (E-8): mientras conviven las dos consolas, esta dice que sus cifras no son las oficiales. -->
-  <div class="aviso-no-oficial" role="note" *ngIf="mostrarNuevaConsola">
+  <!-- D-700 (E-8): estas cifras usan el universo antiguo; las oficiales están en Resumen y Cobros. -->
+  <div class="aviso-no-oficial" role="note">
     <i class="fa fa-info-circle"></i>
     <p>{{ 'empresas.consolaPlataforma.cifrasNoOficiales' | translate }}</p>
   </div>
 
   <!-- Error: se muestra como error, nunca se rellena con datos de ejemplo -->
-  <div class="aviso-error" *ngIf="error && !cargando">
+  <div class="aviso-error" *ngIf="vista === 'empresas' && error && !cargando">
     <i class="fa fa-exclamation-triangle"></i>
     <div>
       <strong>{{ 'empresas.consolaPlataforma.noSePudieronCargarLos' | translate }}</strong>
@@ -57,7 +36,7 @@
   </div>
 
   <!-- Cargando -->
-  <div class="cargando" *ngIf="cargando">
+  <div class="cargando" *ngIf="vista === 'empresas' && cargando">
     <i class="fa fa-spinner fa-spin"></i>
     <span *ngIf="!recalculando">{{ 'empresas.consolaPlataforma.calculandoElPanoramaDeLa' | translate }}</span>
     <span *ngIf="recalculando">{{ 'empresas.consolaPlataforma.recalculandoTodasLasEmpresasSin' | translate }}</span>
@@ -1568,10 +1547,5 @@
 
     </ng-container>
   </ng-container>
-
-  <app-pauta-campanas *ngIf="vista === 'pauta'"></app-pauta-campanas>
-  <!-- Ticket 1246 -->
-  <app-constructor-metricas *ngIf="vista === 'constructor'"></app-constructor-metricas>
-
 
 </div>

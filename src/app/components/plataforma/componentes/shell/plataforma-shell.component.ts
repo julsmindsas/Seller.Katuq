@@ -6,7 +6,6 @@ import { PlataformaService } from '../../servicios/plataforma.service';
 import { PlataformaContextoService } from '../../servicios/plataforma-contexto.service';
 import { Definicion } from '../../plataforma.tipos';
 import { TEXTOS } from '../../plataforma.textos';
-import { olvidarConsolaVieja } from '../../logica/consola-por-defecto';
 
 type Mensaje = { tipo: 'ok' | 'warn' | 'error'; texto: string } | null;
 
@@ -20,7 +19,11 @@ type Mensaje = { tipo: 'ok' | 'warn' | 'error'; texto: string } | null;
   templateUrl: './plataforma-shell.component.html',
   styleUrls: ['./plataforma-shell.component.scss'],
   encapsulation: ViewEncapsulation.None,
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  // D-856: Default y no OnPush. El marco aloja en su `router-outlet` las pantallas que vienen de la consola
+  // anterior (Cuentas y planes, Cobros del mes, Registros por campaña, Sitios web), que no avisan sus cambios con
+  // `markForCheck`; con el marco en OnPush se quedaban en «Cargando…». Las pantallas propias del módulo siguen en
+  // OnPush, así que se revisan solo cuando cambian.
+  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class PlataformaShellComponent implements OnInit, OnDestroy {
   readonly textos = TEXTOS;
@@ -28,13 +31,17 @@ export class PlataformaShellComponent implements OnInit, OnDestroy {
     { ruta: 'resumen', rotulo: TEXTOS.pestanas.resumen },
     { ruta: 'tendencias', rotulo: TEXTOS.pestanas.tendencias },
     { ruta: 'comercios', rotulo: TEXTOS.pestanas.comercios },
+    { ruta: 'cuentas', rotulo: TEXTOS.pestanas.cuentas },
     { ruta: 'segmentos', rotulo: TEXTOS.pestanas.segmentos },
     { ruta: 'cobros', rotulo: TEXTOS.pestanas.cobros },
+    { ruta: 'cobros-del-mes', rotulo: TEXTOS.pestanas.cobrosDelMes },
     { ruta: 'adopcion', rotulo: TEXTOS.pestanas.adopcion },
     { ruta: 'calidad', rotulo: TEXTOS.pestanas.calidad },
     { ruta: 'sugerencias', rotulo: TEXTOS.pestanas.sugerencias },
     { ruta: 'senales', rotulo: TEXTOS.pestanas.senales },
     { ruta: 'excluidas', rotulo: TEXTOS.pestanas.excluidas },
+    { ruta: 'registros-pauta', rotulo: TEXTOS.pestanas.registrosPauta },
+    { ruta: 'sitios-web', rotulo: TEXTOS.pestanas.sitiosWeb },
   ];
   esOperador = false;
   vista: 'creacion' | 'entrega' = 'creacion';
@@ -53,7 +60,6 @@ export class PlataformaShellComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    olvidarConsolaVieja(); // volver a la consola nueva borra la salida recordada de la vieja
     this.servicio.me().pipe(takeUntil(this.fin$)).subscribe({
       next: (r) => { this.esOperador = !!(r && r.datos && r.datos.esOperador); this.cd.markForCheck(); },
       error: () => { this.esOperador = false; },

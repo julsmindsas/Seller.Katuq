@@ -2,6 +2,10 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
 import { ReportVizModule } from '../../shared/report-viz/report-viz.module';
+import { ConsolaCuentasModule } from '../empresas/consola/consola-cuentas.module';
+import { ConsolaPlataformaComponent } from '../empresas/consola/consola-plataforma.component';
+import { PautaCampanasComponent } from '../empresas/consola/pauta-campanas/pauta-campanas.component';
+import { ConstructorMetricasComponent } from '../empresas/consola/constructor-metricas/constructor-metricas.component';
 import { PlataformaContextoService } from './servicios/plataforma-contexto.service';
 import { CopPipe, FechaCoPipe, MetricaPipe } from './pipes/plataforma.pipes';
 import { PlataformaShellComponent } from './componentes/shell/plataforma-shell.component';
@@ -57,13 +61,18 @@ const rutas: Routes = [
       { path: 'sugerencias', component: SugerenciasComponent },
       { path: 'senales', component: SenalesComponent },
       { path: 'excluidas', component: CuentasExcluidasComponent },
+      // D-856: lo que solo tenía la consola anterior (`/empresas` de Julsmind) vive aquí, sin cambiar su lógica.
+      { path: 'cuentas', component: ConsolaPlataformaComponent, data: { vista: 'empresas' } },
+      { path: 'cobros-del-mes', component: ConsolaPlataformaComponent, data: { vista: 'cobros' } },
+      { path: 'registros-pauta', component: PautaCampanasComponent },
+      { path: 'sitios-web', component: ConstructorMetricasComponent },
       { path: '**', redirectTo: 'resumen' },
     ],
   },
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule.forChild(rutas), ReportVizModule],
+  imports: [CommonModule, RouterModule.forChild(rutas), ReportVizModule, ConsolaCuentasModule],
   declarations: [
     CopPipe, FechaCoPipe, MetricaPipe,
     PlataformaShellComponent, AvisoDefinicionComponent, ResumenComponent, KpiSeccionComponent,

@@ -9,7 +9,7 @@ import { fechaCo, textoONulo, textoSiNo } from '../../logica/formato';
 @Component({
   selector: 'app-ficha-identidad',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: ['.pl-acciones-ficha { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--ds-line-soft); }'],
+  styles: ['.pl-acciones-ficha { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--ds-line-soft); }', '.pl-acciones-ficha a.cfg-btn { letter-spacing: normal; text-decoration: none; display: inline-flex; align-items: center; }'],
   template: `
     <section class="cfg-card" aria-label="Identidad">
       <h2 class="cfg-card__titulo">{{ textos.ficha.secciones.identidad }}</h2>
@@ -30,9 +30,12 @@ import { fechaCo, textoONulo, textoSiNo } from '../../logica/formato';
         <div><dt>Primer pago</dt><dd>{{ conversion(perfil['conversionAPago']) }}</dd></div>
       </dl>
       <p class="cfg-aviso cfg-aviso--warn" *ngIf="perfil['calidad']?.length">Calidad de datos: {{ perfil['calidad'].join(', ') }}</p>
-      <div class="pl-acciones-ficha" *ngIf="esOperador">
-        <button type="button" class="cfg-btn cfg-btn--sec" (click)="dialogoTipo = true">{{ textos.cuentas.tipoBoton }}</button>
-        <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="perfil['admiteMotivoBaja']" (click)="dialogoBaja = true">{{ perfil['bajaMotivo'] ? textos.cuentas.bajaCorregir : textos.cuentas.bajaBoton }}</button>
+      <div class="pl-acciones-ficha">
+        <a class="cfg-btn" [routerLink]="['/plataforma', 'cuentas']" [queryParams]="{ q: perfil['nomComercial'] || perfil['nombre'] || null, abrir: docId }" [attr.title]="textos.ficha.administrarCuentaAyuda">{{ textos.ficha.administrarCuenta }}</a>
+        <ng-container *ngIf="esOperador">
+          <button type="button" class="cfg-btn cfg-btn--sec" (click)="dialogoTipo = true">{{ textos.cuentas.tipoBoton }}</button>
+          <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="perfil['admiteMotivoBaja']" (click)="dialogoBaja = true">{{ perfil['bajaMotivo'] ? textos.cuentas.bajaCorregir : textos.cuentas.bajaBoton }}</button>
+        </ng-container>
       </div>
     </section>
 

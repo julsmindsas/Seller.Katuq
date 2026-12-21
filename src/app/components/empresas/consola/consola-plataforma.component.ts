@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
 import Swal from 'sweetalert2';
@@ -28,8 +28,6 @@ import { escaparHtml } from '../../../shared/utils/escapar-html';
 import { mensajeErrorInforme, periodoMesAnterior, validarPeriodo } from '../../../shared/utils/informe-ejecutivo';
 
 import { TranslateService } from '@ngx-translate/core';
-import { esPlataformaKatuq } from '../../../modules/marketing/guards/plataforma.guard';
-import { PlataformaService } from '../../plataforma/servicios/plataforma.service';
 /** Filtros de la pestaña de cobros. Cada tarjeta enciende el suyo. */
 type FiltroCobros = 'todas' | 'aCobrar' | 'sinTarjeta' | 'vencidas' | 'cortesia';
 
@@ -115,10 +113,6 @@ const ESCALONES = [
   styleUrls: ['./consola-plataforma.component.scss'],
 })
 export class ConsolaPlataformaComponent implements OnInit, OnDestroy {
-  /** D-700: el enlace a la nueva consola solo se ofrece a quien puede abrirla (el servidor decide de verdad). */
-  readonly puedeVerNuevaConsola = esPlataformaKatuq();
-  /** Se enciende solo si el servidor dice que la nueva consola ya está habilitada (`consolaNuevaPorDefecto`). */
-  mostrarNuevaConsola = false;
   cargando = false;
   error = '';
 
@@ -159,6 +153,8 @@ export class ConsolaPlataformaComponent implements OnInit, OnDestroy {
 
   // Filtros
   busqueda = '';
+  /** D-856: la ficha 360 manda el docId del comercio para dejarlo abierto al llegar (`?abrir=`). Se usa una vez. */
+  private abrirDocId: string | null = null;
   filtroEstado: FiltroEstado = 'todas';
   /**
    * Filtro por escalón de precio, INDEPENDIENTE del de estado.
@@ -236,7 +232,7 @@ export class ConsolaPlataformaComponent implements OnInit, OnDestroy {
    * empresas y cobrarles. Comparten los mismos datos, así que viven en la misma
    * pantalla en vez de en dos módulos que se desincronizan.
    */
-  vista: 'empresas' | 'cobros' | 'pauta' | 'constructor' = 'empresas';
+  vista: 'empresas' | 'cobros' = 'empresas';
 
   // ── Sugerencias de los clientes ─────────────────────────────────────────
   //
@@ -297,15 +293,21 @@ export class ConsolaPlataformaComponent implements OnInit, OnDestroy {
     private dataStoreService: DataStoreService,
     private router: Router,
     private translate: TranslateService,
-    private plataforma: PlataformaService
+    private ruta: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
-    if (this.puedeVerNuevaConsola) {
-      this.plataforma.me().pipe(takeUntil(this.destroy$)).subscribe({
-        next: (r) => { this.mostrarNuevaConsola = !!(r && r.datos && r.datos.banderas && r.datos.banderas['consolaNuevaPorDefecto']); },
-        error: () => { this.mostrarNuevaConsola = false; },
-      });
+    // D-856: vive dentro de `/plataforma`; la ruta dice qué parte se ve (`cuentas` o `cobros-del-mes`) y la
+    // ficha 360 puede abrirla ya buscando un comercio (`?q=`).
+    const vista = this.ruta.snapshot.data['vista'];
+    if (vista === 'cobros' || vista === 'empresas') this.vista = vista;
+    const q = (this.ruta.snapshot.queryParamMap.get('q') || '').trim();
+    if (q) this.busqueda = q;
+    this.abrirDocId = this.ruta.snapshot.queryParamMap.get('abrir');
+    // Cobros del mes no usa la lista de cuentas: solo pide lo suyo.
+    if (this.vista === 'cobros') {
+      this.cargarCobros();
+      return;
     }
     this.cargar();
     this.cargarCatalogoEstados();
@@ -393,6 +395,9 @@ export class ConsolaPlataformaComponent implements OnInit, OnDestroy {
           this.cuantasNuevas = this.empresas.filter((e) => this.esNueva(e)).length;
           this.cuantasCortesia = this.empresas.filter((e) => this.esCortesia(e)).length;
           this.aplicarFiltros();
+          const abrir = this.abrirDocId ? this.empresas.find((e) => e._docId === this.abrirDocId) : null;
+          this.abrirDocId = null;
+          if (abrir && this.expandidaId !== abrir._docId) this.alternarFicha(abrir);
         },
         error: (err) => {
           // Un fallo se muestra como fallo. Nada de datos de ejemplo.
@@ -413,15 +418,14 @@ export class ConsolaPlataformaComponent implements OnInit, OnDestroy {
    * siguió mostrando "—" y parecía que el arreglo no había servido.
    */
   refrescar(): void {
+    if (this.vista === 'cobros') {
+      this.cargarCobros();
+      return;
+    }
     this.cargar(true);
   }
 
   // ── Cobros ────────────────────────────────────────────────────────────────
-
-  cambiarVista(vista: 'empresas' | 'cobros' | 'pauta' | 'constructor'): void {
-    this.vista = vista;
-    if (vista === 'cobros' && !this.cobros && !this.cargandoCobros) this.cargarCobros();
-  }
 
   cargarCobros(): void {
     this.cargandoCobros = true;

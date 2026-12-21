@@ -62,6 +62,8 @@ export function menuPlataformaCompleto(): Menu[] {
       active: false,
       children: [
         { path: '/plataforma/comercios', title: 'Listado', type: 'link', icon: 'list' },
+        // D-856: plan, estado, bloqueo y datos de cada comercio (lo que antes era la consola de `/empresas`).
+        { path: '/plataforma/cuentas', title: 'Cuentas y planes', type: 'link', icon: 'sliders' },
         { path: '/plataforma/tendencias', title: 'Tendencias', type: 'link', icon: 'trending-up' },
         { path: '/plataforma/segmentos', title: 'Segmentos', type: 'link', icon: 'layers' },
         { path: '/plataforma/adopcion', title: 'Adopción', type: 'link', icon: 'check-circle' },
@@ -77,13 +79,25 @@ export function menuPlataformaCompleto(): Menu[] {
       active: false,
       children: [
         { path: '/plataforma/cobros', title: 'Cobros', type: 'link', icon: 'dollar-sign' },
+        { path: '/plataforma/cobros-del-mes', title: 'Cobros del mes', type: 'link', icon: 'calendar' },
         // D-711: las membresías por enviar a la DIAN salen dentro de Facturación electrónica.
         { path: 'facturacion-electronica', title: 'Facturas DIAN', type: 'link', icon: 'file-text' },
       ],
     },
 
     { headTitle1: 'Crecimiento', id: 'katuq-seccion-crecimiento', menuIcon: 'rocket' },
-    { id: 'katuq-pauta', title: 'Pauta', menuIcon: 'target-arrow', icon: 'target', type: 'link', path: '/marketing/pauta' },
+    {
+      id: 'katuq-pauta',
+      title: 'Pauta',
+      menuIcon: 'target-arrow',
+      icon: 'target',
+      type: 'sub',
+      active: false,
+      children: [
+        { path: '/marketing/pauta', title: 'Embudo', type: 'link', icon: 'filter' },
+        { path: '/plataforma/registros-pauta', title: 'Registros por campaña', type: 'link', icon: 'user-plus' },
+      ],
+    },
     {
       id: 'katuq-campanas',
       title: 'Campañas',
@@ -98,6 +112,8 @@ export function menuPlataformaCompleto(): Menu[] {
     },
     // CRM híbrido: en la sesión de Julsmind, los prospectos son los comercios que pueden llegar a Katuq.
     { id: 'katuq-prospectos', title: 'Prospectos', menuIcon: 'briefcase', icon: 'briefcase', type: 'link', path: 'crm/list' },
+    // Cómo van los sitios web que arman los comercios con el constructor (ticket 1246).
+    { id: 'katuq-sitios', title: 'Sitios web', menuIcon: 'world-www', icon: 'globe', type: 'link', path: '/plataforma/sitios-web' },
 
     { headTitle1: 'Operación', id: 'katuq-seccion-operacion', menuIcon: 'settings-automation' },
     { id: 'katuq-en-vivo', title: 'Katuq en vivo', menuIcon: 'live-view', icon: 'globe', type: 'link', path: 'en-vivo/katuq' },

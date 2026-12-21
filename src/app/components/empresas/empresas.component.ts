@@ -1,8 +1,6 @@
 import { Component, ViewChild, OnInit, OnDestroy } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { esPlataformaKatuq } from '../../modules/marketing/guards/plataforma.guard';
-import { PlataformaService } from '../plataforma/servicios/plataforma.service';
-import { consolaViejaRecordada, debeIrAConsolaNueva, recordarConsolaVieja } from '../plataforma/logica/consola-por-defecto';
 import { MaestroService } from '../../shared/services/maestros/maestro.service';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { Subject } from 'rxjs';
@@ -84,7 +82,7 @@ export class EmpresasComponent implements OnInit, OnDestroy {
   // Estados y configuraciones
   isMobile = false;
   isJulsmind = false;
-  /** Mientras se decide si va a la consola nueva no se pinta la vieja (evita parpadeo y carga inútil). */
+  /** D-856: en la sesión de Julsmind no se pinta nada mientras se va a `/plataforma/cuentas`. */
   resolviendoConsola = false;
 
   // Filtros
@@ -139,9 +137,7 @@ export class EmpresasComponent implements OnInit, OnDestroy {
     private dataStoreService: DataStoreService,
     private messageService: MessageService,
     private pricingMode: PricingModeService,
-    private translate: TranslateService,
-    private plataforma: PlataformaService,
-    private ruta: ActivatedRoute
+    private translate: TranslateService
   ) {
     const currentCompany = JSON.parse(localStorage.getItem("currentCompany") || '{}');
     this.isJulsmind = currentCompany.nomComercial === 'Julsmind';
@@ -183,25 +179,17 @@ export class EmpresasComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * D-700 15.2 (M3): con `config/plataforma.consolaNuevaPorDefecto` en `true`, quien tiene acceso a la plataforma
-   * pasa a `/plataforma`. Con la bandera apagada, sin acceso, con la salida `?vieja=1` (recordada en la pestaña) o ante
-   * cualquier error no cambia nada. No se carga ni se pinta la Consola vieja hasta saber la decisión. El criterio es
-   * `esPlataformaKatuq()` más lo que dice el servidor (`esPlataforma`); no depende del nombre comercial.
+   * D-856: la consola de empresas de Julsmind vive en `/plataforma/cuentas`. Quien entra a «Mi empresa» desde la
+   * sesión de Julsmind va allá sin cargar ni pintar nada; la consola nueva decide con el servidor si tiene acceso
+   * (si no, la manda al inicio). Cualquier otro comercio sigue viendo su configuración.
    */
   private decidirConsola(): void {
-    if (this.ruta.snapshot.queryParamMap.get('vieja') === '1') recordarConsolaVieja();
-    if (!esPlataformaKatuq() || consolaViejaRecordada()) { this.cargarPantalla(); return; }
-    this.resolviendoConsola = true;
-    this.plataforma.me().pipe(takeUntil(this.destroy$)).subscribe({
-      next: (r) => {
-        if (debeIrAConsolaNueva(r, this.ruta.snapshot.queryParamMap, consolaViejaRecordada())) {
-          this.router.navigate(['/plataforma'], { replaceUrl: true });
-        } else {
-          this.cargarPantalla();
-        }
-      },
-      error: () => this.cargarPantalla(), // sin respuesta se queda la Consola vieja
-    });
+    if (this.isJulsmind || esPlataformaKatuq()) {
+      this.resolviendoConsola = true;
+      this.router.navigate(['/plataforma/cuentas'], { replaceUrl: true });
+      return;
+    }
+    this.cargarPantalla();
   }
 
   // ── Modo de precios ──
@@ -615,6 +603,6 @@ export class EmpresasComponent implements OnInit, OnDestroy {
 
   // La administración de la PLATAFORMA (cambiar plan, expiraciones,
   // eliminar empresas, borrado masivo) se movió a la Consola de
-  // plataforma (superadmin/clientes). Esta pantalla es la configuración
+  // plataforma (`/plataforma/cuentas` desde D-856). Esta pantalla es la configuración
   // de la propia empresa: un solo sitio administra empresas.
 }

@@ -1,16 +1,14 @@
 /** D-700 13.3 — Textos de la pantalla de plataforma, reunidos aquí (en español, sin mezclar con `translate`). */
 export const TEXTOS = {
   eyebrow: 'Plataforma',
-  titulo: 'Métricas de plataforma',
-  subtitulo: 'Cifras oficiales de los comercios reales de Katuq. Cada número dice su universo, su corte y su definición.',
+  titulo: 'Consola de plataforma',
+  subtitulo: 'Los comercios de Katuq: cifras oficiales, cuentas y cobros. Cada número dice su universo, su corte y su definición.',
   actualizar: 'Actualizar',
   actualizando: 'Actualizando…',
   actualizarAviso: 'Se pidió recalcular. Las cifras nuevas llegan en unos minutos: usa «Recargar» para verlas.',
   actualizarYa: 'Ya hay un recálculo en curso. Usa «Recargar» en unos minutos.',
   actualizarFallo: 'No se pudo pedir el recálculo.',
   recargar: 'Recargar',
-  consolaAnterior: 'Consola anterior',
-  consolaAnteriorAyuda: 'Abre la consola anterior: editar plan y empresa, cambiar estado, crear empresa, Pauta y Constructor web.',
   reintentar: 'Reintentar',
   cargando: 'Cargando…',
   vistaRotulo: 'Pedidos por',
@@ -20,6 +18,7 @@ export const TEXTOS = {
   pestanas: {
     resumen: 'Resumen', tendencias: 'Tendencias', comercios: 'Comercios', segmentos: 'Segmentos', cobros: 'Cobros', adopcion: 'Adopción',
     calidad: 'Calidad de datos', sugerencias: 'Sugerencias', senales: 'Señales', excluidas: 'Cuentas excluidas',
+    cuentas: 'Cuentas y planes', cobrosDelMes: 'Cobros del mes', registrosPauta: 'Registros por campaña', sitiosWeb: 'Sitios web',
   },
   avisoDefinicion: (version: string) =>
     `Estas cifras usan la definición ${version} (mes por creación del pedido, solo comercios reales). Pueden diferir de las que veías antes.`,
@@ -165,6 +164,8 @@ export const TEXTOS = {
   },
   ficha: {
     volver: 'Volver a comercios',
+    administrarCuenta: 'Plan, estado y datos',
+    administrarCuentaAyuda: 'Abre este comercio en Cuentas y planes: cambiar el plan, el estado o el bloqueo y editar sus datos.',
     cargandoPerfil: 'Cargando la ficha…',
     secciones: {
       identidad: 'Identidad', suscripcion: 'Suscripción y pagos', uso: 'Uso', salud: 'Salud', integraciones: 'Integraciones', soporte: 'Soporte', historial: 'Historial',

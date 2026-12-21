@@ -28,39 +28,36 @@ $r-sm: 11px;
 
 :host {
   display: block;
-  background: var(--ds-surface-2);
-  min-height: 100%;
 }
 
+/* D-856: vive dentro del marco de `/plataforma` (que ya pone fondo, márgenes y título). */
 .consola {
-  padding: 24px;
   color: var(--ds-ink);
 }
 
 /* ── Encabezado ─────────────────────────────────────────────────────────── */
 .consola-head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 12px 20px;
   flex-wrap: wrap;
-  margin-bottom: 24px;
-}
-
-/* Pastilla, título grande con una palabra en acento y una línea de contexto:
-   el mismo encabezado del registro. */
-.consola-eyebrow {
-  @include em-eyebrow;
-  margin-bottom: 10px;
-}
-
-.consola-titulo {
-  @include em-titulo;
-  margin-bottom: 8px;
+  margin-bottom: 16px;
 }
 
 .consola-sub {
-  @include em-lead;
+  margin: 0;
+  font-size: 14px !important;
+  line-height: 1.5;
+  letter-spacing: normal;
+  color: var(--ds-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.consola-sub__texto {
+  color: var(--ds-muted);
   font-size: 14px;
 }
 
@@ -95,11 +92,6 @@ $r-sm: 11px;
   color: $muted;
 
   i { margin-right: 8px; color: $acento; }
-}
-
-.btn-nueva-consola {
-  text-decoration: none;
-  color: var(--ds-accent-ink);
 }
 
 /* D-700: aviso de que esta consola no trae las cifras oficiales. Par fuerte / fondo suave, plano. */
@@ -1741,44 +1733,11 @@ button.kpi:hover {
 }
 
 @media (max-width: 640px) {
-  .consola { padding: 16px; }
   .kpi-valor { font-size: 1.5rem; }
   .fila { grid-template-columns: 1fr; }
 }
 
 /* ── Cobros del mes ──────────────────────────────────────────────────────── */
-
-/* Selector de vista. Dos oficios de la misma pantalla, no dos módulos. */
-.vista-switch {
-  display: inline-flex;
-  background: $em-chip-bg;
-  border: 1px solid $em-chip-border;
-  border-radius: 10px;
-  padding: 3px;
-  margin-right: 4px;
-
-  button {
-    border: 0;
-    background: transparent;
-    color: $muted;
-    font-family: $em-display;
-    font-size: 13px;
-    font-weight: normal;
-    height: 36px;
-    padding: 0 16px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: color 0.15s, background 0.15s, box-shadow 0.15s;
-
-    &:hover { color: $acento; }
-
-    &.activa {
-      background: $superficie;
-      color: $acento;
-      box-shadow: 0 1px 3px rgba(30, 20, 80, 0.12);
-    }
-  }
-}
 
 /* Las cuatro tarjetas de cobros llenan el reparto de 4 en una sola fila, y
    cada una filtra la tabla igual que en la pestaña de Empresas. */
