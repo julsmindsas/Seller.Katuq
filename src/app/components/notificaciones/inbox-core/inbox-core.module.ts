@@ -14,6 +14,7 @@ import { ChatRapidosComponent } from './chat-rapidos/chat-rapidos.component';
 import { ChatNotasComponent } from './chat-notas/chat-notas.component';
 import { ChipLineaComponent } from './chip-linea/chip-linea.component';
 import { ChatPedidoComponent } from './chat-pedido/chat-pedido.component';
+import { ChatEtapaComponent } from './chat-etapa/chat-etapa.component';
 import { ChatGestionComponent } from './chat-gestion/chat-gestion.component';
 import { ChatEtiquetasClienteComponent } from './chat-etiquetas-cliente/chat-etiquetas-cliente.component';
 
@@ -36,6 +37,7 @@ import { ChatEtiquetasClienteComponent } from './chat-etiquetas-cliente/chat-eti
     ChatPedidoComponent,
     ChatEtiquetasClienteComponent,
     ChatGestionComponent,
+    ChatEtapaComponent,
   ],
   exports: [
     ChatDuenoComponent,
@@ -48,6 +50,7 @@ import { ChatEtiquetasClienteComponent } from './chat-etiquetas-cliente/chat-eti
     ChatPedidoComponent,
     ChatEtiquetasClienteComponent,
     ChatGestionComponent,
+    ChatEtapaComponent,
   ],
 })
 export class InboxCoreModule {}

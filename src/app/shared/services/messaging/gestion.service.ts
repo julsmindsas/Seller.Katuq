@@ -86,6 +86,18 @@ export interface ConfigRetomar {
   categoria: 'UTILITY' | 'MARKETING';
 }
 
+/** Ticket 1664: un contacto bloqueado. */
+export interface ContactoBloqueado {
+  canal: 'whatsapp' | 'instagram' | 'facebook' | 'tiktok';
+  hash: string;
+  clave: string;
+  nombre: string | null;
+  por: string | null;
+  porNombre: string | null;
+  en: string | null;
+  motivo: string | null;
+}
+
 /**
  * Gestión de la bandeja (tickets 1663 y siguientes): rutas de `/v1/messaging/atencion` que se suman a las de
  * `AtencionService`. El servidor decide los permisos (403).
@@ -140,5 +152,28 @@ export class GestionService extends BaseService {
 
   retomarVista(threadId: string): Observable<VistaRetomar> {
     return this.getSinLoader<VistaRetomar>(`${this.base}/threads/${encodeURIComponent(threadId)}/retomar`);
+  }
+
+  // ─── Ticket 1664: contactos ───
+
+  bloquear(threadId: string, motivo?: string): Observable<{ clave: string; yaBloqueado: boolean }> {
+    return this.post(`${this.base}/threads/${encodeURIComponent(threadId)}/bloquear`, motivo ? { motivo } : {});
+  }
+
+  bloqueo(threadId: string): Observable<{ bloqueado: boolean }> {
+    return this.getSinLoader<{ bloqueado: boolean }>(`${this.base}/threads/${encodeURIComponent(threadId)}/bloqueo`);
+  }
+
+  bloqueados(): Observable<{ items: ContactoBloqueado[] }> {
+    return this.get(`${this.base}/bloqueados`);
+  }
+
+  desbloquear(clave: string): Observable<{ clave: string; estabaBloqueado: boolean }> {
+    return this.post(`${this.base}/bloqueados/${encodeURIComponent(clave)}/desbloquear`, {});
+  }
+
+  /** Hilos de los clientes con esa etiqueta de contacto (para filtrar la lista). */
+  chatsDeEtiquetaContacto(etiqueta: string): Observable<{ threadIds: string[]; limitado: boolean }> {
+    return this.getSinLoader(`${this.base}/etiquetas-contacto/chats?etiqueta=${encodeURIComponent(etiqueta)}`);
   }
 }

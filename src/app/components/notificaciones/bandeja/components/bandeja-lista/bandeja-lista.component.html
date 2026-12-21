@@ -330,6 +330,20 @@
       </select>
     </label>
 
+    <label class="bj-numero" *ngIf="mostrarEtiquetaContacto">
+      <span class="bj-numero__etiqueta">{{ 'notificaciones.gestion.filtro.etiquetaContacto' | translate }}</span>
+      <select
+        class="bj-numero__campo"
+        [ngModel]="filtro.etiquetaContacto || ''"
+        (ngModelChange)="elegirEtiquetaContacto($event)"
+        [attr.aria-label]="'notificaciones.gestion.filtro.etiquetaContacto' | translate"
+      >
+        <option value="">{{ 'notificaciones.gestion.filtro.etiquetaContactoTodas' | translate }}</option>
+        <option *ngFor="let e of etiquetasContactoCat" [value]="e">{{ e }}</option>
+      </select>
+      <span class="bj-numero__etiqueta" *ngIf="etiquetaContactoLimitada && filtro.etiquetaContacto">{{ 'notificaciones.gestion.filtro.etiquetaContactoLimite' | translate }}</span>
+    </label>
+
     <label class="bj-numero" *ngIf="mostrarCola">
       <span class="bj-numero__etiqueta">{{ 'notificaciones.bandeja.colas.filtro' | translate }}</span>
       <select

@@ -260,6 +260,20 @@ export class WhatsappContactPanelComponent implements OnChanges {
     return order.orderId;
   }
 
+  /** Ticket 1664: el asesor movió la oportunidad de etapa desde el chat. */
+  alCambiarEtapa(etapa: string): void {
+    if (this.profile?.lead) this.profile = { ...this.profile, lead: { ...this.profile.lead, stage: etapa } as any };
+  }
+
+  /** Ticket 1664: nació la oportunidad sobre la ficha del cliente. */
+  alCrearOportunidad(leadId: string, etapa: string): void {
+    if (!this.profile) return;
+    this.profile = {
+      ...this.profile,
+      lead: { id: leadId, leadId, name: this.profile.clienteNombre || this.profile.profileName || "", stage: etapa } as any,
+    };
+  }
+
   /** Guarda el contacto WhatsApp como un nuevo Lead en el CRM de Katuq. */
   saveToCrm(): void {
     if (!this.profile || this.savingToCrm) return;

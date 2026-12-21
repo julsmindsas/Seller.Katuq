@@ -134,6 +134,7 @@ export class BandejaEquipoComponent implements OnChanges {
     { id: 'cierre', icono: 'pi pi-check-circle', soloAdmin: true },
     { id: 'etiquetas', icono: 'pi pi-tags', soloAdmin: true },
     { id: 'rapidos', icono: 'pi pi-bolt', soloAdmin: true },
+    { id: 'gestion', icono: 'pi pi-shield', soloAdmin: false },
   ];
   /** Sección que eligió el usuario; `null` = ninguna todavía (en el celular se ve el menú). */
   seccion: string | null = null;

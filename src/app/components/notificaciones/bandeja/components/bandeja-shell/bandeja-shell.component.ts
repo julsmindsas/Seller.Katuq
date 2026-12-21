@@ -6,6 +6,7 @@ import { ChatCierreComponent } from "../../../inbox-core/chat-cierre/chat-cierre
 import { ChatEtiquetasComponent } from "../../../inbox-core/chat-etiquetas/chat-etiquetas.component";
 import { ChatGestionComponent } from "../../../inbox-core/chat-gestion/chat-gestion.component";
 import { GestionService, PrioridadChat, ResumenDia } from "../../../../../shared/services/messaging/gestion.service";
+import { ClientConfigService } from "../../../../ventas/clientes/services/client-config.service";
 import { WhatsappInboxService } from "../../../whatsapp-inbox/whatsapp-inbox.service";
 import { BandejaRelacionadosComponent } from "../bandeja-relacionados/bandeja-relacionados.component";
 import { TranslateService } from "@ngx-translate/core";
@@ -163,6 +164,10 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
   fijados: string[] = [];
   /** Ticket 1663: cifras de hoy de esta persona; null = no se sabe. */
   resumenDia: ResumenDia | null = null;
+  /** Ticket 1664: etiquetas de contacto (catálogo de Clientes) y hilos de los clientes con la elegida. */
+  etiquetasContactoCat: string[] = [];
+  hilosEtiquetaContacto: ReadonlySet<string> | null = null;
+  etiquetaContactoLimitada = false;
 
   // ─── Atención multiagente (D-725). Si `/atencion/yo` falla, todo queda como antes ───
   atencion = false;
@@ -347,6 +352,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
     private readonly atencionSrv: AtencionService,
     private readonly whatsappSrv: WhatsappInboxService,
     private readonly gestionSrv: GestionService,
+    private readonly clientConfig: ClientConfigService,
     private readonly loader: LoaderService,
     private readonly translate: TranslateService,
     private readonly enVivoSrv: BandejaEnVivoService,
@@ -408,6 +414,31 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe((items) => {
         this.sesionesBot = new Set(items.filter((i) => i.estado === "bot").map((i) => i.phoneHash));
+      });
+  }
+
+  private cargarEtiquetasContacto(): void {
+    this.clientConfig
+      .loadClientTags()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({ next: (tags) => (this.etiquetasContactoCat = (tags || []).map((t) => t.name)), error: () => undefined });
+  }
+
+  /** Ticket 1664: el filtro por etiqueta de contacto pide al servidor los chats de esos clientes. */
+  alElegirEtiquetaContacto(etiqueta: string | null): void {
+    this.hilosEtiquetaContacto = null;
+    this.etiquetaContactoLimitada = false;
+    if (!etiqueta) return;
+    this.gestionSrv
+      .chatsDeEtiquetaContacto(etiqueta)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (r) => {
+          this.hilosEtiquetaContacto = new Set(r.threadIds || []);
+          this.etiquetaContactoLimitada = !!r.limitado;
+        },
+        // Sin poder preguntar, la lista queda sin ese filtro en vez de vacía.
+        error: () => (this.hilosEtiquetaContacto = null),
       });
   }
 
@@ -1580,6 +1611,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
           this.objetivoRespuesta = minutosObjetivo(yo.minutosSinResponder);
           this.fijados = Array.isArray(yo.fijados) ? yo.fijados : [];
           this.cargarSesionesBot();
+          this.cargarEtiquetasContacto();
           this.cargarCatalogos();
           this.cargarEquipo();
           if (this.coordina) this.cargarResumen();

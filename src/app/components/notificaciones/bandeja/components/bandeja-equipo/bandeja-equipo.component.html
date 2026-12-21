@@ -314,6 +314,9 @@
           ></app-bandeja-rapidos>
 
           </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'gestion'">
+          <app-bandeja-ajustes-gestion *ngIf="modo === 'ajustes' && seccionActiva === 'gestion'" [esAdmin]="esAdmin"></app-bandeja-ajustes-gestion>
+          </div>
         </div>
       </div>
     </ng-container>

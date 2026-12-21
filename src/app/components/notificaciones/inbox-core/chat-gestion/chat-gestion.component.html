@@ -91,6 +91,23 @@
     </ng-template>
   </section>
 
+  <!-- Bloquear contacto (ticket 1664) -->
+  <section class="gs-seccion">
+    <ng-container *ngIf="!bloquearConfirmar; else confirmarBloqueo">
+      <button type="button" class="gs-btn gs-btn--sec" [disabled]="ocupado" (click)="pedirBloquear()">
+        <i class="fa fa-ban" aria-hidden="true"></i>
+        <span class="gs-btn__texto">{{ 'notificaciones.gestion.bloquear.boton' | translate }}</span>
+      </button>
+    </ng-container>
+    <ng-template #confirmarBloqueo>
+      <p class="gs-texto">{{ 'notificaciones.gestion.bloquear.ayuda' | translate }}</p>
+      <div class="gs-atajos">
+        <button type="button" class="gs-btn gs-btn--fuerte" [disabled]="ocupado" (click)="bloquear()">{{ 'notificaciones.gestion.bloquear.confirmar' | translate }}</button>
+        <button type="button" class="gs-btn gs-btn--sec" [disabled]="ocupado" (click)="bloquearConfirmar = false">{{ 'comun.cancelar' | translate }}</button>
+      </div>
+    </ng-template>
+  </section>
+
   <p class="gs-aviso" role="status" *ngIf="aviso">{{ aviso }}</p>
   <p class="gs-error" role="alert" *ngIf="error">{{ error }}</p>
 </div>

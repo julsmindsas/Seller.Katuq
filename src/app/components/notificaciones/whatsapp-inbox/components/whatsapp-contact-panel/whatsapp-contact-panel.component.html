@@ -175,6 +175,11 @@
         <p class="contact-panel__muted">
           {{ 'notificaciones.whatsapp.contact.stage' | translate }} <strong>{{ profile.lead?.stage }}</strong>
         </p>
+        <app-chat-etapa
+          [leadId]="profile.lead?.id || profile.lead?.leadId || null"
+          [etapa]="profile.lead?.stage || null"
+          (cambio)="alCambiarEtapa($event.etapa)"
+        ></app-chat-etapa>
         <p class="contact-panel__muted">
           {{ 'notificaciones.whatsapp.contact.owner' | translate }} <strong>{{ profile.lead?.ownerName }}</strong>
         </p>
@@ -224,9 +229,16 @@
         *ngIf="!hasLead && !hasRatingDraft"
         class="contact-panel__no-crm"
       >
+        <!-- Ticket 1664: con ficha de cliente la oportunidad se crea sobre esa ficha (no se duplica el cliente) -->
+        <app-chat-etapa
+          *ngIf="profile.clienteId"
+          [clienteId]="profile.clienteId"
+          (cambio)="alCrearOportunidad($event.leadId, $event.etapa)"
+        ></app-chat-etapa>
         <button
           type="button"
           class="contact-panel__cta"
+          *ngIf="!profile.clienteId"
           (click)="saveToCrm()"
           [disabled]="savingToCrm"
         >

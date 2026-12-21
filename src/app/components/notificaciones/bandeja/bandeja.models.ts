@@ -116,6 +116,8 @@ export interface FiltroBandeja {
   estado: "abiertos" | "cerrados";
   /** Id de etiqueta; null = todas. */
   etiqueta: string | null;
+  /** Ticket 1664: etiqueta de contacto (de la ficha del cliente, en Clientes); filtra con los hilos que trae el servidor. */
+  etiquetaContacto: string | null;
   /**
    * Ticket 1671: filtros de «Cerrados» (solo cuentan con `estado` en «cerrados»). Motivo exacto, quién cerró (correo
    * en minúsculas o «sistema») y rango de la fecha de cierre `AAAA-MM-DD` (día del navegador, ambos incluidos).
@@ -145,6 +147,7 @@ export const FILTRO_BANDEJA_VACIO: FiltroBandeja = {
   colaId: null,
   estado: "abiertos",
   etiqueta: null,
+  etiquetaContacto: null,
   cierreMotivo: null,
   cierrePor: null,
   cierreDesde: null,

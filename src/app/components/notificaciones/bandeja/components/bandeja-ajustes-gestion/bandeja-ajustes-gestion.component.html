@@ -1,0 +1,42 @@
+<section class="ca-card">
+  <div class="ca-cabeza">
+    <h2 class="ca-titulo">{{ 'notificaciones.gestion.ajustes.bloqueados.titulo' | translate }}</h2>
+  </div>
+  <p class="ca-ayuda">{{ 'notificaciones.gestion.ajustes.bloqueados.ayuda' | translate }}</p>
+  <p class="ca-ayuda" *ngIf="cargandoBloqueados">{{ 'notificaciones.whatsapp.list.loading' | translate }}</p>
+  <div class="ca-vacio" *ngIf="!cargandoBloqueados && !bloqueados.length && !errorBloqueados">
+    <span class="ca-vacio__titulo">{{ 'notificaciones.gestion.ajustes.bloqueados.vacioTitulo' | translate }}</span>
+    <span class="ca-vacio__texto">{{ 'notificaciones.gestion.ajustes.bloqueados.vacioTexto' | translate }}</span>
+  </div>
+  <ul class="ca-lista" *ngIf="bloqueados.length">
+    <li class="ca-fila ag-fila" *ngFor="let c of bloqueados; trackBy: trackBloqueado">
+      <span class="ag-fila__nombre">{{ c.nombre || ('notificaciones.sinNombre' | translate) }}</span>
+      <span class="ag-fila__dato">{{ nombreCanal(c) }}</span>
+      <span class="ag-fila__dato" *ngIf="c.porNombre">{{ 'notificaciones.gestion.ajustes.bloqueados.por' | translate: { nombre: c.porNombre } }}</span>
+      <span class="ag-fila__dato" *ngIf="c.motivo">{{ c.motivo }}</span>
+      <button type="button" class="ca-btn ca-btn--sec" (click)="desbloquear(c)">{{ 'notificaciones.gestion.ajustes.bloqueados.desbloquear' | translate }}</button>
+    </li>
+  </ul>
+  <p class="ca-errores ca-errores--servidor" role="alert" *ngIf="errorBloqueados">{{ errorBloqueados }}</p>
+</section>
+
+<section class="ca-card" *ngIf="esAdmin">
+  <div class="ca-cabeza">
+    <h2 class="ca-titulo">{{ 'notificaciones.gestion.ajustes.retomar.titulo' | translate }}</h2>
+  </div>
+  <p class="ca-ayuda">{{ 'notificaciones.gestion.ajustes.retomar.ayuda' | translate }}</p>
+  <form class="ca-form" (ngSubmit)="guardarRetomar()">
+    <label class="ca-campo">
+      <span class="ca-campo__etiqueta">{{ 'notificaciones.gestion.ajustes.retomar.plantilla' | translate }}</span>
+      <select class="ca-caja" name="ag-retomar" [ngModel]="eleccion" (ngModelChange)="alElegirPlantilla($event)">
+        <option value="">{{ 'notificaciones.gestion.ajustes.retomar.ninguna' | translate }}</option>
+        <option *ngFor="let t of plantillas" [value]="t.name + '|' + t.language">{{ t.titulo || t.name }} ({{ t.language }})</option>
+      </select>
+    </label>
+    <div class="ca-pie">
+      <button type="submit" class="ca-btn" [disabled]="guardandoRetomar">{{ 'notificaciones.bandeja.equipo.ajustes.guardar' | translate }}</button>
+      <span class="ca-ok" role="status" *ngIf="okRetomar">{{ 'notificaciones.bandeja.equipo.ajustes.guardado' | translate }}</span>
+      <span class="ca-errores ca-errores--servidor" role="alert" *ngIf="errorRetomar">{{ errorRetomar }}</span>
+    </div>
+  </form>
+</section>

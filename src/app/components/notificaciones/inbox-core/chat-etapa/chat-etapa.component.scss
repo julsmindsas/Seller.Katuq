@@ -1,0 +1,37 @@
+// Etapa de la oportunidad desde el chat (ticket 1664). Plano, tokens --ds-*. Ningún nombre de clase lleva «p-».
+:host { display: block; }
+.ce { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.ce__campo { display: flex; flex-direction: column; gap: 4px; }
+.ce__etiqueta { color: var(--ds-muted); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.ce__control {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--ds-line-strong);
+  border-radius: 11px;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-family: inherit;
+  font-size: 13px;
+  &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 1px; }
+}
+.ce__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--ds-accent);
+  border-radius: 11px;
+  background: var(--ds-accent);
+  color: var(--ds-on-accent);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: normal;
+  cursor: pointer;
+  i { color: inherit; font-size: 13px !important; }
+  &:disabled { opacity: .6; cursor: default; }
+  &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 2px; }
+}
+.ce__btn-texto { color: inherit; font-size: 13px; font-weight: 700; }
+.ce__error { margin: 0; color: #b42318; font-size: 12px; font-weight: 700; }

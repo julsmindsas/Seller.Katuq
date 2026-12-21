@@ -42,6 +42,7 @@ export class ChatGestionComponent implements OnChanges {
   nota = '';
   retomar: VistaRetomar | null = null;
   retomarConfirmar = false;
+  bloquearConfirmar = false;
 
   constructor(
     private readonly gestion: GestionService,
@@ -116,6 +117,34 @@ export class ChatGestionComponent implements OnChanges {
   alternarAnclado(): void {
     if (!this.threadId || this.ocupado) return;
     this.ejecutar(this.gestion.fijar(this.threadId, !this.anclado), this.anclado ? 'notificaciones.gestion.fijar.suelto' : 'notificaciones.gestion.fijar.hecho');
+  }
+
+  /** Ticket 1664: bloquear al contacto (sus mensajes dejan de entrar y el chat se cierra). */
+  pedirBloquear(): void {
+    this.bloquearConfirmar = true;
+    this.error = '';
+  }
+
+  bloquear(): void {
+    if (!this.threadId || this.ocupado) return;
+    const id = this.threadId;
+    this.bloquearConfirmar = false;
+    this.ocupado = true;
+    this.error = '';
+    this.aviso = '';
+    this.gestion.bloquear(id).subscribe({
+      next: (r) => {
+        this.ocupado = false;
+        this.aviso = this.traducir.instant(r.yaBloqueado ? 'notificaciones.gestion.bloquear.yaEstaba' : 'notificaciones.gestion.bloquear.hecho');
+        this.cambio.emit();
+        this.cdr.markForCheck();
+      },
+      error: (e: HttpErrorResponse) => {
+        this.ocupado = false;
+        this.error = (e && e.error && typeof e.error.message === 'string' && e.error.message) || this.traducir.instant('notificaciones.gestion.error');
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   pedirRetomar(): void {
@@ -206,6 +235,7 @@ export class ChatGestionComponent implements OnChanges {
     this.nota = '';
     this.retomar = null;
     this.retomarConfirmar = false;
+    this.bloquearConfirmar = false;
   }
 
   private aLocal(d: Date): string {

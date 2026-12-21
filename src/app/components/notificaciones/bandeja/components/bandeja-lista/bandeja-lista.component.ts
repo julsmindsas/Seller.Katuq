@@ -129,7 +129,7 @@ const CIERRE_SISTEMA = "sistema";
 const LARGO_RESUMEN = 60;
 
 /** Filtros que viven dentro de «Filtros» (cerrado no se ven): cada uno sale como chip mientras está puesto. */
-export type TipoFiltroOculto = "asesor" | "cola" | "etiqueta" | "linea";
+export type TipoFiltroOculto = "asesor" | "cola" | "etiqueta" | "etiquetaContacto" | "linea";
 
 /** Chip «Filtrando por» de un filtro puesto (ticket 1670), con lo que hace falta para quitarlo. */
 export interface ChipFiltro {
@@ -236,6 +236,11 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
   @Input() resumenDia: { respondidos: number; cerrados: number; pasados: number; pospuestos: number } | null = null;
   /** Ticket 1663: motivos de cierre del comercio (para «Cerrar» en bloque). */
   @Input() motivosCierre: string[] = [];
+  /** Ticket 1664: nombres de las etiquetas de contacto (catálogo de Clientes) y los hilos del cliente con la elegida. */
+  @Input() etiquetasContactoCat: string[] = [];
+  @Input() hilosEtiquetaContacto: ReadonlySet<string> | null = null;
+  @Input() etiquetaContactoLimitada = false;
+  @Output() etiquetaContactoChange = new EventEmitter<string | null>();
   @Output() masivaHecha = new EventEmitter<void>();
 
   @Output() colaChange = new EventEmitter<string | null>();
@@ -324,7 +329,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
 
   /** Asesor, etiqueta, cola y número van juntos en «Filtros», que se abre y se cierra. */
   get mostrarBotonFiltros(): boolean {
-    return this.mostrarAsesor || this.mostrarEtiqueta || this.mostrarCola || this.mostrarLinea;
+    return this.mostrarAsesor || this.mostrarEtiqueta || this.mostrarEtiquetaContacto || this.mostrarCola || this.mostrarLinea;
   }
 
   alternarFiltros(): void {
@@ -450,6 +455,15 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     this.cambiarFiltro({ cierreMotivo: null, cierrePor: null, cierreDesde: null, cierreHasta: null });
   }
 
+  get mostrarEtiquetaContacto(): boolean {
+    return this.atencion && (this.etiquetasContactoCat.length > 0 || !!this.filtro.etiquetaContacto);
+  }
+
+  elegirEtiquetaContacto(valor: string): void {
+    this.cambiarFiltro({ etiquetaContacto: valor || null });
+    this.etiquetaContactoChange.emit(valor || null);
+  }
+
   elegirEtiqueta(valor: string): void {
     this.cambiarFiltro({ etiqueta: valor || null });
   }
@@ -522,6 +536,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     if (tipo === "asesor") this.asesorChange.emit(null);
     else if (tipo === "cola") this.colaChange.emit(null);
     else if (tipo === "etiqueta") this.cambiarFiltro({ etiqueta: null });
+    else if (tipo === "etiquetaContacto") this.elegirEtiquetaContacto("");
     else this.cambiarFiltro({ lineId: null });
   }
 
@@ -641,6 +656,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     this.filtrosActivos = [
       this.filtro.asesor,
       this.mostrarEtiqueta ? this.filtro.etiqueta : null,
+      this.filtro.etiquetaContacto,
       this.filtro.colaId,
       this.mostrarLinea ? this.filtro.lineId : null,
     ].filter(Boolean).length;
@@ -666,7 +682,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     this.armarOpcionesCierre(todas);
     const f = this.filtro;
     this.filtrosCierreActivos = [f.cierreMotivo, f.cierrePor, f.cierreDesde, f.cierreHasta].filter(Boolean).length;
-    let lista = this.conBusquedaServidor(todas, filtrar(todas, this.filtro, this.miEmail, this.colas, this.sesionesBot));
+    let lista = this.conBusquedaServidor(todas, filtrar(todas, this.filtro, this.miEmail, this.colas, this.sesionesBot, this.hilosEtiquetaContacto));
     // Ticket 1663: los chats que esta persona fijó van arriba (en su orden de fijado); el resto, como venía.
     if (this.fijados.length) {
       const orden = new Map(this.fijados.map((id, i) => [id, i] as const));
@@ -718,8 +734,8 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     const enMensaje = candidatas.filter((c) => enMensajeSrv.has(c.clave));
     const resto = candidatas.filter((c) => !enMensajeSrv.has(c.clave));
     const extra = [
-      ...filtrar(resto, soloCifras ? sinTexto : this.filtro, this.miEmail, this.colas, this.sesionesBot),
-      ...filtrar(enMensaje, sinTexto, this.miEmail, this.colas, this.sesionesBot),
+      ...filtrar(resto, soloCifras ? sinTexto : this.filtro, this.miEmail, this.colas, this.sesionesBot, this.hilosEtiquetaContacto),
+      ...filtrar(enMensaje, sinTexto, this.miEmail, this.colas, this.sesionesBot, this.hilosEtiquetaContacto),
     ];
     return extra.length ? mezclar([filtradas, extra]) : filtradas;
   }
@@ -745,6 +761,9 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     if (this.mostrarEtiqueta && f.etiqueta) {
       const et = this.etiquetasCat.find((e) => e.id === f.etiqueta);
       chips.push({ tipo: "etiqueta", etiqueta: t("notificaciones.bandeja.etiquetas.filtro"), valor: et?.nombre || "" });
+    }
+    if (f.etiquetaContacto) {
+      chips.push({ tipo: "etiquetaContacto", etiqueta: t("notificaciones.gestion.filtro.etiquetaContacto"), valor: f.etiquetaContacto });
     }
     if (this.mostrarLinea && f.lineId) {
       const l = this.opcionesLinea.find((x) => x.id === f.lineId);

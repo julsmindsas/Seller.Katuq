@@ -1,0 +1,18 @@
+<div class="ce" *ngIf="visible">
+  <ng-container *ngIf="leadId; else sinOportunidad">
+    <label class="ce__campo">
+      <span class="ce__etiqueta">{{ 'notificaciones.etapa.mover' | translate }}</span>
+      <select class="ce__control" [ngModel]="actual" name="ce-etapa" [disabled]="ocupado || !etapas.length" (ngModelChange)="alElegir($event)">
+        <option value="" disabled>{{ etapa || ('notificaciones.etapa.elegir' | translate) }}</option>
+        <option *ngFor="let e of etapas" [value]="e.key">{{ e.label }}</option>
+      </select>
+    </label>
+  </ng-container>
+  <ng-template #sinOportunidad>
+    <button type="button" class="ce__btn" *ngIf="puedeCrear" [disabled]="ocupado" (click)="crear()">
+      <i class="fa fa-plus" aria-hidden="true"></i>
+      <span class="ce__btn-texto">{{ 'notificaciones.etapa.crear' | translate }}</span>
+    </button>
+  </ng-template>
+  <p class="ce__error" role="alert" *ngIf="error">{{ error }}</p>
+</div>

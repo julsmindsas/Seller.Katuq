@@ -486,6 +486,7 @@ export function filtrar(
   miEmail: string,
   colas: ColaConLineas[] = [],
   sesionesBot: ReadonlySet<string> = new Set<string>(),
+  hilosDeEtiquetaContacto: ReadonlySet<string> | null = null,
 ): ConversacionResumen[] {
   const busqueda = normalizarTexto(filtro.busqueda);
   const yo = (miEmail || "").trim().toLowerCase();
@@ -519,6 +520,8 @@ export function filtrar(
     // Ticket 1671: motivo, quién cerró y fecha, solo en «Cerrados».
     if (filtro.estado === "cerrados" && !cumpleFiltrosDeCierre(c, filtro)) return false;
     if (filtro.etiqueta && !(c.etiquetas || []).includes(filtro.etiqueta)) return false;
+    // Ticket 1664: con la etiqueta de contacto elegida solo pasan los chats de esos clientes (mientras carga, no se filtra).
+    if (filtro.etiquetaContacto && hilosDeEtiquetaContacto && !(c.threadId && hilosDeEtiquetaContacto.has(c.threadId))) return false;
     if (busqueda && !coincideBusqueda(c, busqueda)) return false;
     return true;
   });

@@ -89,6 +89,12 @@
         <span class="mp__etiqueta">{{ 'notificaciones.meta.opportunity' | translate }}</span>
         <span class="mp__lead">{{ perfil.lead.name }}</span>
         <span class="mp__lead-etapa" *ngIf="perfil.lead.stage">{{ perfil.lead.stage }}</span>
+        <app-chat-etapa [leadId]="perfil.lead.leadId" [etapa]="perfil.lead.stage" (cambio)="alCambiarEtapa($event.etapa)"></app-chat-etapa>
+      </div>
+      <!-- Ticket 1664: cliente vinculado sin oportunidad: se crea sobre su ficha -->
+      <div class="mp__bloque" *ngIf="!perfil.lead && perfil.cliente?.id">
+        <span class="mp__etiqueta">{{ 'notificaciones.meta.opportunity' | translate }}</span>
+        <app-chat-etapa [clienteId]="perfil.cliente.id" (cambio)="alCrearOportunidad($event.leadId, $event.etapa)"></app-chat-etapa>
       </div>
 
       <div class="mp__bloque">

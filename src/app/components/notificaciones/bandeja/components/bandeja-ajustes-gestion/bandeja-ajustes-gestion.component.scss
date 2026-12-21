@@ -1,0 +1,5 @@
+@import '../catalogo-comun';
+:host { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.ag-fila { align-items: center; padding: 8px 0; border-bottom: 1px solid $cfg-line; }
+.ag-fila__nombre { flex: 1 1 160px; color: $cfg-ink; font-size: 13.5px; font-weight: 700; }
+.ag-fila__dato { color: $cfg-muted; font-size: 12.5px; }
