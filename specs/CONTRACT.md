@@ -15979,7 +15979,7 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
   Sin índices ni colecciones nuevas.
 - **Siguiente D libre:** D-858.
 
-### 2026-12-21 — D-858: el chat de Instagram y Facebook trae lo mismo que el de WhatsApp (emojis, catálogo, cámara y galería) (Daniel con Claude) — SIN PUBLICAR
+### 2026-12-21 — D-858: el chat de Instagram y Facebook trae lo mismo que el de WhatsApp (emojis, catálogo, cámara y galería) (Daniel con Claude) — PUBLICADO
 
 - **Por qué:** Daniel, 21-dic: «¿por qué el chat de comunicaciones no es el mismo de WhatsApp que para Instagram y Facebook? Si en WhatsApp se puede compartir catálogo, ¿por qué en Facebook no?». Los dos chats son componentes separados (`whatsapp-thread-detail` y `meta-hilo-detalle`), y lo que se agregó en WhatsApp (ticket 1677 y compartir catálogo) nunca llegó a redes.
 - **Qué cambió (solo Seller):**
@@ -15990,5 +15990,6 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **No se igualan:** ubicación, contacto y plantillas, que son tipos de mensaje de WhatsApp que Instagram y Facebook no tienen.
 - **Servidor:** sin cambios. El catálogo es un enlace en el texto, y la foto de la cámara sale por el envío de archivos que ya existía.
 - **Evidencia:** `tsc` y build de producción sin errores; revisión de traducciones igual a la rama base. Prueba en navegador con datos inventados, a 1440 y 390 px, en la página de Instagram y en la bandeja: emojis y catálogo quedan en el texto que se envía; la galería va de 3 de 3 a 1 de 3 y se cierra con Esc; la cámara abre su ventana. Sin scroll horizontal y sin claves sin traducir.
+- **Publicado:** 21-dic con el «si» de Daniel, Seller 2026.12.21.4 (commit 446ff48f). `version.json` en vivo confirmado.
 - **Siguiente D libre:** D-859.
 

@@ -1,8 +1,25 @@
 {
-  "version": "2026.12.21.3 - 21 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-21T18:43:40.706Z",
-  "notas": [],
+  "version": "2026.12.21.4 - 21 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-21T21:09:29.127Z",
+  "notas": [
+    {
+      "fecha": "2026-12-21T19:00:27Z",
+      "tipo": "MEJORA",
+      "texto": "En los chats de Instagram y Facebook ahora tienes lo mismo que en WhatsApp: emojis, compartir un catálogo, tomar una foto con la cámara y pasar de una foto a otra del chat.",
+      "modulos": [
+        "notificaciones"
+      ]
+    }
+  ],
   "recientes": [
+    {
+      "fecha": "2026-12-21T19:00:27Z",
+      "tipo": "MEJORA",
+      "texto": "En los chats de Instagram y Facebook ahora tienes lo mismo que en WhatsApp: emojis, compartir un catálogo, tomar una foto con la cámara y pasar de una foto a otra del chat.",
+      "modulos": [
+        "notificaciones"
+      ]
+    },
     {
       "fecha": "2026-12-21T13:58:00Z",
       "tipo": "NUEVO",
@@ -479,16 +496,8 @@
       "modulos": [
         "flows"
       ]
-    },
-    {
-      "fecha": "2026-12-11T00:49:25Z",
-      "tipo": "MEJORA",
-      "texto": "En modo oscuro, Mi Empresa y sus opciones de producción y dropshipping se ven mejor: sus tarjetas y textos siguen el tema oscuro.",
-      "modulos": [
-        "empresas"
-      ]
     }
   ],
-  "commit": "f37edb9494cbbef8e5aa0240df2ba2f0df2d972c",
+  "commit": "446ff48f31a4b5be9fbf78011bad9d1de422a764",
   "cambiosSinCommit": 0
 }
