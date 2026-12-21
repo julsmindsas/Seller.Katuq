@@ -1680,6 +1680,11 @@
 									</div>
 
 								</div>
+								<!-- Ticket 1389 (E1.16): catálogo web y catálogo por link. Se guardan al marcar. -->
+								<app-canales-catalogo
+									[productoId]="cd"
+									[guardado]="edit?.canalesCatalogo">
+								</app-canales-catalogo>
 								<h5>Marketplace:</h5>
 								<div formArrayName="campos">
 									<div [formGroupName]="j"

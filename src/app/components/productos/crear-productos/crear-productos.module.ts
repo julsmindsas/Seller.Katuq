@@ -27,6 +27,7 @@ import { FotosUniformesComponent } from '../fotos-uniformes/fotos-uniformes.comp
 import { EspecificacionesProductoComponent } from './especificaciones-producto/especificaciones-producto.component';
 import { PlanesSuscripcionComponent } from './planes-suscripcion/planes-suscripcion.component';
 import { CatalogoProductoComponent } from './catalogo-producto/catalogo-producto.component';
+import { CanalesCatalogoComponent } from './canales-catalogo/canales-catalogo.component';
 import { HistorialProductoModule } from '../historial-producto/historial-producto.module';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 @NgModule({
@@ -38,6 +39,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
     EspecificacionesProductoComponent,
     PlanesSuscripcionComponent,
     CatalogoProductoComponent,
+    CanalesCatalogoComponent,
     // D-548 (F1): pestaña «Historial» del producto, con la bandera productHistoryLog.
     HistorialProductoModule,
     // Ticket 1406: reordenar las fotos del producto arrastrando.

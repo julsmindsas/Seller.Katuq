@@ -167,6 +167,15 @@
                                                 <i class="pi pi-sliders-h"></i>
                                             </button>
                                         </span>
+                                        <!-- Ticket 1389 (E1.16): agregar o quitar toda la categoría del catálogo web o por link. Con cambios sin guardar
+                                             se deshabilita: la categoría debe existir ya guardada. -->
+                                        <span class="atributos-envoltura" [ngbTooltip]="sucio ? 'Guarda el árbol antes de editar catálogos' : 'Catálogos de «' + node.data.nombre + '»'">
+                                            <button class="action-icon-button atributos-button" type="button" (click)="catalogosDeCategoria(node)"
+                                                [disabled]="sucio"
+                                                [attr.aria-label]="'Catálogos de ' + node.data.nombre">
+                                                <i class="pi pi-book"></i>
+                                            </button>
+                                        </span>
                                         <button class="action-icon-button delete-button" (click)="confirmDelete(node)"
                                             [attr.aria-label]="'Eliminar la ' + nombreNivel(node) + ' ' + node.data.nombre"
                                             [ngbTooltip]="'Eliminar la ' + nombreNivel(node) + ' «' + node.data.nombre + '»'">
