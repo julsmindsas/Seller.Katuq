@@ -1,0 +1,21 @@
+@import '../catalogo-link-comun';
+@include catalogo-link-comun;
+
+.ajustes { .campos { display: grid; gap: 14px; } }
+.grupo { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.etiqueta { color: $cfg-muted; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 0; }
+.opcion { display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; }
+.opcion-texto { color: $cfg-ink; font-size: 14px; }
+.tipo-medio { color: $cfg-muted; font-size: 12px; font-style: normal; }
+.categorias { display: grid; gap: 4px; max-height: 220px; overflow: auto; padding: 8px 10px; border: 1px solid var(--ds-line-strong); border-radius: 11px; background: var(--ds-surface); }
+.resumen-previa { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 0; padding: 8px 12px; border-radius: 11px; background: $cfg-accent-soft; }
+.resumen-previa--alerta { background: $cfg-warn-soft; }
+.resumen-texto { color: $cfg-ink; font-size: 13px; font-weight: 600; flex: 1; }
+.campo { display: flex; flex-direction: column; gap: 6px; margin: 0; min-width: 0; }
+.ayuda { color: $cfg-muted; font-size: 12px; }
+.doble { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; @media (min-width: 700px) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.entrada {
+  width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid var(--ds-line-strong); border-radius: 11px;
+  background: var(--ds-surface); color: $cfg-ink; font-size: 14px; box-sizing: border-box; resize: vertical;
+  &:focus { outline: none; border-color: $cfg-accent-ink; box-shadow: 0 0 0 3px $cfg-accent-soft; }
+}

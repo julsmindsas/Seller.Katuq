@@ -19,8 +19,74 @@ export interface CatalogoLink {
   /** KCAT-E5: solo existen si el vendedor los eligió; sin ellos la vitrina es la grilla de siempre. */
   tema?: TemaLink;
   modoPresentacion?: string;
+  /** KCAT-E2: ajustes v3. Todos opcionales: un catálogo de siempre no trae ninguno (cotización, sin lista ni mínimo). */
+  resultado?: ResultadoCatalogo;
+  seleccion?: SeleccionCatalogo;
+  listaPreciosId?: string | null;
+  destinatarioId?: string | null;
+  stockModo?: StockModo;
+  sinInventario?: boolean;
+  mediosPago?: string[];
+  pedidoMinimo?: number;
+  entrega?: { domicilio: boolean; recoge: boolean };
+  inicia?: string | null;
+  mensajeWhatsapp?: string;
+  whatsapp?: string;
+  sellerId?: string | null;
+  slug?: string | null;
+  usarMarca?: boolean;
+  reservaHoras?: number;
   /** Solo viene en el detalle (`GET /:id`). */
   productos?: ProductoVitrina[];
+}
+
+export type ResultadoCatalogo = "pedido" | "cotizacion";
+export type StockModo = "ocultar-agotados" | "unidades" | "disponible";
+export interface SeleccionCatalogo {
+  modo: "estatico" | "dinamico";
+  categorias: string[];
+  productoIds: string[];
+  excluidos: string[];
+}
+
+/** Lo que guarda `POST /v1/catalogos/:id/config` (solo viajan los campos que cambiaron; `null` quita el campo). */
+export interface ConfigCatalogo {
+  resultado?: ResultadoCatalogo;
+  seleccion?: SeleccionCatalogo | null;
+  listaPreciosId?: string | null;
+  destinatarioId?: string | null;
+  stockModo?: StockModo;
+  sinInventario?: boolean | null;
+  mediosPago?: string[] | null;
+  pedidoMinimo?: number | null;
+  entrega?: { domicilio: boolean; recoge: boolean } | null;
+  inicia?: string | null;
+  fechaVencimiento?: string | null;
+  mensajeWhatsapp?: string | null;
+  whatsapp?: string | null;
+  sellerId?: string | null;
+  slug?: string | null;
+  usarMarca?: boolean | null;
+  reservaHoras?: number | null;
+}
+
+export interface NodoCategoria { nombre: string; clave: string; hijos: NodoCategoria[]; }
+export interface OpcionesCatalogo {
+  canalActivo: boolean;
+  listas: { id: string; nombre: string }[];
+  medios: { paymentMethodId: string; nombre: string; tipo: string }[];
+  vendedores: { email: string; nombre: string }[];
+  categorias: NodoCategoria[];
+  productosDelCanal: number;
+}
+export interface PreviaSeleccion { porCanal: number; llamados: number; excluidos: number; totalConCanal: number; total: number; tope: number; excede: boolean; }
+
+/** Pedido que llegó por un catálogo (bandeja «Pedidos recibidos»). */
+export interface PedidoCatalogo {
+  id: string; nroPedido: string; catalogId: string; fuente: string; sellerId: string | null;
+  estadoPago: string; estadoProceso?: string; checkoutMethod?: string; total: number; formaDePago?: string;
+  fecha?: string; comprador: string; posibleDuplicado?: { de?: string } | null; pagoRecibido: boolean; pagoVencido: boolean;
+  telefono?: string; reservaVenceEn?: string | null; motivoRechazo?: string | null; utm?: Record<string, string> | null;
 }
 
 /** Producto tal como lo ve el comprador (`utils/vitrinaProducto.js`). */

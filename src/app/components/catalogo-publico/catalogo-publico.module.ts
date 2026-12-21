@@ -3,10 +3,11 @@ import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { CatalogoPublicoRoutingModule } from "./catalogo-publico-routing.module";
 import { CatalogoPublicoComponent } from "./catalogo-publico.component";
+import { CatalogoPedidoComponent } from "./pedido/catalogo-pedido.component";
 import { CopMonedaPipe } from "../../shared/pipes/cop-moneda.pipe";
 
 @NgModule({
   imports: [CommonModule, FormsModule, CatalogoPublicoRoutingModule, CopMonedaPipe],
-  declarations: [CatalogoPublicoComponent],
+  declarations: [CatalogoPublicoComponent, CatalogoPedidoComponent],
 })
 export class CatalogoPublicoModule {}

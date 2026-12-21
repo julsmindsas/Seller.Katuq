@@ -14,6 +14,7 @@ import {
   CatalogoPublicoProducto,
   CatalogoPublicoService,
   CatalogoPublicoView,
+  InfoCatalogoV3,
 } from "./catalogo-publico.service";
 
 interface LineaCarrito {
@@ -54,7 +55,9 @@ export class CatalogoPublicoComponent implements OnInit, OnDestroy {
   errorEnvio: string | null = null;
   referencia: string | null = null;
 
-  private token = "";
+  /** KCAT-E2: con `resultado: "pedido"` la página es el catálogo de pedidos (carrito, checkout, seguimiento). */
+  v3: InfoCatalogoV3 | null = null;
+  token = "";
 
   // ── KCAT-E5: tema y modo (solo con `catalogo.presentacion`) ───────────────
   pagina = 1;
@@ -79,6 +82,24 @@ export class CatalogoPublicoComponent implements OnInit, OnDestroy {
       this.error = "Este enlace no es válido.";
       return;
     }
+    // KCAT-E2: primero se pregunta cómo está configurado. Solo «pedido» usa la pantalla nueva; todo lo demás (los
+    // catálogos de siempre, con resultado cotización) sigue por el camino de antes, sin cambios.
+    this.service.info(this.token).subscribe({
+      next: (r) => {
+        if (r?.data?.resultado === "pedido") { this.v3 = r.data; this.cargando = false; }
+        else this.cargarVitrina();
+      },
+      error: (e) => {
+        if (e?.status === 410) {
+          this.cargando = false;
+          const motivo = e?.error?.motivo;
+          this.error = motivo === "programado" ? "Este catálogo aún no está disponible." : motivo === "vencido" ? "Este catálogo ya venció." : "Este catálogo no está disponible por ahora.";
+        } else this.cargarVitrina();
+      },
+    });
+  }
+
+  private cargarVitrina(): void {
     this.service.getPublico(this.token).subscribe({
       next: (r) => {
         this.catalogo = r?.data || null;

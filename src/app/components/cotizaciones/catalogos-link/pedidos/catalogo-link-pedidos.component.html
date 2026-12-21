@@ -1,0 +1,57 @@
+<div class="cfg-pagina">
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">Catálogos por link</span>
+      <h1 class="cfg-titulo">Pedidos recibidos</h1>
+      <p class="cfg-sub">Lo que tus clientes piden por link o por la web llega aquí como pendiente. Pre-apruébalo para apartar el stock y avisarle al cliente.</p>
+    </div>
+    <div class="cfg-acciones">
+      <a class="cfg-btn cfg-btn--sec" routerLink="..">Volver a catálogos</a>
+    </div>
+  </header>
+
+  <section class="cfg-card">
+    <div class="barra">
+      <div class="pestanas" role="tablist">
+        <button type="button" role="tab" class="pestana" [class.pestana--on]="estado === 'pendientes'" [attr.aria-selected]="estado === 'pendientes'" (click)="cambiarEstado('pendientes')">
+          Por aprobar <span class="contador-pend" *ngIf="pendientes">{{ pendientes }}</span>
+        </button>
+        <button type="button" role="tab" class="pestana" [class.pestana--on]="estado === 'todos'" [attr.aria-selected]="estado === 'todos'" (click)="cambiarEstado('todos')">Todos</button>
+      </div>
+      <label class="opcion"><input type="checkbox" [(ngModel)]="sonido" name="sonido" /><span class="opcion-texto">Sonido al llegar uno nuevo</span></label>
+    </div>
+
+    <p class="cfg-aviso cfg-aviso--error" *ngIf="error"><span class="aviso-texto">{{ error }}</span><button type="button" class="cfg-btn cfg-btn--sec" (click)="cargar()">Reintentar</button></p>
+    <p class="ayuda" *ngIf="cargando">Cargando pedidos…</p>
+
+    <div class="cfg-vacio" *ngIf="!cargando && !error && !filas.length">
+      <div class="cfg-vacio__icono"><i class="fa fa-inbox"></i></div>
+      <h3 class="cfg-vacio__titulo">{{ estado === 'pendientes' ? 'No hay pedidos por aprobar' : 'Todavía no hay pedidos de catálogo' }}</h3>
+      <p class="cfg-vacio__texto">Cuando un cliente haga un pedido desde un catálogo, lo verás aquí.</p>
+    </div>
+
+    <ul class="lista-pedidos" *ngIf="!cargando && filas.length">
+      <li class="pedido" *ngFor="let f of filas" [class.pedido--nuevo]="esPendiente(f)">
+        <div class="pedido__datos">
+          <div class="pedido__cabeza">
+            <strong class="pedido__nro">{{ f.nroPedido }}</strong>
+            <span class="insignia insignia--fuente">{{ f.fuente }}</span>
+            <span class="insignia" [class.insignia--ok]="f.estadoPago === 'PreAprobado'" [class.insignia--mal]="f.estadoPago === 'Rechazado'" [class.insignia--pend]="esPendiente(f)">{{ etiquetaEstado(f) }}</span>
+            <span class="insignia insignia--dup" *ngIf="f.posibleDuplicado" title="Mismo celular y mismo carrito en pocos minutos">Posible duplicado</span>
+            <span class="insignia insignia--mal" *ngIf="f.pagoVencido">Enlace de pago vencido</span>
+          </div>
+          <span class="pedido__linea">{{ f.comprador || 'Sin nombre' }} · {{ f.total | currency: 'COP':'symbol-narrow':'1.0-0' }} · {{ f.formaDePago || 'Sin medio de pago' }}</span>
+          <span class="pedido__linea pedido__linea--suave">{{ f.fecha | date: 'd MMM, h:mm a' }}<ng-container *ngIf="f.sellerId"> · Comercial: {{ f.sellerId }}</ng-container><ng-container *ngIf="f.reservaVenceEn"> · Stock apartado hasta {{ f.reservaVenceEn | date: 'd MMM, h:mm a' }}</ng-container></span>
+          <span class="pedido__linea pedido__linea--suave" *ngIf="f.motivoRechazo">Motivo: {{ f.motivoRechazo }}</span>
+        </div>
+        <div class="pedido__acciones">
+          <button type="button" class="cfg-btn" *ngIf="esPendiente(f)" [disabled]="trabajando.has(f.id)" (click)="preAprobar(f)">Pre-aprobar</button>
+          <a class="cfg-btn cfg-btn--sec" *ngIf="whatsapp(f)" [href]="whatsapp(f)" target="_blank" rel="noopener">WhatsApp</a>
+          <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="esPendiente(f) && !f.pagoRecibido" [disabled]="trabajando.has(f.id)" (click)="pedirComprobante(f)">Pedir comprobante</button>
+          <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="esPendiente(f) && f.checkoutMethod === 'online' && !f.pagoRecibido" [disabled]="trabajando.has(f.id)" (click)="reenviarPago(f)">Reenviar pago</button>
+          <button type="button" class="cfg-btn cfg-btn--peligro" *ngIf="esPendiente(f) && !f.pagoRecibido" [disabled]="trabajando.has(f.id)" (click)="rechazar(f)">Rechazar</button>
+        </div>
+      </li>
+    </ul>
+  </section>
+</div>

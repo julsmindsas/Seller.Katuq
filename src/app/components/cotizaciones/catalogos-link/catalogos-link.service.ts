@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { BaseService } from "../../../shared/services/base.service";
-import { CatalogoLink, DatosCatalogo, RespuestaCatalogos } from "./catalogo-link.modelos";
+import { CatalogoLink, ConfigCatalogo, DatosCatalogo, OpcionesCatalogo, PedidoCatalogo, PreviaSeleccion, RespuestaCatalogos, SeleccionCatalogo } from "./catalogo-link.modelos";
 
 /** Endpoints del vendedor de `/v1/catalogos` (D-141). Los públicos los usa `catalogo-publico`. */
 @Injectable({ providedIn: "root" })
@@ -30,5 +30,32 @@ export class CatalogosLinkService extends BaseService {
   /** Idempotente: si el catálogo ya tiene link, el backend devuelve el mismo. */
   generarLink(id: string): Observable<RespuestaCatalogos<{ token: string }>> {
     return this.post<RespuestaCatalogos<{ token: string }>>(`/v1/catalogos/${encodeURIComponent(id)}/share-token`, {});
+  }
+
+  // ── KCAT-E2 / E7: ajustes v3, bandeja de pedidos y duplicado ─────────────────
+
+  opciones(): Observable<RespuestaCatalogos<OpcionesCatalogo>> {
+    return this.get<RespuestaCatalogos<OpcionesCatalogo>>("/v1/catalogos/opciones");
+  }
+
+  previa(seleccion: SeleccionCatalogo): Observable<RespuestaCatalogos<PreviaSeleccion>> {
+    return this.post<RespuestaCatalogos<PreviaSeleccion>>("/v1/catalogos/seleccion/previa", { seleccion });
+  }
+
+  guardarConfig(id: string, config: ConfigCatalogo): Observable<RespuestaCatalogos<unknown>> {
+    return this.post<RespuestaCatalogos<unknown>>(`/v1/catalogos/${encodeURIComponent(id)}/config`, config);
+  }
+
+  duplicarConfig(id: string, cuerpo: { nombre?: string; inicia?: string } = {}): Observable<RespuestaCatalogos<{ id: string; token: string }>> {
+    return this.post<RespuestaCatalogos<{ id: string; token: string }>>(`/v1/catalogos/${encodeURIComponent(id)}/duplicar`, cuerpo);
+  }
+
+  pedidos(estado: "pendientes" | "todos", catalogo?: string): Observable<RespuestaCatalogos<PedidoCatalogo[]> & { pendientes: number }> {
+    const q = `estado=${estado}${catalogo ? `&catalogo=${encodeURIComponent(catalogo)}` : ""}`;
+    return this.get<RespuestaCatalogos<PedidoCatalogo[]> & { pendientes: number }>(`/v1/catalogos/pedidos?${q}`);
+  }
+
+  accionPedido(id: string, accion: "pre-aprobar" | "pedir-comprobante" | "rechazar" | "reenviar-pago", cuerpo: { motivo?: string } = {}): Observable<RespuestaCatalogos<any>> {
+    return this.post<RespuestaCatalogos<any>>(`/v1/catalogos/pedidos/${encodeURIComponent(id)}/${accion}`, cuerpo);
   }
 }

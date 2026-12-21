@@ -88,6 +88,9 @@
           </div>
         </section>
 
+        <!-- KCAT-E2: pedido o cotización, categorías, lista, mínimo, entrega, medios, comercial y enlace corto. -->
+        <app-catalogo-link-ajustes *ngIf="catalogo" [catalogo]="catalogo" (guardado)="cargar()"></app-catalogo-link-ajustes>
+
         <section class="cfg-card">
           <div class="card-cabeza">
             <h2 class="cfg-card__titulo">Productos ({{ productoIds.length }})</h2>

@@ -1,5 +1,8 @@
 <div class="vit">
 
+  <!-- KCAT-E2: catálogo que recibe pedidos -->
+  <app-catalogo-pedido *ngIf="v3" [token]="token" [info]="v3"></app-catalogo-pedido>
+
   <!-- Cargando -->
   <div class="vit__estado" *ngIf="cargando">
     <div class="vit__spinner" aria-hidden="true"></div>
