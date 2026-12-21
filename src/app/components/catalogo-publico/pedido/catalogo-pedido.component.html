@@ -1,4 +1,6 @@
 <div class="kc" [style.--kc-acento]="info.colores?.primario || '#5F3FE0'">
+  <!-- Ticket 1389 (E1.8): banner del comercio (1200 × 400), solo si lo subió. -->
+  <img class="kc-banner" *ngIf="info.tienda.banner" [src]="info.tienda.banner" [alt]="info.tienda.nombre" />
   <header class="kc-cabeza">
     <div class="kc-marca">
       <img *ngIf="info.tienda.logo" class="kc-logo" [src]="info.tienda.logo" [alt]="info.tienda.nombre" />
@@ -16,6 +18,11 @@
   <ng-container *ngIf="vista === 'catalogo'">
     <p class="kc-aviso kc-aviso--info" *ngIf="avisoListo"><span class="kc-aviso-texto">{{ avisoListo }}</span></p>
     <p class="kc-desc" *ngIf="info.descripcion">{{ info.descripcion }}</p>
+    <!-- Ticket 1389 (E1.8): horario y redes del comercio, solo lo que dejó escrito. -->
+    <p class="kc-contacto" *ngIf="info.tienda.horario || info.tienda.redes?.length">
+      <span class="kc-contacto-texto" *ngIf="info.tienda.horario">Horario: {{ info.tienda.horario }}</span>
+      <a class="kc-enlace" *ngFor="let r of info.tienda.redes" [href]="r.url" target="_blank" rel="noopener noreferrer">{{ r.nombre }}</a>
+    </p>
 
     <div class="kc-aviso kc-aviso--info" *ngIf="ultimoPedido">
       <span class="kc-aviso-texto">Tienes un pedido reciente: {{ ultimoPedido.nro }}.</span>
@@ -50,7 +57,7 @@
     <div class="kc-categorias" *ngIf="categorias.length">
       <button type="button" class="kc-cat" [class.kc-cat--on]="!categoria" (click)="elegirCategoria('')">Todas</button>
       <ng-container *ngFor="let c of categorias">
-        <button type="button" class="kc-cat" [class.kc-cat--on]="categoria === c.clave" (click)="elegirCategoria(c.clave)">{{ c.nombre }} ({{ c.cantidad }})</button>
+        <button type="button" class="kc-cat" [class.kc-cat--on]="categoria === c.clave" (click)="elegirCategoria(c.clave)"><img class="kc-cat-img" *ngIf="c.imagen" [src]="c.imagen" alt="" loading="lazy" />{{ c.nombre }} ({{ c.cantidad }})</button>
         <button type="button" class="kc-cat" *ngFor="let h of c.hijos" [class.kc-cat--on]="categoria === h.clave" (click)="elegirCategoria(h.clave)">{{ h.nombre }} ({{ h.cantidad }})</button>
       </ng-container>
     </div>

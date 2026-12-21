@@ -70,6 +70,8 @@ export class MarcaComponent implements OnInit {
   cargando = true;
   guardando = false;
   subiendo = false;
+  /** Ticket 1389: subiendo el banner del catálogo. */
+  subiendoBanner = false;
   /** D-689: qué versión del logo se está subiendo ("" = ninguna). */
   subiendoVariante: ClaveVariante | "" = "";
   /**
@@ -201,6 +203,54 @@ export class MarcaComponent implements OnInit {
 
   quitarVariante(clave: ClaveVariante): void {
     this.kit[clave] = "";
+  }
+
+  /**
+   * Ticket 1389 (E1.8): banner del catálogo. Debe ser horizontal, de 1200 × 400 px (3 a 1): con otra forma se corta o se
+   * deforma, así que se revisa en el navegador antes de subirlo.
+   */
+  subirBanner(evento: Event): void {
+    const input = evento.target as HTMLInputElement;
+    const archivo = input.files && input.files[0];
+    if (!archivo || this.subiendoBanner) return;
+    const vista = new Image();
+    const temporal = URL.createObjectURL(archivo);
+    vista.onload = () => {
+      URL.revokeObjectURL(temporal);
+      const razon = vista.naturalWidth / (vista.naturalHeight || 1);
+      if (vista.naturalWidth < 900 || razon < 2.7 || razon > 3.3) {
+        input.value = "";
+        this.toastr.warning(`Tu imagen mide ${vista.naturalWidth} × ${vista.naturalHeight}. El banner debe ser horizontal de 1200 × 400 px.`);
+        return;
+      }
+      this.subiendoBanner = true;
+      this.service.subirImagen(archivo, "Marca").subscribe({
+        next: (res) => {
+          this.subiendoBanner = false;
+          input.value = "";
+          if (!res || !res.success || !res.url) {
+            this.toastr.error((res && res.error) || "No pudimos subir el banner.");
+            return;
+          }
+          this.kit.banner = res.url;
+        },
+        error: (e) => {
+          this.subiendoBanner = false;
+          input.value = "";
+          this.toastr.error((e && e.error && e.error.error) || "No pudimos subir el banner.");
+        },
+      });
+    };
+    vista.onerror = () => {
+      URL.revokeObjectURL(temporal);
+      input.value = "";
+      this.toastr.error("No pudimos leer esa imagen.");
+    };
+    vista.src = temporal;
+  }
+
+  quitarBanner(): void {
+    this.kit.banner = "";
   }
 
   /**

@@ -60,12 +60,13 @@
                         <p-treeTable [value]="data" [style]="{'width':'100%'}">
                             <ng-template pTemplate="header">
                                 <tr>
-                                    <th class="text-center" style="width: 25%">{{'Nombre' | translate}}</th>
-                                    <th class="text-center" style="width: 15%">{{'Imagen' | translate}}</th>
-                                    <th class="text-center" style="width: 10%">{{'Posición' | translate}}</th>
-                                    <th class="text-center" style="width: 12%">{{'Id Categoria' | translate}}</th>
-                                    <th class="text-center" style="width: 13%">{{'Activo' | translate}}</th>
-                                    <th class="text-center" style="width: 25%">{{'Acciones' | translate}}</th>
+                                    <th class="text-center" style="width: 22%">{{'Nombre' | translate}}</th>
+                                    <th class="text-center" style="width: 13%">{{'Imagen' | translate}}</th>
+                                    <th class="text-center" style="width: 9%">{{'Posición' | translate}}</th>
+                                    <th class="text-center" style="width: 14%">{{'Enlace (slug)' | translate}}</th>
+                                    <th class="text-center" style="width: 10%">{{'Id Categoria' | translate}}</th>
+                                    <th class="text-center" style="width: 12%">{{'Activo' | translate}}</th>
+                                    <th class="text-center" style="width: 20%">{{'Acciones' | translate}}</th>
                                 </tr>
                             </ng-template>
                             <ng-template pTemplate="body" let-rowNode let-node="node">
@@ -108,6 +109,20 @@
                                             <ng-template pTemplate="output">
                                                 <span
                                                     ngbTooltip="Doble clic para cambiar la posición">{{node.data.posicion}}</span>
+                                            </ng-template>
+                                        </p-treeTableCellEditor>
+                                    </td>
+                                    <!-- Ticket 1389 (E1.8): enlace de la categoría en el catálogo por link. Vacío = se arma con el nombre. -->
+                                    <td class="text-center" ttEditableColumn [ngClass]="{'p-toggler-column': true}">
+                                        <p-treeTableCellEditor>
+                                            <ng-template pTemplate="input">
+                                                <input class="text-center cfg-input-celda" pInputText type="text" maxlength="60" [ngModel]="node.data.slug"
+                                                    (ngModelChange)="cambiarSlug(node, $event)"
+                                                    [ngStyle]="{'width': '100%', 'font-size': '1.1rem', 'padding': '8px'}"
+                                                    placeholder="ramos-de-rosas">
+                                            </ng-template>
+                                            <ng-template pTemplate="output">
+                                                <span class="cat-slug" ngbTooltip="Doble clic para escribir el enlace de esta categoría en el catálogo">{{node.data.slug || 'Automático'}}</span>
                                             </ng-template>
                                         </p-treeTableCellEditor>
                                     </td>

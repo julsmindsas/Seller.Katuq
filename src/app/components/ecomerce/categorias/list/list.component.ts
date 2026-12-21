@@ -54,6 +54,14 @@ export class ListComponent implements OnInit, OnChanges {
     this.atributosActivos = features.isEnabled('categoryAttributes');
   }
 
+  /** Ticket 1389 (E1.8): el enlace solo lleva minúsculas, números y guiones; vacío = se arma con el nombre. */
+  cambiarSlug(node: any, valor: string) {
+    const limpio = String(valor || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+/, '').slice(0, 60);
+    if (limpio) node.data.slug = limpio; else delete node.data.slug;
+    this.marcarSucio();
+  }
+
   /** D-495: hay cambios del árbol sin guardar (deshabilita "Atributos"). */
   marcarSucio() {
     this.sucio = true;

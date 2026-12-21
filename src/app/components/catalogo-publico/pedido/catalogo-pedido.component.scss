@@ -98,3 +98,9 @@
 .kc-hoja-cont { width: 100%; max-width: 460px; background: #fff; border-radius: 20px 20px 0 0; padding: 20px 16px 24px; display: grid; gap: 12px; box-sizing: border-box; max-height: 90vh; overflow-y: auto; }
 @media (min-width: 720px) { .kc-hoja { align-items: center; } .kc-hoja-cont { border-radius: 20px; } }
 .kc-cuota { color: var(--kc-acento); font-size: 12.5px; font-weight: 700; letter-spacing: normal; }
+
+// Ticket 1389 (E1.8): banner, horario y redes del comercio; imagen de la categoría en su botón.
+.kc-banner { display: block; width: 100%; aspect-ratio: 3 / 1; object-fit: cover; border-radius: 16px; margin-bottom: 12px; background: #f7f5ff; }
+.kc-contacto { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 12px; font-size: 13px; letter-spacing: normal; }
+.kc-contacto-texto { color: #4b4767; font-size: 13px; }
+.kc-cat-img { width: 22px; height: 22px; object-fit: cover; border-radius: 6px; margin-right: 6px; vertical-align: middle; }

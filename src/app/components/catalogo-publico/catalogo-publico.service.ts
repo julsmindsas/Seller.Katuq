@@ -117,7 +117,7 @@ export class CatalogoPublicoService extends BaseService {
 }
 
 export interface InfoCatalogoV3 {
-  nombre: string; descripcion: string; tienda: { nombre: string; logo: string | null }; colores: { primario: string | null; secundario: string | null; texto: string | null } | null;
+  nombre: string; descripcion: string; tienda: { nombre: string; logo: string | null; banner?: string; horario?: string; redes?: { nombre: string; url: string }[] }; colores: { primario: string | null; secundario: string | null; texto: string | null } | null;
   whatsapp: string; resultado: "pedido" | "cotizacion"; stockModo: string; entrega: { domicilio: boolean; recoge: boolean }; pedidoMinimo: number;
   medios: { paymentMethodId: string; nombre: string; tipo: string; instrucciones?: string }[]; identificado: boolean; kai?: boolean; vigencia: { inicia: string | null; vence: string | null };
 }
@@ -134,7 +134,7 @@ export interface TarjetaV3 {
 }
 export interface ListadoV3 { productos: TarjetaV3[]; total: number; pagina: number; porPagina: number; resultado: string; }
 export interface FichaV3 extends TarjetaV3 { imagenes: string[]; descripcion: string; cantidadMinima: number; preciosVolumen: { desde: number; hasta: number | null; precioConIva: number }[]; ivaIncluidoNota: string; }
-export interface CategoriaV3 { nombre: string; clave: string; cantidad: number; hijos: CategoriaV3[]; }
+export interface CategoriaV3 { nombre: string; clave: string; slug?: string; imagen?: string; orden?: number | null; cantidad: number; hijos: CategoriaV3[]; }
 export interface CiudadV3 { cityId: string; city: string; department: string; envio: number; }
 export interface TotalesV3 {
   lineas: { productoId: string; titulo: string; cantidad: number; precioUnitarioConIva: number; subtotalConIva: number; tarifaIva: number }[];

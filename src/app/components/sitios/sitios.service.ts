@@ -657,6 +657,10 @@ export interface KitDeMarca {
   eslogan: string;
   nombreComercial?: string;
   redesSociales?: any[];
+  /** Ticket 1389 (E1.8): lo que el catálogo muestra del comercio. Vacío = no se muestra. */
+  banner?: string;
+  horario?: string;
+  whatsapp?: string;
 }
 
 export interface MetricasKai {
