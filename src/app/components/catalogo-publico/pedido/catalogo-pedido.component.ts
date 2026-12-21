@@ -141,6 +141,33 @@ export class CatalogoPedidoComponent implements OnInit, OnDestroy {
   precioDe(p: TarjetaV3): number { return this.sinIva && p.precioSinIva ? p.precioSinIva : p.precioConIva; }
   get hayIva(): boolean { return this.productos.some((p) => !!p.precioSinIva); }
 
+  // ── «Avísame cuando llegue» (E6.4) ─────────────────────────────────────────
+
+  avisoDe: TarjetaV3 | null = null;
+  avisoContacto = ""; avisoConsiente = false; avisoEnviando = false; avisoError = ""; avisoListo = "";
+  private avisados = new Set<string>();
+
+  abrirAviso(p: TarjetaV3): void { this.avisoDe = p; this.avisoContacto = ""; this.avisoConsiente = false; this.avisoError = ""; this.avisoListo = ""; }
+  cerrarAviso(): void { this.avisoDe = null; }
+  yaAvisado(id: string): boolean { return this.avisados.has(id); }
+  get avisoValido(): boolean {
+    const c = this.avisoContacto.trim();
+    return this.avisoConsiente && (/^\S+@\S+\.\S+$/.test(c) || /^\+?\d[\d\s-]{6,16}$/.test(c));
+  }
+  enviarAviso(): void {
+    if (!this.avisoDe || !this.avisoValido || this.avisoEnviando) return;
+    const id = this.avisoDe.productoId;
+    this.avisoEnviando = true; this.avisoError = "";
+    this.service.avisameV3(this.token, { productoId: id, contacto: this.avisoContacto.trim(), consentimiento: this.avisoConsiente, sessionId: this.sesion }).subscribe({
+      next: () => { this.avisoEnviando = false; this.avisados.add(id); this.avisoListo = "Listo. Te avisaremos apenas vuelva a haber."; this.avisoDe = null; this.aviso = this.avisoListo; },
+      error: (e: HttpErrorResponse) => {
+        this.avisoEnviando = false;
+        this.avisoError = e.status === 429 ? "Hiciste muchos intentos. Espera unos minutos." : e.status === 409 ? "Este producto ya está disponible: puedes pedirlo ahora." : (e.error?.message || "No pudimos guardar tu aviso. Intenta de nuevo.");
+        if (e.status === 409) { this.avisoDe = null; this.cargarProductos(); }
+      },
+    });
+  }
+
   // ── Carrito ────────────────────────────────────────────────────────────────
 
   private cargarCarrito(compartido: string | null): void {

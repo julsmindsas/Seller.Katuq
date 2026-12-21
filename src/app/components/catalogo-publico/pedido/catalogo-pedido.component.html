@@ -14,6 +14,7 @@
 
   <!-- ═══ Catálogo ═══ -->
   <ng-container *ngIf="vista === 'catalogo'">
+    <p class="kc-aviso kc-aviso--info" *ngIf="avisoListo"><span class="kc-aviso-texto">{{ avisoListo }}</span></p>
     <p class="kc-desc" *ngIf="info.descripcion">{{ info.descripcion }}</p>
 
     <div class="kc-aviso kc-aviso--info" *ngIf="ultimoPedido">
@@ -80,11 +81,32 @@
           <span class="kc-badge" *ngIf="p.badge" [class.kc-badge--agotado]="p.badge === 'Agotado'">{{ p.badge === 'Quedan pocas' ? 'Quedan pocas unidades' : p.badge }}</span>
           <span class="kc-etiqueta" *ngFor="let e of p.etiquetas">{{ e }}</span>
         </div>
-        <button type="button" class="kc-btn" [disabled]="!p.disponible" (click)="agregar(p)">
-          {{ !p.disponible ? 'Agotado' : cantidadEn(p.productoId) ? 'Agregar otro (' + cantidadEn(p.productoId) + ')' : 'Agregar' }}
+        <button type="button" class="kc-btn" *ngIf="p.disponible" (click)="agregar(p)">
+          {{ cantidadEn(p.productoId) ? 'Agregar otro (' + cantidadEn(p.productoId) + ')' : 'Agregar' }}
         </button>
+        <ng-container *ngIf="!p.disponible">
+          <span class="kc-nota" *ngIf="yaAvisado(p.productoId)">Te avisaremos cuando llegue.</span>
+          <button type="button" class="kc-btn kc-btn--sec" *ngIf="!yaAvisado(p.productoId)" (click)="abrirAviso(p)">Avísame cuando llegue</button>
+        </ng-container>
       </li>
     </ul>
+
+    <!-- E6.4: «Avísame cuando llegue» (consentimiento explícito) -->
+    <div class="kc-hoja" *ngIf="avisoDe" role="dialog" aria-modal="true" aria-labelledby="kc-aviso-tit" (click)="cerrarAviso()">
+      <form class="kc-hoja-cont" (click)="$event.stopPropagation()" (ngSubmit)="enviarAviso()">
+        <h2 class="kc-subtitulo" id="kc-aviso-tit">Avísame cuando llegue</h2>
+        <p class="kc-nota">{{ avisoDe.titulo }} está agotado. Déjanos tu celular o tu correo y te escribimos cuando vuelva a haber.</p>
+        <label class="kc-campo"><span class="kc-etq">Celular o correo</span>
+          <input class="kc-entrada" type="text" name="avisoContacto" maxlength="120" autocomplete="email" [(ngModel)]="avisoContacto" />
+        </label>
+        <label class="kc-check"><input type="checkbox" name="avisoConsiente" [(ngModel)]="avisoConsiente" /><span class="kc-check-texto">Autorizo que me escriban solo para avisarme de este producto.</span></label>
+        <p class="kc-aviso kc-aviso--error" *ngIf="avisoError"><span class="kc-aviso-texto">{{ avisoError }}</span></p>
+        <div class="kc-acciones">
+          <button type="button" class="kc-btn kc-btn--sec" (click)="cerrarAviso()">Cancelar</button>
+          <button type="submit" class="kc-btn" [disabled]="!avisoValido || avisoEnviando">{{ avisoEnviando ? 'Guardando…' : 'Avisarme' }}</button>
+        </div>
+      </form>
+    </div>
 
     <nav class="kc-paginas" *ngIf="paginas > 1" aria-label="Páginas">
       <button type="button" class="kc-btn kc-btn--sec" [disabled]="pagina <= 1" (click)="irAPagina(pagina - 1)">Anterior</button>

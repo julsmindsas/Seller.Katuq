@@ -92,3 +92,8 @@
 .kc-estado { display: inline-block; padding: 4px 12px; border-radius: 20px; background: #FFF4E0; color: #8A5200; font-weight: 800; font-size: 13px; margin: 0 0 10px; }
 .kc-estado--ok { background: #E2F6EA; color: #17663A; }
 .kc-estado--mal { background: #FDE8EA; color: #A3202F; }
+
+// Hoja de diálogo (E6.4 «Avísame cuando llegue», E6.8 comprobante): sube desde abajo en celular, centrada en escritorio.
+.kc-hoja { position: fixed; inset: 0; z-index: 50; background: rgba(33, 31, 58, 0.45); display: flex; align-items: flex-end; justify-content: center; }
+.kc-hoja-cont { width: 100%; max-width: 460px; background: #fff; border-radius: 20px 20px 0 0; padding: 20px 16px 24px; display: grid; gap: 12px; box-sizing: border-box; max-height: 90vh; overflow-y: auto; }
+@media (min-width: 720px) { .kc-hoja { align-items: center; } .kc-hoja-cont { border-radius: 20px; } }

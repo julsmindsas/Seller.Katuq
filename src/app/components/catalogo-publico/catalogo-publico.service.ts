@@ -106,6 +106,11 @@ export class CatalogoPublicoService extends BaseService {
     return this.post<{ success: boolean; data: ResultadoPedidoV3 & { etiqueta?: string } }>(`/v1/sites/public/catalogo/${encodeURIComponent(ref)}/kai/confirmar`, body);
   }
 
+  /** KCAT-E6.4: deja celular o correo (con consentimiento) para que le avisen cuando vuelva a haber. */
+  avisameV3(ref: string, body: { productoId: string; contacto: string; consentimiento: boolean; sessionId?: string }): Observable<{ success: boolean; data: { ok: boolean; yaRegistrado?: boolean } }> {
+    return this.post<{ success: boolean; data: { ok: boolean; yaRegistrado?: boolean } }>(`/v1/catalogos/public/${encodeURIComponent(ref)}/avisame`, body);
+  }
+
   eventoV3(ref: string, body: unknown): Observable<unknown> {
     return this.post<unknown>(`/v1/catalogos/public/${encodeURIComponent(ref)}/events`, body);
   }
