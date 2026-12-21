@@ -166,6 +166,7 @@
   </nav>
 
   <!-- FE-02 (ticket 1277): bandeja única de facturación. -->
+  <app-radian-summary *ngIf="activeTab === 'documents' || activeTab === 'tray'"></app-radian-summary>
   <app-invoicing-tray *ngIf="trayEnabled && activeTab === 'tray'" [canConfigure]="!!resumenFacturacion?.canConfigure" [refreshKey]="trayRefresh" (openInvoice)="abrirFacturaDesdeBandeja($event)" (openReview)="abrirRevision($event)"></app-invoicing-tray>
 
   <!-- ===== Nueva factura ===== -->
@@ -503,6 +504,8 @@
             <button type="button" class="fe-btn fe-btn--sm fe-btn--ghost" (click)="cerrarDetalle(); iniciarNota(d, 'debit')"><i class="pi pi-plus-circle"></i> {{ 'facturacionElectronica.facturacionElectronica.notaDebito' | translate }}</button>
           </ng-container>
         </div>
+
+        <app-radian-events *ngIf="d.type === 'invoice' && d.status === 'accepted' && d.number" [number]="d.number" [canRefresh]="!!resumenFacturacion?.canConfigure"></app-radian-events>
 
         <h3 class="fe-detalle__titulo">{{ 'facturacionElectronica.facturacionElectronica.lineaDeTiempo' | translate }}</h3>
         <ol class="fe-linea">
