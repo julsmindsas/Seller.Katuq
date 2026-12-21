@@ -11,6 +11,7 @@ export const PERMISOS_API: Readonly<Record<string, { nombre: string; texto: stri
   'customers:read': { nombre: 'Buscar clientes', texto: 'Puede buscar a un cliente por un dato suyo y ver solo su primer nombre y su tipo.' },
   'products:read': { nombre: 'Ver productos', texto: 'Puede consultar tus productos y sus precios.' },
   'stock:read': { nombre: 'Ver existencias', texto: 'Puede ver si hay existencias de cada producto en cada ciudad. No ve cantidades exactas.' },
+  'stock:quantity': { nombre: 'Ver cantidades exactas', texto: 'Junto con «Ver existencias», puede ver cuántas unidades hay de cada producto en cada ciudad. Dalo solo a aplicaciones de tu confianza.' },
   'orders:create': { nombre: 'Crear pedidos', texto: 'Puede crear pedidos en tu empresa y ver tus formas de pago. Es el permiso más delicado: dalo solo si hace falta.' },
   'orders:read': { nombre: 'Consultar pedidos', texto: 'Puede ver el estado de un pedido a partir de su número.' },
 };

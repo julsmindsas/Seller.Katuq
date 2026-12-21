@@ -15913,3 +15913,13 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **1717 (productos de DistriSex):** cerrado; los 5 productos verificados en Katuq y en la tienda (categoría, fotos y enlace al proveedor). No se cambiaron precios ni se inactivaron duplicados.
 - **1662 (quién atiende chats):** cerrado; publicado desde Seller 2026.12.11.1 y backend `f99584f9`. El comercio aún no marca asesores. La consulta del tope tarda 2 ms con los datos de hoy: no hace falta índice por ahora.
 - **Sin cerrar:** 1428 (pasar el flow de fotos a escritura: 4 noches estables en sombra; el modo automático lo bloqueó), 1718 (sin venta de Shopify desde el arreglo), 1724 (requiere factura real y sesión), 1320 y 1525 (requieren tickets nuevos).
+
+### 2026-12-21 — D-855: la API para terceros puede entregar la cantidad de unidades, con un permiso aparte (Daniel con Claude) — LISTO, SIN PUBLICAR
+
+- **Pedido:** el integrador del chatbot de WhatsApp de OH MY STORE pidió existencias con cantidades por ciudad. Daniel: «sí se puede devolver las cantidades».
+- **Decisión:** `GET /products/{productId}/stock` agrega `quantity` solo si la llave tiene, además de `stock:read`, el permiso nuevo `stock:quantity`. Sin él la respuesta queda igual que antes (solo `level`), así las llaves ya emitidas no cambian. El comercio lo marca al crear la llave («Ver cantidades exactas»).
+- **Qué significa la cantidad:** las unidades de la bodega con más saldo de la ciudad, no la suma, porque un pedido sale de una sola bodega (misma regla del nivel). `null` si el producto no maneja inventario.
+- **No cambia:** las demás operaciones, los límites ni la política de datos mínimos (D-823): es un dato del comercio que el comercio decide compartir.
+- **Código:** backend `services/apiPublica/` (`constantes`, `existencias`, `manejadores`, `sandbox`, `openapi.yaml`) y guías regeneradas; Seller `integrations/api-katuq` (texto del permiso) y nota de versión.
+- **Pruebas:** suite local de la API pública 405/405 (D-566), con los casos de llave sin el permiso (sin el campo) y del permiso solo (403).
+- **Siguiente D libre:** D-856.
