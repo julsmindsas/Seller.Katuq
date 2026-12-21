@@ -65,6 +65,8 @@
       {{ publicando ? 'Publicando…' : (sitio?.estado === 'publicado' ? 'Publicar cambios' : 'Publicar') }}
     </button>
   </header>
+  <!-- Ticket 1253: modo agencia -->
+  <app-agencia-banner class="editor__agencia"></app-agencia-banner>
 
   <!-- Plan gratis (D-319): lo que el plan permite, a la vista. El servidor lo hace cumplir. -->
   <div class="plan-gratis" *ngIf="plan.limites as l">
@@ -4366,20 +4368,29 @@
           <h3>Historial de versiones</h3>
           <button type="button" class="boton-secundario" *ngIf="!versionesCargadas" (click)="cargarVersiones()">Ver versiones publicadas</button>
           <p class="nota nota--simple" *ngIf="versionesCargadas && !versiones.length">Todavía no hay versiones guardadas: se guardan desde la próxima publicación.</p>
-          <ng-container *ngFor="let v of versiones; let i = index">
+          <!-- Ticket 1253 (F5-29·9): filtro por página; las versiones sin resumen y los cambios generales se ven siempre -->
+          <label class="version__filtro" *ngIf="versiones.length && versionesPaginas.length > 1">
+            Página
+            <select [(ngModel)]="filtroVersionPagina">
+              <option [ngValue]="null">Todas las páginas</option>
+              <option *ngFor="let pg of versionesPaginas" [ngValue]="pg.ruta">{{ pg.nombre }}</option>
+            </select>
+          </label>
+          <ng-container *ngFor="let v of versionesFiltradas">
             <div class="version">
               <div class="version__datos">
                 <strong>{{ v.publicadaEn | date: 'dd/MM/yyyy HH:mm' }}</strong>
-                <small>{{ v.motivo }} · {{ v.por || 'sin autor' }} · {{ v.secciones }} secciones</small>
+                <small>{{ v.motivo }} · {{ v.por || 'sin autor' }}<ng-container *ngIf="v.porAgencia"> (Agencia {{ v.porAgencia.agencyCompany }})</ng-container> · {{ v.secciones }} secciones</small>
+                <small *ngIf="resumenDeVersion(v)">{{ resumenDeVersion(v) }}</small>
               </div>
               <div class="version__acciones">
                 <!-- Ticket 1253 (F5-29·4): qué cambiaría al restaurarla, en palabras (solo lectura) -->
-                <button type="button" class="enlace-sutil" *ngIf="i > 0" (click)="verCambiosVersion(v)"
+                <button type="button" class="enlace-sutil" *ngIf="!esVersionActual(v)" (click)="verCambiosVersion(v)"
                         [attr.aria-expanded]="comparacionDe === v.id">{{ comparacionDe === v.id ? 'Ocultar cambios' : 'Ver qué cambió' }}</button>
                 <!-- Si la comparación abierta dice que es igual, no se ofrece restaurar (no cambiaría nada) -->
-                <button type="button" class="enlace-sutil" *ngIf="i > 0 && puedePublicarVersiones && !(comparacionDe === v.id && comparacion?.iguales)"
+                <button type="button" class="enlace-sutil" *ngIf="!esVersionActual(v) && puedePublicarVersiones && !(comparacionDe === v.id && comparacion?.iguales)"
                         (click)="restaurarVersion(v)">Restaurar</button>
-                <small class="version__actual" *ngIf="i === 0">Publicada ahora</small>
+                <small class="version__actual" *ngIf="esVersionActual(v)">Publicada ahora</small>
               </div>
             </div>
             <div class="version__cambios" *ngIf="comparacionDe === v.id" role="status">
@@ -4466,6 +4477,12 @@
           </button>
         </div>
       </div>
+
+        <!-- Ticket 1253 (F5-29·7): comentarios internos y «Pedir aprobación» -->
+        <div class="grupo" id="campo-comentarios" *ngIf="sitio?.id">
+          <h3>Comentarios</h3>
+          <app-comentarios-sitio [sitioId]="sitio!.id" [puedePublicar]="puedePublicarVersiones" [paginas]="versionesPaginasEditor"></app-comentarios-sitio>
+        </div>
 
       <div class="previa__lienzo" [class.previa__lienzo--fiel]="modoPrevia === 'fiel'">
         <!-- PLAN-V2 T04: el marco no envía formularios, no abre ventanas y no navega el editor (sandbox sin allow-forms,

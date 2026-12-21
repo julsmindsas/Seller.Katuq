@@ -1,6 +1,9 @@
 <div class="sitios">
   <div class="sitios__interior">
 
+    <!-- Ticket 1253: franja del modo agencia (solo con una sesión de agencia abierta) -->
+    <app-agencia-banner></app-agencia-banner>
+
     <header class="cabecera">
       <div class="cabecera__texto">
         <h1>{{ soloTipo === 'catalogo' ? 'Catálogos' : soloTipo === 'landing' ? 'Landings' : 'Mis sitios' }}</h1>
@@ -12,6 +15,9 @@
           sin carrito. Tu cliente consulta y te escribe por mensaje.</p>
       </div>
       <div class="cabecera__acciones">
+        <!-- Ticket 1253: solo si el acceso de agencia está disponible en la plataforma (interruptor global) -->
+        <a class="btn-fantasma" *ngIf="agenciaHabilitada && !enModoAgencia" routerLink="/agencia/accesos">Accesos de agencia</a>
+        <a class="btn-fantasma" *ngIf="agenciaHabilitada && !enModoAgencia" routerLink="/agencia/comercios">Mis comercios</a>
         <button class="btn-fantasma" (click)="mostrandoMarca = true">
           <img *ngIf="logoMarca" class="cabecera__logo" [src]="logoMarca" alt="" />
           <svg *ngIf="!logoMarca" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3l7 4v10l-7 4-7-4V7z"/></svg>
@@ -92,6 +98,10 @@
                   [class.estado--sin-terminar]="tarjeta(s) === 'sin-terminar'">
               <span class="estado__punto"></span>
               {{ tarjeta(s) === 'creandose' ? 'CREÁNDOSE' : (tarjeta(s) === 'sin-terminar' ? 'SIN TERMINAR' : (s.estado === 'publicado' ? 'PUBLICADO' : 'BORRADOR')) }}
+            </span>
+            <!-- Ticket 1253 (F5-29·7): alguien pidió aprobación y todavía no se resuelve -->
+            <span class="estado estado--aprobacion" *ngIf="s.approvalRequestsOpen">
+              {{ s.approvalRequestsOpen === 1 ? '1 PIDE APROBACIÓN' : s.approvalRequestsOpen + ' PIDEN APROBACIÓN' }}
             </span>
           </div>
 

@@ -6,6 +6,8 @@ import { PlantillaSitio, Sitio, SitiosService } from "../sitios.service";
 import { BloqueSitio } from "../../sitio-render/sitio-render.component";
 import { environment } from "../../../../environments/environment";
 import { CompanyFeaturesService } from "../../../shared/services/company-features.service";
+import { AgencyAccessService } from "../../agencia/agencia.service";
+import { leerSesionAgencia } from "../../../shared/services/interceptor/agencia-sesion";
 import { EstadoDeTarjeta, estadoDeTarjeta, sitioSinTerminar } from "../tienda-en-un-paso/tienda-en-un-paso.logic";
 import {
   DESCRIPCION_MAX,
@@ -173,11 +175,17 @@ export class SitiosListaComponent implements OnInit, OnDestroy {
     // Banderas por comercio: decide si se ofrece "Tu tienda en minutos con IA".
     public features: CompanyFeaturesService,
     // Para leer el enlace que entrega el chat de Opttia (nombre y descripción de la tienda).
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    // Ticket 1253: enlaces del modo agencia, solo con el interruptor global encendido.
+    private agencia: AgencyAccessService
   ) {}
 
   // ── Tienda en minutos con IA, en un solo paso (bandera singleStepStore) ──────
   // Nace APAGADA: con la bandera ausente nada de esto se dibuja y la lista se ve y se
+  /** Ticket 1253: el acceso de agencia está disponible, y si esta sesión ya es de agencia. */
+  agenciaHabilitada = false;
+  enModoAgencia = !!leerSesionAgencia();
+
   // comporta exactamente como antes. Quien manda es el servidor (responde 403 si está apagada).
 
   mostrandoTiendaEnUnPaso = false;
@@ -234,6 +242,7 @@ export class SitiosListaComponent implements OnInit, OnDestroy {
     this.leerEnlaceDelChat();
     this.cargar();
     this.cargarMarca();
+    if (!this.enModoAgencia) this.agencia.habilitado().subscribe((h) => (this.agenciaHabilitada = h));
   }
 
   /**

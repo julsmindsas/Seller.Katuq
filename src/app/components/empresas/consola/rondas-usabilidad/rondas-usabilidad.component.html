@@ -1,0 +1,85 @@
+<section class="ru">
+  <header class="ru__cabeza">
+    <h5 class="ru__titulo">Rondas de usabilidad</h5>
+    <p class="ru__sub">Mide las pruebas con personas reales: cuántos comercios publican en menos de {{ informe?.metaMinutos || 15 }} minutos sin ayuda (meta TX-32), dónde se traban y cuánto tardan los compradores en comprar. Sin datos personales.</p>
+  </header>
+
+  <form class="ru__fila" (ngSubmit)="cargar()">
+    <label class="ru__label" for="ru-ronda">Ronda</label>
+    <input id="ru-ronda" name="ronda" class="ru__campo" [(ngModel)]="ronda" placeholder="R1" maxlength="30" autocomplete="off" />
+    <label class="ru__label" for="ru-contra">Comparar con</label>
+    <input id="ru-contra" name="contra" class="ru__campo" [(ngModel)]="contra" placeholder="(opcional) R2" maxlength="30" autocomplete="off" />
+    <button type="submit" class="ru__btn" [disabled]="!codigoValido || cargando">{{ cargando ? 'Calculando…' : 'Ver informe' }}</button>
+  </form>
+  <p class="ru__error" *ngIf="error" role="alert">{{ error }}</p>
+
+  <ng-container *ngIf="informe as i">
+    <div class="ru__kpis">
+      <div class="ru__kpi"><div class="ru__kpi-label">Meta TX-32</div><div class="ru__kpi-valor">{{ pct(i.comercios.metaTX32.pct) }}</div><div class="ru__nota">{{ i.comercios.metaTX32.cumplen }} de {{ i.comercios.metaTX32.de }} sesiones publicaron a tiempo y sin ayuda</div></div>
+      <div class="ru__kpi"><div class="ru__kpi-label">Publicaron</div><div class="ru__kpi-valor">{{ i.comercios.publicaron }} / {{ i.comercios.sesiones }}</div><div class="ru__nota">{{ pct(i.comercios.publicaronPct) }} de las sesiones</div></div>
+      <div class="ru__kpi"><div class="ru__kpi-label">Tiempo hasta publicar</div><div class="ru__kpi-valor">{{ min(i.comercios.tiempoActivoHastaPublicarMin.mediana) }}</div><div class="ru__nota">mediana · de {{ min(i.comercios.tiempoActivoHastaPublicarMin.minimo) }} a {{ min(i.comercios.tiempoActivoHastaPublicarMin.maximo) }}</div></div>
+      <div class="ru__kpi"><div class="ru__kpi-label">Sin ayuda</div><div class="ru__kpi-valor">{{ i.comercios.sinAyuda.sinAyuda }} / {{ i.comercios.sinAyuda.conDato }}</div><div class="ru__nota">{{ i.comercios.sinAyuda.sinDato }} sin nota de ayuda (no cuentan como cumplidas)</div></div>
+      <div class="ru__kpi"><div class="ru__kpi-label">Compradores que compraron</div><div class="ru__kpi-valor">{{ i.compradores.compraron }} / {{ i.compradores.sesiones }}</div><div class="ru__nota">tiempo hasta comprar: {{ min(i.compradores.tiempoHastaComprarMin.mediana) }} (mediana)</div></div>
+    </div>
+
+    <div class="ru__cuadro" *ngIf="i.comparacion as c">
+      <strong class="ru__negrita">{{ c.actual }} frente a {{ c.anterior }}</strong>
+      <ul class="ru__lista">
+        <li>Publicaron: {{ cambio(c.cambios['publicaronPct'], 'puntos') }}</li>
+        <li>Meta TX-32: {{ cambio(c.cambios['metaTX32Pct'], 'puntos') }}</li>
+        <li>Mediana hasta publicar: {{ cambio(c.cambios['medianaMinHastaPublicar'], 'min') }}</li>
+        <li>Compraron: {{ cambio(c.cambios['compraronPct'], 'puntos') }}</li>
+        <li>Mediana hasta comprar: {{ cambio(c.cambios['medianaMinHastaComprar'], 'min') }}</li>
+      </ul>
+    </div>
+
+    <div class="ru__dos">
+      <div class="ru__cuadro">
+        <strong class="ru__negrita">Dónde se traban</strong>
+        <p class="ru__nota" *ngIf="!i.comercios.pasosTrabados.length">Nadie se trabó más de 2 minutos en un paso.</p>
+        <ul class="ru__lista"><li *ngFor="let p of i.comercios.pasosTrabados">{{ p.paso }} · {{ p.sesiones }} sesiones · {{ p.medianaSegundos }} s</li></ul>
+        <strong class="ru__negrita" *ngIf="i.comercios.errores.length">Errores</strong>
+        <ul class="ru__lista"><li *ngFor="let e of i.comercios.errores">{{ e.codigo }} · {{ e.veces }}</li></ul>
+      </div>
+      <div class="ru__cuadro">
+        <strong class="ru__negrita">Los problemas, por gravedad</strong>
+        <p class="ru__nota" *ngIf="!i.problemas.length">Aún no hay problemas anotados.</p>
+        <ol class="ru__lista"><li *ngFor="let p of i.problemas"><span class="ru__chip" [class.ru__chip--alta]="p.gravedad === 'alta'" [class.ru__chip--media]="p.gravedad === 'media'">{{ p.gravedad }}</span> {{ p.texto }} <span class="ru__nota">({{ p.veces }} {{ p.veces === 1 ? 'persona' : 'personas' }})</span></li></ol>
+      </div>
+    </div>
+
+    <div class="ru__tabla-envoltura" *ngIf="i.comercios.porSesion.length">
+      <table class="ru__tabla">
+        <thead><tr><th>Participante</th><th>Publicó</th><th>Tiempo activo</th><th>Total</th><th>Ayuda</th><th>Trabado en</th><th>Errores</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let s of i.comercios.porSesion">
+            <td>{{ s.participante }}</td><td>{{ s.publico ? 'Sí' : 'No' }}</td><td>{{ min(s.activoMin) }}</td><td>{{ min(s.totalMin) }}</td>
+            <td>{{ s.ayuda === null ? 'sin dato' : (s.ayuda ? 'Sí' : 'No') }}</td><td>{{ s.trabados.join(', ') || '—' }}</td><td>{{ s.errores }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
+
+  <details class="ru__cuadro">
+    <summary class="ru__negrita">Anotar lo observado en una sesión</summary>
+    <form class="ru__form" (ngSubmit)="guardarNota()">
+      <label class="ru__label" for="ru-part">Código de la persona</label>
+      <input id="ru-part" name="participante" class="ru__campo" [(ngModel)]="nota.participante" placeholder="R1-B02 (comercio) o R1-C03 (comprador)" maxlength="24" autocomplete="off" />
+      <label class="ru__label" for="ru-rol">Quién es</label>
+      <select id="ru-rol" name="rol" class="ru__campo" [(ngModel)]="nota.rol"><option value="comercio">Comercio (editor)</option><option value="comprador">Comprador (tienda)</option></select>
+      <label class="ru__label" for="ru-ayuda" *ngIf="nota.rol === 'comercio'">¿Necesitó ayuda?</label>
+      <select id="ru-ayuda" name="ayuda" class="ru__campo" *ngIf="nota.rol === 'comercio'" [(ngModel)]="nota.ayuda"><option value="">Sin dato</option><option value="no">No, lo hizo solo</option><option value="si">Sí</option></select>
+      <label class="ru__label" for="ru-comentario">Observación (sin nombres, correos ni teléfonos)</label>
+      <textarea id="ru-comentario" name="comentario" class="ru__campo" rows="2" [(ngModel)]="nota.comentario" maxlength="600"></textarea>
+      <div class="ru__fila">
+        <input name="problema" class="ru__campo" [(ngModel)]="nota.problema" placeholder="Un problema que vio" maxlength="200" aria-label="Problema" />
+        <select name="gravedad" class="ru__campo ru__campo--corto" [(ngModel)]="nota.gravedad" aria-label="Gravedad"><option [ngValue]="1">Baja</option><option [ngValue]="2">Media</option><option [ngValue]="3">Alta</option></select>
+        <button type="button" class="ru__btn" (click)="agregarProblema()" [disabled]="!nota.problema.trim()">Agregar</button>
+      </div>
+      <ul class="ru__lista"><li *ngFor="let p of problemas; let k = index">{{ p.texto }} · gravedad {{ p.gravedad }} <button type="button" class="ru__enlace" (click)="quitarProblema(k)">quitar</button></li></ul>
+      <button type="submit" class="ru__btn ru__btn--principal" [disabled]="!codigoValido || !nota.participante.trim() || guardando">Guardar nota</button>
+      <small class="ru__nota" *ngIf="!codigoValido">Escribe arriba el código de la ronda (R1).</small>
+    </form>
+  </details>
+</section>

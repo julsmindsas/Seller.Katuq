@@ -8,6 +8,8 @@ import { BloqueSitio } from "../../sitio-render/sitio-render.component";
 import { BorradorGuardado, CategoriaSitio, ComparacionVersion, ContenidoSitio, CorreosTienda, CuponSitio, EstadoProveedorCuotas, OpttiaDelSitio, PaginaSitio, PromocionSitio, PropuestaDiseno, ProveedorCuotas, PermisosSitio, ProgramacionFallida, ProveedorReglasCuotas, ReglasCuotasRespuesta, ResenaSitio, Sitio, SitiosService, SolicitudTipoCliente, TemporadaComercial, TextoCorreo, TiendaSitio, VentaConfig } from "../sitios.service";
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from "@angular/platform-browser";
 import { SitioRenderComponent } from "../../sitio-render/sitio-render.component";
+import { UsabilidadRonda } from "../usabilidad-ronda";
+import { AgencyAccessService } from "../../agencia/agencia.service";
 import { BodegaService } from "../../../shared/services/bodegas/bodega.service";
 import { LimitesPlanService } from "../../../shared/services/limites-plan.service";
 import { CompanyFeaturesService } from "../../../shared/services/company-features.service";
@@ -1101,8 +1103,12 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
     public plan: LimitesPlanService,
     // Banderas por comercio: decide si se muestra "Con IA" (editar la página conversando).
     public features: CompanyFeaturesService,
-    private zona: NgZone
+    private zona: NgZone,
+    // Ticket 1253: mantiene viva la renovación del token si esta sesión es de agencia.
+    private agenciaAcceso: AgencyAccessService
   ) {}
+  private usabilidad: UsabilidadRonda | null = null;
+  private publicoEnSesion = false;
 
   ngOnInit(): void {
     this.cargarTextosCorreo();
@@ -1123,6 +1129,9 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
     this.service.plantillas().subscribe({
       next: (res: any) => {
         this.maquetas = (res && res.meta && res.meta.maquetas) || [];
+    // Ticket 1251 (TX-38): medición de una ronda de pruebas; solo con `?ronda=` en el enlace y con consentimiento.
+    this.usabilidad = new UsabilidadRonda(this.service, this.id);
+    this.usabilidad.iniciar();
         // Los vestidos SON los temas de las plantillas: once combinaciones de
         // color, tipografías y estilo de página que ya están hechas y que ya se
         // distinguen entre sí. No hace falta inventar otra lista.
@@ -2628,12 +2637,44 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
         this.comparacionDe = null;
         this.comparacion = null;
         this.comparacionPagina = null;
+  /** Ticket 1253 (F5-29·9): páginas del sitio y filtro del historial por página (`null` = todas; `""` es Inicio). */
+  versionesPaginas: { ruta: string; nombre: string }[] = [];
+  filtroVersionPagina: string | null = null;
+
+  /** Las versiones del filtro. Una anterior al resumen («sin resumen») y los cambios generales se ven siempre. */
+  get versionesFiltradas(): any[] {
+    if (this.filtroVersionPagina === null) return this.versiones;
+    return this.versiones.filter((v) =>
+      !Array.isArray(v.paginasCambiadas) || v.cambioGeneral === true || v.paginasCambiadas.includes(this.filtroVersionPagina));
+  }
+
+  /** Páginas para elegir de cuál se comenta (antes de abrir el historial, las del contenido). */
+  get versionesPaginasEditor(): { ruta: string; nombre: string }[] {
+    if (this.versionesPaginas.length) return this.versionesPaginas;
+    const c: any = this.contenido || {};
+    return [{ ruta: "", nombre: "Inicio" }, ...((c.paginas || []) as any[]).map((p) => ({ ruta: String(p.ruta || ""), nombre: String(p.titulo || p.ruta || "") }))];
+  }
+
+  esVersionActual(v: { id: string }): boolean {
+    return !!this.versiones.length && this.versiones[0].id === v.id;
+  }
+
+  /** «Cambió: Inicio, Nosotros» según el resumen guardado; vacío si la versión es anterior al resumen. */
+  resumenDeVersion(v: any): string {
+    if (!Array.isArray(v.paginasCambiadas)) return "";
+    const nombres = v.paginasCambiadas.map((r: string) => (this.versionesPaginas.find((p) => p.ruta === r) || { nombre: r || "Inicio" }).nombre);
+    if (v.cambioGeneral) nombres.push("ajustes generales");
+    return nombres.length ? `Cambió: ${nombres.join(", ")}` : "Sin cambios visibles";
+  }
+
       },
       error: () => { this.versionesCargadas = true; },
     });
   }
 
   // ── Ticket 1253 (F5-29·4): «Ver qué cambió» de una versión del historial (una abierta a la vez; solo lectura) ──
+        this.versionesPaginas = (res && res.paginas) || [];
+        this.filtroVersionPagina = null;
   comparacionDe: string | null = null;
   comparacion: ComparacionVersion | null = null;
   comparando = false;
@@ -6609,6 +6650,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
     if (this.estadoAutoguardado === "pendiente" && this.sucio) return "Sin guardar";
     if (this.sucio) return "Guardando…";
     return this.estadoAutoguardado === "guardado" ? "Guardado hace un momento" : "Guardado";
+    this.usabilidad?.marcar("edito_texto");
   }
 
   /** Ticket 1219: avisar al cerrar o recargar la pestaña con cambios sin guardar. */
@@ -6682,6 +6724,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   /** Al aplicar un paso del historial no se debe volver a guardar ese estado. */
   private restaurando = false;
 
+    this.usabilidad?.terminar(this.publicoEnSesion);
   private guardarEnHistorial(): void {
     if (this.restaurando || !this.contenido) return;
 
@@ -7274,6 +7317,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   private publicarAhora(): void {
+    this.usabilidad?.marcar("abrio_publicar");
     this.publicando = true;
     this.service.publicar(this.id).subscribe({
       next: (res) => {
@@ -7374,6 +7418,8 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   utmCampana = "";
 
   /** La dirección de la página con los UTM que mide «Cómo va» (fuente, medio, campaña). */
+        this.publicoEnSesion = true;
+        this.usabilidad?.marcar("publico");
   get enlaceCampana(): string {
     const limpio = (v: string) => String(v || "").trim().toLowerCase()
       .normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
@@ -7381,6 +7427,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
     const campana = limpio(this.utmCampana);
     if (campana) p.set("utm_campaign", campana);
     return `${this.enlacePublico}/?${p.toString()}`;
+        this.usabilidad?.marcar("error", String(cuerpo.codigo || cuerpo.code || e?.status || "sin_codigo"));
   }
 
   copiarEnlaceCampana(): void {

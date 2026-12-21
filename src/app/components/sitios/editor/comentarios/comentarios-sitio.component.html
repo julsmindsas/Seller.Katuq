@@ -1,0 +1,44 @@
+<div class="cs">
+  <p class="cs__nota" *ngIf="abiertos">Hay {{ abiertos }} {{ abiertos === 1 ? 'pedido de aprobación abierto' : 'pedidos de aprobación abiertos' }}. Al publicar se cierran solos.</p>
+
+  <div class="cs__nuevo">
+    <label class="cs__label" for="cs-texto">Comentario interno</label>
+    <textarea id="cs-texto" class="cs__campo" rows="3" [(ngModel)]="texto" [attr.maxlength]="maximo"
+              placeholder="Escribe una nota para tu equipo. Solo la ven quienes editan este sitio, nunca tus clientes."></textarea>
+    <div class="cs__fila">
+      <select class="cs__campo cs__campo--corto" [(ngModel)]="pagina" aria-label="Página de la que hablas">
+        <option value="__sitio__">Todo el sitio</option>
+        <option *ngFor="let p of paginas" [value]="p.ruta">{{ p.nombre }}</option>
+      </select>
+      <button type="button" class="cs__btn" (click)="comentar()" [disabled]="!texto.trim() || enviando">Comentar</button>
+      <button type="button" class="cs__btn cs__btn--principal" *ngIf="!puedePublicar" (click)="pedirAprobacion()" [disabled]="!texto.trim() || enviando">Pedir aprobación</button>
+    </div>
+    <small class="cs__nota" *ngIf="!puedePublicar">En esta página publica otra persona: «Pedir aprobación» le avisa que tu cambio está listo.</small>
+  </div>
+
+  <label class="cs__check"><input type="checkbox" [(ngModel)]="soloAbiertos" /> <span class="cs__nota">Ver solo lo abierto</span></label>
+  <p class="cs__nota" *ngIf="!cargado">Cargando comentarios…</p>
+  <p class="cs__nota" *ngIf="error">No pudimos cargar los comentarios.</p>
+  <p class="cs__nota" *ngIf="cargado && !error && !principales.length">{{ soloAbiertos ? 'No hay comentarios abiertos.' : 'Todavía no hay comentarios.' }}</p>
+
+  <article class="cs__item" *ngFor="let c of principales" [class.cs__item--aprobacion]="c.kind === 'approval_request'">
+    <header class="cs__cabeza">
+      <strong class="cs__autor">{{ autor(c) }}</strong>
+      <span class="cs__chip" *ngIf="c.kind === 'approval_request'">Pide aprobación</span>
+      <span class="cs__chip cs__chip--ok" *ngIf="c.status === 'resolved'">Resuelto</span>
+      <span class="cs__nota">{{ destino(c) }} · {{ c.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+    </header>
+    <p class="cs__texto">{{ c.text }}</p>
+    <ul class="cs__respuestas" *ngIf="respuestasDe(c).length">
+      <li *ngFor="let r of respuestasDe(c)"><strong class="cs__autor">{{ autor(r) }}</strong> <span class="cs__texto">{{ r.text }}</span></li>
+    </ul>
+    <div class="cs__fila" *ngIf="c.status === 'open'">
+      <button type="button" class="enlace-sutil cs__enlace" (click)="respondiendo = respondiendo === c.id ? null : c.id; respuesta = ''">Responder</button>
+      <button type="button" class="enlace-sutil cs__enlace" (click)="resolver(c)">Marcar como resuelto</button>
+    </div>
+    <div class="cs__fila" *ngIf="respondiendo === c.id">
+      <input class="cs__campo" [(ngModel)]="respuesta" [attr.maxlength]="maximo" placeholder="Tu respuesta" (keyup.enter)="responder(c)" />
+      <button type="button" class="cs__btn" (click)="responder(c)" [disabled]="!respuesta.trim() || enviando">Enviar</button>
+    </div>
+  </article>
+</div>

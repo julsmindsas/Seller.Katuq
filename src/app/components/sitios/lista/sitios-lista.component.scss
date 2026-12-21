@@ -389,6 +389,12 @@ body.dark-only .velo {
     color: var(--kb-danger);
     background: var(--kb-danger-wash);
   }
+
+  // Ticket 1253: alguien pidió aprobación y falta resolverla.
+  &--aprobacion {
+    color: var(--kb-warn);
+    background: var(--kb-warn-wash);
+  }
 }
 
 .enlace {

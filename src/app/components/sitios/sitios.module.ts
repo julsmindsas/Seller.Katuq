@@ -17,6 +17,8 @@ import { FotosUniformesComponent } from "../productos/fotos-uniformes/fotos-unif
 import { PresentacionSitioComponent } from "./editor/presentacion/presentacion-sitio.component";
 import { PanelesSitioModule } from "./editor/paneles/paneles-sitio.module";
 
+import { ComentariosSitioComponent } from "./editor/comentarios/comentarios-sitio.component";
+import { AgenciaBannerComponent } from "../agencia/agencia-banner.component";
 /**
  * Editor de landings y tiendas. La vista previa reusa `SitioRenderModule`, el
  * mismo render de la página pública.
@@ -28,7 +30,7 @@ import { PanelesSitioModule } from "./editor/paneles/paneles-sitio.module";
 @NgModule({
   // FotosUniformesComponent (standalone): «Uniformar fotos» desde el editor (TX-37 · 7.12).
   // PanelesSitioModule: los paneles del diseño nuevo que monta `<app-panel-sitio>` (PLAN-V2 T03, paneles/registro.ts).
-  imports: [CommonModule, FormsModule, TranslateModule, DragDropModule, SitiosRoutingModule, SitioRenderModule, SelectorProductosModule, AlBodyModule, FotosUniformesComponent, PanelesSitioModule],
+  imports: [CommonModule, FormsModule, TranslateModule, DragDropModule, SitiosRoutingModule, SitioRenderModule, SelectorProductosModule, AlBodyModule, FotosUniformesComponent, PanelesSitioModule, AgenciaBannerComponent],
   declarations: [
     SitiosListaComponent,
     SitioEditorComponent,
@@ -42,5 +44,7 @@ import { PanelesSitioModule } from "./editor/paneles/paneles-sitio.module";
     // KCAT-E5 (ticket 1392): «Tema y modo» del editor.
     PresentacionSitioComponent,
   ],
+    // Ticket 1253: comentarios internos y «Pedir aprobación» del editor.
+    ComentariosSitioComponent,
 })
 export class SitiosModule {}

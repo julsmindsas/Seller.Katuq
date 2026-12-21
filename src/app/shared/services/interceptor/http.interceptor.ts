@@ -12,6 +12,8 @@ import { ToastrService } from 'ngx-toastr';
 import * as Sentry from '@sentry/angular';
 import { SIN_AVISO_NEGOCIO } from './sin-aviso-negocio.context';
 import { isOpttiaMcpEndpoint, OPTTIA_MCP_TRANSPORT } from './opttia-mcp.context';
+import { cerrarSesionAgencia, CODIGOS_AGENCIA_CERRADA, leerSesionAgencia } from './agencia-sesion';
+import { Router } from '@angular/router';
 
 @Injectable()
 export class HttpInterceptor2 implements HttpInterceptor {
@@ -72,6 +74,22 @@ export class HttpInterceptor2 implements HttpInterceptor {
             return throwError(err);
           }
 
+          // Modo agencia (ticket 1253): la sesión delegada tiene su propio ciclo. Una ruta fuera de Sitios responde
+          // AGENCY_SCOPE_DENIED (no es un error de la persona: se calla); un acceso retirado, cambiado o vencido cierra
+          // solo la sesión de agencia y devuelve a «Mis comercios», sin sacar a la persona de su propia cuenta.
+          const codigoAgencia = err.error?.code;
+          if (typeof codigoAgencia === 'string' && codigoAgencia.startsWith('AGENCY_') && !request.url.includes('/v1/agency/')) {
+            if (codigoAgencia === 'AGENCY_SCOPE_DENIED') return throwError(err);
+            if (CODIGOS_AGENCIA_CERRADA.includes(codigoAgencia)) {
+              this.cerrarSesionDeAgencia(err.error?.message);
+              return throwError(err);
+            }
+          }
+          if (err.status === 401 && leerSesionAgencia() && !request.url.includes('/v1/agency/')) {
+            this.cerrarSesionDeAgencia();
+            return throwError(err);
+          }
+
           if ([401, 403].indexOf(err.status) !== -1 && !isPublicRoute) {
             if (err.error?.code === 'FILE_NOT_OWNED') {
               // Ticket 1413: no es suscripción; la pantalla que borra la imagen
@@ -108,6 +126,23 @@ export class HttpInterceptor2 implements HttpInterceptor {
 
           return throwError(err);
         }));
+  }
+
+  private static cerrandoAgencia = false;
+
+  /** Termina la sesión delegada de agencia y lleva a «Mis comercios». La sesión propia no se toca. */
+  private cerrarSesionDeAgencia(mensaje?: string): void {
+    if (HttpInterceptor2.cerrandoAgencia) return;
+    HttpInterceptor2.cerrandoAgencia = true;
+    cerrarSesionAgencia();
+    this.toastr.warning(
+      mensaje || 'Tu acceso a este comercio terminó. Entra de nuevo desde «Mis comercios».',
+      'Acceso de agencia',
+      { timeOut: 8000, closeButton: true, progressBar: true }
+    );
+    setTimeout(() => {
+      try { this.injector.get(Router).navigate(['/agencia/comercios']); } finally { HttpInterceptor2.cerrandoAgencia = false; }
+    }, 300);
   }
 
   /** Momento del último aviso de solo lectura, para no repetirlo en ráfaga. */
@@ -253,8 +288,16 @@ export class HttpInterceptor2 implements HttpInterceptor {
     if (userString && isKatuqBackend) {
       try {
         const user = JSON.parse(userString);
-        const token = user.token;
-        const company = user.company;
+        let token = user.token;
+        let company = user.company;
+        // Modo agencia: con una sesión delegada vigente, todo (menos /v1/agency/*, que es de la persona) viaja con el
+        // token del comercio, que solo sirve para Sitios.
+        const agencia = leerSesionAgencia();
+        const delegada = !!agencia && !request.url.includes('/v1/agency/');
+        if (delegada && agencia) {
+          token = agencia.token;
+          company = agencia.company;
+        }
 
         let headers = {};
 
@@ -269,9 +312,9 @@ export class HttpInterceptor2 implements HttpInterceptor {
         if (company) {
           headers = {
             "Authorization": 'Bearer ' + token,
-            "company": user?.company,
-            'user': user?.nit,
-            'usage-code': user?.authorizationCode,
+            "company": company,
+            'user': delegada ? undefined : user?.nit,
+            'usage-code': delegada ? undefined : user?.authorizationCode,
             ...contentType,
             'Accept': accept,
             'email': user.email,
@@ -288,6 +331,8 @@ export class HttpInterceptor2 implements HttpInterceptor {
           };
         }
 
+        // Sin valores indefinidos: Angular no admite un encabezado sin valor.
+        Object.keys(headers).forEach((k) => (headers as any)[k] === undefined && delete (headers as any)[k]);
         const newReq = request.clone({
           setHeaders: headers
         });

@@ -426,6 +426,8 @@ export interface DiaMetricas {
   vista: number;
   lead: number;
   pedido: number;
+  /** Ticket 1253 (F5-29·7): «Pedir aprobación» abiertos, para avisar en Mis sitios. */
+  approvalRequestsOpen?: number;
   clic: number;
   ingresos: number;
 }
@@ -465,6 +467,12 @@ export interface PermisosSitio {
 }
 
 /** Ticket 1253 (F5-29·4): qué cambiaría en la página pública al restaurar una versión, en palabras. */
+  /** Ticket 1253 (F5-29·8): si la publicó una agencia. */
+  porAgencia?: { name: string; agencyCompany: string; grantId: string };
+  /** Ticket 1253 (F5-29·9): rutas de las páginas que cambió esta publicación («» = Inicio). Ausente = versión anterior al resumen. */
+  paginasCambiadas?: string[];
+  /** También cambió algo que no es de una página (colores, tienda…). */
+  cambioGeneral?: boolean;
 export interface ComparacionVersion {
   id: string;
   publicadaEn: string;
@@ -512,6 +520,22 @@ export interface MetricasSitio {
     contactos: number;
     ingresos: number;
   };
+  /** Páginas del sitio para el filtro del historial («» = Inicio). */
+  paginas?: { ruta: string; nombre: string }[];
+}
+
+/** Ticket 1253 (F5-29·7): comentario interno o «Pedir aprobación» de un sitio. Nunca sale a la página pública. */
+export interface ComentarioSitio {
+  id: string;
+  kind: 'comment' | 'approval_request';
+  status: 'open' | 'resolved';
+  text: string;
+  target: { kind: 'site' | 'page' | 'section'; pageId?: string; sectionId?: string };
+  parentId?: string;
+  author: { email: string; name: string; agencyCompany?: string };
+  createdAt: string;
+  resolvedAt?: string;
+  resolvedBy?: { email: string; name: string };
   clicsPorDestino: { [destino: string]: number };
   /**
    * De dónde vienen las visitas, contadas por la baliza del navegador (los
@@ -1031,6 +1055,22 @@ export class SitiosService extends BaseService {
   }
 
   guardarKitDeMarca(kit: Partial<KitDeMarca>): Observable<Respuesta<KitDeMarca>> {
+  /** Ticket 1253 (F5-29·7): comentarios internos del sitio y «Pedir aprobación». */
+  comentarios(id: string): Observable<{ success: boolean; data: ComentarioSitio[] }> {
+    return this.get(`/v1/sites/${encodeURIComponent(id)}/comments`);
+  }
+  comentar(id: string, cuerpo: { text: string; kind?: 'comment' | 'approval_request'; parentId?: string; target?: { kind: 'site' | 'page'; pageId?: string } }): Observable<{ success: boolean; data: ComentarioSitio }> {
+    return this.post(`/v1/sites/${encodeURIComponent(id)}/comments`, cuerpo);
+  }
+  resolverComentario(id: string, cid: string): Observable<{ success: boolean; data: ComentarioSitio }> {
+    return this.post(`/v1/sites/${encodeURIComponent(id)}/comments/${encodeURIComponent(cid)}/resolve`, {});
+  }
+
+  /** Ticket 1251 (TX-38): eventos de una sesión de ronda de usabilidad (solo con consentimiento). */
+  registrarUsabilidad(cuerpo: { consentimiento: true; ronda: string; sesion: string; sitioId?: string; eventos: { paso: string; ms: number; codigo?: string }[] }): Observable<unknown> {
+    return this.postSinLoader('/v1/sites/usabilidad', cuerpo);
+  }
+
     return this.put<Respuesta<KitDeMarca>>("/v1/companies/brand-kit", kit);
   }
 

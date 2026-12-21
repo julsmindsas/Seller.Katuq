@@ -1,0 +1,71 @@
+<div class="cfg-pagina">
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">Sitios web</span>
+      <h1 class="cfg-titulo">Accesos de agencia</h1>
+      <p class="cfg-sub">Deja que una agencia trabaje en tus sitios sin darle tu clave. Solo ve y edita Sitios, tú eliges su rol y puedes retirarle el acceso cuando quieras.</p>
+    </div>
+  </header>
+
+  <div class="cfg-aviso cfg-aviso--warn" *ngIf="!habilitado && !cargando">El acceso de agencia no está disponible por ahora.</div>
+  <div class="cfg-aviso cfg-aviso--error" *ngIf="error">{{ error }}</div>
+
+  <section class="cfg-card" *ngIf="habilitado">
+    <h2 class="cfg-card__titulo">Invitar a una agencia</h2>
+    <form class="cfg-form ac-form" (ngSubmit)="invitar()">
+      <div class="cfg-form__grupo">
+        <label class="cfg-label" for="ac-correo">Correo de la persona</label>
+        <input id="ac-correo" type="email" name="email" class="ac-campo" [(ngModel)]="nuevo.email" maxlength="120" autocomplete="off" placeholder="persona@agencia.com" required />
+      </div>
+      <div class="cfg-form__grupo">
+        <label class="cfg-label" for="ac-rol">Rol</label>
+        <select id="ac-rol" name="role" class="ac-campo" [(ngModel)]="nuevo.role">
+          <option *ngFor="let r of roles" [value]="r.valor">{{ r.nombre }}</option>
+        </select>
+        <span class="ac-ayuda">{{ nuevo.role === 'agency_editor' ? roles[0].ayuda : roles[1].ayuda }}</span>
+      </div>
+      <div class="cfg-form__grupo">
+        <label class="cfg-label" for="ac-dias">Vigencia (días)</label>
+        <input id="ac-dias" type="number" name="dias" class="ac-campo" [(ngModel)]="nuevo.dias" min="1" max="730" />
+      </div>
+      <label class="ac-check"><input type="checkbox" name="medicion" [(ngModel)]="nuevo.medicion" /> <span class="ac-ayuda">Puede ver y probar la medición (píxeles y analítica)</span></label>
+      <div class="cfg-form__pie">
+        <button type="submit" class="cfg-btn" [disabled]="!correoValido || enviando">{{ enviando ? 'Enviando…' : 'Enviar invitación' }}</button>
+      </div>
+    </form>
+  </section>
+
+  <p class="ac-ayuda" *ngIf="cargando">Cargando accesos…</p>
+
+  <section class="cfg-card cfg-vacio" *ngIf="habilitado && !cargando && !filas.length">
+    <strong class="cfg-vacio__titulo">Aún no has dado acceso a ninguna agencia</strong>
+    <span class="cfg-vacio__texto">Cuando invites a alguien, lo verás aquí con su estado.</span>
+  </section>
+
+  <ul class="ac-lista" *ngIf="filas.length">
+    <li class="cfg-card ac-fila" *ngFor="let c of filas">
+      <div class="ac-fila__datos">
+        <strong class="ac-correo">{{ c.granteeEmail }}</strong>
+        <span class="cfg-pill" [ngClass]="clase(c)">{{ estado(c) }}</span>
+        <span class="ac-ayuda" *ngIf="c.expiresAt && (c.status === 'active' || c.status === 'invited')">hasta el {{ c.expiresAt | date:'dd/MM/yyyy' }}</span>
+        <span class="ac-ayuda" *ngIf="c.agencyCompany">· {{ c.agencyCompany }}</span>
+      </div>
+      <div class="ac-fila__controles" *ngIf="c.status === 'active' || c.status === 'invited'">
+        <select class="ac-campo ac-campo--corto" [ngModel]="c.role" (ngModelChange)="cambiarRol(c, $event)" [disabled]="ocupado === c.id" aria-label="Rol">
+          <option *ngFor="let r of roles" [value]="r.valor">{{ r.nombre }}</option>
+        </select>
+        <label class="ac-check"><input type="checkbox" [ngModel]="c.permissions?.measurement" (ngModelChange)="cambiarMedicion(c, $event)" [disabled]="ocupado === c.id" /> <span class="ac-ayuda">Medición</span></label>
+        <button type="button" class="cfg-btn cfg-btn--peligro" [disabled]="ocupado === c.id" (click)="revocar(c)">Retirar acceso</button>
+      </div>
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="verActividad(c)">{{ abierta?.id === c.id ? 'Ocultar actividad' : 'Ver actividad' }}</button>
+
+      <div class="ac-actividad" *ngIf="abierta?.id === c.id">
+        <p class="ac-ayuda" *ngIf="cargandoEventos">Cargando…</p>
+        <p class="ac-ayuda" *ngIf="!cargandoEventos && !eventos.length">Sin actividad todavía.</p>
+        <ul class="ac-eventos" *ngIf="eventos.length">
+          <li *ngFor="let e of eventos"><span class="ac-evento">{{ etiqueta(e.type) }}</span> <span class="ac-ayuda">{{ e.at | date:'dd/MM/yyyy HH:mm' }}<ng-container *ngIf="e.actor?.email"> · {{ e.actor.email }}</ng-container></span></li>
+        </ul>
+      </div>
+    </li>
+  </ul>
+</div>

@@ -214,6 +214,13 @@ export const content: Routes = [
     canActivate: [AuthGuard],
   },
   {
+    // Modo agencia (ticket 1253): «Mis comercios» y «Accesos de agencia». Módulo lazy; el servidor decide los permisos.
+    path: "agencia",
+    loadChildren: () =>
+      import("../../components/agencia/agencia.module").then((m) => m.AgenciaModule),
+    canActivate: [AuthGuard],
+  },
+  {
     // «Traer mi tienda» (F5-30): módulo lazy; la bandera storeMigrationImport y el rol los exige
     // MigracionTiendaGuard dentro de la ruta.
     path: "migrar-tienda",
