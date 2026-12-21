@@ -14,6 +14,8 @@ export interface TrayItem {
   customer: { name: string | null; documentMasked: string | null };
   total: number;
   typeOrder: string | null;
+  requestedByCustomer?: boolean;
+  requestedAt?: string | null;
   state: TrayState;
   uncertain?: boolean;
   reasons: { code: string; message: string; detail?: string | null }[];

@@ -38,3 +38,5 @@ $acento: #5F3FE0; $tinta: #211F3A; $suave: #8a86a8; $lila: #f4f1ff; $borde: #e4d
   &--sec { background: #fff; color: $acento; border: 1px solid $borde; } &--chico { padding: 5px 10px; font-size: .8rem; margin-left: 6px; } }
 .bj-mas { text-align: center; margin-top: 14px; }
 @media (max-width: 600px) { .bj-tarjeta { padding: 12px; } .bj-cabeza { flex-direction: column; } }
+
+.bj-marca { display: inline-block; margin-top: 4px; background: $lila; color: $acento; border-radius: 20px; padding: 2px 9px; font-size: .72rem; font-weight: 600; letter-spacing: normal; }

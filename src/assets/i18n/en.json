@@ -10135,6 +10135,7 @@
   "facturacionElectronica.bandeja.facturaAnulada": "Invoice voided",
   "facturacionElectronica.bandeja.revisaLaNueva": "Credit note {{nota}} accepted. Review the new invoice and send it.",
   "facturacionElectronica.bandeja.noSeRefacturo": "Could not re-invoice",
+  "facturacionElectronica.bandeja.pidioCliente": "Requested by the customer",
   "facturacionElectronica.ajustes.excluido": "VAT excluded",
   "facturacionElectronica.ajustes.inc": "Consumption tax",
   "facturacionElectronica.ajustes.unidad": "Unit",

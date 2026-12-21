@@ -10123,6 +10123,7 @@
   "facturacionElectronica.bandeja.facturaAnulada": "Fatura anulada",
   "facturacionElectronica.bandeja.revisaLaNueva": "Nota de crédito {{nota}} aceita. Revise a nova fatura e envie-a.",
   "facturacionElectronica.bandeja.noSeRefacturo": "Não foi possível refaturar",
+  "facturacionElectronica.bandeja.pidioCliente": "Pedida pelo cliente",
   "facturacionElectronica.ajustes.excluido": "Excluído de IVA",
   "facturacionElectronica.ajustes.inc": "Imposto ao consumo",
   "facturacionElectronica.ajustes.unidad": "Unidade",

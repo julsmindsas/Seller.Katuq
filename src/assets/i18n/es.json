@@ -9955,6 +9955,7 @@
   "facturacionElectronica.bandeja.facturaAnulada": "Factura anulada",
   "facturacionElectronica.bandeja.revisaLaNueva": "Nota crédito {{nota}} aceptada. Revisa la factura nueva y envíala.",
   "facturacionElectronica.bandeja.noSeRefacturo": "No se pudo refacturar",
+  "facturacionElectronica.bandeja.pidioCliente": "La pidió el cliente",
   "facturacionElectronica.ajustes.excluido": "Excluido de IVA",
   "facturacionElectronica.ajustes.inc": "Impuesto al consumo",
   "facturacionElectronica.ajustes.unidad": "Unidad",

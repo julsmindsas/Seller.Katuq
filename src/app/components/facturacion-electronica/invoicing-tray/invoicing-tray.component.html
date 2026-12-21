@@ -66,6 +66,7 @@
           <td>
             <a href="#" class="bj-enlace" (click)="$event.preventDefault(); abrirPedido(i)">{{ i.orderNumber || '—' }}</a>
             <small>{{ i.createdAt | date:'dd/MM/yyyy' }}</small>
+            <span class="bj-marca" *ngIf="i.requestedByCustomer">{{ 'facturacionElectronica.bandeja.pidioCliente' | translate }}</span>
           </td>
           <td>{{ i.customer.name || '—' }}<small *ngIf="i.customer.documentMasked">{{ i.customer.documentMasked }}</small></td>
           <td class="bj-der">{{ dinero(i.total) }}</td>

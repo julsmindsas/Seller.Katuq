@@ -9955,6 +9955,7 @@
   "facturacionElectronica.bandeja.facturaAnulada": "Rechnung storniert",
   "facturacionElectronica.bandeja.revisaLaNueva": "Gutschrift {{nota}} akzeptiert. Prüfe die neue Rechnung und sende sie.",
   "facturacionElectronica.bandeja.noSeRefacturo": "Neu fakturieren nicht möglich",
+  "facturacionElectronica.bandeja.pidioCliente": "Vom Kunden angefordert",
   "facturacionElectronica.ajustes.excluido": "Von MwSt ausgenommen",
   "facturacionElectronica.ajustes.inc": "Verbrauchsteuer",
   "facturacionElectronica.ajustes.unidad": "Einheit",
