@@ -11208,7 +11208,7 @@
   "tesoreria.pagoGrupo.comprobantePrimero": "1. Upload the receipt (required)",
   "tesoreria.pagoGrupo.subiendo": "Uploading the receipt…",
   "tesoreria.pagoGrupo.leyendo": "Reading the receipt…",
-  "tesoreria.pagoGrupo.lecturaLista": "Katuq read the receipt and filled in amount, date and number. Check them and choose the payment method.",
+  "tesoreria.pagoGrupo.lecturaLista": "Katuq read the receipt and filled in amount, date and number (and the payment method, if the bank matches one of yours). Please check them.",
   "tesoreria.pagoGrupo.insignia.ia": "Read",
   "tesoreria.pagoGrupo.insignia.editado": "Edited",
   "tesoreria.pagoGrupo.insignia.revisar": "Review",

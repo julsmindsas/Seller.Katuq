@@ -31,7 +31,7 @@ import {
 } from "src/app/shared/services/treasury/comprobante-lectura";
 import { TranslateService } from "@ngx-translate/core";
 
-import { buscarFormaPago, claveFormaPago, nombreFormaPago } from 'src/app/shared/utils/forma-de-pago';
+import { buscarFormaPago, claveFormaPago, nombreFormaPago, sugerirFormaPago } from 'src/app/shared/utils/forma-de-pago';
 @Component({
   selector: "app-asentarpagomanual",
   templateUrl: "./asentarpagomanual.component.html",
@@ -264,6 +264,12 @@ export class AsentarpagomanualComponent implements OnInit {
         this.lectura = r;
         if (r?.modo === "ia" && r.campos) {
           aplicarLecturaAlFormulario(this.transaccionForm, r, this.autollenados);
+          // Ticket 1705: la forma de pago se sugiere si el banco leído coincide con UNA forma del comercio.
+          const ctrlForma = this.transaccionForm.get("formaPago");
+          if (ctrlForma && !ctrlForma.value && !ctrlForma.dirty) {
+            const sugerida = sugerirFormaPago(this.formasPago, r.campos?.banco || r.campos?.medio);
+            if (sugerida) ctrlForma.setValue(sugerida);
+          }
           this.mensajeLectura = this.translate.instant("tesoreria.registrarPago.lecturaLista");
         } else {
           this.mensajeLectura = r?.message || this.translate.instant("tesoreria.registrarPago.lecturaManual");

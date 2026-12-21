@@ -11028,7 +11028,7 @@
   "tesoreria.pagoGrupo.comprobantePrimero": "1. Beleg hochladen (erforderlich)",
   "tesoreria.pagoGrupo.subiendo": "Beleg wird hochgeladen…",
   "tesoreria.pagoGrupo.leyendo": "Beleg wird gelesen…",
-  "tesoreria.pagoGrupo.lecturaLista": "Katuq hat den Beleg gelesen und Betrag, Datum und Nummer ausgefüllt. Prüfen Sie sie und wählen Sie die Zahlungsart.",
+  "tesoreria.pagoGrupo.lecturaLista": "Katuq hat den Beleg gelesen und Betrag, Datum und Nummer ausgefüllt (und die Zahlungsart, wenn die Bank zu einer Ihrer Arten passt). Bitte prüfen.",
   "tesoreria.pagoGrupo.insignia.ia": "Gelesen",
   "tesoreria.pagoGrupo.insignia.editado": "Bearbeitet",
   "tesoreria.pagoGrupo.insignia.revisar": "Prüfen",

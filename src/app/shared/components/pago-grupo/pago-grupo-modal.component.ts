@@ -19,7 +19,7 @@ import { CENTAVO, redondear2, repartirPago } from '../../utils/reparto-pago';
 import { CONFIANZA_MINIMA_LECTURA, esImagenLegible } from '../../services/treasury/comprobante-lectura';
 import { metaEstado } from '../../../components/tesoreria/tesoreria.constants';
 
-import { claveFormaPago, nombreFormaPago } from 'src/app/shared/utils/forma-de-pago';
+import { claveFormaPago, nombreFormaPago, sugerirFormaPago } from 'src/app/shared/utils/forma-de-pago';
 /** Qué se le pide a la ventana de «Registrar pago a varios pedidos». */
 export interface OpcionesPagoGrupo {
   /** Documento del cliente TAL COMO viene en sus pedidos (el servidor compara el documento exacto). */
@@ -321,6 +321,11 @@ export class PagoGrupoModalComponent implements OnInit {
     if (c.referencia && !this.pago.referencia.trim()) {
       this.pago.referencia = c.referencia;
       this.autollenados.add('referencia');
+    }
+    // La forma de pago solo se sugiere si el banco leído coincide con UNA forma del comercio y la persona no escogió.
+    if (!this.pago.formaPago) {
+      const sugerida = sugerirFormaPago(this.formasPago, c.banco || c.medio);
+      if (sugerida) this.pago.formaPago = sugerida;
     }
   }
 

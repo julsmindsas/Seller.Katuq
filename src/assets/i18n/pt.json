@@ -11196,7 +11196,7 @@
   "tesoreria.pagoGrupo.comprobantePrimero": "1. Envie o comprovante (obrigatório)",
   "tesoreria.pagoGrupo.subiendo": "Enviando o comprovante…",
   "tesoreria.pagoGrupo.leyendo": "Lendo o comprovante…",
-  "tesoreria.pagoGrupo.lecturaLista": "A Katuq leu o comprovante e preencheu valor, data e número. Confira e escolha a forma de pagamento.",
+  "tesoreria.pagoGrupo.lecturaLista": "A Katuq leu o comprovante e preencheu valor, data e número (e a forma de pagamento, se o banco coincide com uma das suas). Confira.",
   "tesoreria.pagoGrupo.insignia.ia": "Lido",
   "tesoreria.pagoGrupo.insignia.editado": "Editado",
   "tesoreria.pagoGrupo.insignia.revisar": "Revisar",

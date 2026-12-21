@@ -11028,7 +11028,7 @@
   "tesoreria.pagoGrupo.comprobantePrimero": "1. Sube el comprobante (obligatorio)",
   "tesoreria.pagoGrupo.subiendo": "Subiendo el comprobante…",
   "tesoreria.pagoGrupo.leyendo": "Leyendo el comprobante…",
-  "tesoreria.pagoGrupo.lecturaLista": "Katuq leyó el comprobante y llenó valor, fecha y número. Revisa que estén bien y escoge la forma de pago.",
+  "tesoreria.pagoGrupo.lecturaLista": "Katuq leyó el comprobante y llenó valor, fecha y número (y la forma de pago, si el banco coincide con una de las tuyas). Revisa que estén bien.",
   "tesoreria.pagoGrupo.insignia.ia": "Leído",
   "tesoreria.pagoGrupo.insignia.editado": "Editado",
   "tesoreria.pagoGrupo.insignia.revisar": "Revisar",
