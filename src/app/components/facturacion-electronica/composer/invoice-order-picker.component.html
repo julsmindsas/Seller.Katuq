@@ -16,7 +16,7 @@
     <table class="table composer-table orders-picker">
       <thead><tr><th>{{ 'facturacionElectronica.invoiceComposer.pedido' | translate }}</th><th>{{ 'facturacionElectronica.invoiceOrderPicker.cliente' | translate }}</th><th class="text-end">{{ 'facturacionElectronica.invoiceOrderPicker.totalDelPedido' | translate }}</th><th>{{ 'facturacionElectronica.invoiceOrderPicker.estado' | translate }}</th><th><span class="visually-hidden">{{ 'facturacionElectronica.invoiceOrderPicker.seleccionar' | translate }}</span></th></tr></thead>
       <tbody><tr *ngFor="let order of orders; trackBy: trackByOrder" [class.row-unavailable]="unavailable(order)">
-        <td><strong>{{ order.nroPedido || id(order) }}</strong><small>{{ order.facturacionElectronica?.invoiceNumber || order.nroFactura || '' }}</small></td>
+        <td><strong>{{ order.nroPedido || id(order) }}</strong><div class="composer-chip" *ngIf="esMembresia(order)">{{ 'facturacionElectronica.membresias.esMembresia' | translate }}</div><small>{{ order.facturacionElectronica?.invoiceNumber || order.nroFactura || '' }}</small></td>
         <td><div class="customer-cell"><span class="customer-avatar">{{ customer(order).charAt(0).toUpperCase() }}</span><span>{{ customer(order) }}</span></div></td>
         <td class="text-end line-amount">{{ amount(order) | currency:'COP':'symbol-narrow':'1.2-2' }}</td>
         <td><span class="composer-chip" [class.composer-chip--ready]="!unavailable(order)">{{ unavailable(order) || ('facturacionElectronica.invoiceOrderPicker.porFacturar' | translate) }}</span></td>

@@ -170,7 +170,23 @@ export interface MembresiaPendiente {
   descripcion: string | null;
   observaciones: string | null;
   editada: boolean;
+  plan?: string | null;
+  /** Ticket 1726: día en que sale sola (AAAA-MM-DD). */
+  programada?: string | null;
+  tienePagos?: boolean;
+  /** Falló o la rechazó la DIAN: sigue en la lista con su motivo. */
+  problema?: string | null;
 }
+
+export interface MembresiasPendientes { items: MembresiaPendiente[]; automatico: boolean; }
+
+/** Ticket 1727: factura libre del mismo comercio que puede cubrir la cuenta. */
+export interface FacturaDelComercio { id: string; numero: string; fecha: string; total: number; saldo: number; pagada: boolean; }
+
+export interface EnvioMembresia { cuentaId: string; estado: string; numero: string | null; mensaje: string | null; }
+
+/** Ticket 1727: qué pasa con los próximos cobros del comercio al descartar una cuenta. */
+export interface SiguienteCobro { tipo: 'seguir' | 'desde' | 'no_facturar'; fecha?: string; }
 
 export interface MembresiaCambios {
   formaPago?: 'contado' | 'credito';
@@ -178,6 +194,10 @@ export interface MembresiaCambios {
   vencimiento?: string | null;
   descripcion?: string;
   observaciones?: string;
+  valor?: number;
+  desde?: string;
+  hasta?: string;
+  plan?: string;
 }
 
 /**

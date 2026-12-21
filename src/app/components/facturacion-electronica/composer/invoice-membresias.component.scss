@@ -1,0 +1,33 @@
+// Tickets 1726 y 1727: «Membresías por enviar». Clases con prefijo mb- y sin «p-» (trampa de CSS global).
+.mb-panel { display: flex; flex-direction: column; gap: 14px; }
+.mb-menor { margin: 2px 0 0; font-size: 12.5px; font-weight: 500; line-height: 1.45; color: var(--kc-muted); letter-spacing: normal; }
+.mb-error { margin: 0; font-size: 13px; font-weight: 600; color: #b42318; letter-spacing: normal; }
+.mb-listo { margin: 0; font-size: 13px; font-weight: 600; color: #12703a; letter-spacing: normal; }
+.mb-auto, .mb-check { display: flex; align-items: flex-start; gap: 10px; margin: 0; min-height: 32px; font-size: 13.5px; font-weight: 500; letter-spacing: normal; text-transform: none; color: var(--kc-ink); cursor: pointer;
+  input { width: 18px; height: 18px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #5F3FE0; } input:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; } }
+.mb-auto { padding: 12px 14px; border-radius: 11px; background: var(--kc-accent-wash, #f3f0ff); }
+.mb-filtros { display: flex; flex-wrap: wrap; gap: 12px; }
+.mb-campo { flex: 0 1 220px; min-width: 0; }
+.mb-crece { flex: 1 1 240px; }
+.mb-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--kc-line2); }
+.mb-cuenta { padding-bottom: 14px; border-bottom: 1px solid var(--kc-line2); &:last-child { border-bottom: 0; padding-bottom: 0; } }
+.mb-fila { display: flex; align-items: flex-start; gap: 12px; }
+.mb-marca { width: 18px; height: 18px; margin: 3px 0 0; flex: 0 0 auto; accent-color: #5F3FE0; &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; } }
+.mb-datos { flex: 1 1 auto; min-width: 0; }
+.mb-nombre { font-size: 14.5px; font-weight: 700; color: var(--kc-ink); overflow-wrap: anywhere; }
+.mb-numero { margin-left: 6px; font-size: 12.5px; font-weight: 700; color: #5F3FE0; white-space: nowrap; }
+.mb-valor { flex: 0 0 auto; font-size: 16px; font-weight: 800; color: var(--kc-ink); font-variant-numeric: tabular-nums; }
+.mb-programada { margin-top: 4px; font-size: 12.5px; font-weight: 700; color: #5F3FE0; }
+.mb-problema { margin-top: 4px; font-size: 12.5px; font-weight: 600; color: #b42318; overflow-wrap: anywhere; }
+.mb-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0 30px; .btn { letter-spacing: normal; } .btn:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; } }
+.mb-form { margin: 14px 0 0 30px; padding: 16px; border-radius: 11px; background: var(--kc-accent-wash, #f7f5ff); .mb-acciones { margin-left: 0; margin-top: 14px; } .field-label { margin: 0 0 6px; } }
+.mb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.mb-doble { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mb-ancho { grid-column: 1 / -1; }
+.mb-corto { max-width: 220px; }
+.mb-opciones { margin: 14px 0 0; padding: 0; border: 0; }
+@media (max-width: 640px) {
+  .mb-grid { grid-template-columns: minmax(0, 1fr); }
+  .mb-fila { flex-wrap: wrap; } .mb-valor { width: 100%; padding-left: 30px; }
+  .mb-acciones, .mb-form { margin-left: 0; } .mb-acciones .btn { flex: 1 1 auto; min-height: 40px; }
+}

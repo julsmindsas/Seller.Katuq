@@ -1,45 +1,96 @@
-<section class="invoice-panel" *ngIf="isSuperAdmin && (items.length || error || message || editing)" [attr.aria-label]="'facturacionElectronica.membresias.titulo' | translate">
+<section class="invoice-panel mb-panel" *ngIf="isSuperAdmin && (items.length || error || message)" [attr.aria-label]="'facturacionElectronica.membresias.titulo' | translate">
   <div class="invoice-panel__heading"><div><h3>{{ 'facturacionElectronica.membresias.titulo' | translate }}</h3><p>{{ 'facturacionElectronica.membresias.descripcion' | translate }}</p></div>
     <button type="button" class="btn btn-outline-primary" (click)="load()" [disabled]="loading || saving || disabled">{{ 'facturacionElectronica.invoiceDrafts.actualizar' | translate }}</button></div>
-  <p *ngIf="error" role="alert">{{ error }}</p>
-  <p *ngIf="message" role="status">{{ message }}</p>
-  <div class="composer-message" *ngFor="let item of items">
-    <strong>{{ item.comercio }}</strong>
-    <p>{{ 'facturacionElectronica.membresias.periodo' | translate }}: {{ item.periodoVentas.desde | date:'dd/MM/yyyy' }} – {{ item.periodoVentas.hasta | date:'dd/MM/yyyy' }}
-      · {{ 'facturacionElectronica.membresias.valor' | translate }}: {{ item.montoCOP | currency:'COP':'symbol-narrow':'1.0-0' }}
-      · {{ 'facturacionElectronica.membresias.forma' | translate }}: {{ (item.formaPago === 'contado' ? 'facturacionElectronica.membresias.contado' : 'facturacionElectronica.membresias.credito') | translate }}<span *ngIf="item.formaPago === 'contado' && item.medioPago"> ({{ methodLabel(item.medioPago) }})</span><span *ngIf="item.formaPago === 'credito' && item.vencimiento"> · {{ 'facturacionElectronica.membresias.vencimiento' | translate }}: {{ item.vencimiento | date:'dd/MM/yyyy' }}</span>
-      <span *ngIf="item.editada"> · {{ 'facturacionElectronica.membresias.editada' | translate }}</span></p>
-    <div class="memb-acciones">
-      <button class="btn btn-outline-primary" type="button" (click)="edit(item)" [disabled]="loading || saving || disabled">{{ 'facturacionElectronica.membresias.editar' | translate }}</button>
-      <button class="btn btn-primary" type="button" (click)="send(item)" [disabled]="loading || saving || disabled || !item.requestId">{{ 'facturacionElectronica.membresias.enviar' | translate }}</button>
-    </div>
-    <form class="memb-edicion" *ngIf="editing?.cuentaId === item.cuentaId" (ngSubmit)="save()" autocomplete="off">
-      <label class="field-label" for="memb-forma">{{ 'facturacionElectronica.membresias.forma' | translate }}</label>
-      <select id="memb-forma" class="form-select" name="formaPago" [(ngModel)]="form.formaPago" [disabled]="saving">
-        <option value="credito">{{ 'facturacionElectronica.membresias.credito' | translate }}</option>
-        <option value="contado">{{ 'facturacionElectronica.membresias.contado' | translate }}</option>
-      </select>
-      <ng-container *ngIf="form.formaPago === 'contado'">
-        <label class="field-label" for="memb-medio">{{ 'facturacionElectronica.membresias.medio' | translate }}</label>
-        <select id="memb-medio" class="form-select" name="medioPago" [(ngModel)]="form.medioPago" [disabled]="saving">
-          <option *ngFor="let m of methods" [value]="m.code">{{ m.code }} · {{ m.label }}</option>
-        </select>
-      </ng-container>
-      <ng-container *ngIf="form.formaPago === 'credito'">
-        <label class="field-label" for="memb-vence">{{ 'facturacionElectronica.membresias.vencimiento' | translate }}</label>
-        <input id="memb-vence" class="form-control" type="date" name="vencimiento" [(ngModel)]="form.vencimiento" [min]="today" [disabled]="saving">
-      </ng-container>
-      <label class="field-label" for="memb-desc">{{ 'facturacionElectronica.membresias.descripcionConcepto' | translate }}</label>
-      <input id="memb-desc" class="form-control" type="text" name="descripcion" maxlength="200" [(ngModel)]="form.descripcion" [disabled]="saving">
-      <label class="field-label" for="memb-obs">{{ 'facturacionElectronica.membresias.observaciones' | translate }}</label>
-      <textarea id="memb-obs" class="form-control" rows="2" name="observaciones" maxlength="1000" [(ngModel)]="form.observaciones" [disabled]="saving"></textarea>
-      <p class="memb-nota">{{ 'facturacionElectronica.membresias.valorNoEditable' | translate }} ({{ item.montoCOP | currency:'COP':'symbol-narrow':'1.0-0' }})</p>
-      <p class="memb-nota" *ngIf="warning" role="status">{{ warning }}</p>
-      <p *ngIf="invalidForm" role="alert">{{ invalidForm }}</p>
-      <div class="memb-acciones">
-        <button class="btn btn-primary" type="submit" [disabled]="saving || !!invalidForm">{{ 'facturacionElectronica.membresias.guardar' | translate }}</button>
-        <button class="btn btn-outline-primary" type="button" (click)="cancel()" [disabled]="saving">{{ 'comun.cancelar' | translate }}</button>
-      </div>
-    </form>
+
+  <label class="mb-auto"><input type="checkbox" role="switch" [checked]="automatico" [disabled]="saving || disabled" (click)="$event.preventDefault(); cambiarAutomatico()">
+    <div><strong>{{ 'facturacionElectronica.membresias.automatico' | translate }}</strong><div class="mb-menor">{{ (automatico ? 'facturacionElectronica.membresias.automaticoSi' : 'facturacionElectronica.membresias.automaticoNo') | translate }}</div></div></label>
+
+  <div class="mb-filtros" *ngIf="items.length">
+    <div class="mb-campo mb-crece"><label class="field-label" for="mb-buscar">{{ 'facturacionElectronica.membresias.buscar' | translate }}</label><input id="mb-buscar" type="search" class="form-control" [(ngModel)]="buscar" autocomplete="off"></div>
+    <div class="mb-campo"><label class="field-label" for="mb-mes">{{ 'facturacionElectronica.membresias.mes' | translate }}</label>
+      <select id="mb-mes" class="form-select" [(ngModel)]="mes"><option value="">{{ 'facturacionElectronica.membresias.todosLosMeses' | translate }}</option><option *ngFor="let m of meses" [value]="m">{{ nombreMes(m) }}</option></select></div>
   </div>
+
+  <p class="mb-error" *ngIf="error" role="alert">{{ error }}</p>
+  <p class="mb-listo" *ngIf="message" role="status">{{ message }}</p>
+
+  <div class="mb-barra" *ngIf="visibles.length">
+    <label class="mb-check"><input type="checkbox" [checked]="todas" (change)="alternarTodas()" [disabled]="saving || disabled"> <div>{{ 'facturacionElectronica.membresias.elegirTodas' | translate:{ n: visibles.length } }}</div></label>
+    <button type="button" class="btn btn-primary" (click)="enviarElegidas()" [disabled]="!marcadas.length || saving || disabled">
+      <i class="pi" [ngClass]="saving ? 'pi-spin pi-spinner' : 'pi-send'" aria-hidden="true"></i> {{ marcadas.length ? ('facturacionElectronica.membresias.enviarElegidas' | translate:{ n: marcadas.length }) : ('facturacionElectronica.membresias.enviarVarias' | translate) }}
+    </button>
+  </div>
+  <p class="mb-menor" *ngIf="items.length && !visibles.length">{{ 'facturacionElectronica.membresias.sinResultados' | translate }}</p>
+
+  <article class="mb-cuenta" *ngFor="let i of visibles" [class.is-abierta]="abierta === i.cuentaId">
+    <div class="mb-fila">
+      <input type="checkbox" class="mb-marca" [checked]="elegidas.has(i.cuentaId)" (change)="alternar(i)" [disabled]="saving || disabled" [attr.aria-label]="('facturacionElectronica.membresias.elegir' | translate) + ' ' + i.comercio">
+      <div class="mb-datos">
+        <div class="mb-nombre">{{ i.comercio }} <strong class="mb-numero">{{ i.nroPedido }}</strong></div>
+        <div class="mb-menor">{{ i.plan }} · {{ i.periodoVentas.desde | date:'dd/MM/yyyy' }} – {{ i.periodoVentas.hasta | date:'dd/MM/yyyy' }}</div>
+        <div class="mb-menor">{{ (i.formaPago === 'contado' ? 'facturacionElectronica.membresias.contado' : 'facturacionElectronica.membresias.credito') | translate }}<ng-container *ngIf="i.formaPago === 'contado' && i.medioPago">, {{ methodLabel(i.medioPago) }}</ng-container><ng-container *ngIf="i.formaPago === 'credito' && i.vencimiento">, {{ 'facturacionElectronica.membresias.venceEl' | translate:{ fecha: (i.vencimiento | date:'dd/MM/yyyy') } }}</ng-container><ng-container *ngIf="i.editada"> · {{ 'facturacionElectronica.membresias.editada' | translate }}</ng-container></div>
+        <div class="mb-programada" *ngIf="i.programada"><i class="pi pi-calendar" aria-hidden="true"></i> {{ 'facturacionElectronica.membresias.saleEl' | translate:{ fecha: (i.programada | date:'dd/MM/yyyy') } }}</div>
+        <div class="mb-problema" *ngIf="i.problema"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i> {{ i.problema }}</div>
+      </div>
+      <div class="mb-valor">{{ i.montoCOP | copMoneda }}</div>
+    </div>
+    <div class="mb-acciones">
+      <button class="btn btn-primary btn-sm" type="button" *ngIf="!i.problema" (click)="send(i)" [disabled]="loading || saving || disabled || !i.requestId">{{ 'facturacionElectronica.membresias.enviar' | translate }}</button>
+      <button class="btn btn-outline-primary btn-sm" type="button" (click)="abrir(i, 'editar')" [attr.aria-expanded]="abierta === i.cuentaId && panel === 'editar'" [disabled]="saving || disabled">{{ 'facturacionElectronica.membresias.editar' | translate }}</button>
+      <button class="btn btn-outline-primary btn-sm" type="button" (click)="abrir(i, 'programar')" [attr.aria-expanded]="abierta === i.cuentaId && panel === 'programar'" [disabled]="saving || disabled">{{ 'facturacionElectronica.membresias.elegirDia' | translate }}</button>
+      <button class="btn btn-outline-primary btn-sm" type="button" (click)="abrir(i, 'yaFacturada')" [attr.aria-expanded]="abierta === i.cuentaId && panel === 'yaFacturada'" [disabled]="saving || disabled">{{ 'facturacionElectronica.membresias.yaFacturada' | translate }}</button>
+      <button class="btn btn-outline-danger btn-sm" type="button" (click)="abrir(i, 'descartar')" [attr.aria-expanded]="abierta === i.cuentaId && panel === 'descartar'" [disabled]="saving || disabled">{{ 'facturacionElectronica.membresias.descartar' | translate }}</button>
+    </div>
+
+    <ng-container *ngIf="abierta === i.cuentaId">
+      <form class="mb-form" *ngIf="panel === 'editar'" (ngSubmit)="guardar(i)" autocomplete="off">
+        <div class="mb-grid">
+          <div><label class="field-label" for="mb-valor">{{ 'facturacionElectronica.membresias.valor' | translate }}</label><input id="mb-valor" class="form-control" type="number" min="1000" step="1" name="valor" [(ngModel)]="form.valor" [disabled]="saving || !!i.tienePagos"></div>
+          <div><label class="field-label" for="mb-plan">{{ 'facturacionElectronica.membresias.plan' | translate }}</label><input id="mb-plan" class="form-control" type="text" maxlength="60" name="plan" [(ngModel)]="form.plan" [disabled]="saving"></div>
+          <div><label class="field-label" for="mb-mesfact">{{ 'facturacionElectronica.membresias.mesQueSeFactura' | translate }}</label><input id="mb-mesfact" class="form-control" type="month" name="mesFactura" [ngModel]="form.hasta.slice(0, 7)" (ngModelChange)="elegirMes($event)" [disabled]="saving"></div>
+          <div class="mb-doble"><div><label class="field-label" for="mb-desde">{{ 'facturacionElectronica.membresias.desde' | translate }}</label><input id="mb-desde" class="form-control" type="date" name="desde" [(ngModel)]="form.desde" [disabled]="saving"></div>
+            <div><label class="field-label" for="mb-hasta">{{ 'facturacionElectronica.membresias.hasta' | translate }}</label><input id="mb-hasta" class="form-control" type="date" name="hasta" [(ngModel)]="form.hasta" [disabled]="saving"></div></div>
+          <div><label class="field-label" for="mb-forma">{{ 'facturacionElectronica.membresias.forma' | translate }}</label><select id="mb-forma" class="form-select" name="formaPago" [(ngModel)]="form.formaPago" [disabled]="saving"><option value="credito">{{ 'facturacionElectronica.membresias.credito' | translate }}</option><option value="contado">{{ 'facturacionElectronica.membresias.contado' | translate }}</option></select></div>
+          <div *ngIf="form.formaPago === 'contado'"><label class="field-label" for="mb-medio">{{ 'facturacionElectronica.membresias.medio' | translate }}</label><select id="mb-medio" class="form-select" name="medioPago" [(ngModel)]="form.medioPago" [disabled]="saving"><option *ngFor="let m of methods" [value]="m.code">{{ m.label }}</option></select></div>
+          <div *ngIf="form.formaPago === 'credito'"><label class="field-label" for="mb-vence">{{ 'facturacionElectronica.membresias.vencimiento' | translate }}</label><input id="mb-vence" class="form-control" type="date" name="vencimiento" [(ngModel)]="form.vencimiento" [min]="today" [disabled]="saving"></div>
+          <div class="mb-ancho"><label class="field-label" for="mb-desc">{{ 'facturacionElectronica.membresias.descripcionConcepto' | translate }}</label><input id="mb-desc" class="form-control" type="text" name="descripcion" maxlength="200" [(ngModel)]="form.descripcion" [disabled]="saving"><div class="mb-menor">{{ 'facturacionElectronica.membresias.conceptoSolo' | translate }}</div></div>
+          <div class="mb-ancho"><label class="field-label" for="mb-obs">{{ 'facturacionElectronica.membresias.observaciones' | translate }}</label><textarea id="mb-obs" class="form-control" rows="2" name="observaciones" maxlength="1000" [(ngModel)]="form.observaciones" [disabled]="saving"></textarea></div>
+        </div>
+        <p class="mb-menor" *ngIf="i.tienePagos">{{ 'facturacionElectronica.membresias.valorConPagos' | translate }}</p>
+        <p class="mb-menor" *ngIf="aviso(i)" role="status">{{ aviso(i) }}</p>
+        <p class="mb-error" *ngIf="formularioMal" role="alert">{{ formularioMal }}</p>
+        <div class="mb-acciones"><button class="btn btn-primary" type="submit" [disabled]="saving || !!formularioMal">{{ 'facturacionElectronica.membresias.guardar' | translate }}</button><button class="btn btn-outline-primary" type="button" (click)="cerrar()" [disabled]="saving">{{ 'comun.cancelar' | translate }}</button></div>
+      </form>
+
+      <form class="mb-form" *ngIf="panel === 'programar'" (ngSubmit)="programar(i, fechaEnvio)">
+        <label class="field-label" for="mb-dia">{{ 'facturacionElectronica.membresias.queDiaSale' | translate }}</label>
+        <input id="mb-dia" class="form-control mb-corto" type="date" name="fechaEnvio" [min]="manana" [(ngModel)]="fechaEnvio" [disabled]="saving">
+        <p class="mb-menor">{{ 'facturacionElectronica.membresias.queDiaAyuda' | translate }}</p>
+        <div class="mb-acciones"><button class="btn btn-primary" type="submit" [disabled]="saving || !fechaEnvio || fechaEnvio < manana">{{ 'facturacionElectronica.membresias.programar' | translate }}</button>
+          <button class="btn btn-outline-primary" type="button" *ngIf="i.programada" (click)="programar(i, null)" [disabled]="saving">{{ 'facturacionElectronica.membresias.quitarFecha' | translate }}</button>
+          <button class="btn btn-outline-primary" type="button" (click)="cerrar()" [disabled]="saving">{{ 'comun.cancelar' | translate }}</button></div>
+      </form>
+
+      <form class="mb-form" *ngIf="panel === 'yaFacturada'" (ngSubmit)="yaFacturada(i)">
+        <p class="mb-menor">{{ 'facturacionElectronica.membresias.yaFacturadaAyuda' | translate }}</p>
+        <p class="mb-menor" *ngIf="facturas === null" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i></p>
+        <p class="mb-menor" *ngIf="facturas && !facturas.length">{{ 'facturacionElectronica.membresias.sinFacturas' | translate }}</p>
+        <label class="mb-check" *ngFor="let f of facturas || []"><input type="radio" name="facturaId" [value]="f.id" [(ngModel)]="facturaId" [disabled]="saving">
+          <div><strong>{{ f.numero }}</strong> · {{ f.fecha | date:'dd/MM/yyyy' }} · {{ f.total | copMoneda }}<div class="mb-menor" *ngIf="f.pagada">{{ 'facturacionElectronica.membresias.yaPagada' | translate }}</div></div></label>
+        <div class="mb-acciones"><button class="btn btn-primary" type="submit" [disabled]="saving || !facturaId">{{ 'facturacionElectronica.membresias.usarFactura' | translate }}</button><button class="btn btn-outline-primary" type="button" (click)="cerrar()" [disabled]="saving">{{ 'comun.cancelar' | translate }}</button></div>
+      </form>
+
+      <form class="mb-form" *ngIf="panel === 'descartar'" (ngSubmit)="descartar(i)">
+        <label class="field-label" for="mb-motivo">{{ 'facturacionElectronica.membresias.motivo' | translate }}</label>
+        <input id="mb-motivo" class="form-control" type="text" maxlength="300" name="motivo" [(ngModel)]="descarte.motivo" [placeholder]="'facturacionElectronica.membresias.motivoEjemplo' | translate" [disabled]="saving" autocomplete="off">
+        <fieldset class="mb-opciones" [disabled]="saving"><legend class="field-label">{{ 'facturacionElectronica.membresias.proximosCobros' | translate }}</legend>
+          <label class="mb-check"><input type="radio" name="tipo" value="seguir" [(ngModel)]="descarte.tipo"> <div>{{ 'facturacionElectronica.membresias.seguir' | translate }}</div></label>
+          <label class="mb-check"><input type="radio" name="tipo" value="desde" [(ngModel)]="descarte.tipo"> <div>{{ 'facturacionElectronica.membresias.empezarEl' | translate }}</div></label>
+          <input class="form-control mb-corto" type="date" name="fechaInicio" *ngIf="descarte.tipo === 'desde'" [min]="manana" [(ngModel)]="descarte.fecha" [attr.aria-label]="'facturacionElectronica.membresias.empezarEl' | translate">
+          <label class="mb-check"><input type="radio" name="tipo" value="no_facturar" [(ngModel)]="descarte.tipo"> <div>{{ 'facturacionElectronica.membresias.noFacturar' | translate }}</div></label>
+        </fieldset>
+        <div class="mb-acciones"><button class="btn btn-danger" type="submit" [disabled]="saving || descarte.motivo.trim().length < 5 || (descarte.tipo === 'desde' && descarte.fecha < manana)">{{ 'facturacionElectronica.membresias.descartarCuenta' | translate }}</button><button class="btn btn-outline-primary" type="button" (click)="cerrar()" [disabled]="saving">{{ 'comun.cancelar' | translate }}</button></div>
+      </form>
+    </ng-container>
+  </article>
 </section>

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, timeout } from 'rxjs/operators';
 import { BaseService } from '../../../shared/services/base.service';
-import { InvoiceConcept, InvoiceCustomer, InvoicePreview, InvoiceRequest, InvoiceSelection, ManualInvoice, InvoiceDraftSummary, MembresiaPendiente, MembresiaCambios } from './invoice-composer.models';
+import { InvoiceConcept, InvoiceCustomer, InvoicePreview, InvoiceRequest, InvoiceSelection, ManualInvoice, InvoiceDraftSummary, MembresiasPendientes, MembresiaCambios, FacturaDelComercio, EnvioMembresia, SiguienteCobro } from './invoice-composer.models';
 
 @Injectable({ providedIn: 'root' })
 export class DianInvoiceService extends BaseService {
@@ -40,12 +40,38 @@ export class DianInvoiceService extends BaseService {
   }
   /** D-711: membresías de Katuq por enviar a la DIAN (el servidor exige Super Administrador de Julsmind). */
   membresiasPendientes() {
-    return this.get<{success: boolean; data: {items: MembresiaPendiente[]}}>('/v1/accounting/dian/membresias/pendientes')
-      .pipe(timeout(45000), this.unwrap<{items: MembresiaPendiente[]}>());
+    return this.get<{success: boolean; data: MembresiasPendientes}>('/v1/accounting/dian/membresias/pendientes')
+      .pipe(timeout(45000), this.unwrap<MembresiasPendientes>());
   }
   editarMembresia(cuentaId: string, cambios: MembresiaCambios) {
     return this.put<{success: boolean; data: {requestId: string}}>('/v1/accounting/dian/membresias/' + encodeURIComponent(cuentaId) + '/factura', cambios)
       .pipe(timeout(45000), this.unwrap<{requestId: string}>());
+  }
+  /** Tickets 1726 y 1727: acciones sobre las cuentas de membresía. Solo Super Administrador de Julsmind (lo exige el servidor). */
+  private membresia<T>(metodo: 'post' | 'put', ruta: string, cuerpo: any, espera = 45000) {
+    const url = '/v1/accounting/dian/membresias/' + ruta;
+    const r = metodo === 'post' ? this.post<{success: boolean; data: T}>(url, cuerpo) : this.put<{success: boolean; data: T}>(url, cuerpo);
+    return r.pipe(timeout(espera), this.unwrap<T>());
+  }
+  descartarMembresia(cuentaId: string, motivo: string, siguiente: SiguienteCobro) {
+    return this.membresia<{proximoCobro: string | null}>('post', encodeURIComponent(cuentaId) + '/descartar', {motivo, siguiente});
+  }
+  facturasDeMembresia(cuentaId: string) {
+    return this.get<{success: boolean; data: {valor: number; facturas: FacturaDelComercio[]}}>('/v1/accounting/dian/membresias/' + encodeURIComponent(cuentaId) + '/facturas')
+      .pipe(timeout(45000), this.unwrap<{valor: number; facturas: FacturaDelComercio[]}>());
+  }
+  membresiaYaFacturada(cuentaId: string, facturaId: string) {
+    return this.membresia<{factura: string; cerrada: boolean}>('post', encodeURIComponent(cuentaId) + '/ya-facturada', {facturaId});
+  }
+  programarMembresia(cuentaId: string, fecha: string | null) {
+    return this.membresia<{programada: string | null}>('put', encodeURIComponent(cuentaId) + '/programar', {fecha});
+  }
+  /** Cada factura va a la DIAN una por una: varias tardan. */
+  enviarMembresias(cuentas: string[]) {
+    return this.membresia<{enviadas: number; total: number; resultados: EnvioMembresia[]}>('post', 'enviar', {cuentas, confirmado: true}, 300000);
+  }
+  automaticoMembresias(automatico: boolean) {
+    return this.membresia<{automatico: boolean}>('put', 'automatico', {automatico});
   }
   saveDraft(requestId: string, invoice: ManualInvoice, version: number, observations?: string) {
     return this.put<{success: boolean; data: InvoiceRequest}>('/v1/accounting/dian/invoice-drafts/' + encodeURIComponent(requestId),

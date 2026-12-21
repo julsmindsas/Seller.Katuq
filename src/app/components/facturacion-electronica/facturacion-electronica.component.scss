@@ -599,3 +599,6 @@ $head: var(--kc-font-head);
   &:hover { background: var(--kc-accent-wash); }
   &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
 }
+
+// En celular el proveedor y el historial bajan de renglón: antes se salían de la pantalla.
+@media (max-width: 760px) { .fe-strip__meta { flex-wrap: wrap; max-width: 100%; min-width: 0; } }

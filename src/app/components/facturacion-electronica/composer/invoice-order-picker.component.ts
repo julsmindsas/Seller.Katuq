@@ -74,6 +74,8 @@ export class InvoiceOrderPickerComponent implements OnInit, OnDestroy {
     return order.facturacion?.nombres || order.cliente?.nombres_completos || order.cliente?.nombre || 'Sin nombre';
   }
   amount(order: any): number { return Number(order.totalPedididoConDescuento ?? order.totalPedido ?? order.total ?? 0); }
+  /** Ticket 1727: cuenta de cobro de una membresía de Katuq. Se factura desde «Membresías por enviar». */
+  esMembresia(order: any): boolean { return this.id(order).startsWith('mbr_') || !!order.membresia; }
   unavailable(order: any): string {
     if (order.nroFactura || order.facturacionElectronica?.invoiceId) return 'Ya facturado';
     if (order.facturacionEnProceso) return 'En envío';
