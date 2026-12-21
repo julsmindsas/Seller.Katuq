@@ -26,6 +26,23 @@ export interface ReceivedInvoice {
 export interface ReceivedList { items: ReceivedInvoice[]; summary: { total: number; toPay: number; overdue: number; toPayValue: number } }
 export interface PurchaseProposal { id: string; number: string; supplier: string; state: string; expected: number; invoiced: number; toInvoice: number; difference: number; reason: 'nit' | 'name' }
 
+/** Qué le falta al comercio para cada documento de la DIAN directa (ticket 1268). */
+export interface DocReadiness { ready: boolean; missing: string[] }
+export interface Readiness { supported: boolean; documents: Record<'invoice' | 'support' | 'supportAdjust' | 'pos' | 'events', DocReadiness> }
+
+/** Documento soporte y su nota de ajuste (ticket 1272). */
+export interface SupportItem { description: string; quantity: number; unitPrice: number; taxRate: 0 | 5 | 19 }
+export interface SupportBody {
+  supplier: { documentType: 'NIT' | 'CC'; documentNumber: string; name: string; email?: string; address?: string; city?: string; department?: string; municipalityCode?: string };
+  items: SupportItem[]; payment: { meansId: '1' | '2'; meansCode: string; dueDate?: string };
+}
+export interface SpecialDocument {
+  id: string | null; type: 'supportDocument' | 'supportAdjustment' | 'posTicket'; status: 'accepted' | 'rejected' | 'processing' | 'failed' | 'uncertain';
+  number: string | null; cufe: string | null; issueDate: string | null; amount: number | null; customer: { nombre: string; documento: string } | null;
+  reference: { number: string } | null; requestId: string; createdAt?: string; error?: string | null;
+}
+export interface PayrollInfo { mode: 'connect'; emits: boolean; providers: { id: string; connected: boolean }[] }
+
 /** Servicios nuevos de facturación electrónica con la DIAN directa que no pertenecen al compositor de facturas. */
 @Injectable({ providedIn: 'root' })
 export class DianExtraService extends BaseService {
@@ -62,5 +79,20 @@ export class DianExtraService extends BaseService {
   }
   receivedLink(id: string, purchaseOrderId: string) {
     return this.post<{ success: boolean; data: { invoice: ReceivedInvoice } }>('/v1/accounting/dian/received/' + encodeURIComponent(id) + '/link-purchase', { purchaseOrderId }).pipe(timeout(30000), this.unwrap<{ invoice: ReceivedInvoice }>());
+  }
+  readiness(caja = 'default') {
+    return this.get<{ success: boolean; data: Readiness }>('/v1/accounting/dian/readiness?caja=' + encodeURIComponent(caja)).pipe(timeout(20000), this.unwrap<Readiness>());
+  }
+  supportList() {
+    return this.get<{ success: boolean; data: { items: SpecialDocument[] } }>('/v1/accounting/dian/support-documents').pipe(timeout(30000), this.unwrap<{ items: SpecialDocument[] }>());
+  }
+  supportCreate(requestId: string, body: SupportBody) {
+    return this.post<{ success: boolean; data: { duplicate: boolean; document: SpecialDocument } }>('/v1/accounting/dian/support-documents/' + requestId, body).pipe(timeout(120000), this.unwrap<{ duplicate: boolean; document: SpecialDocument }>());
+  }
+  supportAdjust(requestId: string, body: { documentNumber: string; correction: { code: string; description: string } }) {
+    return this.post<{ success: boolean; data: { duplicate: boolean; document: SpecialDocument } }>('/v1/accounting/dian/support-adjustments/' + requestId, body).pipe(timeout(120000), this.unwrap<{ duplicate: boolean; document: SpecialDocument }>());
+  }
+  payroll() {
+    return this.get<{ success: boolean; data: PayrollInfo }>('/v1/accounting/dian/payroll').pipe(timeout(20000), this.unwrap<PayrollInfo>());
   }
 }

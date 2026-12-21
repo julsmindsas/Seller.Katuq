@@ -16,7 +16,7 @@ import {
 } from '../integrations/dian-tablero-estado';
 
 import { TranslateService } from '@ngx-translate/core';
-type DianDocumentType = 'invoice' | 'creditNote' | 'debitNote';
+type DianDocumentType = 'invoice' | 'creditNote' | 'debitNote' | 'supportDocument' | 'supportAdjustment' | 'posTicket';
 type DianStatus = 'accepted' | 'rejected' | 'failed' | string;
 type DianStatusGroup = 'accepted' | 'rejected' | 'pending';
 type DashboardTab = 'tray' | 'documents' | 'invoice' | 'compose' | 'guide' | 'received' | 'support' | 'pos' | 'enablement';
@@ -388,7 +388,7 @@ export class FacturacionElectronicaComponent implements OnInit, OnDestroy {
       const matchesStatus = this.statusFilter === 'all'
         || (this.statusFilter === 'rejected' ? this.necesitaRevision(document) : this.statusGroup(document) === this.statusFilter);
       const matchesType = this.typeFilter === 'all'
-        || (this.typeFilter === 'notes' ? document.type !== 'invoice' : document.type === this.typeFilter);
+        || (this.typeFilter === 'notes' ? (document.type === 'creditNote' || document.type === 'debitNote' || document.type === 'supportAdjustment') : document.type === this.typeFilter);
       const fecha = this.documentDate(document);
       const matchesDate = (!desde || (!!fecha && fecha >= desde)) && (!hasta || (!!fecha && fecha <= hasta));
       const valor = Number(document.amount);
@@ -1373,9 +1373,15 @@ export class FacturacionElectronicaComponent implements OnInit, OnDestroy {
     return true;
   }
 
+  /** Factura y notas tienen PDF, XML y correo; el documento soporte y el tiquete POS se ven en su pantalla (sin descargas desde aquí). */
+  tienePdf(d: { type: string }): boolean { return d.type === 'invoice' || d.type === 'creditNote' || d.type === 'debitNote'; }
+
   documentTypeLabel(type: DianDocumentType): string {
     if (type === 'creditNote') return 'Nota crédito';
     if (type === 'debitNote') return 'Nota débito';
+    if (type === 'supportDocument') return this.translate.instant('facturacionElectronica.soporte.pestana');
+    if (type === 'supportAdjustment') return this.translate.instant('facturacionElectronica.soporte.ajustar');
+    if (type === 'posTicket') return this.translate.instant('facturacionElectronica.pos.pestana');
     return 'Factura';
   }
 
