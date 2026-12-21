@@ -14,8 +14,8 @@ export type PlantillaPedido =
   | 'datosEnregaModal' | 'datosFacturacionModal' | 'cambioEstadoPagoModal'
   | 'recompraModal' | 'pagosModal' | 'descuentoModal' | 'editarDescuentoModal';
 
-/** Las acciones que se EJECUTAN (las 28 de hoy). `electronicInvoice` y las de precio no ejecutan por sí mismas. */
-export type AccionEjecutable = Exclude<AccionPedidoId, 'electronicInvoice' | 'correctPrice' | 'changePriceList'>;
+/** Las acciones que se EJECUTAN (las 28 de hoy). `electronicInvoice` no ejecuta por sí misma. */
+export type AccionEjecutable = Exclude<AccionPedidoId, 'electronicInvoice'>;
 
 export interface PasoAccion {
   /** Método de `ListOrdersComponent`. */
@@ -70,6 +70,9 @@ export const PLAN_ACCIONES: Record<AccionEjecutable, PasoAccion> = {
   quickDispatch:      { metodo: 'abrirDespachoRapido',         plantilla: null,                    cerrar: true },
   // Tickets 1230 y 1235: abre la ventana «Suscripción» de este pedido.
   subscription:       { metodo: 'abrirSuscripcion',            plantilla: null,                    cerrar: true },
+  // Tickets 1355 y 1356: abren la ventana «Corregir precio» / «Cambiar tipo de precio». Solo existen con el permiso del rol.
+  correctPrice:       { metodo: 'abrirCorregirPrecio',         plantilla: null,                    cerrar: true },
+  changePriceList:    { metodo: 'abrirCambiarTipoPrecio',      plantilla: null,                    cerrar: true },
   // El ternario de hoy (`revisadoParaProduccion ? quitarRevision : marcarComoRevisado`) envuelto en un método.
   reviewMark:         { metodo: 'marcarOQuitarRevision',       plantilla: null,                    cerrar: true,
                         envuelve: ['marcarComoRevisado', 'quitarRevision'] },

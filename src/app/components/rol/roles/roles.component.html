@@ -128,6 +128,26 @@
               </label>
             </div>
 
+            <!-- Precios de pedidos (tickets 1355 y 1356): permisos del rol; ningún rol los trae por defecto, tampoco Administrador -->
+            <div class="cfg-form__grupo rol-permisos-alis">
+              <span class="cfg-label">Precios de pedidos ya creados</span>
+              <label class="rol-permiso">
+                <input type="checkbox" [checked]="tienePermiso('ventas', 'correct_price')"
+                       (change)="alternarPermiso('ventas', 'correct_price', $any($event.target).checked)" />
+                <span class="rol-permiso__texto">Corregir el precio de un producto con precio editable</span>
+              </label>
+              <label class="rol-permiso">
+                <input type="checkbox" [checked]="tienePermiso('ventas', 'change_price_list')"
+                       (change)="alternarPermiso('ventas', 'change_price_list', $any($event.target).checked)" />
+                <span class="rol-permiso__texto">Cambiar el tipo de precio (lista) del pedido</span>
+              </label>
+              <label class="rol-permiso">
+                <input type="checkbox" [checked]="tienePermiso('clientes', 'edit')"
+                       (change)="alternarPermiso('clientes', 'edit', $any($event.target).checked)" />
+                <span class="rol-permiso__texto">Editar clientes (necesario para actualizar el tipo de precio en la ficha del cliente)</span>
+              </label>
+            </div>
+
             <!-- Acciones -->
             <div class="cfg-form__pie">
                 <button class="cfg-btn cfg-btn--sec" type="button" (click)="volver()">

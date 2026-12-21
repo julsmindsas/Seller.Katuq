@@ -27,6 +27,7 @@ export type TipoEventoPedido =
   | 'payment_verified'
   | 'order_deleted'
   | 'line_price_corrected'
+  | 'price_list_changed'
   | 'order_note_added'
   | 'order_note_edited'
   | 'delivery_notes_changed'
