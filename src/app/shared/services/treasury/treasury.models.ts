@@ -491,6 +491,9 @@ export interface VistaPreviaPagoGrupo {
   repartido: number;
   sobrante: number;
   truncado: boolean;
+  /** Ticket 1453: el servidor permite guardar lo que sobra como saldo a favor, y cuánto tiene ya el cliente. */
+  permiteSaldoAFavor?: boolean;
+  saldoAFavorDisponible?: number;
   /** Otros formatos del mismo documento con pedidos abiertos (Cartera los cuenta como otro cliente). */
   variantes: { documento: string; pedidos: number }[];
 }
@@ -507,6 +510,8 @@ export interface PagoGrupoPayload {
   archivoHash: string;
   notas: string;
   reparto: ParteReparto[];
+  /** Ticket 1453: lo que no se reparte a pedidos queda como saldo a favor del cliente (pendiente de revisión). */
+  saldoAFavor?: boolean;
   /** Llave de esta apertura del diálogo: un reintento con la misma llave nunca duplica el pago. */
   idempotencyKey: string;
 }

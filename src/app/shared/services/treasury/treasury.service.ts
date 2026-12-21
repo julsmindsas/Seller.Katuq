@@ -162,6 +162,11 @@ export class TreasuryService extends BaseService {
     return this.post<{ success: boolean; estadoPago: string; valorRestante: number }>(`${this.base}/payments/${paymentId}/annul`, { motivo });
   }
 
+  /** POST /orders/:orderId/sobrante-a-favor — ticket 1453: pasa lo que el pedido recibió de más a saldo a favor del cliente. */
+  sobranteASaldoAFavor(orderId: string): Observable<{ success: boolean; valor?: number; anticipoId?: string }> {
+    return this.post<{ success: boolean; valor?: number; anticipoId?: string }>(`${this.base}/orders/${encodeURIComponent(orderId)}/sobrante-a-favor`, {});
+  }
+
   /** POST /orders/:orderId/adjust — ticket 1452: «Cerrar con ajuste» (motivo obligatorio; el servidor valida rol y tope). */
   cerrarConAjuste(orderId: string, motivo: string): Observable<{ success: boolean; tipo: string; valor: number; estadoPago: string; valorRestante: number }> {
     return this.post<{ success: boolean; tipo: string; valor: number; estadoPago: string; valorRestante: number }>(
