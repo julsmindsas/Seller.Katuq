@@ -207,6 +207,12 @@ export interface CategoriaSitio {
 export interface PresentacionSitio {
   tema: { key: string; sector: string; density: string; sectionOrder: string[] };
   tieneCatalogo: boolean;
+  /** KCAT-E3.7: lo publicado en la página web y sus alertas (null si no se pudo revisar). */
+  publicados: {
+    publicados: number;
+    sinPrecio: { total: number; ejemplos: { id: string; titulo: string }[] };
+    sinFoto: { total: number; ejemplos: { id: string; titulo: string }[] };
+  } | null;
   modo: {
     detectado: string;
     configurado: string;

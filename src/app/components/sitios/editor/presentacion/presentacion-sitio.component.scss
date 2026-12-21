@@ -26,3 +26,6 @@
     &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: -3px; }
   }
 }
+.pres__publicados { padding: 12px; border: 1px solid #ececf4; border-radius: 16px; background: #faf9ff; }
+.pres__cifra { margin: 0 0 4px; font-size: 13px; color: #211f3a; strong { font-size: 18px; } }
+.pres__alerta { margin: 4px 0 0; padding: 8px 10px; border-radius: 11px; background: #fff4e5; color: #8a4b00; font-size: 12.5px; line-height: 1.4; }

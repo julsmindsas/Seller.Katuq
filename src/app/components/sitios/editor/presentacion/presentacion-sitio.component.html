@@ -4,6 +4,21 @@
     Tus colores y tu logo salen siempre de Mi marca.
   </p>
 
+  <!-- KCAT-E3.7 (ticket 1391): lo que se publica en la página y qué le falta. -->
+  <div class="pres__bloque pres__publicados" *ngIf="d.publicados as pb">
+    <label class="pres__label">Productos publicados</label>
+    <p class="pres__cifra"><strong>{{ pb.publicados }}</strong> {{ pb.publicados === 1 ? 'producto sale' : 'productos salen' }} en tu página</p>
+    <p class="pres__alerta" *ngIf="pb.sinFoto.total">
+      {{ pb.sinFoto.total }} {{ pb.sinFoto.total === 1 ? 'no tiene foto' : 'no tienen foto' }}:
+      <span *ngFor="let e of pb.sinFoto.ejemplos; let ult = last">{{ e.titulo }}{{ ult ? '' : ', ' }}</span><span *ngIf="pb.sinFoto.total > pb.sinFoto.ejemplos.length"> y más</span>
+    </p>
+    <p class="pres__alerta" *ngIf="pb.sinPrecio.total">
+      {{ pb.sinPrecio.total }} {{ pb.sinPrecio.total === 1 ? 'no tiene precio y no se ve' : 'no tienen precio y no se ven' }}:
+      <span *ngFor="let e of pb.sinPrecio.ejemplos; let ult = last">{{ e.titulo }}{{ ult ? '' : ', ' }}</span><span *ngIf="pb.sinPrecio.total > pb.sinPrecio.ejemplos.length"> y más</span>
+    </p>
+    <p class="pres__nota" *ngIf="!pb.sinFoto.total && !pb.sinPrecio.total">Todo lo publicado tiene foto y precio.</p>
+  </div>
+
   <div class="pres__bloque">
     <label class="pres__label">Tema</label>
     <div class="pres__temas">

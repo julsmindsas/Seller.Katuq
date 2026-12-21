@@ -890,6 +890,14 @@
               <span class="palanca"><span></span></span>
             </button>
 
+            <!-- KCAT-E3.8 (ticket 1391): «Pedir por WhatsApp» y «Compartir» en la ficha de cada producto -->
+            <button class="opcion" [class.is-active]="b.datos.pedirEnFicha"
+                    title="En la ficha de cada producto, un botón para pedirlo por WhatsApp con este número y otro para compartirlo"
+                    (click)="b.datos.pedirEnFicha = !b.datos.pedirEnFicha; marcarSucio()">
+              <span class="opcion__texto"><strong>Pedir y compartir desde la ficha</strong><small>Botones «Pedir por WhatsApp» y «Compartir» en cada producto</small></span>
+              <span class="palanca"><span></span></span>
+            </button>
+
             <!-- Ticket 1222: horario de atención -->
             <button class="opcion" [class.is-active]="b.datos.horario?.activo"
                     (click)="alternarHorarioWhatsapp(b)">
