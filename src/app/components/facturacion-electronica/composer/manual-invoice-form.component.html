@@ -90,6 +90,16 @@
           <small class="field-hint" *ngIf="recalledMethod && meansCode === recalledMethod"><i class="pi pi-history" aria-hidden="true"></i> {{ 'facturacionElectronica.manualInvoiceForm.medioDePagoRecordado' | translate }}</small>
           <small class="field-error" *ngIf="invalid('payment.meansCode')">{{ 'facturacionElectronica.manualInvoiceForm.eligeElMedioDePago' | translate }}</small>
         </div>
+        <!-- Ticket 1732: «Cómo pagar» del PDF y del correo, con las formas de pago del comercio -->
+        <div class="pay-offer" *ngIf="isCredit && payOptions as o">
+          <div class="field-label">{{ 'facturacionElectronica.comoPagar.titulo' | translate }}</div>
+          <div class="pay-methods" role="group" [attr.aria-label]="'facturacionElectronica.comoPagar.titulo' | translate" *ngIf="o.metodos.length || o.pasarelas.length; else sinFormas">
+            <button type="button" class="pay-method" *ngIf="o.pasarelas.length" [attr.aria-pressed]="offered.online" [class.is-active]="offered.online" (click)="toggleOnline()"><i class="pi pi-globe" aria-hidden="true"></i> {{ 'facturacionElectronica.comoPagar.enLinea' | translate:{ pasarelas: gatewayNames } }}</button>
+            <button type="button" class="pay-method" *ngFor="let m of o.metodos" [disabled]="!m.conTexto" [title]="m.conTexto ? '' : ('facturacionElectronica.comoPagar.sinTexto' | translate)" [attr.aria-pressed]="offered.methods.includes(m.id)" [class.is-active]="offered.methods.includes(m.id) && m.conTexto" (click)="toggleOffered(m.id)">{{ m.nombre }}</button>
+          </div>
+          <ng-template #sinFormas><small class="field-hint">{{ 'facturacionElectronica.comoPagar.ninguna' | translate }}</small></ng-template>
+          <small class="field-hint">{{ 'facturacionElectronica.comoPagar.ayuda' | translate }}</small>
+        </div>
       </div>
     </section>
     <section class="invoice-panel aj-panel" formGroupName="adjustments">

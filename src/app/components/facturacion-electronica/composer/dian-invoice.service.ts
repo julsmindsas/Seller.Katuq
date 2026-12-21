@@ -2,10 +2,12 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, timeout } from 'rxjs/operators';
 import { BaseService } from '../../../shared/services/base.service';
-import { InvoiceConcept, InvoiceCustomer, InvoicePreview, InvoiceRequest, InvoiceSelection, ManualInvoice, InvoiceDraftSummary, MembresiasPendientes, MembresiaCambios, FacturaDelComercio, EnvioMembresia, SiguienteCobro, RetentionType } from './invoice-composer.models';
+import { InvoiceConcept, InvoiceCustomer, InvoicePreview, InvoiceRequest, InvoiceSelection, ManualInvoice, InvoiceDraftSummary, MembresiasPendientes, MembresiaCambios, FacturaDelComercio, EnvioMembresia, SiguienteCobro, RetentionType, HowToPayOptions } from './invoice-composer.models';
 
 @Injectable({ providedIn: 'root' })
 export class DianInvoiceService extends BaseService {
+  /** Ticket 1732: formas de pago del comercio que se pueden ofrecer en la factura. */
+  howToPay() { return this.getSinLoader<{ data: HowToPayOptions }>('/v1/accounting/dian/how-to-pay').pipe(map((r) => r.data)); }
   constructor(http: HttpClient) { super(http); }
   searchConcepts(term: string) {
     return this.get<{ success: boolean; data: { items: InvoiceConcept[]; historyLimit: number } }>(

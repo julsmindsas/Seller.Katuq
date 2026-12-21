@@ -7,7 +7,7 @@ import { InvoiceCustomerPickerComponent } from './invoice-customer-picker.compon
 import { TranslateService } from '@ngx-translate/core';
 import Swal from 'sweetalert2';
 import { DianExtraService } from '../dian-extra.service';
-import { CHARGE_REASONS, CREDIT_TERM_OPTIONS, daysUntilDue, dueDateFromDays, FiscalAdjustments, invoiceTotals, ManualInvoice, ManualInvoiceItem, MAX_CREDIT_DAYS, PAYMENT_METHODS, RETENTION_LABELS, RetentionType, todayInColombia, UNIT_OPTIONS } from './invoice-composer.models';
+import { CHARGE_REASONS, CREDIT_TERM_OPTIONS, daysUntilDue, dueDateFromDays, FiscalAdjustments, invoiceTotals, ManualInvoice, ManualInvoiceItem, MAX_CREDIT_DAYS, PAYMENT_METHODS, RETENTION_LABELS, RetentionType, todayInColombia, UNIT_OPTIONS, HowToPayOptions } from './invoice-composer.models';
 
 @Component({
   selector: 'app-manual-invoice-form',
@@ -58,13 +58,17 @@ export class ManualInvoiceFormComponent implements OnDestroy {
       exportOn: [false], exportCurrency: ['USD'], exportRate: [null as number | null], exportCountry: [''],
       // FE-19 (ticket 1278)
       copyEmails: [''], seller: [''], costCenter: [''], numberingKey: ['main'], mixedOn: [false], mixed: this.fb.array([] as any[]),
+      // Ticket 1732: null = las marcadas en Formas de pago; la persona puede cambiarlas en esta factura.
+      howToPay: [null as { methods: string[]; online: boolean } | null],
     }),
   });
   private changes: Subscription = this.form.valueChanges.subscribe(() => this.edited.emit());
   /** Resoluciones vigentes entre las que se puede elegir (solo se ofrece cuando hay más de una). */
   numberings: { key: string; prefix: string; resolutionNumber: string; remaining: number }[] = [];
+  payOptions: HowToPayOptions | null = null;
   readonly mixedMethods = ['10', '42', '47', '48', '49'];
   constructor(private fb: FormBuilder, private invoices: DianInvoiceService, private features: CompanyFeaturesService, private extra: DianExtraService, private translate: TranslateService) {
+    this.invoices.howToPay().subscribe({ next: (o) => { this.payOptions = o; }, error: () => {} });
     this.extra.readiness().subscribe({ next: (r) => { this.numberings = r.numberings || []; }, error: () => {} });
   }
   /** Ticket 1278: guarda lo que hay en el formulario como plantilla recurrente (por defecto deja un borrador cada vez). */
@@ -133,12 +137,13 @@ export class ManualInvoiceFormComponent implements OnDestroy {
     if (String(v.costCenter || '').trim()) out.costCenter = String(v.costCenter).trim();
     if (v.numberingKey && v.numberingKey !== 'main') out.numberingKey = v.numberingKey;
     if (v.mixedOn && Array.isArray(v.mixed) && v.mixed.length >= 2) out.payments = v.mixed.map((p: any) => ({ meansCode: p.meansCode, amount: Number(p.amount) }));
+    if (v.howToPay && this.isCredit) out.howToPay = v.howToPay;
     return Object.keys(out).length ? out : undefined;
   }
   /** FE-19: cuántos ajustes hay activos (para el aviso del panel cerrado). */
   get adjustmentsCount(): number {
     const a = this.adjustmentsValue() || {};
-    return Object.keys(a).length + (this.form.get('adjustments.pricesIncludeTax')?.value ? 1 : 0);
+    return Object.keys(a).filter((k) => k !== 'howToPay').length + (this.form.get('adjustments.pricesIncludeTax')?.value ? 1 : 0);
   }
   taxChoiceIs(item: AbstractControl, value: string): boolean { return item.get('taxRate')?.value === value; }
   applySuggestedRetentions(): void {
@@ -164,6 +169,20 @@ export class ManualInvoiceFormComponent implements OnDestroy {
     this.form.get('payment.meansId')?.markAsTouched();
     this.changePayment();
   }
+  /** Lo que se ofrece en esta factura: lo que la persona cambió o, si no, lo marcado en Formas de pago. */
+  get offered(): { methods: string[]; online: boolean } {
+    const elegido = this.form.get('adjustments.howToPay')?.value;
+    return elegido || { methods: (this.payOptions?.metodos || []).filter((m) => m.enFacturas).map((m) => m.id), online: !!this.payOptions?.enLinea && !!this.payOptions?.pasarelas.length };
+  }
+  get gatewayNames(): string { return (this.payOptions?.pasarelas || []).map((p) => p.nombre).join(', '); }
+  toggleOffered(id: string): void {
+    if (this.disabled) return;
+    const o = this.offered; const methods = o.methods.includes(id) ? o.methods.filter((x) => x !== id) : [...o.methods, id];
+    this.form.get('adjustments.howToPay')?.setValue({ ...o, methods });
+    const code = this.payOptions?.metodos.find((m) => m.id === methods[0])?.codigoDian;
+    if (!this.meansCode && code) this.setMethod(code);
+  }
+  toggleOnline(): void { if (!this.disabled) this.form.get('adjustments.howToPay')?.setValue({ ...this.offered, online: !this.offered.online }); }
   setMethod(code: string): void {
     if (this.disabled) return;
     const control = this.form.get('payment.meansCode');
@@ -293,13 +312,14 @@ export class ManualInvoiceFormComponent implements OnDestroy {
       if (adjustments.globalDiscountPercent != null) a.globalDiscountPercent = adjustments.globalDiscountPercent;
       if (adjustments.charge) { a.chargeReason = adjustments.charge.reason; a.chargeAmount = adjustments.charge.amount; }
       if (adjustments.copyEmails?.length) a.copyEmails = adjustments.copyEmails.join(', ');
+      if (adjustments.howToPay) a.howToPay = adjustments.howToPay;
       if (adjustments.seller) a.seller = adjustments.seller;
       if (adjustments.costCenter) a.costCenter = adjustments.costCenter;
       if (adjustments.numberingKey) a.numberingKey = adjustments.numberingKey;
       if (adjustments.payments?.length) { a.mixedOn = true; this.mixed.clear(); for (const p of adjustments.payments) this.mixed.push(this.fb.group({ meansCode: [p.meansCode], amount: [p.amount, [Validators.min(0.01)]] })); }
       if (adjustments.export) { a.exportOn = true; a.exportCurrency = adjustments.export.currency; a.exportRate = adjustments.export.rate; a.exportCountry = adjustments.export.countryCode; }
       this.form.get('adjustments')?.patchValue(a, {emitEvent: false});
-      this.adjustmentsOpen = Object.keys(a).length > 0;
+      this.adjustmentsOpen = Object.keys(a).some((k) => k !== 'howToPay');
     }
     this.changePayment(); this.form.markAsPristine();
     if (this.customerPicker) {

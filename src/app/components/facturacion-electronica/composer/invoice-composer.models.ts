@@ -31,6 +31,7 @@ export interface ManualInvoice {
   adjustments?: FiscalAdjustments;
 }
 
+export interface HowToPayOptions { metodos: { id: string; nombre: string; conTexto: boolean; enFacturas: boolean; codigoDian: string }[]; enLinea: boolean; pasarelas: { id: string; nombre: string }[]; }
 export type RetentionType = 'reteFuente' | 'reteIva' | 'reteIca';
 /** FE-08 / FE-19: ajustes fiscales opcionales de la factura (el servidor valida cada uno). */
 export interface FiscalAdjustments {
@@ -41,6 +42,8 @@ export interface FiscalAdjustments {
   charge?: { reason: 'Transporte' | 'Seguro' | 'Otros cargos'; amount: number };
   /** FE-19 (ticket 1278) */
   copyEmails?: string[]; seller?: string; costCenter?: string; numberingKey?: string;
+  /** Ticket 1732: qué formas de pago del comercio salen en «Cómo pagar». */
+  howToPay?: { methods: string[]; online: boolean };
   payments?: { meansCode: string; amount: number }[];
 }
 
