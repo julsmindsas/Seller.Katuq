@@ -1,5 +1,6 @@
 import { Component, Input, OnDestroy, OnInit } from "@angular/core";
 import { HttpErrorResponse } from "@angular/common/http";
+import { environment } from "src/environments/environment";
 import { CatalogoPublicoService, CategoriaV3, CiudadV3, EstadoPedidoV3, InfoCatalogoV3, ResultadoPedidoV3, TarjetaV3, TotalesV3 } from "../catalogo-publico.service";
 
 interface LineaV3 { producto: TarjetaV3; cantidad: number; }
@@ -96,7 +97,13 @@ export class CatalogoPedidoComponent implements OnInit, OnDestroy {
     this.service.categoriasV3(this.token).subscribe({ next: (r) => (this.categorias = r.data), error: () => undefined });
     this.service.coberturaV3(this.token).subscribe({ next: (r) => (this.ciudades = r.data.ciudades), error: () => undefined });
     this.cargarCarrito(params.get("c"));
-    this.cargarProductos();
+    // Producto compartido por WhatsApp (?p=): la vitrina abre filtrada a ese producto; quitando la búsqueda vuelve todo.
+    const pid = (params.get("p") || "").slice(0, 150);
+    if (pid) {
+      this.service.productoV3(this.token, pid).subscribe({ next: (r) => { this.q = r.data.titulo; this.cargarProductos(); }, error: () => this.cargarProductos() });
+    } else {
+      this.cargarProductos();
+    }
     this.evento("catalog_view");
     if (this.ultimoPedido) this.refrescarEstado(this.ultimoPedido.nro, this.ultimoPedido.token);
   }
@@ -133,6 +140,13 @@ export class CatalogoPedidoComponent implements OnInit, OnDestroy {
   get visibles(): TarjetaV3[] { return this.soloFavoritos ? this.productos.filter((p) => this.favoritos.has(p.productoId)) : this.productos; }
 
   esFavorito(id: string): boolean { return this.favoritos.has(id); }
+  /** Compartir un producto por WhatsApp: el enlace pasa por la página con su propia vista previa (título, precio, imagen). */
+  compartirProducto(p: TarjetaV3): void {
+    const enlace = `${String(environment.urlApi).replace(/\/$/, "")}/v1/catalogos/public/${encodeURIComponent(this.token)}/og?p=${encodeURIComponent(p.productoId)}`;
+    const texto = `${p.titulo} — mira este producto: ${enlace}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
+  }
+
   alternarFavorito(id: string): void {
     if (this.favoritos.has(id)) this.favoritos.delete(id); else this.favoritos.add(id);
     this.guardarLS("fav", [...this.favoritos]);

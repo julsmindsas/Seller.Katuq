@@ -75,6 +75,7 @@
           <span class="kc-sello kc-sello--nuevo" *ngIf="!p.descuentoPorcentaje && p.nuevo">Nuevo</span>
           <button type="button" class="kc-fav" [class.kc-fav--on]="esFavorito(p.productoId)" (click)="alternarFavorito(p.productoId)" [attr.aria-label]="esFavorito(p.productoId) ? 'Quitar de favoritos' : 'Guardar en favoritos'" [attr.aria-pressed]="esFavorito(p.productoId)">♥</button>
         </div>
+        <button type="button" class="kc-compartir" (click)="compartirProducto(p)" [attr.aria-label]="'Compartir ' + p.titulo + ' por WhatsApp'">Compartir</button>
         <div class="kc-info">
           <h2 class="kc-nombre">{{ p.titulo }}</h2>
           <span class="kc-ref" *ngIf="p.referencia">Ref. {{ p.referencia }}</span>
