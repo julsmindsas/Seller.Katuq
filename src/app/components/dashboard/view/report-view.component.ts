@@ -10,7 +10,7 @@ import { ExtensionDeExporte, nombreDeArchivo } from '../model/nombre-archivo';
 import { agregarHojaDeDatos, ARGB_ACENTO, ARGB_ACENTO_SUAVE, camposSumables } from '../model/excel-reporte';
 import { SecurityService } from '../../../shared/services/security/security.service';
 import { OpcionTop, TOP_BARRAS_POR_OMISION } from '../../../shared/report-viz/top-con-otros';
-import { aplicarFechas, BaseDeFecha, quitarFiltrosDeFecha } from '../model/spec-periodo';
+import { aplicarFechas, BaseDeFecha, baseDeSpec, quitarFiltrosDeFecha } from '../model/spec-periodo';
 import { calcularKpis, textoDeVariacion } from '../../../shared/report-viz/kpi-calculo';
 import { avisoFilasGrandes, cargarLogo, componerImagenDeMarca, ajustarLogo, LogoParaExporte, pieDeExporte, resumenEnPalabras, textoDePeriodoParaExporte } from '../model/exporte-marca';
 import { CacheResultados, claveDeConsulta } from '../model/cache-resultado';
@@ -18,6 +18,7 @@ import { HoraDatosMemo, PartesHoraDatos } from '../model/hora-datos';
 
 import { lecturaEnPalabras } from '../model/lectura';
 import { laCifraCambio } from '../model/regla-version';
+import { PasoDrill, apilar, especificacionDeDrill, migas, pasoDeClic, sePuedeAbrir, volverUno } from '../model/drill';
 import { ReportsService } from '../../../shared/services/dashboard/reports.service';
 import { findDimension, findMeasure, findSource } from '../model/source-catalog';
 import { applyCalculatedMeasures } from '../model/calc-engine';
@@ -45,6 +46,44 @@ export class ReportViewComponent implements OnInit, OnDestroy {
   reportName = '';
   source: SourceDef | null = null;
   activeVizTypes: Set<VizType> = new Set(['table']);
+
+  /** Ronda 2 de 1345 (drill-down): los valores abiertos, del más general al más fino. Vacía = el reporte de siempre. */
+  drillPila: PasoDrill[] = [];
+  readonly soloTabla: Set<VizType> = new Set<VizType>(['table']);
+
+  /** Lo que se dibuja: el reporte, o solo la tabla del detalle mientras se está dentro de un valor. */
+  get vizVisibles(): Set<VizType> { return this.drillPila.length ? this.soloTabla : this.activeVizTypes; }
+  get migasDrill(): string[] { return migas(this.reportName, this.drillPila); }
+
+  /** Un clic en una barra, porción o fila: abre el detalle de ese valor con el filtro aplicado. */
+  abrirDetalle(e: { campo: string; valor: unknown }): void {
+    if (!this.savedReport || !this.source || this.running || !sePuedeAbrir(e.valor, this.traducirOtros())) return;
+    const filasSpec = this.savedReport.spec.rows || [];
+    const dimsResultado = (this.result?.columns || []).filter((c) => c.type === 'dimension' && c.axis !== 'col');
+    const i = dimsResultado.findIndex((c) => c.field === e.campo);
+    const ref = i >= 0 ? filasSpec[i] : undefined;
+    if (!ref || ref.granularity) return; // una fecha agrupada (mes, semana) no se puede filtrar por su etiqueta
+    if (this.drillPila.some((p) => p.filtro.field === ref.id) && this.drillPila.length) {
+      // el detalle ya está filtrado por este campo: un clic en la misma columna lo reemplaza
+    }
+    this.drillPila = apilar(this.drillPila, pasoDeClic(ref.id, dimsResultado[i].label, e.valor));
+    this.runQuery(this.savedReport);
+  }
+
+  /** Vuelve un paso (o al reporte original si ya era el primero). */
+  volverDelDetalle(): void {
+    if (!this.savedReport || !this.drillPila.length) return;
+    this.drillPila = volverUno(this.drillPila);
+    this.runQuery(this.savedReport);
+  }
+
+  /** Hay algo que abrir: la primera dimensión del reporte no es una fecha agrupada. */
+  get puedeAbrirDetalle(): boolean {
+    const primera = this.savedReport?.spec.rows?.[0];
+    return !!this.source && !!primera && !primera.granularity && !this.running;
+  }
+
+  private traducirOtros(): string { return this.translate.instant('dashboard.chart.others'); }
   /** D-551 7.2: barras de mayor a menor con las 10 mayores y «Otros» (cambiable a 20 o a todas). */
   topBarras: OpcionTop = TOP_BARRAS_POR_OMISION;
   dateFrom = '';
@@ -276,11 +315,13 @@ export class ReportViewComponent implements OnInit, OnDestroy {
   private buildSpec(r: SavedReport): ReportSpec | null {
     if (!this.source) return null;
     // Pedidos: el período viaja en días de Colombia (ticket 1348). Reportes viejos traen las fechas como filtros UTC.
-    const base: BaseDeFecha = r.spec.periodo?.base === 'creacion' ? 'creacion' : 'entrega';
+    const base: BaseDeFecha = baseDeSpec(r.spec.periodo?.base);
     const sinFechas = quitarFiltrosDeFecha(r.spec.filters || [], this.dateFrom, this.dateTo);
     const fechas = aplicarFechas(sinFechas, this.source, this.dateFrom, this.dateTo, base);
     const { periodo: _anterior, ...resto } = r.spec;
-    return { ...resto, etiquetasNegocio: true, filters: fechas.filters, periodo: fechas.periodo ?? (this.dateFrom || this.dateTo ? undefined : r.spec.periodo) };
+    const completa: ReportSpec = { ...resto, etiquetasNegocio: true, filters: fechas.filters, periodo: fechas.periodo ?? (this.dateFrom || this.dateTo ? undefined : r.spec.periodo) };
+    // Ronda 2 de 1345: dentro de un valor, el mismo reporte con un filtro más y el detalle por filas.
+    return this.drillPila.length ? especificacionDeDrill(completa, this.drillPila, this.source.dimensions.map((d) => d.id)) : completa;
   }
 
   // ─── Exports ──────────────────────────────────────────────────
