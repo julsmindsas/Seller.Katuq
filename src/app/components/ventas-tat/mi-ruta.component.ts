@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { VentasTatService, ubicacionAhora, cop } from '../../shared/services/ventas-tat/ventas-tat.service';
 import { ESTADO_PARADA, mensajeDeError } from './tat-util';
+import { VentasTatOfflineService } from '../../shared/services/ventas-tat/ventas-tat-offline.service';
 
 /** Mi ruta (ticket 1562): el día del vendedor en el teléfono. Primero móvil. */
 @Component({
@@ -22,6 +23,15 @@ import { ESTADO_PARADA, mensajeDeError } from './tat-util';
     </div>
   </header>
 
+  <div class="cfg-aviso cfg-aviso--warn" *ngIf="sinSenal">Sin señal: ves tu ruta guardada y lo que hagas se enviará al volver la conexión.</div>
+  <section class="cfg-card" *ngIf="(off.cola$ | async) && (pend.length || fall.length)">
+    <p class="cfg-card__titulo">Pendiente de enviar</p>
+    <p class="tat-nota" *ngIf="pend.length">{{ pend.length }} operación(es) esperan señal: {{ resumenCola() }}.</p>
+    <button class="cfg-btn cfg-btn--sec" type="button" *ngIf="pend.length" (click)="enviarCola()">Enviar ahora</button>
+    <div class="cfg-aviso cfg-aviso--error" *ngFor="let f of fall">«{{ f.etiqueta }}» no se pudo enviar: {{ f.error }}
+      <button class="cfg-btn cfg-btn--sec" type="button" (click)="off.reintentar(f.id)">Reintentar</button>
+      <button class="cfg-btn cfg-btn--sec" type="button" (click)="off.descartar(f.id)">Descartar</button></div>
+  </section>
   <div class="cfg-aviso cfg-aviso--warn" *ngIf="legalPendiente">
     El administrador debe aceptar primero el aviso legal de ubicación y datos personales (Configurar rutas). Mientras tanto no se puede visitar.
   </div>
@@ -53,6 +63,15 @@ import { ESTADO_PARADA, mensajeDeError } from './tat-util';
         <div class="cfg-stat"><span class="cfg-stat__label">Vendido</span><span class="cfg-stat__valor">{{ cop(dia.progress.sold) }}</span></div>
         <div class="cfg-stat"><span class="cfg-stat__label">Recaudado</span><span class="cfg-stat__valor">{{ cop(dia.progress.collected) }}</span></div>
       </div>
+      <section class="cfg-card" *ngIf="llevo?.mine">
+        <p class="cfg-card__titulo">Lo que llevo este mes</p>
+        <div class="cfg-stats">
+          <div class="cfg-stat"><span class="cfg-stat__label">Venta neta</span><span class="cfg-stat__valor">{{ cop(llevo.mine.net) }}</span></div>
+          <div class="cfg-stat"><span class="cfg-stat__label">Recaudado</span><span class="cfg-stat__valor">{{ cop(llevo.mine.collected) }}</span></div>
+          <div class="cfg-stat" *ngIf="llevo.hasSchemes"><span class="cfg-stat__label">Mi comisión</span><span class="cfg-stat__valor">{{ cop(llevo.mine.commission) }}</span></div>
+        </div>
+        <p class="tat-nota">Cálculo de reporte con las devoluciones descontadas; la comisión final la confirma tu empresa.</p>
+      </section>
       <section class="cfg-card" *ngIf="dia.progress.goals?.length">
         <p class="cfg-card__titulo">Mis metas</p>
         <div *ngFor="let g of dia.progress.goals" class="tat-col">
@@ -134,14 +153,19 @@ import { ESTADO_PARADA, mensajeDeError } from './tat-util';
 </div>`,
 })
 export class MiRutaComponent implements OnInit {
-  dia: any = null; listo = false; error = ''; legalPendiente = false; ocupado = false;
+  llevo: any = null; dia: any = null; listo = false; error = ''; legalPendiente = false; ocupado = false;
   fueraDePlan = false; busqueda = ''; resultados: any[] = [];
   nuevaTienda = false; duplicados = '';
   nt: any = { name: '', phone: '', document: '', address: '', barrio: '', buys: true };
   cop = cop;
   private temporizador: any;
-  constructor(private tat: VentasTatService, private router: Router, private toastr: ToastrService) {}
-  ngOnInit(): void { this.cargar(); }
+  sinSenal = false; pend: any[] = []; fall: any[] = [];
+  constructor(private tat: VentasTatService, private router: Router, private toastr: ToastrService, public off: VentasTatOfflineService) {
+    this.off.cola$.subscribe(() => { this.pend = this.off.pendientes(); this.fall = this.off.fallidos(); });
+  }
+  ngOnInit(): void { this.off.sincronizar().then(() => this.cargar()); }
+  resumenCola(): string { const n: any = { arrive: 'llegadas', noSale: 'sin venta', collect: 'cobros', closeVisit: 'salidas', order: 'pedidos' }; const c: any = {}; this.pend.forEach((i) => (c[i.tipo] = (c[i.tipo] || 0) + 1)); return Object.keys(c).map((k) => `${c[k]} ${n[k]}`).join(', '); }
+  async enviarCola(): Promise<void> { const r = await this.off.sincronizar(); if (r.enviados) this.toastr.success(`${r.enviados} enviada(s)`); if (r.pendientes && !navigator.onLine) this.toastr.warning('Todavía no hay señal'); this.cargar(this.dia?.route?.id); }
   estado(s: string) { return ESTADO_PARADA[s] || ESTADO_PARADA['pending']; }
   min100(n: number) { return Math.min(100, Math.max(0, n || 0)); }
   nombrePeriodo(p: string) { return p === 'day' ? 'Hoy' : p === 'week' ? 'Esta semana' : 'Este mes'; }
@@ -149,8 +173,12 @@ export class MiRutaComponent implements OnInit {
   cargar(routeId?: string): void {
     this.error = ''; this.legalPendiente = false;
     this.tat.myDay(routeId).subscribe({
-      next: (d) => { this.dia = d; this.listo = true; },
-      error: (e) => { this.listo = true; if (e?.error?.code === 'LEGAL_PENDING') this.legalPendiente = true; else this.error = mensajeDeError(e); },
+      next: (d) => { this.sinSenal = false; this.dia = d; this.listo = true; this.off.guardar('dia', d); this.tat.commissionsMine().subscribe((r) => (this.llevo = r), () => (this.llevo = null)); },
+      error: (e) => {
+        this.listo = true;
+        if (this.off.sinSenal(e)) { this.sinSenal = true; const g = this.off.leerGuardado('dia'); if (g) { this.dia = g; return; } this.error = 'Sin señal y todavía no hay una ruta guardada en este teléfono.'; return; }
+        if (e?.error?.code === 'LEGAL_PENDING') this.legalPendiente = true; else this.error = mensajeDeError(e);
+      },
     });
   }
   cambiarRuta(id: string): void { this.cargar(id); }
@@ -166,9 +194,22 @@ export class MiRutaComponent implements OnInit {
   async llegar(clientId: string, fuera = false): Promise<void> {
     this.ocupado = true;
     const loc = await ubicacionAhora();
-    this.tat.arrive({ routeId: this.dia.route.id, clientId, outOfPlan: fuera || undefined, ...loc }).subscribe({
+    const body = { routeId: this.dia.route.id, clientId, outOfPlan: fuera || undefined, ...loc };
+    const sinConexion = () => {
+      // Sin señal: la visita se abre en el teléfono y la llegada se envía después con la hora real.
+      const stop = (this.dia.stops || []).find((x: any) => x.store.clientId === clientId);
+      const tienda = stop ? stop.store : (this.resultados.find((t) => t.clientId === clientId) || { clientId, name: 'Tienda' });
+      const snap = this.off.nuevaVisitaLocal(this.dia.route.id, tienda, body);
+      this.off.encolar('arrive', `Llegada a ${tienda.name}`, snap.visit.id, body);
+      if (stop) { stop.status = 'in_visit'; stop.visitId = snap.visit.id; }
+      this.dia.activeVisit = { id: snap.visit.id };
+      this.off.guardar('dia', this.dia);
+      this.ocupado = false; this.abrirVisita(snap.visit.id);
+    };
+    if (!navigator.onLine) { sinConexion(); return; }
+    this.tat.arrive(body).subscribe({
       next: (r) => { this.ocupado = false; this.abrirVisita(r.visit.id); },
-      error: (e) => { this.ocupado = false; this.toastr.error(mensajeDeError(e)); },
+      error: (e) => { if (this.off.sinSenal(e)) { sinConexion(); return; } this.ocupado = false; this.toastr.error(mensajeDeError(e)); },
     });
   }
   abrirVisita(id: string): void { this.router.navigate(['/ventas/ruta-tat/visita', id]); }

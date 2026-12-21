@@ -45,9 +45,17 @@ export class VentasTatService extends BaseService {
   arrive(body: any): Observable<any> { return this.post(`${this.b}/visits/arrive`, body); }
   visit(id: string): Observable<any> { return this.get(`${this.b}/visits/${id}`); }
   suggested(id: string): Observable<any> { return this.get(`${this.b}/visits/${id}/suggested-order`); }
-  noSale(id: string, reasonId: string, note?: string): Observable<any> { return this.post(`${this.b}/visits/${id}/no-sale`, { reasonId, note }); }
+  noSale(id: string, reasonId: string, note?: string, capturedAt?: string): Observable<any> { return this.post(`${this.b}/visits/${id}/no-sale`, { reasonId, note, ...(capturedAt ? { capturedAt } : {}) }); }
+  /** Pedido que estaba en cola sin señal: el servidor lo valida igual que uno normal (mínimo, crédito, stock, vehículo). */
+  createOrderRaw(template: any): Observable<any> { return this.post('/v1/orders/create', template); }
   collect(id: string, body: any): Observable<any> { return this.post(`${this.b}/visits/${id}/collect`, body); }
   noPayment(id: string, note?: string): Observable<any> { return this.post(`${this.b}/visits/${id}/no-payment`, { note }); }
+  returnOptions(id: string): Observable<any> { return this.get(`${this.b}/visits/${id}/return-options`); }
+  /** Buscador de productos del catálogo que ya usa la Venta asistida. */
+  searchCatalog(q: string): Observable<any> { return this.get(`/v1/productos/search/quick${this.qs({ q, searchBy: 'titulo', limit: 8 })}`); }
+  commissions(q: any = {}): Observable<any> { return this.get(`${this.b}/commissions${this.qs(q)}`); }
+  commissionsMine(q: any = {}): Observable<any> { return this.get(`${this.b}/commissions/mine${this.qs(q)}`); }
+  commissionsExport(q: any = {}): Observable<any> { return this.get(`${this.b}/commissions/export${this.qs(q)}`); }
   registerReturn(id: string, body: any): Observable<any> { return this.post(`${this.b}/visits/${id}/return`, body); }
   receipt(id: string): Observable<any> { return this.post(`${this.b}/visits/${id}/receipt`, {}); }
   closeVisit(id: string, body: any = {}): Observable<any> { return this.post(`${this.b}/visits/${id}/close`, body); }
