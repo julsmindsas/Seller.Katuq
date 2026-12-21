@@ -1,0 +1,47 @@
+<section class="cfg-card" *ngIf="link">
+  <h2 class="cfg-card__titulo">Un link por comercial</h2>
+  <p class="ayuda">Cada comercial comparte el suyo y los pedidos quedan a su nombre.</p>
+  <p class="ayuda" *ngIf="cargandoVendedores">Cargando comerciales…</p>
+  <p class="ayuda" *ngIf="!cargandoVendedores && !vendedores.length">No encontramos usuarios activos en tu empresa.</p>
+  <ul class="lista">
+    <li class="fila" *ngFor="let v of vendedores">
+      <span class="fila__nombre">{{ v.nombre }}</span>
+      <span class="fila__acciones">
+        <button type="button" class="cfg-btn cfg-btn--sec" (click)="copiar(linkDe(v.email))" [attr.aria-label]="'Copiar el link de ' + v.nombre">Copiar</button>
+        <a class="cfg-btn cfg-btn--sec" [href]="whatsappDe(v)" target="_blank" rel="noopener" [attr.aria-label]="'Enviar por WhatsApp el link de ' + v.nombre">WhatsApp</a>
+      </span>
+    </li>
+  </ul>
+</section>
+
+<section class="cfg-card" *ngIf="link">
+  <h2 class="cfg-card__titulo">Enviar a clientes</h2>
+  <p class="ayuda">Elige clientes de tu CRM y les llega el link del catálogo.</p>
+  <label class="campo"><span class="etiqueta">Por</span>
+    <select class="entrada" [(ngModel)]="canal" name="canal-envio">
+      <option value="whatsapp">WhatsApp</option>
+      <option value="email">Correo</option>
+      <option value="sms">SMS</option>
+    </select>
+  </label>
+  <app-selector-cliente [excluir]="codigos" placeholder="Buscar cliente para agregarlo" (elegido)="agregar($event)"></app-selector-cliente>
+  <ul class="chips" *ngIf="elegidos.length">
+    <li class="chip" *ngFor="let c of elegidos">
+      <span class="chip__texto">{{ c.nombre }}</span>
+      <button type="button" class="chip__quitar" (click)="quitar(c.cd)" [attr.aria-label]="'Quitar a ' + c.nombre">×</button>
+    </li>
+  </ul>
+  <button type="button" class="cfg-btn" [disabled]="!elegidos.length || enviando" (click)="enviar()">
+    {{ enviando ? "Enviando…" : "Enviar a " + elegidos.length + (elegidos.length === 1 ? " cliente" : " clientes") }}
+  </button>
+  <p class="cfg-aviso cfg-aviso--warn" *ngIf="avisoSimulado"><span class="aviso-texto">{{ avisoSimulado }}</span></p>
+  <div class="resultado" *ngIf="resultado">
+    <p class="ayuda"><strong>{{ resultado.enviados }}</strong> listos · <strong>{{ resultado.omitidos }}</strong> omitidos</p>
+    <ul class="lista">
+      <li class="fila" *ngFor="let r of resultado.resultados">
+        <span class="fila__nombre">{{ nombreDe(r.id) }}</span>
+        <span class="fila__estado" [class.fila__estado--mal]="r.estado === 'omitido'">{{ r.estado === "omitido" ? (r.razon || "Omitido") : "Listo" }}</span>
+      </li>
+    </ul>
+  </div>
+</section>

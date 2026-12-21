@@ -1,6 +1,9 @@
 <div class="sitios">
   <div class="sitios__interior">
 
+    <!-- Ticket 1253: franja del modo agencia (solo con una sesión de agencia abierta) -->
+    <app-agencia-banner></app-agencia-banner>
+
     <header class="cabecera">
       <div class="cabecera__texto">
         <h1>{{ soloTipo === 'catalogo' ? 'Catálogos' : soloTipo === 'landing' ? 'Landings' : 'Mis sitios' }}</h1>
@@ -12,6 +15,9 @@
           sin carrito. Tu cliente consulta y te escribe por mensaje.</p>
       </div>
       <div class="cabecera__acciones">
+        <!-- Ticket 1253: solo si el acceso de agencia está disponible en la plataforma (interruptor global) -->
+        <a class="btn-fantasma" *ngIf="agenciaHabilitada && !enModoAgencia" routerLink="/agencia/accesos">Accesos de agencia</a>
+        <a class="btn-fantasma" *ngIf="agenciaHabilitada && !enModoAgencia" routerLink="/agencia/comercios">Mis comercios</a>
         <button class="btn-fantasma" (click)="mostrandoMarca = true">
           <img *ngIf="logoMarca" class="cabecera__logo" [src]="logoMarca" alt="" />
           <svg *ngIf="!logoMarca" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3l7 4v10l-7 4-7-4V7z"/></svg>
@@ -21,12 +27,44 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
           Traer mi tienda
         </button>
+        <button class="btn-fantasma" *ngIf="soloTipo !== 'catalogo'" (click)="kaiAbierto = !kaiAbierto">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/></svg>
+          Armar campaña con KAI
+        </button>
         <button class="btn-primario" (click)="abrirAsistente()">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>
           {{ soloTipo === 'catalogo' ? 'Crear catálogo' : soloTipo === 'landing' ? 'Crear landing' : 'Crear sitio' }}
         </button>
       </div>
     </header>
+
+    <!-- Ticket 1398 (E4.7): KAI propone la campaña; el comercio aprueba y se crea un BORRADOR -->
+    <section class="kai-campana" *ngIf="kaiAbierto" aria-label="Campaña con KAI">
+      <h2 class="kai-campana__titulo">Cuéntale a KAI qué quieres lograr</h2>
+      <p class="kai-campana__nota">KAI propone el tipo de landing, los textos, los productos, las preguntas y los enlaces por canal. Tú revisas y apruebas; no se publica nada solo.</p>
+      <label class="kai-campana__campo">Tu objetivo
+        <textarea rows="2" maxlength="400" [(ngModel)]="kaiObjetivo" placeholder="Vender los arreglos del Día de la Madre en Pereira"></textarea>
+      </label>
+      <button class="btn-primario btn-primario--sm" (click)="kaiProponer()" [disabled]="kaiOcupado">{{ kaiOcupado && !kaiPropuesta ? 'KAI está pensando…' : 'Proponer campaña' }}</button>
+
+      <div class="kai-campana__propuesta" *ngIf="kaiPropuesta as p">
+        <p class="kai-campana__etiqueta">Tipo de landing</p>
+        <p><strong>{{ nombreTipoKai(p.tipo) }}</strong> · campaña «{{ p.nombreCampana }}»</p>
+        <p class="kai-campana__etiqueta">Elige el titular</p>
+        <label class="kai-campana__opcion" *ngFor="let t of p.titulares; let i = index">
+          <input type="radio" name="kaiTitular" [value]="i" [(ngModel)]="kaiTitular" /> <span>{{ t }}</span>
+        </label>
+        <p *ngIf="p.subtitulo"><span class="kai-campana__etiqueta">Subtítulo</span><br />{{ p.subtitulo }}</p>
+        <p *ngIf="p.productos.length"><span class="kai-campana__etiqueta">Productos</span><br />{{ kaiNombres(p) }}</p>
+        <div *ngIf="p.faq.length">
+          <p class="kai-campana__etiqueta">Preguntas frecuentes</p>
+          <p *ngFor="let f of p.faq"><strong>{{ f.pregunta }}</strong><br />{{ f.respuesta }}</p>
+        </div>
+        <p class="kai-campana__etiqueta">Enlaces por canal (se completan al crear el borrador)</p>
+        <p class="kai-campana__utm" *ngFor="let u of p.utm">{{ u.canal }}: <code>utm_source={{ u.utm_source }}&amp;utm_medium={{ u.utm_medium }}&amp;utm_campaign={{ u.utm_campaign }}</code></p>
+        <button class="btn-primario btn-primario--sm" (click)="kaiAprobar()" [disabled]="kaiOcupado">Aprobar y crear el borrador</button>
+      </div>
+    </section>
 
     <!-- Aviso solo cuando falta lo que de verdad cambia el resultado. -->
     <div class="aviso-marca" *ngIf="!cargando && !logoMarca">
@@ -92,6 +130,10 @@
                   [class.estado--sin-terminar]="tarjeta(s) === 'sin-terminar'">
               <span class="estado__punto"></span>
               {{ tarjeta(s) === 'creandose' ? 'CREÁNDOSE' : (tarjeta(s) === 'sin-terminar' ? 'SIN TERMINAR' : (s.estado === 'publicado' ? 'PUBLICADO' : 'BORRADOR')) }}
+            </span>
+            <!-- Ticket 1253 (F5-29·7): alguien pidió aprobación y todavía no se resuelve -->
+            <span class="estado estado--aprobacion" *ngIf="s.approvalRequestsOpen">
+              {{ s.approvalRequestsOpen === 1 ? '1 PIDE APROBACIÓN' : s.approvalRequestsOpen + ' PIDEN APROBACIÓN' }}
             </span>
           </div>
 

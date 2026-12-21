@@ -1,3 +1,4 @@
+import { CanalesCatalogoService } from '../../../productos/canales-catalogo.service';
 import { Component, OnChanges, OnInit, SimpleChanges, ViewChild, TemplateRef } from '@angular/core';
 import { TreeNode } from 'primeng/api';
 import { MaestroService } from 'src/app/shared/services/maestros/maestro.service';
@@ -49,9 +50,28 @@ export class ListComponent implements OnInit, OnChanges {
     private modalService: NgbModal,
     private messageService: MessageService,
     features: CompanyFeaturesService,
-    private catalogAttributes: CatalogAttributesService
+    private catalogAttributes: CatalogAttributesService,
+    private canalesCatalogo: CanalesCatalogoService
   ) {
     this.atributosActivos = features.isEnabled('categoryAttributes');
+  }
+
+  /** Ticket 1389 (E1.16): agrega o quita todos los productos de la categoría (y sus subcategorías) de un catálogo. */
+  async catalogosDeCategoria(node: any) {
+    const nombre = String(node?.data?.nombre || '').trim();
+    if (!nombre || this.sucio) return;
+    await this.canalesCatalogo.editarMasivo(
+      { categoria: nombre }, `Todos los productos de «${nombre}» y sus subcategorías.`,
+      (ok, texto) => this.messageService.add({ severity: ok ? 'success' : 'error', summary: ok ? 'Listo' : 'Catálogos', detail: texto }),
+    );
+  }
+
+  /** Ticket 1389 (E1.8): el enlace solo lleva minúsculas, números y guiones; vacío = se arma con el nombre. */
+  cambiarSlug(node: any, valor: string) {
+    const limpio = String(valor || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+/, '').slice(0, 60);
+    if (limpio) node.data.slug = limpio; else delete node.data.slug;
+    this.marcarSucio();
   }
 
   /** D-495: hay cambios del árbol sin guardar (deshabilita "Atributos"). */

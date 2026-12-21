@@ -5,9 +5,12 @@ import { ToastrService } from "ngx-toastr";
 import Swal from "sweetalert2";
 import { environment } from "../../../../environments/environment";
 import { BloqueSitio } from "../../sitio-render/sitio-render.component";
+import { EstadoAB, PruebaAB, ResumenLive, ResumenReferidos } from "../sitios.service";
 import { BorradorGuardado, CategoriaSitio, ComparacionVersion, ContenidoSitio, CorreosTienda, CuponSitio, EstadoProveedorCuotas, OpttiaDelSitio, PaginaSitio, PromocionSitio, PropuestaDiseno, ProveedorCuotas, PermisosSitio, ProgramacionFallida, ProveedorReglasCuotas, ReglasCuotasRespuesta, ResenaSitio, Sitio, SitiosService, SolicitudTipoCliente, TemporadaComercial, TextoCorreo, TiendaSitio, VentaConfig } from "../sitios.service";
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from "@angular/platform-browser";
 import { SitioRenderComponent } from "../../sitio-render/sitio-render.component";
+import { UsabilidadRonda } from "../usabilidad-ronda";
+import { AgencyAccessService } from "../../agencia/agencia.service";
 import { BodegaService } from "../../../shared/services/bodegas/bodega.service";
 import { LimitesPlanService } from "../../../shared/services/limites-plan.service";
 import { CompanyFeaturesService } from "../../../shared/services/company-features.service";
@@ -142,6 +145,18 @@ const CATALOGO_BLOQUES: { tipo: string; nombre: string; descripcion: string; ico
     icono: "M4 5h16v14H4zM8 10h8M8 14h5",
   },
   {
+    tipo: "sobre",
+    nombre: "Sobre nosotros",
+    descripcion: "Tu historia, una foto y datos reales de tu tienda",
+    icono: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0",
+  },
+  {
+    tipo: "comoComprar",
+    nombre: "Cómo comprar",
+    descripcion: "Los pasos para pedir y tus medios de pago",
+    icono: "M4 6h16M4 12h10M4 18h7",
+  },
+  {
     tipo: "faq",
     nombre: "Preguntas frecuentes",
     descripcion: "Responde dudas antes de que pregunten",
@@ -224,6 +239,25 @@ const CATALOGO_BLOQUES: { tipo: string; nombre: string; descripcion: string; ico
     nombre: "Sucursales",
     descripcion: "Tus sedes con horario, WhatsApp y cómo llegar",
     icono: "M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6",
+  },
+  // Ticket 1398 (KLAN-E4, fase 2): colección, lista de espera, reseñas y mayoristas, en una sola sección con su tipo.
+  {
+    tipo: "landingTipo",
+    nombre: "Landing por objetivo",
+    descripcion: "Colección, lista de espera, reseñas reales o ventas al por mayor",
+    icono: "M4 4h16v6H4zM4 14h7v6H4zM15 14h5v6h-5z",
+  },
+  {
+    tipo: "envivo",
+    nombre: "Venta en vivo",
+    descripcion: "Cuenta regresiva, productos con precio y cupo solo durante la transmisión",
+    icono: "M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0M12 12h.01M4 20h16",
+  },
+  {
+    tipo: "referidos",
+    nombre: "Referidos (regala y recibe)",
+    descripcion: "Cada cliente recibe su código; su amigo compra con descuento y él recibe su regalo",
+    icono: "M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z",
   },
   {
     tipo: "agenda",
@@ -756,6 +790,9 @@ const BLOQUE_NUEVO: { [tipo: string]: any } = {
     textoBoton: "Enviar",
   },
   faq: { titulo: "Preguntas frecuentes", preguntas: [{ pregunta: "¿Pregunta?", respuesta: "Respuesta." }] },
+  // KCAT-E3 (ticket 1391): bloques informativos del catálogo web.
+  sobre: { titulo: "Sobre nosotros", cuerpo: "", imagen: "", imagenAlt: "", mostrarHechos: false },
+  comoComprar: { titulo: "Cómo comprar", pasos: ["Elige tus productos.", "Escríbenos o llena tus datos.", "Paga y recibe tu pedido."], medios: [], nota: "" },
   catalogo: {
     titulo: "Nuestro catálogo",
     mostrarBuscador: true,
@@ -769,6 +806,12 @@ const BLOQUE_NUEVO: { [tipo: string]: any } = {
   },
   ubicacion: { titulo: "Dónde estamos", direccion: "", ciudad: "", referencia: "", horario: "", mostrarMapa: false, nombreEnMapa: "" },
   sucursales: { titulo: "Nuestras sucursales", descripcion: "", usarPuntosDeRetiro: true, sedes: [] },
+  // Ticket 1398 (fase 2): el tipo se cambia dentro de la sección; cada tipo guarda solo sus campos.
+  landingTipo: { tipo: "coleccion", titulo: "Nuestra colección", subtitulo: "", categorias: [], productoIds: [], maximo: 8, porque: [], desde: "", hasta: "" },
+  // Ticket 1398 (L7): venta en vivo.
+  envivo: { titulo: "", descripcion: "", desde: "", hasta: "", enlace: "", textoEnlace: "Ver la transmisión", textoFin: "", productos: [] },
+  // Ticket 1398 (L9): programa de referidos.
+  referidos: { titulo: "", descripcion: "", amigo: { tipo: "monto", valor: 20000 }, referidor: { tipo: "monto", valor: 20000 }, minimoCompra: 0, maxAmigos: 10, vence: "", textoBoton: "Quiero mi código" },
   agenda: {
     titulo: "Agenda tu visita",
     descripcion: "Elige el día y la hora; te esperamos.",
@@ -994,8 +1037,8 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
    * leerla entera; con familias, quien busca "algo para vender" mira una sola.
    */
   readonly FAMILIAS_BLOQUE: { nombre: string; tipos: string[] }[] = [
-    { nombre: "Para vender", tipos: ["catalogo", "productos", "destacado", "categorias", "buscador", "promo", "contador"] },
-    { nombre: "Para contarles", tipos: ["hero", "texto", "columnas", "seccion", "galeria", "imagen", "video", "banner", "resenas", "faq", "marcas", "instagram"] },
+    { nombre: "Para vender", tipos: ["catalogo", "productos", "destacado", "categorias", "buscador", "promo", "contador", "referidos", "envivo", "landingTipo"] },
+    { nombre: "Para contarles", tipos: ["hero", "texto", "columnas", "seccion", "galeria", "imagen", "video", "banner", "resenas", "faq", "sobre", "comoComprar", "marcas", "instagram"] },
     { nombre: "Para que te escriban", tipos: ["whatsapp", "formulario", "suscripcion", "ubicacion", "sucursales", "agenda", "popup"] },
     { nombre: "Estructura", tipos: ["encabezado", "anuncio", "botones", "separador", "footer"] },
   ];
@@ -1088,6 +1131,8 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   slugValido = true;
 
   private id = "";
+  private usabilidad: UsabilidadRonda | null = null;
+  private publicoEnSesion = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -1101,13 +1146,18 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
     public plan: LimitesPlanService,
     // Banderas por comercio: decide si se muestra "Con IA" (editar la página conversando).
     public features: CompanyFeaturesService,
-    private zona: NgZone
+    private zona: NgZone,
+    // Ticket 1253: mantiene viva la renovación del token si esta sesión es de agencia.
+    private agenciaAcceso: AgencyAccessService
   ) {}
 
   ngOnInit(): void {
     this.cargarTextosCorreo();
     this.ofrecerHerramientasAsistentes();
     this.id = this.route.snapshot.paramMap.get("id") || "";
+    // Ticket 1251 (TX-38): medición de una ronda de pruebas; solo con `?ronda=` en el enlace y con consentimiento.
+    this.usabilidad = new UsabilidadRonda(this.service, this.id);
+    this.usabilidad.iniciar();
     // El editor ocupa la pantalla entera: sin menú ni cabecera del panel, la
     // previa "Computador" cabe de verdad y hay un solo scroll por columna.
     document.body.classList.add("kq-editor-lleno");
@@ -1144,6 +1194,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
           return;
         }
         this.sitio = res.data;
+        if (res.data.tipo === "landing") this.cargarTiposLanding();
         // D-518 (F5-29·1): quién publica y quién es administrador, desde la carga.
         this.aplicarPermisos((res.data as any).permisos);
         this.contenido = this.completar(res.data.draft);
@@ -1152,6 +1203,8 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
         this.nombre = res.data.nombre;
         this.slug = res.data.slug;
         this.dominioPropio = (res.data as any).dominioPropio || "";
+        // Ticket 1398 (E4.5): con un dominio ya guardado el estado del DNS se lee solo, sin pedirle al comercio que lo comprobara.
+        if (this.dominioPropio) this.comprobarDominio(true);
         this.resolverProductosDePrevia();
         this.cargarMarca();
         this.iniciarHistorial();
@@ -2613,12 +2666,44 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
     return this.rolesPublicar.join(", ");
   }
 
+  /** Ticket 1253 (F5-29·9): páginas del sitio y filtro del historial por página (`null` = todas; `""` es Inicio). */
+  versionesPaginas: { ruta: string; nombre: string }[] = [];
+  filtroVersionPagina: string | null = null;
+
+  /** Las versiones del filtro. Una anterior al resumen («sin resumen») y los cambios generales se ven siempre. */
+  get versionesFiltradas(): any[] {
+    if (this.filtroVersionPagina === null) return this.versiones;
+    return this.versiones.filter((v) =>
+      !Array.isArray(v.paginasCambiadas) || v.cambioGeneral === true || v.paginasCambiadas.includes(this.filtroVersionPagina));
+  }
+
+  /** Páginas para elegir de cuál se comenta (antes de abrir el historial, las del contenido). */
+  get versionesPaginasEditor(): { ruta: string; nombre: string }[] {
+    if (this.versionesPaginas.length) return this.versionesPaginas;
+    const c: any = this.contenido || {};
+    return [{ ruta: "", nombre: "Inicio" }, ...((c.paginas || []) as any[]).map((p) => ({ ruta: String(p.ruta || ""), nombre: String(p.titulo || p.ruta || "") }))];
+  }
+
+  esVersionActual(v: { id: string }): boolean {
+    return !!this.versiones.length && this.versiones[0].id === v.id;
+  }
+
+  /** «Cambió: Inicio, Nosotros» según el resumen guardado; vacío si la versión es anterior al resumen. */
+  resumenDeVersion(v: any): string {
+    if (!Array.isArray(v.paginasCambiadas)) return "";
+    const nombres = v.paginasCambiadas.map((r: string) => (this.versionesPaginas.find((p) => p.ruta === r) || { nombre: r || "Inicio" }).nombre);
+    if (v.cambioGeneral) nombres.push("ajustes generales");
+    return nombres.length ? `Cambió: ${nombres.join(", ")}` : "Sin cambios visibles";
+  }
+
   cargarVersiones(): void {
     if (!this.id) return;
     this.service.versiones(this.id).subscribe({
       next: (res) => {
         this.versionesCargadas = true;
         this.versiones = (res && res.data) || [];
+        this.versionesPaginas = (res && res.paginas) || [];
+        this.filtroVersionPagina = null;
         this.programada = (res && res.programada) || null;
         this.puedePublicarVersiones = !res || res.puedePublicar !== false;
         if (res && typeof res.esAdministrador === "boolean") this.esAdministradorServidor = res.esAdministrador;
@@ -2728,6 +2813,11 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
    * corre `accion`. Si no se puede guardar (un dato por corregir, sin
    * conexión), no la corre y lo dice.
    */
+  /** KCAT-E5: el panel «Tema y modo» pide guardar lo pendiente antes de cambiar el borrador en el servidor. */
+  antesDeCambiarEnElServidor(ev: { que: string; accion: () => void }): void {
+    this.conBorradorGuardado(ev.que, ev.accion);
+  }
+
   private conBorradorGuardado(que: string, accion: () => void): void {
     if (!this.sucio) { accion(); return; }
     this.trasGuardar = accion;
@@ -2740,7 +2830,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   /** El borrador cambió en el servidor: se recarga la pantalla para no pisarlo con la copia de esta. */
-  private recargarTrasCambioDelServidor(mensaje: string): void {
+  recargarTrasCambioDelServidor(mensaje: string): void {
     Swal.fire({ title: mensaje, icon: "success", confirmButtonText: "Listo", confirmButtonColor: "#5F3FE0" })
       .then(() => location.reload());
   }
@@ -4218,7 +4308,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   /** Pregunta al servidor si el DNS del dominio ya apunta a nosotros. */
-  comprobarDominio(): void {
+  comprobarDominio(silencioso = false): void {
     const dominio = this.dominioPropio.trim();
     if (!dominio) return;
     this.comprobandoDominio = true;
@@ -4227,16 +4317,31 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
       next: (res) => {
         this.comprobandoDominio = false;
         if (!res || !res.success || !res.data) {
-          this.toastr.error((res && res.message) || "No pudimos comprobar el dominio.");
+          if (!silencioso) this.toastr.error((res && res.message) || "No pudimos comprobar el dominio.");
           return;
         }
         this.estadoDominio = res.data;
+        this.dominioComprobadoEn = new Date();
       },
       error: (e) => {
         this.comprobandoDominio = false;
-        this.toastr.error((e && e.error && e.error.message) || "No pudimos comprobar el dominio.");
+        if (!silencioso) this.toastr.error((e && e.error && e.error.message) || "No pudimos comprobar el dominio.");
       },
     });
+  }
+
+  /** Cuándo se leyó el DNS por última vez (para que se vea que el estado es de ahora). */
+  dominioComprobadoEn: Date | null = null;
+
+  /** La etiqueta corta del estado: Conectado, Falta algo, Apunta a otro lado o Esperando el DNS. */
+  get etiquetaDominio(): { texto: string; clase: "ok" | "aviso" | "error" | "espera" } | null {
+    const d = this.estadoDominio;
+    if (!d) return null;
+    if (d.subdominio) return d.raiz ? { texto: "Conectado", clase: "ok" } : { texto: "Esperando el DNS", clase: "espera" };
+    if (d.raiz && d.www) return { texto: "Conectado", clase: "ok" };
+    if (d.raiz || d.www) return { texto: "Falta un registro", clase: "aviso" };
+    if (d.raizApuntaOtroLado) return { texto: "Apunta a otro servidor", clase: "error" };
+    return { texto: "Esperando el DNS", clase: "espera" };
   }
 
   /**
@@ -4404,6 +4509,71 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   alternarDiaAgenda(bloque: any, n: number): void {
     const dias: number[] = bloque.datos.dias || (bloque.datos.dias = []);
     bloque.datos.dias = dias.includes(n) ? dias.filter((d) => d !== n) : [...dias, n].sort();
+    this.marcarSucio();
+  }
+
+  // ── Ticket 1398 (fase 2): sección «Landing por objetivo» (colección, lista de espera, reseñas, mayoristas) ──
+  readonly TIPOS_LANDING_BLOQUE: { id: string; nombre: string }[] = [
+    { id: "coleccion", nombre: "Colección o temporada" },
+    { id: "espera", nombre: "Pre-lanzamiento (lista de espera)" },
+    { id: "resenas", nombre: "Reseñas (prueba social)" },
+    { id: "mayoristas", nombre: "Mayoristas (B2B)" },
+  ];
+
+  /** Cambiar el tipo conserva el título; los campos de los otros tipos se quedan en pantalla pero el servidor solo guarda los del elegido. */
+  cambiarTipoLanding(bloque: any, tipo: string): void {
+    bloque.datos.tipo = tipo;
+    this.marcarSucio();
+  }
+
+  /**
+   * Los tipos de cliente de la empresa para elegir cuál es el «Mayorista» (los mismos de las listas de precios). Se traen una
+   * sola vez, la primera vez que el panel los pide; mientras tanto la lista sale vacía.
+   */
+  get tiposClienteLanding(): { id: string; nombre: string }[] {
+    if (!this.tiposCliente.length && !this.cargandoTiposCliente && !this.tiposClienteLandingIntentado) {
+      this.tiposClienteLandingIntentado = true;
+      setTimeout(() => this.cargarCuentaClientes());
+    }
+    return this.tiposCliente;
+  }
+  private tiposClienteLandingIntentado = false;
+
+  /** Las categorías de la colección como interruptores (nombres tal como están en el catálogo). */
+  categoriaDeLandingElegida(bloque: any, nombre: string): boolean {
+    const clave = String(nombre || "").trim().toLowerCase();
+    return (bloque.datos.categorias || []).includes(clave);
+  }
+
+  alternarCategoriaLanding(bloque: any, nombre: string): void {
+    const clave = String(nombre || "").trim().toLowerCase();
+    const actuales: string[] = bloque.datos.categorias || [];
+    bloque.datos.categorias = actuales.includes(clave) ? actuales.filter((c) => c !== clave) : [...actuales, clave].slice(0, 12);
+    this.marcarSucio();
+  }
+
+  /** Un número acotado (el servidor vuelve a acotar). */
+  cambiarNumeroLanding(destino: any, campo: string, valor: any, min: number, max: number): void {
+    const n = Math.floor(Number(valor));
+    destino[campo] = Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : min;
+    this.marcarSucio();
+  }
+
+  /** Pares «Título | texto», una línea cada uno (por qué elegirnos, qué viene, beneficios). */
+  paresLanding(bloque: any, campo: string): string {
+    return (bloque.datos[campo] || []).map((p: any) => (p.texto ? `${p.titulo || ""} | ${p.texto}` : p.titulo || "")).join("\n");
+  }
+
+  cambiarParesLanding(bloque: any, campo: string, texto: string): void {
+    bloque.datos[campo] = String(texto || "")
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .slice(0, 4)
+      .map((l) => {
+        const i = l.indexOf("|");
+        return i < 0 ? { titulo: l.slice(0, 60), texto: "" } : { titulo: l.slice(0, i).trim().slice(0, 60), texto: l.slice(i + 1).trim().slice(0, 200) };
+      });
     this.marcarSucio();
   }
 
@@ -4575,6 +4745,36 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
         "Ese campo tiene que quedar"
       );
     }
+    this.marcarSucio();
+  }
+
+  /** Medios de pago que se pueden mostrar en «Cómo comprar» (la lista cerrada del servidor, utils/siteInfoCatalogo.js). */
+  readonly MEDIOS_DE_PAGO: { clave: string; nombre: string }[] = [
+    { clave: "efectivo", nombre: "Efectivo" },
+    { clave: "contraentrega", nombre: "Pago contra entrega" },
+    { clave: "transferencia", nombre: "Transferencia bancaria" },
+    { clave: "nequi", nombre: "Nequi" },
+    { clave: "daviplata", nombre: "Daviplata" },
+    { clave: "tarjeta", nombre: "Tarjeta débito o crédito" },
+    { clave: "pse", nombre: "PSE" },
+    { clave: "addi", nombre: "Addi (a cuotas)" },
+    { clave: "wompi", nombre: "Wompi" },
+    { clave: "mercadopago", nombre: "Mercado Pago" },
+  ];
+
+  alternarMedioDePago(b: any, clave: string): void {
+    const medios: string[] = Array.isArray(b.datos.medios) ? b.datos.medios : [];
+    b.datos.medios = medios.includes(clave) ? medios.filter((m) => m !== clave) : [...medios, clave];
+    this.marcarSucio();
+  }
+
+  agregarPasoDeCompra(b: any): void {
+    b.datos.pasos = [...(b.datos.pasos || []), ""];
+    this.marcarSucio();
+  }
+
+  quitarPasoDeCompra(b: any, i: number): void {
+    b.datos.pasos = (b.datos.pasos || []).filter((_: string, k: number) => k !== i);
     this.marcarSucio();
   }
 
@@ -6201,10 +6401,25 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
     this.recalcularPrevia();
   }
 
+  /** Ticket 1398: la lista de espera espera UN producto (`productoId`); el resto de los bloques, una lista (`productoIds`). */
+  get esperaUnProducto(): boolean {
+    const b = this.bloqueActual;
+    return !!b && b.tipo === "landingTipo" && b.datos.tipo === "espera";
+  }
+
+  get seleccionDelSelector(): string[] {
+    const b = this.bloqueActual;
+    if (!b) return [];
+    return this.esperaUnProducto ? (b.datos.productoId ? [b.datos.productoId] : []) : b.datos.productoIds || [];
+  }
+
   /** Los ids llegan ya en el orden en que el comerciante quiere mostrarlos. */
   aplicarProductos(ids: string[]): void {
     const b = this.bloqueActual;
-    if (b) {
+    if (b && this.esperaUnProducto) {
+      b.datos.productoId = ids[0] || "";
+      this.marcarSucio();
+    } else if (b) {
       b.datos.productoIds = ids;
       this.marcarSucio();
       this.resolverProductosDePrevia();
@@ -6559,6 +6774,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   private programarAutoguardado(espera = this.ESPERA_AUTOGUARDADO): void {
     if (this.relojAutoguardado) clearTimeout(this.relojAutoguardado);
     if (!this.sucio || this.restaurando || this.aplicandoVersion) return;
+    this.usabilidad?.marcar("edito_texto");
     this.relojAutoguardado = setTimeout(() => this.autoguardar(), espera);
   }
 
@@ -6632,6 +6848,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   ngOnDestroy(): void {
     this.editorCerrado = true;
     this.retirarHerramientasAsistentes();
+    this.usabilidad?.terminar(this.publicoEnSesion);
     if (this.relojAutoguardado) clearTimeout(this.relojAutoguardado);
     if (this.relojAvanceIA) clearInterval(this.relojAvanceIA);
     if (this.relojFiel) clearTimeout(this.relojFiel);
@@ -7008,6 +7225,247 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
    * conexión funciona. Se guarda primero porque la prueba corre contra lo que
    * está guardado en el servidor, no contra lo que hay en pantalla.
    */
+  // ── Ticket 1397 (KLAN-E3): respuesta directa, vigencia y revisión de datos estructurados ──
+  seoOcupado = false;
+  seoAviso = "";
+  seoErrores: string[] = [];
+  seoAvisos: string[] = [];
+  seoRevisado = false;
+
+  /** Pone en el borrador un texto propuesto; el comercio lo lee, lo ajusta y lo guarda: nada se publica solo. */
+  proponerRespuestaDirecta(conIa: boolean): void {
+    if (this.seoOcupado || !this.id) return;
+    this.seoOcupado = true;
+    this.seoAviso = "";
+    this.service.seoRespuestaDirecta(this.id, conIa).subscribe({
+      next: (res) => {
+        this.seoOcupado = false;
+        if (res && res.data && res.data.texto) {
+          this.contenido.seo.respuestaDirecta = res.data.texto;
+          this.marcarSucio();
+          this.seoAviso = `Propuesta de ${res.data.palabras} palabras. Léela y ajústala antes de publicar.`;
+        }
+      },
+      error: (e) => { this.seoOcupado = false; this.seoAviso = (e && e.error && e.error.message) || "No se pudo preparar el texto."; },
+    });
+  }
+
+  // ── Ticket 1398 (L7): venta en vivo ──
+  busquedaLive = "";
+  buscandoLive = false;
+  resultadosLive: { cd: string; titulo: string }[] = [];
+  nombreLive: { [id: string]: string } = {};
+  livesResumen: ResumenLive[] | null = null;
+
+  buscarProductoLive(): void {
+    const termino = this.busquedaLive.trim();
+    if (termino.length < 2) return;
+    this.buscandoLive = true;
+    this.service.buscarProductos(termino).subscribe({
+      next: (res) => {
+        this.buscandoLive = false;
+        this.resultadosLive = (res.products || []).slice(0, 8).map((p) => ({ cd: p.cd, titulo: (p.crearProducto && p.crearProducto.titulo) || p.cd }));
+      },
+      error: () => { this.buscandoLive = false; this.resultadosLive = []; },
+    });
+  }
+
+  agregarProductoLive(b: BloqueSitio, r: { cd: string; titulo: string }): void {
+    const lista: any[] = (b.datos.productos = Array.isArray(b.datos.productos) ? b.datos.productos : []);
+    if (lista.length >= 24) { this.toastr.warning("Un live admite hasta 24 productos."); return; }
+    if (lista.some((p) => p.productoId === r.cd)) { this.toastr.info("Ese producto ya está en el live."); return; }
+    this.nombreLive[r.cd] = r.titulo;
+    lista.push({ productoId: r.cd, precioLive: 0, cupo: 10 });
+    this.resultadosLive = [];
+    this.busquedaLive = "";
+    this.marcarSucio();
+  }
+
+  quitarProductoLive(b: BloqueSitio, i: number): void {
+    (b.datos.productos || []).splice(i, 1);
+    this.marcarSucio();
+  }
+
+  /** El precio y el cupo se guardan como números enteros dentro de lo que acepta el servidor. */
+  cambiarNumeroLive(p: any, campo: "precioLive" | "cupo", valor: any, max: number): void {
+    const n = Math.round(Number(valor));
+    p[campo] = Number.isFinite(n) && n > 0 ? Math.min(max, n) : 0;
+    this.marcarSucio();
+  }
+
+  /** `datetime-local` (hora de Colombia en el navegador) ⇄ el instante ISO que guarda el servidor. */
+  horaLive(iso: string): string {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    const dos = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}T${dos(d.getHours())}:${dos(d.getMinutes())}`;
+  }
+
+  cambiarHoraLive(b: BloqueSitio, campo: "desde" | "hasta", valor: string): void {
+    const d = valor ? new Date(valor) : null;
+    b.datos[campo] = d && !isNaN(d.getTime()) ? d.toISOString() : "";
+    this.marcarSucio();
+  }
+
+  /** Avisa si las horas no sirven (el servidor las descartaría): falta una, o el fin no es después del inicio. */
+  avisoHorasLive(b: BloqueSitio): string {
+    const { desde, hasta } = b.datos;
+    if (!desde && !hasta) return "Pon la hora de inicio y de fin para que corra la cuenta regresiva.";
+    if (!desde || !hasta) return "Falta una de las dos horas.";
+    if (Date.parse(hasta) <= Date.parse(desde)) return "El fin tiene que ser después del inicio.";
+    if (Date.parse(hasta) - Date.parse(desde) > 7 * 24 * 3600 * 1000) return "Un live puede durar hasta 7 días.";
+    return "";
+  }
+
+  verLives(): void {
+    if (!this.id) return;
+    this.service.envivoResumen(this.id).subscribe({
+      next: (res) => { this.livesResumen = (res.data && res.data.lives) || []; },
+      error: () => this.toastr.error("No se pudo leer lo vendido en el live."),
+    });
+  }
+
+  // ── Ticket 1398 (L9): resumen del programa de referidos ──
+  referidosResumen: ResumenReferidos | null = null;
+  referidosOcupado = false;
+
+  verResumenReferidos(): void {
+    if (this.referidosOcupado || !this.id) return;
+    this.referidosOcupado = true;
+    this.service.referidosResumen(this.id).subscribe({
+      next: (res) => { this.referidosOcupado = false; this.referidosResumen = res.data; },
+      error: () => { this.referidosOcupado = false; this.toastr.error("No se pudo leer el resumen de referidos."); },
+    });
+  }
+
+  /** Cambia un número del programa sin dejar pasar texto o valores fuera del rango que acepta el servidor. */
+  cambiarNumeroReferidos(datos: any, campo: string, valor: any, min: number, max: number): void {
+    const n = Math.round(Number(valor));
+    datos[campo] = Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : min;
+    this.marcarSucio();
+  }
+
+  // ── Ticket 1398 (KLAN-E4): tipos de landing (reserva, referidos, en vivo) ──
+  tiposLanding: { id: string; nombre: string; pista: string }[] = [];
+  tipoLandingOcupado = false;
+
+  cargarTiposLanding(): void {
+    if (this.tipoLandingOcupado) return;
+    this.tipoLandingOcupado = true;
+    this.service.landingTipos().subscribe({
+      next: (res) => { this.tipoLandingOcupado = false; this.tiposLanding = res.data || []; },
+      error: () => { this.tipoLandingOcupado = false; this.toastr.error("No se pudieron leer los tipos de landing."); },
+    });
+  }
+
+  /** Arma las secciones del tipo en el borrador (pide confirmar si la página ya tiene secciones). Avisa si hay cambios sin guardar. */
+  armarTipoLanding(t: { id: string; nombre: string }): void {
+    if (this.tipoLandingOcupado || !this.id) return;
+    const hay = (this.contenido?.bloques || []).length > 0;
+    if (this.sucio && !confirm("Tienes cambios sin guardar; al armar el tipo se pierden. ¿Continuar?")) return;
+    if (hay && !confirm(`¿Reemplazar las secciones de esta página por las de «${t.nombre}»? Lo publicado no cambia hasta que publiques.`)) return;
+    this.tipoLandingOcupado = true;
+    this.service.landingAplicarTipo(this.id, t.id, hay).subscribe({
+      next: (res) => { this.tipoLandingOcupado = false; this.toastr.success(res.data.mensaje); location.reload(); },
+      error: (e) => { this.tipoLandingOcupado = false; this.toastr.error((e && e.error && e.error.message) || "No se pudo armar la landing."); },
+    });
+  }
+
+  // ── Ticket 1398 (KLAN-E4): prueba A/B y campaña recurrente ──
+  abOcupado = false;
+  abEstado: EstadoAB | null = null;
+  recurrenteDias = 28;
+  recurrenteSufijo = "";
+
+  cambiarAB(campo: "variable" | "textoB" | "activo", valor: string | boolean): void {
+    const previo = this.contenido.ab || { variable: "titulo", textoB: "", activo: false };
+    // Vacío (no «undefined») para que al guardar el servidor quite la prueba.
+    if (campo === "variable" && !valor) { this.contenido.ab = { variable: "", textoB: "", activo: false } as unknown as PruebaAB; this.marcarSucio(); return; }
+    this.contenido.ab = { ...previo, [campo]: valor } as PruebaAB;
+    this.marcarSucio();
+  }
+
+  verResultadosAB(): void {
+    if (this.abOcupado || !this.id) return;
+    this.abOcupado = true;
+    this.service.abEstado(this.id).subscribe({
+      next: (res) => { this.abOcupado = false; this.abEstado = res.data; },
+      error: () => { this.abOcupado = false; this.toastr.error("No se pudieron leer los resultados."); },
+    });
+  }
+
+  /** Deja la versión elegida en el borrador y apaga la prueba; después hay que recargar el sitio para verla en el editor. */
+  aplicarGanadorAB(ganador: "A" | "B"): void {
+    if (this.abOcupado || !this.id) return;
+    if (!confirm(`¿Quedarte con la versión ${ganador}? La prueba se apaga y el cambio queda en tu borrador.`)) return;
+    this.abOcupado = true;
+    this.service.abAplicar(this.id, ganador).subscribe({
+      next: (res) => { this.abOcupado = false; this.toastr.success(res.data.mensaje); this.abEstado = null; location.reload(); },
+      error: (e) => { this.abOcupado = false; this.toastr.error((e && e.error && e.error.message) || "No se pudo aplicar."); },
+    });
+  }
+
+  crearCampanaRecurrente(): void {
+    if (this.abOcupado || !this.id) return;
+    this.abOcupado = true;
+    this.service.campanaRecurrente(this.id, Number(this.recurrenteDias), this.recurrenteSufijo.trim()).subscribe({
+      next: (res) => { this.abOcupado = false; this.toastr.success(`Copia creada: ${res.data.nombre}`); },
+      error: (e) => { this.abOcupado = false; this.toastr.error((e && e.error && e.error.message) || "No se pudo crear la copia."); },
+    });
+  }
+
+  cambiarVigencia(campo: "desde" | "hasta", valor: string): void {
+    const v = { ...(this.contenido.vigencia || {}) } as { desde?: string; hasta?: string };
+    if (valor) v[campo] = valor; else delete v[campo];
+    this.contenido.vigencia = v;
+    this.marcarSucio();
+  }
+
+  /** Ticket 1397 (E3.6): preguntas propuestas con datos reales; el comercio elige cuáles agregar. */
+  preguntasPropuestas: { pregunta: string; respuesta: string; origen: string }[] = [];
+
+  proponerPreguntasFrecuentes(): void {
+    if (this.seoOcupado || !this.id) return;
+    this.seoOcupado = true;
+    this.service.seoPreguntas(this.id, true).subscribe({
+      next: (res) => { this.seoOcupado = false; this.preguntasPropuestas = (res.data && res.data.preguntas) || []; },
+      error: () => { this.seoOcupado = false; this.toastr.error("No se pudieron proponer preguntas."); },
+    });
+  }
+
+  /** Suma la pregunta al primer bloque de preguntas frecuentes; si no hay, crea uno al final. */
+  agregarPreguntaPropuesta(i: number): void {
+    const p = this.preguntasPropuestas[i];
+    if (!p || !this.contenido) return;
+    const bloques = [...this.bloques];
+    const k = bloques.findIndex((b: any) => b.tipo === "faq");
+    if (k >= 0) {
+      const datos = { ...(bloques[k] as any).datos };
+      datos.preguntas = [...(datos.preguntas || []), { pregunta: p.pregunta, respuesta: p.respuesta }];
+      bloques[k] = { ...(bloques[k] as any), datos };
+    } else {
+      bloques.push({ id: `b_${Date.now()}_faq`, tipo: "faq", visible: true, datos: { titulo: "Preguntas frecuentes", preguntas: [{ pregunta: p.pregunta, respuesta: p.respuesta }] } } as any);
+    }
+    this.fijarBloques(bloques);
+    this.preguntasPropuestas = this.preguntasPropuestas.filter((_, j) => j !== i);
+    this.marcarSucio();
+  }
+
+  revisarDatosEstructurados(): void {
+    if (this.seoOcupado || !this.id) return;
+    this.seoOcupado = true;
+    this.service.seoValidar(this.id).subscribe({
+      next: (res) => {
+        this.seoOcupado = false;
+        this.seoRevisado = true;
+        this.seoErrores = (res.data && res.data.errores) || [];
+        this.seoAvisos = (res.data && res.data.avisos) || [];
+      },
+      error: () => { this.seoOcupado = false; this.toastr.error("No se pudo revisar."); },
+    });
+  }
+
   probarMedicion(): void {
     if (this.probandoMedicion) return;
     this.probandoMedicion = true;
@@ -7178,6 +7636,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   /** Publicar guarda primero: nadie espera publicar una versión vieja. */
   publicar(): void {
     if (this.publicando) return;
+    this.usabilidad?.marcar("abrio_publicar");
     // Ticket 1213: con un pendiente crítico no se publica; se lleva a corregirlo.
     const critico = this.pendientesCriticos[0];
     if (critico) {
@@ -7278,6 +7737,8 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
           return;
         }
         if (this.sitio) this.sitio.estado = "publicado";
+        this.publicoEnSesion = true;
+        this.usabilidad?.marcar("publico");
         this.toastr.success("Tu sitio está en línea");
       },
       error: (e) => {
@@ -7285,6 +7746,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
         // Plan gratis (D-319): se explica con la opción de mejorar el plan.
         if (this.plan.manejar(e)) return;
         const cuerpo = (e && e.error) || {};
+        this.usabilidad?.marcar("error", String(cuerpo.codigo || cuerpo.code || e?.status || "sin_codigo"));
         // Ticket 1221: el servidor encontró promesas sin confirmar.
         if (cuerpo.codigo === "PROMESAS_SIN_CONFIRMAR") {
           this.confirmarPromesas(((cuerpo.data && cuerpo.data.promesas) || []) as PromesaSitio[], {
@@ -7384,6 +7846,46 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
       () => this.toastr.success("Enlace de campaña copiado"),
       () => this.toastr.info(url, "Copia el enlace")
     );
+  }
+
+  // ── Ticket 1398 (E4): enlace por vendedor (`?v=`) para saber quién trajo cada visita, contacto y venta ──
+  vendedoresTexto = "";
+  vendedoresPrefijoCampana = true;
+
+  /** El código de un vendedor: letras y números sin tildes ni espacios (lo que acepta el servidor: 1 a 40, A-Z a-z 0-9 _ -). */
+  private codigoVendedor(v: string): string {
+    return String(v || "").trim().toLowerCase()
+      .normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+  }
+
+  /** Un enlace por cada nombre escrito (separados por coma o salto de línea), hasta 30; sin repetir. */
+  get enlacesVendedor(): { nombre: string; codigo: string; url: string }[] {
+    const nombres = String(this.vendedoresTexto || "").split(/[,\n]/).map((x) => x.trim()).filter(Boolean);
+    const vistos = new Set<string>();
+    const lista: { nombre: string; codigo: string; url: string }[] = [];
+    for (const nombre of nombres) {
+      const codigo = this.codigoVendedor(nombre);
+      if (!codigo || vistos.has(codigo)) continue;
+      vistos.add(codigo);
+      const p = new URLSearchParams({ v: codigo });
+      if (this.vendedoresPrefijoCampana) {
+        const f = this.limpiarUtm(this.utmFuente);
+        const m = this.limpiarUtm(this.utmMedio);
+        const c = this.limpiarUtm(this.utmCampana);
+        if (f) p.set("utm_source", f);
+        if (m) p.set("utm_medium", m);
+        if (c) p.set("utm_campaign", c);
+      }
+      lista.push({ nombre, codigo, url: `${this.enlacePublico}/?${p.toString()}` });
+      if (lista.length >= 30) break;
+    }
+    return lista;
+  }
+
+  copiarTodosLosEnlacesVendedor(): void {
+    const texto = this.enlacesVendedor.map((e) => `${e.nombre}: ${e.url}`).join("\n");
+    if (!texto) return;
+    this.copiarTexto(texto, "Enlaces copiados");
   }
 
   // ── Ticket 1238: enlaces cortos de campaña (`/r/<código>`) con QR ──

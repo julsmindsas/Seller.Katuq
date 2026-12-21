@@ -203,6 +203,46 @@ export interface CategoriaSitio {
   imagen: string;
 }
 
+/** KCAT-E5: el tema y el modo de presentación de un sitio (`GET /v1/sites/:id/presentacion`). */
+/** KCAT-E4.1 */
+export interface EmbudoCatalogo {
+  dias: number;
+  vendedor: string;
+  pasos: { paso: string; rotulo: string; total: number; sobreAnterior: number | null; sobreInicio: number | null }[];
+  conversion: number;
+  topProductos: { productoId: string; vistas: number; alCarrito: number }[];
+  vendedores: string[];
+  truncado: boolean;
+}
+
+/** KCAT-E4.6 */
+export interface ComisionVendedor {
+  vendedor: string;
+  pedidos: number;
+  total: number;
+  pagado: number;
+  comision?: number;
+}
+
+export interface PresentacionSitio {
+  tema: { key: string; sector: string; density: string; sectionOrder: string[] };
+  tieneCatalogo: boolean;
+  /** KCAT-E3.7: lo publicado en la página web y sus alertas (null si no se pudo revisar). */
+  publicados: {
+    publicados: number;
+    sinPrecio: { total: number; ejemplos: { id: string; titulo: string }[] };
+    sinFoto: { total: number; ejemplos: { id: string; titulo: string }[] };
+  } | null;
+  modo: {
+    detectado: string;
+    configurado: string;
+    efectivo: string;
+    conteos: { productos: number; categorias: number };
+  };
+  temas: { id: string; nombre: string; sector: string; descripcion: string }[];
+  modos: string[];
+}
+
 /** Lo que el panel de tienda necesita saber de la empresa para configurarse. */
 /** Ticket 1232: temporada del calendario comercial colombiano. */
 export interface TemporadaComercial {
@@ -272,6 +312,45 @@ export interface ReglasCuotasRespuesta {
  * servidor arma las etiquetas y abre la política de seguridad para los
  * dominios que hagan falta.
  */
+/** Ticket 1399 (KLAN-E2): lo que el comercio configura una vez para todos sus sitios. Los tokens nunca vuelven, solo si están puestos. */
+export interface RastreoComercio {
+  metaPixel?: string; ga4?: string; googleAds?: string; googleAdsConversion?: string; gtm?: string; tiktokPixel?: string; clarity?: string;
+  metaVerificacion?: string; googleVerificacion?: string;
+  consentimiento: boolean;
+  canales: { landing?: boolean; catalogoWeb?: boolean; catalogoLink?: boolean };
+  metaConversionsPuesto: boolean; ga4SecretoPuesto: boolean; tiktokEventsPuesto: boolean;
+  ultimaPrueba: { fecha: string; partes: { proveedor: string; ok: boolean; detalle?: string; evento?: string }[] } | null;
+}
+export interface RegistroRastreo { fecha: string; sitio: string; evento: string; pedido?: string; completo: boolean; partes: { proveedor: string; ok: boolean; estado: number; intentos: number; omitido?: string }[] }
+export interface AlertaRastreo { tipo: string; sitio: string; detalle: string; siteId: string }
+export interface CifrasRastreo { visitas: number; visitantes: number; clics: number; leads: number; pedidos: number; valor: number; ticket: number; conversion: number }
+export interface PanelRastreo {
+  periodo: { desde: string; hasta: string; dias: number };
+  actual: CifrasRastreo; anterior: CifrasRastreo; comparacion: Record<string, number | null>;
+  serie: ({ dia: string } & CifrasRastreo)[];
+  desglose: { dimension: string; etiqueta: string; filas: ({ clave: string } & CifrasRastreo)[] };
+}
+/** Ticket 1398 (KLAN-E4.4): prueba A/B de una landing. */
+export interface PruebaAB { variable: "titulo" | "boton"; textoB: string; activo: boolean }
+export interface EstadoAB {
+  config: PruebaAB | null;
+  versiones: { A: { visitas: number; contactos: number; pedidos: number; conversion: number }; B: { visitas: number; contactos: number; pedidos: number; conversion: number } };
+  confianza: number; ganador: "" | "A" | "B"; mensaje: string; muestraSugerida: number;
+}
+/** Ticket 1398 (E4.7): lo que propone KAI para una campaña. */
+export interface UtmCanal { canal: string; utm_source: string; utm_medium: string; utm_campaign: string }
+export interface PropuestaCampana {
+  objetivo: string; tipo: string; nombreCampana: string; titulares: string[]; subtitulo: string; boton: string;
+  productos: { id: string; titulo: string }[]; faq: { pregunta: string; respuesta: string }[]; utm: UtmCanal[];
+}
+/** Ticket 1398 (L7): un live publicado y lo vendido de cada producto. */
+export interface ResumenLive { id: string; titulo: string; desde: string; hasta: string; estado: string; productos: { productoId: string; precioLive: number; cupo: number; vendidos: number }[] }
+/** Ticket 1398 (L9): resumen del programa de referidos de una landing. */
+export interface ResumenReferidos { codigos: number; amigos: number; premiados: number; premiosUsados: number; top: { codigo: string; nombre: string; amigos: number; premios: number }[] }
+/** Ticket 1397 (KLAN-E3). */
+export interface ResumenVisibilidadIA { medido: boolean; fecha?: string; tasaMencion?: number; tasaCita?: number; cambioMencion?: number | null; cambioCita?: number | null; serie?: { fecha: string; tasaMencion: number; tasaCita: number }[]; sugerencias?: string[] }
+export interface RendimientoBuscador { conectado: boolean; disponible?: boolean; motivo?: string; error?: string; propiedad?: string; desde?: string; hasta?: string; total?: { clics: number; impresiones: number }; paginas?: { pagina: string; clics: number; impresiones: number; ctr: number; posicion: number }[] }
+
 export interface AnaliticaSitio {
   ga4: string;
   googleAds: string;
@@ -280,6 +359,8 @@ export interface AnaliticaSitio {
   metaPixel: string;
   gtm: string;
   tiktokPixel: string;
+  /** Ticket 1399 (E2.6): Microsoft Clarity (mapas de calor y grabaciones), solo con consentimiento si el comercio lo exige. */
+  clarity?: string;
   /** Verificaciones de propiedad del dominio (etiquetas meta). */
   metaVerificacion: string;
   googleVerificacion: string;
@@ -362,7 +443,11 @@ export interface ContenidoSitio {
    * `bloquearIA` (ticket 1397): los asistentes de IA no leen la página (robots.txt y llms.txt).
    * `hechos` (ticket 1397): la página muestra los pedidos entregados y la calificación que calcula Katuq.
    */
-  seo: { titulo: string; descripcion: string; imagen: string; favicon?: string; bloquearIA?: boolean; hechos?: boolean };
+  seo: { titulo: string; descripcion: string; imagen: string; favicon?: string; bloquearIA?: boolean; hechos?: boolean; indexar?: boolean; respuestaDirecta?: string };
+  /** Ticket 1397 (RL10): fechas de la campaña (AAAA-MM-DD). Una landing con vigencia no se indexa salvo que el comercio lo pida. */
+  vigencia?: { desde?: string; hasta?: string };
+  /** Ticket 1398 (E4.4): prueba A/B de una sola variable en la portada. */
+  ab?: PruebaAB;
   tienda: TiendaSitio;
   analitica: AnaliticaSitio;
   /** Ticket 1245: redirecciones 301 desde la página anterior (rutas del sitio). */
@@ -380,6 +465,8 @@ export interface Sitio {
   draft: ContenidoSitio;
   published: (ContenidoSitio & { publishedAt: string }) | null;
   vistasCount: number;
+  /** Ticket 1253 (F5-29·7): «Pedir aprobación» abiertos, para avisar en Mis sitios. */
+  approvalRequestsOpen?: number;
   leadsCount: number;
   pedidosCount: number;
   /** Ticket 1397: datos citables que calcula el backend una vez al día (solo lectura). */
@@ -419,6 +506,12 @@ export interface VersionSitio {
   motivo: string;
   secciones: number;
   paginas: number;
+  /** Ticket 1253 (F5-29·8): si la publicó una agencia. */
+  porAgencia?: { name: string; agencyCompany: string; grantId: string };
+  /** Ticket 1253 (F5-29·9): rutas de las páginas que cambió esta publicación («» = Inicio). Ausente = versión anterior al resumen. */
+  paginasCambiadas?: string[];
+  /** También cambió algo que no es de una página (colores, tienda…). */
+  cambioGeneral?: boolean;
 }
 
 /** D-518 (F5-29·6): borrador sin publicar que se guardó antes de restaurar. */
@@ -466,6 +559,22 @@ export interface RespuestaVersiones {
   puedePublicar?: boolean;
   esAdministrador?: boolean;
   rolesPublicar?: string[];
+  /** Páginas del sitio para el filtro del historial («» = Inicio). */
+  paginas?: { ruta: string; nombre: string }[];
+}
+
+/** Ticket 1253 (F5-29·7): comentario interno o «Pedir aprobación» de un sitio. Nunca sale a la página pública. */
+export interface ComentarioSitio {
+  id: string;
+  kind: 'comment' | 'approval_request';
+  status: 'open' | 'resolved';
+  text: string;
+  target: { kind: 'site' | 'page' | 'section'; pageId?: string; sectionId?: string };
+  parentId?: string;
+  author: { email: string; name: string; agencyCompany?: string };
+  createdAt: string;
+  resolvedAt?: string;
+  resolvedBy?: { email: string; name: string };
 }
 
 export interface FilaOrigen {
@@ -558,6 +667,10 @@ export interface KitDeMarca {
   eslogan: string;
   nombreComercial?: string;
   redesSociales?: any[];
+  /** Ticket 1389 (E1.8): lo que el catálogo muestra del comercio. Vacío = no se muestra. */
+  banner?: string;
+  horario?: string;
+  whatsapp?: string;
 }
 
 export interface MetricasKai {
@@ -639,6 +752,91 @@ export class SitiosService extends BaseService {
     return this.get<Respuesta<Sitio[]>>("/v1/sites/all");
   }
 
+  // ── Ticket 1399 (KLAN-E2): rastreo por comercio ──
+  rastreoLeer(): Observable<Respuesta<RastreoComercio>> {
+    return this.get<Respuesta<RastreoComercio>>("/v1/sites/rastreo");
+  }
+  rastreoGuardar(cuerpo: Record<string, unknown>): Observable<Respuesta<RastreoComercio>> {
+    return this.put<Respuesta<RastreoComercio>>("/v1/sites/rastreo", cuerpo);
+  }
+  rastreoProbar(testCode: string): Observable<Respuesta<{ partes: { proveedor: string; ok: boolean; detalle?: string; evento?: string }[] }>> {
+    return this.post<Respuesta<{ partes: { proveedor: string; ok: boolean; detalle?: string; evento?: string }[] }>>("/v1/sites/rastreo/prueba", { testCode });
+  }
+  rastreoRegistro(): Observable<Respuesta<RegistroRastreo[]>> {
+    return this.get<Respuesta<RegistroRastreo[]>>("/v1/sites/rastreo/registro");
+  }
+  rastreoAlertas(): Observable<Respuesta<AlertaRastreo[]>> {
+    return this.get<Respuesta<AlertaRastreo[]>>("/v1/sites/rastreo/alertas");
+  }
+  rastreoPanel(id: string, dias: number, desglose: string): Observable<Respuesta<PanelRastreo>> {
+    return this.get<Respuesta<PanelRastreo>>(`/v1/sites/${id}/rastreo/panel?dias=${dias}&desglose=${desglose}`);
+  }
+
+  // ── Ticket 1398 (KLAN-E4): prueba A/B y campañas recurrentes ──
+  abEstado(id: string): Observable<Respuesta<EstadoAB>> {
+    return this.get<Respuesta<EstadoAB>>(`/v1/sites/${id}/ab`);
+  }
+  abAplicar(id: string, ganador: "A" | "B"): Observable<Respuesta<{ aplicada: string; mensaje: string }>> {
+    return this.post<Respuesta<{ aplicada: string; mensaje: string }>>(`/v1/sites/${id}/ab/aplicar`, { ganador });
+  }
+  campanaRecurrente(id: string, desplazarDias: number, sufijoCampana: string): Observable<Respuesta<{ id: string; nombre: string; slug: string }>> {
+    return this.post<Respuesta<{ id: string; nombre: string; slug: string }>>(`/v1/sites/${id}/campana-recurrente`, { desplazarDias, sufijoCampana });
+  }
+
+  // ── Ticket 1398 (KLAN-E4): tipos de landing (reserva, referidos, en vivo) ──
+  landingTipos(): Observable<Respuesta<{ id: string; nombre: string; pista: string }[]>> {
+    return this.get<Respuesta<{ id: string; nombre: string; pista: string }[]>>(`/v1/sites/landing-tipos`);
+  }
+  landingAplicarTipo(id: string, tipo: string, reemplazar: boolean): Observable<Respuesta<{ tipo: string; secciones: number; mensaje: string }>> {
+    return this.post<Respuesta<{ tipo: string; secciones: number; mensaje: string }>>(`/v1/sites/${id}/landing-tipo`, { tipo, reemplazar });
+  }
+
+  /** Ticket 1398 (E4.7): KAI propone una campaña desde un objetivo (no escribe nada). */
+  kaiCampanaProponer(objetivo: string): Observable<Respuesta<{ propuesta: PropuestaCampana; mensaje: string }>> {
+    return this.post<Respuesta<{ propuesta: PropuestaCampana; mensaje: string }>>("/v1/sites/kai/campana/proponer", { objetivo });
+  }
+
+  /** Ticket 1398 (E4.7): el comercio aprobó: crea el borrador de la landing (no publica). */
+  kaiCampanaBorrador(propuesta: PropuestaCampana, titularElegido: number): Observable<Respuesta<{ id: string; slug: string; nombre: string; estado: string; titular: string; avisos: string[]; utm: UtmCanal[] }>> {
+    return this.post<Respuesta<{ id: string; slug: string; nombre: string; estado: string; titular: string; avisos: string[]; utm: UtmCanal[] }>>("/v1/sites/kai/campana/borrador", { propuesta, titularElegido });
+  }
+
+  /** Ticket 1398 (L7): cada live publicado con lo vendido por producto. */
+  envivoResumen(id: string): Observable<Respuesta<{ lives: ResumenLive[] }>> {
+    return this.get<Respuesta<{ lives: ResumenLive[] }>>(`/v1/sites/${id}/envivo`);
+  }
+
+  /** Ticket 1398 (L9): cuántos códigos de referidos hay, cuántos amigos compraron y cuántos premios se dieron. */
+  referidosResumen(id: string): Observable<Respuesta<ResumenReferidos>> {
+    return this.get<Respuesta<ResumenReferidos>>(`/v1/sites/${id}/referidos`);
+  }
+
+  // ── Ticket 1397 (KLAN-E3): SEO y visibilidad en IA ──
+  seoRespuestaDirecta(id: string, ia: boolean): Observable<Respuesta<{ texto: string; origen: string; palabras: number }>> {
+    return this.post<Respuesta<{ texto: string; origen: string; palabras: number }>>(`/v1/sites/${id}/seo/respuesta-directa`, { ia });
+  }
+  seoPreguntas(id: string, ia: boolean): Observable<Respuesta<{ preguntas: { pregunta: string; respuesta: string; origen: string }[] }>> {
+    return this.post<Respuesta<{ preguntas: { pregunta: string; respuesta: string; origen: string }[] }>>(`/v1/sites/${id}/seo/preguntas`, { ia });
+  }
+  seoValidar(id: string): Observable<Respuesta<{ ok: boolean; errores: string[]; avisos: string[] }>> {
+    return this.get<Respuesta<{ ok: boolean; errores: string[]; avisos: string[] }>>(`/v1/sites/${id}/seo/validar`);
+  }
+  seoBuscador(id: string): Observable<Respuesta<RendimientoBuscador>> {
+    return this.get<Respuesta<RendimientoBuscador>>(`/v1/sites/${id}/seo/search-console`);
+  }
+  visibilidadLeer(): Observable<Respuesta<{ prompts: { texto: string }[]; minimo: number; maximo: number; resumen: ResumenVisibilidadIA; motoresDisponibles: string[] }>> {
+    return this.get<Respuesta<{ prompts: { texto: string }[]; minimo: number; maximo: number; resumen: ResumenVisibilidadIA; motoresDisponibles: string[] }>>("/v1/sites/seo/visibilidad");
+  }
+  visibilidadSugerir(): Observable<Respuesta<{ prompts: { texto: string }[] }>> {
+    return this.post<Respuesta<{ prompts: { texto: string }[] }>>("/v1/sites/seo/visibilidad/sugerir", {});
+  }
+  visibilidadGuardar(prompts: { texto: string }[]): Observable<Respuesta<{ prompts: { texto: string }[]; avisoMinimo: string | null }>> {
+    return this.put<Respuesta<{ prompts: { texto: string }[]; avisoMinimo: string | null }>>("/v1/sites/seo/visibilidad/prompts", { prompts });
+  }
+  visibilidadMedir(): Observable<Respuesta<{ resumen: ResumenVisibilidadIA }>> {
+    return this.post<Respuesta<{ resumen: ResumenVisibilidadIA }>>("/v1/sites/seo/visibilidad/medir", {});
+  }
+
   obtener(id: string): Observable<Respuesta<Sitio>> {
     return this.get<Respuesta<Sitio>>(`/v1/sites/${id}`);
   }
@@ -716,6 +914,38 @@ export class SitiosService extends BaseService {
   /** Categorías reales (nombre, total, foto) para la previa y el panel de tienda. */
   categorias(id: string): Observable<Respuesta<CategoriaSitio[]>> {
     return this.get<Respuesta<CategoriaSitio[]>>(`/v1/sites/${id}/categorias`);
+  }
+
+  /** KCAT-E5: tema del borrador y modo de presentación del catálogo (detectado, elegido y conteos). */
+  presentacion(id: string): Observable<Respuesta<PresentacionSitio>> {
+    return this.get<Respuesta<PresentacionSitio>>(`/v1/sites/${id}/presentacion`);
+  }
+
+  /** KCAT-E4.1: embudo, productos más vistos y vendedores de un sitio o catálogo por link. */
+  embudo(id: string, dias = 30, vendedor = ""): Observable<Respuesta<EmbudoCatalogo>> {
+    const v = vendedor ? `&vendedor=${encodeURIComponent(vendedor)}` : "";
+    return this.get<Respuesta<EmbudoCatalogo>>(`/v1/sites/${id}/embudo?dias=${dias}${v}`);
+  }
+
+  /** KCAT-E4.6: ventas y comisión por vendedor (el porcentaje no se guarda: solo se calcula). */
+  comisiones(id: string, dias = 30, porcentaje?: number): Observable<Respuesta<{ vendedores: ComisionVendedor[] }>> {
+    const p = porcentaje !== undefined && porcentaje !== null && !isNaN(porcentaje) ? `&porcentaje=${porcentaje}` : "";
+    return this.get<Respuesta<{ vendedores: ComisionVendedor[] }>>(`/v1/sites/${id}/comisiones?dias=${dias}${p}`);
+  }
+
+  /** KCAT-E4.4: «Redactar con KAI». Devuelve una sugerencia; no guarda nada. */
+  redactar(campo: "bienvenida" | "descripcion_catalogo" | "descripcion_producto", datos: { catalogo?: string; productoId?: string; instruccion?: string }): Observable<Respuesta<{ texto: string }>> {
+    return this.post<Respuesta<{ texto: string }>>(`/v1/sites/redactar`, { campo, ...datos });
+  }
+
+  /** KCAT-E5: `""` = como estaba, `auto` = según el tamaño, o un modo fijo. Solo el borrador. */
+  cambiarModo(id: string, modo: string): Observable<Respuesta<{ modo: string }>> {
+    return this.put<Respuesta<{ modo: string }>>(`/v1/sites/${id}/presentacion`, { modo });
+  }
+
+  /** KCAT-E5: cambia el tema del borrador sin perder bloques, textos ni colores de Mi marca. */
+  cambiarTema(id: string, plantillaId: string, reordenar: boolean): Observable<Respuesta<any>> {
+    return this.post<Respuesta<any>>(`/v1/sites/${id}/cambiar-tema`, { plantillaId, reordenar });
   }
 
   /** Qué está pasando en una página: visitas, contactos, pedidos e ingresos. */
@@ -922,6 +1152,22 @@ export class SitiosService extends BaseService {
   /** Ticket 1253: historial de versiones publicadas, publicación programada y quién publica. */
   versiones(id: string): Observable<RespuestaVersiones> {
     return this.get<RespuestaVersiones>(`/v1/sites/${encodeURIComponent(id)}/versiones`);
+  }
+
+  /** Ticket 1253 (F5-29·7): comentarios internos del sitio y «Pedir aprobación». */
+  comentarios(id: string): Observable<{ success: boolean; data: ComentarioSitio[] }> {
+    return this.get(`/v1/sites/${encodeURIComponent(id)}/comments`);
+  }
+  comentar(id: string, cuerpo: { text: string; kind?: 'comment' | 'approval_request'; parentId?: string; target?: { kind: 'site' | 'page'; pageId?: string } }): Observable<{ success: boolean; data: ComentarioSitio }> {
+    return this.post(`/v1/sites/${encodeURIComponent(id)}/comments`, cuerpo);
+  }
+  resolverComentario(id: string, cid: string): Observable<{ success: boolean; data: ComentarioSitio }> {
+    return this.post(`/v1/sites/${encodeURIComponent(id)}/comments/${encodeURIComponent(cid)}/resolve`, {});
+  }
+
+  /** Ticket 1251 (TX-38): eventos de una sesión de ronda de usabilidad (solo con consentimiento). */
+  registrarUsabilidad(cuerpo: { consentimiento: true; ronda: string; sesion: string; sitioId?: string; eventos: { paso: string; ms: number; codigo?: string }[] }): Observable<unknown> {
+    return this.postSinLoader('/v1/sites/usabilidad', cuerpo);
   }
 
   /** Ticket 1253 (F5-29·4): qué cambiaría al restaurar esa versión, frente a lo publicado. Solo lectura. */

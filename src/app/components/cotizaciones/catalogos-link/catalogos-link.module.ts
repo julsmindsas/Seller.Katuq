@@ -7,7 +7,12 @@ import { SelectorProductosModule } from "../../sitios/selector-productos/selecto
 import { CatalogosLinkRoutingModule } from "./catalogos-link-routing.module";
 import { CatalogosLinkListaComponent } from "./lista/catalogos-link-lista.component";
 import { CatalogoLinkDetalleComponent } from "./detalle/catalogo-link-detalle.component";
+import { CatalogoLinkAjustesComponent } from "./ajustes/catalogo-link-ajustes.component";
+import { CatalogoLinkPedidosComponent } from "./pedidos/catalogo-link-pedidos.component";
+import { SelectorClienteComponent } from "./cliente-selector/selector-cliente.component";
+import { CatalogoLinkCompartirComponent } from "./compartir/catalogo-link-compartir.component";
 import { AlBodyModule } from "../../../shared/directives/al-body.module";
+import { CatalogoEmbudoComponent } from "../../sitios/embudo/catalogo-embudo.component";
 import { FotosUniformesComponent } from "../../productos/fotos-uniformes/fotos-uniformes.component";
 
 /**
@@ -15,8 +20,8 @@ import { FotosUniformesComponent } from "../../productos/fotos-uniformes/fotos-u
  * Va aparte del módulo de cotizaciones para no engordar su chunk.
  */
 @NgModule({
-  declarations: [CatalogosLinkListaComponent, CatalogoLinkDetalleComponent],
+  declarations: [CatalogosLinkListaComponent, CatalogoLinkDetalleComponent, CatalogoLinkAjustesComponent, CatalogoLinkPedidosComponent, SelectorClienteComponent, CatalogoLinkCompartirComponent],
   // FotosUniformesComponent (standalone): «Uniformar fotos de este catálogo» (TX-37 · 7.12).
-  imports: [CommonModule, FormsModule, RouterModule, TableModule, SelectorProductosModule, CatalogosLinkRoutingModule, AlBodyModule, FotosUniformesComponent],
+  imports: [CommonModule, FormsModule, RouterModule, TableModule, SelectorProductosModule, CatalogosLinkRoutingModule, AlBodyModule, FotosUniformesComponent, CatalogoEmbudoComponent],
 })
 export class CatalogosLinkModule {}

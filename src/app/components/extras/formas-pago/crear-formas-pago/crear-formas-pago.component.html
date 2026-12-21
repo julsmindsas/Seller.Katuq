@@ -101,6 +101,17 @@
                                     <small class="web-pago-ayuda">Márcala solo si es un medio de pago para el comprador (Nequi, transferencia, efectivo). Los conceptos internos, como "Ajuste al peso" o cuentas por cobrar, no se marcan.</small>
                                 </div>
                             </div>
+                            <div class="col-12">
+                                <div class="form-group web-pago-marca">
+                                    <input type="checkbox" id="disponibleCatalogoLink" formControlName="disponibleCatalogoLink">
+                                    <label for="disponibleCatalogoLink">Disponible en el catálogo por link</label>
+                                </div>
+                                <div class="form-group web-pago-marca">
+                                    <input type="checkbox" id="disponibleCatalogoWeb" formControlName="disponibleCatalogoWeb">
+                                    <label for="disponibleCatalogoWeb">Disponible en el catálogo web</label>
+                                    <small class="web-pago-ayuda">Cada catálogo ofrece solo los medios marcados para su canal.</small>
+                                </div>
+                            </div>
                             <div class="col-md-6" *ngIf="fomrasPagoForm.value.disponibleWeb">
                                 <div class="form-group">
                                     <label for="nombrePublico">Nombre para el comprador</label>

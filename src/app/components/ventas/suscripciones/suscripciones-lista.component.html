@@ -1,0 +1,47 @@
+<!-- Pantalla Suscripciones (tickets 1230 y 1235). Base cfg-pagina (D-400). -->
+<div class="cfg-pagina sus-pantalla">
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">Ventas</span>
+      <h1 class="cfg-titulo">Suscripciones</h1>
+      <p class="cfg-sub">Pedidos que se repiten solos en las fechas que elegiste. Para crear una, abre las opciones de un pedido y toca «Suscripción».</p>
+    </div>
+    <div class="cfg-acciones">
+      <a class="cfg-btn cfg-btn--sec" routerLink="/ventas/pedidos">Ir a Todos los pedidos</a>
+    </div>
+  </header>
+
+  <div class="sus-filtros" role="tablist" aria-label="Estado de la suscripción">
+    <button type="button" *ngFor="let f of filtros" role="tab" class="sus-filtro" [class.sus-filtro--activo]="filtro === f.id"
+            [attr.aria-selected]="filtro === f.id" (click)="elegir(f.id)">{{ f.texto }}</button>
+  </div>
+
+  <div class="cfg-aviso" role="alert" *ngIf="error">{{ error }}</div>
+  <div class="sus-cargando" *ngIf="cargando" role="status">Cargando…</div>
+
+  <section class="cfg-card cfg-vacio" *ngIf="!cargando && !error && !lista.length">
+    <i class="pi pi-calendar" aria-hidden="true"></i>
+    <strong>Todavía no hay suscripciones</strong>
+    <span>Abre las opciones de un pedido y toca «Suscripción» para programar sus entregas.</span>
+  </section>
+
+  <div class="sus-grilla" *ngIf="!cargando && lista.length">
+    <article class="cfg-card sus-tarjeta" *ngFor="let s of lista; trackBy: trackId">
+      <div class="sus-tarjeta__fila">
+        <strong class="sus-tarjeta__titulo">Pedido {{ s.pedidoBaseNro }}</strong>
+        <span class="cfg-pill" [ngClass]="'cfg-pill--' + tono(s)">{{ estados[s.estado] || s.estado }}</span>
+      </div>
+      <div class="sus-tarjeta__texto">{{ s.cliente }}</div>
+      <div class="sus-tarjeta__texto">{{ nombres[s.frecuencia] || s.frecuencia }} · {{ pesos(s.valorPorEntrega) }} por entrega</div>
+      <ul class="sus-tarjeta__lineas"><li *ngFor="let l of s.lineas | slice:0:3">{{ l.cantidad }} × {{ l.titulo }}</li></ul>
+      <div class="sus-tarjeta__texto" *ngIf="viva(s) && s.proxima">Próxima entrega: <strong>{{ s.proxima }}</strong></div>
+      <div class="sus-tarjeta__texto">Entregas: {{ (s.cerradas || []).length }} de {{ (s.fechas || []).length }}<ng-container *ngIf="viva(s) && pendientes(s).length"> · faltan {{ pendientes(s).join(', ') }}</ng-container></div>
+      <div class="cfg-aviso sus-alerta" *ngFor="let a of (s.alertas || []) | slice:-2">{{ a.mensaje }}</div>
+      <div class="sus-tarjeta__acciones" *ngIf="viva(s)">
+        <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="s.estado === 'activa'" [disabled]="ocupada === s.id" (click)="accion(s, 'pause')">Pausar</button>
+        <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="s.estado === 'pausada'" [disabled]="ocupada === s.id" (click)="accion(s, 'resume')">Reanudar</button>
+        <button type="button" class="cfg-btn cfg-btn--peligro" [disabled]="ocupada === s.id" (click)="accion(s, 'cancel')">Cancelar</button>
+      </div>
+    </article>
+  </div>
+</div>

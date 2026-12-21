@@ -1,0 +1,86 @@
+<button type="button" class="kai__fab" (click)="abrir()" *ngIf="!abierto" aria-label="Pedir con KAI">
+  <span class="kai__fab-icono" aria-hidden="true">✦</span> Pedir con KAI
+</button>
+
+<section class="kai" *ngIf="abierto" role="dialog" aria-modal="true" aria-label="Pedir con KAI">
+  <header class="kai__cabeza">
+    <div>
+      <p class="kai__eyebrow">Asistente</p>
+      <h2 class="kai__titulo">Pide con KAI</h2>
+    </div>
+    <button type="button" class="kai__cerrar" (click)="cerrar()" aria-label="Cerrar">×</button>
+  </header>
+
+  <p class="kai__aviso" *ngIf="error">{{ error }}</p>
+
+  <!-- 1. Escribir -->
+  <div *ngIf="fase === 'escribir'" class="kai__cuerpo">
+    <p class="kai__texto">Cuéntame qué quieres y cuántas unidades. Yo armo tu pedido con los productos de este catálogo; tú lo revisas y lo confirmas.</p>
+    <label class="kai__campo">
+      <span class="kai__label">Tu pedido</span>
+      <textarea rows="4" maxlength="800" [(ngModel)]="mensaje" name="mensajeKai" placeholder="Ej: quiero dos del primero y una caja del segundo"></textarea>
+    </label>
+    <div class="kai__acciones">
+      <button type="button" class="kai__btn kai__btn--sec" *ngIf="conVoz" (click)="dictar()" [attr.aria-pressed]="escuchando">
+        {{ escuchando ? 'Escuchando… toca para parar' : 'Dictar con la voz' }}
+      </button>
+      <button type="button" class="kai__btn" (click)="proponer()" [disabled]="trabajando || mensaje.trim().length < 3">
+        {{ trabajando ? 'Leyendo tu pedido…' : 'Armar mi pedido' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. Propuesta -->
+  <div *ngIf="fase === 'propuesta' && propuesta?.propuesta as p" class="kai__cuerpo">
+    <p class="kai__texto" *ngIf="propuesta?.aclaracion">{{ propuesta?.aclaracion }}</p>
+    <ul class="kai__lineas">
+      <li *ngFor="let l of p.lineas; trackBy: trackPorId">
+        <span>{{ l.cantidad }} × {{ l.titulo }}</span>
+        <strong>{{ l.precioConIva * l.cantidad | currency: 'COP':'symbol-narrow':'1.0-0' }}</strong>
+      </li>
+    </ul>
+    <p class="kai__total">Total estimado <strong>{{ p.totales.total | currency: 'COP':'symbol-narrow':'1.0-0' }}</strong>
+      <small *ngIf="p.totales.entrega?.pendiente"> · el domicilio se suma al elegir tu ciudad</small></p>
+    <p class="kai__aviso" *ngFor="let a of p.avisos">{{ a.mensaje }}</p>
+    <p class="kai__pregunta">{{ propuesta?.pregunta || '¿Es esto lo que quieres?' }}</p>
+    <div class="kai__acciones">
+      <button type="button" class="kai__btn kai__btn--sec" (click)="volver()">Cambiar</button>
+      <button type="button" class="kai__btn" (click)="seguirADatos()" [disabled]="!p.valido">Sí, es esto</button>
+    </div>
+  </div>
+
+  <!-- 3. Datos y confirmación -->
+  <div *ngIf="fase === 'datos'" class="kai__cuerpo">
+    <p class="kai__texto">Falta saber dónde y cómo. Al pulsar «Sí, confirmar» se crea tu pedido.</p>
+    <div class="kai__grid">
+      <label class="kai__campo"><span class="kai__label">Nombre</span><input type="text" maxlength="80" [(ngModel)]="nombre" name="kNombre" autocomplete="name" /></label>
+      <label class="kai__campo"><span class="kai__label">Celular</span><input type="tel" maxlength="20" [(ngModel)]="telefono" name="kTel" autocomplete="tel" /></label>
+      <label class="kai__campo kai__campo--ancho"><span class="kai__label">Correo</span><input type="email" maxlength="120" [(ngModel)]="email" name="kMail" autocomplete="email" /></label>
+      <label class="kai__campo" *ngIf="info.entrega.domicilio && info.entrega.recoge"><span class="kai__label">Entrega</span>
+        <select [(ngModel)]="modoEntrega" name="kModo"><option value="domicilio">A domicilio</option><option value="recoge">Recojo yo</option></select></label>
+      <ng-container *ngIf="modoEntrega === 'domicilio'">
+        <label class="kai__campo"><span class="kai__label">Ciudad</span>
+          <select [(ngModel)]="ciudadSel" name="kCiudad"><option value="">Elige…</option>
+            <option *ngFor="let c of ciudades" [value]="c.cityId + '|' + c.city">{{ c.city }}</option></select></label>
+        <label class="kai__campo kai__campo--ancho"><span class="kai__label">Dirección</span><input type="text" maxlength="160" [(ngModel)]="direccion" name="kDir" autocomplete="street-address" /></label>
+        <label class="kai__campo"><span class="kai__label">Barrio</span><input type="text" maxlength="80" [(ngModel)]="barrio" name="kBarrio" /></label>
+      </ng-container>
+      <label class="kai__campo kai__campo--ancho"><span class="kai__label">Forma de pago</span>
+        <select [(ngModel)]="medioId" name="kMedio"><option *ngFor="let m of info.medios" [value]="m.paymentMethodId">{{ m.nombre }}</option></select></label>
+    </div>
+    <div class="kai__acciones">
+      <button type="button" class="kai__btn kai__btn--sec" (click)="volver()">Empezar de nuevo</button>
+      <button type="button" class="kai__btn" (click)="confirmar()" [disabled]="trabajando || !datosListos">
+        {{ trabajando ? 'Creando tu pedido…' : 'Sí, confirmar' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- 4. Listo -->
+  <div *ngIf="fase === 'listo' && resultado" class="kai__cuerpo">
+    <p class="kai__ok">¡Listo! Recibimos tu pedido <strong>{{ resultado.nroPedido }}</strong> por {{ resultado.total | currency: 'COP':'symbol-narrow':'1.0-0' }}.</p>
+    <p class="kai__texto">El comercio lo revisará y te avisará. Pedido tomado por KAI.</p>
+    <a class="kai__btn" *ngIf="resultado.pago?.url" [href]="resultado.pago?.url" rel="noopener">Pagar ahora</a>
+    <a class="kai__btn kai__btn--sec" *ngIf="resultado.whatsappUrl" [href]="resultado.whatsappUrl" target="_blank" rel="noopener">Avisar por WhatsApp</a>
+  </div>
+</section>

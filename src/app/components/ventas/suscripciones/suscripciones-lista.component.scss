@@ -1,0 +1,20 @@
+@import '../../../shared/styles/config-pagina';
+@include config-pagina;
+
+// Pantalla Suscripciones (tickets 1230 y 1235). Plana, sin degradados; prefijo sus- (nada con «p-»).
+.sus-pantalla {
+  .sus-filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .sus-filtro { min-height: 44px; padding: 6px 16px; border-radius: 11px; border: 1px solid #d9d3f5; background: #fff; color: #211F3A; font-size: 14px; cursor: pointer;
+    &:focus-visible { outline: 3px solid #7C5CFF !important; }
+    &--activo { background: #5F3FE0; border-color: #5F3FE0; color: #fff; font-weight: 600; } }
+  .sus-cargando { padding: 16px; color: #6f6a8e; font-size: 14px; }
+  .sus-grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+  .sus-tarjeta { display: flex; flex-direction: column; gap: 6px; padding: 16px; }
+  .sus-tarjeta__fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .sus-tarjeta__titulo { font-size: 15px; color: #211F3A; }
+  .sus-tarjeta__texto { font-size: 13px; color: #4b4767; letter-spacing: normal; }
+  .sus-tarjeta__lineas { margin: 0; padding-left: 18px; font-size: 13px; color: #4b4767; }
+  .sus-alerta { margin: 4px 0 0; font-size: 12px; }
+  .sus-tarjeta__acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  a.cfg-btn { text-decoration: none; letter-spacing: normal; }
+}

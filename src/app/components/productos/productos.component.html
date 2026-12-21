@@ -459,6 +459,10 @@
                         <button class="pk-btn-sm pk-btn-sm-muted" (click)="accionMasiva('agotado')" [disabled]="ejecutandoAccionMasiva">
                             <i class="pi pi-minus-circle"></i>Agotado
                         </button>
+                        <!-- Ticket 1389 (E1.16): agregar o quitar la selección del catálogo web o del catálogo por link -->
+                        <button type="button" class="pk-btn-sm pk-btn-sm-ghost" (click)="catalogosMasivo()" [disabled]="ejecutandoAccionMasiva">
+                            <i class="pi pi-book"></i>Catálogos
+                        </button>
                         <!-- D-501: uniformar las fotos de la selección (bandera productPhotoUniform) -->
                         <button *ngIf="fotosUniformesActiva" type="button" class="pk-btn-sm pk-btn-sm-ghost fu-entrada"
                             (click)="abrirFotosUniformesSeleccion()" [disabled]="ejecutandoAccionMasiva">

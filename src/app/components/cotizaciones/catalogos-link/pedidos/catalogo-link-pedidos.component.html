@@ -1,0 +1,90 @@
+<div class="cfg-pagina">
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">Catálogos por link</span>
+      <h1 class="cfg-titulo">Pedidos recibidos</h1>
+      <p class="cfg-sub">Lo que tus clientes piden por link o por la web llega aquí como pendiente. Pre-apruébalo para apartar el stock y avisarle al cliente.</p>
+    </div>
+    <div class="cfg-acciones">
+      <a class="cfg-btn cfg-btn--sec" routerLink="..">Volver a catálogos</a>
+    </div>
+  </header>
+  <p class="cfg-aviso" *ngIf="catalogoId">Mostrando solo los pedidos de este catálogo. <a class="enlace" routerLink="/cotizaciones/catalogos/pedidos">Ver todos</a></p>
+
+  <section class="cfg-card">
+    <div class="barra">
+      <div class="pestanas" role="tablist">
+        <button type="button" role="tab" class="pestana" [class.pestana--on]="estado === 'pendientes'" [attr.aria-selected]="estado === 'pendientes'" (click)="cambiarEstado('pendientes')">
+          Por aprobar <span class="contador-pend" *ngIf="pendientes">{{ pendientes }}</span>
+        </button>
+        <button type="button" role="tab" class="pestana" [class.pestana--on]="estado === 'todos'" [attr.aria-selected]="estado === 'todos'" (click)="cambiarEstado('todos')">Todos</button>
+        <button type="button" role="tab" class="pestana" [class.pestana--on]="estado === 'informe'" [attr.aria-selected]="estado === 'informe'" (click)="cambiarEstado('informe')">Informe</button>
+      </div>
+      <label class="opcion" *ngIf="estado !== 'informe'"><input type="checkbox" [(ngModel)]="sonido" name="sonido" /><span class="opcion-texto">Sonido al llegar uno nuevo</span></label>
+    </div>
+
+    <p class="cfg-aviso cfg-aviso--error" *ngIf="error"><span class="aviso-texto">{{ error }}</span><button type="button" class="cfg-btn cfg-btn--sec" (click)="cargar()">Reintentar</button></p>
+    <p class="ayuda" *ngIf="cargando">Cargando pedidos…</p>
+
+    <ng-container *ngIf="estado === 'informe'">
+      <div class="filtros-informe">
+        <label class="campo-fecha"><span class="etq-fecha">Desde</span><input class="entrada-fecha" type="date" [(ngModel)]="desde" name="desde" /></label>
+        <label class="campo-fecha"><span class="etq-fecha">Hasta</span><input class="entrada-fecha" type="date" [(ngModel)]="hasta" name="hasta" /></label>
+        <button type="button" class="cfg-btn cfg-btn--sec" (click)="cargarInforme()">Actualizar</button>
+        <button type="button" class="cfg-btn" [disabled]="!informe" (click)="descargarInforme()">Descargar para Excel</button>
+      </div>
+      <ng-container *ngIf="informe && !cargando">
+        <p class="cfg-aviso cfg-aviso--warn" *ngFor="let a of informe.alertas"><span class="aviso-texto">{{ a.mensaje }}</span></p>
+        <p class="resumen-informe"><strong>{{ informe.resumen.pedidos }}</strong> pedidos · <strong>{{ informe.resumen.total | currency: 'COP':'symbol-narrow':'1.0-0' }}</strong></p>
+        <ng-container *ngFor="let g of [['Por fuente', informe.porFuente], ['Por catálogo', informe.porCatalogo], ['Por comercial', informe.porComercial], ['Por campaña', informe.porCampana]]">
+          <h3 class="titulo-informe">{{ $any(g)[0] }}</h3>
+          <div class="envoltura-tabla">
+            <table class="tabla-informe">
+              <thead><tr><th>Nombre</th><th>Pedidos</th><th>Aprobados</th><th>Rechazados</th><th>Pendientes</th><th>Total</th><th *ngIf="$any(g)[0] === 'Por catálogo'">Conversión</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let f of $any(g)[1]">
+                  <td>{{ f.nombre || f.clave }}</td><td>{{ f.pedidos }}</td><td>{{ f.preAprobados }}</td><td>{{ f.rechazados }}</td><td>{{ f.pendientes }}</td>
+                  <td>{{ f.total | currency: 'COP':'symbol-narrow':'1.0-0' }}</td><td *ngIf="$any(g)[0] === 'Por catálogo'">{{ f.conversion == null ? '—' : f.conversion + ' %' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+
+    <div class="cfg-vacio" *ngIf="estado !== 'informe' && !cargando && !error && !filas.length">
+      <div class="cfg-vacio__icono"><i class="fa fa-inbox"></i></div>
+      <h3 class="cfg-vacio__titulo">{{ estado === 'pendientes' ? 'No hay pedidos por aprobar' : 'Todavía no hay pedidos de catálogo' }}</h3>
+      <p class="cfg-vacio__texto">Cuando un cliente haga un pedido desde un catálogo, lo verás aquí.</p>
+    </div>
+
+    <ul class="lista-pedidos" *ngIf="estado !== 'informe' && !cargando && filas.length">
+      <li class="pedido" *ngFor="let f of filas" [class.pedido--nuevo]="esPendiente(f)">
+        <div class="pedido__datos">
+          <div class="pedido__cabeza">
+            <strong class="pedido__nro">{{ f.nroPedido }}</strong>
+            <span class="insignia insignia--fuente">{{ f.fuente }}</span>
+            <span class="insignia" [class.insignia--ok]="f.estadoPago === 'PreAprobado'" [class.insignia--mal]="f.estadoPago === 'Rechazado'" [class.insignia--pend]="esPendiente(f)">{{ etiquetaEstado(f) }}</span>
+            <span class="insignia insignia--dup" *ngIf="f.posibleDuplicado" title="Mismo celular y mismo carrito en pocos minutos">Posible duplicado</span>
+            <span class="insignia insignia--mal" *ngIf="f.pagoVencido">Enlace de pago vencido</span>
+          </div>
+          <span class="pedido__linea">{{ f.comprador || 'Sin nombre' }} · {{ f.total | currency: 'COP':'symbol-narrow':'1.0-0' }} · {{ f.formaDePago || 'Sin medio de pago' }}</span>
+          <span class="pedido__linea pedido__linea--suave">{{ f.fecha | date: 'd MMM, h:mm a' }}<ng-container *ngIf="f.sellerId"> · Comercial: {{ f.sellerId }}</ng-container><ng-container *ngIf="f.reservaVenceEn"> · Stock apartado hasta {{ f.reservaVenceEn | date: 'd MMM, h:mm a' }}</ng-container></span>
+          <span class="pedido__linea pedido__linea--suave" *ngIf="f.factura">Facturado<ng-container *ngIf="f.factura.numero"> · {{ f.factura.numero }}</ng-container></span>
+          <span class="pedido__linea pedido__linea--suave" *ngIf="f.comprobante">Comprobante recibido {{ f.comprobante.subidoEn | date: 'd MMM, h:mm a' }}</span>
+          <span class="pedido__linea pedido__linea--suave" *ngIf="f.motivoRechazo">Motivo: {{ f.motivoRechazo }}</span>
+        </div>
+        <div class="pedido__acciones">
+          <button type="button" class="cfg-btn" *ngIf="esPendiente(f)" [disabled]="trabajando.has(f.id)" (click)="preAprobar(f)">Pre-aprobar</button>
+          <button type="button" class="cfg-btn" *ngIf="puedeFacturar(f)" [disabled]="trabajando.has(f.id)" (click)="facturar(f)">Facturar</button>
+          <a class="cfg-btn cfg-btn--sec" *ngIf="whatsapp(f)" [href]="whatsapp(f)" target="_blank" rel="noopener">WhatsApp</a>
+          <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="f.comprobante" [disabled]="trabajando.has(f.id)" (click)="verComprobante(f)">Ver comprobante</button>
+          <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="esPendiente(f) && !f.pagoRecibido && !f.comprobante" [disabled]="trabajando.has(f.id)" (click)="pedirComprobante(f)">Pedir comprobante</button>
+          <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="esPendiente(f) && f.checkoutMethod === 'online' && !f.pagoRecibido" [disabled]="trabajando.has(f.id)" (click)="reenviarPago(f)">Reenviar pago</button>
+          <button type="button" class="cfg-btn cfg-btn--peligro" *ngIf="esPendiente(f) && !f.pagoRecibido" [disabled]="trabajando.has(f.id)" (click)="rechazar(f)">Rechazar</button>
+        </div>
+      </li>
+    </ul>
+  </section>
+</div>

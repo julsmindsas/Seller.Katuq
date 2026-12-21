@@ -1,0 +1,35 @@
+// Suscripción desde un pedido (tickets 1230 y 1235). Plano, acento #5F3FE0, sin degradados. Prefijo sus- (nada con «p-»).
+.sus-modal { display: flex; flex-direction: column; max-height: 92vh; background: #fff; border-radius: 20px; color: #211F3A; }
+.sus-cabeza { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 20px 12px; border-bottom: 1px solid #ece8fb; }
+.sus-titulos { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sus-eyebrow { font-size: 11px !important; letter-spacing: .06em; text-transform: uppercase; color: #6f6a8e; font-weight: 600; }
+.sus-titulo { font-size: 1.25rem !important; margin: 0; color: #211F3A; font-weight: 700; }
+.sus-sub { font-size: 13px; color: #6f6a8e; }
+.sus-cerrar-x { border: 0; background: transparent; font-size: 28px; line-height: 1; min-width: 44px; min-height: 44px; color: #6f6a8e; border-radius: 11px; cursor: pointer;
+  &:focus-visible { outline: 3px solid #7C5CFF !important; } }
+.sus-cuerpo { display: flex; flex-direction: column; gap: 8px; padding: 16px 20px; overflow-y: auto; background: #faf9ff; }
+.sus-etiqueta { font-size: 11px !important; letter-spacing: .06em; text-transform: uppercase; color: #6f6a8e; font-weight: 600; margin-top: 6px; }
+.sus-campo { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #d9d3f5; border-radius: 11px; background: #fff; color: #211F3A; font-size: 15px;
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 0; } }
+.sus-campo--area { min-height: 84px; resize: vertical; }
+.sus-ayuda { font-size: 12px; color: #6f6a8e; }
+.sus-opciones { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 6px; }
+.sus-opcion { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: #211F3A; cursor: pointer; }
+.sus-aviso { display: flex; gap: 8px; padding: 10px 12px; border-radius: 11px; font-size: 13px; margin-top: 8px; }
+.sus-aviso--error { background: #fdecec; color: #a12626; }
+.sus-aviso--info { background: #eeeafd; color: #3d2a9e; }
+.sus-aviso-texto { color: inherit; font-size: 13px; }
+.sus-vista { margin-top: 10px; padding: 14px; background: #fff; border: 1px solid #ece8fb; border-radius: 16px; }
+.sus-sub-titulo { font-size: 14px !important; margin: 0 0 8px; color: #211F3A; font-weight: 700; }
+.sus-lineas { margin: 0 0 8px; padding-left: 18px; font-size: 13px; color: #4b4767; }
+.sus-fechas { list-style: none; margin: 0; padding: 0; max-height: 200px; overflow-y: auto; }
+.sus-fechas li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f1eefc; font-size: 14px; }
+.sus-fecha { color: #211F3A; font-size: 14px; }
+.sus-valor { color: #211F3A; font-size: 14px; font-variant-numeric: tabular-nums; }
+.sus-total { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 14px; color: #211F3A; }
+.sus-pie { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding: 12px 20px 16px; border-top: 1px solid #ece8fb; }
+.sus-btn { min-height: 44px; padding: 8px 18px; border-radius: 11px; border: 1px solid #5F3FE0; background: #5F3FE0; color: #fff; font-weight: 600; font-size: 14px; cursor: pointer;
+  &:disabled { opacity: .55; cursor: default; }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; } }
+.sus-btn--sec { background: #fff; color: #211F3A; border-color: #d9d3f5; }
+@media (max-width: 575.98px) { .sus-pie .sus-btn { flex: 1 1 100%; } }

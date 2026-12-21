@@ -1233,6 +1233,24 @@
 								</app-especificaciones-producto>
 							</ng-template>
 						</p-tabPanel>
+						<!-- Ticket 1235: vender el producto por suscripción (planes mensual/anual). Sin marcarlo, la tienda no cambia. -->
+						<p-tabPanel header="Suscripción">
+							<ng-template pTemplate="content">
+								<app-planes-suscripcion
+									[productoId]="cd"
+									[guardado]="edit?.suscripcionTienda">
+								</app-planes-suscripcion>
+							</ng-template>
+						</p-tabPanel>
+						<!-- Ticket 1389 (E1.7): cómo se ve el producto en el catálogo web y el catálogo por link. Vacío = dato del producto. -->
+						<p-tabPanel header="Catálogo">
+							<ng-template pTemplate="content">
+								<app-catalogo-producto
+									[productoId]="cd"
+									[guardado]="edit?.catalogo">
+								</app-catalogo-producto>
+							</ng-template>
+						</p-tabPanel>
 						<p-tabPanel header="Proceso Comercial">
 							<form [formGroup]="procesoComercial">
 
@@ -1662,6 +1680,11 @@
 									</div>
 
 								</div>
+								<!-- Ticket 1389 (E1.16): catálogo web y catálogo por link. Se guardan al marcar. -->
+								<app-canales-catalogo
+									[productoId]="cd"
+									[guardado]="edit?.canalesCatalogo">
+								</app-canales-catalogo>
 								<h5>Marketplace:</h5>
 								<div formArrayName="campos">
 									<div [formGroupName]="j"

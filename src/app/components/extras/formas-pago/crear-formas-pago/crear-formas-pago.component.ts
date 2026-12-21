@@ -41,6 +41,9 @@ export class CrearFormasPagoComponent implements OnInit {
       // Ticket 1215: si se ofrece en la tienda web, con qué nombre y qué instrucciones ve el comprador.
       // Una forma nueva nace apagada para la web.
       disponibleWeb: [false],
+      // KCAT-E1.13 (RN20): en qué catálogos se ofrece. Sin marca guardada, sigue lo de la tienda web.
+      disponibleCatalogoLink: [false],
+      disponibleCatalogoWeb: [false],
       nombrePublico: [''],
       instruccionesComprador: [''],
       // Ticket 1732: si se ofrece en las facturas y con qué medio de pago va a la DIAN ('' = según el nombre).
@@ -62,6 +65,12 @@ export class CrearFormasPagoComponent implements OnInit {
       if (this.payEditData.disponibleWeb === undefined) {
         this.fomrasPagoForm.patchValue({ disponibleWeb: !esConceptoInterno(this.payEditData) });
       }
+      // KCAT-E1.13: una forma sin marca por catálogo conserva lo que ya hacía (seguir la regla de la tienda web).
+      const web = this.fomrasPagoForm.value.disponibleWeb === true;
+      this.fomrasPagoForm.patchValue({
+        disponibleCatalogoLink: this.payEditData.disponibleCatalogoLink === undefined ? web : this.payEditData.disponibleCatalogoLink === true,
+        disponibleCatalogoWeb: this.payEditData.disponibleCatalogoWeb === undefined ? web : this.payEditData.disponibleCatalogoWeb === true,
+      });
       const aprobacion = this.payEditData.aprobacionAutomatica;
       this.fomrasPagoForm.patchValue({
         aprobacionActiva: aprobacion?.activa === true,

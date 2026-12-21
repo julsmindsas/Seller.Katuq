@@ -127,3 +127,6 @@
     &:hover:not(:disabled) { background: $cfg-err-soft; border-color: $cfg-err; }
   }
 }
+
+// Ticket 1389 (E1.8): el enlace de la categoría; span creado por *ngIf necesita color propio (CSS global).
+.cat-slug { color: #211F3A; font-size: 14px; letter-spacing: normal; }

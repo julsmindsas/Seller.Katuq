@@ -2,10 +2,12 @@ import { Component, HostListener, OnDestroy, OnInit } from "@angular/core";
 import Swal from "sweetalert2";
 import { ActivatedRoute, Router } from "@angular/router";
 import { ToastrService } from "ngx-toastr";
-import { PlantillaSitio, Sitio, SitiosService } from "../sitios.service";
+import { PlantillaSitio, Sitio, SitiosService, PropuestaCampana } from "../sitios.service";
 import { BloqueSitio } from "../../sitio-render/sitio-render.component";
 import { environment } from "../../../../environments/environment";
 import { CompanyFeaturesService } from "../../../shared/services/company-features.service";
+import { AgencyAccessService } from "../../agencia/agencia.service";
+import { leerSesionAgencia } from "../../../shared/services/interceptor/agencia-sesion";
 import { EstadoDeTarjeta, estadoDeTarjeta, sitioSinTerminar } from "../tienda-en-un-paso/tienda-en-un-paso.logic";
 import {
   DESCRIPCION_MAX,
@@ -45,6 +47,8 @@ const NOMBRE_BLOQUE: { [tipo: string]: string } = {
   whatsapp: "WhatsApp",
   formulario: "Formulario",
   faq: "Preguntas frecuentes",
+  sobre: "Sobre nosotros",
+  comoComprar: "Cómo comprar",
   video: "Video",
   resenas: "Reseñas",
   ubicacion: "Ubicación",
@@ -173,8 +177,14 @@ export class SitiosListaComponent implements OnInit, OnDestroy {
     // Banderas por comercio: decide si se ofrece "Tu tienda en minutos con IA".
     public features: CompanyFeaturesService,
     // Para leer el enlace que entrega el chat de Opttia (nombre y descripción de la tienda).
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    // Ticket 1253: enlaces del modo agencia, solo con el interruptor global encendido.
+    private agencia: AgencyAccessService
   ) {}
+
+  /** Ticket 1253: el acceso de agencia está disponible, y si esta sesión ya es de agencia. */
+  agenciaHabilitada = false;
+  enModoAgencia = !!leerSesionAgencia();
 
   // ── Tienda en minutos con IA, en un solo paso (bandera singleStepStore) ──────
   // Nace APAGADA: con la bandera ausente nada de esto se dibuja y la lista se ve y se
@@ -232,6 +242,7 @@ export class SitiosListaComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.leerEnlaceDelChat();
+    if (!this.enModoAgencia) this.agencia.habilitado().subscribe((h) => (this.agenciaHabilitada = h));
     this.cargar();
     this.cargarMarca();
   }
@@ -399,6 +410,50 @@ export class SitiosListaComponent implements OnInit, OnDestroy {
       },
       () => this.toastr.info(url, "Copia el enlace")
     );
+  }
+
+  // ── Ticket 1398 (E4.7): KAI arma una campaña desde un objetivo; el comercio aprueba y se crea un borrador ──
+  kaiAbierto = false;
+  kaiObjetivo = "";
+  kaiTitular = 0;
+  kaiOcupado = false;
+  kaiPropuesta: PropuestaCampana | null = null;
+
+  /** Nombre en cristiano de cada tipo de landing que KAI puede proponer. */
+  nombreTipoKai(tipo: string): string {
+    const nombres: { [t: string]: string } = {
+      general: "Landing de oferta", reserva: "Reserva o cita", referidos: "Referidos", envivo: "Venta en vivo", coleccion: "Colección",
+      espera: "Lista de espera", resenas: "Reseñas", mayoristas: "Mayoristas",
+    };
+    return nombres[tipo] || "Landing";
+  }
+
+  kaiNombres(p: PropuestaCampana): string {
+    return p.productos.map((x) => x.titulo).join(" · ");
+  }
+
+  kaiProponer(): void {
+    const objetivo = this.kaiObjetivo.trim();
+    if (objetivo.length < 10) { this.toastr.info("Cuéntale a KAI qué quieres lograr, en una frase."); return; }
+    this.kaiOcupado = true;
+    this.kaiPropuesta = null;
+    this.service.kaiCampanaProponer(objetivo).subscribe({
+      next: (res) => { this.kaiOcupado = false; this.kaiPropuesta = res.data.propuesta; this.kaiTitular = 0; },
+      error: (e) => { this.kaiOcupado = false; this.toastr.error((e && e.error && e.error.message) || "KAI no pudo preparar la propuesta."); },
+    });
+  }
+
+  kaiAprobar(): void {
+    if (!this.kaiPropuesta || this.kaiOcupado) return;
+    this.kaiOcupado = true;
+    this.service.kaiCampanaBorrador(this.kaiPropuesta, this.kaiTitular).subscribe({
+      next: (res) => {
+        this.kaiOcupado = false;
+        this.toastr.success("Creamos el borrador. Revísalo antes de publicar.");
+        this.router.navigate(["/sitios/editor", res.data.id]);
+      },
+      error: (e) => { this.kaiOcupado = false; this.toastr.error((e && e.error && e.error.message) || "No se pudo crear el borrador."); },
+    });
   }
 
   abrir(sitio: Sitio): void {

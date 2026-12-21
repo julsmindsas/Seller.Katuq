@@ -1,0 +1,25 @@
+.emb { background: #fff; border: 1px solid #e6e1fb; border-radius: 16px; padding: 18px; }
+.emb__cabeza { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }
+.emb__eyebrow { margin: 0 0 2px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #6b6890; }
+.emb__titulo { margin: 0; font-size: 18px !important; color: #211f3a; }
+.emb__filtros { display: flex; gap: 10px; flex-wrap: wrap; }
+.emb__campo { display: grid; gap: 4px; }
+.emb__label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #6b6890; }
+.emb select, .emb input { min-height: 40px; padding: 0 10px; border: 1px solid #d9d3f5; border-radius: 11px; background: #fff; color: #211f3a; font: inherit; }
+.emb select:focus-visible, .emb input:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 1px; }
+.emb__pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.emb__fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.emb__rotulo { color: #211f3a; font-size: 14px; }
+.emb__total { color: #211f3a; font-size: 16px; }
+.emb__pct { color: #6b6890; font-size: 12px; }
+.emb__barra { height: 8px; border-radius: 8px; background: #f1edff; overflow: hidden; margin-top: 4px; }
+.emb__barra span { display: block; height: 100%; background: #5f3fe0; border-radius: 8px; }
+.emb__resumen { margin: 14px 0 0; color: #211f3a; font-size: 14px; }
+.emb__bloque { margin-top: 18px; }
+.emb__sub { margin: 0 0 8px; font-size: 13px !important; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #6b6890; }
+.emb__tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
+.emb__tabla th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #6b6890; padding: 6px 8px; border-bottom: 1px solid #e6e1fb; }
+.emb__tabla td { padding: 8px; border-bottom: 1px solid #f1edff; color: #211f3a; }
+.emb__aviso { margin: 0 0 10px; padding: 9px 12px; border-radius: 11px; background: #fdecec; color: #8a1f1f; font-size: 13px; }
+.emb__vacio, .emb__nota { margin: 8px 0 0; color: #6b6890; font-size: 12.5px; }
+@media (max-width: 480px) { .emb { padding: 14px; } .emb__tabla { display: block; overflow-x: auto; } }

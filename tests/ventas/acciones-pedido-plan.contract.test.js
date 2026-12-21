@@ -18,7 +18,7 @@ const { PLAN_ACCIONES } = require('../../src/app/components/ventas/list/acciones
 const antes = require('./acciones-pedido-antes.json');
 
 /** Acciones que se sumaron DESPUÉS de la plantilla de hoy (no están en `acciones-pedido-antes.json`): D-670, ticket 1505. */
-const ACCIONES_NUEVAS = ['changeCustomer', 'quickDispatch']; // D-624 (ticket 1473)
+const ACCIONES_NUEVAS = ['changeCustomer', 'quickDispatch', 'subscription']; // D-624 (ticket 1473); suscripciones (tickets 1230 y 1235)
 
 /** Diferencias entre un plan y la tabla de hoy. Vacío = el plan copia lo de hoy. */
 function diferencias(plan, hoy) {
@@ -65,6 +65,10 @@ test('el plan copia lo que hacía la plantilla de hoy (28 acciones)', () => {
 
 test('Cambiar cliente (D-670) abre su ventana, sin plantilla y cerrando el modal después', () => {
   assert.deepEqual(PLAN_ACCIONES.changeCustomer, { metodo: 'abrirCambiarCliente', plantilla: null, cerrar: true });
+});
+
+test('Suscripción (tickets 1230 y 1235) abre su ventana, sin plantilla y cerrando el modal después', () => {
+  assert.deepEqual(PLAN_ACCIONES.subscription, { metodo: 'abrirSuscripcion', plantilla: null, cerrar: true });
 });
 
 test('el contrato SÍ detecta una diferencia (se cambia un método, una plantilla y un cierre a propósito)', () => {

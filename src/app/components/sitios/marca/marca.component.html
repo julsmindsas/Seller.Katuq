@@ -140,6 +140,43 @@
             <small>Aparece en tus páginas y en lo que se ve al compartir el enlace.</small>
           </div>
 
+          <!-- Ticket 1389 (E1.8): lo que tu catálogo muestra de tu comercio. Todo opcional. -->
+          <div class="campo">
+            <label>Banner de tu catálogo (opcional)</label>
+            <div class="logo__marco banner__marco" [class.logo__marco--vacio]="!kit.banner">
+              <img *ngIf="kit.banner" [src]="kit.banner" alt="Banner de tu catálogo" />
+              <span class="variante__vacio" *ngIf="!kit.banner">Sin banner</span>
+            </div>
+            <div class="logo__acciones">
+              <label class="btn-fantasma">
+                {{ subiendoBanner ? 'Subiendo…' : (kit.banner ? 'Cambiar' : 'Subir') }}
+                <input type="file" accept="image/*" hidden (change)="subirBanner($event)" [disabled]="subiendoBanner" />
+              </label>
+              <button class="btn-fantasma btn-fantasma--peligro" *ngIf="kit.banner" (click)="quitarBanner()">Quitar</button>
+            </div>
+            <small>Imagen horizontal de 1200 × 400 px. Sale arriba de tu catálogo.</small>
+          </div>
+
+          <div class="campo">
+            <label>Horario de atención</label>
+            <input type="text" [(ngModel)]="kit.horario" maxlength="200" placeholder="Ej: Lunes a sábado, 8:00 a. m. a 6:00 p. m." />
+            <small>Se muestra en tu catálogo. Vacío, no se muestra.</small>
+          </div>
+
+          <div class="campo">
+            <label>WhatsApp de contacto</label>
+            <input type="tel" inputmode="numeric" [(ngModel)]="kit.whatsapp" maxlength="20" placeholder="Ej: 573001234567" />
+            <small>Con el indicativo del país, solo números. Es el que usan tus catálogos para «Pedir por WhatsApp».</small>
+          </div>
+
+          <div class="campo" *ngIf="kit.redesSociales?.length">
+            <label>Tus redes sociales</label>
+            <ul class="redes__lista">
+              <li *ngFor="let r of kit.redesSociales">{{ r.nombreRS }}</li>
+            </ul>
+            <small>Salen en tu catálogo. Se cambian en Empresa → Mi Empresa.</small>
+          </div>
+
           <div class="campo">
             <label>¿Cómo le hablas a tus clientes?</label>
             <div class="tonos">

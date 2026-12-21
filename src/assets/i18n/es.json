@@ -10748,6 +10748,8 @@
   "ventas.origenCampana.vinoDe": "Vino de",
   "ventas.origenCampana.campana": "campaña",
   "ventas.origenCampana.anuncio": "anuncio",
+  "ventas.origenCampana.variante": "versión",
+  "ventas.origenCampana.vendedor": "vendedor",
   "ventas.crearClienteModal.tipoDocSoloAdministrador": "Solo un administrador de tu empresa puede cambiar el tipo de documento.",
   "ventas.crearClienteModal.numeroDocumento": "Número de documento",
   "ventas.crearClienteModal.razonSocial": "Razón social",

@@ -1,0 +1,140 @@
+<section class="cfg-card ajustes">
+  <h2 class="cfg-card__titulo">Pedidos y ajustes</h2>
+  <p class="cfg-aviso cfg-aviso--error" *ngIf="error"><span class="aviso-texto">{{ error }}</span></p>
+  <p class="ayuda" *ngIf="cargando">Cargando opciones…</p>
+
+  <div class="campos" *ngIf="!cargando && opciones">
+    <p class="cfg-aviso cfg-aviso--warn" *ngIf="!opciones.canalActivo">
+      <span class="aviso-texto">El canal «Catálogo por link» no tiene bodega asociada: no recibirá pedidos hasta que lo asocies en Bodegas por canal.</span>
+    </p>
+
+    <fieldset class="grupo">
+      <legend class="etiqueta">Lo que pide tu cliente llega como</legend>
+      <label class="opcion"><input type="radio" name="resultado" value="cotizacion" [(ngModel)]="resultado" /><span class="opcion-texto">Cotización</span></label>
+      <label class="opcion"><input type="radio" name="resultado" value="pedido" [(ngModel)]="resultado" /><span class="opcion-texto">Pedido por aprobar (el cliente paga o lo confirmas tú)</span></label>
+    </fieldset>
+
+    <fieldset class="grupo">
+      <legend class="etiqueta">Productos por categoría</legend>
+      <label class="opcion"><input type="radio" name="modosel" value="estatico" [(ngModel)]="modoSeleccion" (ngModelChange)="calcularPrevia()" /><span class="opcion-texto">Fija: se guarda la lista de hoy</span></label>
+      <label class="opcion"><input type="radio" name="modosel" value="dinamico" [(ngModel)]="modoSeleccion" (ngModelChange)="calcularPrevia()" /><span class="opcion-texto">Dinámica: entran los productos nuevos de esas categorías</span></label>
+      <div class="categorias" *ngIf="filas.length">
+        <label class="opcion" *ngFor="let f of filas" [style.paddingLeft.px]="f.nivel * 18">
+          <input type="checkbox" [checked]="categorias.has(f.clave)" (change)="alternarCategoria(f.clave, $any($event.target).checked)" />
+          <span class="opcion-texto">{{ f.nombre }}</span>
+        </label>
+      </div>
+      <p class="ayuda" *ngIf="!filas.length">Aún no hay categorías. Los productos se eligen a mano arriba.</p>
+      <p class="resumen-previa" *ngIf="previa" [class.resumen-previa--alerta]="previa.excede">
+        <span class="resumen-texto">{{ previa.porCanal }} por canal + {{ previa.llamados }} de categorías − {{ previa.excluidos }} excluidos
+          = {{ previa.total }} productos (máximo {{ previa.tope }})</span>
+        <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="excluidos.length" (click)="quitarExclusiones()">Quitar exclusiones</button>
+      </p>
+      <div class="excluidos">
+        <button type="button" class="cfg-btn cfg-btn--sec" (click)="eligiendoExcluidos = true">{{ excluidos.length ? "Cambiar productos excluidos (" + excluidos.length + ")" : "Excluir productos" }}</button>
+        <span class="ayuda">Los excluidos no salen en el catálogo aunque su categoría esté marcada.</span>
+      </div>
+    </fieldset>
+
+    <div class="campo destinatario">
+      <span class="etiqueta">Link para un cliente (opcional)</span>
+      <p class="chips-uno" *ngIf="destinatarioId"><span class="chip-uno">{{ destinatarioNombre || "Cargando…" }}</span> <button type="button" class="cfg-btn cfg-btn--sec" (click)="quitarDestinatario()">Quitar</button></p>
+      <app-selector-cliente placeholder="Buscar cliente del CRM" (elegido)="elegirDestinatario($event)"></app-selector-cliente>
+      <span class="ayuda">Con un cliente elegido, el link le muestra los precios de su lista.</span>
+    </div>
+
+    <div class="doble">
+      <label class="campo"><span class="etiqueta">Lista de precios</span>
+        <select class="entrada" [(ngModel)]="listaPreciosId" name="lista">
+          <option value="">Precio público</option>
+          <option *ngFor="let l of opciones.listas" [value]="l.id">{{ l.nombre }}</option>
+        </select>
+        <span class="ayuda">Si el link es de un cliente concreto, se usa su lista.</span>
+      </label>
+      <label class="campo"><span class="etiqueta">Pedido mínimo (COP, con IVA)</span>
+        <input class="entrada" type="number" min="0" step="1000" [(ngModel)]="pedidoMinimo" name="minimo" placeholder="Sin mínimo" />
+      </label>
+    </div>
+
+    <fieldset class="grupo" *ngIf="esPedido">
+      <legend class="etiqueta">Entrega</legend>
+      <label class="opcion"><input type="checkbox" [(ngModel)]="domicilio" name="dom" /><span class="opcion-texto">Domicilio</span></label>
+      <label class="opcion"><input type="checkbox" [(ngModel)]="recoge" name="rec" /><span class="opcion-texto">Recoge en el comercio</span></label>
+    </fieldset>
+
+    <fieldset class="grupo" *ngIf="esPedido">
+      <legend class="etiqueta">Medios de pago (sin marcar = todos los del canal)</legend>
+      <label class="opcion" *ngFor="let m of opciones.medios">
+        <input type="checkbox" [checked]="medios.has(m.paymentMethodId)" (change)="alternarMedio(m.paymentMethodId, $any($event.target).checked)" />
+        <span class="opcion-texto">{{ m.nombre }} <em class="tipo-medio">{{ m.tipo === 'online' ? 'en línea' : m.tipo === 'contra_entrega' ? 'contra entrega' : 'manual' }}</em></span>
+      </label>
+    </fieldset>
+
+    <div class="doble">
+      <label class="campo"><span class="etiqueta">Existencias</span>
+        <select class="entrada" [(ngModel)]="stockModo" name="stock">
+          <option value="ocultar-agotados">Ocultar agotados</option>
+          <option value="disponible">Mostrar «Disponible» o «Agotado»</option>
+          <option value="unidades">Mostrar unidades</option>
+        </select>
+      </label>
+      <label class="campo"><span class="etiqueta">Inicia el</span>
+        <input class="entrada" type="date" [(ngModel)]="inicia" name="inicia" />
+        <span class="ayuda">Antes de esa fecha el link muestra «aún no disponible». El vencimiento se cambia en Datos.</span>
+      </label>
+    </div>
+    <label class="opcion" *ngIf="esPedido"><input type="checkbox" [(ngModel)]="sinInventario" name="sininv" /><span class="opcion-texto">Vender aunque no haya existencias registradas</span></label>
+    <label class="opcion"><input type="checkbox" [(ngModel)]="colecciones" name="colecciones" /><span class="opcion-texto">Mostrar colecciones automáticas: Nuevos (últimos 30 días), Ofertas (con precio tachado) y Más vendidos (últimos 30 días)</span></label>
+    <label class="opcion" *ngIf="esPedido"><input type="checkbox" [(ngModel)]="repartoVendedores" name="reparto" /><span class="opcion-texto">Repartir por turnos entre tus comerciales los pedidos que llegan sin comercial</span></label>
+
+    <div class="doble">
+      <label class="campo"><span class="etiqueta">WhatsApp del comercio</span>
+        <input class="entrada" type="tel" [(ngModel)]="whatsapp" name="wa" placeholder="57300…" maxlength="20" />
+      </label>
+      <label class="campo"><span class="etiqueta">Comercial que atiende</span>
+        <select class="entrada" [(ngModel)]="sellerId" name="seller">
+          <option value="">Sin asignar</option>
+          <option *ngFor="let v of opciones.vendedores" [value]="v.email">{{ v.nombre }}</option>
+        </select>
+      </label>
+    </div>
+    <label class="campo"><span class="etiqueta">Mensaje al compartir por WhatsApp</span>
+      <textarea class="entrada" rows="2" maxlength="500" [(ngModel)]="mensajeWhatsapp" name="msg" placeholder="Hola, te comparto nuestro catálogo…"></textarea>
+    </label>
+    <div class="doble">
+      <label class="campo"><span class="etiqueta">Enlace corto</span>
+        <input class="entrada" type="text" [(ngModel)]="slug" name="slug" maxlength="40" placeholder="mi-catalogo" />
+        <span class="ayuda">Letras, números y guiones. El link largo sigue funcionando.</span>
+      </label>
+      <label class="campo" *ngIf="esPedido"><span class="etiqueta">Horas que se aparta el stock al pre-aprobar</span>
+        <input class="entrada" type="number" min="1" max="168" [(ngModel)]="reservaHoras" name="reserva" placeholder="24" />
+        <span class="ayuda">Si no llega el pago en ese tiempo, el pedido vuelve a pendiente y el stock queda libre.</span>
+      </label>
+    </div>
+
+    <div class="doble" *ngIf="esPedido">
+      <label class="campo"><span class="etiqueta">Mostrar «Desde $X/mes» desde (COP)</span>
+        <input class="entrada" type="number" min="50000" step="10000" [(ngModel)]="cuotasDesde" name="cuotasdesde" placeholder="200000" />
+        <span class="ayuda">Solo sale si tienes Addi o Wompi encendido para el catálogo por link en Configuración → Pagos.</span>
+      </label>
+      <label class="campo"><span class="etiqueta">Cuotas de referencia</span>
+        <input class="entrada" type="number" min="2" max="36" [(ngModel)]="cuotasMeses" name="cuotasmeses" placeholder="12" />
+        <span class="ayuda">Es el precio dividido en estas cuotas, solo como referencia: la cuota final la define el medio de pago.</span>
+      </label>
+    </div>
+
+    <div class="cfg-acciones">
+      <button type="button" class="cfg-btn" [disabled]="guardando" (click)="guardar()">{{ guardando ? 'Guardando…' : 'Guardar ajustes' }}</button>
+    </div>
+  </div>
+</section>
+
+<app-selector-productos
+  *ngIf="eligiendoExcluidos"
+  [seleccionados]="excluidos"
+  [maximo]="400"
+  subtitulo="Los productos que elijas no saldrán en este catálogo."
+  tituloElegidos="Excluidos de este catálogo"
+  (confirmar)="excluidosElegidos($event)"
+  (cerrar)="eligiendoExcluidos = false"
+></app-selector-productos>

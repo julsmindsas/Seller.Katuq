@@ -4,6 +4,7 @@ import { SitiosListaComponent } from "./lista/sitios-lista.component";
 import { SitioEditorComponent } from "./editor/sitio-editor.component";
 import { LeadsLandingComponent } from "./leads/leads-landing.component";
 import { LeadsLandingGuard } from "./leads/leads-landing.guard";
+import { RastreoSeoComponent } from "./rastreo/rastreo-seo.component";
 
 const routes: Routes = [
   { path: "", component: SitiosListaComponent },
@@ -13,6 +14,8 @@ const routes: Routes = [
   { path: "landings", component: SitiosListaComponent, data: { tipo: "landing" } },
   // D-633 (fase 1): bandeja de leads de las landings. Solo con la bandera landingsV2 (LeadsLandingGuard).
   { path: "leads", component: LeadsLandingComponent, canActivate: [LeadsLandingGuard], data: { title: "Leads de landing" } },
+  // Tickets 1399 y 1397: rastreo por comercio, resultados de campañas y SEO/IA. Va ANTES de editor/:id.
+  { path: "rastreo", component: RastreoSeoComponent, data: { title: "Rastreo y SEO" } },
   // Ticket 1220: sin el botón flotante de Opttia, que tapaba la vista previa (el editor tiene "Con IA").
   { path: "editor/:id", component: SitioEditorComponent, data: { hideFloatingAssistant: true } },
 ];

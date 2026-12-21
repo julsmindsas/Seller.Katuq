@@ -1,0 +1,41 @@
+<!-- Pestaña «Suscripción» del producto (ticket 1235). -->
+<div class="ps">
+  <p class="ps__texto">Véndelo por suscripción: en tu tienda aparece «Desde $X/mes» y «Ver planes». El comprador entra con su correo, paga el primer período y las renovaciones se crean solas cada mes o cada año, con su enlace de pago. Él las pausa o cancela desde Mi cuenta.</p>
+
+  <label class="ps__marca">
+    <input type="checkbox" [(ngModel)]="activa" (ngModelChange)="alMarcar()" [disabled]="!productoId">
+    <span class="ps__marca-t">Vender este producto como suscripción</span>
+  </label>
+  <p class="ps__ayuda" *ngIf="!productoId">Guarda el producto primero para poder agregarle planes.</p>
+
+  <ng-container *ngIf="activa">
+    <section class="ps__plan" *ngFor="let p of planes; let i = index; trackBy: trackIdx">
+      <div class="ps__fila">
+        <label class="ps__campo">
+          <span class="ps__etiqueta">Nombre del plan</span>
+          <input class="ps__input" type="text" maxlength="40" placeholder="Mensual" [(ngModel)]="p.nombre">
+        </label>
+        <label class="ps__campo">
+          <span class="ps__etiqueta">Se cobra</span>
+          <select class="ps__input" [(ngModel)]="p.frecuencia">
+            <option value="mensual">Cada mes</option>
+            <option value="anual">Cada año</option>
+          </select>
+        </label>
+        <label class="ps__campo">
+          <span class="ps__etiqueta">Precio de cada período (con IVA)</span>
+          <input class="ps__input" type="number" min="1" inputmode="numeric" placeholder="30000" [(ngModel)]="p.precio">
+        </label>
+      </div>
+      <label class="ps__campo">
+        <span class="ps__etiqueta">Qué incluye (una cosa por línea, máximo 8)</span>
+        <textarea class="ps__input ps__input--area" rows="3" [(ngModel)]="p.incluyeTexto" placeholder="Envío gratis&#10;Soporte por WhatsApp"></textarea>
+      </label>
+      <button type="button" class="ps__btn ps__btn--sec" (click)="quitar(i)">Quitar este plan</button>
+    </section>
+    <button type="button" class="ps__btn ps__btn--sec" *ngIf="planes.length < maxPlanes" (click)="agregar()">Agregar otro plan</button>
+  </ng-container>
+
+  <div class="ps__aviso" [class.ps__aviso--error]="avisoError" role="status" *ngIf="aviso">{{ aviso }}</div>
+  <button type="button" class="ps__btn" [disabled]="!productoId || guardando" (click)="guardar()">{{ guardando ? 'Guardando…' : 'Guardar suscripción' }}</button>
+</div>

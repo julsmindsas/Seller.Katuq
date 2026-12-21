@@ -10,6 +10,7 @@ import { NotificationStatus } from '../../services/notifications/notification.ty
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { SubscriptionService } from '../../services/subscription.service';
+import { ContadorCatalogosService } from '../../services/contador-catalogos.service';
 import { FilaMenu, ResultadoBusqueda, SeccionVista, buscarEntradas, construirVistaMenu, hasNewChild as tieneHijoNuevo, insigniaVigente, marcarNovedadVista, rutaNormalizada } from './menu-vista';
 import {
   FavoritoGuardado, FavoritoVista, agregarFavorito, cargarFavoritos, esFavorito, guardarFavoritos, quitarFavorito, resolverFavoritos
@@ -118,6 +119,13 @@ export class SidebarComponent implements OnInit, OnDestroy, AfterViewInit {
   private menuKeys = new WeakMap<Menu, string>();
   private nextMenuKey = 0;
 
+  /** Ticket 1395: pedidos de catálogo por link que esperan pre-aprobación (insignia de «Catálogo por link»). */
+  public pendientesCatalogos = 0;
+  public esRutaCatalogos(ruta?: string): boolean { return !!ruta && rutaNormalizada(ruta) === 'cotizaciones/catalogos'; }
+  private tieneRuta(items: Menu[] | null | undefined, ruta: string): boolean {
+    return (items || []).some((m) => rutaNormalizada(m.path || '') === ruta || this.tieneRuta(m.children, ruta));
+  }
+
   // Propiedades para notificaciones
   public unreadNotificationCount: number = 0;
   public hasNewNotifications: boolean = false;
@@ -147,12 +155,16 @@ export class SidebarComponent implements OnInit, OnDestroy, AfterViewInit {
     private notificationManager: NotificationManagerService,
     private subscriptionService: SubscriptionService,
     private cdr: ChangeDetectorRef,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private contadorCatalogos: ContadorCatalogosService
   ) {
     this.novedadesVistas = this.leerNovedadesVistas();
+    // Ticket 1395 (E7.1): insignia con el número de pedidos de catálogo por pre-aprobar.
+    this.contadorCatalogos.pendientes$.pipe(takeUntil(this.destroy$)).subscribe((n) => { this.pendientesCatalogos = n; this.cdr.markForCheck(); });
     // Procesar items del menú en secciones cada vez que cambian
     this.navServices.items.pipe(takeUntil(this.destroy$)).subscribe(menuItems => {
       this.processMenuItems(menuItems);
+      if (this.tieneRuta(menuItems, 'cotizaciones/catalogos')) this.contadorCatalogos.iniciar();
     });
 
     // Marcar el item activo según la ruta — UNA sola suscripción

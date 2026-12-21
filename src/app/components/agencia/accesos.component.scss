@@ -1,0 +1,21 @@
+@import '../../shared/styles/config-pagina';
+@include config-pagina;
+
+// Sin clases con "p-"; todo span con texto trae color y tamaño propios.
+.ac-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 16px; align-items: start; }
+.ac-form .cfg-form__pie, .ac-form .ac-check { grid-column: 1 / -1; }
+.ac-campo { width: 100%; padding: 9px 12px; border: 1px solid #e4e0f5; border-radius: 11px; background: #fff; color: #211f3a; font-size: 0.95rem;
+  &:focus-visible { outline: 3px solid #7c5cff !important; }
+  &--corto { width: auto; min-width: 180px; }
+}
+.ac-ayuda { color: #6b6685; font-size: 0.85rem; letter-spacing: normal; }
+.ac-check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.ac-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.ac-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.ac-fila__datos { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; flex: 1 1 240px; min-width: 0; }
+.ac-fila__controles { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.ac-correo { color: #211f3a; font-size: 0.98rem; font-weight: 700; word-break: break-all; }
+.ac-actividad { flex: 1 1 100%; border-top: 1px solid #f1eefb; padding-top: 10px; }
+.ac-eventos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow: auto; }
+.ac-evento { color: #211f3a; font-size: 0.9rem; font-weight: 600; }
+@media (max-width: 480px) { .ac-campo--corto { width: 100%; } }

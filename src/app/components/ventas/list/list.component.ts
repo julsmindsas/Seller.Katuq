@@ -108,6 +108,7 @@ import { diaColombia } from "./acciones-pedido/acciones-pedido.dia";
 import { sugerencia } from "./acciones-pedido/acciones-pedido.sugerencia";
 import { OrderActionsService } from "../../../shared/services/ventas/order-actions.service";
 import { CambiarClientePedidoComponent } from "./cambiar-cliente/cambiar-cliente-pedido.component";
+import { SuscripcionPedidoComponent } from "../suscripciones/suscripcion-pedido.component";
 import { CambiarClientePedidoService } from "./cambiar-cliente/cambiar-cliente-pedido.service";
 
 /** Estados en los que el pedido ya salió de la bodega (ticket 1318). */
@@ -1005,6 +1006,8 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       // D-624 (ticket 1473): en la vista de Producción valen `false` y `""`, y el modal no cambia.
       despachoRapido: ofreceDespachoRapido,
       despachoRapidoMotivo: ofreceDespachoRapido ? this.motivoSinDespachoRapido(pedido) : "",
+      // Tickets 1230 y 1235: Suscripción, para quien gestiona pedidos; el servidor vuelve a exigir el rol.
+      suscripcion: this.rolPuedeSuscribir(),
     };
   }
 
@@ -1023,6 +1026,27 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /** D-624 (ticket 1473): abre Envíos con la ventana «Generar orden de envío» y este pedido ya cargado. */
+  /** Tickets 1230 y 1235: Administrador, Vendedor o Tesorero (los mismos roles que el servidor deja crear suscripciones). */
+  rolPuedeSuscribir(): boolean {
+    const rol = String(this.UserLogged?.rol || "").toLowerCase();
+    return rol.includes("admin") || rol.includes("vendedor") || rol.includes("tesorero");
+  }
+
+  /** Tickets 1230 y 1235: abre «Suscripción» con este pedido; al crearla, avisa y ofrece ir a la pantalla de suscripciones. */
+  abrirSuscripcion(pedido: Pedido): void {
+    if (!pedido) return;
+    const ref = this.modalService.open(SuscripcionPedidoComponent, { size: "lg", centered: true, scrollable: false, backdrop: "static", keyboard: false });
+    ref.componentInstance.pedido = pedido;
+    ref.result.then(
+      (r: any) => {
+        if (!r?.creada) return;
+        this.toastrService.success(`Programamos ${r.suscripcion?.fechas?.length || ""} entregas del pedido ${(pedido as any).nroPedido || ""}`.replace("  ", " "), "Suscripción creada");
+        this.routerDespacho.navigate(["/ventas/suscripciones"]);
+      },
+      () => { /* se cerró sin crear nada */ },
+    );
+  }
+
   abrirDespachoRapido(pedido: Pedido): void {
     if (!pedido) return;
     this.modalService.dismissAll();
@@ -6177,6 +6201,8 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       o.fuente,
       o.campana ? `${this.translate.instant("ventas.origenCampana.campana")} ${o.campana}` : "",
       o.anuncio ? `${this.translate.instant("ventas.origenCampana.anuncio")} ${o.anuncio}` : "",
+      o.variante ? `${this.translate.instant("ventas.origenCampana.variante")} ${o.variante}` : "",
+      o.vendedor ? `${this.translate.instant("ventas.origenCampana.vendedor")} ${o.vendedor}` : "",
     ].filter(Boolean).join(" · ");
   }
 

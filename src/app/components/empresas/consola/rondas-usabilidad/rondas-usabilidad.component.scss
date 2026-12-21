@@ -1,0 +1,31 @@
+// Ticket 1251. Tema canónico (D-131): plano, acento #5F3FE0. Sin clases con "p-"; todo span con texto trae color propio.
+.ru { display: flex; flex-direction: column; gap: 14px; margin-top: 28px; padding-top: 20px; border-top: 1px solid #e4e0f5; }
+.ru__titulo { margin: 0 0 4px; font-weight: 800; color: #211f3a; }
+.ru__sub { margin: 0; color: #6b6685; font-size: 0.9rem; max-width: 720px; letter-spacing: normal; }
+.ru__fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.ru__form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; max-width: 560px; }
+.ru__label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6b6685; }
+.ru__campo { padding: 8px 12px; border: 1px solid #e4e0f5; border-radius: 11px; background: #fff; color: #211f3a; font-size: 0.92rem; font-family: inherit; max-width: 100%;
+  &--corto { width: auto; }
+  &:focus-visible { outline: 3px solid #7c5cff !important; } }
+.ru__btn { padding: 8px 14px; border: 1px solid #e4e0f5; border-radius: 11px; background: #fff; color: #211f3a; font-weight: 600; cursor: pointer;
+  &--principal { background: #5f3fe0; border-color: #5f3fe0; color: #fff; align-self: flex-start; }
+  &:disabled { opacity: 0.55; cursor: default; }
+  &:focus-visible { outline: 3px solid #7c5cff !important; } }
+.ru__error { margin: 0; padding: 10px 12px; border-radius: 11px; background: #fdecec; color: #c62828; letter-spacing: normal; }
+.ru__kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.ru__kpi, .ru__cuadro { background: #fff; border: 1px solid #e4e0f5; border-radius: 16px; padding: 14px 16px; min-width: 0; }
+.ru__kpi-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6b6685; }
+.ru__kpi-valor { font-size: clamp(1.2rem, 5vw, 1.6rem); font-weight: 800; color: #211f3a; margin-top: 4px; }
+.ru__nota { color: #6b6685; font-size: 0.8rem; letter-spacing: normal; }
+.ru__negrita { color: #211f3a; font-size: 0.92rem; font-weight: 700; }
+.ru__lista { margin: 6px 0 0; padding-left: 18px; color: #211f3a; font-size: 0.9rem; li { margin: 3px 0; } }
+.ru__dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.ru__chip { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 0.7rem; font-weight: 700; background: #eceaf6; color: #4b4668; text-transform: uppercase;
+  &--media { background: #ffe7b3; color: #8a5a00; }
+  &--alta { background: #f9c9c9; color: #a12020; } }
+.ru__enlace { background: none; border: 0; padding: 0; color: #5f3fe0; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+.ru__tabla-envoltura { overflow-x: auto; }
+.ru__tabla { width: 100%; border-collapse: collapse; font-size: 0.88rem; color: #211f3a;
+  th { text-align: left; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: #6b6685; padding: 8px 10px; border-bottom: 1px solid #e4e0f5; }
+  td { padding: 8px 10px; border-bottom: 1px solid #f1eefb; } }

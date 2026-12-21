@@ -389,6 +389,12 @@ body.dark-only .velo {
     color: var(--kb-danger);
     background: var(--kb-danger-wash);
   }
+
+  // Ticket 1253: alguien pidió aprobación y falta resolverla.
+  &--aprobacion {
+    color: var(--kb-warn);
+    background: var(--kb-warn-wash);
+  }
 }
 
 .enlace {
@@ -1098,3 +1104,15 @@ body.dark-only .velo {
   pointer-events: none;
 }
 .vista-creacion__nota { font-size: 12px; color: var(--sl-nota); }
+
+/* Ticket 1398 (E4.7): campaña con KAI. Plano, fondo lila y acento #5F3FE0. */
+.kai-campana { background: #F4F1FF; border: 1px solid #DDD5FF; border-radius: 16px; padding: 18px; margin: 0 0 18px; display: grid; gap: 10px; }
+.kai-campana__titulo { margin: 0; font-size: 16px; font-weight: 700; color: #211F3A; letter-spacing: normal; }
+.kai-campana__nota { margin: 0; font-size: 13px; color: #6E6A8C; letter-spacing: normal; }
+.kai-campana__campo { display: grid; gap: 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; color: #6E6A8C; letter-spacing: normal; }
+.kai-campana__campo textarea { width: 100%; border: 1px solid #DDD5FF; border-radius: 11px; padding: 10px 12px; font: inherit; font-size: 14px; text-transform: none; color: #211F3A; background: #fff; }
+.kai-campana__propuesta { background: #fff; border-radius: 11px; padding: 14px; display: grid; gap: 6px; }
+.kai-campana__propuesta p { margin: 0; font-size: 14px; color: #211F3A; letter-spacing: normal; }
+.kai-campana__etiqueta { font-size: 12px !important; font-weight: 600; text-transform: uppercase; color: #6E6A8C !important; }
+.kai-campana__opcion { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: #211F3A; }
+.kai-campana__utm code { font-size: 12px; word-break: break-all; }

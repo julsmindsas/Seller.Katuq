@@ -1,3 +1,4 @@
+import { CanalesCatalogoService } from './canales-catalogo.service';
 import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { DatatableComponent, ColumnMode } from "@swimlane/ngx-datatable";
 import { MaestroService } from '../../shared/services/maestros/maestro.service';
@@ -496,7 +497,8 @@ export class ProductosComponent implements OnInit, OnDestroy {
     private atributos: CatalogAttributesService,
     private translate: TranslateService,
     // Ticket 1733: proveedores de Compras para el filtro y las columnas del Excel.
-    private inventarioService: InventarioService
+    private inventarioService: InventarioService,
+    private canalesCatalogo: CanalesCatalogoService
   ) { }
 
   // ---- F5-30: «Traer mi tienda» (solo con la bandera storeMigrationImport) ----
@@ -1608,6 +1610,20 @@ export class ProductosComponent implements OnInit, OnDestroy {
       this.selectedIds.add(id);
       this.selectedProductos = [...this.selectedProductos, row];
     }
+  }
+
+  /** Ticket 1389 (E1.16): «Catálogo web» y «Catálogo por link» de los productos seleccionados. */
+  async catalogosMasivo(): Promise<void> {
+    const n = this.selectedProductos.length;
+    if (n === 0) return;
+    const ids = this.selectedProductos.map(p => this.rowId(p)).filter(Boolean);
+    const canales = await this.canalesCatalogo.editarMasivo(
+      { cds: ids }, `${n} producto${n !== 1 ? 's' : ''} seleccionado${n !== 1 ? 's' : ''}.`,
+      (ok, texto) => (ok ? this.toastr.success(texto, 'Listo') : this.toastr.error(texto, 'Catálogos')),
+    );
+    if (!canales) return;
+    this.rows = this.rows.map(r => (this.selectedIds.has(this.rowId(r)) ? { ...r, canalesCatalogo: { ...(r.canalesCatalogo || {}), ...canales } } : r));
+    this.temp = [...this.rows];
   }
 
   async accionMasiva(accion: 'activar' | 'desactivar' | 'disponible' | 'agotado' | 'eliminar'): Promise<void> {

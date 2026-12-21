@@ -1,0 +1,40 @@
+<div class="cfg-pagina">
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">Agencia</span>
+      <h1 class="cfg-titulo">Mis comercios</h1>
+      <p class="cfg-sub">Los comercios que te dieron acceso a sus sitios web. Cada comercio decide qué puedes hacer y puede retirarte el acceso cuando quiera.</p>
+    </div>
+  </header>
+
+  <div class="cfg-aviso cfg-aviso--warn" *ngIf="!habilitado && !cargando">
+    El acceso de agencia no está disponible por ahora.
+  </div>
+  <div class="cfg-aviso cfg-aviso--error" *ngIf="error">{{ error }}</div>
+  <p class="mc-texto" *ngIf="cargando">Cargando tus comercios…</p>
+
+  <section class="cfg-card mc-vacio" *ngIf="habilitado && !cargando && !error && !filas.length">
+    <strong class="mc-nombre">Todavía no tienes comercios</strong>
+    <span class="mc-texto">Cuando un comercio te invite, aparece aquí. La invitación llega a tu correo.</span>
+  </section>
+
+  <ul class="mc-lista" *ngIf="filas.length">
+    <li class="cfg-card mc-fila" *ngFor="let f of filas">
+      <img *ngIf="f.comercio.logo" class="mc-logo" [src]="f.comercio.logo" alt="" />
+      <span *ngIf="!f.comercio.logo" class="mc-logo mc-logo--vacio">{{ (f.comercio.nombre || '?').charAt(0).toUpperCase() }}</span>
+      <div class="mc-datos">
+        <strong class="mc-nombre">{{ f.comercio.nombre }}</strong>
+        <span class="mc-texto">{{ rol(f.role) }}<ng-container *ngIf="f.permissions?.measurement"> · puede ver la medición</ng-container></span>
+        <span class="mc-texto" *ngIf="f.status === 'active' && f.expiresAt">Acceso hasta el {{ f.expiresAt | date:'dd/MM/yyyy' }}</span>
+        <span class="mc-texto" *ngIf="f.status === 'invited'">Invitación pendiente, vence el {{ f.inviteExpiresAt | date:'dd/MM/yyyy' }}</span>
+      </div>
+      <div class="mc-acciones">
+        <ng-container *ngIf="f.status === 'invited'">
+          <button type="button" class="cfg-btn" [disabled]="ocupado === f.id" (click)="aceptar(f)">Aceptar</button>
+          <button type="button" class="cfg-btn cfg-btn--sec" [disabled]="ocupado === f.id" (click)="rechazar(f)">Rechazar</button>
+        </ng-container>
+        <button *ngIf="f.status === 'active'" type="button" class="cfg-btn" [disabled]="ocupado === f.id" (click)="entrar(f)">Entrar a sus sitios</button>
+      </div>
+    </li>
+  </ul>
+</div>

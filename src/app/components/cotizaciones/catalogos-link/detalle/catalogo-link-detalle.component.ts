@@ -5,11 +5,12 @@ import { ToastrService } from "ngx-toastr";
 import Swal from "sweetalert2";
 import { CatalogosLinkService } from "../catalogos-link.service";
 import { SitiosService } from "../../../sitios/sitios.service";
-import { CatalogoLink, EstadoCatalogo, MAX_PRODUCTOS_CATALOGO, ProductoVitrina } from "../catalogo-link.modelos";
+import { CatalogoLink, EstadoCatalogo, MAX_PRODUCTOS_CATALOGO, ProductoVitrina, TEMAS_LINK } from "../catalogo-link.modelos";
 import {
   ETIQUETA_ESTADO,
   armarLink,
   cambiosCatalogo,
+  cambiosPresentacion,
   catalogoVencido,
   datosParaDuplicar,
   diaLocal,
@@ -51,6 +52,19 @@ export class CatalogoLinkDetalleComponent implements OnInit, OnDestroy {
   descripcion = "";
   vence = "";
   productoIds: string[] = [];
+  /** KCAT-E5: tema y modo elegidos ("" = como siempre). */
+  tema = "";
+  modo = "";
+  readonly temas = TEMAS_LINK;
+  readonly modos = [
+    { id: "", nombre: "Como está" },
+    { id: "auto", nombre: "Automático (según el tamaño)" },
+    { id: "single", nombre: "Un solo producto" },
+    { id: "few", nombre: "Pocos productos" },
+    { id: "few_categories", nombre: "Pocas categorías" },
+    { id: "many_categories", nombre: "Muchas categorías" },
+    { id: "many_products", nombre: "Muchos productos" },
+  ];
   /** Productos para pintar, en el orden de `productoIds`. */
   productos: ProductoVitrina[] = [];
   resolviendoProductos = false;
@@ -113,11 +127,53 @@ export class CatalogoLinkDetalleComponent implements OnInit, OnDestroy {
     });
   }
 
+  // ── KCAT-E4 (ticket 1393): KAI toma pedidos y «Redactar con KAI» ──────────────────────────────
+
+  redactando = false;
+  guardandoKai = false;
+
+  /** Pide una sugerencia de descripción a KAI; queda en el campo para editarla antes de guardar. */
+  redactarDescripcion(): void {
+    if (this.redactando) return;
+    this.redactando = true;
+    this.sitios.redactar("descripcion_catalogo", { catalogo: this.nombre.trim(), instruccion: this.descripcion.trim() }).subscribe({
+      next: (r) => {
+        this.descripcion = r.data.texto;
+        this.redactando = false;
+        this.toastr.info("Revisa el texto y edítalo si quieres. Se guarda cuando pulses Guardar.");
+      },
+      error: (err) => {
+        this.redactando = false;
+        this.toastr.error(mensajeDeError(err, "KAI no pudo redactar ahora. Intenta de nuevo."));
+      },
+    });
+  }
+
+  /** Enciende o apaga «KAI toma pedidos» de inmediato (no espera al botón Guardar del formulario). */
+  alternarKai(): void {
+    if (!this.catalogo || this.guardandoKai) return;
+    const encender = this.catalogo.kaiPedidos !== true;
+    this.guardandoKai = true;
+    this.service.editar(this.catalogo.id, { kaiPedidos: encender }).subscribe({
+      next: () => {
+        this.guardandoKai = false;
+        if (this.catalogo) this.catalogo = { ...this.catalogo, kaiPedidos: encender || undefined };
+        this.toastr.success(encender ? "KAI ya puede tomar pedidos en este catálogo." : "KAI dejó de tomar pedidos en este catálogo.");
+      },
+      error: (err) => {
+        this.guardandoKai = false;
+        this.toastr.error(mensajeDeError(err, "No pudimos cambiarlo. Intenta de nuevo."));
+      },
+    });
+  }
+
   private llenarFormulario(cat: CatalogoLink | null): void {
     this.nombre = cat?.nombre || "";
     this.descripcion = cat?.descripcion || "";
     this.vence = diaLocal(cat?.fechaVencimiento);
     this.productoIds = [...(cat?.productoIds || [])];
+    this.tema = cat?.tema || "";
+    this.modo = cat?.modoPresentacion || "";
     this.productos = this.ordenar(cat?.productos || [], this.productoIds);
   }
 
@@ -353,12 +409,15 @@ export class CatalogoLinkDetalleComponent implements OnInit, OnDestroy {
 
   private get cambios() {
     if (!this.catalogo) return {};
-    return cambiosCatalogo(this.catalogo, {
-      nombre: this.nombre,
-      descripcion: this.descripcion,
-      fechaVencimiento: finDelDia(this.vence),
-      productoIds: this.productoIds,
-    });
+    return {
+      ...cambiosCatalogo(this.catalogo, {
+        nombre: this.nombre,
+        descripcion: this.descripcion,
+        fechaVencimiento: finDelDia(this.vence),
+        productoIds: this.productoIds,
+      }),
+      ...cambiosPresentacion(this.catalogo, this.tema, this.modo),
+    };
   }
 
   get hayCambios(): boolean {
@@ -380,6 +439,8 @@ export class CatalogoLinkDetalleComponent implements OnInit, OnDestroy {
           descripcion: this.descripcion.trim(),
           fechaVencimiento: finDelDia(this.vence),
           productoIds: this.productoIds,
+          ...(this.tema ? { tema: this.tema as any } : {}),
+          ...(this.modo ? { modoPresentacion: this.modo } : {}),
         })
         .subscribe({
           next: (res) => {

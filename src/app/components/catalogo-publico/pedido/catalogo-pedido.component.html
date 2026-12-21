@@ -1,0 +1,274 @@
+<div class="kc" [style.--kc-acento]="info.colores?.primario || '#5F3FE0'">
+  <!-- Ticket 1389 (E1.8): banner del comercio (1200 × 400), solo si lo subió. -->
+  <img class="kc-banner" *ngIf="info.tienda.banner" [src]="info.tienda.banner" [alt]="info.tienda.nombre" />
+  <header class="kc-cabeza">
+    <div class="kc-marca">
+      <img *ngIf="info.tienda.logo" class="kc-logo" [src]="info.tienda.logo" [alt]="info.tienda.nombre" />
+      <div class="kc-marca-textos">
+        <span class="kc-tienda">{{ info.tienda.nombre }}</span>
+        <h1 class="kc-titulo">{{ info.nombre }}</h1>
+      </div>
+    </div>
+    <button type="button" class="kc-btn kc-btn--sec" (click)="vista = 'carrito'; revalidar()" *ngIf="vista === 'catalogo'">
+      Carrito <span class="kc-contador" *ngIf="unidades">{{ unidades }}</span>
+    </button>
+  </header>
+
+  <!-- ═══ Catálogo ═══ -->
+  <ng-container *ngIf="vista === 'catalogo'">
+    <p class="kc-aviso kc-aviso--info" *ngIf="avisoListo"><span class="kc-aviso-texto">{{ avisoListo }}</span></p>
+    <p class="kc-desc" *ngIf="info.descripcion">{{ info.descripcion }}</p>
+    <!-- Ticket 1389 (E1.8): horario y redes del comercio, solo lo que dejó escrito. -->
+    <p class="kc-contacto" *ngIf="info.tienda.horario || info.tienda.redes?.length">
+      <span class="kc-contacto-texto" *ngIf="info.tienda.horario">Horario: {{ info.tienda.horario }}</span>
+      <a class="kc-enlace" *ngFor="let r of info.tienda.redes" [href]="r.url" target="_blank" rel="noopener noreferrer">{{ r.nombre }}</a>
+    </p>
+
+    <div class="kc-aviso kc-aviso--info" *ngIf="ultimoPedido">
+      <span class="kc-aviso-texto">Tienes un pedido reciente: {{ ultimoPedido.nro }}.</span>
+      <button type="button" class="kc-enlace" (click)="verMiPedido()">Ver estado</button>
+    </div>
+    <div class="kc-aviso kc-aviso--info" *ngIf="ultimaCompra.length && !lineas.length">
+      <span class="kc-aviso-texto">¿Quieres repetir tu último pedido?</span>
+      <button type="button" class="kc-enlace" (click)="repetirUltimaCompra()">Repetir pedido</button>
+    </div>
+
+    <div class="kc-filtros">
+      <input class="kc-entrada" type="search" placeholder="Buscar por nombre o referencia" [(ngModel)]="q" (ngModelChange)="buscarConRetraso()" aria-label="Buscar productos" />
+      <select class="kc-entrada" [(ngModel)]="orden" (ngModelChange)="filtrar()" aria-label="Ordenar">
+        <option value="destacado">Destacados</option>
+        <option value="precio-asc">Menor precio</option>
+        <option value="precio-desc">Mayor precio</option>
+        <option value="nombre">Nombre</option>
+      </select>
+      <select class="kc-entrada" [(ngModel)]="exposicion" (ngModelChange)="filtrar()" aria-label="Filtrar por">
+        <option value="">Todos</option>
+        <option value="oferta">En oferta</option>
+        <option value="nuevo">Nuevos</option>
+        <option value="enviogratis">Envío gratis</option>
+        <option value="masvendido">Más vendidos</option>
+      </select>
+    </div>
+    <div class="kc-opciones">
+      <label class="kc-check"><input type="checkbox" [(ngModel)]="soloStock" (ngModelChange)="filtrar()" /><span class="kc-check-texto">Solo con existencias</span></label>
+      <label class="kc-check" *ngIf="favoritos.size"><input type="checkbox" [(ngModel)]="soloFavoritos" /><span class="kc-check-texto">Mis favoritos</span></label>
+      <label class="kc-check" *ngIf="hayIva"><input type="checkbox" [(ngModel)]="sinIva" /><span class="kc-check-texto">Ver precios sin IVA</span></label>
+    </div>
+    <div class="kc-categorias" *ngIf="categorias.length">
+      <button type="button" class="kc-cat" [class.kc-cat--on]="!categoria" (click)="elegirCategoria('')">Todas</button>
+      <ng-container *ngFor="let c of categorias">
+        <button type="button" class="kc-cat" [class.kc-cat--on]="categoria === c.clave" (click)="elegirCategoria(c.clave)"><img class="kc-cat-img" *ngIf="c.imagen" [src]="c.imagen" alt="" loading="lazy" />{{ c.nombre }} ({{ c.cantidad }})</button>
+        <button type="button" class="kc-cat" *ngFor="let h of c.hijos" [class.kc-cat--on]="categoria === h.clave" (click)="elegirCategoria(h.clave)">{{ h.nombre }} ({{ h.cantidad }})</button>
+      </ng-container>
+    </div>
+
+    <p class="kc-aviso kc-aviso--error" *ngIf="error"><span class="kc-aviso-texto">{{ error }}</span><button type="button" class="kc-enlace" (click)="cargarProductos()">Reintentar</button></p>
+    <p class="kc-vacio" *ngIf="cargando && !productos.length">Cargando productos…</p>
+    <p class="kc-vacio" *ngIf="!cargando && !error && !visibles.length">No encontramos productos con esos filtros.</p>
+
+    <ul class="kc-grilla" *ngIf="visibles.length">
+      <li class="kc-tarjeta" *ngFor="let p of visibles">
+        <div class="kc-foto">
+          <img *ngIf="p.imagen" [src]="p.imagen" [alt]="p.titulo" loading="lazy" />
+          <span class="kc-foto-vacia" *ngIf="!p.imagen">Sin foto</span>
+          <span class="kc-sello kc-sello--oferta" *ngIf="p.descuentoPorcentaje">-{{ p.descuentoPorcentaje }} %</span>
+          <span class="kc-sello kc-sello--nuevo" *ngIf="!p.descuentoPorcentaje && p.nuevo">Nuevo</span>
+          <button type="button" class="kc-fav" [class.kc-fav--on]="esFavorito(p.productoId)" (click)="alternarFavorito(p.productoId)" [attr.aria-label]="esFavorito(p.productoId) ? 'Quitar de favoritos' : 'Guardar en favoritos'" [attr.aria-pressed]="esFavorito(p.productoId)">♥</button>
+        </div>
+        <button type="button" class="kc-compartir" (click)="compartirProducto(p)" [attr.aria-label]="'Compartir ' + p.titulo + ' por WhatsApp'">Compartir</button>
+        <div class="kc-info">
+          <h2 class="kc-nombre">{{ p.titulo }}</h2>
+          <span class="kc-ref" *ngIf="p.referencia">Ref. {{ p.referencia }}</span>
+          <div class="kc-precios">
+            <span class="kc-precio">{{ moneda(precioDe(p)) }}</span>
+            <span class="kc-antes" *ngIf="p.precioAntes">{{ moneda(p.precioAntes) }}</span>
+          </div>
+          <span class="kc-nota" *ngIf="reglaDe(p)">{{ reglaDe(p) }}</span>
+          <span class="kc-volumen" *ngFor="let v of p.volumen">{{ v.desde }} o más: {{ moneda(v.precioConIva) }} c/u</span>
+          <span class="kc-cuota" *ngIf="p.cuota" [title]="'Valor de referencia: precio ÷ ' + p.cuota.meses + ' cuotas. La cuota final y los intereses los define ' + p.cuota.proveedores.join(' o ') + '.'">Desde {{ moneda(p.cuota.mensual) }}/mes con {{ p.cuota.proveedores.join(' o ') }}</span>
+          <span class="kc-nota" *ngIf="p.ivaIncluido && !sinIva">IVA incluido</span>
+          <span class="kc-nota" *ngIf="sinIva && p.precioSinIva">Sin IVA</span>
+          <span class="kc-promesa" *ngIf="p.tiempoEntrega">{{ p.tiempoEntrega }}</span>
+          <span class="kc-badge" *ngIf="p.badge" [class.kc-badge--agotado]="p.badge === 'Agotado'">{{ p.badge === 'Quedan pocas' ? 'Quedan pocas unidades' : p.badge }}</span>
+          <span class="kc-etiqueta" *ngFor="let e of p.etiquetas">{{ e }}</span>
+        </div>
+        <button type="button" class="kc-btn" *ngIf="p.disponible" (click)="agregar(p)">
+          {{ cantidadEn(p.productoId) ? 'Agregar otro (' + cantidadEn(p.productoId) + ')' : (minimoDe(p) > 1 ? 'Agregar ' + minimoDe(p) : 'Agregar') }}
+        </button>
+        <ng-container *ngIf="!p.disponible">
+          <span class="kc-nota" *ngIf="yaAvisado(p.productoId)">Te avisaremos cuando llegue.</span>
+          <button type="button" class="kc-btn kc-btn--sec" *ngIf="!yaAvisado(p.productoId)" (click)="abrirAviso(p)">Avísame cuando llegue</button>
+        </ng-container>
+      </li>
+    </ul>
+
+    <!-- E6.4: «Avísame cuando llegue» (consentimiento explícito) -->
+    <div class="kc-hoja" *ngIf="avisoDe" role="dialog" aria-modal="true" aria-labelledby="kc-aviso-tit" (click)="cerrarAviso()">
+      <form class="kc-hoja-cont" (click)="$event.stopPropagation()" (ngSubmit)="enviarAviso()">
+        <h2 class="kc-subtitulo" id="kc-aviso-tit">Avísame cuando llegue</h2>
+        <p class="kc-nota">{{ avisoDe.titulo }} está agotado. Déjanos tu celular o tu correo y te escribimos cuando vuelva a haber.</p>
+        <label class="kc-campo"><span class="kc-etq">Celular o correo</span>
+          <input class="kc-entrada" type="text" name="avisoContacto" maxlength="120" autocomplete="email" [(ngModel)]="avisoContacto" />
+        </label>
+        <label class="kc-check"><input type="checkbox" name="avisoConsiente" [(ngModel)]="avisoConsiente" /><span class="kc-check-texto">Autorizo que me escriban solo para avisarme de este producto.</span></label>
+        <p class="kc-aviso kc-aviso--error" *ngIf="avisoError"><span class="kc-aviso-texto">{{ avisoError }}</span></p>
+        <div class="kc-acciones">
+          <button type="button" class="kc-btn kc-btn--sec" (click)="cerrarAviso()">Cancelar</button>
+          <button type="submit" class="kc-btn" [disabled]="!avisoValido || avisoEnviando">{{ avisoEnviando ? 'Guardando…' : 'Avisarme' }}</button>
+        </div>
+      </form>
+    </div>
+
+    <p class="kc-nota" *ngIf="hayCuotas">«Desde $X/mes» es un valor de referencia (precio ÷ {{ mesesCuotas }} cuotas). La cuota final y los intereses los define el medio de pago al pagar.</p>
+
+    <nav class="kc-paginas" *ngIf="paginas > 1" aria-label="Páginas">
+      <button type="button" class="kc-btn kc-btn--sec" [disabled]="pagina <= 1" (click)="irAPagina(pagina - 1)">Anterior</button>
+      <span class="kc-pagina-actual">{{ pagina }} de {{ paginas }}</span>
+      <button type="button" class="kc-btn kc-btn--sec" [disabled]="pagina >= paginas" (click)="irAPagina(pagina + 1)">Siguiente</button>
+    </nav>
+
+    <div class="kc-barra" *ngIf="unidades">
+      <span class="kc-barra-texto">{{ unidades }} {{ unidades === 1 ? 'producto' : 'productos' }}<ng-container *ngIf="totales"> · {{ moneda(totales.productosConIva) }}</ng-container></span>
+      <button type="button" class="kc-btn" (click)="vista = 'carrito'">Ver carrito</button>
+    </div>
+  </ng-container>
+
+  <!-- ═══ Carrito ═══ -->
+  <section class="kc-panel" *ngIf="vista === 'carrito'">
+    <h2 class="kc-subtitulo">Tu carrito</h2>
+    <p class="kc-vacio" *ngIf="!lineas.length">Tu carrito está vacío.</p>
+    <ul class="kc-lineas" *ngIf="lineas.length">
+      <li class="kc-linea" *ngFor="let l of lineas">
+        <div class="kc-linea-datos">
+          <span class="kc-linea-nombre">{{ l.producto.titulo }}</span>
+          <span class="kc-nota">{{ moneda(precioLinea(l)) }} c/u<ng-container *ngIf="conPrecioPorVolumen(l)"> · precio por volumen</ng-container></span>
+          <span class="kc-nota" *ngIf="reglaDe(l.producto)">{{ reglaDe(l.producto) }}</span>
+        </div>
+        <div class="kc-cantidad">
+          <button type="button" class="kc-mini" (click)="cambiar(l, -1)" aria-label="Quitar uno">−</button>
+          <input class="kc-cant-entrada" type="number" [attr.min]="minimoDe(l.producto)" [step]="pasoDe(l.producto)" max="9999" [value]="l.cantidad" (change)="fijar(l, $any($event.target).value)" aria-label="Cantidad" />
+          <button type="button" class="kc-mini" (click)="cambiar(l, 1)" aria-label="Agregar uno">+</button>
+        </div>
+      </li>
+    </ul>
+    <p class="kc-aviso kc-aviso--warn" *ngFor="let a of avisos"><span class="kc-aviso-texto">{{ a.mensaje }}</span></p>
+    <ng-container *ngTemplateOutlet="resumen"></ng-container>
+    <div class="kc-acciones">
+      <button type="button" class="kc-btn kc-btn--sec" (click)="volverAlCatalogo()">Seguir comprando</button>
+      <button type="button" class="kc-btn kc-btn--sec" *ngIf="lineas.length" (click)="copiarCarrito()">Copiar link del carrito</button>
+      <button type="button" class="kc-btn" *ngIf="lineas.length" [disabled]="validando" (click)="irACheckout()">Continuar</button>
+    </div>
+    <p class="kc-nota" *ngIf="aviso">{{ aviso }}</p>
+  </section>
+
+  <!-- ═══ Checkout en 4 pasos ═══ -->
+  <section class="kc-panel" *ngIf="vista === 'checkout'">
+    <ol class="kc-pasos">
+      <li class="kc-paso" *ngFor="let n of pasos; let i = index" [class.kc-paso--on]="paso === i + 1" [class.kc-paso--hecho]="paso > i + 1">
+        <span class="kc-paso-num">{{ i + 1 }}</span><span class="kc-paso-nombre">{{ n }}</span>
+      </li>
+    </ol>
+
+    <div *ngIf="paso === 1" class="kc-form">
+      <h2 class="kc-subtitulo">Tus datos</h2>
+      <label class="kc-campo"><span class="kc-etq">Nombre completo</span><input class="kc-entrada" type="text" autocomplete="name" maxlength="80" [(ngModel)]="nombre" name="nombre" /></label>
+      <label class="kc-campo"><span class="kc-etq">Celular</span><input class="kc-entrada" type="tel" autocomplete="tel" maxlength="16" [(ngModel)]="telefono" name="tel" /></label>
+      <label class="kc-campo"><span class="kc-etq">Correo electrónico</span><input class="kc-entrada" type="email" autocomplete="email" maxlength="120" [(ngModel)]="email" name="email" /></label>
+      <label class="kc-campo"><span class="kc-etq">Documento o NIT (para tu factura, opcional)</span><input class="kc-entrada" type="text" maxlength="20" [(ngModel)]="documento" name="doc" /></label>
+    </div>
+
+    <div *ngIf="paso === 2" class="kc-form">
+      <h2 class="kc-subtitulo">Revisa tus productos</h2>
+      <ul class="kc-lineas"><li class="kc-linea" *ngFor="let l of lineas"><span class="kc-linea-nombre">{{ l.cantidad }} × {{ l.producto.titulo }}</span><span class="kc-linea-valor">{{ moneda(subtotalLinea(l)) }}</span></li></ul>
+      <p class="kc-aviso kc-aviso--warn" *ngFor="let a of avisos"><span class="kc-aviso-texto">{{ a.mensaje }}</span></p>
+      <p class="kc-aviso kc-aviso--warn" *ngIf="totales && !totales.pedidoMinimo.cumple"><span class="kc-aviso-texto">El pedido mínimo es {{ moneda(totales.pedidoMinimo.requerido) }}. Agrega más productos.</span></p>
+    </div>
+
+    <div *ngIf="paso === 3" class="kc-form">
+      <h2 class="kc-subtitulo">Envío y facturación</h2>
+      <div class="kc-opciones" *ngIf="info.entrega.domicilio && info.entrega.recoge">
+        <label class="kc-check"><input type="radio" name="modo" [checked]="modoEntrega === 'domicilio'" (change)="cambiarEntrega('domicilio')" /><span class="kc-check-texto">Domicilio</span></label>
+        <label class="kc-check"><input type="radio" name="modo" [checked]="modoEntrega === 'recoge'" (change)="cambiarEntrega('recoge')" /><span class="kc-check-texto">Recojo en el comercio</span></label>
+      </div>
+      <ng-container *ngIf="modoEntrega === 'domicilio'">
+        <label class="kc-campo"><span class="kc-etq">Ciudad</span>
+          <select class="kc-entrada" [(ngModel)]="ciudadSel" (ngModelChange)="revalidar()" name="ciudad">
+            <option value="">Elige tu ciudad</option>
+            <option *ngFor="let c of ciudades" [value]="c.cityId + '|' + c.city">{{ c.city }}{{ c.department ? ', ' + c.department : '' }}</option>
+          </select>
+        </label>
+        <p class="kc-nota" *ngIf="!ciudades.length">Aún no tenemos ciudades de cobertura configuradas. Escríbenos por WhatsApp.</p>
+        <label class="kc-campo"><span class="kc-etq">Dirección</span><input class="kc-entrada" type="text" autocomplete="street-address" maxlength="150" [(ngModel)]="direccion" name="dir" /></label>
+        <label class="kc-campo"><span class="kc-etq">Barrio</span><input class="kc-entrada" type="text" maxlength="80" [(ngModel)]="barrio" name="barrio" /></label>
+        <p class="kc-nota" *ngIf="totales && totales.envio">Domicilio: {{ moneda(totales.envio) }}</p>
+      </ng-container>
+      <label class="kc-campo"><span class="kc-etq">Notas para la entrega (opcional)</span><textarea class="kc-entrada" rows="2" maxlength="250" [(ngModel)]="notas" name="notas"></textarea></label>
+      <label class="kc-check"><input type="checkbox" [(ngModel)]="regalo" name="regalo" /><span class="kc-check-texto">Es un regalo: agregar mensaje</span></label>
+      <label class="kc-campo" *ngIf="regalo"><span class="kc-etq">Mensaje de regalo</span><textarea class="kc-entrada" rows="2" maxlength="200" [(ngModel)]="mensajeRegalo" name="regalomsg"></textarea></label>
+    </div>
+
+    <div *ngIf="paso === 4" class="kc-form">
+      <h2 class="kc-subtitulo">Resumen y pago</h2>
+      <ng-container *ngTemplateOutlet="resumen"></ng-container>
+      <fieldset class="kc-grupo" *ngIf="info.medios.length">
+        <legend class="kc-etq">¿Cómo quieres pagar?</legend>
+        <label class="kc-check" *ngFor="let m of info.medios">
+          <input type="radio" name="medio" [value]="m.paymentMethodId" [(ngModel)]="medioId" (ngModelChange)="metodoDeMedio()" />
+          <span class="kc-check-texto">{{ m.nombre }}<em class="kc-nota" *ngIf="m.tipo === 'online'"> · pago en línea</em><em class="kc-nota" *ngIf="m.tipo === 'contra_entrega'"> · contra entrega</em></span>
+        </label>
+        <p class="kc-nota" *ngIf="medio?.instrucciones">{{ medio?.instrucciones }}</p>
+      </fieldset>
+      <p class="kc-aviso kc-aviso--warn" *ngIf="!info.medios.length"><span class="kc-aviso-texto">Este catálogo no tiene medios de pago activos. Escríbenos por WhatsApp.</span></p>
+      <label class="kc-check" *ngIf="info.whatsapp && !esModoOnline"><input type="checkbox" [checked]="metodo === 'whatsapp'" (change)="metodo = $any($event.target).checked ? 'whatsapp' : 'offline'" /><span class="kc-check-texto">Confirmar también por WhatsApp</span></label>
+      <p class="kc-nota">Tu pedido queda pendiente hasta que el comercio lo apruebe. Te avisaremos por correo.</p>
+    </div>
+
+    <p class="kc-aviso kc-aviso--error" *ngIf="errorEnvio"><span class="kc-aviso-texto">{{ errorEnvio }}</span></p>
+    <div class="kc-aviso kc-aviso--warn" *ngIf="duplicado"><span class="kc-aviso-texto">Parece que ya enviaste este pedido.</span><button type="button" class="kc-enlace" (click)="confirmar(true)">Enviarlo de nuevo</button></div>
+    <div class="kc-acciones">
+      <button type="button" class="kc-btn kc-btn--sec" (click)="atras()">Atrás</button>
+      <button type="button" class="kc-btn" *ngIf="paso < 4" (click)="siguiente()">Continuar</button>
+      <button type="button" class="kc-btn" *ngIf="paso === 4" [disabled]="enviando || !medioId || !totales" (click)="confirmar()">{{ enviando ? 'Enviando…' : 'Confirmar pedido' }}</button>
+    </div>
+  </section>
+
+  <!-- ═══ Pedido enviado / estado ═══ -->
+  <section class="kc-panel" *ngIf="vista === 'listo'">
+    <h2 class="kc-subtitulo">{{ resultado ? '¡Recibimos tu pedido!' : 'Estado de tu pedido' }}</h2>
+    <ng-container *ngIf="estadoPedido; else sinEstado">
+      <p class="kc-nro">Pedido {{ estadoPedido.nroPedido }}</p>
+      <p class="kc-estado" [class.kc-estado--ok]="estadoPedido.estadoPago === 'PRE-APROBADO'" [class.kc-estado--mal]="estadoPedido.estadoPago === 'RECHAZADO'">{{ etiquetaEstado(estadoPedido.estadoPago) }}</p>
+      <p class="kc-nota" *ngIf="estadoPedido.pagoRecibido">Recibimos tu pago. El comercio confirmará el pedido.</p>
+      <p class="kc-nota" *ngIf="estadoPedido.motivoRechazo">Motivo: {{ estadoPedido.motivoRechazo }}</p>
+      <ul class="kc-lineas"><li class="kc-linea" *ngFor="let l of estadoPedido.lineas"><span class="kc-linea-nombre">{{ l.cantidad }} × {{ l.titulo }}</span></li></ul>
+      <p class="kc-total-linea"><span>Total</span><strong>{{ moneda(estadoPedido.total) }}</strong></p>
+      <a class="kc-btn" *ngIf="estadoPedido.pagoUrl" [href]="estadoPedido.pagoUrl">Pagar ahora</a>
+      <div class="kc-comprobante" *ngIf="estadoPedido.aceptaComprobante && ultimoPedido">
+        <p class="kc-nota" *ngIf="estadoPedido.comprobanteSolicitado && !estadoPedido.comprobanteSubidoEn">El comercio te pidió el comprobante de tu transferencia.</p>
+        <p class="kc-nota" *ngIf="estadoPedido.comprobanteSubidoEn">Comprobante enviado. Si te equivocaste, puedes enviar otro.</p>
+        <label class="kc-btn kc-btn--sec" [class.kc-btn--off]="subiendoComprobante">
+          {{ subiendoComprobante ? 'Enviando…' : (estadoPedido.comprobanteSubidoEn ? 'Enviar otro comprobante' : 'Adjuntar comprobante de pago') }}
+          <input type="file" class="kc-archivo" accept="image/jpeg,image/png,image/webp,application/pdf" [disabled]="subiendoComprobante" (change)="alElegirComprobante($event)">
+        </label>
+        <p class="kc-aviso kc-aviso--error" *ngIf="errorComprobante"><span class="kc-aviso-texto">{{ errorComprobante }}</span></p>
+      </div>
+      <p class="kc-aviso kc-aviso--warn" *ngIf="estadoPedido.pagoVencido"><span class="kc-aviso-texto">Tu enlace de pago venció. El comercio te enviará uno nuevo.</span></p>
+    </ng-container>
+    <ng-template #sinEstado><p class="kc-nro" *ngIf="resultado">Pedido {{ resultado.nroPedido }}</p><p class="kc-nota">Consultando el estado…</p></ng-template>
+    <p class="kc-aviso kc-aviso--error" *ngIf="resultado?.pago?.error"><span class="kc-aviso-texto">{{ resultado?.pago?.error }}</span></p>
+    <div class="kc-acciones">
+      <a class="kc-btn kc-btn--sec" *ngIf="contactoWhatsapp()" [href]="contactoWhatsapp()" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+      <button type="button" class="kc-btn" (click)="volverAlCatalogo()">Volver al catálogo</button>
+    </div>
+  </section>
+
+  <ng-template #resumen>
+    <div class="kc-resumen" *ngIf="totales">
+      <p class="kc-total-linea"><span>Productos</span><span>{{ moneda(totales.productosConIva) }}</span></p>
+      <p class="kc-total-linea" *ngIf="totales.descuento"><span>Descuento</span><span>−{{ moneda(totales.descuento) }}</span></p>
+      <p class="kc-total-linea"><span>Domicilio</span><span>{{ totales.entrega.pendiente || (modoEntrega === 'domicilio' && !ciudadSel && vista !== 'carrito') ? 'Se calcula con tu ciudad' : moneda(totales.envio) }}</span></p>
+      <p class="kc-total-linea kc-total-linea--suave"><span>IVA incluido</span><span>{{ moneda(totales.impuesto) }}</span></p>
+      <p class="kc-total-linea kc-total-linea--final"><span>Total</span><strong>{{ moneda(totales.total) }}</strong></p>
+    </div>
+  </ng-template>
+</div>

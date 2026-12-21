@@ -16,6 +16,10 @@
       <button class="cfg-btn cfg-btn--sec" type="button" (click)="volver()">
         <i class="fa fa-arrow-left"></i><span>Volver</span>
       </button>
+      <!-- Ticket 1390 (E2): los pedidos que llegaron por este catálogo -->
+      <a *ngIf="catalogo && !esNuevo && catalogo.id" class="cfg-btn cfg-btn--sec" routerLink="/cotizaciones/catalogos/pedidos" [queryParams]="{ catalogo: catalogo.id }">
+        <i class="fa fa-inbox"></i><span>Ver pedidos</span>
+      </a>
       <!-- Ticket 1395 (E7.5): copia del catálogo guardado, sin link ni contadores -->
       <button *ngIf="catalogo && !esNuevo" class="cfg-btn cfg-btn--sec" type="button"
               [disabled]="duplicando" (click)="duplicar()">
@@ -53,6 +57,12 @@
               <textarea class="entrada" rows="2" [(ngModel)]="descripcion" maxlength="500"
                         placeholder="Lo que verá tu cliente arriba de los productos"></textarea>
             </label>
+            <div class="campo" *ngIf="nombre.trim()">
+              <button type="button" class="cfg-btn cfg-btn--sec" (click)="redactarDescripcion()" [disabled]="redactando">
+                {{ redactando ? 'KAI está escribiendo…' : 'Redactar con KAI' }}
+              </button>
+              <span class="ayuda">KAI propone un texto en el campo de arriba; tú lo editas antes de guardar.</span>
+            </div>
             <label class="campo campo--fecha">
               <span class="cfg-label">Vence el</span>
               <input type="date" class="entrada" [(ngModel)]="vence" [min]="hoy" />
@@ -60,6 +70,48 @@
             </label>
           </div>
         </section>
+
+        <!-- KCAT-E5 (ticket 1392): tema y modo con que el comprador ve el catálogo. -->
+        <section class="cfg-card">
+          <h2 class="cfg-card__titulo">Cómo se ve</h2>
+          <div class="campos">
+            <div class="campo">
+              <span class="cfg-label">Tema</span>
+              <div class="opciones-vista" role="radiogroup" aria-label="Tema del catálogo">
+                <button type="button" class="opcion-vista" role="radio" [attr.aria-checked]="tema === ''"
+                        [class.opcion-vista--on]="tema === ''" (click)="tema = ''">
+                  <strong>Como está</strong><small>La grilla de siempre.</small>
+                </button>
+                <button type="button" class="opcion-vista" role="radio" *ngFor="let t of temas"
+                        [attr.aria-checked]="tema === t.id" [class.opcion-vista--on]="tema === t.id" (click)="tema = t.id">
+                  <strong>{{ t.nombre }}</strong><small>{{ t.pista }}</small>
+                </button>
+              </div>
+            </div>
+            <label class="campo">
+              <span class="cfg-label">Modo</span>
+              <select class="entrada" [(ngModel)]="modo" name="modoPresentacion">
+                <option *ngFor="let m of modos" [value]="m.id">{{ m.nombre }}</option>
+              </select>
+              <span class="ayuda">En «Automático» la vitrina se adapta sola: pocos productos caben en una pantalla; con más, trae categorías, buscador y páginas.</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- KCAT-E4.5 (ticket 1393): KAI toma el pedido. Apagado de fábrica; solo en catálogos que reciben pedidos. -->
+        <section class="cfg-card" *ngIf="catalogo && catalogo.resultado === 'pedido'">
+          <h2 class="cfg-card__titulo">KAI toma pedidos</h2>
+          <p class="ayuda">Tu cliente le escribe qué quiere; KAI arma el pedido con los productos y precios de este catálogo y lo crea solo cuando el cliente responde «sí». KAI no cambia precios.</p>
+          <button type="button" class="cfg-btn" [class.cfg-btn--sec]="catalogo.kaiPedidos === true" (click)="alternarKai()" [disabled]="guardandoKai">
+            {{ catalogo.kaiPedidos === true ? 'Apagar KAI en este catálogo' : 'Encender KAI en este catálogo' }}
+          </button>
+        </section>
+
+        <!-- KCAT-E4.1 / E4.6: embudo, productos más vistos y comisiones por vendedor. -->
+        <app-catalogo-embudo *ngIf="catalogo" [catalogoId]="catalogo.id"></app-catalogo-embudo>
+
+        <!-- KCAT-E2: pedido o cotización, categorías, lista, mínimo, entrega, medios, comercial y enlace corto. -->
+        <app-catalogo-link-ajustes *ngIf="catalogo" [catalogo]="catalogo" (guardado)="cargar()"></app-catalogo-link-ajustes>
 
         <section class="cfg-card">
           <div class="card-cabeza">
@@ -173,6 +225,8 @@
             <a class="enlace" routerLink="/cotizaciones">Ver cotizaciones</a>
           </span>
         </p>
+      <!-- Tickets 1390 (E2) y 1395 (E7.6): un link por comercial y envío a clientes -->
+        <app-catalogo-link-compartir *ngIf="!esNuevo" [catalogo]="catalogo" [link]="link"></app-catalogo-link-compartir>
       </aside>
     </div>
   </ng-container>

@@ -1,0 +1,19 @@
+:host { display: block; }
+.ayuda { margin: 0 0 8px; color: #6B6890; font-size: 12px; letter-spacing: normal; }
+.campo { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.etiqueta { color: #6B6890; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.entrada { min-height: 40px; padding: 8px 12px; border: 1px solid #E4DEFA; border-radius: 11px; background: #fff; color: #211F3A; font-size: 14px; letter-spacing: normal; }
+.entrada:focus-visible { outline: 3px solid #7C5CFF; }
+.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.fila { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid #EFE9FF; }
+.fila__nombre { color: #211F3A; font-size: 14px; font-weight: 600; letter-spacing: normal; }
+.fila__acciones { display: flex; gap: 6px; }
+.fila__estado { color: #1B7F4B !important; font-size: 12px; letter-spacing: normal; }
+.fila__estado--mal { color: #A6341C !important; }
+.chips { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px 4px 10px; border-radius: 20px; background: #EFE9FF; }
+.chip__texto { color: #5F3FE0 !important; font-size: 12px !important; font-weight: 600; letter-spacing: normal; }
+.chip__quitar { border: 0; background: transparent; color: #5F3FE0; font-size: 16px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.chip__quitar:focus-visible { outline: 3px solid #7C5CFF; }
+.resultado { margin-top: 10px; }
+.aviso-texto { color: inherit; font-size: 13px; letter-spacing: normal; }

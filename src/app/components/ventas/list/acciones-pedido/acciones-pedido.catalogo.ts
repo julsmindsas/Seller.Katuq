@@ -23,7 +23,7 @@ export type AccionPedidoId =
   // Seguimiento
   | 'changeStatus' | 'history' | 'notes' | 'cleanNotes'
   // Contexto
-  | 'electronicInvoice' | 'delivery' | 'correctPrice' | 'changePriceList' | 'changeCustomer' | 'quickDispatch' | 'production' | 'reviewMark'
+  | 'electronicInvoice' | 'delivery' | 'correctPrice' | 'changePriceList' | 'changeCustomer' | 'quickDispatch' | 'subscription' | 'production' | 'reviewMark'
   // Subacciones
   | 'invoice' | 'reinvoice' | 'releaseInvoice' | 'dianStatus' | 'dianPdf' | 'creditNote' | 'dianAdjustment'
   | 'editDiscount'
@@ -145,6 +145,10 @@ export const ACCIONES_PEDIDO: AccionPedido[] = [
   { id: 'quickDispatch', titulo: 'Despacho rápido', resena: 'Crea la orden de envío de este pedido',
     nombresAnteriores: [],
     icono: 'send', tipo: 'contexto' },
+  // Tickets 1230 y 1235: programa las entregas de este pedido como suscripción. Fila «Para este pedido»; el servidor decide si el pedido es elegible.
+  { id: 'subscription', titulo: 'Suscripción', resena: 'Repite este pedido en las fechas que elijas',
+    nombresAnteriores: [],
+    icono: 'calendar-event', tipo: 'contexto' },
   { id: 'production', titulo: 'Producción', resena: 'Gestiona el proceso productivo',
     nombresAnteriores: [],
     icono: 'building-factory-2', tipo: 'contexto' },

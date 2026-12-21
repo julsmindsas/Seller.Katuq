@@ -29,6 +29,9 @@
                         </small>
                     </div>
                     <div class="pedidos-topbar__actions">
+                        <a class="pedidos-viewtoggle__btn" routerLink="/ventas/suscripciones" *ngIf="!isFromProduction && rolPuedeSuscribir()">
+                            <i class="pi pi-calendar"></i> {{ "Suscripciones" | translate }}
+                        </a>
                         <!-- En produccion la vista siempre la pinta app-list-produccion-orders,
                              asi que el toggle Panel/Tabla no aplica. -->
                         <div class="pedidos-viewtoggle" role="group" aria-label="Cambiar vista"
@@ -571,6 +574,7 @@
                                                             </div>
                                                             <div class="pedido-datos__item"><span class="pedido-datos__k">{{ 'Fecha de compra' | translate }}</span><span class="pedido-datos__v">{{ pedidoDetalle.fechaCreacion ? (pedidoDetalle.fechaCreacion | date:'dd/MM/yyyy') : '—' }}</span></div>
                                                             <div class="pedido-datos__item"><span class="pedido-datos__k">{{ 'Canal' | translate }}</span><span class="pedido-datos__v">{{ pedidoDetalle.channel?.name || 'Regular' }}</span></div>
+                                                            <div class="pedido-datos__item" *ngIf="pedidoDetalle | fuentePedido as fuente"><span class="pedido-datos__k">{{ 'Fuente' | translate }}</span><span class="pedido-datos__v"><span class="fuente-chip fuente-chip--detalle">{{ fuente }}</span></span></div>
                                                             <div class="pedido-datos__item"><span class="pedido-datos__k">{{ 'Vendedor' | translate }}</span><span class="pedido-datos__v">{{ pedidoDetalle.asesorAsignado?.name || '—' }}</span></div>
                                                             <div class="pedido-datos__item"><span class="pedido-datos__k">{{ 'Forma de entrega' | translate }}</span><span class="pedido-datos__v">{{ pedidoDetalle.carrito?.[0]?.configuracion?.datosEntrega?.formaEntrega || '—' }}</span></div>
                                                             <div class="pedido-datos__item"><span class="pedido-datos__k">{{ 'Horario' | translate }}</span><span class="pedido-datos__v">{{ pedidoDetalle.carrito?.[0]?.configuracion?.datosEntrega?.horarioEntrega || '—' }}</span></div>
@@ -1126,7 +1130,7 @@
                                                 {{ 'Canal' | translate }}
                                                 <p-sortIcon field="channel.name"></p-sortIcon>
                                                 <p-columnFilter type="text" field="channel.name"
-                                                    matchMode="contains" placeholder="{{'Canal' | translate}}"
+                                                    matchMode="contains" placeholder="{{'Canal o fuente (Catálogo)' | translate}}"
                                                     [showMenu]="true" display="menu">
                                                 </p-columnFilter>
                                             </th>
@@ -1488,7 +1492,7 @@
 
                                             <!-- Columna Canal (ocultar en móvil) -->
                                             <td *ngIf="isColumnVisible('channel')" class="text-nowrap d-none d-lg-table-cell">{{
-                                                pedido.channel?.name || 'Regular' }}</td>
+                                                pedido.channel?.name || 'Regular' }}<span class="fuente-chip" *ngIf="pedido | fuentePedido as fuente">{{ fuente }}</span></td>
 
                                             <!-- Columna Vendedor (ocultar en móvil) -->
                                             <td *ngIf="isColumnVisible('vendedor') && !isFromProduction"

@@ -18,6 +18,9 @@ export interface ResumenCampana {
   fuente: string;
   campana: string;
   anuncio: string;
+  /** Ticket 1399 (E2): versión de la landing (prueba A/B) y vendedor del enlace `?v=`. */
+  variante: string;
+  vendedor: string;
 }
 
 /** Sin utm_source, la plataforma se deduce de su identificador de clic (sin mostrar su valor). */
@@ -40,6 +43,8 @@ export function resumenCampana(c: OrigenCampana | null | undefined): ResumenCamp
     fuente: texto(c.utm_source) || (clic ? clic[1] : ""),
     campana: texto(c.utm_campaign),
     anuncio: texto(c.utm_content),
+    variante: texto(c["variante"]),
+    vendedor: texto(c["v"]),
   };
-  return resumen.fuente || resumen.campana || resumen.anuncio ? resumen : null;
+  return resumen.fuente || resumen.campana || resumen.anuncio || resumen.variante || resumen.vendedor ? resumen : null;
 }

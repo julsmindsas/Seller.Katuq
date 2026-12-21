@@ -65,6 +65,8 @@
       {{ publicando ? 'Publicando…' : (sitio?.estado === 'publicado' ? 'Publicar cambios' : 'Publicar') }}
     </button>
   </header>
+  <!-- Ticket 1253: modo agencia -->
+  <app-agencia-banner class="editor__agencia"></app-agencia-banner>
 
   <!-- Plan gratis (D-319): lo que el plan permite, a la vista. El servidor lo hace cumplir. -->
   <div class="plan-gratis" *ngIf="plan.limites as l">
@@ -890,6 +892,14 @@
               <span class="palanca"><span></span></span>
             </button>
 
+            <!-- KCAT-E3.8 (ticket 1391): «Pedir por WhatsApp» y «Compartir» en la ficha de cada producto -->
+            <button class="opcion" [class.is-active]="b.datos.pedirEnFicha"
+                    title="En la ficha de cada producto, un botón para pedirlo por WhatsApp con este número y otro para compartirlo"
+                    (click)="b.datos.pedirEnFicha = !b.datos.pedirEnFicha; marcarSucio()">
+              <span class="opcion__texto"><strong>Pedir y compartir desde la ficha</strong><small>Botones «Pedir por WhatsApp» y «Compartir» en cada producto</small></span>
+              <span class="palanca"><span></span></span>
+            </button>
+
             <!-- Ticket 1222: horario de atención -->
             <button class="opcion" [class.is-active]="b.datos.horario?.activo"
                     (click)="alternarHorarioWhatsapp(b)">
@@ -1107,6 +1117,64 @@
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>
               Agregar pregunta
             </button>
+          </ng-container>
+
+          <!-- KCAT-E3 (ticket 1391): Sobre nosotros -->
+          <ng-container *ngIf="b.tipo === 'sobre'">
+            <div class="campo">
+              <label>Título</label>
+              <input type="text" [(ngModel)]="b.datos.titulo" (ngModelChange)="marcarSucio()" maxlength="120" />
+            </div>
+            <div class="campo">
+              <label>Tu historia</label>
+              <textarea rows="5" [(ngModel)]="b.datos.cuerpo" (ngModelChange)="marcarSucio()" maxlength="2000"
+                        placeholder="Quiénes son, desde cuándo y qué los hace distintos. Deja una línea en blanco para separar párrafos."></textarea>
+            </div>
+            <div class="campo">
+              <label>Foto</label>
+              <div class="miniaturas" *ngIf="b.datos.imagen">
+                <div class="miniatura"><img [src]="b.datos.imagen" alt="" /><button (click)="b.datos.imagen = ''; marcarSucio()" title="Quitar" aria-label="Quitar">×</button></div>
+              </div>
+              <label class="archivo">
+                {{ subiendo ? 'Subiendo…' : (b.datos.imagen ? 'Cambiar foto' : 'Subir foto') }}
+                <input type="file" accept="image/*" (change)="subirImagen($event, 'promo')" [disabled]="subiendo" />
+              </label>
+            </div>
+            <button class="opcion" [class.is-active]="b.datos.mostrarHechos"
+                    title="Katuq calcula cuántos pedidos entregaste y cómo te califican; tú no los escribes"
+                    (click)="b.datos.mostrarHechos = !b.datos.mostrarHechos; marcarSucio()">
+              <span class="opcion__texto"><strong>Mostrar datos reales de tu tienda</strong><small>Pedidos entregados y calificación, con su fecha. Solo salen si ya son cifras significativas.</small></span>
+              <span class="palanca"><span></span></span>
+            </button>
+          </ng-container>
+
+          <!-- KCAT-E3 (ticket 1391): Cómo comprar y medios de pago -->
+          <ng-container *ngIf="b.tipo === 'comoComprar'">
+            <div class="campo">
+              <label>Título</label>
+              <input type="text" [(ngModel)]="b.datos.titulo" (ngModelChange)="marcarSucio()" maxlength="120" />
+            </div>
+            <div class="campo">
+              <label>Pasos</label>
+              <div class="repetible" *ngFor="let paso of b.datos.pasos; let i = index; trackBy: trackPorIndice">
+                <span class="repetible__rotulo">Paso {{ i + 1 }}</span>
+                <input type="text" [ngModel]="paso" (ngModelChange)="b.datos.pasos[i] = $event; marcarSucio()" maxlength="200" />
+                <button class="repetible__quitar" (click)="quitarPasoDeCompra(b, i)">Quitar</button>
+              </div>
+              <button class="agregar agregar--sm" *ngIf="(b.datos.pasos || []).length < 8" (click)="agregarPasoDeCompra(b)">Agregar paso</button>
+            </div>
+            <div class="campo">
+              <label>Medios de pago que aceptas</label>
+              <button *ngFor="let m of MEDIOS_DE_PAGO" class="opcion" [class.is-active]="(b.datos.medios || []).includes(m.clave)"
+                      (click)="alternarMedioDePago(b, m.clave)">
+                <span class="opcion__texto"><strong>{{ m.nombre }}</strong></span>
+                <span class="palanca"><span></span></span>
+              </button>
+            </div>
+            <div class="campo">
+              <label>Nota (opcional)</label>
+              <input type="text" [(ngModel)]="b.datos.nota" (ngModelChange)="marcarSucio()" maxlength="300" />
+            </div>
           </ng-container>
 
           <!-- Catálogo completo -->
@@ -1480,6 +1548,321 @@
               Se agenda desde mañana. Cada cita llega a tu CRM como prospecto, con el día, la hora y de qué campaña vino.
               Al reservar, el cliente puede confirmarte por WhatsApp con el mensaje ya escrito.
             </p>
+          </ng-container>
+
+          <!-- Ticket 1398 (fase 2): landing por objetivo (colección, lista de espera, reseñas, mayoristas) -->
+          <ng-container *ngIf="b.tipo === 'landingTipo'">
+            <div class="campo">
+              <label>Tipo de landing</label>
+              <select [ngModel]="b.datos.tipo" (ngModelChange)="cambiarTipoLanding(b, $event)" name="katuq-landing-tipo">
+                <option *ngFor="let t of TIPOS_LANDING_BLOQUE" [value]="t.id">{{ t.nombre }}</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label>Título</label>
+              <input type="text" [(ngModel)]="b.datos.titulo" (ngModelChange)="marcarSucio()" maxlength="120" name="katuq-landing-titulo" />
+            </div>
+
+            <!-- L2 · Colección -->
+            <ng-container *ngIf="b.datos.tipo === 'coleccion'">
+              <div class="campo">
+                <label>Texto corto (opcional)</label>
+                <input type="text" [(ngModel)]="b.datos.subtitulo" (ngModelChange)="marcarSucio()" maxlength="300" name="katuq-col-sub" />
+              </div>
+              <div class="campo">
+                <label>Categorías de la colección</label>
+                <div *ngIf="categorias.length; else sinCategoriasLanding">
+                  <button type="button" class="opcion" *ngFor="let c of categorias" [class.is-active]="categoriaDeLandingElegida(b, c.nombre)" (click)="alternarCategoriaLanding(b, c.nombre)">
+                    <span class="opcion__texto"><strong>{{ c.nombre }}</strong><small>{{ c.total }} producto{{ c.total === 1 ? '' : 's' }}</small></span>
+                  </button>
+                </div>
+                <ng-template #sinCategoriasLanding><small>Aún no hay categorías en tu catálogo; elige productos sueltos abajo.</small></ng-template>
+                <small>Entran los productos de esas categorías y sus subcategorías, hasta 200.</small>
+              </div>
+              <div class="elegidos">
+                <div class="elegidos__resumen"><strong>{{ b.datos.productoIds?.length || 0 }}</strong> producto{{ (b.datos.productoIds?.length || 0) === 1 ? '' : 's' }} suelto{{ (b.datos.productoIds?.length || 0) === 1 ? '' : 's' }}</div>
+                <button class="btn-fantasma btn-fantasma--sm" (click)="abrirSelector()">{{ (b.datos.productoIds?.length || 0) ? 'Cambiar productos' : 'Sumar productos' }}</button>
+              </div>
+              <div class="campo">
+                <label>Cuántos productos se ven (4 a 12)</label>
+                <input type="number" min="4" max="12" [ngModel]="b.datos.maximo || 8" (ngModelChange)="cambiarNumeroLanding(b.datos, 'maximo', $event, 4, 12)" name="katuq-col-max" />
+              </div>
+              <div class="campo-doble">
+                <div class="campo">
+                  <label>Empieza el (opcional)</label>
+                  <input type="date" [(ngModel)]="b.datos.desde" (ngModelChange)="marcarSucio()" name="katuq-col-desde" />
+                </div>
+                <div class="campo">
+                  <label>Termina el (opcional)</label>
+                  <input type="date" [(ngModel)]="b.datos.hasta" (ngModelChange)="marcarSucio()" name="katuq-col-hasta" />
+                </div>
+              </div>
+              <div class="campo campo--avanzado">
+                <label>Mensaje cuando termina</label>
+                <input type="text" [(ngModel)]="b.datos.textoVencida" (ngModelChange)="marcarSucio()" maxlength="200" placeholder="Esta colección terminó." name="katuq-col-vencida" />
+              </div>
+              <div class="campo campo--avanzado">
+                <label>Por qué elegirnos (una por línea: Título | texto)</label>
+                <textarea rows="3" [value]="paresLanding(b, 'porque')" (change)="cambiarParesLanding(b, 'porque', $any($event.target).value)"></textarea>
+              </div>
+              <div class="campo campo--avanzado">
+                <label>Texto del botón</label>
+                <input type="text" [(ngModel)]="b.datos.ctaTexto" (ngModelChange)="marcarSucio()" maxlength="30" placeholder="Ver y pedir" name="katuq-col-cta" />
+              </div>
+              <p class="nota">
+                La colección se arma sola con tus categorías y siempre muestra precio y existencias reales. Fuera de las fechas la página dice que empieza o que terminó, sin mostrar productos.
+                Para comprar desde esta página, enciende la tienda (pestaña Tienda); sin ella, cada producto lleva a su ficha.
+              </p>
+            </ng-container>
+
+            <!-- L8 · Reseñas / prueba social -->
+            <ng-container *ngIf="b.datos.tipo === 'resenas'">
+              <div class="campo">
+                <label>Texto corto (opcional)</label>
+                <input type="text" [(ngModel)]="b.datos.subtitulo" (ngModelChange)="marcarSucio()" maxlength="300" name="katuq-res-sub" />
+              </div>
+              <div class="elegidos">
+                <div class="elegidos__resumen"><strong>{{ b.datos.productoIds?.length || 0 }}</strong> producto{{ (b.datos.productoIds?.length || 0) === 1 ? '' : 's' }} elegido{{ (b.datos.productoIds?.length || 0) === 1 ? '' : 's' }} <small>(sin elegir: reseñas de toda tu tienda)</small></div>
+                <button class="btn-fantasma btn-fantasma--sm" (click)="abrirSelector()">{{ (b.datos.productoIds?.length || 0) ? 'Cambiar productos' : 'Elegir productos' }}</button>
+              </div>
+              <div class="campo">
+                <label>Cuántas reseñas se ven (3 a 12)</label>
+                <input type="number" min="3" max="12" [ngModel]="b.datos.maximo || 6" (ngModelChange)="cambiarNumeroLanding(b.datos, 'maximo', $event, 3, 12)" name="katuq-res-max" />
+              </div>
+              <button type="button" class="opcion" [class.is-active]="b.datos.mostrarFotos" (click)="b.datos.mostrarFotos = !b.datos.mostrarFotos; marcarSucio()">
+                <span class="opcion__texto"><strong>Mostrar la foto de la entrega</strong><small>Sale la foto que tomó tu mensajero. Enciéndelo solo si tus clientes lo saben.</small></span>
+                <span class="palanca"><span></span></span>
+              </button>
+              <div class="campo campo--avanzado">
+                <label>Texto del botón (opcional)</label>
+                <input type="text" [(ngModel)]="b.datos.ctaTexto" (ngModelChange)="marcarSucio()" maxlength="30" placeholder="Comprar" name="katuq-res-cta" />
+              </div>
+              <div class="campo campo--avanzado">
+                <label>A dónde lleva el botón (sin enlace no hay botón)</label>
+                <input type="text" [(ngModel)]="b.datos.ctaUrl" (ngModelChange)="marcarSucio()" maxlength="300" placeholder="/catalogo" name="katuq-res-url" />
+              </div>
+              <p class="nota">
+                Salen solo las reseñas publicadas de compras reales, con el nombre de pila y el producto. Si aún no hay, la página lo dice y no inventa ninguna. La calificación se calcula con esas mismas reseñas.
+              </p>
+            </ng-container>
+
+            <!-- L5 · Pre-lanzamiento / lista de espera -->
+            <ng-container *ngIf="b.datos.tipo === 'espera'">
+              <div class="campo">
+                <label>Texto corto (opcional)</label>
+                <input type="text" [(ngModel)]="b.datos.subtitulo" (ngModelChange)="marcarSucio()" maxlength="300" name="katuq-esp-sub" />
+              </div>
+              <div class="campo">
+                <label>Fecha y hora del lanzamiento (opcional)</label>
+                <input type="datetime-local" [(ngModel)]="b.datos.fechaLanzamiento" (ngModelChange)="marcarSucio()" name="katuq-esp-fecha" />
+                <small>Se muestra con cuenta regresiva (hora de Colombia). Sin fecha, el aviso sale cuando el producto tenga existencias.</small>
+              </div>
+              <div class="elegidos">
+                <div class="elegidos__resumen"><strong>{{ b.datos.productoId ? 1 : 0 }}</strong> producto elegido <small>(opcional)</small></div>
+                <button class="btn-fantasma btn-fantasma--sm" (click)="abrirSelector()">{{ b.datos.productoId ? 'Cambiar producto' : 'Elegir producto' }}</button>
+                <button *ngIf="b.datos.productoId" class="btn-fantasma btn-fantasma--sm" (click)="b.datos.productoId = ''; marcarSucio()">Quitar</button>
+                <small>Con producto, el correo de aviso sale solo cuando tiene existencias y la fecha llegó.</small>
+              </div>
+              <div class="campo">
+                <label>Beneficio de anotarse (opcional)</label>
+                <input type="text" [(ngModel)]="b.datos.beneficio" (ngModelChange)="marcarSucio()" maxlength="300" placeholder="Los primeros reciben 10 % de descuento" name="katuq-esp-ben" />
+              </div>
+              <div class="campo campo--avanzado">
+                <label>Qué viene (una por línea: Título | texto)</label>
+                <textarea rows="3" [value]="paresLanding(b, 'queViene')" (change)="cambiarParesLanding(b, 'queViene', $any($event.target).value)"></textarea>
+              </div>
+              <div class="campo campo--avanzado">
+                <label>Texto del botón</label>
+                <input type="text" [(ngModel)]="b.datos.textoBoton" (ngModelChange)="marcarSucio()" maxlength="30" placeholder="Avísame" name="katuq-esp-boton" />
+              </div>
+              <div class="campo campo--avanzado">
+                <label>Mensaje al anotarse</label>
+                <input type="text" [(ngModel)]="b.datos.textoExito" (ngModelChange)="marcarSucio()" maxlength="200" placeholder="¡Listo! Te avisamos apenas esté disponible." name="katuq-esp-exito" />
+              </div>
+              <p class="nota">
+                Quien se anota deja su WhatsApp o su correo y acepta el tratamiento de sus datos. Cada uno queda en «Leads de landing». Solo a quienes dejan correo les enviamos el aviso, una sola vez; a los de celular les escribes tú.
+              </p>
+            </ng-container>
+
+            <!-- L10 · Mayoristas / B2B -->
+            <ng-container *ngIf="b.datos.tipo === 'mayoristas'">
+              <div class="campo">
+                <label>Texto corto (opcional)</label>
+                <input type="text" [(ngModel)]="b.datos.subtitulo" (ngModelChange)="marcarSucio()" maxlength="300" name="katuq-may-sub" />
+              </div>
+              <div class="campo">
+                <label>¿Cuál tipo de cliente es el Mayorista?</label>
+                <select [(ngModel)]="b.datos.tipoClienteId" (ngModelChange)="marcarSucio()" name="katuq-may-tipo">
+                  <option value="">Elige un tipo de cliente</option>
+                  <option *ngFor="let t of tiposClienteLanding" [value]="t.id">{{ t.nombre }}</option>
+                </select>
+                <small>Quien ya tiene ese tipo se verifica solo (con un código que le llega al correo que tienes de él) y ve su lista de precios. Sin elegirlo, nadie se verifica solo.</small>
+              </div>
+              <div class="campo">
+                <label>Categorías que ofreces</label>
+                <div *ngIf="categorias.length">
+                  <button type="button" class="opcion" *ngFor="let c of categorias" [class.is-active]="categoriaDeLandingElegida(b, c.nombre)" (click)="alternarCategoriaLanding(b, c.nombre)">
+                    <span class="opcion__texto"><strong>{{ c.nombre }}</strong><small>{{ c.total }} producto{{ c.total === 1 ? '' : 's' }}</small></span>
+                  </button>
+                </div>
+              </div>
+              <div class="elegidos">
+                <div class="elegidos__resumen"><strong>{{ b.datos.productoIds?.length || 0 }}</strong> producto{{ (b.datos.productoIds?.length || 0) === 1 ? '' : 's' }} suelto{{ (b.datos.productoIds?.length || 0) === 1 ? '' : 's' }}</div>
+                <button class="btn-fantasma btn-fantasma--sm" (click)="abrirSelector()">{{ (b.datos.productoIds?.length || 0) ? 'Cambiar productos' : 'Sumar productos' }}</button>
+                <small>Hasta 40 productos entre categorías y sueltos.</small>
+              </div>
+              <div class="campo">
+                <label>Mínimo de unidades por producto</label>
+                <input type="number" min="1" max="1000" [ngModel]="b.datos.minimoUnidades || 1" (ngModelChange)="cambiarNumeroLanding(b.datos, 'minimoUnidades', $event, 1, 1000)" name="katuq-may-min" />
+              </div>
+              <div class="campo campo--avanzado">
+                <label>Beneficios (una por línea: Título | texto)</label>
+                <textarea rows="3" [value]="paresLanding(b, 'beneficios')" (change)="cambiarParesLanding(b, 'beneficios', $any($event.target).value)"></textarea>
+              </div>
+              <div class="campo campo--avanzado">
+                <label>Texto del botón</label>
+                <input type="text" [(ngModel)]="b.datos.textoBoton" (ngModelChange)="marcarSucio()" maxlength="30" placeholder="Quiero comprar al por mayor" name="katuq-may-boton" />
+              </div>
+              <p class="nota">
+                Quien llega deja su NIT y el tipo de negocio. Los negocios nuevos quedan en «Leads de landing» para que los revises y, si los apruebas, les pongas el tipo Mayorista en su ficha. El resultado es una cotización (no un pago), con el precio de su lista y la tabla por volumen de cada producto.
+              </p>
+            </ng-container>
+          </ng-container>
+
+          <!-- Ticket 1398 (L7): venta en vivo -->
+          <ng-container *ngIf="b.tipo === 'envivo'">
+            <div class="campo">
+              <label>Título</label>
+              <input type="text" [(ngModel)]="b.datos.titulo" (ngModelChange)="marcarSucio()" maxlength="120" placeholder="Live de Navidad" />
+            </div>
+            <div class="campo">
+              <label>Texto corto (opcional)</label>
+              <input type="text" [(ngModel)]="b.datos.descripcion" (ngModelChange)="marcarSucio()" maxlength="300" />
+            </div>
+            <div class="campo-doble">
+              <div class="campo">
+                <label>Empieza</label>
+                <input type="datetime-local" [ngModel]="horaLive(b.datos.desde)" (ngModelChange)="cambiarHoraLive(b, 'desde', $event)" />
+              </div>
+              <div class="campo">
+                <label>Termina</label>
+                <input type="datetime-local" [ngModel]="horaLive(b.datos.hasta)" (ngModelChange)="cambiarHoraLive(b, 'hasta', $event)" />
+              </div>
+            </div>
+            <p class="nota nota--aviso" *ngIf="avisoHorasLive(b) as aviso">{{ aviso }}</p>
+            <div class="campo">
+              <label>Enlace de la transmisión (https, opcional)</label>
+              <input type="url" [(ngModel)]="b.datos.enlace" (ngModelChange)="marcarSucio()" maxlength="300" placeholder="https://www.instagram.com/…" />
+            </div>
+            <div class="campo campo--avanzado">
+              <label>Mensaje al terminar (opcional)</label>
+              <input type="text" [(ngModel)]="b.datos.textoFin" (ngModelChange)="marcarSucio()" maxlength="120" placeholder="El live terminó. ¡Gracias por acompañarnos!" />
+            </div>
+            <div class="campo">
+              <label>Productos del live</label>
+              <div class="repetible" *ngFor="let p of b.datos.productos; let i = index">
+                <strong>{{ nombreLive[p.productoId] || p.productoId }}</strong>
+                <div class="campo-doble">
+                  <div class="campo">
+                    <label>Precio del live ($)</label>
+                    <input type="number" min="1" [ngModel]="p.precioLive || null" (ngModelChange)="cambiarNumeroLive(p, 'precioLive', $event, 50000000)" />
+                  </div>
+                  <div class="campo">
+                    <label>Unidades a ese precio</label>
+                    <input type="number" min="1" max="10000" [ngModel]="p.cupo || null" (ngModelChange)="cambiarNumeroLive(p, 'cupo', $event, 10000)" />
+                  </div>
+                </div>
+                <button type="button" class="enlace-sutil" (click)="quitarProductoLive(b, i)">Quitar</button>
+              </div>
+              <div class="buscador-inline">
+                <input type="text" [(ngModel)]="busquedaLive" (keyup.enter)="buscarProductoLive()" placeholder="Busca por nombre o referencia…" />
+                <button class="btn-fantasma btn-fantasma--sm" (click)="buscarProductoLive()" [disabled]="buscandoLive">{{ buscandoLive ? 'Buscando…' : 'Buscar' }}</button>
+              </div>
+              <div class="resultados-inline" *ngIf="resultadosLive.length">
+                <button *ngFor="let r of resultadosLive" (click)="agregarProductoLive(b, r)">{{ r.titulo }}</button>
+              </div>
+            </div>
+            <p class="nota">
+              El precio del live vale solo mientras dura la transmisión y hasta agotar las unidades; el servidor lo comprueba al
+              pagar y nunca cobra más de lo que mostró la tarjeta. Para vender, la tienda de esta página tiene que estar encendida.
+            </p>
+            <div class="campo" *ngIf="sitio?.estado === 'publicado'">
+              <button type="button" class="btn-fantasma btn-fantasma--sm" (click)="verLives()">Ver lo vendido</button>
+              <ng-container *ngIf="livesResumen">
+                <small *ngIf="!livesResumen.length">Todavía no hay lives publicados.</small>
+                <ng-container *ngFor="let l of livesResumen">
+                  <small><b>{{ l.titulo || 'Live' }}</b> ({{ l.estado === 'envivo' ? 'en vivo' : l.estado === 'antes' ? 'por empezar' : 'terminó' }})</small>
+                  <small *ngFor="let p of l.productos">{{ nombreLive[p.productoId] || p.productoId }}: {{ p.vendidos }} de {{ p.cupo }}</small>
+                </ng-container>
+              </ng-container>
+            </div>
+          </ng-container>
+
+          <!-- Ticket 1398 (L9): referidos -->
+          <ng-container *ngIf="b.tipo === 'referidos'">
+            <div class="campo">
+              <label>Título (opcional)</label>
+              <input type="text" [(ngModel)]="b.datos.titulo" (ngModelChange)="marcarSucio()" maxlength="120" placeholder="Regala $20.000 y recibe $20.000" />
+            </div>
+            <div class="campo">
+              <label>Texto corto (opcional)</label>
+              <input type="text" [(ngModel)]="b.datos.descripcion" (ngModelChange)="marcarSucio()" maxlength="300" />
+            </div>
+            <div class="campo-doble">
+              <div class="campo">
+                <label>Regalo para el amigo</label>
+                <select [(ngModel)]="b.datos.amigo.tipo" (ngModelChange)="marcarSucio()">
+                  <option value="monto">Pesos de descuento</option>
+                  <option value="porcentaje">Porcentaje (hasta 50 %)</option>
+                </select>
+              </div>
+              <div class="campo">
+                <label>Valor</label>
+                <input type="number" min="1" [ngModel]="b.datos.amigo.valor" (ngModelChange)="cambiarNumeroReferidos(b.datos.amigo, 'valor', $event, 1, b.datos.amigo.tipo === 'porcentaje' ? 50 : 5000000)" />
+              </div>
+            </div>
+            <div class="campo-doble">
+              <div class="campo">
+                <label>Regalo para quien invita</label>
+                <select [(ngModel)]="b.datos.referidor.tipo" (ngModelChange)="marcarSucio()">
+                  <option value="monto">Pesos de descuento</option>
+                  <option value="porcentaje">Porcentaje (hasta 50 %)</option>
+                </select>
+              </div>
+              <div class="campo">
+                <label>Valor</label>
+                <input type="number" min="1" [ngModel]="b.datos.referidor.valor" (ngModelChange)="cambiarNumeroReferidos(b.datos.referidor, 'valor', $event, 1, b.datos.referidor.tipo === 'porcentaje' ? 50 : 5000000)" />
+              </div>
+            </div>
+            <div class="campo-doble">
+              <div class="campo">
+                <label>Compra mínima ($)</label>
+                <input type="number" min="0" [ngModel]="b.datos.minimoCompra" (ngModelChange)="cambiarNumeroReferidos(b.datos, 'minimoCompra', $event, 0, 50000000)" />
+              </div>
+              <div class="campo">
+                <label>Amigos por código</label>
+                <input type="number" min="1" max="100" [ngModel]="b.datos.maxAmigos" (ngModelChange)="cambiarNumeroReferidos(b.datos, 'maxAmigos', $event, 1, 100)" />
+              </div>
+            </div>
+            <div class="campo campo--avanzado">
+              <label>Vence el (opcional)</label>
+              <input type="date" [(ngModel)]="b.datos.vence" (ngModelChange)="marcarSucio()" />
+            </div>
+            <div class="campo campo--avanzado">
+              <label>Texto del botón</label>
+              <input type="text" [(ngModel)]="b.datos.textoBoton" (ngModelChange)="marcarSucio()" maxlength="40" />
+            </div>
+            <p class="nota">
+              El código del amigo solo sirve en su primera compra y el regalo de quien invita se entrega cuando el pago del amigo queda aprobado.
+              Para que el amigo use el código, esta página necesita la tienda encendida (pestaña Tienda).
+            </p>
+            <div class="campo" *ngIf="sitio?.estado === 'publicado'">
+              <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="referidosOcupado" (click)="verResumenReferidos()">Ver cómo va</button>
+              <ng-container *ngIf="referidosResumen as r">
+                <small>{{ r.codigos }} personas pidieron su código · {{ r.amigos }} amigos compraron · {{ r.premiados }} regalos ganados ({{ r.premiosUsados }} ya usados)</small>
+                <small *ngFor="let f of r.top">{{ f.nombre || f.codigo }}: {{ f.amigos }} {{ f.amigos === 1 ? 'amigo' : 'amigos' }}</small>
+              </ng-container>
+            </div>
           </ng-container>
 
           <!-- Compra por categoría -->
@@ -2912,6 +3295,18 @@
           </div>
         </div>
 
+        <!-- KCAT-E5 (ticket 1392): tema (diseño) y modo de presentación del catálogo. -->
+        <div class="grupo acordeon" [class.is-abierto]="estiloAbierto === 'tema-modo'">
+          <button type="button" class="acordeon__cabeza" (click)="abrirGrupoEstilo('tema-modo')" [attr.aria-expanded]="estiloAbierto === 'tema-modo'">
+            <span class="acordeon__titulo">Tema y modo</span>
+            <span class="acordeon__resumen">Diseño y cómo se muestra el catálogo</span>
+            <svg class="acordeon__flecha" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <div class="acordeon__cuerpo" *ngIf="estiloAbierto === 'tema-modo'">
+            <app-presentacion-sitio [sitioId]="id" (antes)="antesDeCambiarEnElServidor($event)" (cambio)="recargarTrasCambioDelServidor($event)"></app-presentacion-sitio>
+          </div>
+        </div>
+
         <div class="grupo acordeon" [class.is-abierto]="estiloAbierto === 'forma'">
           <button type="button" class="acordeon__cabeza" (click)="abrirGrupoEstilo('forma')" [attr.aria-expanded]="estiloAbierto === 'forma'">
             <span class="acordeon__titulo">Forma</span>
@@ -3659,6 +4054,13 @@
               </ng-container>
             </ng-container>
 
+            <!-- KCAT-E4.3 (ticket 1393): recordar el carrito a las 2 h y a las 24 h, con permiso del comprador. -->
+            <button class="opcion" [class.is-active]="contenido.tienda.carritoRecordatorios === 'dos'"
+                    title="Pide permiso al comprador (casilla en el pago) y le escribe a las 2 horas y a las 24 horas si no terminó su compra. Máximo dos avisos."
+                    (click)="contenido.tienda.carritoRecordatorios = contenido.tienda.carritoRecordatorios === 'dos' ? undefined : 'dos'; marcarSucio()">
+              <span class="opcion__texto"><strong>Recordar el carrito dos veces</strong><small>A las 2 y a las 24 horas, solo a quien da permiso. Máximo dos avisos.</small></span>
+              <span class="palanca"><span></span></span>
+            </button>
             <button class="opcion" [class.is-active]="contenido.tienda.ventaCruzada !== false"
                     (click)="contenido.tienda.ventaCruzada = contenido.tienda.ventaCruzada === false; marcarSucio()">
               <span class="opcion__texto">
@@ -3874,6 +4276,29 @@
             <button type="button" class="feed-url__copiar" (click)="copiarEnlaceCampana()">Copiar</button>
           </div>
 
+          <!-- Ticket 1398 (E4): un enlace por vendedor -->
+          <h4 class="enlace-vendedor__titulo">Un enlace para cada vendedor</h4>
+          <p class="nota nota--simple">
+            Escribe los nombres de tu equipo (separados por coma). Cada uno recibe su enlace; en «Cómo va», eligiendo
+            «Vendedor», ves cuántas visitas, contactos y ventas trajo cada uno.
+          </p>
+          <div class="campo">
+            <label>Vendedores</label>
+            <textarea rows="2" [(ngModel)]="vendedoresTexto" maxlength="600" placeholder="Ana, Carlos, Sofía"></textarea>
+          </div>
+          <label class="check">
+            <input type="checkbox" [(ngModel)]="vendedoresPrefijoCampana" />
+            <span>Incluir la fuente, el tipo y la campaña de arriba</span>
+          </label>
+          <div class="repetible enlace-corto" *ngFor="let e of enlacesVendedor">
+            <strong class="enlace-corto__nombre">{{ e.nombre }}</strong>
+            <div class="feed-url">
+              <code>{{ e.url }}</code>
+              <button type="button" class="feed-url__copiar" (click)="copiarTexto(e.url, 'Enlace de ' + e.nombre + ' copiado')">Copiar</button>
+            </div>
+          </div>
+          <button type="button" class="boton-secundario" *ngIf="enlacesVendedor.length > 1" (click)="copiarTodosLosEnlacesVendedor()">Copiar todos</button>
+
           <!-- Ticket 1238: enlace corto y QR por campaña, influenciador, feria o empaque -->
           <div class="fechas-programacion">
             <div class="campo">
@@ -4059,6 +4484,69 @@
           </div>
         </div>
 
+        <!-- Ticket 1398 (E4.2, E4.10, E4.12): armar la página según su objetivo (reserva, referidos, en vivo). Solo landings. -->
+        <div class="grupo" *ngIf="sitio?.tipo === 'landing'">
+          <h3>Tipo de landing</h3>
+          <p class="nota nota--simple">Arma en tu borrador las secciones de un objetivo: un solo botón y un solo camino. No cambia lo publicado hasta que publiques.</p>
+          <button type="button" class="opcion" *ngFor="let t of tiposLanding" [disabled]="tipoLandingOcupado" (click)="armarTipoLanding(t)">
+            <span class="opcion__texto"><strong>{{ t.nombre }}</strong><small>{{ t.pista }}</small></span>
+          </button>
+        </div>
+
+        <!-- Ticket 1398 (E4.4 y E4.8): prueba A/B de una sola variable y campaña recurrente (solo landings). -->
+        <div class="grupo" *ngIf="sitio?.tipo === 'landing'">
+          <h3>Prueba A/B</h3>
+          <div class="campo">
+            <label>Qué quieres probar</label>
+            <select [ngModel]="contenido.ab?.variable || ''" (ngModelChange)="cambiarAB('variable', $event)" name="katuq-ab-variable">
+              <option value="">Nada (sin prueba)</option>
+              <option value="titulo">El título de la portada</option>
+              <option value="boton">El texto del botón de la portada</option>
+            </select>
+            <small>Una sola cosa a la vez. La versión A es lo que dice hoy tu página; la B es el texto de abajo. La mitad de los visitantes ve cada una.</small>
+          </div>
+          <div class="campo" *ngIf="contenido.ab?.variable">
+            <label>Texto de la versión B</label>
+            <input type="text" [ngModel]="contenido.ab?.textoB || ''" (ngModelChange)="cambiarAB('textoB', $event)" maxlength="120" name="katuq-ab-texto" />
+            <button class="opcion" [class.is-active]="contenido.ab?.activo" (click)="cambiarAB('activo', !contenido.ab?.activo)">
+              <span class="opcion__texto"><strong>Prueba encendida</strong><small>Corre solo en la página publicada. Se aplica al publicar.</small></span>
+              <span class="palanca"><span></span></span>
+            </button>
+          </div>
+          <div class="campo" *ngIf="contenido.ab?.variable && sitio?.estado === 'publicado'">
+            <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="abOcupado" (click)="verResultadosAB()">Ver resultados</button>
+            <ng-container *ngIf="abEstado as e">
+              <small>Versión A: {{ e.versiones.A.visitas }} visitas · {{ e.versiones.A.contactos + e.versiones.A.pedidos }} resultados ({{ e.versiones.A.conversion }} %)</small>
+              <small>Versión B: {{ e.versiones.B.visitas }} visitas · {{ e.versiones.B.contactos + e.versiones.B.pedidos }} resultados ({{ e.versiones.B.conversion }} %)</small>
+              <small><strong>{{ e.mensaje }}</strong></small>
+              <div class="acciones-publicacion" *ngIf="e.config">
+                <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="abOcupado" (click)="aplicarGanadorAB('A')">Quedarme con la A</button>
+                <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="abOcupado" (click)="aplicarGanadorAB('B')">Quedarme con la B</button>
+              </div>
+            </ng-container>
+          </div>
+          <div class="campo">
+            <label>Campaña recurrente</label>
+            <div class="favicon-fila">
+              <input type="number" min="1" max="366" [(ngModel)]="recurrenteDias" name="katuq-recurrente-dias" aria-label="Días que se corre" />
+              <input type="text" [(ngModel)]="recurrenteSufijo" maxlength="30" placeholder="febrero" name="katuq-recurrente-sufijo" aria-label="Nombre de la nueva campaña" />
+              <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="abOcupado" (click)="crearCampanaRecurrente()">Duplicar para la próxima</button>
+            </div>
+            <small>Crea una copia en borrador con la vigencia corrida esos días y tus enlaces de campaña con el nombre nuevo.</small>
+          </div>
+        </div>
+
+        <!-- Ticket 1399 (E2.6): Microsoft Clarity; con consentimiento exigido, solo carga cuando el visitante acepta. -->
+        <div class="grupo">
+          <h3>Mapas de calor</h3>
+          <div class="campo">
+            <label>Microsoft Clarity</label>
+            <input type="text" [(ngModel)]="contenido.analitica.clarity" (ngModelChange)="marcarSucio()" placeholder="abcd1234xy"
+                   name="katuq-pauta-clarity" autocomplete="off" spellcheck="false" maxlength="12" />
+            <small>El código del proyecto en clarity.microsoft.com. Ves dónde hace clic tu visitante y cómo baja por la página. Si pides consentimiento, solo carga cuando la persona acepta las cookies. También puedes ponerlo una vez para todos tus sitios en «Rastreo y SEO».</small>
+          </div>
+        </div>
+
         <div class="grupo">
           <h3>Privacidad</h3>
           <button class="opcion" [class.is-active]="contenido.analitica.consentimiento"
@@ -4141,7 +4629,12 @@
         </div>
 
         <div class="grupo">
-          <h3>Tu propio dominio</h3>
+          <h3>Tu propio dominio
+            <span class="dominio-estado" *ngIf="etiquetaDominio as e" [ngClass]="'dominio-estado--' + e.clase">{{ e.texto }}</span>
+          </h3>
+          <small class="dominio-hora" *ngIf="dominioPropio && dominioComprobadoEn">
+            Revisado a las {{ dominioComprobadoEn | date: 'shortTime' }}.
+          </small>
           <div class="campo">
             <label>Dominio (opcional)</label>
             <input type="text" [(ngModel)]="dominioPropio" (ngModelChange)="marcarSucio()"
@@ -4302,6 +4795,47 @@
           </div>
         </div>
 
+        <!-- Ticket 1397 (E3.5, RL10, RL11): respuesta directa, fechas de campaña y revisión de los datos estructurados. -->
+        <div class="grupo">
+          <h3>Respuesta directa para buscadores e IA</h3>
+          <div class="campo">
+            <label>Resumen de tu negocio</label>
+            <textarea [(ngModel)]="contenido.seo.respuestaDirecta" (ngModelChange)="marcarSucio()" rows="5" maxlength="1200"
+                      name="katuq-seo-respuesta-directa" placeholder="Qué vendes, para quién, desde qué precio, dónde entregas y en cuánto tiempo."></textarea>
+            <small>De 100 a 200 palabras con datos reales. Sale en las primeras líneas de tu página y es lo que Google y los asistentes de IA citan. Si lo dejas vacío, no se muestra.</small>
+            <div class="acciones-publicacion">
+              <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="seoOcupado" (click)="proponerRespuestaDirecta(false)">Proponer con mis datos</button>
+              <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="seoOcupado" (click)="proponerRespuestaDirecta(true)">Redactar con Opttia</button>
+            </div>
+            <small *ngIf="seoAviso">{{ seoAviso }}</small>
+          </div>
+          <div class="campo">
+            <label>Vigencia de la campaña (opcional)</label>
+            <div class="favicon-fila">
+              <input type="date" [ngModel]="contenido.vigencia?.desde || ''" (ngModelChange)="cambiarVigencia('desde', $event)" name="katuq-vigencia-desde" aria-label="Desde" />
+              <input type="date" [ngModel]="contenido.vigencia?.hasta || ''" (ngModelChange)="cambiarVigencia('hasta', $event)" name="katuq-vigencia-hasta" aria-label="Hasta" />
+            </div>
+            <small>Una página con fechas es de campaña: no se indexa en Google (así no queda un resultado viejo cuando termina). Tu portada sigue entrando a Google si marcas la casilla de abajo.</small>
+          </div>
+          <div class="campo" *ngIf="contenido.vigencia?.desde || contenido.vigencia?.hasta">
+            <label class="casilla">
+              <input type="checkbox" [ngModel]="contenido.seo.indexar === true" (ngModelChange)="contenido.seo.indexar = $event; marcarSucio()" name="katuq-seo-indexar" />
+              Dejar que Google indexe esta página aunque tenga vigencia
+            </label>
+          </div>
+          <div class="campo">
+            <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="seoOcupado" (click)="revisarDatosEstructurados()">Revisar datos estructurados</button>
+            <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="seoOcupado" (click)="proponerPreguntasFrecuentes()">Proponer preguntas frecuentes</button>
+            <div *ngFor="let p of preguntasPropuestas; let i = index">
+              <small><strong>{{ p.pregunta }}</strong> {{ p.respuesta }}</small>
+              <button type="button" class="btn-fantasma btn-fantasma--sm" (click)="agregarPreguntaPropuesta(i)">Agregar a mis preguntas frecuentes</button>
+            </div>
+            <small *ngFor="let e of seoErrores" class="error-campo">{{ e }}</small>
+            <small *ngFor="let a of seoAvisos">{{ a }}</small>
+            <small *ngIf="seoRevisado && !seoErrores.length && !seoAvisos.length">Todo en orden: tus datos para Google están completos.</small>
+          </div>
+        </div>
+
         <div class="grupo">
           <h3>Publicación</h3>
           <div class="acciones-publicacion">
@@ -4342,24 +4876,39 @@
           </p>
         </div>
 
+        <!-- Ticket 1253 (F5-29·7): comentarios internos y «Pedir aprobación» -->
+        <div class="grupo" id="campo-comentarios" *ngIf="sitio?.id">
+          <h3>Comentarios</h3>
+          <app-comentarios-sitio [sitioId]="sitio!.id" [puedePublicar]="puedePublicarVersiones" [paginas]="versionesPaginasEditor"></app-comentarios-sitio>
+        </div>
+
         <div class="grupo">
           <h3>Historial de versiones</h3>
           <button type="button" class="boton-secundario" *ngIf="!versionesCargadas" (click)="cargarVersiones()">Ver versiones publicadas</button>
           <p class="nota nota--simple" *ngIf="versionesCargadas && !versiones.length">Todavía no hay versiones guardadas: se guardan desde la próxima publicación.</p>
-          <ng-container *ngFor="let v of versiones; let i = index">
+          <!-- Ticket 1253 (F5-29·9): filtro por página; las versiones sin resumen y los cambios generales se ven siempre -->
+          <label class="version__filtro" *ngIf="versiones.length && versionesPaginas.length > 1">
+            Página
+            <select [(ngModel)]="filtroVersionPagina">
+              <option [ngValue]="null">Todas las páginas</option>
+              <option *ngFor="let pg of versionesPaginas" [ngValue]="pg.ruta">{{ pg.nombre }}</option>
+            </select>
+          </label>
+          <ng-container *ngFor="let v of versionesFiltradas">
             <div class="version">
               <div class="version__datos">
                 <strong>{{ v.publicadaEn | date: 'dd/MM/yyyy HH:mm' }}</strong>
-                <small>{{ v.motivo }} · {{ v.por || 'sin autor' }} · {{ v.secciones }} secciones</small>
+                <small>{{ v.motivo }} · {{ v.por || 'sin autor' }}<ng-container *ngIf="v.porAgencia"> (Agencia {{ v.porAgencia.agencyCompany }})</ng-container> · {{ v.secciones }} secciones</small>
+                <small *ngIf="resumenDeVersion(v)">{{ resumenDeVersion(v) }}</small>
               </div>
               <div class="version__acciones">
                 <!-- Ticket 1253 (F5-29·4): qué cambiaría al restaurarla, en palabras (solo lectura) -->
-                <button type="button" class="enlace-sutil" *ngIf="i > 0" (click)="verCambiosVersion(v)"
+                <button type="button" class="enlace-sutil" *ngIf="!esVersionActual(v)" (click)="verCambiosVersion(v)"
                         [attr.aria-expanded]="comparacionDe === v.id">{{ comparacionDe === v.id ? 'Ocultar cambios' : 'Ver qué cambió' }}</button>
                 <!-- Si la comparación abierta dice que es igual, no se ofrece restaurar (no cambiaría nada) -->
-                <button type="button" class="enlace-sutil" *ngIf="i > 0 && puedePublicarVersiones && !(comparacionDe === v.id && comparacion?.iguales)"
+                <button type="button" class="enlace-sutil" *ngIf="!esVersionActual(v) && puedePublicarVersiones && !(comparacionDe === v.id && comparacion?.iguales)"
                         (click)="restaurarVersion(v)">Restaurar</button>
-                <small class="version__actual" *ngIf="i === 0">Publicada ahora</small>
+                <small class="version__actual" *ngIf="esVersionActual(v)">Publicada ahora</small>
               </div>
             </div>
             <div class="version__cambios" *ngIf="comparacionDe === v.id" role="status">
@@ -4633,7 +5182,8 @@
 
 <app-selector-productos
   *ngIf="mostrandoSelector && bloqueActual"
-  [seleccionados]="bloqueActual.datos.productoIds || []"
+  [seleccionados]="seleccionDelSelector"
+  [maximo]="esperaUnProducto ? 1 : 24"
   (confirmar)="aplicarProductos($event)"
   (cerrar)="mostrandoSelector = false">
 </app-selector-productos>

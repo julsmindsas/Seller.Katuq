@@ -1,5 +1,10 @@
 <div class="vit">
 
+  <!-- KCAT-E2: catálogo que recibe pedidos -->
+  <app-catalogo-pedido *ngIf="v3" [token]="token" [info]="v3"></app-catalogo-pedido>
+  <!-- KCAT-E4.5: asistente KAI, solo si el comercio lo encendió en este catálogo. -->
+  <app-catalogo-kai *ngIf="v3 && v3.kai" [token]="token" [info]="v3"></app-catalogo-kai>
+
   <!-- Cargando -->
   <div class="vit__estado" *ngIf="cargando">
     <div class="vit__spinner" aria-hidden="true"></div>
@@ -16,6 +21,7 @@
     </div>
     <h2 class="pub-h2">{{ error }}</h2>
     <p class="pub-fine">Pídele al vendedor un enlace nuevo.</p>
+    <a class="pub-fine" *ngIf="contactoWhatsapp" [href]="contactoWhatsapp" target="_blank" rel="noopener">Escribir al comercio por WhatsApp</a>
   </div>
 
   <!-- Confirmación -->
@@ -41,6 +47,8 @@
       <p class="vit__desc" *ngIf="catalogo.descripcion">{{ catalogo.descripcion }}</p>
     </header>
 
+    <!-- Sin tema ni modo elegidos: la vitrina de siempre. -->
+    <ng-container *ngIf="!catalogo.presentacion; else conPresentacion">
     <!-- Buscador pegajoso: con catálogos largos, bajar hasta encontrar algo
          es lo que más cansa en un teléfono. -->
     <div class="vit__barra-busca">
@@ -121,6 +129,133 @@
         </div>
       </article>
     </section>
+
+    </ng-container>
+
+    <!-- KCAT-E5 (ticket 1392): tema y modo elegidos por el vendedor. -->
+    <ng-template #conPresentacion>
+      <!-- Un solo producto: ficha a pantalla completa con «Pedir» fijo. -->
+      <ng-container *ngIf="modo === 'single' && productosFiltrados[0] as u; else variasPresentaciones">
+        <article class="vit__ficha">
+          <div class="vit__ficha-foto">
+            <img *ngIf="u.imagen" [src]="u.imagen" [alt]="u.titulo" />
+            <span class="vit__thumb-ph" *ngIf="!u.imagen" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m6 15 3.5-3.5 2.5 2.5L16 10l3 4" /></svg>
+            </span>
+          </div>
+          <h2 class="vit__ficha-nombre">{{ u.titulo }}</h2>
+          <p class="vit__ficha-desc" *ngIf="u.descripcion">{{ u.descripcion }}</p>
+          <p class="vit__ficha-precio">{{ u.precioConIva | copMoneda }}</p>
+        </article>
+        <div class="vit__pedir-fijo">
+          <span class="vit__pedir-precio">{{ u.precioConIva | copMoneda }}</span>
+          <button type="button" class="vit__btn vit__btn--primario" (click)="pedirUnico(u)">Pedir</button>
+        </div>
+      </ng-container>
+
+      <ng-template #variasPresentaciones>
+        <!-- Buscador: en «pocos productos» no hace falta; en «muchos productos» va primero. -->
+        <div class="vit__barra-busca" *ngIf="conBuscador">
+          <div class="vit__busca">
+            <span class="vit__busca-ic" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            </span>
+            <input class="vit__busca-input" type="search" placeholder="Buscar producto" autocomplete="off"
+                   [ngModel]="filtro" (ngModelChange)="cambiarFiltro($event)" name="filtroPresentacion" aria-label="Buscar producto" />
+            <button type="button" class="vit__busca-x" *ngIf="filtro" (click)="cambiarFiltro('')" aria-label="Limpiar búsqueda">✕</button>
+          </div>
+          <p class="vit__conteo">{{ productosFiltrados.length }} {{ productosFiltrados.length === 1 ? 'producto' : 'productos' }}</p>
+        </div>
+
+        <!-- Categorías: salto rápido a cada sección. -->
+        <nav class="vit__cats" *ngIf="conChips" aria-label="Categorías">
+          <button type="button" class="vit__cat" *ngFor="let g of grupos" (click)="irA(g.nombre)">
+            {{ g.nombre }} <span class="vit__cat-n">{{ g.productos.length }}</span>
+          </button>
+        </nav>
+
+        <div class="vit__vacio" *ngIf="productosFiltrados.length === 0">
+          <p class="vit__vacio-txt">Nada coincide con “{{ filtro }}”.</p>
+        </div>
+
+        <!-- Secciones por categoría -->
+        <ng-container *ngIf="conSecciones; else planos">
+          <section class="vit__seccion" *ngFor="let g of grupos" [id]="idSeccion(g.nombre)">
+            <button type="button" class="vit__seccion-cab" *ngIf="colapsables" (click)="alternar(g.nombre)" [attr.aria-expanded]="!cerrada(g.nombre)">
+              <span>{{ g.nombre }}</span><span class="vit__cat-n">{{ g.productos.length }}</span>
+              <svg class="vit__seccion-flecha" [class.vit__seccion-flecha--abierta]="!cerrada(g.nombre)" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <h2 class="vit__seccion-tit" *ngIf="!colapsables">{{ g.nombre }}</h2>
+            <div *ngIf="!cerrada(g.nombre)" class="vit__cuerpo" [ngClass]="'vit__cuerpo--' + tema">
+              <ng-container *ngFor="let p of g.productos">
+                <ng-container *ngTemplateOutlet="tplProducto; context: { $implicit: p }"></ng-container>
+              </ng-container>
+            </div>
+          </section>
+        </ng-container>
+
+        <!-- Una sola lista (pocos productos, sin categorías, o muchos productos con páginas) -->
+        <ng-template #planos>
+          <div class="vit__cuerpo" [ngClass]="'vit__cuerpo--' + tema">
+            <div class="vit__fila-cab" *ngIf="tema === 'tabla-mayorista'" aria-hidden="true">
+              <span>Producto</span><span>Precio</span><span>Cantidad</span>
+            </div>
+            <ng-container *ngFor="let p of paginado.items">
+              <ng-container *ngTemplateOutlet="tplProducto; context: { $implicit: p }"></ng-container>
+            </ng-container>
+          </div>
+          <nav class="vit__paginas" *ngIf="paginado.paginas > 1" aria-label="Páginas">
+            <button type="button" class="vit__btn vit__btn--texto" [disabled]="paginado.pagina === 1" (click)="irAPagina(paginado.pagina - 1)">‹ Anterior</button>
+            <span class="vit__muted">Página {{ paginado.pagina }} de {{ paginado.paginas }}</span>
+            <button type="button" class="vit__btn vit__btn--texto" [disabled]="paginado.pagina === paginado.paginas" (click)="irAPagina(paginado.pagina + 1)">Siguiente ›</button>
+          </nav>
+        </ng-template>
+      </ng-template>
+
+      <!-- Un producto, según el tema -->
+      <ng-template #tplProducto let-p>
+        <!-- Grilla visual -->
+        <article class="vit__card" *ngIf="tema === 'grilla'" [class.vit__card--activa]="cantidadDe(p) > 0">
+          <div class="vit__thumb">
+            <img *ngIf="p.imagen" [src]="p.imagen" [alt]="p.titulo" loading="lazy" />
+            <span class="vit__badge" *ngIf="cantidadDe(p) > 0">{{ cantidadDe(p) }}</span>
+          </div>
+          <div class="vit__card-body"><h3 class="vit__nombre">{{ p.titulo }}</h3></div>
+          <div class="vit__card-foot">
+            <span class="vit__precio">{{ p.precioConIva | copMoneda }}</span>
+            <button type="button" class="vit__add" *ngIf="cantidadDe(p) === 0" (click)="agregar(p)">Agregar</button>
+            <div class="vit__qty" *ngIf="cantidadDe(p) > 0">
+              <button type="button" (click)="quitar(p)" aria-label="Quitar uno">−</button><span>{{ cantidadDe(p) }}</span><button type="button" (click)="agregar(p)" aria-label="Agregar uno">+</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Lista rápida: foto grande, todo a un toque -->
+        <article class="vit__fila" *ngIf="tema === 'lista-rapida'" [class.vit__fila--activa]="cantidadDe(p) > 0">
+          <div class="vit__fila-foto"><img *ngIf="p.imagen" [src]="p.imagen" [alt]="p.titulo" loading="lazy" /></div>
+          <div class="vit__fila-info">
+            <h3 class="vit__nombre">{{ p.titulo }}</h3>
+            <span class="vit__precio">{{ p.precioConIva | copMoneda }}</span>
+          </div>
+          <button type="button" class="vit__add" *ngIf="cantidadDe(p) === 0" (click)="agregar(p)">Agregar</button>
+          <div class="vit__qty" *ngIf="cantidadDe(p) > 0">
+            <button type="button" (click)="quitar(p)" aria-label="Quitar uno">−</button><span>{{ cantidadDe(p) }}</span><button type="button" (click)="agregar(p)" aria-label="Agregar uno">+</button>
+          </div>
+        </article>
+
+        <!-- Tabla mayorista: referencia, precio y cantidad -->
+        <article class="vit__renglon" *ngIf="tema === 'tabla-mayorista'" [class.vit__renglon--activo]="cantidadDe(p) > 0">
+          <div class="vit__renglon-info">
+            <span class="vit__nombre">{{ p.titulo }}</span>
+            <span class="vit__muted vit__renglon-ref" *ngIf="p.referencia">{{ p.referencia }}</span>
+          </div>
+          <span class="vit__precio">{{ p.precioConIva | copMoneda }}</span>
+          <div class="vit__qty vit__qty--sm">
+            <button type="button" (click)="quitar(p)" [disabled]="cantidadDe(p) === 0" aria-label="Quitar uno">−</button><span>{{ cantidadDe(p) }}</span><button type="button" (click)="agregar(p)" aria-label="Agregar uno">+</button>
+          </div>
+        </article>
+      </ng-template>
+    </ng-template>
 
     <!-- Barra flotante del carrito -->
     <div class="vit__cta" *ngIf="totalItems > 0 && !mostrandoCarrito">
