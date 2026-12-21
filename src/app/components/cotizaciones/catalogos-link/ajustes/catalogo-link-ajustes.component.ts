@@ -39,6 +39,7 @@ export class CatalogoLinkAjustesComponent implements OnInit, OnChanges, OnDestro
   medios = new Set<string>();
   stockModo: StockModo = "ocultar-agotados";
   sinInventario = false;
+  repartoVendedores = false;
   inicia = "";
   whatsapp = "";
   mensajeWhatsapp = "";
@@ -89,6 +90,7 @@ export class CatalogoLinkAjustesComponent implements OnInit, OnChanges, OnDestro
     this.medios = new Set(c.mediosPago || []);
     this.stockModo = c.stockModo || "ocultar-agotados";
     this.sinInventario = c.sinInventario === true;
+    this.repartoVendedores = c.repartoVendedores === true;
     this.inicia = c.inicia ? c.inicia.slice(0, 10) : "";
     this.whatsapp = c.whatsapp || "";
     this.mensajeWhatsapp = c.mensajeWhatsapp || "";
@@ -131,6 +133,7 @@ export class CatalogoLinkAjustesComponent implements OnInit, OnChanges, OnDestro
       mediosPago: this.medios.size ? [...this.medios] : null,
       stockModo: this.stockModo,
       sinInventario: this.sinInventario ? true : null,
+      repartoVendedores: this.repartoVendedores ? true : null,
       inicia: this.inicia ? new Date(`${this.inicia}T00:00:00`).toISOString() : null,
       whatsapp: this.whatsapp.trim() || null,
       mensajeWhatsapp: this.mensajeWhatsapp.trim() || null,

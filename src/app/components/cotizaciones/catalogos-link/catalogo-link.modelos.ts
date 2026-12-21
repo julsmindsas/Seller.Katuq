@@ -28,6 +28,7 @@ export interface CatalogoLink {
   destinatarioId?: string | null;
   stockModo?: StockModo;
   sinInventario?: boolean;
+  repartoVendedores?: boolean;
   mediosPago?: string[];
   pedidoMinimo?: number;
   entrega?: { domicilio: boolean; recoge: boolean };
@@ -61,6 +62,7 @@ export interface ConfigCatalogo {
   destinatarioId?: string | null;
   stockModo?: StockModo;
   sinInventario?: boolean | null;
+  repartoVendedores?: boolean | null;
   mediosPago?: string[] | null;
   pedidoMinimo?: number | null;
   entrega?: { domicilio: boolean; recoge: boolean } | null;
