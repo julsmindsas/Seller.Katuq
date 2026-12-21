@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from "@angular/core";
 import { ToastrService } from "ngx-toastr";
 import Swal from "sweetalert2";
 import { CatalogosLinkService } from "../catalogos-link.service";
-import { PedidoCatalogo } from "../catalogo-link.modelos";
+import { FilaInforme, InformeCatalogos, PedidoCatalogo } from "../catalogo-link.modelos";
 import { mensajeDeError } from "../catalogo-link.errores";
 
 /**
@@ -18,7 +18,10 @@ import { mensajeDeError } from "../catalogo-link.errores";
 export class CatalogoLinkPedidosComponent implements OnInit, OnDestroy {
   filas: PedidoCatalogo[] = [];
   pendientes = 0;
-  estado: "pendientes" | "todos" = "pendientes";
+  estado: "pendientes" | "todos" | "informe" = "pendientes";
+  informe: InformeCatalogos | null = null;
+  desde = "";
+  hasta = "";
   cargando = true;
   error = "";
   trabajando = new Set<string>();
@@ -37,11 +40,33 @@ export class CatalogoLinkPedidosComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void { if (this.temporizador) clearInterval(this.temporizador); }
 
-  cambiarEstado(e: "pendientes" | "todos"): void { this.estado = e; this.primeraCarga = true; this.cargar(); }
+  cambiarEstado(e: "pendientes" | "todos" | "informe"): void {
+    this.estado = e; this.primeraCarga = true;
+    if (e === "informe") this.cargarInforme(); else this.cargar();
+  }
+
+  cargarInforme(): void {
+    this.cargando = true; this.error = "";
+    this.service.informe(this.desde || undefined, this.hasta || undefined).subscribe({
+      next: (r) => { this.cargando = false; this.informe = r.data; },
+      error: (e) => { this.cargando = false; this.error = mensajeDeError(e, "No pudimos cargar el informe."); },
+    });
+  }
+
+  /** Excel abre bien un CSV con BOM y «;» como separador. Los textos que empiezan con =, +, - o @ se neutralizan. */
+  descargarInforme(): void {
+    if (!this.informe) return;
+    const seguro = (v: unknown) => { const x = String(v ?? ""); const y = /^[=+\-@]/.test(x) ? `'${x}` : x; return /[";\n]/.test(y) ? `"${y.replace(/"/g, '""')}"` : y; };
+    const filas: (string | number)[][] = [["Dimensión", "Clave", "Nombre", "Pedidos", "Pre-aprobados", "Rechazados", "Pendientes", "Total", "Total aprobado"]];
+    const grupos: [string, FilaInforme[]][] = [["Fuente", this.informe.porFuente], ["Catálogo", this.informe.porCatalogo], ["Comercial", this.informe.porComercial], ["Campaña", this.informe.porCampana]];
+    grupos.forEach(([d, arr]) => arr.forEach((f) => filas.push([d, f.clave, f.nombre || "", f.pedidos, f.preAprobados, f.rechazados, f.pendientes, f.total, f.totalAprobado])));
+    const blob = new Blob(["\ufeff" + filas.map((f) => f.map(seguro).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "informe-catalogos.csv"; a.click(); URL.revokeObjectURL(a.href);
+  }
 
   cargar(silencioso = false): void {
     if (!silencioso) this.cargando = true;
-    this.service.pedidos(this.estado).subscribe({
+    this.service.pedidos(this.estado === "todos" ? "todos" : "pendientes").subscribe({
       next: (r) => {
         this.cargando = false; this.error = "";
         const nuevos = r.data.filter((f) => !this.conocidos.has(f.id) && ["Pendiente", "Pospendiente"].includes(f.estadoPago));

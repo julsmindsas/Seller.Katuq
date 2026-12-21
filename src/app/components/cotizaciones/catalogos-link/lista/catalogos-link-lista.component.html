@@ -12,6 +12,9 @@
       <a class="cfg-btn cfg-btn--sec" routerLink="pedidos">
         <i class="fa fa-inbox"></i><span>Pedidos recibidos</span>
       </a>
+      <button class="cfg-btn cfg-btn--sec" type="button" [disabled]="sugiriendo" (click)="sugerirConKai()">
+        <i class="fa fa-magic"></i><span>{{ sugiriendo ? 'Pensando…' : 'Sugerir con KAI' }}</span>
+      </button>
       <button class="cfg-btn" type="button" (click)="nuevo()">
         <i class="fa fa-plus"></i><span>Nuevo catálogo</span>
       </button>

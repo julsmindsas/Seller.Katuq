@@ -128,3 +128,12 @@ export interface RespuestaCatalogos<T> {
 }
 
 export const MAX_PRODUCTOS_CATALOGO = 200;
+
+/** KCAT-E7.11: informe por fuente, catálogo, comercial y campaña, con alertas de calidad. */
+export interface FilaInforme { clave: string; nombre?: string; pedidos: number; preAprobados: number; rechazados: number; pendientes: number; total: number; totalAprobado: number; vistas?: number; conversion?: number | null; }
+export interface InformeCatalogos {
+  desde: string | null; hasta: string | null; resumen: { pedidos: number; total: number };
+  porFuente: FilaInforme[]; porCatalogo: FilaInforme[]; porComercial: FilaInforme[]; porCampana: FilaInforme[];
+  alertas: { tipo: string; mensaje: string; catalogo?: string }[];
+}
+export interface SugerenciaKai { nombre: string; descripcion: string; productoIds: string[]; razon: string; }
