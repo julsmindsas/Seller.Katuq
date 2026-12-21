@@ -71,6 +71,13 @@
         </span>
         <span class="wadjr__ficha-nombre" [attr.title]="e.nombre">{{ e.nombre }}</span>
         <span class="wadjr__ficha-peso">{{ tamanoDe(e) }}</span>
+        <!-- Ticket 1693: no cabe como archivo: sale como enlace de descarga (vence) o, un video, como documento -->
+        <span class="wadjr__ficha-modo" *ngIf="e.modo">
+          {{ (e.modo === 'enlace' ? 'notificaciones.wa2.adjuntos.seraEnlace' : 'notificaciones.wa2.adjuntos.seraDocumento') | translate }}
+          <button *ngIf="e.opciones && e.opciones.length > 1" type="button" class="wadjr__enlace" (click)="alternarModo(e)">
+            {{ (e.modo === 'enlace' ? 'notificaciones.wa2.adjuntos.cambiarDocumento' : 'notificaciones.wa2.adjuntos.cambiarEnlace') | translate }}
+          </button>
+        </span>
         <button
           type="button"
           class="wadjr__ficha-quitar"
@@ -117,6 +124,13 @@
         <!-- Sin «Reintentar» cuando el error no se arregla así (tipo no admitido, muy pesado…) -->
         <button *ngIf="env.reintentable !== false" type="button" class="wadjr__boton" (click)="reintentarEnvio()">
           {{ 'notificaciones.wa2.detail.retry' | translate }}
+        </button>
+        <!-- Ticket 1693: el servidor ofrece salidas cuando el archivo no cabe o no es de un tipo admitido -->
+        <button *ngIf="env.opciones?.includes('documento')" type="button" class="wadjr__boton" (click)="reenviarComo('documento')">
+          {{ 'notificaciones.wa2.adjuntos.comoDocumento' | translate }}
+        </button>
+        <button *ngIf="env.opciones?.includes('enlace')" type="button" class="wadjr__boton" (click)="reenviarComo('enlace')">
+          {{ 'notificaciones.wa2.adjuntos.comoEnlace' | translate }}
         </button>
         <button type="button" class="wadjr__boton wadjr__boton--sec" (click)="quitarEnvio()">
           {{ (pendientesLote ? 'notificaciones.wa2.envio.archivos.omitir' : 'notificaciones.wa2.adjuntos.quitar') | translate }}

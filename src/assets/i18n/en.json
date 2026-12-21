@@ -12689,5 +12689,11 @@
     "notificaciones.entradas.guardaParaEnlace": "Pick the number and save to see the link.",
     "notificaciones.entradas.agregar": "Add entry point",
     "notificaciones.entradas.errorCarga": "We could not load the entry points.",
-    "notificaciones.entradas.errorGuardar": "We could not save. Check the data and try again."
+    "notificaciones.entradas.errorGuardar": "We could not save. Check the data and try again.",
+    "notificaciones.wa2.adjuntos.comoDocumento": "Send as document",
+    "notificaciones.wa2.adjuntos.comoEnlace": "Send as download link",
+    "notificaciones.wa2.adjuntos.seraEnlace": "It will be sent as a download link (expires in 7 days).",
+    "notificaciones.wa2.adjuntos.seraDocumento": "It will be sent as a document (up to 100 MB).",
+    "notificaciones.wa2.adjuntos.cambiarDocumento": "Try as document",
+    "notificaciones.wa2.adjuntos.cambiarEnlace": "Better as a link"
 }

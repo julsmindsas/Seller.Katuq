@@ -12509,5 +12509,11 @@
     "notificaciones.entradas.guardaParaEnlace": "Elige el número y guarda para ver el enlace.",
     "notificaciones.entradas.agregar": "Agregar punto de entrada",
     "notificaciones.entradas.errorCarga": "No pudimos cargar los puntos de entrada.",
-    "notificaciones.entradas.errorGuardar": "No pudimos guardar. Revisa los datos e intenta de nuevo."
+    "notificaciones.entradas.errorGuardar": "No pudimos guardar. Revisa los datos e intenta de nuevo.",
+    "notificaciones.wa2.adjuntos.comoDocumento": "Enviar como documento",
+    "notificaciones.wa2.adjuntos.comoEnlace": "Enviar como enlace de descarga",
+    "notificaciones.wa2.adjuntos.seraEnlace": "Se enviará como enlace de descarga (vence en 7 días).",
+    "notificaciones.wa2.adjuntos.seraDocumento": "Se enviará como documento (hasta 100 MB).",
+    "notificaciones.wa2.adjuntos.cambiarDocumento": "Probar como documento",
+    "notificaciones.wa2.adjuntos.cambiarEnlace": "Mejor como enlace"
 }

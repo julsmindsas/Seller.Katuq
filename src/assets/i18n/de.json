@@ -12509,5 +12509,11 @@
     "notificaciones.entradas.guardaParaEnlace": "Wähle die Nummer und speichere, um den Link zu sehen.",
     "notificaciones.entradas.agregar": "Einstiegspunkt hinzufügen",
     "notificaciones.entradas.errorCarga": "Die Einstiegspunkte konnten nicht geladen werden.",
-    "notificaciones.entradas.errorGuardar": "Speichern nicht möglich. Prüfe die Angaben und versuche es erneut."
+    "notificaciones.entradas.errorGuardar": "Speichern nicht möglich. Prüfe die Angaben und versuche es erneut.",
+    "notificaciones.wa2.adjuntos.comoDocumento": "Als Dokument senden",
+    "notificaciones.wa2.adjuntos.comoEnlace": "Als Download-Link senden",
+    "notificaciones.wa2.adjuntos.seraEnlace": "Wird als Download-Link gesendet (läuft in 7 Tagen ab).",
+    "notificaciones.wa2.adjuntos.seraDocumento": "Wird als Dokument gesendet (bis 100 MB).",
+    "notificaciones.wa2.adjuntos.cambiarDocumento": "Als Dokument versuchen",
+    "notificaciones.wa2.adjuntos.cambiarEnlace": "Besser als Link"
 }

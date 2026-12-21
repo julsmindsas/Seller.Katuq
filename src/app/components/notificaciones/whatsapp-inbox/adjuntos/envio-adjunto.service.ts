@@ -7,6 +7,7 @@ import { Subject, Subscription } from "rxjs";
 import { MediaKind } from "../models/whatsapp-thread.model";
 import { WhatsappInboxService } from "../whatsapp-inbox.service";
 import { claveDeErrorChat, seArreglaReintentando } from "../errores-envio";
+import { SALIDAS_ARCHIVO, SalidaArchivo } from "./adjuntos.util";
 
 /**
  * Etapas de un envío de archivo:
@@ -35,6 +36,10 @@ export interface EnvioAdjunto {
   quizaEnviado: boolean;
   /** false: el error no se arregla reintentando (tipo no admitido, muy pesado…): no se ofrece «Reintentar». */
   reintentable?: boolean;
+  /** Ticket 1693: salidas que el servidor ofrece cuando rechaza el archivo (muy pesado o tipo no admitido). */
+  opciones?: SalidaArchivo[];
+  /** Ticket 1693: cómo se manda: `documento` (un video como documento) o `enlace` (descarga con vencimiento). */
+  modo?: SalidaArchivo;
   /** Varios archivos de una vez (ticket 1677): cuál va (desde 1) y cuántos son. Sin lote, ausentes. */
   indice?: number;
   total?: number;
@@ -159,6 +164,19 @@ export class EnvioAdjuntoService implements OnDestroy {
     this.lanzar(clave);
   }
 
+  /** Ticket 1693: manda el mismo archivo por una de las salidas que el servidor ofreció (con el mismo id: nada salió). */
+  reenviarComo(clave: string, modo: SalidaArchivo): void {
+    const e = this.envios.get(clave);
+    if (!e || e.etapa !== "fallo" || !e.opciones || !e.opciones.includes(modo)) return;
+    e.modo = modo;
+    e.opciones = undefined;
+    e.etapa = "subiendo";
+    e.progreso = 0;
+    e.errorClave = null;
+    e.quizaEnviado = false;
+    this.lanzar(clave);
+  }
+
   /** Quita (u omite, en un lote) un envío que falló; si quedan archivos del lote, sigue con el siguiente. */
   quitar(clave: string): void {
     const e = this.envios.get(clave);
@@ -201,7 +219,7 @@ export class EnvioAdjuntoService implements OnDestroy {
     this.cortar(clave);
     const form = new FormData();
     form.append("clientMessageId", e.clientMessageId);
-    form.append("kind", e.voz ? "voice" : "auto");
+    form.append("kind", e.voz ? "voice" : e.modo === "documento" ? "document" : e.modo === "enlace" ? "link" : "auto");
     if (e.durationSec && e.durationSec > 0) form.append("durationSec", String(Math.round(e.durationSec)));
     if (e.texto && !e.voz) form.append("text", e.texto);
     // El archivo va al final: así el servidor ya tiene los campos cuando empieza a leerlo.
@@ -246,6 +264,7 @@ export class EnvioAdjuntoService implements OnDestroy {
         actual.etapa = "fallo";
         actual.quizaEnviado = incierto;
         actual.reintentable = incierto || seArreglaReintentando(err);
+        actual.opciones = !incierto && Array.isArray(cuerpo.opciones) ? cuerpo.opciones.filter((o: unknown): o is SalidaArchivo => SALIDAS_ARCHIVO.includes(o as SalidaArchivo)) : undefined;
         actual.errorClave = incierto
           ? "notificaciones.wa2.adjuntos.quizaEnviado"
           : claveDeErrorChat(err, "notificaciones.wa2.adjuntos.errores.generico");

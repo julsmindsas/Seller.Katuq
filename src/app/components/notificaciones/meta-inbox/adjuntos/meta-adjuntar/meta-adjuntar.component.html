@@ -42,6 +42,7 @@
         {{ e.voz ? duracionElegida : tamanoElegido }}
         <ng-container *ngIf="e.voz"> · {{ 'notificaciones.redes3.adjuntos.voz.lista' | translate }}</ng-container>
       </span>
+      <span class="madjr__detalle" *ngIf="e.modo === 'enlace'">{{ 'notificaciones.wa2.adjuntos.seraEnlace' | translate }}</span>
       <audio *ngIf="e.kind === 'audio' && e.vista" class="madjr__audio" controls preload="metadata" [src]="e.vista"></audio>
     </span>
     <button type="button" class="madjr__boton madjr__boton--sec" (click)="quitar()">
@@ -78,6 +79,10 @@
       <!-- Sin «Reintentar» cuando el error no se arregla así (tipo no admitido, muy pesado…) -->
       <button *ngIf="env.reintentable !== false" type="button" class="madjr__boton" (click)="reintentarEnvio()">
         {{ 'notificaciones.meta.retry' | translate }}
+      </button>
+      <!-- Ticket 1693: el archivo no cabe o no es de un tipo admitido: se puede mandar como enlace de descarga -->
+      <button *ngIf="env.opciones?.includes('enlace')" type="button" class="madjr__boton" (click)="reenviarComoEnlace()">
+        {{ 'notificaciones.wa2.adjuntos.comoEnlace' | translate }}
       </button>
       <button type="button" class="madjr__boton madjr__boton--sec" (click)="quitarEnvio()">
         {{ 'notificaciones.redes3.adjuntos.quitar' | translate }}

@@ -12677,5 +12677,11 @@
     "notificaciones.entradas.guardaParaEnlace": "Escolha o número e salve para ver o link.",
     "notificaciones.entradas.agregar": "Adicionar ponto de entrada",
     "notificaciones.entradas.errorCarga": "Não foi possível carregar os pontos de entrada.",
-    "notificaciones.entradas.errorGuardar": "Não foi possível salvar. Revise os dados e tente novamente."
+    "notificaciones.entradas.errorGuardar": "Não foi possível salvar. Revise os dados e tente novamente.",
+    "notificaciones.wa2.adjuntos.comoDocumento": "Enviar como documento",
+    "notificaciones.wa2.adjuntos.comoEnlace": "Enviar como link de download",
+    "notificaciones.wa2.adjuntos.seraEnlace": "Será enviado como link de download (vence em 7 dias).",
+    "notificaciones.wa2.adjuntos.seraDocumento": "Será enviado como documento (até 100 MB).",
+    "notificaciones.wa2.adjuntos.cambiarDocumento": "Tentar como documento",
+    "notificaciones.wa2.adjuntos.cambiarEnlace": "Melhor como link"
 }
