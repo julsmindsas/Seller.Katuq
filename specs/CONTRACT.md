@@ -15978,3 +15978,17 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
   5. Verificar con el primer ajuste registrado.
   Sin índices ni colecciones nuevas.
 - **Siguiente D libre:** D-858.
+
+### 2026-12-21 — D-858: el chat de Instagram y Facebook trae lo mismo que el de WhatsApp (emojis, catálogo, cámara y galería) (Daniel con Claude) — SIN PUBLICAR
+
+- **Por qué:** Daniel, 21-dic: «¿por qué el chat de comunicaciones no es el mismo de WhatsApp que para Instagram y Facebook? Si en WhatsApp se puede compartir catálogo, ¿por qué en Facebook no?». Los dos chats son componentes separados (`whatsapp-thread-detail` y `meta-hilo-detalle`), y lo que se agregó en WhatsApp (ticket 1677 y compartir catálogo) nunca llegó a redes.
+- **Qué cambió (solo Seller):**
+  - `ChatComunesModule` (nuevo, en `whatsapp-inbox/adjuntos/`) declara una sola vez emojis, compartir catálogo, galería y cámara. Lo importan los dos chats; antes vivían solo en el de WhatsApp.
+  - Instagram, Facebook y TikTok: emojis y «Compartir catálogo» en el cuadro de escribir. Solo ponen texto donde está el cursor, igual que en WhatsApp; con la ventana cerrada el catálogo no se ofrece.
+  - Instagram y Facebook (bandeja única): botón de cámara al lado del clip (en computador, la misma ventana de WhatsApp; en celular, la cámara del teléfono). La foto pasa por la misma revisión del clip. Al tocar una foto se abre la galería del chat, con anterior y siguiente entre las fotos que mandó el cliente.
+  - La galería recibe un tipo común (`FotoGaleria` y `FuenteGaleria`) que sirve para las dos cachés de archivos.
+- **No se igualan:** ubicación, contacto y plantillas, que son tipos de mensaje de WhatsApp que Instagram y Facebook no tienen.
+- **Servidor:** sin cambios. El catálogo es un enlace en el texto, y la foto de la cámara sale por el envío de archivos que ya existía.
+- **Evidencia:** `tsc` y build de producción sin errores; revisión de traducciones igual a la rama base. Prueba en navegador con datos inventados, a 1440 y 390 px, en la página de Instagram y en la bandeja: emojis y catálogo quedan en el texto que se envía; la galería va de 3 de 3 a 1 de 3 y se cierra con Esc; la cámara abre su ventana. Sin scroll horizontal y sin claves sin traducir.
+- **Siguiente D libre:** D-859.
+
