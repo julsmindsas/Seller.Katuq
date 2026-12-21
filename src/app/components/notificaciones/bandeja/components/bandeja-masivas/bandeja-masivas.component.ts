@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output } from "@angular/core";
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
 import { HttpErrorResponse } from "@angular/common/http";
 import { TranslateService } from "@ngx-translate/core";
 
@@ -24,7 +24,9 @@ import { EtiquetaChat, MiembroAtencion } from "../../../../../shared/services/me
   styleUrls: ["./bandeja-masivas.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BandejaMasivasComponent {
+export class BandejaMasivasComponent implements OnInit {
+  /** Con qué origen abre (la guía de puesta en marcha lo abre en «viejos»). */
+  @Input() origenInicial: "marcados" | "viejos" = "marcados";
   /** Hilos marcados en la lista. */
   @Input() ids: string[] = [];
   @Input() asesores: MiembroAtencion[] = [];
@@ -50,6 +52,10 @@ export class BandejaMasivasComponent {
     private readonly translate: TranslateService,
     private readonly cdr: ChangeDetectorRef,
   ) {}
+
+  ngOnInit(): void {
+    if (this.origenInicial === "viejos") this.cambiarOrigen("viejos");
+  }
 
   get acciones(): AccionMasiva[] {
     return this.origen === "viejos" ? ["cerrar", "pasar"] : ["cerrar", "pasar", "etiquetar", "quitar_etiqueta"];

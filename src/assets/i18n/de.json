@@ -12321,5 +12321,8 @@
     "notificaciones.chatPedido.ponerEnlace": "Zahlungslink in die Nachricht einfügen",
     "notificaciones.chatPedido.enlaceListo": "Fertig: Der Link steht im Nachrichtenfeld. Prüfe und sende ihn.",
     "notificaciones.chatPedido.enlaceVencido": "Der Zahlungslink dieser Bestellung ist abgelaufen. Erstelle in der Bestellung einen neuen.",
-    "notificaciones.chatPedido.textoEnlace": "Hallo, hier ist der Link zur Zahlung deiner Bestellung {{nro}} über {{monto}}: {{enlace}}"
+    "notificaciones.chatPedido.textoEnlace": "Hallo, hier ist der Link zur Zahlung deiner Bestellung {{nro}} über {{monto}}: {{enlace}}",
+    "notificaciones.bandeja.puestaMarcha.arrastre.titulo": "Rückstand aufräumen",
+    "notificaciones.bandeja.puestaMarcha.arrastre.desc": "Schliesse oder weise alte Chats, die niemand bearbeitet, gesammelt zu. Du siehst die Anzahl vor der Bestätigung.",
+    "notificaciones.bandeja.puestaMarcha.arrastre.boton": "Alte Chats aufräumen"
 }

@@ -62,6 +62,8 @@ export class BandejaPuestaMarchaComponent implements OnChanges {
   @Output() irSeccion = new EventEmitter<SeccionAtencion>();
   /** Sugeridas confirmadas: quien aloja revisa que la lista siga vacía y guarda. */
   @Output() cargarSugeridas = new EventEmitter<{ clave: ClaveSugeridas; parcial: Partial<CatalogosAtencion> }>();
+  /** Ordenar el arrastre: abre la Bandeja con las acciones en bloque sobre los chats viejos sin asignar. */
+  @Output() ordenarArrastre = new EventEmitter<void>();
 
   avance: AvancePuestaMarcha = avancePuestaMarcha({
     asesores: null, colas: null, ajustes: null, motivosCierre: [], etiquetas: [], rapidos: [],
@@ -145,6 +147,10 @@ export class BandejaPuestaMarchaComponent implements OnChanges {
     if (!items.length) return;
     this.pedida = clave;
     this.cargarSugeridas.emit({ clave, parcial });
+  }
+
+  ordenar(): void {
+    if (this.esAdmin) this.ordenarArrastre.emit();
   }
 
   alternar(): void {

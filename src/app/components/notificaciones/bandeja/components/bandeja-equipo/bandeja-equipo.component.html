@@ -182,6 +182,7 @@
         [errorCatMensaje]="errorCatMensaje"
         (irSeccion)="irASeccion($event)"
         (cargarSugeridas)="cargarSugeridas.emit($event)"
+        (ordenarArrastre)="ordenarArrastre.emit()"
       ></app-bandeja-puesta-marcha>
 
       <div class="eq-aj" [class.eq-aj--abierta]="!!seccion" [class.eq-aj--sola]="secciones.length < 2">

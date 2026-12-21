@@ -117,6 +117,8 @@ export class BandejaEquipoComponent implements OnChanges {
   @Output() guardarAsesores = new EventEmitter<AsesorMarcado[]>();
   @Output() reintentarAsesores = new EventEmitter<void>();
   /** Ticket 1661: sugeridas confirmadas en la puesta en marcha (quien aloja revisa que la lista siga vacía). */
+  /** Ticket 1661: la guía pide limpiar los chats viejos sin asignar (se hace en la Bandeja). */
+  @Output() ordenarArrastre = new EventEmitter<void>();
   @Output() cargarSugeridas = new EventEmitter<{ clave: 'rapidos' | 'etiquetas'; parcial: Partial<CatalogosAtencion> }>();
 
   readonly minutosMax = 240;

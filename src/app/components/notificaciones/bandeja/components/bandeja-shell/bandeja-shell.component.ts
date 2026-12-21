@@ -948,6 +948,15 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
   }
 
   /** Pestañas: cambian la dirección; la vista la pone `escucharVista` al llegar. */
+  /** Ticket 1661: contador que le pide a la lista abrir las acciones en bloque sobre los chats viejos sin asignar. */
+  abrirViejosN = 0;
+
+  ordenarArrastre(): void {
+    if (!this.coordina) return;
+    this.cambiarVista("chats");
+    this.abrirViejosN += 1;
+  }
+
   cambiarVista(vista: VistaBandeja): void {
     if (vista === this.vista) return;
     if (vista !== "chats" && !this.coordina) return;

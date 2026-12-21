@@ -12501,5 +12501,8 @@
     "notificaciones.chatPedido.ponerEnlace": "Put payment link in the message",
     "notificaciones.chatPedido.enlaceListo": "Done: the link is in the message box. Check it and send it.",
     "notificaciones.chatPedido.enlaceVencido": "This order's payment link has expired. Create a new one from the order.",
-    "notificaciones.chatPedido.textoEnlace": "Hi, here is the link to pay your order {{nro}} for {{monto}}: {{enlace}}"
+    "notificaciones.chatPedido.textoEnlace": "Hi, here is the link to pay your order {{nro}} for {{monto}}: {{enlace}}",
+    "notificaciones.bandeja.puestaMarcha.arrastre.titulo": "Clear the backlog",
+    "notificaciones.bandeja.puestaMarcha.arrastre.desc": "Close or assign in bulk the old chats nobody is handling. You see how many before confirming.",
+    "notificaciones.bandeja.puestaMarcha.arrastre.boton": "Clear old chats"
 }

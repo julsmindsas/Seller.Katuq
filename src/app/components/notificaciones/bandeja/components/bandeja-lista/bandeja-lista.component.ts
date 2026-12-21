@@ -314,7 +314,15 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     if (fila && typeof fila.scrollIntoView === "function") fila.scrollIntoView({ block: "nearest" });
   }
 
+  /** Ticket 1661: cada cambio abre las acciones en bloque ya en «viejos sin asignar» (lo pide la guía de puesta en marcha). */
+  @Input() abrirViejos = 0;
+  origenMasivas: "marcados" | "viejos" = "marcados";
+
   ngOnChanges(cambios: SimpleChanges): void {
+    if (cambios["abrirViejos"] && this.abrirViejos > 0 && this.coordina) {
+      this.origenMasivas = "viejos";
+      if (!this.modoSeleccion) this.alternarSeleccion();
+    }
     if (cambios["fijada"] && this.fijada) this.llevarAFijada = true;
     if (cambios["equipo"]) this.mapaEquipo = mapaDeEquipo(this.equipo);
     if (cambios["equipo"] || cambios["asesores"]) {
@@ -385,6 +393,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
   /** Ticket 1663: acciones en bloque. */
   alternarSeleccion(): void {
     this.modoSeleccion = !this.modoSeleccion;
+    if (!this.modoSeleccion) this.origenMasivas = "marcados";
     this.marcados = new Set<string>();
     this.marcadosLista = [];
     this.recalcular();

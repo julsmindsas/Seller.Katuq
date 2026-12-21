@@ -12489,5 +12489,8 @@
     "notificaciones.chatPedido.ponerEnlace": "Colocar link de pagamento na mensagem",
     "notificaciones.chatPedido.enlaceListo": "Pronto: o link está na caixa de mensagem. Revise e envie.",
     "notificaciones.chatPedido.enlaceVencido": "O link de pagamento deste pedido venceu. Gere um novo pelo pedido.",
-    "notificaciones.chatPedido.textoEnlace": "Olá, aqui está o link para pagar seu pedido {{nro}} de {{monto}}: {{enlace}}"
+    "notificaciones.chatPedido.textoEnlace": "Olá, aqui está o link para pagar seu pedido {{nro}} de {{monto}}: {{enlace}}",
+    "notificaciones.bandeja.puestaMarcha.arrastre.titulo": "Organizar o acúmulo",
+    "notificaciones.bandeja.puestaMarcha.arrastre.desc": "Feche ou atribua em lote os chats antigos que ninguém atende. Você vê quantos são antes de confirmar.",
+    "notificaciones.bandeja.puestaMarcha.arrastre.boton": "Limpar chats antigos"
 }

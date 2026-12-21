@@ -12321,5 +12321,8 @@
     "notificaciones.chatPedido.ponerEnlace": "Poner enlace de pago en el mensaje",
     "notificaciones.chatPedido.enlaceListo": "Listo: el enlace está en el cuadro de mensaje. Revísalo y envíalo.",
     "notificaciones.chatPedido.enlaceVencido": "El enlace de pago de este pedido venció. Genera uno nuevo desde el pedido.",
-    "notificaciones.chatPedido.textoEnlace": "Hola, aquí está el enlace para pagar tu pedido {{nro}} por {{monto}}: {{enlace}}"
+    "notificaciones.chatPedido.textoEnlace": "Hola, aquí está el enlace para pagar tu pedido {{nro}} por {{monto}}: {{enlace}}",
+    "notificaciones.bandeja.puestaMarcha.arrastre.titulo": "Ordenar el arrastre",
+    "notificaciones.bandeja.puestaMarcha.arrastre.desc": "Cierra o asigna en bloque los chats viejos que nadie atiende. Ves cuántos son antes de confirmar.",
+    "notificaciones.bandeja.puestaMarcha.arrastre.boton": "Limpiar chats viejos"
 }
