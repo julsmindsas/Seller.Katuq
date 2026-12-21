@@ -138,6 +138,7 @@ export class BandejaEquipoComponent implements OnChanges {
     { id: 'rapidos', icono: 'pi pi-bolt', soloAdmin: true },
     { id: 'enrutado', icono: 'pi pi-directions', soloAdmin: true },
     { id: 'informes', icono: 'pi pi-chart-bar', soloAdmin: true },
+    { id: 'supervisor', icono: 'pi pi-eye', soloAdmin: true },
     { id: 'gestion', icono: 'pi pi-shield', soloAdmin: false },
   ];
   /** Sección que eligió el usuario; `null` = ninguna todavía (en el celular se ve el menú). */

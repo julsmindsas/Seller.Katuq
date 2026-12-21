@@ -4,6 +4,32 @@ import { Observable } from 'rxjs';
 
 import { BaseService } from '../base.service';
 
+/** Ticket 1668: lo que Opttia marcó en un chat. */
+export type TipoSenal = 'queja_no_reportada' | 'inconforme' | 'fraude' | 'calidad_informacion';
+export interface HallazgoSupervisor {
+  tipo: TipoSenal;
+  urgencia: 'alta' | 'media' | 'baja';
+  motivo: string;
+  recomendacion: string;
+}
+export interface SenalSupervisor {
+  urgencia: 'alta' | 'media' | 'baja';
+  hallazgos: HallazgoSupervisor[];
+  revisadoEn: string | null;
+  /** Solo quien coordina: a quién pasaría el chat Opttia (confirma el líder). */
+  propuesta?: { email: string; nombre: string | null };
+}
+export interface AlertaSupervisor extends SenalSupervisor {
+  threadId: string;
+  canal: string;
+  asesor: { email: string; nombre: string | null } | null;
+}
+export interface ResumenSupervisor {
+  chats: number;
+  porTipo: { tipo: TipoSenal; total: number }[];
+  porAsesor: { email: string | null; total: number }[];
+}
+
 /** Ticket 1695: configuración de los informes de atención. */
 export interface ConfigInformes {
   excluirAntesDe: string | null;
@@ -234,6 +260,31 @@ export class GestionService extends BaseService {
 
   guardarFavoritosInformes(favoritos: FavoritoInforme[]): Observable<{ favoritos: FavoritoInforme[] }> {
     return this.put(`${this.base}/informes/favoritos`, { favoritos });
+  }
+
+  /** Ticket 1668: Opttia supervisor. */
+  supervisorConfig(): Observable<{ activo: boolean; cupoDia?: number }> {
+    return this.getSinLoader(`${this.base}/supervisor/config`);
+  }
+
+  guardarSupervisorConfig(c: { activo?: boolean; cupoDia?: number }): Observable<{ activo: boolean; cupoDia?: number }> {
+    return this.put(`${this.base}/supervisor/config`, c);
+  }
+
+  supervisorDeChat(threadId: string): Observable<{ activo: boolean; senal: SenalSupervisor | null }> {
+    return this.getSinLoader(`${this.base}/supervisor/chat/${encodeURIComponent(threadId)}`);
+  }
+
+  resolverSenal(threadId: string, accion: 'atendida' | 'descartada'): Observable<{ threadId: string; estado: string | null }> {
+    return this.post(`${this.base}/supervisor/chat/${encodeURIComponent(threadId)}/resolver`, { accion });
+  }
+
+  supervisorAlertas(): Observable<{ items: AlertaSupervisor[] }> {
+    return this.getSinLoader(`${this.base}/supervisor/alertas`);
+  }
+
+  supervisorResumen(): Observable<ResumenSupervisor> {
+    return this.getSinLoader(`${this.base}/supervisor/resumen`);
   }
 
   /** Hilos de los clientes con esa etiqueta de contacto (para filtrar la lista). */

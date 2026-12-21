@@ -321,6 +321,9 @@
           <div class="eq-aj__panel" [hidden]="seccionActiva !== 'informes'">
           <app-bandeja-informes-ajustes *ngIf="modo === 'ajustes' && seccionActiva === 'informes'" [equipo]="equipoCola"></app-bandeja-informes-ajustes>
           </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'supervisor'">
+          <app-bandeja-supervisor-ajustes *ngIf="modo === 'ajustes' && seccionActiva === 'supervisor'"></app-bandeja-supervisor-ajustes>
+          </div>
           <div class="eq-aj__panel" [hidden]="seccionActiva !== 'gestion'">
           <app-bandeja-ajustes-gestion *ngIf="modo === 'ajustes' && seccionActiva === 'gestion'" [esAdmin]="esAdmin"></app-bandeja-ajustes-gestion>
           </div>

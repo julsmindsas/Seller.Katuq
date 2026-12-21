@@ -1,0 +1,24 @@
+<section class="sv" *ngIf="senal as s" [class.sv--alta]="s.urgencia === 'alta'" role="region" [attr.aria-label]="'notificaciones.supervisor.titulo' | translate">
+  <div class="sv__cabeza">
+    <span class="sv__icono" aria-hidden="true"><i class="pi pi-eye"></i></span>
+    <span class="sv__titulo">{{ 'notificaciones.supervisor.titulo' | translate }}</span>
+    <span class="sv__urg" [class.sv__urg--alta]="s.urgencia === 'alta'">{{ (s.urgencia === 'alta' ? 'notificaciones.supervisor.urgenciaAlta' : s.urgencia === 'media' ? 'notificaciones.supervisor.urgenciaMedia' : 'notificaciones.supervisor.urgenciaBaja') | translate }}</span>
+  </div>
+  <ul class="sv__lista">
+    <li class="sv__item" *ngFor="let h of s.hallazgos; trackBy: trackTipo">
+      <span class="sv__tipo">{{ claveTipo[h.tipo] | translate }}</span>
+      <span class="sv__motivo">{{ h.motivo }}</span>
+      <span class="sv__rec" *ngIf="h.recomendacion"><strong class="sv__rec-et">{{ 'notificaciones.supervisor.recomendacion' | translate }}</strong> {{ h.recomendacion }}</span>
+      <span class="sv__aviso" *ngIf="h.tipo === 'fraude'">{{ 'notificaciones.supervisor.fraudeAviso' | translate }}</span>
+    </li>
+  </ul>
+  <div class="sv__acciones" *ngIf="coordina">
+    <button type="button" class="sv__btn sv__btn--fuerte" *ngIf="s.propuesta as p" [disabled]="ocupado" (click)="pasar()">
+      {{ 'notificaciones.supervisor.pasarA' | translate: { nombre: p.nombre || p.email } }}
+    </button>
+    <button type="button" class="sv__btn" [disabled]="ocupado" (click)="resolver('atendida')">{{ 'notificaciones.supervisor.atendida' | translate }}</button>
+    <button type="button" class="sv__btn" [disabled]="ocupado" (click)="resolver('descartada')">{{ 'notificaciones.supervisor.descartar' | translate }}</button>
+  </div>
+  <p class="sv__error" role="alert" *ngIf="error">{{ 'notificaciones.supervisor.error' | translate }}</p>
+  <p class="sv__nota">{{ 'notificaciones.supervisor.nota' | translate }}</p>
+</section>

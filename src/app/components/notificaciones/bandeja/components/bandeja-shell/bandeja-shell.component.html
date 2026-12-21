@@ -370,6 +370,9 @@
         <p class="bj-notas__error bj-notas__error--pie" role="alert" *ngIf="errorNota">{{ 'notificaciones.bandeja.notas.errorGuardar' | translate }}</p>
       </div>
 
+      <!-- Ticket 1668: lo que Opttia marcó en este chat (cualquier canal); no se muestra si no hay señal -->
+      <app-chat-supervision *ngIf="seleccion && atencion && threadIdAbierto" [threadId]="threadIdAbierto" [coordina]="coordina" (cambio)="alCambiarGestion()"></app-chat-supervision>
+
       <!-- WhatsApp: el detalle de hoy (dueño, bot, carrito, plantillas) con las mismas entradas del buzón -->
       <app-whatsapp-thread-detail
         *ngIf="whatsappAbierto as chat"
