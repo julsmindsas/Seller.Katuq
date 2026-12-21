@@ -5,6 +5,7 @@ import { ToastrService } from 'ngx-toastr';
 import { VentasTatService, ubicacionAhora, llaveNueva, cop } from '../../shared/services/ventas-tat/ventas-tat.service';
 import { MEDIOS_PAGO, mensajeDeError } from './tat-util';
 import { AlmacenServidorService } from '../../shared/services/almacen-servidor.service';
+import { VentasTatOfflineService } from '../../shared/services/ventas-tat/ventas-tat-offline.service';
 
 /** Visita a una tienda (ticket 1563): vender, no venta con motivo, cobrar cartera, devoluciones, comprobante y salir. */
 @Component({
@@ -25,6 +26,7 @@ import { AlmacenServidorService } from '../../shared/services/almacen-servidor.s
   <div class="cfg-aviso cfg-aviso--warn" *ngIf="v.visit.arrival?.noLocation">No se tomó tu ubicación al llegar. Queda anotado.</div>
   <div class="cfg-aviso cfg-aviso--warn" *ngIf="!v.store.hasGps">Esta tienda no tiene ubicación guardada. <button class="cfg-btn cfg-btn--sec" type="button" (click)="guardarUbicacion()">Guardar ubicación de la tienda aquí</button></div>
   <div class="cfg-aviso cfg-aviso--error" *ngIf="error">{{ error }}</div>
+  <div class="cfg-aviso cfg-aviso--warn" *ngIf="sinSenal || v.offlineData">Sin señal: lo que hagas aquí queda guardado en el teléfono y se envía solo al volver la conexión. La deuda de la tienda se ve al tener señal.</div>
 
   <div class="cfg-stats">
     <div class="cfg-stat"><span class="cfg-stat__label">Debe</span><span class="cfg-stat__valor">{{ cop(v.cartera.total) }}</span></div>
@@ -40,7 +42,7 @@ import { AlmacenServidorService } from '../../shared/services/almacen-servidor.s
         <select id="mod" [(ngModel)]="modo"><option value="presale">Preventa (se entrega después)</option><option value="van_sale">Autoventa (sale del vehículo)</option></select></div>
       <button class="cfg-btn tat-btn-grande" type="button" (click)="vender()" [disabled]="v.visit.status!=='in_progress'">Tomar pedido</button>
       <button class="cfg-btn cfg-btn--sec tat-btn-grande" type="button" (click)="abrir='cobro'" [disabled]="v.visit.status!=='in_progress'">Cobrar cartera</button>
-      <button class="cfg-btn cfg-btn--sec tat-btn-grande" type="button" (click)="abrir='devolucion'" [disabled]="v.visit.status!=='in_progress' || !pedidosVisita.length">Devolución o cambio</button>
+      <button class="cfg-btn cfg-btn--sec tat-btn-grande" type="button" (click)="abrirDevolucion()" [disabled]="v.visit.status!=='in_progress'">Devolución o cambio</button>
       <button class="cfg-btn cfg-btn--sec tat-btn-grande" type="button" (click)="abrir='nosale'" [disabled]="v.visit.status!=='in_progress'">No hubo venta</button>
       <button class="cfg-btn cfg-btn--sec tat-btn-grande" type="button" (click)="comprobante()">Comprobante para la tienda</button>
     </div>
@@ -84,11 +86,18 @@ import { AlmacenServidorService } from '../../shared/services/almacen-servidor.s
       </ng-container>
       <ng-container *ngSwitchCase="'devolucion'">
         <p class="cfg-card__titulo">Devolución o cambio</p>
-        <div class="tat-campo"><label for="d1">Pedido</label><select id="d1" [(ngModel)]="devPedido" (ngModelChange)="cargarLineas()"><option *ngFor="let o of pedidosVisita" [value]="o">{{ o }}</option></select></div>
         <div class="tat-campo"><label for="d2">Motivo</label><select id="d2" [(ngModel)]="devMotivo"><option *ngFor="let r of motivosDev" [value]="r.id">{{ r.name }}{{ r.treatment==='exchange' ? ' (cambio 1 a 1)' : '' }}</option></select></div>
-        <div class="tat-campo"><label for="d3">Producto (código)</label><input id="d3" [(ngModel)]="devProducto" placeholder="Código del producto del pedido"></div>
+        <div class="tat-campo" *ngIf="opciones.length"><label for="d1">Pedido entregado</label>
+          <select id="d1" [(ngModel)]="devPedido" (ngModelChange)="devProducto=''"><option value="">Escoge el pedido…</option><option *ngFor="let o of opciones" [value]="o.orderId">{{ o.nroPedido }}</option></select></div>
+        <div class="tat-campo" *ngIf="devPedido"><label for="d3">Producto del pedido</label>
+          <select id="d3" [(ngModel)]="devProducto"><option value="">Escoge el producto…</option>
+            <option *ngFor="let l of lineasDelPedido()" [value]="l.productoId" [disabled]="!l.available">{{ l.nombre }} · quedan {{ l.available }} de {{ l.ordered }}</option></select></div>
+        <div class="tat-campo" *ngIf="esCambio() && !devPedido"><label for="d5">O busca el producto en el catálogo</label>
+          <input id="d5" type="search" placeholder="Nombre del producto" [(ngModel)]="devBusca" (input)="buscarCatalogo()">
+          <ul class="tat-lista"><li *ngFor="let c of catalogo"><button class="cfg-btn cfg-btn--sec" type="button" (click)="escogerCatalogo(c)">{{ c.crearProducto?.titulo }} <span class="tat-nota">{{ c.identificacion?.referencia }}</span></button></li></ul></div>
+        <p class="tat-nota" *ngIf="devProducto">Producto escogido: <strong>{{ nombreEscogido() }}</strong></p>
         <div class="tat-campo"><label for="d4">Cantidad</label><input id="d4" type="number" min="1" [(ngModel)]="devCantidad"></div>
-        <button class="cfg-btn" type="button" (click)="devolver()" [disabled]="ocupado">Registrar</button>
+        <button class="cfg-btn" type="button" (click)="devolver()" [disabled]="ocupado || !devProducto || !devMotivo">Registrar</button>
       </ng-container>
     </ng-container>
     <button class="cfg-btn cfg-btn--sec" type="button" (click)="abrir=''">Cerrar</button>
@@ -101,22 +110,45 @@ export class VisitaComponent implements OnInit {
   motivosNoVenta: any[] = []; motivosDev: any[] = []; motivo = ''; nota = '';
   medios = MEDIOS_PAGO; medio = 'Efectivo'; valor: number | null = null;
   pedidosVisita: string[] = []; devPedido = ''; devMotivo = ''; devProducto = ''; devCantidad = 1;
+  opciones: any[] = []; devBusca = ''; catalogo: any[] = []; devNombreCatalogo = ''; private tBusca: any;
   fotoPath = '';
   cop = cop;
-  constructor(private ruta: ActivatedRoute, private router: Router, private tat: VentasTatService, private toastr: ToastrService, private almacen: AlmacenServidorService) {}
+  constructor(private ruta: ActivatedRoute, private router: Router, private tat: VentasTatService, private toastr: ToastrService, private almacen: AlmacenServidorService, private off: VentasTatOfflineService) {}
+  sinSenal = false;
 
   ngOnInit(): void { this.id = this.ruta.snapshot.paramMap.get('id') || ''; this.cargar(); }
 
+  private pintar(r: any): void {
+    this.v = r; this.pedidosVisita = r.visit.orderIds || []; this.devPedido = this.pedidosVisita[0] || '';
+    const aplicar = (c: any) => { this.config = c; this.reglas = c.rules;
+      this.motivosNoVenta = (c.reasons || []).filter((x: any) => x.type === 'no_sale' && x.active !== false);
+      this.motivosDev = (c.reasons || []).filter((x: any) => x.type === 'return' && x.active !== false);
+      this.motivo = this.motivo || this.motivosNoVenta[0]?.id || ''; this.devMotivo = this.devMotivo || this.motivosDev[0]?.id || '';
+      this.modoMixto = c.defaultMode === 'mixed'; this.modo = c.defaultMode === 'van_sale' ? 'van_sale' : 'presale'; };
+    this.tat.getConfig().subscribe((c) => { this.off.guardar('config', c); aplicar(c); }, () => { const c = this.off.leerGuardado('config'); if (c) aplicar(c); });
+  }
   cargar(): void {
+    if (this.off.esLocal(this.id) && this.off.idReal(this.id) === this.id) {
+      const g = this.off.leerGuardado(`visita:${this.id}`);
+      if (g) { this.sinSenal = true; this.pintar(g); } else this.error = 'Esta visita no está guardada en el teléfono.';
+      return;
+    }
+    this.id = this.off.idReal(this.id);
     this.tat.visit(this.id).subscribe({
-      next: (r) => { this.v = r; this.pedidosVisita = r.visit.orderIds || []; this.devPedido = this.pedidosVisita[0] || '';
-        this.tat.getConfig().subscribe((c) => { this.config = c; this.reglas = c.rules;
-          this.motivosNoVenta = (c.reasons || []).filter((x: any) => x.type === 'no_sale' && x.active !== false);
-          this.motivosDev = (c.reasons || []).filter((x: any) => x.type === 'return' && x.active !== false);
-          this.motivo = this.motivosNoVenta[0]?.id || ''; this.devMotivo = this.motivosDev[0]?.id || '';
-          this.modoMixto = c.defaultMode === 'mixed'; this.modo = c.defaultMode === 'van_sale' ? 'van_sale' : 'presale'; }); },
-      error: (e) => (this.error = mensajeDeError(e)),
+      next: (r) => { this.sinSenal = false; this.off.guardar(`visita:${this.id}`, r); this.pintar(r); },
+      error: (e) => {
+        if (this.off.sinSenal(e)) { const g = this.off.leerGuardado(`visita:${this.id}`); if (g) { this.sinSenal = true; this.pintar(g); return; } }
+        this.error = mensajeDeError(e);
+      },
     });
+  }
+  /** Sin señal: la operación queda en la cola del teléfono y la visita guardada se actualiza para seguir trabajando. */
+  private enCola(tipo: any, etiqueta: string, body: any, mutar: (snap: any) => void): void {
+    this.off.encolar(tipo, `${etiqueta} · ${this.v?.store?.name || 'tienda'}`, this.id, body);
+    const snap = this.off.leerGuardado(`visita:${this.id}`) || this.v;
+    mutar(snap);
+    this.off.guardar(`visita:${this.id}`, snap); this.sinSenal = true; this.pintar(snap);
+    this.toastr.warning('Sin señal: quedó guardado y se envía al volver la conexión.');
   }
   motivoPideNota(): boolean { return !!this.motivosNoVenta.find((r) => r.id === this.motivo)?.requiresNote; }
 
@@ -136,24 +168,50 @@ export class VisitaComponent implements OnInit {
   }
   guardarNoVenta(): void {
     this.ocupado = true;
+    const nombre = this.motivosNoVenta.find((r) => r.id === this.motivo)?.name || '';
     this.tat.noSale(this.id, this.motivo, this.nota).subscribe({
       next: () => { this.ocupado = false; this.abrir = ''; this.nota = ''; this.cargar(); },
-      error: (e) => { this.ocupado = false; this.toastr.error(mensajeDeError(e)); },
+      error: (e) => {
+        this.ocupado = false;
+        if (this.off.sinSenal(e)) { this.abrir = ''; this.enCola('noSale', 'Sin venta', { reasonId: this.motivo, note: this.nota }, (sn) => (sn.visit.noSale = { reasonName: nombre })); this.nota = ''; return; }
+        this.toastr.error(mensajeDeError(e));
+      },
     });
   }
   cobrar(): void {
     this.ocupado = true;
-    this.tat.collect(this.id, { method: this.medio, amount: Number(this.valor), operationKey: this.llave('cobro') }).subscribe({
+    const body = { method: this.medio, amount: Number(this.valor), operationKey: this.llave('cobro') };
+    this.tat.collect(this.id, body).subscribe({
       next: () => { this.ocupado = false; this.abrir = ''; this.valor = null; this.llaves = {}; this.toastr.success('Cobro registrado'); this.cargar(); },
-      error: (e) => { this.ocupado = false; this.toastr.error(mensajeDeError(e)); },
+      error: (e) => {
+        this.ocupado = false;
+        if (this.off.sinSenal(e)) { this.abrir = ''; this.valor = null; this.llaves = {}; this.enCola('collect', `Cobro ${body.method} $${body.amount}`, body, (sn) => sn.visit.collections.push({ method: body.method, amount: body.amount, status: 'queued' })); return; }
+        this.toastr.error(mensajeDeError(e));
+      },
     });
   }
   sinPago(): void { this.tat.noPayment(this.id).subscribe({ next: () => { this.abrir = ''; this.cargar(); }, error: (e) => this.toastr.error(mensajeDeError(e)) }); }
-  cargarLineas(): void { /* el código del producto se escribe a mano en esta versión */ }
+  abrirDevolucion(): void {
+    this.abrir = 'devolucion'; this.devPedido = ''; this.devProducto = ''; this.devCantidad = 1; this.devBusca = ''; this.catalogo = [];
+    this.tat.returnOptions(this.id).subscribe({ next: (r) => (this.opciones = r.orders || []), error: (e) => this.toastr.error(mensajeDeError(e)) });
+  }
+  lineasDelPedido(): any[] { return (this.opciones.find((o) => o.orderId === this.devPedido) || { lines: [] }).lines; }
+  esCambio(): boolean { return this.motivosDev.find((r) => r.id === this.devMotivo)?.treatment === 'exchange'; }
+  nombreEscogido(): string { return this.lineasDelPedido().find((l) => l.productoId === this.devProducto)?.nombre || this.devNombreCatalogo || this.devProducto; }
+  buscarCatalogo(): void {
+    clearTimeout(this.tBusca);
+    this.tBusca = setTimeout(() => {
+      if (this.devBusca.trim().length < 2) { this.catalogo = []; return; }
+      this.tat.searchCatalog(this.devBusca.trim()).subscribe((r) => (this.catalogo = r.products || []), () => (this.catalogo = []));
+    }, 300);
+  }
+  escogerCatalogo(c: any): void { this.devProducto = c.cd; this.devNombreCatalogo = c.crearProducto?.titulo || c.cd; this.catalogo = []; this.devBusca = ''; }
   devolver(): void {
     this.ocupado = true;
-    this.tat.registerReturn(this.id, { reasonId: this.devMotivo, orderId: this.devPedido, lines: [{ productoId: this.devProducto, qty: Number(this.devCantidad) }], operationKey: this.llave('dev') }).subscribe({
-      next: () => { this.ocupado = false; this.abrir = ''; this.llaves = {}; this.toastr.success('Devolución registrada'); this.cargar(); },
+    const lines = [{ productoId: this.devProducto, qty: Number(this.devCantidad) }];
+    this.tat.registerReturn(this.id, { reasonId: this.devMotivo, ...(this.devPedido ? { orderId: this.devPedido } : {}), lines, operationKey: this.llave('dev') }).subscribe({
+      next: (r) => { this.ocupado = false; this.abrir = ''; this.llaves = {};
+        this.toastr.success(r?.return?.creditNote?.requiresCreditNote ? 'Devolución registrada. Requiere nota crédito en su sistema de facturación.' : 'Devolución registrada'); this.cargar(); },
       error: (e) => { this.ocupado = false; this.toastr.error(mensajeDeError(e)); },
     });
   }
@@ -176,10 +234,31 @@ export class VisitaComponent implements OnInit {
   async salir(): Promise<void> {
     this.ocupado = true;
     const loc = await ubicacionAhora();
-    this.tat.closeVisit(this.id, { ...loc, ...(this.fotoPath ? { photoPath: this.fotoPath } : {}) }).subscribe({
-      next: () => { this.ocupado = false; sessionStorage.removeItem('routeSaleCtx'); this.router.navigate(['/ventas/ruta-tat']); },
-      error: (e) => { this.ocupado = false; this.toastr.error(mensajeDeError(e)); },
+    const body = { ...loc, ...(this.fotoPath ? { photoPath: this.fotoPath } : {}) };
+    this.tat.closeVisit(this.id, body).subscribe({
+      next: () => { this.ocupado = false; this.limpiarContexto(); this.router.navigate(['/ventas/ruta-tat']); },
+      error: (e) => {
+        this.ocupado = false;
+        if (this.off.sinSenal(e)) {
+          this.off.encolar('closeVisit', `Salida · ${this.v?.store?.name || 'tienda'}`, this.id, body);
+          const dia: any = this.off.leerGuardado('dia');
+          const st = dia && (dia.stops || []).find((x: any) => x.visitId === this.id);
+          if (st) st.status = this.v.visit.noSale ? 'not_effective' : 'effective';
+          if (dia) { dia.activeVisit = null; this.off.guardar('dia', dia); }
+          this.limpiarContexto();
+          this.toastr.warning('Sin señal: la salida se enviará al volver la conexión.');
+          this.router.navigate(['/ventas/ruta-tat']);
+          return;
+        }
+        this.toastr.error(mensajeDeError(e));
+      },
     });
+  }
+  /** Al salir de la tienda se devuelve la bodega que el vendedor tenía antes de la autoventa. */
+  private limpiarContexto(): void {
+    sessionStorage.removeItem('routeSaleCtx');
+    const prev = sessionStorage.getItem('routeSalePrevWarehouse');
+    if (prev !== null) { if (prev) localStorage.setItem('warehouse', prev); else localStorage.removeItem('warehouse'); sessionStorage.removeItem('routeSalePrevWarehouse'); }
   }
   private llaves: Record<string, string> = {};
   /** La misma llave mientras no se confirme: si se repite el toque, el servidor no cobra dos veces. */
