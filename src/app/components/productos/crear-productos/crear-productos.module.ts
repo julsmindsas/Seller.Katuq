@@ -25,6 +25,7 @@ import { PickListModule } from 'primeng/picklist';
 import { ImagenProductoPipe } from '../../../shared/pipes/imagen-producto.pipe';
 import { FotosUniformesComponent } from '../fotos-uniformes/fotos-uniformes.component';
 import { EspecificacionesProductoComponent } from './especificaciones-producto/especificaciones-producto.component';
+import { PlanesSuscripcionComponent } from './planes-suscripcion/planes-suscripcion.component';
 import { HistorialProductoModule } from '../historial-producto/historial-producto.module';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 @NgModule({
@@ -34,6 +35,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
     FotosUniformesComponent,
     // D-495: pestaña standalone «Especificaciones» (bandera categoryAttributes).
     EspecificacionesProductoComponent,
+    PlanesSuscripcionComponent,
     // D-548 (F1): pestaña «Historial» del producto, con la bandera productHistoryLog.
     HistorialProductoModule,
     // Ticket 1406: reordenar las fotos del producto arrastrando.

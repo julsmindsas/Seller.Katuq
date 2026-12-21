@@ -1233,6 +1233,15 @@
 								</app-especificaciones-producto>
 							</ng-template>
 						</p-tabPanel>
+						<!-- Ticket 1235: vender el producto por suscripción (planes mensual/anual). Sin marcarlo, la tienda no cambia. -->
+						<p-tabPanel header="Suscripción">
+							<ng-template pTemplate="content">
+								<app-planes-suscripcion
+									[productoId]="cd"
+									[guardado]="edit?.suscripcionTienda">
+								</app-planes-suscripcion>
+							</ng-template>
+						</p-tabPanel>
 						<p-tabPanel header="Proceso Comercial">
 							<form [formGroup]="procesoComercial">
 

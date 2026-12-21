@@ -24,7 +24,7 @@ export class SuscripcionesListaComponent implements OnInit {
     { id: 'cancelada', texto: 'Canceladas' },
   ];
   readonly nombres: Record<string, string> = {
-    semanal: 'Cada semana', quincenal: 'Cada dos semanas', mensual: 'Cada mes', bimestral: 'Cada dos meses', fechas: 'Fechas elegidas',
+    semanal: 'Cada semana', quincenal: 'Cada dos semanas', mensual: 'Cada mes', bimestral: 'Cada dos meses', anual: 'Cada año', fechas: 'Fechas elegidas',
   };
   readonly estados: Record<string, string> = { activa: 'Activa', pausada: 'En pausa', cancelada: 'Cancelada', completada: 'Terminada' };
 
