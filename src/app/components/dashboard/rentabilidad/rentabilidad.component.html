@@ -46,7 +46,7 @@
         <table class="rent-tabla">
           <thead>
             <tr>
-              <th scope="col">{{ r.agrupar === 'producto' ? 'Producto' : r.agrupar === 'canal' ? 'Canal' : r.agrupar === 'vendedor' ? 'Vendedor' : 'Cliente' }}</th> <!-- i18n-ignorar: texto nuevo, sin traducir -->
+              <th scope="col">{{ etiquetaAgrupar(r.agrupar) }}</th> <!-- i18n-ignorar: texto nuevo, sin traducir -->
               <th scope="col" class="num">Unidades</th> <!-- i18n-ignorar: texto nuevo, sin traducir -->
               <th scope="col" class="num">Venta neta</th> <!-- i18n-ignorar: texto nuevo, sin traducir -->
               <th scope="col" class="num">Costo</th> <!-- i18n-ignorar: texto nuevo, sin traducir -->
@@ -68,6 +68,7 @@
           </tbody>
         </table>
       </div>
+      <p *ngIf="avisoComision(r) as ac" class="rent-nota"><i class="fa fa-info-circle" aria-hidden="true"></i> {{ ac }}</p>
       <p *ngIf="r.hayMas" class="rent-nota">Se muestran las primeras 50 filas.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
 
       <section *ngIf="r.calidad.lista.length" class="rent-sin-costo" aria-label="Productos sin costo"> <!-- i18n-ignorar: texto nuevo, sin traducir -->

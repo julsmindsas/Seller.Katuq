@@ -6,7 +6,7 @@ import { finalize, takeUntil } from 'rxjs/operators';
 
 import { ReportsService } from '../../../shared/services/dashboard/reports.service';
 import { PERIODOS_RAPIDOS, PeriodoRapido, rangoDePeriodo } from '../model/tablero';
-import { RentabilidadRespuesta, VISTAS_RENTABILIDAD, VistaRentabilidad, lecturaDeRentabilidad, puedeVerRentabilidad } from '../model/rentabilidad';
+import { AgruparPor, RentabilidadRespuesta, VISTAS_RENTABILIDAD, VistaRentabilidad, avisoDeComision, etiquetaDeAgrupacion, lecturaDeRentabilidad, puedeVerRentabilidad } from '../model/rentabilidad';
 
 /**
  * Rentabilidad (ticket 1342): cuánto deja cada producto, canal, vendedor o cliente, no solo cuánto vende. Solo la
@@ -54,6 +54,10 @@ export class RentabilidadComponent implements OnInit, OnDestroy {
   completarCostos(): void {
     this.router.navigate(['/lista-precios/costos']);
   }
+
+  etiquetaAgrupar(a: AgruparPor): string { return etiquetaDeAgrupacion(a); }
+
+  avisoComision(r: RentabilidadRespuesta): string | null { return avisoDeComision(r.comisionPasarela, (n) => this.pesos(n)); }
 
   pesos(n: number | null | undefined): string {
     return this.dinero.format(Number(n) || 0);
