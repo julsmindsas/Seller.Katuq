@@ -14,6 +14,7 @@ import { FeatherIconsComponent } from './components/feather-icons/feather-icons.
 import { FooterComponent } from './components/footer/footer.component';
 import { HeaderComponent } from './components/header/header.component';
 import { AvisoActualizacionComponent } from './components/aviso-actualizacion/aviso-actualizacion.component';
+import { AvisoSuspensionComponent } from '../components/billing/aviso-suspension/aviso-suspension.component';
 import { ContentComponent } from './components/layout/content/content.component';
 import { FullComponent } from './components/layout/full/full.component';
 import { LoaderComponent } from './components/loader/loader.component';
@@ -143,6 +144,7 @@ import { IconoTablerComponent } from './icons/icono-tabler.component';
     // ChatFormComponent
   ],
   imports: [
+    AvisoSuspensionComponent,
     ImagenProductoPipe,
     CopMonedaPipe,
     // D-546: íconos Tabler del menú lateral (standalone).

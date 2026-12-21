@@ -1,0 +1,52 @@
+<div class="cfg-pagina">
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">{{ 'cobro.params.eyebrow' | translate }}</span>
+      <h1 class="cfg-titulo">{{ 'cobro.params.titulo' | translate }}</h1>
+      <p class="cfg-sub">{{ 'cobro.params.sub' | translate }}</p>
+    </div>
+    <div class="cfg-acciones">
+      <button type="button" class="cfg-btn" (click)="guardar()" [disabled]="guardando || cargando">
+        <i class="pi" [ngClass]="guardando ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>
+        <span>{{ 'cobro.params.guardar' | translate }}</span>
+      </button>
+    </div>
+  </header>
+
+  <p class="cfg-aviso cfg-aviso--error" *ngIf="error" role="alert"><i class="pi pi-exclamation-circle" aria-hidden="true"></i><span class="cc-heredar">{{ error }}</span></p>
+
+  <ng-container *ngIf="!cargando">
+    <section class="cfg-card">
+      <h2 class="cc-titulo">{{ 'cobro.params.gracia' | translate }}</h2>
+      <div class="cc-campos">
+        <label class="cc-campo"><span class="cc-etiqueta">{{ 'cobro.params.diasGracia' | translate }}</span>
+          <input type="number" min="0" max="180" [(ngModel)]="diasGracia" /></label>
+        <label class="cc-campo"><span class="cc-etiqueta">{{ 'cobro.params.diasAviso' | translate }}</span>
+          <input type="number" min="0" max="180" [(ngModel)]="diasAviso" /></label>
+      </div>
+      <p class="cc-ayuda">{{ 'cobro.params.graciaAyuda' | translate }}</p>
+    </section>
+
+    <section class="cfg-card">
+      <h2 class="cc-titulo">{{ 'cobro.params.canales' | translate }}</h2>
+      <div class="cc-campos">
+        <label class="cc-campo" *ngFor="let c of CANALES"><span class="cc-etiqueta">{{ c }} · {{ 'cobro.params.precioMes' | translate }}</span>
+          <input type="number" min="0" [(ngModel)]="canales[c]" /></label>
+      </div>
+    </section>
+
+    <section class="cfg-card" *ngFor="let t of TIPOS">
+      <h2 class="cc-titulo">{{ 'cobro.params.paquetes' | translate }}: {{ t }}</h2>
+      <div class="cc-campos" *ngFor="let p of paquetes[t]; let i = index" style="align-items: end">
+        <label class="cc-campo"><span class="cc-etiqueta">{{ 'cobro.params.codigo' | translate }}</span><input type="text" maxlength="30" [(ngModel)]="p.id" /></label>
+        <label class="cc-campo"><span class="cc-etiqueta">{{ 'cobro.params.nombre' | translate }}</span><input type="text" maxlength="60" [(ngModel)]="p.nombre" /></label>
+        <label class="cc-campo"><span class="cc-etiqueta">{{ 'cobro.params.cantidad' | translate }}</span><input type="number" min="1" [(ngModel)]="p.cantidad" /></label>
+        <label class="cc-campo"><span class="cc-etiqueta">{{ 'cobro.params.precio' | translate }}</span><input type="number" min="0" [(ngModel)]="p.precioCOP" /></label>
+        <button type="button" class="cfg-btn cfg-btn--peligro" (click)="quitar(t, i)"><i class="pi pi-trash" aria-hidden="true"></i><span>{{ 'cobro.params.quitar' | translate }}</span></button>
+      </div>
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="agregar(t)" [disabled]="paquetes[t].length >= 20"><i class="pi pi-plus" aria-hidden="true"></i><span>{{ 'cobro.params.agregar' | translate }}</span></button>
+    </section>
+
+    <p class="cc-ayuda" *ngIf="actualizado">{{ 'cobro.params.ultimo' | translate }}: {{ actualizado }}</p>
+  </ng-container>
+</div>

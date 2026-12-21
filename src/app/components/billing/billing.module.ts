@@ -5,9 +5,13 @@ import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 import { SharedModule } from '../../shared/shared.module';
 import { BillingComponent } from './billing.component';
+import { ContactoCobroComponent } from './contacto-cobro.component';
+import { OperadorKatuqGuard, ParametrosCobroComponent } from './parametros-cobro.component';
 
 const routes: Routes = [
-  { path: '', component: BillingComponent }
+  { path: '', component: BillingComponent },
+  // Ticket 1619: precios, paquetes, canales y días de gracia; solo el equipo de Katuq (el servidor lo exige de nuevo).
+  { path: 'parametros', component: ParametrosCobroComponent, canActivate: [OperadorKatuqGuard], data: { title: 'Parámetros del cobro' } }
 ];
 
 @NgModule({
@@ -17,7 +21,9 @@ const routes: Routes = [
     RouterModule.forChild(routes),
     ButtonModule,
     TooltipModule,
-    SharedModule
+    SharedModule,
+    ContactoCobroComponent,
+    ParametrosCobroComponent
   ]
 })
 export class BillingModule {}

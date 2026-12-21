@@ -1,0 +1,25 @@
+<section class="cfg-card" *ngIf="!cargando">
+  <h2 class="cc-titulo">{{ 'cobro.contacto.titulo' | translate }}</h2>
+  <p class="cc-ayuda">{{ 'cobro.contacto.ayuda' | translate }}</p>
+  <div class="cc-campos">
+    <label class="cc-campo">
+      <span class="cc-etiqueta">{{ 'cobro.contacto.email' | translate }}</span>
+      <input type="email" [(ngModel)]="contacto.email" [disabled]="!puedeEditar" maxlength="200" autocomplete="off" />
+    </label>
+    <label class="cc-campo">
+      <span class="cc-etiqueta">{{ 'cobro.contacto.whatsapp' | translate }}</span>
+      <input type="tel" [(ngModel)]="contacto.whatsapp" [disabled]="!puedeEditar" maxlength="30" autocomplete="off" placeholder="+57 300 000 0000" />
+    </label>
+    <label class="cc-campo">
+      <span class="cc-etiqueta">{{ 'cobro.contacto.celular' | translate }}</span>
+      <input type="tel" [(ngModel)]="contacto.celular" [disabled]="!puedeEditar" maxlength="30" autocomplete="off" placeholder="300 000 0000" />
+    </label>
+  </div>
+  <p class="cfg-aviso cfg-aviso--error" *ngIf="error" role="alert"><i class="pi pi-exclamation-circle" aria-hidden="true"></i><span class="cc-heredar">{{ error }}</span></p>
+  <div class="cfg-acciones" *ngIf="puedeEditar">
+    <button type="button" class="cfg-btn" (click)="guardar()" [disabled]="guardando">
+      <i class="pi" [ngClass]="guardando ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>
+      <span>{{ 'cobro.contacto.guardar' | translate }}</span>
+    </button>
+  </div>
+</section>
