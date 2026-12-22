@@ -1,5 +1,6 @@
 import { NgModule } from "@angular/core";
 import { CommonModule } from "@angular/common";
+import { FormsModule } from "@angular/forms";
 import { TranslateModule } from "@ngx-translate/core";
 import { PickerModule } from "@ctrl/ngx-emoji-mart";
 
@@ -7,6 +8,7 @@ import { WaEmojisComponent } from "./wa-emojis/wa-emojis.component";
 import { WaCatalogosComponent } from "./wa-catalogos/wa-catalogos.component";
 import { WaGaleriaComponent } from "./wa-galeria/wa-galeria.component";
 import { WaCamaraComponent } from "./wa-camara/wa-camara.component";
+import { ChatVentaComponent } from "./chat-venta/chat-venta.component";
 
 /**
  * Piezas del cuadro de escribir que no dependen del canal: emojis, compartir catálogo, galería de fotos del chat y
@@ -14,8 +16,8 @@ import { WaCamaraComponent } from "./wa-camara/wa-camara.component";
  * (antes solo estaban en WhatsApp). Nacieron en el buzón de WhatsApp (ticket 1677) y conservan su prefijo `wa-`.
  */
 @NgModule({
-  declarations: [WaEmojisComponent, WaCatalogosComponent, WaGaleriaComponent, WaCamaraComponent],
-  imports: [CommonModule, TranslateModule, PickerModule],
-  exports: [WaEmojisComponent, WaCatalogosComponent, WaGaleriaComponent, WaCamaraComponent],
+  declarations: [WaEmojisComponent, WaCatalogosComponent, WaGaleriaComponent, WaCamaraComponent, ChatVentaComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, PickerModule],
+  exports: [WaEmojisComponent, WaCatalogosComponent, WaGaleriaComponent, WaCamaraComponent, ChatVentaComponent],
 })
 export class ChatComunesModule {}

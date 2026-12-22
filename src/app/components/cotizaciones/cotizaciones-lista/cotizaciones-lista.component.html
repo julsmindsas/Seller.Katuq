@@ -493,11 +493,18 @@
                 <!-- Ticket 1202: si el cliente abrió el enlace -->
                 <span class="vista-chip" *ngIf="textoVista(c)" [class.vista-chip--no]="!c.vistaCliente">{{ textoVista(c) }}</span>
                 <span
-                  *ngIf="c.origen === 'whatsapp-bot'"
+                  *ngIf="c.origen === 'whatsapp-bot' || c.origen === 'instagram-bot' || c.origen === 'facebook-bot'"
                   class="origen-chip origen-chip--bot"
-                  title="Pedido tomado por Opttia en WhatsApp"
+                  title="Pedido tomado por Opttia en el chat"
                 >
-                  <i class="fa fa-whatsapp"></i> Opttia
+                  <i class="fa" [ngClass]="c.origen === 'whatsapp-bot' ? 'fa-whatsapp' : c.origen === 'instagram-bot' ? 'fa-instagram' : 'fa-facebook'"></i> Opttia
+                </span>
+                <span
+                  *ngIf="c.origen === 'catalogo-whatsapp' || (c.origen || '').indexOf('chat-') === 0"
+                  class="origen-chip"
+                  title="Cotización armada desde el chat"
+                >
+                  <i class="fa fa-comments"></i> Chat
                 </span>
                 <span
                   *ngIf="c.origen === 'catalogo-digital'"

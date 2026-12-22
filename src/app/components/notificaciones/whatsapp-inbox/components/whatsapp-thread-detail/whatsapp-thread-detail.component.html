@@ -430,6 +430,13 @@
             [deshabilitado]="sending || soloLectura || (conArchivos && (adjEstado.voz || adjEstado.grabando))"
             (elegir)="alElegirCatalogo($event)"
           ></app-wa-catalogos>
+          <!-- Ticket 1402: vender desde el chat (pedido, cotización, enlace de pago), igual en WhatsApp, Instagram y Facebook -->
+          <app-chat-venta
+            *ngIf="atencion"
+            [threadId]="chat?.threadId || null"
+            [deshabilitado]="sending || soloLectura"
+            (insertar)="alElegirCatalogo($event)"
+          ></app-chat-venta>
           <app-wa-adjuntar
             *ngIf="conArchivos"
             [clave]="claveActual"

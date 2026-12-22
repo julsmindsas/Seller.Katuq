@@ -209,6 +209,13 @@
         [deshabilitado]="!puedeEscribir || adjEstado.grabando"
         (elegir)="alElegirCatalogo($event)"
       ></app-wa-catalogos>
+      <!-- Ticket 1402: vender desde el chat, igual que en WhatsApp -->
+      <app-chat-venta
+        *ngIf="atencion"
+        [threadId]="threadId"
+        [deshabilitado]="!puedeEscribir"
+        (insertar)="alElegirCatalogo($event)"
+      ></app-chat-venta>
       <!-- Bandeja única (Instagram y Facebook): clip, micrófono, vista previa y avance del envío de archivos -->
       <app-meta-adjuntar
         *ngIf="usaArchivos && hilo"

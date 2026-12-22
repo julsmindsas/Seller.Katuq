@@ -1,0 +1,85 @@
+<button type="button" class="cvta__boton" (click)="alternar()" [disabled]="deshabilitado || !threadId" aria-haspopup="dialog" [attr.aria-expanded]="abierto"
+  [attr.aria-label]="'notificaciones.venta.abrir' | translate" [title]="'notificaciones.venta.abrir' | translate">
+  <i class="fa fa-shopping-bag" aria-hidden="true"></i>
+</button>
+<div class="cvta__panel" *ngIf="abierto" role="dialog" [attr.aria-label]="'notificaciones.venta.titulo' | translate">
+  <div class="cvta__cabeza">
+    <span class="cvta__titulo">{{ 'notificaciones.venta.titulo' | translate }}</span>
+    <button type="button" class="cvta__cerrar" (click)="cerrar()" [attr.aria-label]="'notificaciones.venta.cerrar' | translate"><i class="fa fa-times" aria-hidden="true"></i></button>
+  </div>
+
+  <div class="cvta__estado" *ngIf="cargando" role="status">{{ 'notificaciones.venta.cargando' | translate }}</div>
+  <div class="cvta__estado cvta__estado--error" *ngIf="errorCarga" role="alert">{{ 'notificaciones.venta.errorCarga' | translate }}</div>
+
+  <ng-container *ngIf="ctx && !cargando">
+    <div class="cvta__vacio" *ngIf="!ctx.puedeVender">
+      <i class="fa fa-info-circle" aria-hidden="true"></i>
+      <strong>{{ 'notificaciones.venta.sinBodegaTitulo' | translate }}</strong>
+      <span>{{ 'notificaciones.venta.sinBodegaTexto' | translate }}</span>
+    </div>
+
+    <ng-container *ngIf="ctx.puedeVender">
+      <div class="cvta__quien">
+        <span class="cvta__etq">{{ 'notificaciones.venta.cliente' | translate }}</span>
+        <input class="cvta__campo" type="text" [(ngModel)]="nombre" maxlength="120" [attr.aria-label]="'notificaciones.venta.cliente' | translate" />
+        <span class="cvta__nota" *ngIf="ctx.lista">{{ 'notificaciones.venta.lista' | translate }}: {{ ctx.lista.nombre }}</span>
+        <span class="cvta__nota" *ngIf="!ctx.lista">{{ 'notificaciones.venta.listaBase' | translate }}</span>
+      </div>
+
+      <label class="cvta__etq" for="cvta-buscar">{{ 'notificaciones.venta.buscar' | translate }}</label>
+      <input id="cvta-buscar" class="cvta__campo" type="search" [(ngModel)]="termino" (ngModelChange)="alEscribir()" autocomplete="off"
+        [placeholder]="'notificaciones.venta.buscarPh' | translate" />
+      <ul class="cvta__lista" *ngIf="resultados.length">
+        <li *ngFor="let p of resultados"><button type="button" class="cvta__item" (click)="agregar(p)"><span>{{ p.titulo }}</span><small>{{ p.referencia }}</small></button></li>
+      </ul>
+      <div class="cvta__estado" *ngIf="buscando" role="status">{{ 'notificaciones.venta.buscando' | translate }}</div>
+
+      <ul class="cvta__carrito" *ngIf="carrito.length">
+        <li *ngFor="let l of carrito">
+          <span class="cvta__nombre">{{ l.titulo }}</span>
+          <input class="cvta__cant" type="number" min="1" max="99" [value]="l.cantidad" (change)="cambiarCantidad(l, $event)" [attr.aria-label]="'notificaciones.venta.cantidad' | translate" />
+          <span class="cvta__sub" *ngIf="lineaDe(l) as x">{{ x.subtotalConIva | currency: 'COP':'symbol-narrow':'1.0-0' }}</span>
+          <button type="button" class="cvta__quitar" (click)="quitar(l)" [attr.aria-label]="'notificaciones.venta.quitar' | translate"><i class="fa fa-trash" aria-hidden="true"></i></button>
+        </li>
+      </ul>
+
+      <div class="cvta__fila" *ngIf="carrito.length">
+        <label class="cvta__radio"><input type="radio" name="cvta-modo" value="domicilio" [(ngModel)]="modo" (ngModelChange)="recalcular()" /> {{ 'notificaciones.venta.domicilio' | translate }}</label>
+        <label class="cvta__radio"><input type="radio" name="cvta-modo" value="recoge" [(ngModel)]="modo" (ngModelChange)="recalcular()" /> {{ 'notificaciones.venta.recoge' | translate }}</label>
+      </div>
+      <ng-container *ngIf="carrito.length && modo === 'domicilio'">
+        <input class="cvta__campo" type="text" [(ngModel)]="ciudad" (change)="recalcular()" maxlength="80" [placeholder]="'notificaciones.venta.ciudad' | translate" [attr.aria-label]="'notificaciones.venta.ciudad' | translate" />
+        <input class="cvta__campo" type="text" [(ngModel)]="direccion" (change)="recalcular()" maxlength="200" [placeholder]="'notificaciones.venta.direccion' | translate" [attr.aria-label]="'notificaciones.venta.direccion' | translate" />
+      </ng-container>
+
+      <div class="cvta__aviso cvta__aviso--error" *ngIf="prep && !prep.ok && prep.faltantes?.length" role="alert">
+        <div *ngFor="let f of prep.faltantes">{{ 'notificaciones.venta.faltante' | translate: { titulo: f.titulo, disponible: f.disponible } }}</div>
+      </div>
+      <div class="cvta__total" *ngIf="prep?.totales as t">
+        <span>{{ 'notificaciones.venta.envio' | translate }}: {{ t.envio | currency: 'COP':'symbol-narrow':'1.0-0' }}</span>
+        <strong>{{ 'notificaciones.venta.total' | translate }}: {{ t.total | currency: 'COP':'symbol-narrow':'1.0-0' }}</strong>
+      </div>
+
+      <ng-container *ngIf="carrito.length">
+        <label class="cvta__etq" for="cvta-medio">{{ 'notificaciones.venta.pago' | translate }}</label>
+        <select id="cvta-medio" class="cvta__campo" [(ngModel)]="medio">
+          <option *ngFor="let m of ctx.mediosPago" [value]="m.paymentMethodId">{{ m.nombre }}</option>
+        </select>
+        <div class="cvta__acciones">
+          <button type="button" class="cvta__btn cvta__btn--sec" (click)="crearCotizacion()" [disabled]="trabajando || !nombre.trim()">{{ 'notificaciones.venta.cotizar' | translate }}</button>
+          <button type="button" class="cvta__btn" (click)="crearPedido()" [disabled]="!puedeCrear">{{ 'notificaciones.venta.crear' | translate }}</button>
+        </div>
+      </ng-container>
+
+      <div class="cvta__aviso" [class.cvta__aviso--error]="avisoError" *ngIf="aviso" [attr.role]="avisoError ? 'alert' : 'status'">{{ aviso }}</div>
+
+      <div class="cvta__recientes" *ngIf="ctx.recientes.length">
+        <span class="cvta__etq">{{ 'notificaciones.venta.recientes' | translate }}</span>
+        <div class="cvta__fila" *ngFor="let r of ctx.recientes">
+          <span>{{ r.nroPedido }}</span>
+          <button type="button" class="cvta__btn cvta__btn--sec" (click)="enlace(r.nroPedido)">{{ 'notificaciones.venta.enlace' | translate }}</button>
+        </div>
+      </div>
+    </ng-container>
+  </ng-container>
+</div>
