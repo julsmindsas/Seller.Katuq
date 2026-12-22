@@ -1,24 +1,7 @@
 {
-  "version": "2026.12.22.8 - 22 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-22T15:31:15.610Z",
-  "notas": [
-    {
-      "fecha": "2026-12-22T15:30:54Z",
-      "tipo": "NUEVO",
-      "texto": "En Órdenes de compra puedes subir la factura de tu proveedor en PDF o foto: Katuq la lee, tú la revisas y queda la compra con lo que debes.",
-      "modulos": [
-        "inventario/ordenes-compra"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T15:30:54Z",
-      "tipo": "MEJORA",
-      "texto": "Al abrir una orden de compra ahora ves lo facturado, lo pagado y lo que falta pagar, y puedes anotar pagos, devolver mercancía o enviarla por WhatsApp.",
-      "modulos": [
-        "inventario/ordenes-compra"
-      ]
-    }
-  ],
+  "version": "2026.12.22.9 - 22 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-22T15:56:04.025Z",
+  "notas": [],
   "recientes": [
     {
       "fecha": "2026-12-22T15:30:54Z",
@@ -515,6 +498,6 @@
       ]
     }
   ],
-  "commit": "134d286c400f325d97d317061440f248a76262be",
+  "commit": "5747e9758b6e293d278dbd98dd7a62286b28972e",
   "cambiosSinCommit": 0
 }

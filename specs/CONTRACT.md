@@ -16113,7 +16113,7 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Pendiente:** elegir medios por canal de venta y unirlo con Métodos POS (requiere propuesta); 1761 espera el inventario de Baudio; 1763: `comprasV2` encendida para Baudio el 2026-12-22 (sí de Daniel); quedan pendientes el permiso propio en Roles, comparar costos por proveedor, el filtro por marca y verlo desde las fichas de proveedor y producto.
 - **D-873** es de la sesión aws-claude-2 (factura del proveedor en PDF). **Siguiente D libre:** D-875.
 
-### 2026-12-22 — D-875: «Qué vender» más corto y tienda con los productos del proveedor (Daniel con Claude)
+### 2026-12-22 — D-875: «Qué vender» más corto y tienda con los productos del proveedor (Daniel con Claude) — PUBLICADO (backend 234d59f9, Opttia f4e0584, Seller 2026.12.22.9)
 
 - **Por qué:** Daniel, 22-dic, al probar su estudio: «lo siento largo y confuso, debería ser más simple, y que cuando le dé crear tienda me traiga los catálogos y productos de una vez».
 - **Resultado corto:** qué vender, si conviene y los tres mejores proveedores (primero los que tienen catálogo que se puede traer). Lo demás queda en «Ver detalle».
