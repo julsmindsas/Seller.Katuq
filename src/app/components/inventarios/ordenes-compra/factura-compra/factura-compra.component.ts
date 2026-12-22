@@ -23,8 +23,8 @@ export class FacturaCompraComponent implements OnDestroy {
   @Input() bodegas: Bodega[] = [];
   @Input() proveedores: Proveedor[] = [];
   @Input() bodega = '';
-  /** Id de la orden que quedó con la factura. */
-  @Output() guardada = new EventEmitter<string>();
+  /** La orden que quedó con la factura; `recibir` = la mercancía ya llegó y se quiere ingresar ahora. */
+  @Output() guardada = new EventEmitter<{ id: string; recibir: boolean }>();
   @Output() cancelar = new EventEmitter<void>();
 
   paso: 'subir' | 'leyendo' | 'revisar' = 'subir';
@@ -172,6 +172,8 @@ export class FacturaCompraComponent implements OnDestroy {
     const lista = this.proveedores.map((p) => ({ id: p.id as string, nombre: p.nombre }));
     this.opcionesProveedor = r.proveedor && !lista.some((p) => p.id === r.proveedor!.id) ? [{ id: r.proveedor.id, nombre: r.proveedor.nombre }, ...lista] : lista;
     this.ordenId = '';
+    const existe = (id: string | null) => !!id && this.bodegas.some((b: any) => b.idBodega === id);
+    if (!this.bodega && existe(r.bodegaHabitual)) this.bodega = r.bodegaHabitual as string;
     if (!this.bodega && this.bodegas.length === 1) this.bodega = (this.bodegas[0] as any).idBodega;
     this.paso = 'revisar';
   }
@@ -190,6 +192,9 @@ export class FacturaCompraComponent implements OnDestroy {
     return loQueFalta({ numero: this.numero, total: this.total, moneda: this.leida?.factura.moneda || 'COP', proveedorId: this.proveedorId,
       proveedorNombre: this.proveedorNombre, bodega: this.bodega, ordenId: this.ordenId, lineas: this.lineas });
   }
+
+  /** Cuántos productos faltan por escoger; 0 = Katuq reconoció todo. */
+  get porEscoger(): number { return this.lineas.filter((l) => !l.fuera && !l.producto).length; }
 
   buscar(linea: LineaRevision): void { this.busquedas.next(linea); }
 
@@ -234,15 +239,21 @@ export class FacturaCompraComponent implements OnDestroy {
     }).subscribe({
       next: (r) => {
         this.guardando = false;
-        Swal.fire({ icon: 'success', title: 'Factura guardada', text: r.nueva ? 'Cuando llegue la mercancía, dale «Recibir» en esta orden.' : 'Quedó anotada en la orden.', confirmButtonColor: '#5F3FE0' });
-        this.guardada.emit(r.id);
+        if (!r.nueva) {
+          Swal.fire({ icon: 'success', title: 'Factura guardada', text: 'Quedó anotada en la orden.', confirmButtonColor: '#5F3FE0' });
+          this.guardada.emit({ id: r.id, recibir: false });
+          return;
+        }
+        Swal.fire({ icon: 'success', title: 'Factura guardada', text: '¿Ya te llegó la mercancía?', showCancelButton: true, reverseButtons: true,
+          confirmButtonText: 'Sí, ya llegó', cancelButtonText: 'Todavía no', confirmButtonColor: '#5F3FE0' })
+          .then((x) => this.guardada.emit({ id: r.id, recibir: x.isConfirmed }));
       },
       error: (e) => {
         this.guardando = false;
         const repetida = e?.error?.error === 'DUPLICATE_INVOICE' && e?.error?.ordenId;
         Swal.fire({ icon: repetida ? 'info' : 'error', title: repetida ? 'Esta factura ya estaba' : 'No se guardó la factura', text: e?.error?.message || 'Inténtalo de nuevo.',
           confirmButtonColor: '#5F3FE0', showCancelButton: !!repetida, confirmButtonText: repetida ? 'Ver la orden' : 'Entendido', cancelButtonText: 'Cerrar' })
-          .then((x) => { if (repetida && x.isConfirmed) this.guardada.emit(repetida); });
+          .then((x) => { if (repetida && x.isConfirmed) this.guardada.emit({ id: repetida, recibir: false }); });
       },
     });
   }

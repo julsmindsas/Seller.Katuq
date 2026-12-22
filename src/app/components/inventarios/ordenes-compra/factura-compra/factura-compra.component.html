@@ -14,9 +14,9 @@
   <div class="fc-zona" *ngIf="paso === 'subir'" [class.fc-zona--encima]="arrastrando"
        (dragover)="$event.preventDefault(); arrastrando = true" (dragleave)="arrastrando = false" (drop)="alSoltar($event)">
     <i class="pi pi-file"></i>
-    <strong>Arrastra aquí la factura</strong>
-    <small>PDF, foto, XML o ZIP de la factura electrónica. Hasta 8 MB.</small>
-    <button type="button" class="kc-btn" (click)="archivo.click()">Escoger archivo</button>
+    <strong>Escoge la factura o tómale una foto</strong>
+    <small>PDF, foto, XML o ZIP. También puedes arrastrarla aquí.</small>
+    <button type="button" class="kc-btn" (click)="archivo.click()">Escoger factura</button>
     <input #archivo type="file" hidden accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.xml,.zip" (change)="alEscoger($event)" aria-label="Archivo de la factura" />
   </div>
 
@@ -32,7 +32,7 @@
   <ng-container *ngIf="paso === 'revisar' && leida as r">
     <p class="fc-aviso fc-aviso--rojo" *ngIf="r.repetida">
       <i class="pi pi-info-circle"></i> <b>Esta factura ya está registrada.</b>
-      <button type="button" class="fc-enlace" (click)="guardada.emit(r.repetida.ordenId)">Ver la orden</button>
+      <button type="button" class="fc-enlace" (click)="guardada.emit({ id: r.repetida.ordenId, recibir: false })">Ver la orden</button>
     </p>
     <p class="fc-aviso" *ngIf="r.otroComprador">
       <i class="pi pi-exclamation-triangle"></i> <b>La factura está a nombre de {{ r.factura.comprador.nombre || r.factura.comprador.nit }}.</b> Revisa que sea de tu empresa.
@@ -97,6 +97,10 @@
 
     <ng-container *ngIf="!ordenId">
       <h3 class="fc-titulo">Productos de la factura</h3>
+      <p class="fc-aviso fc-aviso--verde" *ngIf="porEscoger === 0"><i class="pi pi-check-circle"></i> Todos los productos están listos.</p>
+      <p class="fc-aviso" *ngIf="porEscoger > 0">
+        <i class="pi pi-search"></i> <b>{{ porEscoger === 1 ? 'Falta 1 producto por escoger' : 'Faltan ' + porEscoger + ' productos por escoger' }}.</b> Búscalos una sola vez: la próxima factura de este proveedor los trae listos.
+      </p>
       <article class="fc-linea" *ngFor="let l of lineas" [class.fc-linea--falta]="!l.producto && !l.fuera" [class.fc-linea--fuera]="l.fuera">
         <div class="fc-linea__factura">
           <span class="kc-label">En la factura</span>
@@ -126,6 +130,7 @@
               </li>
             </ul>
             <button type="button" class="fc-enlace" (click)="dejarFuera(l, true)">No es mercancía</button>
+            <a class="fc-enlace fc-enlace--aparte" routerLink="/productos/crear-rapido" target="_blank" rel="noopener">Crear producto</a>
           </ng-container>
         </div>
 

@@ -332,6 +332,8 @@ export interface FacturaCompraLeida {
   proveedor: { id: string; nombre: string; nit: string | null; activo: boolean } | null;
   lineas: LineaFacturaLeida[];
   repetida: { ordenId: string } | null;
+  /** Donde se le recibió la última vez a este proveedor. */
+  bodegaHabitual: string | null;
   ordenesAbiertas: { id: string; idBodega: string; estado: string; productos: number; creada: string | null; total: number }[];
   otroComprador: boolean;
 }

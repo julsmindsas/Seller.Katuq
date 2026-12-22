@@ -149,10 +149,10 @@ export class OrdenesCompraComponent implements OnInit {
   }
 
   /** La factura quedó en esa orden: se abre para ver la cuenta y recibir. El proveedor pudo ser nuevo. */
-  alGuardarFactura(id: string): void {
+  alGuardarFactura({ id, recibir }: { id: string; recibir: boolean }): void {
     this.subiendoFactura = false;
     this.inventarioService.listarProveedores().subscribe({ next: (r) => { this.proveedores = r.proveedores || []; }, error: () => {} });
-    this.abrirOrden(id);
+    this.abrirOrden(id, recibir);
   }
 
   // ---------- crear ----------
@@ -530,13 +530,15 @@ export class OrdenesCompraComponent implements OnInit {
 
   // ---------- recibir ----------
 
-  abrirOrden(id: string): void {
+  /** `todoLlego` deja puestas las cantidades pendientes: solo falta confirmar que entren al inventario. */
+  abrirOrden(id: string, todoLlego = false): void {
     this.cargando = true;
     this.inventarioService.obtenerOrdenCompra(id).subscribe({
       next: (orden) => {
         this.orden = orden;
         this.recepcion = {};
         this.cargando = false;
+        if (todoLlego) { this.llenarPendientes(); this.recibir(); }
       },
       error: (err) => {
         this.error = err?.error?.message || 'No se pudo abrir la orden.';

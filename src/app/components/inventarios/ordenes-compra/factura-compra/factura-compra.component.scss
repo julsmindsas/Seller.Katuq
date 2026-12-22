@@ -49,6 +49,7 @@ input.fc-falta, select.fc-falta { border-color: $kc-warn !important; background:
 .fc-enlace {
   border: 0; background: transparent; padding: 4px 0; font-size: 12px; font-weight: 700; color: $kc-accent; cursor: pointer;
   &:hover { text-decoration: underline; }
+  &--aparte { margin-left: 14px; letter-spacing: normal; text-decoration: none; }
 }
 
 .fc-sugeridos {
@@ -63,6 +64,7 @@ input.fc-falta, select.fc-falta { border-color: $kc-warn !important; background:
 .fc-aviso {
   background: $kc-warn-bg; color: $kc-ink; border-radius: 11px; padding: 9px 12px; margin: 0 0 10px; font-size: 12.5px; letter-spacing: normal;
   i { color: $kc-warn; }
+  &--verde { background: $kc-ok-bg; i { color: $kc-ok; } }
   &--rojo { background: $kc-danger-bg; i { color: $kc-danger; } }
 }
 
