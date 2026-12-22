@@ -1,16 +1,7 @@
 {
-  "version": "2026.12.21.6 - 21 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-21T22:01:11.330Z",
-  "notas": [
-    {
-      "fecha": "2026-12-21T22:01:00Z",
-      "tipo": "CORRIGE",
-      "texto": "El PDF del pedido ya no sale con el total en $0 cuando un producto trae una opción elegida, como el color o la talla.",
-      "modulos": [
-        "ventas/pedidos"
-      ]
-    }
-  ],
+  "version": "2026.12.22.1 - 22 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-22T12:44:35.869Z",
+  "notas": [],
   "recientes": [
     {
       "fecha": "2026-12-21T22:01:00Z",
@@ -498,6 +489,6 @@
       "texto": "En modo oscuro, la pantalla Mis ideas se ve mejor: sus tarjetas, filtros y textos siguen el tema oscuro."
     }
   ],
-  "commit": "756c4d83665e5c13e09495a308d175fdf4872ab3",
+  "commit": "5a5ebd3ef9df386b33a60a93dbfa46caef74649a",
   "cambiosSinCommit": 0
 }

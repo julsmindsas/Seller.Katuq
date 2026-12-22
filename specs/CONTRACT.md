@@ -16001,5 +16001,6 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Bandera `estudioNegocio`, apagada para todos.** Dueño: Daniel; se retira el 2027-06-30. El operador la prende o apaga desde la ficha del comercio en la consola de plataforma («Funciones»), con registro de auditoría.
 - **No hace:** no les escribe a los proveedores. Esa es la segunda parte, con aprobación de una persona por cada mensaje, y necesita su propio sí.
 - **Evidencia:** pruebas locales de punta a punta con respuestas simuladas de la IA (permisos, otra empresa, repetición, fallos, reinicio y límites); navegador a 1440 y 390 px sin errores; las pruebas del menú fallan igual que en la rama base. **Falta** el primer estudio con la IA real, para medir calidad, tiempo y costo.
+- **Publicado:** 22-dic con el «si» de Daniel: Opttia 07b8c85, backend 41aa3677 y Seller 2026.12.22.1. Encendida solo en Julsmind.
 - **Siguiente D libre:** D-871.
 
