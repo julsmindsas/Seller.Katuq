@@ -22,7 +22,7 @@
 }
 .tat-campo input:focus-visible, .tat-campo select:focus-visible, .tat-campo textarea:focus-visible, .cfg-btn:focus-visible, .tat-pestana:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 1px; }
 .tat-pestanas { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
-.tat-pestana { border: 1px solid #d9d3f5; background: #fff; color: #5b5878; border-radius: 20px; padding: 8px 14px; font-size: 12.5px; font-weight: 700; white-space: nowrap; min-height: 40px; cursor: pointer; }
+.tat-pestana { flex: 0 0 auto; border: 1px solid #d9d3f5; background: #fff; color: #5b5878; border-radius: 20px; padding: 8px 14px; font-size: 12.5px; font-weight: 700; white-space: nowrap; min-height: 40px; cursor: pointer; }
 .tat-pestana--on { background: #5F3FE0; border-color: #5F3FE0; color: #fff; }
 .tat-tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
 .tat-tabla th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #6b6890; padding: 8px 6px; border-bottom: 1px solid #e7e3fb; }

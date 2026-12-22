@@ -85,6 +85,12 @@
       .header-logos-section ::ng-deep .company-brand-logo { max-width: 80px; }
     }
 
+    // 360 px: las cinco acciones sacaban el perfil 28 px de la pantalla y toda la página quedaba con desplazamiento lateral.
+    @media (max-width: 380px) {
+      .header-logos-section { min-width: 72px; max-width: 96px; }
+      .nav-right .nav-menus { gap: 2px; margin-right: 0 !important; }
+    }
+
     @media (max-width: 767.98px) {
       app-search { display: none; } // en móvil manda el buscador del menú
     }
