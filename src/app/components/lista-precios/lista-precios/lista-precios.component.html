@@ -269,8 +269,8 @@
                                 <td class="text-center">
                                   <span
                                     *ngIf="obtenerPrecioBase(producto) > 0"
-                                    [ngClass]="getPorcentajeDiferencia(producto, precio.precio) < 0 ? 'badge bg-success' : (getPorcentajeDiferencia(producto, precio.precio) > 0 ? 'badge bg-danger' : 'badge bg-secondary')">
-                                    {{ getPorcentajeDiferencia(producto, precio.precio) | number:'1.1-1' }}%
+                                    [ngClass]="getPorcentajeDiferencia(producto, precio) < 0 ? 'badge bg-success' : (getPorcentajeDiferencia(producto, precio) > 0 ? 'badge bg-danger' : 'badge bg-secondary')">
+                                    {{ getPorcentajeDiferencia(producto, precio) | number:'1.1-1' }}%
                                   </span>
                                 </td>
                               </tr>

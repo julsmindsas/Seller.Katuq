@@ -341,6 +341,8 @@ export class CrearVentasComponent
    */
   public tiposCliente: any[] = [];
   public categoriaClienteSeleccionada: any = null;
+  /** Lista elegida con «Solo esta venta»: sigue aunque se editen los datos del cliente (ticket 1759). */
+  private categoriaSoloEstaVenta: { cd: any; categoria: any } | null = null;
   public cargandoTiposCliente: boolean = false;
 
   /**
@@ -1320,6 +1322,11 @@ export class CrearVentasComponent
             }
           };
           sessionStorage.setItem('cliente', JSON.stringify(clienteTemporal));
+          // Ticket 1759: el pedido lleva la misma lista que el catálogo. Sin esto la base salía de la lista elegida y el
+          // IVA de la categoría guardada. La ficha del cliente no se toca.
+          this.pedidoGral.cliente = clienteTemporal;
+          this.categoriaSoloEstaVenta = { cd: (clienteTemporal as any).cd, categoria: clienteTemporal.categoria };
+          this.refrescarListaDelCatalogo();
           this.toastrService.info(
             `Categoría "${tipoSeleccionado.descripcion || tipoSeleccionado.nombre}" aplicada solo para esta venta`,
             'Categoría Temporal',
@@ -1336,6 +1343,11 @@ export class CrearVentasComponent
         }
       });
     }
+  }
+
+  /** Las tarjetas del catálogo guardan la lista del cliente en memoria: al cambiarla hay que releerla (ticket 1759). */
+  private refrescarListaDelCatalogo(): void {
+    this.productos?.refreshClienteCache();
   }
 
   /**
@@ -1379,6 +1391,7 @@ export class CrearVentasComponent
    * @param categoria - El tipo de cliente seleccionado o null para quitar
    */
   guardarCategoriaCliente(categoria: any): void {
+    this.categoriaSoloEstaVenta = null;
     if (!this.pedidoGral?.cliente?.documento) {
       this.toastrService.error('No hay cliente seleccionado', 'Error');
       return;
@@ -1402,7 +1415,7 @@ export class CrearVentasComponent
 
         // ✅ CRÍTICO: Actualizar sessionStorage para que el paso de productos lea la categoría correcta
         sessionStorage.setItem('cliente', JSON.stringify(clienteActualizado));
-        console.log('📦 sessionStorage actualizado con categoría:', clienteActualizado.categoria);
+        this.refrescarListaDelCatalogo();
 
         if (categoria) {
           this.toastrService.success(
@@ -1761,16 +1774,19 @@ export class CrearVentasComponent
           notas: this.formulario.value.notas || [],
           estado: this.formulario.value.estado || "activo",
         };
+        // El formulario no trae la lista de precios: sin esto el pedido la perdía al editar el cliente (ticket 1759).
+        const categoria = this.pedidoGral.cliente?.categoria;
+        const clienteEnPedido = categoria ? { ...clienteData, categoria } : clienteData;
 
         // Guardar los cambios
         this.service.editClient(clienteData).subscribe({
           next: (r) => {
             // Actualizar el pedido con los datos del cliente editado
-            this.pedidoGral.cliente = clienteData;
+            this.pedidoGral.cliente = clienteEnPedido;
             this.ref.markForCheck();
 
             // Actualizar sessionStorage con los nuevos datos
-            sessionStorage.setItem("cliente", JSON.stringify(clienteData));
+            sessionStorage.setItem("cliente", JSON.stringify(clienteEnPedido));
 
             // Ocultar el formulario de edición y mantener el estado encontrado
             this.mostrarFormularioCliente = false;
@@ -1917,7 +1933,12 @@ export class CrearVentasComponent
    */
   onClienteGuardadoInline(resultado: { cliente: any; action: string }): void {
     if (!resultado || !resultado.cliente || resultado.action === 'draft') return;
-    this.aplicarClienteAlPedido(resultado.cliente, resultado.action === 'created');
+    const temporal = this.categoriaSoloEstaVenta;
+    const cliente = temporal && temporal.cd && temporal.cd === resultado.cliente.cd
+      ? { ...resultado.cliente, categoria: temporal.categoria }
+      : resultado.cliente;
+    this.aplicarClienteAlPedido(cliente, resultado.action === 'created');
+    this.refrescarListaDelCatalogo();
   }
 
   /**

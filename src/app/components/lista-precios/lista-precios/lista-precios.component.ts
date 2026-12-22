@@ -469,10 +469,14 @@ export class ListaPreciosComponent implements OnInit, OnDestroy {
     return producto.precio?.precioUnitarioConIva || producto.precio?.precioUnitarioSinIva || 0;
   }
 
-  getPorcentajeDiferencia(producto: Producto, precioTipo: number): number {
-    const precioBase = this.obtenerPrecioBase(producto);
-    if (precioBase === 0) return 0;
-    return ((precioTipo - precioBase) / precioBase) * 100;
+  /** Compara con IVA contra con IVA; solo si a uno le falta ese dato, los dos sin IVA (ticket 1759). */
+  getPorcentajeDiferencia(producto: Producto, tipo: PrecioPorTipoCliente): number {
+    const baseCon = Number(producto.precio?.precioUnitarioConIva) || 0;
+    const tipoCon = Number(tipo?.precioConIva) || 0;
+    const conIva = baseCon > 0 && tipoCon > 0;
+    const base = conIva ? baseCon : Number(producto.precio?.precioUnitarioSinIva) || baseCon;
+    const valor = conIva ? tipoCon : Number(tipo?.precio) || tipoCon;
+    return base > 0 ? ((valor - base) / base) * 100 : 0;
   }
 
   getPreciosValidosPorTipoCliente(producto: Producto): PrecioPorTipoCliente[] {
