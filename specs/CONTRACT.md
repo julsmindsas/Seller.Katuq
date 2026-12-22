@@ -16174,7 +16174,7 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **Alcance:** los comercios que ya tenían encendidas las listas de precios de Shopify. No se encendió nada nuevo.
 - **Comprobado:** pruebas de inscripción, y el repaso corriendo cada 5 minutos en producción después de publicar.
 
-### 2026-12-22 — D-881: catálogo de OH MY STORE al día, tickets 1764, 1765, 1766, 1767 y 1770 (Daniel con Claude) — LISTO, SIN PUBLICAR
+### 2026-12-22 — D-881: catálogo de OH MY STORE al día, tickets 1764, 1765, 1766, 1767 y 1770 (Daniel con Claude) — PUBLICADO (backend b67541f0, Seller 2026.12.22.14)
 
 - **1765:** un producto que estaba en borrador en Shopify vuelve a la tienda al reactivarlo en Katuq, si tiene existencias y precio.
 - **1764:** los productos de DistriSex con variantes que no caben en un solo producto entran uno por referencia; un precio sugerido que no supera el costo ya no se usa; los productos que ya existían sueltos se conectan con `scripts/vincular-distrisex.js`; el catálogo se lee cada hora.
@@ -16182,5 +16182,9 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **1767:** lo que no es de Cereza ni de DistriSex publica su cantidad real. El producto que «no maneja inventario» no se publica en cero. Fullpi se compara completo una vez al día.
 - **1770:** la descripción llega a la tienda con su formato, y en Cereza se completa con la de su mejor ficha y su tabla de especificaciones. Se agregan las fotos que faltan. Nunca se cambia lo que redactó el comercio ni vuelve una foto que quitó.
 - **Pasos nuevos en los flujos:** `osmosis-content-sweep` y `shopify-description-sync`. Todo lo que cambia datos simula por defecto y guarda respaldo.
-- **Falta:** publicar y aplicar los datos, con el sí de Daniel. El 1768 lo tiene Santiago en su copia.
+- **Aplicado el 22-dic con el sí de Daniel**, muestra de 3 productos primero: 65 borradores publicados, 67 productos de DistriSex conectados o completados y 111 que no estaban en la tienda creados, 30 productos con precio por debajo del costo inactivos hasta que el comercio ponga el precio, 2 fichas repetidas sueltas, cantidades reales de Fullpi y bodegas propias, y contenido de Cereza.
+- **Respaldos y vuelta atrás:** cada guion deja su respaldo; `scripts/oms-configuracion-d881.js --restaurar <archivo>` devuelve los flujos.
+- **Comprobado al final:** los productos de DistriSex activos con existencia están en la tienda, salvo 2; ninguno inactivo quedó visible; sin fichas repetidas.
+- **Hallado al aplicar, corregido en la rama y sin publicar:** (1) si llegaban más de 300 cambios de existencias a la vez, los que no cabían nunca se enviaban a la tienda; (2) el aviso de cambios de Cereza volvía a poner la descripción corta; (3) una corrida de más de 3 minutos se daba por caída y se repetía a la vez; (4) los saldos negativos viejos de Fullpi no se corregían.
+- **Pendiente con el sí de Daniel:** publicar esos arreglos, corregir 135 cantidades (`oms-tienda-d881.js --existencias`), dar formato a 1.413 descripciones de DistriSex y encender el envío nocturno de fotos (después del arreglo 3, para que no suba fotos dobles). El 1768 lo tiene Santiago en su copia.
 - **Siguiente D libre:** D-882.
