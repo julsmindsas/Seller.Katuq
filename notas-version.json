@@ -6,7 +6,7 @@
   { "fecha": "2026-10-27T01:30:00Z", "tipo": "NUEVO", "modulos": ["productos"], "texto": "Al guardar un producto te avisamos si ya existe otro con el mismo nombre." },
   { "fecha": "2026-10-27T01:30:00Z", "tipo": "NUEVO", "modulos": ["cartera"], "texto": "En Cartera, el número de pedido abre el pedido en otra pestaña, y ves la factura electrónica y la fecha de compra de cada pedido (también en Excel y PDF)." },
   { "fecha": "2026-10-27T01:30:00Z", "tipo": "NUEVO", "modulos": ["ventas/ventas-pos"], "texto": "En el punto de venta ves el IVA por separado en el resumen de la compra." },
-  { "fecha": "2026-10-27T01:30:00Z", "tipo": "CORRIGE", "modulos": ["lista-precios"], "texto": "La plantilla de precios por tipo de cliente usa el nombre de cada tipo de cliente como título de columna." },
+  { "fecha": "2026-10-27T01:30:00Z", "tipo": "CORRIGE", "modulos": ["lista-precios/lista-precios"], "texto": "La plantilla de precios por tipo de cliente usa el nombre de cada tipo de cliente como título de columna." },
   { "fecha": "2026-10-27T01:30:00Z", "tipo": "MEJORA", "retirada": true, "texto": "Cada versión nueva te muestra una vez, en palabras sencillas, qué mejoró." },
   { "fecha": "2026-10-27T16:05:00Z", "tipo": "CORRIGE", "modulos": ["ventas/pedidos", "ventas/venta-asistida"], "texto": "Al facturar, si el sistema de facturación no responde te lo decimos claro y puedes intentar de nuevo en unos minutos; además, un problema momentáneo de una empresa ya no frena la facturación de las demás." },
   { "fecha": "2026-10-27T16:15:00Z", "tipo": "MEJORA", "modulos": ["proceso/tipos-cliente"], "texto": "La pantalla de Tipos de cliente ya no muestra el código interno de cada tipo; queda más limpia." },
@@ -507,5 +507,8 @@
   {"fecha": "2026-12-22T12:54:48Z", "tipo": "MEJORA", "modulos": ["sitios"], "texto": "Ahora eliges el tipo de landing (reserva, mayoristas, en vivo, referidos…) al crear la página, la prueba A/B te avisa si falta la portada, al cambiar el tema puedes volver al diseño anterior, y en tus leads ves el nombre de la página."},
   {"fecha": "2026-12-22T12:54:48Z", "tipo": "CORRIGE", "modulos": ["ventas/ventas-pos"], "texto": "En el POS, el valor a cobrar ahora incluye el descuento por cantidad y las promociones vigentes: lo que cobras en caja es lo mismo que queda guardado en el pedido."},
   {"fecha": "2026-12-22T12:54:48Z", "tipo": "CORRIGE", "modulos": ["ventas", "ventas/ventas-pos", "productos"], "texto": "Los productos con IVA 0 % y promoción de valor fijo ya se cobran con el precio correcto, y el resumen del pedido dice cuánto vale cada unidad y de dónde viene el descuento."},
-  {"fecha": "2026-12-22T12:45:19Z", "tipo": "CORRIGE", "modulos": ["ventas/pedidos"], "texto": "En Pedidos, al pasar el mouse por el número de Guía Cereza ya se leen bien la transportadora, la última novedad y la fecha de la última consulta."}
+  {"fecha": "2026-12-22T12:45:19Z", "tipo": "CORRIGE", "modulos": ["ventas/pedidos"], "texto": "En Pedidos, al pasar el mouse por el número de Guía Cereza ya se leen bien la transportadora, la última novedad y la fecha de la última consulta."},
+  {"fecha": "2026-12-22T13:27:12Z", "tipo": "CORRIGE", "modulos": ["ventas"], "texto": "En Venta asistida, si eliges otra lista de precios solo para esa venta, el IVA y el total ya se calculan con esa misma lista."},
+  {"fecha": "2026-12-22T13:27:12Z", "tipo": "CORRIGE", "modulos": ["lista-precios/lista-precios"], "texto": "En Lista de precios, la comparación con el precio base ya no muestra una diferencia de más por el IVA."},
+  {"fecha": "2026-12-22T13:27:12Z", "tipo": "CORRIGE", "texto": "Al crear un ticket de soporte ya se ve la miniatura de las imágenes que adjuntas."}
 ]

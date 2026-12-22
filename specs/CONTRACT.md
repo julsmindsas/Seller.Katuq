@@ -16073,3 +16073,15 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Qué cambió:** `singleStepStore` encendida en los 128 comercios que no la tenían; ya son 151 de 151. Ninguno la tenía apagada a propósito y las demás banderas quedaron iguales (comparadas antes y después). Las empresas nuevas ya nacían con ella. Sin cambios de código.
 - **No cambia:** «Qué vender» (`estudioNegocio`, D-870) sigue solo en Julsmind.
 - **Siguiente D libre:** D-872.
+
+### 2026-12-22 — D-872: correcciones de los últimos tickets (Daniel con Claude) — HECHO, sin publicar
+
+- **1759, lista de precios «Solo esta venta»:** el catálogo usaba la lista elegida y el pedido seguía con la categoría guardada del cliente, así que la base salía de una lista y el IVA de la otra. Ahora el pedido lleva la misma lista, también si se editan los datos del cliente a mitad de la venta, y las tarjetas del catálogo se refrescan. La ficha del cliente no cambia. La columna «vs Base» de Lista de precios comparaba sin IVA contra con IVA.
+- **Pedidos ya guardados:** se buscaron en producción (solo lectura) los que llevan una lista distinta a la categoría del cliente: 12, once de OH MY STORE. Los revisados tienen la base y el IVA de la misma lista; no hay nada que corregir.
+- **1751, Prospectos:** las etapas de Katuq eran texto suelto y llegaban sin clave ni nombre. Ahora tienen la misma forma que las de los comercios. El embudo ya no cuenta comercios que no existen y el tablero incluye al que no tiene razón social.
+- **1752, 1756 y 1758 (ciclo en español):** cada tarjeta de Cuentas y planes abre la lista que cuenta. La cortesía no vence. «Por cobrar» de esa pantalla se llama «Planes por renovar»; «Por cobrar» queda solo para facturas. Un comercio activo con facturas vencidas se muestra «En mora» (no se escribe en su estado). «A cobrar este periodo» suma los cortes de los próximos 31 días y lo demás va en «Más adelante».
+- **1753, Monitor A2A:** se retira la pantalla; era del motor de agentes apagado desde el 1-nov-2026.
+- **1754:** las miniaturas al crear un ticket ya se ven. **1750 (puntos 1 y 2):** Soporte en el menú de Katuq y la pestaña activa siempre a la vista.
+- **1749, ficha de comercio:** el código está; falta encender `fichaHabilitada` en producción con el sí de Daniel.
+- **Queda fuera:** pedir el motivo al dar de baja (1758), Adopción (1757) y Pauta (1755).
+- **Siguiente D libre:** D-873.
