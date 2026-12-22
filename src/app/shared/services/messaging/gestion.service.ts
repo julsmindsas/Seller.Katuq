@@ -67,16 +67,22 @@ export interface RegistroConsentimiento {
 }
 
 /** Ticket 1675: un punto de entrada (enlace de WhatsApp con origen). `enlace` lo calcula el servidor. */
+export type CanalEntrada = 'tiktok' | 'instagram' | 'facebook' | 'telegram';
 export interface EntradaChat {
   codigo: string;
   nombre: string;
   mensaje: string;
   lineId?: string;
   colaId?: string;
-  /** Ticket 1401: sin valor es de WhatsApp; `tiktok` arma un enlace de TikTok con la referencia. */
-  canal?: 'tiktok';
+  /** Tickets 1401/1404: sin valor es de WhatsApp; los demás arman su enlace (tiktok.me, ig.me, m.me, t.me) con la referencia. */
+  canal?: CanalEntrada;
+  /** Instagram, Facebook y Telegram: cuál de las cuentas conectadas (si hay una sola, va sola). */
+  cuentaId?: string;
+  cuentas?: { cuentaId: string; nombre: string }[];
   lineaNombre?: string | null;
   enlace?: string | null;
+  /** Por qué no hay enlace (cuenta sin conectar, varias cuentas…); lo dice el servidor. */
+  motivoSinEnlace?: string;
 }
 
 /** Ticket 1674: avisos que apagó la persona; vacío = todos. */

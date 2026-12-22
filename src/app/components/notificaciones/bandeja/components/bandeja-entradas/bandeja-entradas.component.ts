@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnInit } 
 import { TranslateService } from '@ngx-translate/core';
 import * as QRCode from 'qrcode';
 
-import { EntradaChat, GestionService } from '../../../../../shared/services/messaging/gestion.service';
+import { CanalEntrada, EntradaChat, GestionService } from '../../../../../shared/services/messaging/gestion.service';
 import { ColaAtencion, LineaDeCola } from '../../../../../shared/services/messaging/messaging.models';
 
 /**
@@ -57,6 +57,20 @@ export class BandejaEntradasComponent implements OnInit {
     return (this.lineas || []).filter((l) => l.canal === 'whatsapp');
   }
 
+  /** Instagram, Facebook y Telegram: el enlace no precarga un mensaje y se elige cuenta en vez de número. */
+  esRed(e: EntradaChat): boolean {
+    return e.canal === 'instagram' || e.canal === 'facebook' || e.canal === 'telegram';
+  }
+
+  admiteMensaje(e: EntradaChat): boolean {
+    return !this.esRed(e);
+  }
+
+  cambiarCanal(i: number, valor: string): void {
+    const canal = (valor || undefined) as CanalEntrada | undefined;
+    this.cambiar(i, { canal, lineId: undefined, cuentaId: undefined, enlace: null, motivoSinEnlace: undefined });
+  }
+
   agregar(): void {
     if (this.entradas.length >= this.max) return;
     this.entradas = [...this.entradas, { codigo: '', nombre: '', mensaje: '' }];
@@ -85,8 +99,9 @@ export class BandejaEntradasComponent implements OnInit {
     const cuerpo: EntradaChat[] = this.entradas.map((e) => ({
       codigo: (e.codigo || '').trim().toLowerCase(),
       nombre: e.nombre,
-      mensaje: e.mensaje,
-      ...(e.canal === 'tiktok' ? { canal: 'tiktok' as const } : e.lineId ? { lineId: e.lineId } : {}),
+      mensaje: this.admiteMensaje(e) ? e.mensaje : '',
+      ...(e.canal ? { canal: e.canal } : e.lineId ? { lineId: e.lineId } : {}),
+      ...(this.esRed(e) && e.cuentaId ? { cuentaId: e.cuentaId } : {}),
       ...(e.colaId ? { colaId: e.colaId } : {}),
     }));
     this.gestion.guardarEntradas(cuerpo).subscribe({
