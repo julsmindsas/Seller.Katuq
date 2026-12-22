@@ -43,7 +43,7 @@ export class CanalesExtraComponent implements OnInit, OnDestroy {
   tokenTelegram = '';
 
   chatWeb: ChatWebEstado | null = null;
-  ajustes: ChatWebAjustes = { nombre: 'Chat', saludo: '', color: '#5F3FE0', pedirContacto: true, dominios: [] };
+  ajustes: ChatWebAjustes = { nombre: 'Chat', saludo: '', color: '#5F3FE0', pedirContacto: true, dominios: [], opttia: false };
   dominiosTexto = '';
   copiado = false;
 
@@ -135,7 +135,7 @@ export class CanalesExtraComponent implements OnInit, OnDestroy {
     if (!d) return;
     this.chatWeb = d;
     if (d.config) {
-      this.ajustes = { ...d.config };
+      this.ajustes = { ...d.config, opttia: d.config.opttia === true };
       this.dominiosTexto = (d.config.dominios || []).join(', ');
     }
   }
@@ -145,7 +145,7 @@ export class CanalesExtraComponent implements OnInit, OnDestroy {
     this.ocupado = 'web';
     this.aviso = null;
     const dominios = this.dominiosTexto.split(/[,\s]+/).map((x) => x.trim()).filter(Boolean);
-    this.servicio.guardarChatWeb({ ...this.ajustes, dominios }).pipe(takeUntil(this.destroy$)).subscribe(
+    this.servicio.guardarChatWeb({ ...this.ajustes, opttia: this.ajustes.opttia === true, dominios }).pipe(takeUntil(this.destroy$)).subscribe(
       (r) => {
         this.ocupado = null;
         this.aplicarChatWeb(r?.data);

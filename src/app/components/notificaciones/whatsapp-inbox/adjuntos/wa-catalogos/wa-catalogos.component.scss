@@ -47,6 +47,7 @@
 }
 
 .wcat__titulo {
+  display: block;
   padding: 2px 6px 8px;
   font-size: 11px;
   font-weight: 700;
@@ -135,4 +136,27 @@
   color: #6b6785;
 
   &--error { color: #b3261e; }
+}
+
+.wcat__seccion {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #ece8f8;
+}
+
+.wcat__buscar {
+  width: 100%;
+  min-height: 44px;
+  margin: 2px 0 6px;
+  padding: 8px 12px;
+  border: 1.5px solid #e9e6f3;
+  border-radius: 11px;
+  font-size: 14px;
+  color: #211F3A;
+  background: #fff;
+
+  &:focus-visible {
+    outline: 3px solid #7C5CFF !important;
+    outline-offset: 1px;
+  }
 }

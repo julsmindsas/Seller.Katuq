@@ -287,6 +287,7 @@
             <div class="inf-lista__fila" *ngIf="opcional(cv.tasaPct) !== null"><dt class="inf-lista__et">{{ 'notificaciones.informes3.conv.tasa' | translate }}</dt><dd class="inf-lista__val">{{ 'notificaciones.informes2.pct' | translate: { n: cv.tasaPct } }}</dd></div>
           </dl>
           <p class="inf-nota">{{ 'notificaciones.informes3.conv.nota' | translate }}</p>
+          <p class="inf-nota">{{ 'notificaciones.informes3.conv.notaRedes' | translate }}</p>
           <ng-container *ngFor="let t of tablasConversion; trackBy: trackIdx">
             <h3 class="inf-subtitulo">{{ t.titulo | translate }}</h3>
             <div class="inf-scroll">

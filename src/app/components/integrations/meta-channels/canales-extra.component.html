@@ -44,6 +44,10 @@
         <input id="ce-w-color" class="ce__color" type="color" [(ngModel)]="ajustes.color" />
         <label class="ce__check"><input type="checkbox" [(ngModel)]="ajustes.pedirContacto" /> {{ 'integrations.canalesExtra.chatWebPedirContacto' | translate }}</label>
       </div>
+      <div class="ce__campo ce__opttia">
+        <label class="ce__check"><input type="checkbox" [(ngModel)]="ajustes.opttia" /> <strong>{{ 'integrations.canalesExtra.chatWebOpttia' | translate }}</strong></label>
+        <span class="ce__ayuda">{{ 'integrations.canalesExtra.chatWebOpttiaAyuda' | translate }}</span>
+      </div>
       <div class="ce__campo">
         <label class="ce__label" for="ce-w-dom">{{ 'integrations.canalesExtra.chatWebDominios' | translate }}</label>
         <input id="ce-w-dom" class="ce__input" [(ngModel)]="dominiosTexto" placeholder="mitienda.com, www.mitienda.com" />

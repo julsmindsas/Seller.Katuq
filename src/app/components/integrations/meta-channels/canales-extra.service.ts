@@ -14,6 +14,8 @@ export interface ChatWebAjustes {
   color: string;
   pedirContacto: boolean;
   dominios: string[];
+  /** Ticket 1666: Opttia contesta a los visitantes (apagado por defecto). */
+  opttia?: boolean;
 }
 
 export interface ChatWebEstado {
