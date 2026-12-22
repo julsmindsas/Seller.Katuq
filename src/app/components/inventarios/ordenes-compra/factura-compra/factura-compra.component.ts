@@ -211,6 +211,13 @@ export class FacturaCompraComponent implements OnDestroy {
     linea.producto = null;
   }
 
+  /** «3 cajas x 12» pasa a 36 unidades: el valor no cambia y el costo queda por unidad. */
+  pasarAUnidades(linea: LineaRevision): void {
+    linea.cantidad = Math.round((Number(linea.cantidad) || 0) * (linea.porEmpaque || 1) * 1000) / 1000;
+    linea.porEmpaque = null;
+    linea.costoRaro = false;
+  }
+
   dejarFuera(linea: LineaRevision, fuera: boolean): void {
     linea.fuera = fuera;
     linea.resultados = [];
@@ -244,8 +251,8 @@ export class FacturaCompraComponent implements OnDestroy {
           this.guardada.emit({ id: r.id, recibir: false });
           return;
         }
-        Swal.fire({ icon: 'success', title: 'Factura guardada', text: '¿Ya te llegó la mercancía?', showCancelButton: true, reverseButtons: true,
-          confirmButtonText: 'Sí, ya llegó', cancelButtonText: 'Todavía no', confirmButtonColor: '#5F3FE0' })
+        Swal.fire({ icon: 'success', title: 'Factura guardada', text: '¿Ya te llegó toda la mercancía? Si dices que sí, entra de una vez al inventario.', showCancelButton: true, reverseButtons: true,
+          confirmButtonText: 'Sí, llegó todo', cancelButtonText: 'Todavía no', confirmButtonColor: '#5F3FE0' })
           .then((x) => this.guardada.emit({ id: r.id, recibir: x.isConfirmed }));
       },
       error: (e) => {

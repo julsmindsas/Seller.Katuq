@@ -538,7 +538,7 @@ export class OrdenesCompraComponent implements OnInit {
         this.orden = orden;
         this.recepcion = {};
         this.cargando = false;
-        if (todoLlego) { this.llenarPendientes(); this.recibir(); }
+        if (todoLlego) { this.llenarPendientes(); this.recibir(true); }
       },
       error: (err) => {
         this.error = err?.error?.message || 'No se pudo abrir la orden.';
@@ -576,7 +576,8 @@ export class OrdenesCompraComponent implements OnInit {
    * salga bien: si el usuario reintenta lo mismo después de un error de red, el servidor
    * reconoce la llave y no ingresa dos veces.
    */
-  async recibir(): Promise<void> {
+  /** `yaConfirmo`: la persona acaba de decir que llegó todo; no se le pregunta otra vez. */
+  async recibir(yaConfirmo = false): Promise<void> {
     if (!this.orden) return;
 
     const recibidas = Object.entries(this.recepcion)
@@ -588,7 +589,7 @@ export class OrdenesCompraComponent implements OnInit {
       return;
     }
 
-    const confirmacion = await Swal.fire({
+    const confirmacion = yaConfirmo ? { isConfirmed: true } : await Swal.fire({
       title: `¿Ingresar ${recibidas.length} productos?`,
       text: 'Entra al inventario de la bodega y queda anotado contra esta orden.',
       icon: 'question',

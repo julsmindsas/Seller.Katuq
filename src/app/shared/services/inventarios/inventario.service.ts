@@ -312,6 +312,9 @@ export interface LineaFacturaLeida {
   codigo: string | null;
   descripcion: string | null;
   cantidad: number | null;
+  unidad?: string | null;
+  /** Si se cobra por caja o paquete: cuántas unidades trae cada uno. */
+  porEmpaque?: number | null;
   subtotal: number | null;
   ivaPct: number;
   /** Null = no se reconoció: lo escoge la persona. */

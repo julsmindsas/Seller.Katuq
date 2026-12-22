@@ -141,7 +141,11 @@
           <div><span class="kc-label">Costo por unidad</span><b>{{ costo(l) | copMoneda }}</b></div>
         </div>
 
-        <p class="fc-aviso" *ngIf="l.costoRaro && !l.fuera">
+        <p class="fc-aviso" *ngIf="l.porEmpaque && l.cantidad && !l.fuera">
+          <i class="pi pi-box"></i> {{ l.cantidad === 1 ? 'Es 1 empaque' : 'Son ' + l.cantidad + ' empaques' }} de {{ l.porEmpaque }} unidades.
+          <button type="button" class="fc-enlace" (click)="pasarAUnidades(l)">Recibir como {{ l.cantidad * l.porEmpaque | number }} unidades</button>
+        </p>
+        <p class="fc-aviso" *ngIf="l.costoRaro && !l.porEmpaque && !l.fuera">
           <i class="pi pi-exclamation-triangle"></i> El costo cambió mucho frente al actual. Si la factura viene por caja, escribe cuántas unidades son en total.
         </p>
       </article>
