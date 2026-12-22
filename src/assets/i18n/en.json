@@ -14328,5 +14328,7 @@
   "notificaciones.entradas.redAyuda": "This link opens the chat without a preset message; the customer writes anything and the chat keeps its origin and goes to its queue.",
   "notificaciones.entradas.sinCuenta": "Connect your account in Social messages and save to see the link.",
   "notificaciones.informes3.conv.porReferencia": "By link or ad",
-  "notificaciones.informes3.conv.notaRedes": "On Instagram, Facebook, TikTok, Telegram and web chat, orders are counted when a person links the contact to a customer."
+  "notificaciones.informes3.conv.notaRedes": "On Instagram, Facebook, TikTok, Telegram and web chat, orders are counted when a person links the contact to a customer.",
+  "notificaciones.transcripcion.audio": "Transcribed by Opttia",
+  "notificaciones.transcripcion.imagen": "Described by Opttia"
 }

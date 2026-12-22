@@ -166,6 +166,8 @@ export interface WhatsappMessage {
   textoReintentable?: boolean;
   /** Bandeja única: archivo del mensaje (0 o 1). Con archivo, `body` es solo el texto que lo acompaña. */
   adjuntos?: MediaInfo[];
+  /** Ticket 1311: lo que Opttia transcribió de la nota de voz (o describió de la foto); se muestra bajo el archivo. */
+  transcripcion?: { tipo: 'audio' | 'imagen'; texto: string; por: 'opttia' } | null;
   /** Bandeja única: ubicación del mensaje (la que mandó el cliente o la que se le envió). */
   ubicacion?: UbicacionMensaje | null;
   /** Bandeja única: contactos compartidos en el mensaje (de los dos lados). */

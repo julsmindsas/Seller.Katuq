@@ -111,6 +111,8 @@ export interface MetaMensaje {
    * compartidos llegan como etiqueta, sin `url`.
    */
   adjuntos?: MetaAdjunto[];
+  /** Ticket 1311: lo que Opttia transcribió de la nota de voz (o describió de la foto); se muestra bajo el archivo. */
+  transcripcion?: { tipo: 'audio' | 'imagen'; texto: string; por: 'opttia' } | null;
 }
 
 /** Tipo de archivo de un mensaje de Instagram o Facebook. */

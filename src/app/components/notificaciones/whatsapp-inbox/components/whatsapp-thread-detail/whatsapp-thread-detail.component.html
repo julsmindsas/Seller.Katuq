@@ -189,6 +189,7 @@
                   [saliente]="item.msg.direction === 'outbound'"
                   (abrirFoto)="abrirGaleria($event)"
                 ></app-wa-adjunto-vista>
+                <app-opttia-transcripcion *ngIf="item.msg.transcripcion" [t]="item.msg.transcripcion"></app-opttia-transcripcion>
                 <a
                   *ngIf="item.msg.ubicacion as u"
                   class="thread-detail__ubicacion"

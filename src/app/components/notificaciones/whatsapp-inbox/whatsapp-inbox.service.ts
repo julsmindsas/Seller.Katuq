@@ -568,6 +568,9 @@ export class WhatsappInboxService extends BaseService {
       // ese no se reintenta, porque saldría al cliente un texto que nadie escribió.
       textoReintentable: !entrante && !!propio && String(m.type || "") === "REPLY_INBOUND",
       ...(adjuntos.length ? { adjuntos } : {}),
+      ...(m.transcripcion && typeof m.transcripcion.texto === "string" && m.transcripcion.texto
+        ? { transcripcion: { tipo: m.transcripcion.tipo === "imagen" ? ("imagen" as const) : ("audio" as const), texto: String(m.transcripcion.texto), por: "opttia" as const } }
+        : {}),
       ...(ubicacion ? { ubicacion } : {}),
       ...(contactos.length ? { contactos } : {}),
       ...(noAdmitido ? { noAdmitido } : {}),
