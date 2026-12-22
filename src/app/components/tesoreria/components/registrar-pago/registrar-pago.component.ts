@@ -344,7 +344,9 @@ export class RegistrarPagoComponent implements OnInit {
         },
         error: (err) => {
           this.submitting = false;
-          const detalle = this.comprobantePrimero && err?.error?.message ? String(err.error.message) : '';
+          // Ticket 1449: la referencia o el archivo repetidos (modo «bloqueo») y cualquier rechazo claro del servidor (4xx) se muestran tal cual.
+          const claro = err?.status >= 400 && err?.status < 500 && typeof err?.error?.message === 'string' && err.error.message;
+          const detalle = claro || (this.comprobantePrimero && err?.error?.message ? String(err.error.message) : '');
           Swal.fire({ icon: 'error', title: this.translate.instant('tesoreria.registrarPago.noSePudoRegistrar'), text: detalle || this.translate.instant('tesoreria.registrarPago.ocurrioUnErrorAlRegistrar') });
         },
       });

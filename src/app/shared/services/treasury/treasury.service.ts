@@ -160,16 +160,28 @@ export class TreasuryService extends BaseService {
   }
 
   /** POST /payments/:id/annul — ticket 1361: deshace un pago Aprobado (motivo obligatorio). */
-  annulPayment(paymentId: string, motivo: string): Observable<{ success: boolean; estadoPago: string; valorRestante: number }> {
-    return this.post<{ success: boolean; estadoPago: string; valorRestante: number }>(`${this.base}/payments/${paymentId}/annul`, { motivo });
+  annulPayment(paymentId: string, motivo: string): Observable<{ success: boolean; estadoPago: string; valorRestante: number; avisoSiigo?: { reciboNumero: string | null; mensaje: string } }> {
+    return this.post<{ success: boolean; estadoPago: string; valorRestante: number; avisoSiigo?: { reciboNumero: string | null; mensaje: string } }>(`${this.base}/payments/${paymentId}/annul`, { motivo });
   }
 
   // ── Ticket 1458: recibos de caja hacia Siigo ───────────────────────────────────────────────────────
+  siigoReciboVistaPrevia(paymentId: string): Observable<any> {
+    return this.get(`${this.base}/payments/${paymentId}/siigo-receipt/preview`);
+  }
+
+  siigoReciboEnviar(paymentId: string): Observable<any> {
+    return this.post(`${this.base}/payments/${paymentId}/siigo-receipt/send`, { confirmar: true });
+  }
+
+  siigoReciboResolver(paymentId: string, accion: 'ya_esta' | 'reenviar' | 'anulado', numero?: string): Observable<any> {
+    return this.post(`${this.base}/payments/${paymentId}/siigo-receipt/resolve`, { accion, ...(numero ? { numero } : {}) });
+  }
+
   getSiigoRecibosConfig(): Observable<{ success: boolean; config: SiigoRecibosConfig }> {
     return this.get(`${this.base}/siigo-receipts/config`);
   }
 
-  saveSiigoRecibosConfig(config: Partial<SiigoRecibosConfig>): Observable<{ success: boolean; config: SiigoRecibosConfig }> {
+  saveSiigoRecibosConfig(config: Partial<SiigoRecibosConfig>): Observable<{ success: boolean; config: SiigoRecibosConfig; validacion?: { verificada: boolean; mensaje: string; invalidas: string[] } }> {
     return this.put(`${this.base}/siigo-receipts/config`, config);
   }
 
