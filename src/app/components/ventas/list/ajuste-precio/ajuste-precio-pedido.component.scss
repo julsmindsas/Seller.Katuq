@@ -73,6 +73,8 @@ $foco: #7C5CFF;
   overflow-y: auto;
   background: $superficie;
 }
+// En pantallas bajas los hijos no se encogen: el cuerpo hace scroll en vez de recortar tablas y filas.
+.ajt-cuerpo > * { flex-shrink: 0; }
 
 .ajt-pie {
   display: flex;
