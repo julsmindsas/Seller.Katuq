@@ -632,7 +632,7 @@ export interface TextoSugerido {
 
 /* ---------- Otros chats de este cliente (CONV, solo lectura) ---------- */
 
-export type CanalRelacionados = 'whatsapp' | 'instagram' | 'facebook' | 'tiktok';
+export type CanalRelacionados = 'whatsapp' | 'instagram' | 'facebook' | 'tiktok' | 'telegram' | 'web';
 
 /** Por qué el servidor une el chat con el abierto. `mismo_telefono` y `misma_ficha` son deducidos al leer; solo `vinculo_manual` lo hizo una persona. */
 /** `mismo_usuario_meta` (ticket 1671): el chat «Sin número» y el del mismo cliente con teléfono, unidos por su identificador de WhatsApp. */

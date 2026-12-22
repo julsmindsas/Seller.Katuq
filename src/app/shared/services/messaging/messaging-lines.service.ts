@@ -23,6 +23,16 @@ import {
  * Con la bandera `whatsappMultiNumero` apagada el servidor responde 403: quien
  * llame debe revisar `CompanyFeaturesService.isEnabled('whatsappMultiNumero')` antes.
  */
+export interface CotizacionLineas {
+  incluidas: number;
+  lineasConectadas: number;
+  valorMensualCOP: number | null;
+  costoSiguienteProrrateadoCOP: number | null;
+  laSiguienteEsAdicional: boolean;
+  puedeConectarOtra: boolean;
+  topePorComercio: number | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class MessagingLinesService extends BaseService {
   private readonly base = '/v1/messaging/lines';
@@ -51,8 +61,13 @@ export class MessagingLinesService extends BaseService {
    * `estado` es un código de un solo uso que el servidor devuelve en la URL de
    * regreso: solo se confirma un regreso que traiga el código generado aquí.
    */
-  conectar(provider: string, estado: string, modo?: ModoConexionMeta): Observable<ConexionProveedor> {
-    return this.post<ConexionProveedor>(`${this.base}/connect`, { provider, estado, ...(modo ? { modo } : {}) });
+  conectar(provider: string, estado: string, modo?: ModoConexionMeta, aceptaCargo = false): Observable<ConexionProveedor> {
+    return this.post<ConexionProveedor>(`${this.base}/connect`, { provider, estado, ...(modo ? { modo } : {}), ...(aceptaCargo ? { aceptaCargo: true } : {}) });
+  }
+
+  /** Lo que costaría la siguiente línea (tickets 1667 y 1301). Solo muestra: no cobra. */
+  cotizacion(): Observable<CotizacionLineas> {
+    return this.get<CotizacionLineas>(`${this.base}/cotizacion`);
   }
 
   /** El servidor confirma el número con el proveedor; no se fía de los datos del regreso. */

@@ -232,7 +232,7 @@ export interface ConfigRetomar {
 
 /** Ticket 1664: un contacto bloqueado. */
 export interface ContactoBloqueado {
-  canal: 'whatsapp' | 'instagram' | 'facebook' | 'tiktok';
+  canal: 'whatsapp' | 'instagram' | 'facebook' | 'tiktok' | 'telegram' | 'web';
   hash: string;
   clave: string;
   nombre: string | null;
