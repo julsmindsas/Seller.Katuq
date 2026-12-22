@@ -16,3 +16,6 @@
 .form-control-sm {
   font-size: 0.875rem;
 }
+
+// Ticket 1407: con la columna «Tipo de precio» la tabla no cabe en el celular; se desplaza dentro de su caja con columnas legibles.
+.table-responsive > .table { min-width: 760px; }
