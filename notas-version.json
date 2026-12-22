@@ -522,5 +522,6 @@
   {"fecha": "2026-12-22T16:01:26Z", "tipo": "MEJORA", "modulos": ["compras/productos-proveedores"], "texto": "El Excel de Productos y proveedores ahora también sirve para cargar los costos y las condiciones de cada proveedor."},
   {"fecha": "2026-12-22T16:01:26Z", "tipo": "MEJORA", "modulos": ["inventario/ordenes-compra"], "texto": "Al crear una orden de compra, si eliges un proveedor, los productos toman el costo que tienes registrado con él."},
   {"fecha": "2026-12-22T16:01:26Z", "tipo": "MEJORA", "modulos": ["rol"], "texto": "En Roles ya puedes dar o quitar el permiso de Productos y proveedores por separado."},
-  {"fecha": "2026-12-22T16:25:55Z", "tipo": "NUEVO", "modulos": ["domicilios"], "texto": "En Despachos puedes solicitar domicilios y seguir tus entregas. En la app KATUQ puedes agrupar hasta cinco paradas de una ciudad con una sola recogida."}
+  {"fecha": "2026-12-22T16:25:55Z", "tipo": "NUEVO", "modulos": ["domicilios"], "texto": "En Despachos puedes solicitar domicilios y seguir tus entregas. En la app KATUQ puedes agrupar hasta cinco paradas de una ciudad con una sola recogida."},
+  {"fecha": "2026-12-22T17:15:08Z", "tipo": "NUEVO", "modulos": ["sitios"], "texto": "En el editor de tu página ahora puedes editar las fotos: recortar, girar, ajustar la luz y el color, y con Opttia quitar el fondo, borrar algo que sobra o ampliar una foto pequeña."}
 ]

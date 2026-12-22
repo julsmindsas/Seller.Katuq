@@ -41,7 +41,7 @@
          [(ngModel)]="c.url" (ngModelChange)="cambiar()" />
   <span class="repetible__rotulo">Foto</span>
   <div class="foto-cat">
-    <img *ngIf="c.imagen" [src]="c.imagen" alt="" />
+    <img *ngIf="c.imagen" [src]="c.imagen" alt="" /><app-editar-foto [url]="c.imagen || ''" (lista)="c.imagen = $event; fotoLista()"></app-editar-foto>
     <label class="foto-cat__archivo">
       {{ subiendo === i ? 'Subiendo…' : (c.imagen ? 'Cambiar la foto' : 'Elegir una foto') }}
       <input type="file" accept="image/*" (change)="subirFoto($event, i)" [disabled]="subiendo >= 0" />

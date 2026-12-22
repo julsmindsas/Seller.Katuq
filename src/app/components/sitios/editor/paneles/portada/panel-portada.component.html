@@ -46,7 +46,7 @@
       <div class="portada__campo">
         <span class="portada__etiqueta" id="portada-carrusel-marca">Logo sobre el texto de cada foto (opcional)</span>
         <div class="portada__foto" role="group" aria-labelledby="portada-carrusel-marca">
-          <img *ngIf="datos.marcaImagen" [src]="datos.marcaImagen" alt="" />
+          <img *ngIf="datos.marcaImagen" [src]="datos.marcaImagen" alt="" /><app-editar-foto [url]="datos.marcaImagen || ''" (lista)="datos.marcaImagen = $event; fotoLista()"></app-editar-foto>
           <label class="portada__archivo">
             {{ subiendoMarca === 'marca' ? 'Subiendo…' : (datos.marcaImagen ? 'Cambiar' : 'Elegir una imagen') }}
             <input type="file" accept="image/*" (change)="subirDeMarca($event, 'marca')" [disabled]="!!subiendoMarca" />
@@ -104,7 +104,7 @@
 
         <span class="portada__etiqueta" [id]="'portada-foto-cel-' + i">Foto para celular (opcional)</span>
         <div class="portada__foto" role="group" [attr.aria-labelledby]="'portada-foto-cel-' + i">
-          <img *ngIf="f.d.imagenMovil" [src]="f.d.imagenMovil" alt="" />
+          <img *ngIf="f.d.imagenMovil" [src]="f.d.imagenMovil" alt="" /><app-editar-foto [url]="f.d.imagenMovil || ''" (lista)="f.d.imagenMovil = $event; fotoLista()"></app-editar-foto>
           <label class="portada__archivo">
             {{ subiendoMarca === 'movil:' + i ? 'Subiendo…' : (f.d.imagenMovil ? 'Cambiar' : 'Elegir') }}
             <input type="file" accept="image/*" (change)="subirDeMarca($event, 'movil:' + i)" [disabled]="!!subiendoMarca" />
@@ -125,7 +125,7 @@
     <div class="portada__campo">
       <span class="portada__etiqueta" id="portada-esc-marca">Logo sobre el título (opcional)</span>
       <div class="portada__foto" role="group" aria-labelledby="portada-esc-marca">
-        <img *ngIf="datos.marcaImagen" [src]="datos.marcaImagen" alt="" />
+        <img *ngIf="datos.marcaImagen" [src]="datos.marcaImagen" alt="" /><app-editar-foto [url]="datos.marcaImagen || ''" (lista)="datos.marcaImagen = $event; fotoLista()"></app-editar-foto>
         <label class="portada__archivo">
           {{ subiendoMarca === 'marca' ? 'Subiendo…' : (datos.marcaImagen ? 'Cambiar' : 'Elegir una imagen') }}
           <input type="file" accept="image/*" (change)="subirDeMarca($event, 'marca')" [disabled]="!!subiendoMarca" />
@@ -181,7 +181,7 @@
 
       <span class="portada__etiqueta" [id]="'portada-pel-ico-' + i">Ícono</span>
       <div class="portada__foto" role="group" [attr.aria-labelledby]="'portada-pel-ico-' + i">
-        <img *ngIf="q.iconoImagen" [src]="q.iconoImagen" alt="" />
+        <img *ngIf="q.iconoImagen" [src]="q.iconoImagen" alt="" /><app-editar-foto [url]="q.iconoImagen || ''" (lista)="q.iconoImagen = $event; fotoLista()"></app-editar-foto>
         <label class="portada__archivo">
           {{ subiendoMarca === 'icono:' + i ? 'Subiendo…' : (q.iconoImagen ? 'Cambiar' : 'Subir el tuyo') }}
           <input type="file" accept="image/*" (change)="subirDeMarca($event, 'icono:' + i)" [disabled]="!!subiendoMarca" />
@@ -272,7 +272,7 @@
 
       <span class="portada__etiqueta" [id]="'portada-foto-' + i">Foto</span>
       <div class="portada__foto" role="group" [attr.aria-labelledby]="'portada-foto-' + i">
-        <img *ngIf="e.imagen" [src]="e.imagen" alt="" />
+        <img *ngIf="e.imagen" [src]="e.imagen" alt="" /><app-editar-foto [url]="e.imagen || ''" (lista)="e.imagen = $event; avisoFoto[i] = ''; fotoLista()"></app-editar-foto>
         <label class="portada__archivo">
           {{ subiendo === i ? 'Subiendo…' : (e.imagen ? 'Cambiar la foto' : 'Elegir una foto') }}
           <input type="file" accept="image/*" (change)="subirFoto($event, i, 'imagen')" [disabled]="subiendo >= 0" />
@@ -289,7 +289,7 @@
 
         <span class="portada__etiqueta" [id]="'portada-foto-movil-' + i">Foto para celular (opcional)</span>
         <div class="portada__foto" role="group" [attr.aria-labelledby]="'portada-foto-movil-' + i">
-          <img *ngIf="e.imagenMovil" [src]="e.imagenMovil" alt="" />
+          <img *ngIf="e.imagenMovil" [src]="e.imagenMovil" alt="" /><app-editar-foto [url]="e.imagenMovil || ''" (lista)="e.imagenMovil = $event; fotoLista()"></app-editar-foto>
           <label class="portada__archivo">
             {{ e.imagenMovil ? 'Cambiar' : 'Elegir' }}
             <input type="file" accept="image/*" (change)="subirFoto($event, i, 'imagenMovil')" [disabled]="subiendo >= 0" />

@@ -25,7 +25,7 @@
   </div>
   <div class="asesor">
     <div class="asesor__foto">
-      <img *ngIf="a.foto" [src]="a.foto" alt="" />
+      <img *ngIf="a.foto" [src]="a.foto" alt="" /><app-editar-foto [compacto]="true" [url]="a.foto || ''" (lista)="a.foto = $event; fotoLista()"></app-editar-foto>
       <svg *ngIf="!a.foto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9.5" r="4.6" /><path d="M2.5 24c.6-5.6 4.6-9 9.5-9s8.9 3.4 9.5 9z" /></svg>
     </div>
     <div class="asesor__campos">

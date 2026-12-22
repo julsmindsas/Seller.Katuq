@@ -654,6 +654,13 @@ export class PanelPlanoComponent extends PanelSitioBase implements OnChanges, On
     });
   }
 
+  /** Vuelve del editor de fotos (D-878). */
+  fotoEditada(e: EspacioPlano, url: string): void {
+    e.imagen = url;
+    this.medirFoto(url);
+    this.cambiar();
+  }
+
   quitarFoto(e: EspacioPlano): void {
     e.imagen = "";
     this.cambiar();

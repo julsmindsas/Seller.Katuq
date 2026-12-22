@@ -240,6 +240,15 @@ export class CategoriasPanelComponent extends PanelSitioBase implements OnInit {
     this.subirFoto(evento, c.clave, (url) => this.cambiarFoto(c, url));
   }
 
+  /** Vuelve del editor de fotos (D-878); sin categoría es la foto general. */
+  fotoEditada(c: FilaCategoria | null, url: string): void {
+    if (c) return this.cambiarFoto(c, url);
+    const t: any = this.contenido && (this.contenido as any).tienda;
+    if (!t) return;
+    t.fotoGenerica = url;
+    this.avisar();
+  }
+
   quitarFotoCategoria(c: FilaCategoria): void {
     this.cambiarFoto(c, "");
   }

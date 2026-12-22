@@ -93,7 +93,7 @@
     permiso.
   </p>
   <div class="imagen-riel" role="group" aria-label="Imagen del lado izquierdo">
-    <img *ngIf="imagen" [src]="imagen" alt="" />
+    <img *ngIf="imagen" [src]="imagen" alt="" /><app-editar-foto [url]="imagen" (lista)="datos.imagen = $event; avisoImagen = ''; fotoLista()"></app-editar-foto>
     <label class="imagen-riel__archivo">
       {{ subiendo ? 'Subiendo…' : (imagen ? 'Cambiar la imagen' : 'Elegir una imagen') }}
       <input type="file" accept="image/*" (change)="subirImagen($event)" [disabled]="subiendo" />

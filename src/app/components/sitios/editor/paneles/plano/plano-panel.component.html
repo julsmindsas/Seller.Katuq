@@ -127,6 +127,7 @@
           {{ subiendoFoto ? 'Subiendo…' : esp.imagen ? 'Cambiar la foto' : 'Subir la foto del plano' }}
           <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" (change)="subirFoto($event, esp)" [disabled]="subiendoFoto" />
         </label>
+        <app-editar-foto [url]="esp.imagen || ''" (lista)="fotoEditada(esp, $event)"></app-editar-foto>
         <button type="button" class="mini mini--quitar" *ngIf="esp.imagen" (click)="quitarFoto(esp)">Quitar</button>
         <span class="plano__medida" *ngIf="medidaFoto(esp)">{{ medidaFoto(esp) }}</span>
       </div>

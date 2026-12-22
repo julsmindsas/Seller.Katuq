@@ -35,6 +35,7 @@
           {{ subiendo === 'general' ? 'Subiendo…' : (fotoGenerica ? 'Cambiar la foto' : 'Elegir una foto') }}
           <input type="file" accept="image/*" (change)="subirFotoGeneral($event)" [disabled]="!!subiendo" />
         </label>
+        <app-editar-foto [url]="fotoGenerica || ''" (lista)="fotoEditada(null, $event)"></app-editar-foto>
         <button type="button" class="enlace-texto" *ngIf="fotoGenerica" (click)="quitarFotoGeneral()">Quitar foto</button>
       </div>
       <small class="foto-gral__ayuda">Mejor cuadrada y de al menos 600×600 px. La página la rotula «Foto de referencia».</small>
@@ -100,6 +101,7 @@
                 {{ subiendo === c.clave ? 'Subiendo…' : (fotoDe(c) ? 'Cambiar' : 'Elegir una foto') }}
                 <input type="file" accept="image/*" (change)="subirFotoCategoria($event, c)" [disabled]="!!subiendo" />
               </label>
+              <app-editar-foto [url]="fotoDe(c) || ''" (lista)="fotoEditada(c, $event)"></app-editar-foto>
               <button type="button" class="enlace-texto" *ngIf="fotoDe(c)" (click)="quitarFotoCategoria(c)">Quitar</button>
             </div>
             <small class="foto-cat__ayuda" *ngIf="fotoDe(c)">También es la foto de la baldosa de esta categoría.</small>

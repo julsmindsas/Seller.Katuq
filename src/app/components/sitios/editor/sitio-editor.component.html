@@ -653,7 +653,7 @@
             <div class="campo">
               <label>Imagen de fondo</label>
               <div class="mini-imagen" *ngIf="b.datos.imagen">
-                <img [src]="b.datos.imagen" alt="" />
+                <img [src]="b.datos.imagen" alt="" /><app-editar-foto [url]="b.datos.imagen" (lista)="b.datos.imagen = $event; marcarSucio()"></app-editar-foto>
                 <button class="repetible__quitar" (click)="b.datos.imagen = ''; marcarSucio()">Quitar foto</button>
               </div>
               <label class="archivo">
@@ -671,7 +671,7 @@
                 cuando no hay imagen de fondo ni carrusel.</small>
               <div class="miniaturas" *ngIf="b.datos.mosaico?.length">
                 <div class="miniatura" *ngFor="let img of b.datos.mosaico; let i = index">
-                  <img [src]="img" alt="" />
+                  <img [src]="img" alt="" /><app-editar-foto [compacto]="true" [url]="img" (lista)="b.datos.mosaico[i] = $event; marcarSucio()"></app-editar-foto>
                   <button (click)="quitarFotoMosaico(b, i)" title="Quitar" aria-label="Quitar">×</button>
                 </div>
               </div>
@@ -689,7 +689,7 @@
               <div class="miniaturas" *ngIf="b.datos.imagenes?.length">
                 <div class="miniatura" *ngFor="let img of b.datos.imagenes; let i = index">
                   <!-- Cada foto es su dirección o, con descripción, { url, alt }. -->
-                  <img [src]="$any(img)?.url || img" [alt]="$any(img)?.alt || ''" />
+                  <img [src]="$any(img)?.url || img" [alt]="$any(img)?.alt || ''" /><app-editar-foto [compacto]="true" [url]="$any(img)?.url || img" (lista)="cambiarFotoDeLista(b.datos.imagenes, i, $event); marcarSucio()"></app-editar-foto>
                   <button (click)="quitarFotoCarrusel(b, i)" title="Quitar" aria-label="Quitar">×</button>
                 </div>
               </div>
@@ -795,7 +795,7 @@
             </div>
             <div class="miniaturas" *ngIf="b.datos.imagenes?.length">
               <div class="miniatura" *ngFor="let img of b.datos.imagenes; let i = index">
-                <img [src]="img.url" alt="" />
+                <img [src]="img.url" alt="" /><app-editar-foto [compacto]="true" [url]="img.url" (lista)="img.url = $event; marcarSucio()"></app-editar-foto>
                 <button (click)="quitarImagenGaleria(i)" title="Quitar" aria-label="Quitar">×</button>
               </div>
             </div>
@@ -942,7 +942,7 @@
             <div class="campo">
               <label>Foto</label>
               <div class="miniaturas" *ngIf="b.datos.imagen">
-                <div class="miniatura"><img [src]="b.datos.imagen" alt="" /><button (click)="b.datos.imagen = ''; marcarSucio()" title="Quitar" aria-label="Quitar">×</button></div>
+                <div class="miniatura"><img [src]="b.datos.imagen" alt="" /><app-editar-foto [compacto]="true" [url]="b.datos.imagen" (lista)="b.datos.imagen = $event; marcarSucio()"></app-editar-foto><button (click)="b.datos.imagen = ''; marcarSucio()" title="Quitar" aria-label="Quitar">×</button></div>
               </div>
               <label class="archivo">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 16V4M7 9l5-5 5 5M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
@@ -994,6 +994,7 @@
               <span class="repetible__rotulo">Qué muestra la imagen</span>
               <input type="text" [(ngModel)]="bn.alt" (ngModelChange)="marcarSucio()" placeholder="Qué muestra (para accesibilidad)" maxlength="120" />
               <div class="repetible__acciones">
+                <app-editar-foto [url]="bn.url" (lista)="bn.url = $event; marcarSucio()"></app-editar-foto>
                 <button type="button" class="repetible__quitar" (click)="quitarBanner(b, i)">Quitar</button>
               </div>
             </div>
@@ -1133,7 +1134,7 @@
             <div class="campo">
               <label>Foto</label>
               <div class="miniaturas" *ngIf="b.datos.imagen">
-                <div class="miniatura"><img [src]="b.datos.imagen" alt="" /><button (click)="b.datos.imagen = ''; marcarSucio()" title="Quitar" aria-label="Quitar">×</button></div>
+                <div class="miniatura"><img [src]="b.datos.imagen" alt="" /><app-editar-foto [compacto]="true" [url]="b.datos.imagen" (lista)="b.datos.imagen = $event; marcarSucio()"></app-editar-foto><button (click)="b.datos.imagen = ''; marcarSucio()" title="Quitar" aria-label="Quitar">×</button></div>
               </div>
               <label class="archivo">
                 {{ subiendo ? 'Subiendo…' : (b.datos.imagen ? 'Cambiar foto' : 'Subir foto') }}
@@ -1290,7 +1291,7 @@
             <div class="campo">
               <label>Foto</label>
               <div class="mini-imagen">
-                <img *ngIf="b.datos.imagen" [src]="b.datos.imagen" alt="" />
+                <img *ngIf="b.datos.imagen" [src]="b.datos.imagen" alt="" /><app-editar-foto [url]="b.datos.imagen" (lista)="b.datos.imagen = $event; marcarSucio()"></app-editar-foto>
                 <label class="btn-fantasma btn-fantasma--sm">
                   {{ b.datos.imagen ? 'Cambiar' : 'Subir foto' }}
                   <input type="file" accept="image/*" hidden (change)="subirImagen($event, 'promo')" [disabled]="subiendo" />
@@ -1408,7 +1409,7 @@
             </div>
             <div class="miniaturas" *ngIf="b.datos.fotos?.length">
               <div class="miniatura" *ngFor="let f of b.datos.fotos; let i = index">
-                <img [src]="f" alt="" />
+                <img [src]="f" alt="" /><app-editar-foto [compacto]="true" [url]="f" (lista)="b.datos.fotos[i] = $event; marcarSucio()"></app-editar-foto>
                 <button (click)="quitarFotoInstagram(b, i)" title="Quitar" aria-label="Quitar">×</button>
               </div>
             </div>
@@ -2182,7 +2183,7 @@
               <textarea rows="3" [(ngModel)]="c.cuerpo" (ngModelChange)="marcarSucio()"
                         placeholder="Texto (admite *negrita* y listas con -)" maxlength="600"></textarea>
               <div class="mini-imagen">
-                <img *ngIf="c.imagen" [src]="c.imagen" alt="" />
+                <img *ngIf="c.imagen" [src]="c.imagen" alt="" /><app-editar-foto [url]="c.imagen" (lista)="c.imagen = $event; marcarSucio()"></app-editar-foto>
                 <label class="btn-fantasma btn-fantasma--sm">
                   {{ c.imagen ? 'Cambiar foto' : 'Subir foto' }}
                   <input type="file" accept="image/*" hidden (change)="subirImagenColumna($event, i)" [disabled]="subiendo" />
@@ -2239,7 +2240,7 @@
             <div class="campo">
               <label>Imagen</label>
               <div class="mini-imagen">
-                <img *ngIf="b.datos.url" [src]="b.datos.url" alt="" />
+                <img *ngIf="b.datos.url" [src]="b.datos.url" alt="" /><app-editar-foto [url]="b.datos.url" (lista)="b.datos.url = $event; marcarSucio()"></app-editar-foto>
                 <label class="btn-fantasma btn-fantasma--sm">
                   {{ subiendo ? 'Subiendo…' : (b.datos.url ? 'Cambiar' : 'Subir imagen') }}
                   <input type="file" accept="image/*" hidden (change)="subirImagen($event, 'imagenBloque')" [disabled]="subiendo" />
@@ -2545,7 +2546,7 @@
                 <!-- Imagen -->
                 <ng-container *ngIf="el.tipo === 'imagen'">
                   <div class="mini-imagen">
-                    <img *ngIf="el.datos.url" [src]="el.datos.url" alt="" />
+                    <img *ngIf="el.datos.url" [src]="el.datos.url" alt="" /><app-editar-foto [url]="el.datos.url" (lista)="el.datos.url = $event; marcarSucio()"></app-editar-foto>
                     <label class="btn-fantasma btn-fantasma--sm">
                       {{ el.datos.url ? 'Cambiar' : 'Subir imagen' }}
                       <input type="file" accept="image/*" hidden
@@ -2612,7 +2613,7 @@
                     </div>
 
                     <div class="mini-imagen" *ngIf="el.datos.variante === 'imagen' || el.datos.variante === 'fondo' || el.datos.variante === 'solucion'">
-                      <img *ngIf="t.imagen" [src]="t.imagen" alt="" />
+                      <img *ngIf="t.imagen" [src]="t.imagen" alt="" /><app-editar-foto [url]="t.imagen" (lista)="t.imagen = $event; marcarSucio()"></app-editar-foto>
                       <label class="btn-fantasma btn-fantasma--sm">
                         {{ t.imagen ? 'Cambiar' : 'Subir foto' }}
                         <input type="file" accept="image/*" hidden
@@ -2774,7 +2775,7 @@
               <div class="campo">
                 <label>Foto de fondo</label>
                 <div class="mini-imagen">
-                  <img *ngIf="estiloDe(b).fondoImagen" [src]="estiloDe(b).fondoImagen" alt="" />
+                  <img *ngIf="estiloDe(b).fondoImagen" [src]="estiloDe(b).fondoImagen" alt="" /><app-editar-foto [url]="estiloDe(b).fondoImagen" (lista)="estiloDe(b).fondoImagen = $event; marcarSucio()"></app-editar-foto>
                   <label class="btn-fantasma btn-fantasma--sm">
                     {{ estiloDe(b).fondoImagen ? 'Cambiar' : 'Subir foto' }}
                     <input type="file" accept="image/*" hidden (change)="subirImagen($event, 'fondoSeccion')" [disabled]="subiendo" />

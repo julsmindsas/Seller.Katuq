@@ -6685,6 +6685,11 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
     this.subirArchivo(ev.archivo, destino);
   }
 
+  /** Cambia la foto `i` de una lista que guarda direcciones sueltas u objetos con `url` (carrusel de la portada). */
+  cambiarFotoDeLista(lista: any[], i: number, url: string): void {
+    lista[i] = lista[i] && typeof lista[i] === "object" ? { ...lista[i], url } : url;
+  }
+
   private subirArchivo(archivo: File, destino: DestinoImagen, alTerminar?: () => void): void {
     this.subiendo = true;
     this.service.subirImagen(archivo).subscribe({

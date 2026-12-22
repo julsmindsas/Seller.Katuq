@@ -16147,3 +16147,12 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **`pm2 restart` queda** para cambios que no toleren dos procesos a la vez y para emergencias.
 - **Comprobado en producción (16:43 UTC):** 700 peticiones durante el relevo (tienda de Baudio y servidor), 0 fallos, respuesta más lenta 2 s.
 - **Siguiente D libre:** D-878.
+
+### 2026-12-22 — D-878: editor de fotos en el editor de sitios (Daniel con Claude) — SIN PUBLICAR
+
+- **Qué:** cada foto del editor de sitios tiene un botón «Editar»: recortar (libre o con proporción), girar, voltear, luz, contraste, color y calidez; y con IA quitar el fondo, borrar lo que se pinte y ampliar. La foto original no se toca: se sube una nueva.
+- **Dónde:** componente independiente `sitios/editor/editor-fotos/` (`<app-editar-foto>`), `POST /v1/media/foto-ia` en el backend y `/api/ai/photo-edit` en Opttia (Bedrock). Cupo: 100 retoques con IA al mes por empresa; recortar y ajustar no gasta cupo. Sin banderas nuevas.
+- **Hallazgo:** el modelo con que se quitaba el fondo de los productos fue retirado en septiembre; se cambió. Y el CDN a veces entrega la foto sin permiso para el lienzo: en ese caso la trae el servidor (`ImagenProxyService`).
+- **Comprobado:** pruebas de motor (61), servidor y cuentas del editor (4) pasan; build de producción; recorrido en navegador a 1440 y 390 px. Fallan 17 pruebas viejas de `tests/sitios` que ya fallaban igual sin este cambio.
+- **Falta:** el «publica» de Daniel. Orden: Opttia, backend, Seller. El probador virtual con foto y el espejo con cámara son etapas aparte.
+- **Siguiente D libre:** D-879.

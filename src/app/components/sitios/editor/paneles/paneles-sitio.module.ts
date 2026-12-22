@@ -3,6 +3,7 @@ import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { SelectorProductosModule } from "../../selector-productos/selector-productos.module";
 import { AlBodyModule } from "../../../../shared/directives/al-body.module";
+import { EditorFotosComponent } from "../editor-fotos/editor-fotos.component";
 import { PanelSitioComponent } from "./panel-sitio.component";
 import { PanelPortadaComponent } from "./portada/panel-portada.component";
 import { AtencionPanelComponent } from "./atencion/atencion-panel.component";
@@ -27,7 +28,7 @@ import { AnclaSuperficieComponent } from "./seccion/ancla-superficie.component";
  * Las líneas de `declarations` de cada panel las aplica el orquestador al integrar su tanda.
  */
 @NgModule({
-  imports: [CommonModule, FormsModule, SelectorProductosModule, AlBodyModule],
+  imports: [CommonModule, FormsModule, SelectorProductosModule, AlBodyModule, EditorFotosComponent],
   declarations: [
     PanelSitioComponent,
     AtencionPanelComponent,

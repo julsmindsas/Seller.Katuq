@@ -1,0 +1,85 @@
+// Editor de fotos del editor de sitios (D-878). Plano, con los tokens del design-system.
+:host { display: inline-flex; }
+
+$acento: #5f3fe0;
+$tinta: #211f3a;
+$tenue: #6f6b8a;
+$borde: #e4e0f5;
+$lila: #f4f2fb;
+
+button { font-family: inherit; letter-spacing: normal; }
+button:focus-visible, .ef-corte:focus-visible, input:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 2px; }
+
+.ef-abrir {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid $borde; border-radius: 11px;
+  background: #fff; color: $acento; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  &:hover { background: $lila; }
+}
+.ef-abrir--lapiz { padding: 0; width: 26px; height: 26px; justify-content: center; border-radius: 8px; }
+
+.ef-fondo { position: fixed; inset: 0; z-index: 20000; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(33, 31, 58, 0.55); }
+.ef-ventana { display: flex; flex-direction: column; width: min(1040px, 100%); max-height: 100%; border-radius: 20px; background: #fff; color: $tinta; overflow: hidden; box-shadow: 0 24px 60px rgba(95, 63, 224, 0.22); }
+.ef-cabeza, .ef-pie { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 20px; }
+.ef-cabeza { border-bottom: 1px solid $borde; }
+.ef-pie { border-top: 1px solid $borde; }
+.ef-pie__izq { display: flex; gap: 8px; }
+.ef-titulo { margin: 0; font-size: 18px !important; font-weight: 700; color: $tinta; letter-spacing: normal; }
+.ef-cerrar { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid $borde; border-radius: 11px; background: #fff; color: $tenue; cursor: pointer; }
+
+.ef-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; min-height: 0; overflow: auto; }
+.ef-mesa { position: relative; display: grid; place-items: center; min-height: 340px; padding: 22px; background: $lila; }
+.ef-foto {
+  position: relative; line-height: 0; touch-action: none;
+  // Cuadros: así se ve qué parte quedó sin fondo.
+  background: #fff conic-gradient(#e9e6f5 25%, #fff 0 50%, #e9e6f5 0 75%, #fff 0) 0 0 / 20px 20px;
+}
+.ef-foto--oculta { visibility: hidden; }
+.ef-vista { display: block; max-width: 100%; max-height: min(58vh, 560px); }
+.ef-pincel { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; pointer-events: none; }
+.ef-pincel--activo { pointer-events: auto; cursor: crosshair; touch-action: none; }
+.ef-foto { overflow: hidden; }
+.ef-corte { position: absolute; border: 2px solid #fff; box-shadow: 0 0 0 9999px rgba(33, 31, 58, 0.5); cursor: move; touch-action: none; }
+.ef-esquina { position: absolute; width: 30px; height: 30px; border: 0; padding: 0; background: transparent; touch-action: none;
+  &::after { content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid $acento; border-radius: 4px; background: #fff; } }
+.ef-esquina--ai { left: 0; top: 0; cursor: nwse-resize; &::after { left: 0; top: 0; } }
+.ef-esquina--ad { right: 0; top: 0; cursor: nesw-resize; &::after { right: 0; top: 0; } }
+.ef-esquina--bi { left: 0; bottom: 0; cursor: nesw-resize; &::after { left: 0; bottom: 0; } }
+.ef-esquina--bd { right: 0; bottom: 0; cursor: nwse-resize; &::after { right: 0; bottom: 0; } }
+
+.ef-espera { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; background: rgba(244, 242, 251, 0.82); color: $tinta; font-size: 14px; font-weight: 600; }
+.ef-giro { width: 20px; height: 20px; border: 3px solid $borde; border-top-color: $acento; border-radius: 50%; animation: ef-giro 0.8s linear infinite; }
+@keyframes ef-giro { to { transform: rotate(360deg); } }
+
+.ef-panel { padding: 18px 20px; border-left: 1px solid $borde; }
+.ef-pestanas { display: flex; gap: 4px; margin-bottom: 18px; border-radius: 11px; background: $lila;
+  button { flex: 1; padding: 9px 4px; border: 0; border-radius: 11px; background: transparent; color: $tenue; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .is-active { background: $acento; color: #fff; } }
+.ef-grupo { display: flex; flex-direction: column; gap: 14px; }
+.ef-chips { display: flex; flex-wrap: wrap; gap: 8px;
+  button { padding: 9px 13px; border: 1px solid $borde; border-radius: 11px; background: #fff; color: $tinta; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .is-active { border-color: $acento; background: #ede9fd; color: $acento; } }
+.ef-nota { color: $tenue; font-size: 12px; letter-spacing: normal; }
+.ef-texto { margin: 0; color: $tinta; font-size: 13.5px; line-height: 1.45; letter-spacing: normal; }
+.ef-control { display: flex; align-items: center; gap: 10px; margin: 0; input { flex: 1; min-width: 0; accent-color: $acento; } }
+.ef-control__texto { width: 70px; color: $tinta; font-size: 13px; font-weight: 600; }
+.ef-control__valor { width: 32px; color: $tenue; font-size: 12px; text-align: right; }
+.ef-opcion { display: flex; flex-direction: column; gap: 3px; padding: 13px 15px; border: 1px solid $borde; border-radius: 16px; background: #fff; text-align: left; cursor: pointer;
+  b { color: $tinta; font-size: 14px; font-weight: 700; }
+  span { color: $tenue; font-size: 12.5px; line-height: 1.4; }
+  &:hover:not(:disabled) { border-color: $acento; background: #faf9ff; } }
+.ef-error { margin: 14px 0 0; padding: 10px 12px; border-radius: 11px; background: #fdecec; color: #b3261e; font-size: 13px; line-height: 1.4; letter-spacing: normal; }
+.ef-btn { padding: 10px 15px; border: 1px solid $borde; border-radius: 11px; background: #fff; color: $tinta; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ef-btn.ef-principal, .ef-chips .ef-principal { border-color: $acento; background: $acento; color: #fff; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+@media (max-width: 760px) {
+  .ef-fondo { padding: 0; }
+  .ef-ventana { height: 100%; border-radius: 0; }
+  .ef-cuerpo { display: block; flex: 1; }
+  .ef-mesa { min-height: 220px; padding: 14px; }
+  .ef-vista { max-height: 44vh; }
+  .ef-panel { border-left: 0; border-top: 1px solid $borde; padding: 14px 16px; }
+  .ef-pie { padding: 12px 14px; }
+  .ef-btn { padding: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { .ef-giro { animation-duration: 2.4s; } }

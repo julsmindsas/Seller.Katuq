@@ -32,6 +32,11 @@ export abstract class PanelSitioBase {
     this.cambio.emit();
   }
 
+  /** Una foto que volvió del editor de fotos (D-878): el panel ya la puso en su sitio. */
+  fotoLista(): void {
+    this.avisar();
+  }
+
   pedirVistaFiel(): void {
     this.verFiel.emit();
   }

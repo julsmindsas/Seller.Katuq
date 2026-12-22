@@ -20,6 +20,7 @@ import { PresentacionSitioComponent } from "./editor/presentacion/presentacion-s
 import { RastreoSeoComponent } from "./rastreo/rastreo-seo.component";
 import { PanelesSitioModule } from "./editor/paneles/paneles-sitio.module";
 import { ComentariosSitioComponent } from "./editor/comentarios/comentarios-sitio.component";
+import { EditorFotosComponent } from "./editor/editor-fotos/editor-fotos.component";
 import { AgenciaBannerComponent } from "../agencia/agencia-banner.component";
 
 /**
@@ -33,7 +34,7 @@ import { AgenciaBannerComponent } from "../agencia/agencia-banner.component";
 @NgModule({
   // FotosUniformesComponent (standalone): «Uniformar fotos» desde el editor (TX-37 · 7.12).
   // PanelesSitioModule: los paneles del diseño nuevo que monta `<app-panel-sitio>` (PLAN-V2 T03, paneles/registro.ts).
-  imports: [CommonModule, FormsModule, TranslateModule, DragDropModule, SitiosRoutingModule, SitioRenderModule, SelectorProductosModule, AlBodyModule, FotosUniformesComponent, PanelesSitioModule, AgenciaBannerComponent, CatalogoEmbudoComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, DragDropModule, SitiosRoutingModule, SitioRenderModule, SelectorProductosModule, AlBodyModule, FotosUniformesComponent, PanelesSitioModule, AgenciaBannerComponent, CatalogoEmbudoComponent, EditorFotosComponent],
   declarations: [
     SitiosListaComponent,
     SitioEditorComponent,

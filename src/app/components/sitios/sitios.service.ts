@@ -1284,6 +1284,18 @@ export class SitiosService extends BaseService {
     );
   }
 
+  /**
+   * Retoque con IA del editor de fotos (D-878): quitar el fondo, borrar lo pintado o ampliar. Devuelve la foto
+   * nueva sin guardarla; se sube con `subirImagen` cuando la persona la acepta.
+   */
+  retocarFoto(accion: "fondo" | "borrar" | "ampliar", foto: Blob, mascara?: Blob): Observable<{ success: boolean; imagen?: string; restantes?: number; error?: string }> {
+    const datos = new FormData();
+    datos.append("accion", accion);
+    datos.append("file", foto, "foto.jpg");
+    if (mascara) datos.append("mascara", mascara, "mascara.png");
+    return this.postSinLoader<{ success: boolean; imagen?: string; restantes?: number; error?: string }>("/v1/media/foto-ia", datos);
+  }
+
   subirImagen(
     archivo: File,
     carpeta = "Sitios"
