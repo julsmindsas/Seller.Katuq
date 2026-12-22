@@ -71,6 +71,8 @@
       // No se encoge por debajo de 88 px y el selector de idioma deja solo la bandera.
       .header-logos-section { flex-shrink: 0 !important; min-width: 88px; max-width: 46%; }
       .nav-right .nav-menus > li.language-nav ::ng-deep .lang-txt { display: none; }
+      // Ticket 1439: en celular no cabe una sexta acción; la ayuda sigue en el menú.
+      .nav-right .nav-menus > li.explicar-nav { display: none; }
       // Los botones ya miden 44 px; el relleno extra del `li` sacaba el perfil de la pantalla
       // (22 px a 390 px de ancho).
       .nav-right .nav-menus > li { padding: 0 !important; }

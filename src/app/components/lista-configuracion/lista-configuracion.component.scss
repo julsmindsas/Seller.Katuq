@@ -36,6 +36,9 @@
 
 .lc-item__enlace:focus-visible, .lc-criticos a:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
 
-.lc-boton { background: transparent; border: 0; padding: 0; text-align: left; cursor: pointer; font: inherit; color: $cfg-ink; font-weight: 700; }
+.lc-boton { background: transparent; border: 0; padding: 0; text-align: left; cursor: pointer; font: inherit; font-size: 15px; letter-spacing: normal; text-transform: none; color: $cfg-ink; font-weight: 700; }
 .lc-boton:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
-.lc-filtro input[type="search"] { flex: 1; border: 1px solid $cfg-line-soft; border-radius: 11px; padding: 10px 12px; font: inherit; color: $cfg-ink; background: transparent; }
+.lc-filtro input[type="search"] { flex: 1; border: 1px solid var(--ds-control-border, #e9e7f3); border-radius: 11px; padding: 10px 12px; font: inherit; font-size: 14px; color: $cfg-ink; background: transparent; }
+
+.lc-filtro span { font-size: 14px; color: $cfg-body; letter-spacing: normal; }
+.lc-filtro input[type="search"]::placeholder { font-size: 14px; }

@@ -4,10 +4,10 @@
   <p *ngIf="error" role="alert">{{ error }}</p>
   <p *ngIf="loading" role="status">{{ 'facturacionElectronica.invoiceDrafts.consultandoBorradores' | translate }}</p>
   <p *ngIf="!loading && !error && !items.length">{{ 'facturacionElectronica.invoiceDrafts.noTienesBorradoresGuardadosUsa' | translate }}</p>
-  <div class="composer-message" *ngFor="let item of items">
+  <div class="composer-message bj-borrador" *ngFor="let item of items">
     <strong>{{ item.title }}</strong>
     <p>{{ item.status === 'draft' ? ('facturacionElectronica.invoiceDrafts.porCompletar' | translate) : ('facturacionElectronica.invoiceDrafts.revisadoAunNoEmitido' | translate) }} · {{ item.updatedAt | date:'dd/MM/yyyy HH:mm' }}
-      <span *ngIf="item.total !== null"> · {{ item.total | currency:'COP':'symbol-narrow':'1.2-2' }}</span></p>
+      <span *ngIf="item.total !== null"> · {{ item.total | copMoneda:'exacto' }}</span></p>
     <button class="btn btn-outline-primary" type="button" (click)="open(item.requestId)" [disabled]="loading || disabled">{{ item.status === 'draft' ? ('facturacionElectronica.invoiceDrafts.continuarBorrador' | translate) : ('facturacionElectronica.invoiceDrafts.abrirRevision' | translate) }}</button>
   </div>
 </section>

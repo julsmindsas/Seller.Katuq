@@ -141,27 +141,27 @@
             <span *ngIf="preview.customer.address?.line">{{ preview.customer.address?.line }}<ng-container *ngIf="preview.customer.address?.city"> · {{ preview.customer.address?.city }}</ng-container></span>
             <div class="preview-billing-email"><span><i class="pi pi-envelope" aria-hidden="true"></i> {{ 'facturacionElectronica.invoiceComposer.laFacturaLlegaraA' | translate }}</span><b>{{ preview.customer.email }}</b></div>
           </div>
-          <div class="preview-concepts"><div *ngFor="let line of preview.lines"><span><strong>{{ line.description }}</strong><small>{{ line.quantity }} {{ 'facturacionElectronica.invoiceComposer.iva2' | translate:{unitPrice: (line.unitPrice | currency:'COP':'symbol-narrow':'1.2-2'), ivaPct: line.ivaPct} }}</small><small *ngIf="line.discountPercent">{{ 'facturacionElectronica.invoiceComposer.descuentoYaIncluido' | translate:{discountPercent: line.discountPercent, discountAmount: (line.discountAmount | currency:'COP':'symbol-narrow':'1.2-2')} }}</small></span><b>{{ line.lineExtension + line.taxAmount | currency:'COP':'symbol-narrow':'1.2-2' }}</b></div></div>
+          <div class="preview-concepts"><div *ngFor="let line of preview.lines"><span><strong>{{ line.description }}</strong><small>{{ line.quantity }} {{ 'facturacionElectronica.invoiceComposer.iva2' | translate:{unitPrice: (line.unitPrice | copMoneda:'exacto'), ivaPct: line.ivaPct} }}</small><small *ngIf="line.discountPercent">{{ 'facturacionElectronica.invoiceComposer.descuentoYaIncluido' | translate:{discountPercent: line.discountPercent, discountAmount: (line.discountAmount | copMoneda:'exacto')} }}</small></span><b>{{ line.lineExtension + line.taxAmount | copMoneda:'exacto' }}</b></div></div>
           <dl class="summary-lines">
-            <div><dt>{{ 'facturacionElectronica.invoiceComposer.subtotal' | translate }}</dt><dd>{{ preview.totals.lineExtension | currency:'COP':'symbol-narrow':'1.2-2' }}</dd></div>
+            <div><dt>{{ 'facturacionElectronica.invoiceComposer.subtotal' | translate }}</dt><dd>{{ preview.totals.lineExtension | copMoneda:'exacto' }}</dd></div>
             <ng-container *ngIf="ivaFilas.length; else ivaSoloTotal">
-              <div *ngFor="let fila of ivaFilas"><dt>{{ 'facturacionElectronica.invoiceComposer.ivaTarifa' | translate:{tarifa: fila.tarifa} }} <small>{{ 'facturacionElectronica.invoiceComposer.ivaSobreBase' | translate:{base: (fila.base | currency:'COP':'symbol-narrow':'1.2-2')} }}</small></dt><dd>{{ fila.iva | currency:'COP':'symbol-narrow':'1.2-2' }}</dd></div>
-              <div *ngIf="ivaFilas.length > 1"><dt>{{ 'facturacionElectronica.invoiceComposer.ivaTotal' | translate }}</dt><dd>{{ preview.totals.taxTotal | currency:'COP':'symbol-narrow':'1.2-2' }}</dd></div>
+              <div *ngFor="let fila of ivaFilas"><dt>{{ 'facturacionElectronica.invoiceComposer.ivaTarifa' | translate:{tarifa: fila.tarifa} }} <small>{{ 'facturacionElectronica.invoiceComposer.ivaSobreBase' | translate:{base: (fila.base | copMoneda:'exacto')} }}</small></dt><dd>{{ fila.iva | copMoneda:'exacto' }}</dd></div>
+              <div *ngIf="ivaFilas.length > 1"><dt>{{ 'facturacionElectronica.invoiceComposer.ivaTotal' | translate }}</dt><dd>{{ preview.totals.taxTotal | copMoneda:'exacto' }}</dd></div>
             </ng-container>
-            <ng-template #ivaSoloTotal><div><dt>{{ 'facturacionElectronica.invoiceComposer.iva' | translate }}</dt><dd>{{ preview.totals.taxTotal | currency:'COP':'symbol-narrow':'1.2-2' }}</dd></div></ng-template>
-            <div *ngIf="preview.totals.allowanceTotal"><dt>{{ 'facturacionElectronica.invoiceComposer.descuentoDelPedido' | translate }}</dt><dd class="is-green">− {{ preview.totals.allowanceTotal | currency:'COP':'symbol-narrow':'1.2-2' }}</dd></div>
-            <div *ngIf="preview.totals.chargeTotal"><dt>{{ 'facturacionElectronica.invoiceComposer.envioDelPedido' | translate }}</dt><dd>{{ preview.totals.chargeTotal | currency:'COP':'symbol-narrow':'1.2-2' }}</dd></div>
-            <div *ngIf="preview.totals.incTotal"><dt>{{ 'facturacionElectronica.ajustes.inc' | translate }}</dt><dd>{{ preview.totals.incTotal | currency:'COP':'symbol-narrow':'1.2-2' }}</dd></div>
-            <div *ngIf="preview.totals.prepaidTotal"><dt>{{ 'facturacionElectronica.ajustes.anticipo' | translate }}</dt><dd class="is-green">− {{ preview.totals.prepaidTotal | currency:'COP':'symbol-narrow':'1.2-2' }}</dd></div>
+            <ng-template #ivaSoloTotal><div><dt>{{ 'facturacionElectronica.invoiceComposer.iva' | translate }}</dt><dd>{{ preview.totals.taxTotal | copMoneda:'exacto' }}</dd></div></ng-template>
+            <div *ngIf="preview.totals.allowanceTotal"><dt>{{ 'facturacionElectronica.invoiceComposer.descuentoDelPedido' | translate }}</dt><dd class="is-green">− {{ preview.totals.allowanceTotal | copMoneda:'exacto' }}</dd></div>
+            <div *ngIf="preview.totals.chargeTotal"><dt>{{ 'facturacionElectronica.invoiceComposer.envioDelPedido' | translate }}</dt><dd>{{ preview.totals.chargeTotal | copMoneda:'exacto' }}</dd></div>
+            <div *ngIf="preview.totals.incTotal"><dt>{{ 'facturacionElectronica.ajustes.inc' | translate }}</dt><dd>{{ preview.totals.incTotal | copMoneda:'exacto' }}</dd></div>
+            <div *ngIf="preview.totals.prepaidTotal"><dt>{{ 'facturacionElectronica.ajustes.anticipo' | translate }}</dt><dd class="is-green">− {{ preview.totals.prepaidTotal | copMoneda:'exacto' }}</dd></div>
           </dl>
           <div class="summary-total">
-            <div><span>{{ 'facturacionElectronica.invoiceComposer.totalAFacturar' | translate }}</span><strong>{{ preview.totals.payable | currency:'COP':'symbol-narrow':'1.2-2' }}</strong></div>
+            <div><span>{{ 'facturacionElectronica.invoiceComposer.totalAFacturar' | translate }}</span><strong>{{ preview.totals.payable | copMoneda:'exacto' }}</strong></div>
             <small>{{ preview.payment.meansId === '2' ? ('facturacionElectronica.invoiceComposer.aCredito' | translate) : ('facturacionElectronica.invoiceComposer.deContado' | translate) }} · {{ paymentLabel(preview.payment.meansCode) }}<ng-container *ngIf="preview.payment.dueDate"> {{ 'facturacionElectronica.invoiceComposer.vence' | translate:{dueDate: preview.payment.dueDate} }}</ng-container></small>
             <small class="summary-total__obs" *ngIf="preview.observations"><i class="pi pi-comment"></i> {{ 'facturacionElectronica.invoiceComposer.conObservacionesParaElCliente' | translate }}</small>
           </div>
           <dl class="summary-lines" *ngIf="preview.retentions?.length">
-            <div *ngFor="let r of preview.retentions"><dt>{{ r.name }} {{ r.percent }} % <small>{{ 'facturacionElectronica.invoiceComposer.ivaSobreBase' | translate:{base: (r.base | currency:'COP':'symbol-narrow':'1.2-2')} }}</small></dt><dd>− {{ r.amount | currency:'COP':'symbol-narrow':'1.2-2' }}</dd></div>
-            <div><dt><b>{{ 'facturacionElectronica.ajustes.netoARecibir' | translate }}</b></dt><dd><b>{{ preview.totals.netPayable | currency:'COP':'symbol-narrow':'1.2-2' }}</b></dd></div>
+            <div *ngFor="let r of preview.retentions"><dt>{{ r.name }} {{ r.percent }} % <small>{{ 'facturacionElectronica.invoiceComposer.ivaSobreBase' | translate:{base: (r.base | copMoneda:'exacto')} }}</small></dt><dd>− {{ r.amount | copMoneda:'exacto' }}</dd></div>
+            <div><dt><b>{{ 'facturacionElectronica.ajustes.netoARecibir' | translate }}</b></dt><dd><b>{{ preview.totals.netPayable | copMoneda:'exacto' }}</b></dd></div>
           </dl>
           <p class="composer-message" *ngIf="preview.retentions?.length"><i class="pi pi-info-circle"></i> {{ 'facturacionElectronica.ajustes.netoAyuda' | translate }}</p>
           <p class="composer-message composer-message--aviso" *ngIf="sinIva"><i class="pi pi-info-circle"></i> {{ 'facturacionElectronica.invoiceComposer.facturaSinIva' | translate }}</p>

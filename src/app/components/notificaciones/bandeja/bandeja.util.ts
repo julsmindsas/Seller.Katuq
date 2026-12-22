@@ -190,8 +190,19 @@ export function contarSinResponder(
   return { total: (servidor ?? 0) + locales, locales };
 }
 
+/** Ticket 1301: prefijo del id de «línea» de un chat de Instagram o Facebook: identifica la cuenta, no un número. */
+export const PREFIJO_CUENTA = "cuenta:";
+
 export function desdeRed(hilo: MetaHilo): ConversacionRed {
+  // Con varias cuentas conectadas el chat dice por cuál entró; el filtro de la bandeja usa ese id.
+  const cuenta = hilo.cuentaId
+    ? {
+        lineId: `${PREFIJO_CUENTA}${hilo.canal}:${hilo.cuentaId}`,
+        linea: { id: `${PREFIJO_CUENTA}${hilo.canal}:${hilo.cuentaId}`, displayName: hilo.cuentaNombre || "", displayPhone: "" },
+      }
+    : {};
   return {
+    ...cuenta,
     clave: `${hilo.canal}|${hilo.identidadHash}`,
     canal: hilo.canal,
     nombre: hilo.contactoNombre || "",

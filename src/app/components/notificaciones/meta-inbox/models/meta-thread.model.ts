@@ -86,6 +86,9 @@ export interface MetaHilo {
   pospuestoHasta?: string;
   pospuestoNota?: string;
   prioridad?: 'alta' | 'baja';
+  /** Ticket 1301: cuenta de Instagram/Facebook por la que entró el chat y su nombre (alias o el de la cuenta). */
+  cuentaId?: string | null;
+  cuentaNombre?: string | null;
 }
 
 /** Mensaje individual dentro de un hilo. */

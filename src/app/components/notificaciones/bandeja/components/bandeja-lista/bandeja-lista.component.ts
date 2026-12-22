@@ -1,11 +1,13 @@
 import {
   AfterViewChecked,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   EventEmitter,
   Input,
   OnChanges,
+  OnDestroy,
   Output,
   SimpleChanges,
 } from "@angular/core";
@@ -49,6 +51,7 @@ import {
   filtrar,
   mezclar,
   normalizarTexto,
+  PREFIJO_CUENTA,
   telefonoDe,
 } from "../../bandeja.util";
 import { textoMinutos } from "../bandeja-informes/bandeja-informes.util";
@@ -154,7 +157,7 @@ export interface ChipFiltro {
   styleUrls: ["./bandeja-lista.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BandejaListaComponent implements OnChanges, AfterViewChecked {
+export class BandejaListaComponent implements OnChanges, AfterViewChecked, OnDestroy {
   @Input() conversaciones: ConversacionResumen[] = [];
   /** Canales que el usuario puede ver y están conectados: son los chips del filtro. */
   @Input() canalesDisponibles: CanalBandeja[] = [];
@@ -305,7 +308,55 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
   /** El chat de Informes cambió: al pintar se lleva a la vista una vez. */
   private llevarAFijada = false;
 
-  constructor(private readonly translate: TranslateService, private readonly host: ElementRef<HTMLElement>) {}
+  constructor(private readonly translate: TranslateService, private readonly host: ElementRef<HTMLElement>, private readonly cdr: ChangeDetectorRef) {}
+
+  /** Ticket 1403: «Más urgentes primero». Preferencia de cada asesor (su navegador, por correo); usa el objetivo de respuesta ya configurado. */
+  urgentesPrimero = false;
+  private urgentesCargado = "";
+  private relojUrgentes: ReturnType<typeof setInterval> | null = null;
+  private get claveUrgentes(): string {
+    return `katuq.bandeja.urgentes.${(this.miEmail || "").toLowerCase()}`;
+  }
+  get puedeUrgentes(): boolean {
+    return typeof this.objetivoRespuesta === "number" && this.objetivoRespuesta > 0;
+  }
+  alternarUrgentes(): void {
+    this.urgentesPrimero = !this.urgentesPrimero;
+    try { localStorage.setItem(this.claveUrgentes, this.urgentesPrimero ? "1" : "0"); } catch { /* sin almacenamiento */ }
+    this.ajustarRelojUrgentes();
+    this.recalcular();
+  }
+  private cargarUrgentes(): void {
+    if (!this.miEmail || this.urgentesCargado === this.miEmail) return;
+    this.urgentesCargado = this.miEmail;
+    try { this.urgentesPrimero = localStorage.getItem(this.claveUrgentes) === "1"; } catch { this.urgentesPrimero = false; }
+    this.ajustarRelojUrgentes();
+  }
+  /** Con el orden encendido, se revisa cada 30 s para que un chat suba justo cuando vence su tiempo de respuesta. */
+  private ajustarRelojUrgentes(): void {
+    if (this.urgentesPrimero && !this.relojUrgentes) {
+      this.relojUrgentes = setInterval(() => { this.recalcular(); this.cdr.markForCheck(); }, 30000);
+    } else if (!this.urgentesPrimero && this.relojUrgentes) {
+      clearInterval(this.relojUrgentes);
+      this.relojUrgentes = null;
+    }
+  }
+  ngOnDestroy(): void {
+    if (this.relojUrgentes) clearInterval(this.relojUrgentes);
+  }
+  /** Los que ya pasaron el objetivo, del que más espera al que menos; el resto conserva su orden. */
+  private ordenarUrgentes(lista: ConversacionResumen[]): ConversacionResumen[] {
+    if (!this.urgentesPrimero || !this.puedeUrgentes) return lista;
+    const ahora = Date.now();
+    const vencidos = lista
+      .map((c) => ({ c, e: esperaDeFila(c, this.objetivoRespuesta, ahora) }))
+      .filter((x) => x.e && x.e.pasoObjetivo)
+      .sort((a, b) => Date.parse(a.c.sinResponderDesde as string) - Date.parse(b.c.sinResponderDesde as string))
+      .map((x) => x.c);
+    if (!vencidos.length) return lista;
+    const set = new Set(vencidos);
+    return [...vencidos, ...lista.filter((c) => !set.has(c))];
+  }
 
   ngAfterViewChecked(): void {
     if (!this.llevarAFijada) return;
@@ -349,7 +400,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
   }
 
   get mostrarLinea(): boolean {
-    return this.multiNumero && this.opcionesLinea.length > 1;
+    return this.opcionesLinea.length > 1;
   }
 
   /** «Míos» solo existe donde hay dueños de chat; si ya está activo se deja para poder apagarlo. */
@@ -630,6 +681,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
   }
 
   private recalcular(): void {
+    this.cargarUrgentes();
     const todas = this.conversaciones || [];
     this.aplicarRestaurado(todas);
     this.hayDuenos = todas.some((c) => !!c.dueno);
@@ -698,6 +750,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
       const dePrimero = lista.filter((c) => c.threadId && orden.has(c.threadId)).sort((a, b) => orden.get(a.threadId!)! - orden.get(b.threadId!)!);
       if (dePrimero.length) lista = [...dePrimero, ...lista.filter((c) => !(c.threadId && orden.has(c.threadId)))];
     }
+    lista = this.ordenarUrgentes(lista);
     // Ticket 1671: el chat abierto desde Informes va de primero aunque no cumpla los filtros (o no esté cargado).
     // Se usa la fila cargada si existe, que es la que el canal en vivo pone al día.
     const claveFijada = this.fijada?.clave || null;
@@ -831,19 +884,38 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
    * suman los que aparecen en sus chats (igual que el buzón de WhatsApp). Sin la bandera, ninguno.
    */
   private armarOpcionesLinea(todas: ConversacionResumen[]): LineaResumen[] {
-    if (!this.multiNumero) return [];
     const mapa = new Map<string, LineaResumen>();
-    const yo = (this.miEmail || "").toLowerCase();
-    for (const l of this.lineas || []) {
-      const mia = (l.sellers || []).some((s) => (s.email || "").toLowerCase() === yo);
-      if (this.esAdministrador || mia) {
-        mapa.set(l.id, { id: l.id, displayName: l.displayName, displayPhone: l.displayPhone });
+    if (this.multiNumero) {
+      const yo = (this.miEmail || "").toLowerCase();
+      for (const l of this.lineas || []) {
+        const mia = (l.sellers || []).some((s) => (s.email || "").toLowerCase() === yo);
+        if (this.esAdministrador || mia) {
+          mapa.set(l.id, { id: l.id, displayName: l.displayName, displayPhone: l.displayPhone });
+        }
+      }
+      for (const c of todas) {
+        if (c.linea?.id && !c.linea.id.startsWith(PREFIJO_CUENTA) && !mapa.has(c.linea.id)) mapa.set(c.linea.id, c.linea);
       }
     }
+    // Ticket 1301: Instagram y Facebook con más de una cuenta conectada: cada cuenta se filtra como una línea.
+    const cuentas = new Map<string, Map<string, LineaResumen>>();
     for (const c of todas) {
-      if (c.linea?.id && !mapa.has(c.linea.id)) mapa.set(c.linea.id, c.linea);
+      if (c.canal === "whatsapp" || !c.linea?.id?.startsWith(PREFIJO_CUENTA)) continue;
+      if (!cuentas.has(c.canal)) cuentas.set(c.canal, new Map());
+      cuentas.get(c.canal)!.set(c.linea.id, c.linea);
     }
+    cuentas.forEach((porCanal, canal) => {
+      if (porCanal.size < 2) return;
+      const etiqueta = CANAL_BANDEJA_LABEL[canal as keyof typeof CANAL_BANDEJA_LABEL] || canal;
+      porCanal.forEach((l, id) => mapa.set(id, { ...l, displayName: `${etiqueta} · ${l.displayName || l.id.split(":").pop()}` }));
+    });
     return Array.from(mapa.values());
+  }
+
+  /** La fila muestra la línea o cuenta solo si esa línea está entre las opciones del selector. */
+  mostrarChipLinea(c: ConversacionResumen): boolean {
+    if (!c.linea?.id) return this.multiNumero;
+    return c.linea.id.startsWith(PREFIJO_CUENTA) ? this.opcionesLinea.some((l) => l.id === c.linea!.id) : this.multiNumero;
   }
 
   private armarFila(c: ConversacionResumen): FilaVista {
@@ -890,7 +962,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
       prioridad: c.prioridad || "",
       anclada: !!c.threadId && this.fijados.includes(c.threadId),
       ventanaCerrada: this.atencion && ventanaCerrada(c),
-      lineaNombre: this.multiNumero && c.linea ? c.linea.displayName || c.linea.displayPhone || "" : "",
+      lineaNombre: this.mostrarChipLinea(c) && c.linea ? c.linea.displayName || c.linea.displayPhone || "" : "",
       marcada: !!c.threadId && this.marcados.has(c.threadId),
     };
   }

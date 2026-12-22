@@ -40,6 +40,8 @@ export class CobroService extends BaseService {
   vistaPrevia(etapa: EtapaRecordatorio): Observable<{ success: boolean; data: { etapa: string; asunto: string; html: string } }> {
     return this.get(`/v1/billing/reminders/preview?etapa=${etapa}`);
   }
+  informacion(): Observable<any> { return this.get('/v1/billing/info'); }
+  facturas(): Observable<{ success: boolean; invoices: any[] }> { return this.get('/v1/billing/invoices'); }
   contacto(): Observable<{ success: boolean; data: ContactoCobro }> { return this.get('/v1/billing/contact'); }
   guardarContacto(c: ContactoCobro): Observable<{ success: boolean; data: ContactoCobro }> { return this.put('/v1/billing/contact', c); }
   parametros(): Observable<{ success: boolean; data: ParametrosCobro }> { return this.get('/v1/billing/params'); }

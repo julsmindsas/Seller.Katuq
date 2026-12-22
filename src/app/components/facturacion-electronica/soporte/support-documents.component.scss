@@ -1,23 +1,24 @@
-// FE-12 (ticket 1272) documento soporte. Plano, acento #5F3FE0; clases «sp-» (nunca con «p-»).
+// FE-12 (ticket 1272) documento soporte. Plano, acento #5F3FE0; clases «so-» (nunca con «p-»).
 $acento: #5F3FE0; $tinta: #211F3A; $suave: #8a86a8; $lila: #f4f1ff; $borde: #e4defa;
 :host { display: block; }
-.sp-tarjeta { background: #fff; border: 1px solid $borde; border-radius: 16px; padding: 20px; color: $tinta; }
-.sp-cabeza h2 { font-size: 1.1rem; margin: 0 0 2px; font-weight: 700; } .sp-cabeza p { margin: 0 0 12px; color: $suave; font-size: .85rem; letter-spacing: normal; }
-.sp-aviso { display: flex; gap: 10px; align-items: flex-start; border-radius: 11px; padding: 10px 14px; margin-bottom: 12px; font-size: .88rem; ul { margin: 4px 0 0; padding-left: 18px; } &--info { background: $lila; color: $acento; } }
-.sp-sub { text-transform: uppercase; font-size: .75rem; color: $suave; font-weight: 600; margin: 16px 0 8px; letter-spacing: normal; }
-.sp-fila { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 8px;
+.so-tarjeta { background: #fff; border: 1px solid $borde; border-radius: 16px; padding: 20px; color: $tinta; }
+.so-cabeza h2 { font-size: 1.1rem; margin: 0 0 2px; font-weight: 700; } .so-cabeza p { margin: 0 0 12px; color: $suave; font-size: .85rem; letter-spacing: normal; }
+.so-aviso { display: flex; gap: 10px; align-items: flex-start; border-radius: 11px; padding: 10px 14px; margin-bottom: 12px; font-size: .88rem; ul { margin: 4px 0 0; padding-left: 18px; } &--info { background: $lila; color: $acento; } }
+.so-sub { text-transform: uppercase; font-size: .75rem !important; color: $suave; font-weight: 600 !important; margin: 16px 0 8px; letter-spacing: normal; }
+.so-fila { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 8px;
   label { display: flex; flex-direction: column; gap: 4px; font-size: .75rem; text-transform: uppercase; color: $suave; font-weight: 600; min-width: 130px; }
   input, select { border: 1px solid $borde; border-radius: 11px; padding: 7px 10px; font-size: .9rem; color: $tinta; background: #fff; text-transform: none; &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 1px; } } }
-.sp-ancha { flex: 1 1 240px; }
-.sp-boton { border: 1px solid $borde; background: #fff; color: $tinta; border-radius: 11px; padding: 7px 12px; font-size: .85rem; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; font-weight: 600;
+.so-ancha { flex: 1 1 240px; }
+.so-boton { border: 1px solid $borde; background: #fff; color: $tinta; border-radius: 11px; padding: 7px 12px; font-size: .85rem; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; font-weight: 600;
   &--primario { background: $acento; border-color: $acento; color: #fff; } &[disabled] { opacity: .6; cursor: default; } &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; } }
-.sp-pie { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid $borde; }
-.sp-totales { display: flex; gap: 16px; flex-wrap: wrap; align-items: baseline; color: $suave; strong { color: $tinta; font-size: 1.1rem; } }
-.sp-nota { color: $suave; font-size: .85rem; letter-spacing: normal; }
-.sp-envoltura { overflow-x: auto; }
-.sp-tabla { width: 100%; border-collapse: collapse; font-size: .88rem;
+.so-pie { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid $borde; }
+.so-totales { display: flex; gap: 16px; flex-wrap: wrap; align-items: baseline; color: $suave; strong { color: $tinta; font-size: 1.1rem; } }
+.so-nota { color: $suave; font-size: .85rem; letter-spacing: normal; }
+.so-envoltura { overflow-x: auto; }
+.so-tabla { width: 100%; border-collapse: collapse; font-size: .88rem;
   th { text-align: left; text-transform: uppercase; font-size: .72rem; color: $suave; font-weight: 600; padding: 8px 10px; border-bottom: 1px solid $borde; white-space: nowrap; }
   td { padding: 10px; border-bottom: 1px solid $borde; vertical-align: top; } small { display: block; color: $suave; font-size: .75rem; } }
-.sp-der { text-align: right; }
-.sp-chip { background: $lila; color: $acento; border-radius: 20px; padding: 2px 9px; font-size: .75rem; font-weight: 600; display: inline-block;
+.so-der { text-align: right; }
+.so-chip { background: $lila; color: $acento; border-radius: 20px; padding: 2px 9px; font-size: .75rem; font-weight: 600; display: inline-block;
   &--accepted { background: #e6f6ee; color: #1b7a4b; } &--rejected, &--failed, &--uncertain { background: #fdecec; color: #a12b2b; } }
+@media (max-width: 640px) { .so-fila label { flex: 1 1 100%; min-width: 0; } }

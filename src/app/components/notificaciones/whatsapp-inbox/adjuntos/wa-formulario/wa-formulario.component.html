@@ -1,0 +1,21 @@
+<button type="button" class="wfo__boton" (click)="alternar()" [disabled]="deshabilitado || !threadId" aria-haspopup="dialog" [attr.aria-expanded]="abierto"
+  [attr.aria-label]="'notificaciones.waForm.abrir' | translate" [title]="'notificaciones.waForm.abrir' | translate">
+  <i class="fa fa-list-alt" aria-hidden="true"></i>
+</button>
+<div class="wfo__panel" *ngIf="abierto" role="dialog" [attr.aria-label]="'notificaciones.waForm.titulo' | translate">
+  <div class="wfo__titulo">{{ 'notificaciones.waForm.titulo' | translate }}</div>
+  <div class="wfo__estado" *ngIf="cargando" role="status">{{ 'notificaciones.venta.cargando' | translate }}</div>
+  <ng-container *ngIf="listo && !cargando">
+    <div class="wfo__grupo">
+      <span class="wfo__etq">{{ 'notificaciones.waForm.formulario' | translate }}</span>
+      <button type="button" class="wfo__item" *ngFor="let f of listo.formularios.listos" (click)="enviarFormulario(f.id)" [disabled]="enviando">{{ f.name }}</button>
+      <p class="wfo__motivo" *ngIf="listo.formularios.motivo">{{ 'notificaciones.waForm.motivo.' + listo.formularios.motivo | translate }}</p>
+    </div>
+    <div class="wfo__grupo">
+      <span class="wfo__etq">{{ 'notificaciones.waForm.catalogo' | translate }}</span>
+      <button type="button" class="wfo__item" (click)="enviarCatalogo()" [disabled]="enviando || !listo.catalogo.listo">{{ 'notificaciones.waForm.enviarCatalogo' | translate }}</button>
+      <p class="wfo__motivo" *ngIf="listo.catalogo.motivo">{{ 'notificaciones.waForm.motivo.' + listo.catalogo.motivo | translate }}</p>
+    </div>
+  </ng-container>
+  <div class="wfo__aviso" [class.wfo__aviso--error]="avisoError" *ngIf="aviso" [attr.role]="avisoError ? 'alert' : 'status'">{{ aviso }}</div>
+</div>

@@ -148,6 +148,8 @@ export class BandejaEquipoComponent implements OnChanges {
     { id: 'entradas', icono: 'pi pi-qrcode', soloAdmin: true },
     { id: 'estados', icono: 'pi pi-clock', soloAdmin: true },
     { id: 'automaticos', icono: 'pi pi-comments', soloAdmin: true },
+    { id: 'wnegocio', icono: 'pi pi-whatsapp', soloAdmin: true },
+    { id: 'opttia', icono: 'pi pi-star', soloAdmin: true },
     { id: 'seguimientos', icono: 'pi pi-replay', soloAdmin: true },
     { id: 'consentimiento', icono: 'pi pi-verified', soloAdmin: true },
     { id: 'informes', icono: 'pi pi-chart-bar', soloAdmin: true },

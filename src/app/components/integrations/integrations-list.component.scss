@@ -1619,7 +1619,8 @@
 }
 
 // Dark mode adjustments
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+body.dark-only {
   :host {
     background: var(--intg-gray-900);
   }
@@ -1780,7 +1781,7 @@
   }
 
   .kx-aviso {
-    background: #FEFAF2; border: 1px solid #F8EBD4;
+    background: var(--ds-leg-bg-fefaf2, #FEFAF2); border: 1px solid var(--ds-leg-line-f8ebd4, #F8EBD4);
     .kx-aviso__icon { background: var(--kc-orange-wash); color: var(--kc-orange); }
     p { color: #8A7048; }
   }

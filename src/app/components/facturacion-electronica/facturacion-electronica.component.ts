@@ -427,6 +427,9 @@ export class FacturacionElectronicaComponent implements OnInit, OnDestroy {
   }
 
   /** Ticket 1276: pesos con punto de miles, como en Colombia ($ 12.738.346). */
+  /** 1,5 (y no 1.5): número con coma decimal, como se escribe en Colombia. */
+  diasTexto(v: number | null | undefined): string { return v == null ? '' : Number(v).toLocaleString('es-CO', { maximumFractionDigits: 1 }); }
+
   money(value: number | null | undefined): string {
     return value == null || isNaN(Number(value)) ? '—' : this.COP.format(Math.round(Number(value)));
   }
@@ -1425,7 +1428,9 @@ export class FacturacionElectronicaComponent implements OnInit, OnDestroy {
   }
 
   rejectionCode(document: DianDocument): string {
-    return document.error?.code || document.dianResponse?.statusCode || '';
+    // Solo códigos que la DIAN entiende (números); los internos (DIAN_REJECTED…) no se le muestran al comercio.
+    const code = String(document.error?.code || document.dianResponse?.statusCode || '');
+    return /^\d{1,4}$/.test(code) ? code : '';
   }
 
   /** Ticket 1480: la DIAN ya tenía ese documento (regla 90); reenviar puede duplicarlo. */
@@ -1436,7 +1441,8 @@ export class FacturacionElectronicaComponent implements OnInit, OnDestroy {
   rejectionMessage(document: DianDocument): string {
     const response = document.dianResponse || {};
     const messages = Array.isArray(response.errorMessages) ? response.errorMessages : [];
-    return document.error?.message
+    const sinCodigo = (t: string) => t.replace(/^[A-Z][A-Z0-9_]{3,}:\s*/, '');
+    return sinCodigo(String(document.error?.message || ''))
       || (messages.length ? messages.join(' · ') : '')
       || response.statusDescription
       || 'La DIAN no aceptó el documento. Consulta el detalle y corrige los datos antes de reintentar.';

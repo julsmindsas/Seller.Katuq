@@ -150,7 +150,7 @@
           <div class="aj-fila">
             <label class="aj-campo"><span>{{ 'facturacionElectronica.ajustes.vendedor' | translate }}</span><input class="form-control" type="text" maxlength="100" formControlName="seller"></label>
             <label class="aj-campo"><span>{{ 'facturacionElectronica.ajustes.centroCosto' | translate }}</span><input class="form-control" type="text" maxlength="100" formControlName="costCenter"></label>
-            <label class="aj-campo" *ngIf="numberings.length > 1"><span>{{ 'facturacionElectronica.ajustes.resolucion' | translate }}</span>
+            <label class="aj-campo aj-campo--ancha" *ngIf="numberings.length > 1"><span>{{ 'facturacionElectronica.ajustes.resolucion' | translate }}</span>
               <select class="form-select" formControlName="numberingKey"><option *ngFor="let n of numberings" [value]="n.key">{{ n.prefix }} · {{ n.resolutionNumber }} ({{ n.remaining }})</option></select></label>
           </div>
           <label class="aj-campo aj-ancho"><span>{{ 'facturacionElectronica.ajustes.copias' | translate }}</span><input class="form-control" type="text" formControlName="copyEmails" placeholder="contabilidad@empresa.com, jefe@empresa.com"></label>

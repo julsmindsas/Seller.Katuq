@@ -14,6 +14,12 @@ const COMPLETO = new Intl.NumberFormat('es-CO', {
   currency: 'COP',
   maximumFractionDigits: 0,
 });
+const EXACTO = new Intl.NumberFormat('es-CO', {
+  style: 'currency',
+  currency: 'COP',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
 const COMPACTO = new Intl.NumberFormat('es-CO', {
   notation: 'compact',
   compactDisplay: 'short',
@@ -33,6 +39,10 @@ export class CopMonedaPipe implements PipeTransform {
     if (modo === 'compacto' && Math.abs(n) >= 1_000_000) {
       const signo = n < 0 ? '-' : '';
       return `${signo}$${COMPACTO.format(Math.abs(n))}`;
+    }
+    // Ticket 1278: facturas y notas muestran los centavos solo cuando existen ($178.500 o $178.500,50).
+    if (modo === 'exacto') {
+      return EXACTO.format(n).replace(/\s/g, '');
     }
     // El espacio que Intl pone tras el símbolo ("$ 0") se quita: "$0".
     return COMPLETO.format(n).replace(/\s/g, '');

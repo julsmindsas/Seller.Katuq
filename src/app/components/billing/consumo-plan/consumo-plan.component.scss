@@ -3,18 +3,18 @@
 
 @include config-pagina;
 
-.cp-heredar { color: inherit; font-size: inherit; }
-.cp-titulo { margin: 0 0 6px; color: $cfg-muted; font-size: 11.5px !important; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-.cp-ayuda { margin: 0 0 14px; color: $cfg-muted; font-size: 14px; letter-spacing: normal; }
-.cp-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
-.cp-fila { display: grid; gap: 6px; }
-.cp-fila__cabeza { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.cp-nombre { color: $cfg-ink; font-size: 14px; font-weight: 700; }
-.cp-cifra { color: $cfg-body; font-size: 14px; font-variant-numeric: tabular-nums; }
-.cp-barra { height: 8px; border-radius: 999px; background: $cfg-tile; overflow: hidden; }
-.cp-barra__relleno { display: block; height: 100%; border-radius: 999px; background: $cfg-accent; }
-.cp-barra__relleno--80 { background: $cfg-warn; }
-.cp-barra__relleno--100 { background: $cfg-err; }
-.cp-reinicio { color: $cfg-muted; font-size: 12px; }
-.cp-cargo { margin: 16px 0 0; color: $cfg-body; font-size: 14px; letter-spacing: normal; }
-.cp-fuerte { color: $cfg-ink; font-size: inherit; font-weight: 800; }
+.cn-heredar { color: inherit; font-size: inherit; }
+.cn-titulo { margin: 0 0 10px; color: $cfg-muted; font-size: 11.5px !important; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.cn-ayuda { margin: 0 0 14px; color: $cfg-muted; font-size: 14px; letter-spacing: normal; }
+.cn-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.cn-fila { display: grid; gap: 6px; }
+.cn-fila__cabeza { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.cn-nombre { color: $cfg-ink; font-size: 14px; font-weight: 700; }
+.cn-cifra { color: $cfg-body; font-size: 14px; font-variant-numeric: tabular-nums; }
+.cn-barra { height: 8px; border-radius: 999px; background: $cfg-tile; overflow: hidden; }
+.cn-barra__relleno { display: block; height: 100%; border-radius: 999px; background: $cfg-accent; }
+.cn-barra__relleno--80 { background: $cfg-warn; }
+.cn-barra__relleno--100 { background: $cfg-err; }
+.cn-reinicio { color: $cfg-muted; font-size: 12px; }
+.cn-cargo { margin: 16px 0 0; color: $cfg-body; font-size: 14px; letter-spacing: normal; }
+.cn-fuerte { color: $cfg-ink; font-size: inherit; font-weight: 800; }

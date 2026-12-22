@@ -300,6 +300,16 @@ export class GestionService extends BaseService {
     return this.getSinLoader<VistaRetomar>(`${this.base}/threads/${encodeURIComponent(threadId)}/retomar`);
   }
 
+  /** Ticket 1404: lo que han costado los mensajes de este chat de WhatsApp (de tu saldo). `aplica` false en redes. */
+  costoDeChat(threadId: string): Observable<{ costoCOP: number | null; mensajes: number; aplica: boolean }> {
+    return this.getSinLoader(`${this.base}/threads/${encodeURIComponent(threadId)}/costo`);
+  }
+
+  /** Ticket 1404: costo estimado de un mensaje de plantilla según su categoría; `porDefinir` si no hay tarifa vigente. */
+  costoEstimadoPlantilla(categoria: string): Observable<{ costoCOP: number | null; porDefinir: boolean }> {
+    return this.getSinLoader(`/v1/messaging/lines/costo-estimado?categoria=${encodeURIComponent(categoria)}`);
+  }
+
   // ─── Ticket 1664: contactos ───
 
   bloquear(threadId: string, motivo?: string): Observable<{ clave: string; yaBloqueado: boolean }> {

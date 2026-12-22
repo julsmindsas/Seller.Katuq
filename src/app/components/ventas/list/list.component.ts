@@ -1094,7 +1094,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
     const p: any = pedido || {};
     if (p.typeOrder === "POS") return false;
     const origen = p.origen;
-    if (origen === "domicilio" || origen === "whatsapp-bot" || p.whatsappBot || p.whatsappPhoneHash) return false;
+    if (origen === "domicilio" || /^(whatsapp|instagram|facebook)-bot$/.test(origen) || /^chat-(whatsapp|instagram|facebook)$/.test(origen) || p.whatsappBot || p.whatsappPhoneHash) return false;
     if (p.siteId || p.siteSlug || p.pagoTienda || (origen && typeof origen === "object" && origen.canal === "sitio-web")) return false;
     for (const campo of ["integrations", "integraciones"]) {
       const integ = p[campo];

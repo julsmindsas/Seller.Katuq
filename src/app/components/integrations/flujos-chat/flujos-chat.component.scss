@@ -10,7 +10,7 @@
   &__datos { display: flex; flex-direction: column; flex: 1 1 240px; }
   &__sub { font-size: 12px; color: var(--ds-muted); letter-spacing: normal; }
   &__label { display: block; margin: 10px 0 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ds-muted); }
-  &__input { width: 100%; border: 1px solid var(--ds-line); border-radius: 11px; padding: 9px 12px; font-size: 13px; color: var(--ds-ink); background: var(--ds-surface); &:focus-visible { outline: 3px solid #7c5cff; } &--corto { width: auto; min-width: 140px; } &--id { width: 110px; } }
+  &__input { width: 100%; border: 1px solid var(--ds-line); border-radius: 11px; padding: 9px 12px; font-size: 13px; color: var(--ds-ink); background: var(--ds-surface); &:focus-visible { outline: 3px solid #7c5cff; } &--corto { width: auto; min-width: 190px; max-width: 100%; }  }
   &__pill { font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--ds-surface-2, #f1eefc); color: var(--ds-muted); &.is-ok { background: var(--ds-ok-soft, #e3f6ec); color: #1f8a5b; } }
   &__link { background: none; border: 0; padding: 2px 4px; font-size: 12.5px; font-weight: 600; color: #5f3fe0; cursor: pointer; &:focus-visible { outline: 3px solid #7c5cff; border-radius: 6px; } &:disabled { opacity: 0.4; cursor: default; } &--peligro { color: #d64545; } }
   &__editor { display: flex; flex-direction: column; gap: 14px; }
@@ -23,3 +23,6 @@
   &__chat { list-style: none; margin: 12px 0 0; padding: 12px; display: flex; flex-direction: column; gap: 6px; background: var(--ds-surface-2, #f6f4ff); border-radius: 14px; }
   &__burbuja { max-width: 85%; padding: 8px 12px; border-radius: 11px; background: #fff; border: 1px solid var(--ds-line); font-size: 13px; white-space: pre-line; color: var(--ds-ink); &.is-cliente { align-self: flex-end; background: #5f3fe0; color: #fff; border-color: #5f3fe0; } &.is-sistema { font-style: italic; color: var(--ds-muted); background: transparent; border-style: dashed; } }
 }
+
+// El aviso de error se queda a la vista mientras se baja por los pasos.
+.cfg-aviso { position: sticky; top: 8px; z-index: 5; }

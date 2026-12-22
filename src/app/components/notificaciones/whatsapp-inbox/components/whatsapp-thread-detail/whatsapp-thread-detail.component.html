@@ -250,6 +250,7 @@
                 >
                   {{ 'notificaciones.whatsapp.detail.botBadge' | translate }}
                 </span>
+                <app-opttia-voto *ngIf="item.msg.esBot && atencion && item.msg.id" [threadId]="chat?.threadId || null" [mensajeId]="item.msg.id"></app-opttia-voto>
                 <span
                   class="thread-detail__time"
                   *ngIf="!item.msg.historialCelular; else horaDelHistorial"
@@ -411,6 +412,7 @@
           <app-chat-rapidos
             [rapidos]="rapidos"
             [colaId]="chat?.colaId || null"
+            [threadId]="chat?.threadId || null"
             [texto]="composerText"
             [cliente]="nombreCliente"
             [asesor]="miNombre"
@@ -430,6 +432,19 @@
             [deshabilitado]="sending || soloLectura || (conArchivos && (adjEstado.voz || adjEstado.grabando))"
             (elegir)="alElegirCatalogo($event)"
           ></app-wa-catalogos>
+          <!-- Ticket 1402: vender desde el chat (pedido, cotización, enlace de pago), igual en WhatsApp, Instagram y Facebook -->
+          <app-chat-venta
+            *ngIf="atencion"
+            [threadId]="chat?.threadId || null"
+            [deshabilitado]="sending || soloLectura"
+            (insertar)="alElegirCatalogo($event)"
+          ></app-chat-venta>
+          <!-- Ticket 1672: formularios y catálogo de WhatsApp (en Instagram y Facebook el equivalente es «Compartir catálogo») -->
+          <app-wa-formulario
+            *ngIf="atencion && !guiaVentana?.vencida"
+            [threadId]="chat?.threadId || null"
+            [deshabilitado]="sending || soloLectura"
+          ></app-wa-formulario>
           <app-wa-adjuntar
             *ngIf="conArchivos"
             [clave]="claveActual"
@@ -549,6 +564,10 @@
                 />
               </label>
             </div>
+
+            <span class="wpl-nota" *ngIf="plantillaElegida && plantillaCosto">
+              {{ (plantillaCosto.porDefinir ? 'notificaciones.cierre2.plantilla.costoPorDefinir' : 'notificaciones.cierre2.plantilla.costo') | translate: { costo: plantillaCosto.texto } }}
+            </span>
 
             <div class="wpl-vista" *ngIf="plantillaElegida">
               <span class="wpl-etiqueta">{{ 'notificaciones.whatsapp.newConversation.preview' | translate }}</span>

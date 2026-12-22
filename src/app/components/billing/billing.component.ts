@@ -1,8 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { environment } from '../../../environments/environment';
+import { CobroService } from './cobro.service';
 import { SubscriptionService } from '../../shared/services/subscription.service';
 
 @Component({
@@ -19,7 +18,7 @@ export class BillingComponent implements OnInit, OnDestroy {
   currentPlan = 'freemium';
 
   constructor(
-    private http: HttpClient,
+    private cobro: CobroService,
     private subscriptionService: SubscriptionService
   ) {}
 
@@ -41,8 +40,8 @@ export class BillingComponent implements OnInit, OnDestroy {
   loadData(): void {
     this.loading = true;
 
-    // Cargar info de billing
-    this.http.get(`${environment.urlApi}/v1/billing/info`)
+    // Por el servicio y no con HttpClient directo: en este módulo salía sin credenciales (401) y todos veían «Aún no tienes facturas».
+    this.cobro.informacion()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (data: any) => {
@@ -53,7 +52,7 @@ export class BillingComponent implements OnInit, OnDestroy {
       });
 
     // Cargar historial de facturas
-    this.http.get(`${environment.urlApi}/v1/billing/invoices`)
+    this.cobro.facturas()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (data: any) => {
@@ -66,8 +65,8 @@ export class BillingComponent implements OnInit, OnDestroy {
   getStatusClass(status: string): string {
     switch (status) {
       case 'paid': return 'badge-success';
-      case 'pending': return 'badge-warning';
-      case 'failed': return 'badge-danger';
+      case 'pending': case 'pending_manual': case 'awaiting_confirmation': case 'processing': return 'badge-warning';
+      case 'failed': case 'overdue': case 'technical_failure': return 'badge-danger';
       default: return 'badge-secondary';
     }
   }
@@ -76,8 +75,12 @@ export class BillingComponent implements OnInit, OnDestroy {
     switch (status) {
       case 'paid': return 'Pagado';
       case 'pending': return 'Pendiente';
-      case 'failed': return 'Fallido';
-      default: return status;
+      case 'pending_manual': return 'Por pagar';
+      case 'awaiting_confirmation': case 'processing': return 'En confirmación';
+      case 'overdue': return 'Vencido';
+      case 'failed': case 'technical_failure': return 'Fallido';
+      case 'cancelled': return 'Cancelado';
+      default: return 'En proceso';
     }
   }
 
