@@ -16123,3 +16123,14 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Sin banderas nuevas:** `estudioNegocio` (solo Julsmind) y `singleStepStore`.
 - **Pruebas:** 9 nuevas en local, las de tienda en un paso, rutas y publicación, catálogos y fotos reales, y el recorrido a 1440 y 390 px.
 - **Siguiente D libre:** D-876.
+
+### 2026-12-22 — D-875: condiciones por proveedor en «Productos y proveedores» (ticket 1763, Daniel con Claude) — EN RAMA, SIN PUBLICAR
+
+- **Qué hace:** cada proveedor de un producto guarda su referencia, costo, moneda, IVA, cantidad mínima y días de entrega, con la fecha del último costo. Se comparan y editan en la lista, se consultan en la ficha del producto, y desde Proveedores se abre lo que vende cada uno. Hay filtro por marca.
+- **Costo:** va por la regla única (`registrarCosto`): el del proveedor principal es también el costo del producto y deja historial; el de un secundario no lo toca. Solo lo ve y lo cambia quien tiene permiso de costos.
+- **Dólares:** se guardan el valor y la tasa; `costoCompra` queda siempre en pesos. Si una compra posterior trae otro costo, manda ese y la cotización vieja no se muestra.
+- **Campos nuevos en `productoProveedores`:** `ivaCompra`, `moneda`, `costoMoneda`, `tasaCambio`, `costoActualizadoEn`.
+- **Excel:** la exportación trae una segunda hoja, «Costos y condiciones», que también se importa; las celdas vacías no cambian nada. Se envía en tandas de 100 productos porque el servidor recibe hasta 500 por vez.
+- **Órdenes de compra:** al elegir el proveedor, las líneas toman su costo e IVA. Lo escrito a mano no se pisa.
+- **Permiso propio en Roles:** la pantalla ya no hereda el de «Proveedores».
+- **Siguiente D libre:** D-876.

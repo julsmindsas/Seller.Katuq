@@ -4,6 +4,7 @@
     <a routerLink="/compras/reposicion"><i class="pi pi-chart-line"></i> Qué comprar</a>
     <a routerLink="/inventario/ordenes-compra"><i class="pi pi-shopping-cart"></i> Órdenes de compra</a>
     <a routerLink="/compras/proveedores" class="is-active"><i class="pi pi-users"></i> Proveedores</a>
+    <a routerLink="/compras/productos-proveedores" *ngIf="verProductos"><i class="pi pi-sitemap"></i> Productos y proveedores</a>
   </nav>
 
   <header class="kc-head">
@@ -157,6 +158,8 @@
           </ng-template>
 
           <div class="kc-row__acciones">
+            <a class="kc-btn kc-btn--ghost kc-btn--mini" *ngIf="verProductos" routerLink="/compras/productos-proveedores"
+               [queryParams]="{ proveedor: proveedor.id }">Ver productos</a>
             <button class="kc-btn kc-btn--ghost kc-btn--mini" (click)="abrirEdicion(proveedor)">Editar</button>
             <button class="kc-btn kc-btn--ghost kc-btn--mini" *ngIf="proveedor.estado !== 'inactivo'"
                     (click)="desactivar(proveedor)">Desactivar</button>

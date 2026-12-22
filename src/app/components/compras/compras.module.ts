@@ -7,6 +7,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { ProveedoresComponent } from './proveedores/proveedores.component';
 import { ReposicionComponent } from './reposicion/reposicion.component';
 import { ProductosProveedoresComponent } from './productos-proveedores/productos-proveedores.component';
+import { ProveedoresDelProductoComponent } from './proveedores-del-producto/proveedores-del-producto.component';
 import { ImagenProductoPipe } from '../../shared/pipes/imagen-producto.pipe';
 
 /**
@@ -25,6 +26,6 @@ const routes: Routes = [
 
 @NgModule({
   declarations: [ProveedoresComponent, ReposicionComponent, ProductosProveedoresComponent],
-  imports: [CopMonedaPipe, CommonModule, FormsModule, RouterModule.forChild(routes), ImagenProductoPipe],
+  imports: [ProveedoresDelProductoComponent, CopMonedaPipe, CommonModule, FormsModule, RouterModule.forChild(routes), ImagenProductoPipe],
 })
 export class ComprasModule {}

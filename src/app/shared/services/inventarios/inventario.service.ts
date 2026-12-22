@@ -185,6 +185,23 @@ export interface RelacionProductoProveedor {
   referenciaProveedor?: string | null;
   esPrincipal: boolean;
   esPrimero?: boolean;
+  /** El costo del proveedor principal es también el del producto: dice si ese también cambió. */
+  cambioCostoProducto?: boolean;
+}
+
+/** Condiciones de un proveedor para un producto (D-875). `diasEntrega` e `ivaCompra` en null se borran. */
+export interface CondicionesProveedor {
+  costoCompra?: number;
+  moneda?: 'COP' | 'USD';
+  /** Solo en dólares: el valor y la tasa. El servidor deja `costoCompra` en pesos. */
+  costoMoneda?: number;
+  tasaCambio?: number;
+  ivaCompra?: number | null;
+  factorCompra?: number;
+  unidadCompra?: string;
+  pedidoMinimo?: number;
+  diasEntrega?: number | null;
+  referenciaProveedor?: string;
 }
 
 // --- Productos y proveedores (D-826) ---
@@ -192,6 +209,7 @@ export interface RelacionProductoProveedor {
 export interface FiltrosProductosProveedores {
   q?: string;
   categoria?: string;
+  marca?: string;
   estado?: '' | 'activos' | 'inactivos';
   proveedorId?: string;
   rol?: 'principal' | 'cualquiera';
@@ -208,7 +226,14 @@ export interface ProveedorDeProducto {
   referenciaProveedor: string | null;
   diasEntrega: number | null;
   unidadCompra: string | null;
+  pedidoMinimo?: number;
+  ivaCompra?: number | null;
   costoCompra?: number | null;
+  moneda?: 'COP' | 'USD';
+  costoMoneda?: number | null;
+  tasaCambio?: number | null;
+  /** Cuándo cambió el costo por última vez. */
+  costoActualizadoEn?: string | null;
 }
 
 export interface FilaProductoProveedores {
@@ -216,6 +241,7 @@ export interface FilaProductoProveedores {
   referencia: string | null;
   nombre: string | null;
   categoria: string | null;
+  marca?: string | null;
   activo: boolean;
   principal: ProveedorDeProducto | null;
   secundarios: ProveedorDeProducto[];
@@ -225,6 +251,7 @@ export interface TableroProductosProveedores {
   total: number;
   offset: number;
   limite: number;
+  marcas?: string[];
   filas: FilaProductoProveedores[];
   /** Ticket 1733: si la sesión puede ver costos. Sin este permiso no se ofrece pasar el costo del proveedor al producto. */
   puedeVerCostos?: boolean;
@@ -242,9 +269,10 @@ export interface FilaAsignacionProveedor {
   proveedorId?: string;
   proveedor?: string;
   rol: 'principal' | 'secundario';
+  datos?: CondicionesProveedor;
 }
 
-export type AccionAsignacion = 'agregar' | 'agregar_principal' | 'cambiar_principal' | 'ya_estaba' | 'error';
+export type AccionAsignacion = 'agregar' | 'agregar_principal' | 'cambiar_principal' | 'actualizar' | 'ya_estaba' | 'error';
 
 export interface PasoAsignacion {
   fila: number;
@@ -254,6 +282,8 @@ export interface PasoAsignacion {
   proveedorNombre?: string | null;
   accion: AccionAsignacion;
   quedaPrincipal?: boolean;
+  /** La fila trae un costo distinto. Con `quedaPrincipal`, también cambia el del producto. */
+  cambiaCosto?: boolean;
   error?: string;
   mensaje?: string;
   aplicado?: boolean;
@@ -1217,7 +1247,7 @@ export class InventarioService {
   asignarProveedorAProducto(cuerpo: {
     productoId: string;
     proveedorId: string;
-    datos?: { costoCompra?: number; factorCompra?: number; unidadCompra?: string; pedidoMinimo?: number; diasEntrega?: number; referenciaProveedor?: string };
+    datos?: CondicionesProveedor;
   }): Observable<RelacionProductoProveedor> {
     return this.http.put<RelacionProductoProveedor>(`${this.apiUrl}/ordenes-compra/producto-proveedor`, cuerpo);
   }
@@ -1231,6 +1261,12 @@ export class InventarioService {
       if (v !== undefined && v !== null && v !== '' && v !== false) params = params.set(k, String(v));
     });
     return this.http.get<TableroProductosProveedores>(`${this.apiUrl}/ordenes-compra/productos-proveedores`, { params });
+  }
+
+  /** Los proveedores de un producto con sus condiciones. Solo lee. Sin permiso de costos no trae costos. */
+  proveedoresDeProducto(productoId: string): Observable<{ relaciones: ProveedorDeProducto[]; puedeVerCostos?: boolean }> {
+    const params = new HttpParams().set('producto', productoId);
+    return this.http.get<{ relaciones: ProveedorDeProducto[]; puedeVerCostos?: boolean }>(`${this.apiUrl}/ordenes-compra/producto-proveedor`, { params });
   }
 
   /** Quién surte cada producto (solo nombres, sin costos), para las columnas de proveedor del Excel de Productos. Solo lee. */

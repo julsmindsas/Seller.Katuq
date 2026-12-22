@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import Swal from 'sweetalert2';
+import { CompanyFeaturesService } from '../../../shared/services/company-features.service';
 import { colorDeAvatar, inicialDe } from '../../compras/compras-avatar';
 import { leerErrorInventario } from 'src/app/shared/utils/error-inventario';
 import {
@@ -18,6 +19,10 @@ interface LineaNueva {
   costoUnitario: number;
   /** Porcentaje. Solo cuenta para lo que va a facturar el proveedor. */
   ivaPct: number;
+  /** El costo salió de lo que cobra el proveedor elegido (D-875), no lo escribió la persona. */
+  delProveedor?: boolean;
+  /** Lo que tenía antes de tomar el del proveedor, para volver si se cambia de proveedor. */
+  antes?: { costoUnitario: number; ivaPct: number };
 }
 
 /**
@@ -55,6 +60,8 @@ export class OrdenesCompraComponent implements OnInit {
   proveedorId = '';
   proveedorNombre = '';
   proveedorNit = '';
+  /** Lo que cobra el proveedor elegido por cada producto (D-875). */
+  private condiciones = new Map<string, { costo: number; iva: number | null }>();
   observaciones = '';
   /** Lo que cuesta traer la mercancía. Va al costo del producto, prorrateado. */
   flete: number | null = null;
@@ -75,7 +82,7 @@ export class OrdenesCompraComponent implements OnInit {
    */
   private intentosPendientes = new Map<string, string>();
 
-  constructor(private inventarioService: InventarioService) {}
+  constructor(private inventarioService: InventarioService, private features: CompanyFeaturesService) {}
 
   private llaveDeIntento(
     accion: 'recibir' | 'devolver',
@@ -195,6 +202,7 @@ export class OrdenesCompraComponent implements OnInit {
       // proveedor va a cobrar un IVA que quizá no cobra.
       ivaPct: 0,
     });
+    this.usarCostosDelProveedor();
 
     this.busquedaProducto = '';
     this.resultados = [];
@@ -226,10 +234,50 @@ export class OrdenesCompraComponent implements OnInit {
 
   /** Al escoger del maestro, el nombre y el NIT se llenan solos. */
   alEscogerProveedor(): void {
+    this.cargarCondiciones();
     const proveedor = this.proveedores.find((p) => p.id === this.proveedorId);
     if (!proveedor) return;
     this.proveedorNombre = proveedor.nombre;
     this.proveedorNit = proveedor.nit || '';
+  }
+
+  /** Los costos registrados para el proveedor elegido. Sin Compras V2 o sin permiso de costos, la orden sigue como siempre. */
+  private cargarCondiciones(): void {
+    const id = this.proveedorId;
+    this.condiciones = new Map();
+    this.usarCostosDelProveedor();
+    if (!id || !this.features.isEnabled('comprasV2')) return;
+    this.inventarioService.productosConProveedores({ proveedorId: id, limite: 5000 }).subscribe({
+      next: (r) => {
+        if (this.proveedorId !== id) return;
+        for (const f of r.filas || []) {
+          const p = [f.principal, ...f.secundarios].find((x) => x?.proveedorId === id);
+          if (p && Number(p.costoCompra) > 0) this.condiciones.set(f.productoId, { costo: Number(p.costoCompra), iva: p.ivaCompra ?? null });
+        }
+        this.usarCostosDelProveedor();
+      },
+      error: () => { /* la orden se puede crear igual, con el costo del producto */ },
+    });
+  }
+
+  /** Pone en cada línea lo que cobra el proveedor. Lo que la persona ya escribió a mano no se toca. */
+  private usarCostosDelProveedor(): void {
+    for (const l of this.lineasNuevas) {
+      if (l.antes && !l.delProveedor) continue;
+      if (l.delProveedor && l.antes) { l.costoUnitario = l.antes.costoUnitario; l.ivaPct = l.antes.ivaPct; l.delProveedor = false; l.antes = undefined; }
+      const c = this.condiciones.get(l.productoId);
+      if (!c) continue;
+      l.antes = { costoUnitario: l.costoUnitario, ivaPct: l.ivaPct };
+      l.costoUnitario = c.costo;
+      if (c.iva !== null) l.ivaPct = c.iva;
+      l.delProveedor = true;
+    }
+  }
+
+  /** La persona cambió el costo o el IVA: esa línea ya no se vuelve a llenar sola. */
+  escritoAMano(l: LineaNueva): void {
+    l.delProveedor = false;
+    l.antes = { costoUnitario: l.costoUnitario, ivaPct: l.ivaPct };
   }
 
   crearOrden(): void {
@@ -524,6 +572,7 @@ export class OrdenesCompraComponent implements OnInit {
     this.flete = null;
     this.otrosCostos = null;
     this.lineasNuevas = [];
+    this.condiciones = new Map();
     this.busquedaProducto = '';
     this.resultados = [];
   }

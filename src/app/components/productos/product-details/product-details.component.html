@@ -125,6 +125,9 @@
                [innerHTML]="htmlLimpio(producto?.crearProducto?.descripcion)"></div>
         </div>
 
+        <!-- Quién lo vende (D-875): solo con Compras V2 y permiso de «Productos y proveedores» -->
+        <app-proveedores-del-producto class="d-block mb-3" [productoId]="producto?.cd || ''" [segunPermiso]="true" titulo="Proveedores"></app-proveedores-del-producto>
+
         <!-- Logística -->
         <div class="row g-2 mb-3">
           <div class="col-sm-4" *ngIf="producto?.dimensiones?.pesoUnitarioProductoKg">

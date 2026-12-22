@@ -1,8 +1,11 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { from } from 'rxjs';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
 import {
   AccionAsignacion,
+  CondicionesProveedor,
   FilaAsignacionProveedor,
   FilaProductoProveedores,
   FiltrosProductosProveedores,
@@ -22,10 +25,26 @@ const COL_PRODUCTO = 'Producto';
 const COL_PRINCIPAL = 'Proveedor principal';
 const COL_SECUNDARIOS = 'Proveedores secundarios';
 
+/** Segunda hoja (D-875): una fila por producto y proveedor, con sus condiciones. */
+const HOJA_CONDICIONES = 'Costos y condiciones';
+const COL_PROVEEDOR = 'Proveedor';
+const COL_ROL = 'Principal';
+const COL_REF_PROVEEDOR = 'Referencia del proveedor';
+const COL_COSTO = 'Costo sin IVA';
+const COL_MONEDA = 'Moneda';
+const COL_TASA = 'Tasa de cambio';
+const COL_IVA = 'IVA %';
+const COL_MINIMO = 'Cantidad mínima';
+const COL_DIAS = 'Días de entrega';
+const COL_FECHA = 'Fecha del último costo';
+/** Productos por envío al importar: el servidor los guarda uno por uno. */
+const PRODUCTOS_POR_TANDA = 100;
+
 const TEXTO_ACCION: Record<AccionAsignacion, string> = {
   agregar: 'Se agrega',
   agregar_principal: 'Se agrega como principal',
   cambiar_principal: 'Pasa a principal',
+  actualizar: 'Se actualizan sus condiciones',
   ya_estaba: 'Ya estaba así',
   error: 'No se puede',
 };
@@ -67,6 +86,8 @@ export class ProductosProveedoresComponent implements OnInit {
   // Filtros
   busqueda = '';
   categoria = '';
+  marca = '';
+  marcas: string[] = [];
   estado: '' | 'activos' | 'inactivos' = '';
   proveedorFiltro = '';
   rolFiltro: 'cualquiera' | 'principal' = 'cualquiera';
@@ -83,8 +104,11 @@ export class ProductosProveedoresComponent implements OnInit {
   agregandoEn: string | null = null;
   proveedorParaAgregar = '';
 
+  /** Producto con la comparación de proveedores abierta (D-875). */
+  comparando: string | null = null;
+
   // Importación
-  importacion: { archivo: string; filas: FilaAsignacionProveedor[]; filaExcel: number[]; resultado: ResultadoAsignacionMasiva } | null = null;
+  importacion: { archivo: string; filas: FilaAsignacionProveedor[]; filaExcel: (number | string)[]; resultado: ResultadoAsignacionMasiva } | null = null;
 
   inicial = inicialDe;
   colorAvatar = colorDeAvatar;
@@ -94,11 +118,14 @@ export class ProductosProveedoresComponent implements OnInit {
     private inventarioService: InventarioService,
     private features: CompanyFeaturesService,
     private costosService: ProductCostsService,
+    private route: ActivatedRoute,
   ) {}
 
   ngOnInit(): void {
     this.v2 = this.features.isEnabled('comprasV2');
     if (!this.v2) return;
+    // Desde la ficha del proveedor: «Ver productos».
+    this.proveedorFiltro = this.route.snapshot.queryParamMap.get('proveedor') || '';
     this.inventarioService.listarProveedores().subscribe({
       next: (r) => { this.proveedores = r.proveedores || []; },
       error: () => { this.proveedores = []; },
@@ -110,6 +137,7 @@ export class ProductosProveedoresComponent implements OnInit {
     return {
       q: this.busqueda.trim(),
       categoria: this.categoria.trim(),
+      marca: this.marca,
       estado: this.estado,
       proveedorId: this.sinProveedor ? '' : this.proveedorFiltro,
       rol: this.rolFiltro,
@@ -127,6 +155,7 @@ export class ProductosProveedoresComponent implements OnInit {
       next: (r) => {
         this.filas = r.filas || [];
         this.total = r.total || 0;
+        this.marcas = r.marcas || this.marcas;
         this.puedeVerCostos = r.puedeVerCostos === true;
         this.cargando = false;
       },
@@ -148,6 +177,7 @@ export class ProductosProveedoresComponent implements OnInit {
   limpiarFiltros(): void {
     this.busqueda = '';
     this.categoria = '';
+    this.marca = '';
     this.estado = '';
     this.proveedorFiltro = '';
     this.rolFiltro = 'cualquiera';
@@ -186,6 +216,17 @@ export class ProductosProveedoresComponent implements OnInit {
   }
 
   // ---------- acciones por fila ----------
+
+  /** Las marcas vienen en minúsculas del índice de búsqueda. */
+  enTitulo(t: string): string {
+    return t.replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+  }
+
+  porProducto(_: number, fila: FilaProductoProveedores): string { return fila.productoId; }
+
+  comparar(fila: FilaProductoProveedores): void {
+    this.comparando = this.comparando === fila.productoId ? null : fila.productoId;
+  }
 
   abrirAgregar(fila: FilaProductoProveedores): void {
     this.agregandoEn = fila.productoId;
@@ -333,7 +374,7 @@ export class ProductosProveedoresComponent implements OnInit {
 
   private simularYConfirmar(filas: FilaAsignacionProveedor[], origen: string, alTerminar?: () => void): void {
     this.trabajando = true;
-    this.inventarioService.asignarProveedoresMasivo(filas, true).subscribe({
+    from(this.enviarPorTandas(filas, true)).subscribe({
       next: async (sim) => {
         this.trabajando = false;
         const cambios = sim.plan.filter((p) => p.accion !== 'ya_estaba' && p.accion !== 'error').length;
@@ -355,7 +396,7 @@ export class ProductosProveedoresComponent implements OnInit {
 
   private aplicar(filas: FilaAsignacionProveedor[], alTerminar?: () => void): void {
     this.trabajando = true;
-    this.inventarioService.asignarProveedoresMasivo(filas, false).subscribe({
+    from(this.enviarPorTandas(filas, false)).subscribe({
       next: (res) => {
         this.trabajando = false;
         this.importacion = null;
@@ -369,6 +410,44 @@ export class ProductosProveedoresComponent implements OnInit {
       },
       error: (err) => this.fallo(err, 'No se pudo aplicar la asignación.'),
     });
+  }
+
+  /**
+   * Envía la asignación en tandas de productos y junta los resultados, para que un archivo con todo el
+   * catálogo no pase del tope del servidor. Las filas de un mismo producto van siempre en la misma tanda.
+   */
+  private async enviarPorTandas(filas: FilaAsignacionProveedor[], simular: boolean): Promise<ResultadoAsignacionMasiva> {
+    const porProducto = new Map<string, number[]>();
+    filas.forEach((f, i) => {
+      const clave = f.productoId || String(f.referencia || '').trim().toLowerCase();
+      porProducto.set(clave, [...(porProducto.get(clave) || []), i]);
+    });
+    const grupos = [...porProducto.values()];
+    const total: ResultadoAsignacionMasiva = {
+      simulado: simular, productos: 0, fallidos: 0, plan: [],
+      resumen: { agregar: 0, agregar_principal: 0, cambiar_principal: 0, actualizar: 0, ya_estaba: 0, error: 0 },
+    };
+    for (let g = 0; g < grupos.length; g += PRODUCTOS_POR_TANDA) {
+      const indices = grupos.slice(g, g + PRODUCTOS_POR_TANDA).reduce((a, b) => a.concat(b), []);
+      const enviar = this.inventarioService.asignarProveedoresMasivo(indices.map((i) => filas[i]), simular);
+      let r: ResultadoAsignacionMasiva;
+      try {
+        r = await enviar.toPromise() as ResultadoAsignacionMasiva;
+      } catch (err: any) {
+        // Lo de las tandas anteriores ya quedó guardado: se dice cuánto, y repetir el archivo es seguro.
+        if (!simular && g > 0) {
+          this.cargar();
+          throw { error: { message: `Se guardaron ${g} de ${grupos.length} productos y luego falló. Vuelve a importar el mismo archivo para completar el resto.` } };
+        }
+        throw err;
+      }
+      total.productos += r.productos;
+      total.fallidos = (total.fallidos || 0) + (r.fallidos || 0);
+      (Object.keys(total.resumen) as AccionAsignacion[]).forEach((k) => { total.resumen[k] += r.resumen[k] || 0; });
+      total.plan.push(...r.plan.map((p) => ({ ...p, fila: indices[p.fila - 1] + 1 })));
+    }
+    total.plan.sort((a, b) => a.fila - b.fila);
+    return total;
   }
 
   private resumenHtml(sim: ResultadoAsignacionMasiva, origen: string): string {
@@ -396,9 +475,11 @@ export class ProductosProveedoresComponent implements OnInit {
           [COL_PRINCIPAL]: f.principal?.proveedorNombre || '',
           [COL_SECUNDARIOS]: f.secundarios.map((s) => s.proveedorNombre).filter(Boolean).join('; '),
         }));
+        const condiciones = this.hojaDeCondiciones(r.filas || [], r.puedeVerCostos === true);
         const ws = XLSX.utils.json_to_sheet(datos, { header: [COL_REFERENCIA, COL_PRODUCTO, COL_PRINCIPAL, COL_SECUNDARIOS] });
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Productos y proveedores');
+        XLSX.utils.book_append_sheet(wb, condiciones, HOJA_CONDICIONES);
         XLSX.writeFile(wb, `productos-y-proveedores-${new Date().toISOString().slice(0, 10)}.xlsx`);
         if (r.total > (r.filas || []).length) {
           Swal.fire({ icon: 'info', title: `Se exportaron ${r.filas.length} de ${r.total}`, text: 'Filtra la lista para exportar el resto.', confirmButtonColor: '#5F3FE0' });
@@ -422,20 +503,24 @@ export class ProductosProveedoresComponent implements OnInit {
         const libro = esCsv
           ? XLSX.read(String(lector.result || '').replace(/^﻿/, ''), { type: 'string' })
           : XLSX.read(lector.result, { type: 'array' });
-        const hoja = libro.Sheets[libro.SheetNames[0]];
-        const registros = XLSX.utils.sheet_to_json<Record<string, unknown>>(hoja, { defval: '' });
-        const { filas, filaExcel } = this.filasDelExcel(registros);
+        const leer = (nombre: string) => XLSX.utils.sheet_to_json<Record<string, unknown>>(libro.Sheets[nombre], { defval: '' });
+        const hojaCondiciones = libro.SheetNames.find((n) => n.trim().toLowerCase() === HOJA_CONDICIONES.toLowerCase());
+        const principales = libro.SheetNames[0] === hojaCondiciones ? { filas: [], filaExcel: [] } : this.filasDelExcel(leer(libro.SheetNames[0]));
+        // Las condiciones van después: primero queda quién es el principal y luego su costo.
+        const condiciones = hojaCondiciones ? this.filasDeCondiciones(leer(hojaCondiciones)) : { filas: [], filaExcel: [] };
+        const filas = [...principales.filas, ...condiciones.filas];
+        const filaExcel = [...principales.filaExcel, ...condiciones.filaExcel];
         if (filas.length === 0) {
           Swal.fire({
             icon: 'warning',
             title: 'El archivo no trae proveedores para asignar',
-            text: `Usa las columnas «${COL_REFERENCIA}», «${COL_PRINCIPAL}» y «${COL_SECUNDARIOS}» (la exportación sirve de plantilla).`,
+            text: `Usa las columnas «${COL_REFERENCIA}», «${COL_PRINCIPAL}» y «${COL_SECUNDARIOS}», o la hoja «${HOJA_CONDICIONES}» (la exportación sirve de plantilla).`,
             confirmButtonColor: '#5F3FE0',
           });
           return;
         }
         this.trabajando = true;
-        this.inventarioService.asignarProveedoresMasivo(filas, true).subscribe({
+        from(this.enviarPorTandas(filas, true)).subscribe({
           next: (resultado) => {
             this.trabajando = false;
             this.importacion = { archivo: archivo.name, filas, filaExcel, resultado };
@@ -454,7 +539,7 @@ export class ProductosProveedoresComponent implements OnInit {
    * Una fila de asignación por proveedor: el principal primero; los secundarios separados por «;» o «,».
    * `filaExcel[i]` es la fila del archivo de donde salió la asignación i (la 1 es el encabezado).
    */
-  private filasDelExcel(registros: Record<string, unknown>[]): { filas: FilaAsignacionProveedor[]; filaExcel: number[] } {
+  private filasDelExcel(registros: Record<string, unknown>[]): { filas: FilaAsignacionProveedor[]; filaExcel: (number | string)[] } {
     const valor = (r: Record<string, unknown>, columna: string): string => {
       const clave = Object.keys(r).find((k) => k.trim().toLowerCase() === columna.toLowerCase());
       return clave ? String(r[clave] ?? '').trim() : '';
@@ -474,6 +559,87 @@ export class ProductosProveedoresComponent implements OnInit {
         .forEach((proveedor) => agregar({ referencia, proveedor, rol: 'secundario' }));
     });
     return { filas, filaExcel };
+  }
+
+  /** Hoja 2 del Excel: lo que cobra cada proveedor. Los costos solo salen si la sesión puede verlos. */
+  private hojaDeCondiciones(filas: FilaProductoProveedores[], conCostos: boolean): XLSX.WorkSheet {
+    const columnas = [COL_REFERENCIA, COL_PRODUCTO, COL_PROVEEDOR, COL_ROL, COL_REF_PROVEEDOR,
+      ...(conCostos ? [COL_COSTO, COL_MONEDA, COL_TASA] : []), COL_IVA, COL_MINIMO, COL_DIAS, ...(conCostos ? [COL_FECHA] : [])];
+    const datos: Record<string, unknown>[] = [];
+    for (const f of filas) {
+      for (const p of [f.principal, ...f.secundarios]) {
+        if (!p) continue;
+        datos.push({
+          [COL_REFERENCIA]: f.referencia || '',
+          [COL_PRODUCTO]: f.nombre || '',
+          [COL_PROVEEDOR]: p.proveedorNombre || '',
+          [COL_ROL]: p.esPrincipal ? 'Sí' : 'No',
+          [COL_REF_PROVEEDOR]: p.referenciaProveedor || '',
+          [COL_IVA]: p.ivaCompra ?? '',
+          [COL_MINIMO]: p.pedidoMinimo || '',
+          [COL_DIAS]: p.diasEntrega ?? '',
+          ...(conCostos ? {
+            [COL_COSTO]: (p.moneda === 'USD' ? p.costoMoneda : p.costoCompra) || '',
+            [COL_MONEDA]: p.moneda || 'COP',
+            [COL_TASA]: p.tasaCambio ?? '',
+            [COL_FECHA]: p.costoActualizadoEn ? p.costoActualizadoEn.slice(0, 10) : '',
+          } : {}),
+        });
+      }
+    }
+    return XLSX.utils.json_to_sheet(datos, { header: columnas });
+  }
+
+  /**
+   * Lee la hoja de condiciones. Las celdas vacías no cambian nada. «Principal» y la fecha son solo para leer:
+   * el principal se cambia en la primera hoja y la fecha la pone Katuq.
+   */
+  private filasDeCondiciones(registros: Record<string, unknown>[]): { filas: FilaAsignacionProveedor[]; filaExcel: string[] } {
+    const filas: FilaAsignacionProveedor[] = [];
+    const filaExcel: string[] = [];
+    registros.forEach((r, i) => {
+      const crudo = (columna: string): unknown => {
+        const clave = Object.keys(r).find((k) => k.trim().toLowerCase() === columna.toLowerCase());
+        return clave ? r[clave] : '';
+      };
+      const texto = (columna: string) => String(crudo(columna) ?? '').trim();
+      // Un número de Excel llega como número; uno escrito como texto, «1.250.000,50» o «19 %».
+      const numero = (columna: string): number | undefined => {
+        const v = crudo(columna);
+        if (typeof v === 'number') return v;
+        const t = String(v ?? '').replace(/[^\d.,-]/g, '');
+        if (!t) return String(v ?? '').trim() ? NaN : undefined;
+        if (t.includes(',')) return Number(t.replace(/\./g, '').replace(',', '.'));
+        return Number(/^-?\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t);
+      };
+      const referencia = texto(COL_REFERENCIA);
+      const proveedor = texto(COL_PROVEEDOR);
+      if (!referencia || !proveedor) return;
+      const costo = numero(COL_COSTO);
+      const datos: CondicionesProveedor = {};
+      if (texto(COL_REF_PROVEEDOR)) datos.referenciaProveedor = texto(COL_REF_PROVEEDOR);
+      if (costo !== undefined) {
+        const moneda = texto(COL_MONEDA).toUpperCase() || 'COP';
+        if (moneda === 'USD') Object.assign(datos, { moneda, costoMoneda: costo, tasaCambio: numero(COL_TASA) });
+        else Object.assign(datos, { moneda, costoCompra: costo });
+      }
+      if (numero(COL_IVA) !== undefined) datos.ivaCompra = numero(COL_IVA);
+      if (numero(COL_MINIMO) !== undefined) datos.pedidoMinimo = numero(COL_MINIMO);
+      if (numero(COL_DIAS) !== undefined) datos.diasEntrega = numero(COL_DIAS);
+      filas.push({ referencia, proveedor, rol: 'secundario', ...(Object.keys(datos).length ? { datos: this.sinNaN(datos) } : {}) });
+      filaExcel.push(`${i + 2} (costos)`);
+    });
+    return { filas, filaExcel };
+  }
+
+  /** Un número mal escrito viaja como texto para que el servidor lo rechace y la fila salga con su error. */
+  private sinNaN(datos: CondicionesProveedor): CondicionesProveedor {
+    return Object.entries(datos).reduce((a, [k, v]) => ({ ...a, [k]: typeof v === 'number' && isNaN(v) ? 'no es un número' : v }), {});
+  }
+
+  /** Productos cuyo costo cambiaría al importar, porque el archivo trae otro costo para su proveedor principal. */
+  get costosQueCambian(): number {
+    return new Set((this.importacion?.resultado.plan || []).filter((p) => p.cambiaCosto && p.quedaPrincipal && p.accion !== 'error').map((p) => p.productoId)).size;
   }
 
   /** La fila del archivo de donde salió un paso del plan. */

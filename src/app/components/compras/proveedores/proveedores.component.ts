@@ -6,6 +6,8 @@ import {
   Proveedor,
   SaldoProveedor,
 } from '../../../shared/services/inventarios/inventario.service';
+import { CompanyFeaturesService } from '../../../shared/services/company-features.service';
+import { NavService } from '../../../shared/services/nav.service';
 import { colorDeAvatar, inicialDe } from '../compras-avatar';
 
 /**
@@ -38,7 +40,10 @@ export class ProveedoresComponent implements OnInit {
   mostrarFormulario = false;
   formulario: Partial<Proveedor> = this.formularioVacio();
 
-  constructor(private inventarioService: InventarioService) {}
+  /** Qué productos vende cada proveedor (D-875): solo con Compras V2 y permiso de esa pantalla. */
+  verProductos = false;
+
+  constructor(private inventarioService: InventarioService, private features: CompanyFeaturesService, private nav: NavService) {}
 
   /** Mismo avatar que en "Todos los pedidos": el color sale de la inicial, así
    *  que cada proveedor se ve siempre igual y la lista se reconoce de un ojo. */
@@ -46,6 +51,7 @@ export class ProveedoresComponent implements OnInit {
   colorAvatar = colorDeAvatar;
 
   ngOnInit(): void {
+    this.verProductos = this.features.isEnabled('comprasV2') && this.nav.pantallasDelRol().has('compras/productos-proveedores');
     this.cargar();
   }
 

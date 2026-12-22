@@ -1,0 +1,79 @@
+<section class="pdp" *ngIf="visible">
+  <h3 class="pdp-titulo" *ngIf="titulo">{{ titulo }}</h3>
+  <p class="kc-cargando" *ngIf="cargando && !proveedores.length">Cargando…</p>
+  <p class="kc-error" *ngIf="error" role="alert">{{ error }}</p>
+  <p class="pdp-aviso" *ngIf="aviso" role="status">{{ aviso }}</p>
+  <p class="pdp-nota" *ngIf="!cargando && !error && !proveedores.length">Este producto todavía no tiene proveedores.</p>
+
+  <div class="kc-tabla-marco" *ngIf="proveedores.length">
+    <table class="kc-tabla pdp-tabla">
+      <thead>
+        <tr>
+          <th>Proveedor</th>
+          <th>Su referencia</th>
+          <th class="num" *ngIf="puedeVerCostos">Costo sin IVA</th>
+          <th class="num">IVA</th>
+          <th class="num">Mínimo</th>
+          <th class="num">Entrega</th>
+          <th *ngIf="puedeVerCostos">Último costo</th>
+          <th *ngIf="editable"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let p of proveedores">
+          <tr>
+            <td>
+              <b class="pdp-nombre">{{ p.proveedorNombre || 'Proveedor' }}</b>
+              <span class="kc-pill kc-pill--accent" *ngIf="p.esPrincipal">Principal</span>
+            </td>
+            <td>{{ p.referenciaProveedor || '—' }}</td>
+            <td class="num" *ngIf="puedeVerCostos">
+              <b class="pdp-nombre">{{ p.costoCompra ? (p.costoCompra | copMoneda) : '—' }}</b>
+              <small class="pdp-usd" *ngIf="p.moneda === 'USD'">USD {{ p.costoMoneda | number:'1.0-2' }} a {{ p.tasaCambio | copMoneda }}</small>
+              <span class="kc-pill kc-pill--ok" *ngIf="esElMasBarato(p)">Más barato</span>
+            </td>
+            <td class="num">{{ p.ivaCompra === null || p.ivaCompra === undefined ? '—' : (p.ivaCompra | number:'1.0-2') + ' %' }}</td>
+            <td class="num">{{ p.pedidoMinimo ? (p.pedidoMinimo | number) : '—' }}</td>
+            <td class="num">{{ p.diasEntrega === null || p.diasEntrega === undefined ? '—' : p.diasEntrega + ' días' }}</td>
+            <td *ngIf="puedeVerCostos">{{ p.costoActualizadoEn ? (p.costoActualizadoEn | date:'dd/MM/yyyy') : '—' }}</td>
+            <td *ngIf="editable" class="pdp-accion">
+              <button type="button" class="kc-btn kc-btn--ghost kc-btn--mini" (click)="editar(p)" [disabled]="guardando">Editar</button>
+            </td>
+          </tr>
+          <tr *ngIf="editando === p.proveedorId" class="pdp-edicion">
+            <td [attr.colspan]="puedeVerCostos ? 8 : 6">
+              <form class="pdp-form" (ngSubmit)="guardar(p)">
+                <label class="kc-campo"><span>Su referencia</span>
+                  <input type="text" name="ref" [(ngModel)]="datos.referenciaProveedor" maxlength="80" /></label>
+                <ng-container *ngIf="puedeVerCostos">
+                  <label class="kc-campo"><span>Moneda</span>
+                    <select class="kc-select" name="moneda" [(ngModel)]="datos.moneda">
+                      <option value="COP">Pesos (COP)</option><option value="USD">Dólares (USD)</option>
+                    </select></label>
+                  <label class="kc-campo" *ngIf="datos.moneda === 'COP'"><span>Costo sin IVA</span>
+                    <input type="number" name="costo" min="0" step="any" [(ngModel)]="datos.costoCompra" /></label>
+                  <label class="kc-campo" *ngIf="datos.moneda === 'USD'"><span>Costo en dólares</span>
+                    <input type="number" name="usd" min="0" step="any" [(ngModel)]="datos.costoMoneda" /></label>
+                  <label class="kc-campo" *ngIf="datos.moneda === 'USD'"><span>Tasa de cambio</span>
+                    <input type="number" name="tasa" min="0" step="any" [(ngModel)]="datos.tasaCambio" /></label>
+                </ng-container>
+                <label class="kc-campo"><span>IVA %</span>
+                  <input type="number" name="iva" min="0" max="100" step="any" [(ngModel)]="datos.ivaCompra" /></label>
+                <label class="kc-campo"><span>Cantidad mínima</span>
+                  <input type="number" name="minimo" min="0" step="any" [(ngModel)]="datos.pedidoMinimo" /></label>
+                <label class="kc-campo"><span>Días de entrega</span>
+                  <input type="number" name="dias" min="0" max="365" [(ngModel)]="datos.diasEntrega" /></label>
+                <div class="pdp-botones">
+                  <button type="submit" class="kc-btn kc-btn--mini" [disabled]="guardando">Guardar</button>
+                  <button type="button" class="kc-btn kc-btn--ghost kc-btn--mini" (click)="editando = null; error = ''" [disabled]="guardando">Cancelar</button>
+                </div>
+              </form>
+              <p class="pdp-nota" *ngIf="puedeVerCostos && datos.moneda === 'USD' && enPesos">Queda en {{ enPesos | copMoneda }}. Las órdenes de compra usan el valor en pesos.</p>
+              <p class="pdp-nota" *ngIf="puedeVerCostos && p.esPrincipal">Es el proveedor principal: si cambias su costo, también cambia el costo del producto.</p>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+</section>

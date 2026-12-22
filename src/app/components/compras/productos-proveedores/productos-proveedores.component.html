@@ -42,7 +42,9 @@
             {{ cambiosImportacion }} cambio(s) en {{ importacion.resultado.productos }} producto(s)
             <ng-container *ngIf="importacion.resultado.resumen.ya_estaba"> · {{ importacion.resultado.resumen.ya_estaba }} ya estaban así</ng-container>
             <ng-container *ngIf="importacion.resultado.resumen.error"> · <b class="pp-rojo">{{ importacion.resultado.resumen.error }} con error</b></ng-container>.
-            Todavía no se ha guardado nada. La importación no quita proveedores y no cambia el costo de los productos.
+            Todavía no se ha guardado nada. La importación no quita proveedores.
+            <b *ngIf="costosQueCambian; else costosIguales">Cambia el costo de {{ costosQueCambian }} producto(s), porque el archivo trae otro costo de su proveedor principal.</b>
+            <ng-template #costosIguales>El costo de los productos no cambia.</ng-template>
           </p>
         </div>
         <div class="kc-head__acciones">
@@ -79,6 +81,13 @@
       <label class="kc-campo">
         <span>Categoría</span>
         <input type="text" [(ngModel)]="categoria" (keyup.enter)="buscar()" placeholder="Todas" />
+      </label>
+      <label class="kc-campo">
+        <span>Marca</span>
+        <select class="kc-select" [(ngModel)]="marca" (change)="buscar()">
+          <option value="">Todas</option>
+          <option *ngFor="let m of marcas" [value]="m">{{ enTitulo(m) }}</option>
+        </select>
       </label>
       <label class="kc-campo">
         <span>Estado</span>
@@ -154,7 +163,8 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let fila of filas" [class.is-inactiva]="!fila.activo">
+            <ng-container *ngFor="let fila of filas; trackBy: porProducto">
+            <tr [class.is-inactiva]="!fila.activo">
               <td class="pp-col-check">
                 <input type="checkbox" [checked]="seleccion.has(fila.productoId)" (change)="alternar(fila)" [attr.aria-label]="'Elegir ' + (fila.nombre || fila.referencia)" />
               </td>
@@ -169,6 +179,7 @@
                   {{ fila.principal.proveedorNombre }}
                   <button class="pp-x" (click)="quitar(fila, fila.principal)" [disabled]="trabajando" title="Quitar" aria-label="Quitar proveedor">×</button>
                 </span>
+                <small class="pp-costo" *ngIf="puedeVerCostos && fila.principal?.costoCompra">{{ fila.principal?.costoCompra | copMoneda }} sin IVA</small>
                 <ng-template #sinPrincipal><span class="kc-pill kc-pill--warn">Sin proveedor</span></ng-template>
               </td>
               <td>
@@ -191,16 +202,25 @@
                   <button class="kc-btn kc-btn--ghost kc-btn--mini" (click)="agregandoEn = null">×</button>
                 </ng-container>
                 <ng-template #botonAgregar>
+                  <button class="kc-btn kc-btn--ghost kc-btn--mini" *ngIf="fila.principal" (click)="comparar(fila)" [attr.aria-expanded]="comparando === fila.productoId">
+                    {{ comparando === fila.productoId ? 'Cerrar' : (fila.secundarios.length ? 'Comparar' : 'Condiciones') }}
+                  </button>
                   <button class="kc-btn kc-btn--ghost kc-btn--mini" (click)="abrirAgregar(fila)" [disabled]="trabajando">
                     <i class="pi pi-plus"></i> Proveedor
                   </button>
                 </ng-template>
               </td>
             </tr>
+            <tr class="pp-comparacion" *ngIf="comparando === fila.productoId">
+              <td colspan="5">
+                <app-proveedores-del-producto [productoId]="fila.productoId" [editable]="true" [refresco]="fila" (cambio)="cargar()"></app-proveedores-del-producto>
+              </td>
+            </tr>
+            </ng-container>
           </tbody>
         </table>
       </div>
-      <p class="pp-nota">El primer proveedor que recibe un producto queda como principal. Cambiar el principal no cambia el costo del producto.</p>
+      <p class="pp-nota">El primer proveedor que recibe un producto queda como principal. Al cambiar el principal, Katuq pregunta si el costo del producto también cambia.</p>
     </section>
   </ng-container>
 </div>

@@ -18,6 +18,7 @@ import 'hammerjs';
 import 'mousetrap';
 import { ImagenProductoPipe } from '../../shared/pipes/imagen-producto.pipe';
 import { FotosUniformesComponent } from './fotos-uniformes/fotos-uniformes.component';
+import { ProveedoresDelProductoComponent } from '../compras/proveedores-del-producto/proveedores-del-producto.component';
 import { ImportarFotosReferenciaComponent } from './importar-fotos-referencia/importar-fotos-referencia.component';
 @NgModule({
   imports: [
@@ -26,6 +27,8 @@ import { ImportarFotosReferenciaComponent } from './importar-fotos-referencia/im
     FotosUniformesComponent,
     // Ticket 1425: importar fotos por la referencia del nombre del archivo.
     ImportarFotosReferenciaComponent,
+    // D-875: quién vende el producto, en su ficha.
+    ProveedoresDelProductoComponent,
     CommonModule,
     SharedModule,
     ProductosRoutingModule,

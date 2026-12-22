@@ -88,3 +88,10 @@
 
   .prv-plata { align-items: flex-start; min-width: 0; }
 }
+
+// Con «Ver productos» son tres botones: en celular pasan a otra línea en vez de desbordar.
+a.kc-btn { text-decoration: none; letter-spacing: normal; white-space: nowrap; }
+@media (max-width: 640px) {
+  .kc-row__fin { flex-wrap: wrap; }
+  .kc-row__acciones { flex-wrap: wrap; }
+}

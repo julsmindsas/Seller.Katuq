@@ -109,8 +109,9 @@
               <span class="oc-desc">{{ linea.descripcion }}</span>
             </td>
             <td class="num"><input class="kc-input" type="number" min="1" [(ngModel)]="linea.cantidad" /></td>
-            <td class="num"><input class="kc-input" type="number" min="0" [(ngModel)]="linea.costoUnitario" /></td>
-            <td class="num"><input class="kc-input kc-input--corto" type="number" min="0" max="100" [(ngModel)]="linea.ivaPct" /></td>
+            <td class="num"><input class="kc-input" type="number" min="0" [(ngModel)]="linea.costoUnitario" (ngModelChange)="escritoAMano(linea)" />
+              <small class="oc-desc" *ngIf="linea.delProveedor">Costo de este proveedor</small></td>
+            <td class="num"><input class="kc-input kc-input--corto" type="number" min="0" max="100" [(ngModel)]="linea.ivaPct" (ngModelChange)="escritoAMano(linea)" /></td>
             <td class="num">{{ (linea.cantidad * linea.costoUnitario) | copMoneda }}</td>
             <td class="num">
               <button class="oc-quitar" (click)="quitarLinea(linea.productoId)"><i class="pi pi-times"></i></button>

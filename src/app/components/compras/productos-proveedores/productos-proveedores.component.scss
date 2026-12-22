@@ -125,6 +125,9 @@
 .pp-vacio { color: $kc-muted; }
 .pp-select { min-width: 140px; }
 
+.pp-costo { display: block; margin-top: 4px; font-size: 11.5px; color: $kc-muted; }
+.pp-comparacion > td { background: $kc-surface; }
+
 .pp-nota { margin: 12px 0 0; font-size: 11.5px; color: $kc-muted; }
 
 .pp-import {
@@ -147,7 +150,18 @@
 .pp-error { display: block; margin-top: 3px; color: $kc-danger; font-size: 11px; }
 .pp-rojo { color: $kc-danger; }
 
+.pp-col-accion .kc-btn { vertical-align: middle; margin-left: 4px; }
+
+// En celular cada producto es una tarjeta: sin esto «Comparar» quedaba fuera de la pantalla.
 @media (max-width: 640px) {
-  .pp-col-accion { white-space: normal; }
-  .pp-producto { min-width: 140px; }
+  .pp-tabla {
+    &, > tbody, > tbody > tr, > tbody > tr > td { display: block; width: auto; }
+    > thead { display: none; }
+    > tbody > tr { position: relative; padding: 10px 0; border-bottom: 1px solid $kc-line; }
+    > tbody > tr > td { border: 0; padding: 4px 0; }
+    > tbody > tr > td.pp-col-check { position: absolute; top: 12px; left: 0; }
+    > tbody > tr > td.pp-producto { padding-left: 28px; }
+  }
+  .pp-prov { white-space: normal; }
+  .pp-col-accion { white-space: normal; text-align: left; .kc-btn { margin: 4px 6px 0 0; } }
 }
