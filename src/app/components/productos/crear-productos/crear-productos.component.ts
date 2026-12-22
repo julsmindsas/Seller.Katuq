@@ -75,7 +75,9 @@ import {
 } from "../../../shared/services/productos/photo-quality";
 import { CdkDragDrop, moveItemInArray } from "@angular/cdk/drag-drop";
 import { duracionDeVideo, MAX_VIDEOS_PRODUCTO, NOMBRE_PROVEEDOR, reconocerVideo, TIPOS_VIDEO_ARCHIVO, VideoProducto } from "../../../shared/utils/videos-producto";
-import { confirmarEscalasNoMasBaratas } from "../../../shared/utils/escalas-volumen";
+import {
+  baseSinIva, cambiarModoEscala, confirmarEscalasNoMasBaratas, enlazarModoEscala, limpiarEscalasParaGuardar, ModoEscala, recalcularFilasPorcentaje, tarifaIva,
+} from "../../../shared/utils/escalas-volumen";
 // D-495: pestaña «Especificaciones» (bandera categoryAttributes).
 import { EspecificacionesProductoComponent, ResultadoEspecificaciones } from "./especificaciones-producto/especificaciones-producto.component";
 import {
@@ -1651,6 +1653,37 @@ export class CrearProductosComponent implements OnInit, OnChanges, OnDestroy {
     return variablesForm.controls[index]["controls"];
   }
 
+  /** Ticket 1407: base del producto tal como está en la pantalla (la misma cuenta del servidor). */
+  private get baseEscalas(): { sinIva: number; tarifa: number } {
+    const v = this.precio?.getRawValue?.() || {};
+    return { sinIva: baseSinIva(v), tarifa: tarifaIva(v.precioUnitarioIva) };
+  }
+
+  /** El selector «Precio fijo / % de descuento» solo se ofrece con la función encendida, o si ya hay escalas en %. */
+  get puedeElegirModoEscala(): boolean {
+    const filas = ((this.precio?.get("preciosVolumen") as FormArray)?.controls) || [];
+    return this.features.isEnabled("preciosVolumenPorcentaje") || filas.some((f) => f.get("modo")?.value === "porcentaje");
+  }
+
+  avisoConversionEscala = "";
+
+  alCambiarModoEscala(indice: number, modo: ModoEscala): void {
+    const fila = (this.precio.get("preciosVolumen") as FormArray).at(indice);
+    const r = cambiarModoEscala(fila, modo, this.baseEscalas);
+    this.avisoConversionEscala = modo === "porcentaje" && !r.exacto
+      ? "El porcentaje no reproduce el precio fijo al centavo: revisa el precio que quedó en la fila antes de guardar."
+      : "";
+  }
+
+  /** El `precio` del formulario listo para guardar: recalcula las escalas en % con la base de la pantalla y no manda porcentaje en las fijas. */
+  private precioParaGuardar(): any {
+    const filas = (this.precio.get("preciosVolumen") as FormArray).controls;
+    recalcularFilasPorcentaje(filas);
+    const valor = { ...this.precio.value };
+    if (Array.isArray(valor.preciosVolumen)) valor.preciosVolumen = limpiarEscalasParaGuardar(valor.preciosVolumen);
+    return valor;
+  }
+
   crearPreciosPorVolumen(): FormGroup {
     const fbSub = this.fb.group({
       numeroUnidadesInicial: [0, [Validators.required]],
@@ -1777,6 +1810,9 @@ export class CrearProductosComponent implements OnInit, OnChanges, OnDestroy {
           fbSub.get("numeroUnidadesInicial").setErrors(null);
         }
       });
+
+    // Ticket 1407: modo «Precio fijo» / «% de descuento» y su cálculo en vivo (con la base que hay en pantalla).
+    enlazarModoEscala(fbSub, this.fb, () => this.baseEscalas);
 
     return fbSub;
   }
@@ -2144,7 +2180,7 @@ export class CrearProductosComponent implements OnInit, OnChanges, OnDestroy {
     this.formGeneral.controls["crearProducto"].setValue(
       this.crearProducto.value,
     );
-    this.formGeneral.controls["precio"].setValue(this.precio.value);
+    this.formGeneral.controls["precio"].setValue(this.precioParaGuardar());
     this.formGeneral.controls["dimensiones"].setValue(this.Dimensiones.value);
     this.formGeneral.controls["disponibilidad"].setValue(
       this.disponibilidad.value,
@@ -2298,7 +2334,7 @@ export class CrearProductosComponent implements OnInit, OnChanges, OnDestroy {
     this.formGeneral.controls["crearProducto"].setValue(
       this.crearProducto.value,
     );
-    this.formGeneral.controls["precio"].setValue(this.precio.value);
+    this.formGeneral.controls["precio"].setValue(this.precioParaGuardar());
     this.formGeneral.controls["dimensiones"].setValue(this.Dimensiones.value);
     this.formGeneral.controls["disponibilidad"].setValue(
       this.disponibilidad.value,
@@ -2724,7 +2760,7 @@ export class CrearProductosComponent implements OnInit, OnChanges, OnDestroy {
     this.formGeneral.controls["crearProducto"].setValue(
       this.crearProducto.value,
     );
-    this.formGeneral.controls["precio"].setValue(this.precio.value);
+    this.formGeneral.controls["precio"].setValue(this.precioParaGuardar());
     this.formGeneral.controls["dimensiones"].setValue(this.Dimensiones.value);
     this.formGeneral.controls["disponibilidad"].setValue(
       this.disponibilidad.value,
@@ -2880,6 +2916,9 @@ export class CrearProductosComponent implements OnInit, OnChanges, OnDestroy {
         valorUnitarioPorVolumenIva: precio.valorUnitarioPorVolumenIva,
         valorIVAPorVolumen: precio.valorIVAPorVolumen,
         valorUnitarioPorVolumenConIVA: precio.valorUnitarioPorVolumenConIVA,
+        // Ticket 1407: sin esto, editar un producto con escalas en % las convertiría en fijas al guardar.
+        modo: index > 0 && precio.modo === "porcentaje" ? "porcentaje" : "fijo",
+        descuentoVolumenPct: index > 0 && precio.modo === "porcentaje" ? precio.descuentoVolumenPct : null,
       }, { emitEvent: false });
       
       // Si es la primera fila, deshabilitar los campos de cantidad
@@ -3483,6 +3522,9 @@ export class CrearProductosComponent implements OnInit, OnChanges, OnDestroy {
         valorUnitarioPorVolumenIva: precio.valorUnitarioPorVolumenIva,
         valorIVAPorVolumen: precio.valorIVAPorVolumen,
         valorUnitarioPorVolumenConIVA: precio.valorUnitarioPorVolumenConIVA,
+        // Ticket 1407: sin esto, editar un producto con escalas en % las convertiría en fijas al guardar.
+        modo: index > 0 && precio.modo === "porcentaje" ? "porcentaje" : "fijo",
+        descuentoVolumenPct: index > 0 && precio.modo === "porcentaje" ? precio.descuentoVolumenPct : null,
       }, { emitEvent: false });
       
       // Si es la primera fila, deshabilitar los campos de cantidad

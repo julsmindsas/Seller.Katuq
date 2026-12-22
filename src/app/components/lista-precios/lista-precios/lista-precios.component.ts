@@ -743,7 +743,9 @@ export class ListaPreciosComponent implements OnInit, OnDestroy {
     const desde = Number(rango?.numeroUnidadesInicial) || 0;
     const hasta = Number(rango?.numeroUnidadesLimite) || 0;
     const precio = Number(rango?.valorUnitarioPorVolumenConIVA) || 0;
-    const valor = `$${precio.toLocaleString('es-CO', { maximumFractionDigits: 0 })} c/u`;
+    // Ticket 1407: una escala en % dice cuánto descuenta sobre el precio base.
+    const dto = rango?.modo === 'porcentaje' ? ` (${String(Number(rango?.descuentoVolumenPct) || 0).replace('.', ',')} % dto.)` : '';
+    const valor = `$${precio.toLocaleString('es-CO', { maximumFractionDigits: 0 })} c/u${dto}`;
 
     if (!hasta || hasta < desde) return `${desde} uds o más: ${valor}`;
     if (hasta === desde) return `${desde} uds: ${valor}`;
@@ -826,13 +828,14 @@ export class ListaPreciosComponent implements OnInit, OnDestroy {
     // producto y se cambia en "Precio unitario". Antes empezaba en 1 e inducía a
     // pisar ese precio, que al vender le gana al unitario.
     const rows = [
-      ['REFERENCIA', 'PRODUCTO', 'DESDE', 'HASTA', 'PRECIO SIN IVA', '% IVA'],
-      ['REF-001', 'Ejemplo (columna informativa, no se importa)', 2, 9, 15000, 19],
-      ['REF-001', '', 10, 49, 13500, 19],
-      ['REF-001', '', 50, 0, 12000, 19],
+      ['REFERENCIA', 'PRODUCTO', 'DESDE', 'HASTA', 'PRECIO SIN IVA', '% IVA', '% DESCUENTO'],
+      ['REF-001', 'Ejemplo (columna informativa, no se importa)', 2, 9, 15000, 19, ''],
+      ['REF-001', '', 10, 49, 13500, 19, ''],
+      // Con % DESCUENTO la escala se calcula sobre el precio base (deja PRECIO SIN IVA vacío; hace falta la función encendida).
+      ['REF-002', '', 50, 0, '', 19, 10],
     ];
     const ws = XLSX.utils.aoa_to_sheet(rows);
-    ws['!cols'] = [{ wch: 20 }, { wch: 40 }, { wch: 10 }, { wch: 10 }, { wch: 16 }, { wch: 10 }];
+    ws['!cols'] = [{ wch: 20 }, { wch: 40 }, { wch: 10 }, { wch: 10 }, { wch: 16 }, { wch: 10 }, { wch: 14 }];
 
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Precio Volumen');
@@ -1040,7 +1043,7 @@ export class ListaPreciosComponent implements OnInit, OnDestroy {
   }
 
   private generarExcelVolumen(productos: Producto[]): XLSX.WorkBook {
-    const headers = ['REFERENCIA', 'PRODUCTO', 'PRECIO BASE', 'DESDE', 'HASTA', 'PRECIO SIN IVA', '% IVA', 'PRECIO CON IVA'];
+    const headers = ['REFERENCIA', 'PRODUCTO', 'PRECIO BASE', 'DESDE', 'HASTA', 'PRECIO SIN IVA', '% IVA', 'PRECIO CON IVA', '% DESCUENTO'];
     const rows: any[][] = [headers];
 
     productos.forEach(p => {
@@ -1050,7 +1053,7 @@ export class ListaPreciosComponent implements OnInit, OnDestroy {
       const rangos = p.precio?.preciosVolumen || [];
 
       if (rangos.length === 0) {
-        rows.push([ref, titulo, precioBase, '', '', '', '', '']);
+        rows.push([ref, titulo, precioBase, '', '', '', '', '', '']);
       } else {
         rangos.forEach((rango: any, i: number) => {
           rows.push([
@@ -1058,14 +1061,15 @@ export class ListaPreciosComponent implements OnInit, OnDestroy {
             rango.numeroUnidadesInicial || '', rango.numeroUnidadesLimite || '',
             rango.valorUnitarioPorVolumenSinIVA || 0,
             (rango.valorIVAPorVolumen || 0) + '%',
-            rango.valorUnitarioPorVolumenConIVA || 0
+            rango.valorUnitarioPorVolumenConIVA || 0,
+            rango.modo === 'porcentaje' ? (Number(rango.descuentoVolumenPct) || 0) : ''
           ]);
         });
       }
     });
 
     const ws = XLSX.utils.aoa_to_sheet(rows);
-    ws['!cols'] = [{ wch: 20 }, { wch: 35 }, { wch: 15 }, { wch: 10 }, { wch: 10 }, { wch: 18 }, { wch: 10 }, { wch: 18 }];
+    ws['!cols'] = [{ wch: 20 }, { wch: 35 }, { wch: 15 }, { wch: 10 }, { wch: 10 }, { wch: 18 }, { wch: 10 }, { wch: 18 }, { wch: 14 }];
 
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Precio Volumen');
@@ -1269,6 +1273,7 @@ export class ListaPreciosComponent implements OnInit, OnDestroy {
   async procesarImportacionVolumen(datos: any[]) {
     const porReferencia = new Map<string, any[]>();
     let filasIgnoradas = 0;
+    let hayDescuentoEnArchivo = false;
     let ultimaReferencia = '';
 
     datos.forEach((row: any) => {
@@ -1282,7 +1287,11 @@ export class ListaPreciosComponent implements OnInit, OnDestroy {
       const desde = this.numeroDeCelda(this.buscarColumnaExcel(row, 'DESDE'));
       const hasta = this.numeroDeCelda(this.buscarColumnaExcel(row, 'HASTA'));
       const precioSinIva = this.numeroDeCelda(this.buscarColumnaExcel(row, 'PRECIO SIN IVA'));
-      if (!Number.isFinite(precioSinIva) || precioSinIva < 0 || !Number.isFinite(desde)) {
+      // Ticket 1407: con «% DESCUENTO» la escala se calcula sobre el precio base; el precio sin IVA ya no hace falta.
+      const descuento = this.numeroDeCelda(this.buscarColumnaExcel(row, '% DESCUENTO'));
+      const enPorcentaje = Number.isFinite(descuento);
+      if (enPorcentaje) hayDescuentoEnArchivo = true;
+      if (!Number.isFinite(desde) || (enPorcentaje ? (descuento < 0 || descuento > 100) : (!Number.isFinite(precioSinIva) || precioSinIva < 0))) {
         filasIgnoradas++;
         return;
       }
@@ -1293,7 +1302,7 @@ export class ListaPreciosComponent implements OnInit, OnDestroy {
       rangos.push({
         desde,
         hasta: Number.isFinite(hasta) ? hasta : 0,
-        precioSinIva,
+        ...(enPorcentaje ? { modo: 'porcentaje', descuentoPct: descuento } : { precioSinIva }),
         porcentajeIva: Number.isFinite(iva) ? iva : null
       });
       porReferencia.set(referencia, rangos);
@@ -1312,6 +1321,7 @@ export class ListaPreciosComponent implements OnInit, OnDestroy {
       html: `
         <p><strong>${totalRangos} rango(s)</strong> para <strong>${items.length} referencia(s)</strong>.</p>
         <p class="text-danger"><small><strong>Ojo:</strong> los rangos del Excel <strong>reemplazan</strong> los que tenga cada producto hoy.</small></p>
+        ${hayDescuentoEnArchivo ? '' : `<p class="text-muted"><small>Sin la columna <strong>% DESCUENTO</strong>, todos los rangos quedan como precio fijo y reemplazan los porcentajes que el producto tenga hoy.</small></p>`}
         ${filasIgnoradas > 0 ? `<p class="text-muted"><small>${filasIgnoradas} fila(s) ignorada(s).</small></p>` : ''}
       `,
       icon: 'warning',

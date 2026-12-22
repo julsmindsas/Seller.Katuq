@@ -199,6 +199,7 @@ const ASPECTOS: Record<string, AspectoEvento> = {
   payment_verified: { icono: 'pi pi-check-circle', tono: 'exito' },
   order_deleted: { icono: 'pi pi-trash', tono: 'peligro' },
   line_price_corrected: { icono: 'pi pi-tag', tono: 'alerta' },
+  price_list_changed: { icono: 'pi pi-tags', tono: 'alerta' },
   order_note_added: { icono: 'pi pi-comment', tono: 'neutro' },
   order_note_edited: { icono: 'pi pi-pencil', tono: 'neutro' },
   delivery_notes_changed: { icono: 'pi pi-comment', tono: 'neutro' },

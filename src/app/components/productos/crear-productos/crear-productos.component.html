@@ -494,6 +494,7 @@
 											<tr>
 												<th scope="col">Numero de unidades Inicial</th>
 												<th scope="col"> Numero limite de Unidades</th>
+												<th scope="col" *ngIf="puedeElegirModoEscala">Tipo de precio</th>
 												<th scope="col">Precio Unitario (sin IVA)</th>
 												<th scope="col">Porcentaje IVA</th>
 												<th scope="col">Valor IVA</th>
@@ -536,9 +537,22 @@
 															campo es requerido</small>
 													</div>
 												</td>
+												<td *ngIf="puedeElegirModoEscala">
+													<select class="form-control" [disabled]="i === 0"
+														[value]="item.get('modo').value" (change)="alCambiarModoEscala(i, $any($event.target).value)">
+														<option value="fijo">Precio fijo</option>
+														<option value="porcentaje">% de descuento</option>
+													</select>
+													<div class="input-group mt-1" *ngIf="item.get('modo').value === 'porcentaje'">
+														<input class="form-control" type="number" min="0" max="100" step="0.01"
+															formControlName="descuentoVolumenPct" placeholder="0">
+														<span class="input-group-text">%</span>
+													</div>
+												</td>
 												<td><input class="form-control"
 														formControlName="valorUnitarioPorVolumenSinIVA"
-														style="align-items: center;" type="number" placeholder="$">
+														style="align-items: center;" type="number" placeholder="$"
+														[readonly]="item.get('modo').value === 'porcentaje'">
 												</td>
 												<td><select class="form-control" formControlName="valorIVAPorVolumen"
 														style="align-items: center;">
@@ -568,6 +582,7 @@
 										</tbody>
 									</table>
 								</div>
+								<div class="alert alert-warning mt-2" *ngIf="avisoConversionEscala"><small>{{ avisoConversionEscala }}</small></div>
 							</form>
 						</p-tabPanel>
 						<p-tabPanel header="Dimensiones">

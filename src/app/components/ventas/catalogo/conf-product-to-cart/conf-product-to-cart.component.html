@@ -97,7 +97,7 @@
                                                 <tr *ngFor="let item of producto.precio.preciosVolumen">
                                                     <td>{{item.numeroUnidadesInicial}} UND</td>
                                                     <td>{{item.numeroUnidadesLimite}} UND</td>
-                                                    <td>{{item.valorUnitarioPorVolumenConIVA | currency}}</td>
+                                                    <td>{{item.valorUnitarioPorVolumenConIVA | currency}}<small class="text-muted d-block" *ngIf="item.modo === 'porcentaje'">{{ item.descuentoVolumenPct }} % dto.</small></td>
                                                 </tr>
                                             </tbody>
                                         </table>

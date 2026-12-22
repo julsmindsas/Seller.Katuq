@@ -1,0 +1,149 @@
+<!-- Corregir precio (ticket 1355) y Cambiar tipo de precio (ticket 1356). Clases con prefijo ajt- (ninguna lleva «p-»: AGENTS.md, trampas de CSS global). -->
+<div class="ajt-modal" role="dialog" aria-labelledby="ajt-titulo">
+  <header class="ajt-cabeza">
+    <div class="ajt-titulos">
+      <span class="ajt-eyebrow">Pedido {{ numeroPedido ? '#' + numeroPedido : '' }}</span>
+      <h2 id="ajt-titulo" class="ajt-titulo">{{ titulo }}</h2>
+    </div>
+    <button type="button" class="ajt-cerrar-x" aria-label="Cerrar" [disabled]="guardando" (click)="cerrar()">
+      <span class="ajt-x" aria-hidden="true">&times;</span>
+    </button>
+  </header>
+
+  <div class="ajt-cuerpo">
+    <div class="ajt-estado" *ngIf="cargando" role="status"><span class="ajt-estado-texto">Revisando el pedido…</span></div>
+    <div class="ajt-aviso ajt-aviso--error" role="alert" *ngIf="errorCarga"><span class="ajt-aviso-texto">{{ errorCarga }}</span></div>
+
+    <div class="ajt-vacio" *ngIf="!cargando && !errorCarga && !disponible" role="status">
+      <i class="pi pi-lock ajt-vacio-icono" aria-hidden="true"></i>
+      <span class="ajt-vacio-titulo">No se puede hacer en este pedido</span>
+      <span class="ajt-vacio-texto">{{ motivoNoDisponible }}</span>
+    </div>
+
+    <ng-container *ngIf="!cargando && disponible">
+      <!-- ── Corregir precio ── -->
+      <ng-container *ngIf="modo === 'linePrice'">
+        <span class="ajt-etiqueta">Producto</span>
+        <ul class="ajt-lista">
+          <li *ngFor="let l of lineasElegibles; trackBy: trackIndice">
+            <button type="button" class="ajt-fila" [class.ajt-fila--sel]="lineaElegida?.index === l.index" (click)="alElegirLinea(l)">
+              <span class="ajt-fila-texto">
+                <span class="ajt-nombre">{{ nombreLinea(l.index) }}</span>
+                <span class="ajt-doc">{{ l.quantity }} × {{ formatoPesos(l.unitPriceWithoutTax) }} sin IVA · IVA {{ l.rate }}%</span>
+              </span>
+            </button>
+          </li>
+        </ul>
+        <ng-container *ngIf="lineaElegida">
+          <label class="ajt-etiqueta" for="ajt-precio">Precio nuevo por unidad, sin IVA</label>
+          <input id="ajt-precio" class="ajt-campo" type="number" min="0" step="any" inputmode="decimal"
+                 [value]="precioNuevo ?? ''" (input)="alEscribirPrecio($any($event.target).value)">
+          <span class="ajt-ayuda">Hoy: {{ formatoPesos(lineaElegida.unitPriceWithoutTax) }} sin IVA. El IVA y el total los calcula el sistema.</span>
+        </ng-container>
+      </ng-container>
+
+      <!-- ── Cambiar tipo de precio ── -->
+      <ng-container *ngIf="modo === 'priceList'">
+        <div class="ajt-cambio">
+          <div class="ajt-cambio-lado"><span class="ajt-etiqueta">Hoy</span><span class="ajt-nombre">{{ listaActual }}</span></div>
+          <span class="ajt-flecha" aria-hidden="true">→</span>
+          <div class="ajt-cambio-lado ajt-cambio-lado--nuevo"><span class="ajt-etiqueta">Nuevo</span>
+            <span class="ajt-nombre">{{ listaElegida?.nombre || 'Elige una lista' }}</span></div>
+        </div>
+        <label class="ajt-etiqueta" for="ajt-lista">Lista de precios</label>
+        <select id="ajt-lista" class="ajt-campo" [value]="listaElegida?.id || ''" (change)="alElegirLista($any($event.target).value)">
+          <option value="" disabled>Elige una lista</option>
+          <option *ngFor="let l of listasOtras" [value]="l.id">{{ l.nombre }}</option>
+        </select>
+        <label class="ajt-confirma" *ngIf="opciones?.capabilities?.updateCustomerType">
+          <input type="checkbox" [checked]="actualizarFicha" (change)="alCambiarFicha($any($event.target).checked)">
+          <span class="ajt-confirma-texto">Actualizar también el tipo de precio en la ficha del cliente</span>
+        </label>
+      </ng-container>
+
+      <label class="ajt-etiqueta" for="ajt-motivo">Motivo (obligatorio)</label>
+      <textarea id="ajt-motivo" class="ajt-campo ajt-campo--area" rows="2" [attr.maxlength]="maxMotivo" [(ngModel)]="motivo"
+                (ngModelChange)="alEscribirMotivo()"
+                placeholder="{{ modo === 'linePrice' ? 'Por ejemplo: se pactó otro precio con el cliente' : 'Por ejemplo: el cliente es mayorista' }}"></textarea>
+      <span class="ajt-ayuda">Queda en el historial del pedido junto con quién lo hizo.</span>
+
+      <div class="ajt-aviso ajt-aviso--error" role="alert" *ngIf="errorVista"><span class="ajt-aviso-texto">{{ errorVista }}</span></div>
+
+      <!-- ── Antes y después (todo viene del servidor) ── -->
+      <ng-container *ngIf="vista">
+        <div class="ajt-aviso ajt-aviso--alerta" role="status" *ngIf="!vistaVigente">
+          <span class="ajt-aviso-texto">Cambiaste algo después de revisar. Pulsa «Revisar cambios» otra vez.</span>
+        </div>
+
+        <div class="ajt-aviso ajt-aviso--error" role="alert" *ngFor="let b of bloqueos; trackBy: trackBloqueo">
+          <span class="ajt-aviso-titulo">No se puede aplicar</span>
+          <span class="ajt-aviso-texto">{{ b.message }}</span>
+        </div>
+
+        <!-- Decisiones por producto sin precio en la lista nueva -->
+        <ng-container *ngIf="modo === 'priceList' && vista.listLines">
+          <div class="ajt-decide" *ngFor="let l of vista.listLines; trackBy: trackIndice">
+            <ng-container *ngIf="l.needsDecision || eleccion(l.index).accion === 'manual' || (!l.hasListPrice && eleccion(l.index).accion)">
+              <span class="ajt-nombre">{{ nombreLinea(l.index) }}</span>
+              <span class="ajt-ayuda">No tiene precio en la lista nueva. ¿Qué hacemos?</span>
+              <div class="ajt-opciones">
+                <button type="button" class="ajt-btn ajt-btn--sec" [class.ajt-btn--on]="eleccion(l.index).accion === 'keepCurrent'" (click)="elegirAccion(l.index, 'keepCurrent')">Conservar el precio actual</button>
+                <button type="button" class="ajt-btn ajt-btn--sec" *ngIf="l.canManual" [class.ajt-btn--on]="eleccion(l.index).accion === 'manual'" (click)="elegirAccion(l.index, 'manual')">Escribir un precio</button>
+              </div>
+              <input *ngIf="eleccion(l.index).accion === 'manual'" class="ajt-campo" type="number" min="0" step="any" placeholder="Precio por unidad, sin IVA"
+                     [value]="eleccion(l.index).precio ?? ''" (input)="escribirPrecioLinea(l.index, $any($event.target).value)">
+            </ng-container>
+            <ng-container *ngIf="!l.needsDecision && l.hasListPrice && l.action === 'preserveManual' && eleccion(l.index).accion !== 'applyList'">
+              <span class="ajt-nombre">{{ nombreLinea(l.index) }}</span>
+              <span class="ajt-ayuda">Tenía un precio escrito a mano y se conserva.</span>
+              <label class="ajt-confirma">
+                <input type="checkbox" [checked]="false" (change)="usarListaEnManual(l.index, $any($event.target).checked)">
+                <span class="ajt-confirma-texto">Usar el precio de la lista nueva en este producto</span>
+              </label>
+            </ng-container>
+          </div>
+        </ng-container>
+
+        <div class="ajt-tabla" role="table" aria-label="Línea por línea">
+          <div class="ajt-tr ajt-tr--cab" role="row">
+            <span class="ajt-th" role="columnheader">Producto</span><span class="ajt-th ajt-num" role="columnheader">Antes</span><span class="ajt-th ajt-num" role="columnheader">Después</span>
+          </div>
+          <div class="ajt-tr" role="row" *ngFor="let l of vista.lines; let i = index; trackBy: trackLinea">
+            <span class="ajt-td" role="cell">
+              <span class="ajt-nombre">{{ nombreLinea(i) }}</span>
+              <span class="ajt-doc" *ngIf="modo === 'priceList' && vista.listLines && vista.listLines[i]">{{ textoAccion(vista.listLines[i].action, vista.listLines[i].hasListPrice) }}</span>
+            </span>
+            <span class="ajt-td ajt-num" role="cell">{{ formatoPesos(l.before.total) }}<span class="ajt-doc">{{ formatoPesos(l.before.unitPriceWithoutTax) }} c/u sin IVA</span></span>
+            <span class="ajt-td ajt-num ajt-num--nuevo" role="cell">{{ formatoPesos(l.after.total) }}<span class="ajt-doc">{{ formatoPesos(l.after.unitPriceWithoutTax) }} c/u sin IVA</span></span>
+          </div>
+        </div>
+
+        <div class="ajt-tabla" role="table" aria-label="Totales del pedido">
+          <div class="ajt-tr ajt-tr--cab" role="row">
+            <span class="ajt-th" role="columnheader">Pedido</span><span class="ajt-th ajt-num" role="columnheader">Antes</span><span class="ajt-th ajt-num" role="columnheader">Después</span>
+          </div>
+          <div class="ajt-tr" role="row"><span class="ajt-td" role="cell">Valor de los productos</span><span class="ajt-td ajt-num" role="cell">{{ formatoPesos(vista.before.productsGross) }}</span><span class="ajt-td ajt-num ajt-num--nuevo" role="cell">{{ formatoPesos(vista.after.productsGross) }}</span></div>
+          <div class="ajt-tr" role="row"><span class="ajt-td" role="cell">Descuentos</span><span class="ajt-td ajt-num" role="cell">{{ formatoPesos(vista.before.discount) }}</span><span class="ajt-td ajt-num ajt-num--nuevo" role="cell">{{ formatoPesos(vista.after.discount) }}</span></div>
+          <div class="ajt-tr" role="row"><span class="ajt-td" role="cell">Domicilio</span><span class="ajt-td ajt-num" role="cell">{{ formatoPesos(vista.before.shipping) }}</span><span class="ajt-td ajt-num ajt-num--nuevo" role="cell">{{ formatoPesos(vista.after.shipping) }}</span></div>
+          <div class="ajt-tr" role="row"><span class="ajt-td" role="cell">IVA</span><span class="ajt-td ajt-num" role="cell">{{ formatoPesos(vista.before.tax) }}</span><span class="ajt-td ajt-num ajt-num--nuevo" role="cell">{{ formatoPesos(vista.after.tax) }}</span></div>
+          <div class="ajt-tr ajt-tr--total" role="row"><span class="ajt-td" role="cell">Total</span><span class="ajt-td ajt-num" role="cell">{{ formatoPesos(vista.before.orderTotal) }}</span><span class="ajt-td ajt-num ajt-num--nuevo" role="cell">{{ formatoPesos(vista.after.orderTotal) }}</span></div>
+          <div class="ajt-tr" role="row"><span class="ajt-td" role="cell">Pagado</span><span class="ajt-td ajt-num" role="cell">{{ formatoPesos(vista.before.paid) }}</span><span class="ajt-td ajt-num ajt-num--nuevo" role="cell">{{ formatoPesos(vista.after.paid) }}</span></div>
+          <div class="ajt-tr" role="row"><span class="ajt-td" role="cell">Falta por pagar</span><span class="ajt-td ajt-num" role="cell">{{ formatoPesos(vista.before.amountDue) }}</span><span class="ajt-td ajt-num ajt-num--nuevo" role="cell">{{ formatoPesos(vista.after.amountDue) }}</span></div>
+        </div>
+        <span class="ajt-ayuda" *ngIf="modo === 'priceList' && vista.customer?.willUpdate">También se actualizará el tipo de precio en la ficha del cliente.</span>
+      </ng-container>
+
+      <div class="ajt-aviso ajt-aviso--error" role="alert" *ngIf="errorGuardar"><span class="ajt-aviso-texto">{{ errorGuardar }}</span></div>
+      <div class="ajt-estado" *ngIf="cargandoVista" role="status"><span class="ajt-estado-texto">Revisando el cambio…</span></div>
+    </ng-container>
+  </div>
+
+  <footer class="ajt-pie">
+    <span class="ajt-pie-espacio"></span>
+    <button type="button" class="ajt-btn ajt-btn--sec" [disabled]="guardando" (click)="cerrar()">Cancelar</button>
+    <button type="button" class="ajt-btn ajt-btn--sec" *ngIf="disponible" [disabled]="!puedeRevisar" (click)="revisar()">Revisar cambios</button>
+    <button type="button" class="ajt-btn ajt-btn--prim" *ngIf="disponible && vista" [disabled]="!puedeConfirmar" (click)="confirmar()">
+      {{ guardando ? 'Aplicando…' : (puedeReintentar ? 'Reintentar' : 'Confirmar cambio') }}
+    </button>
+  </footer>
+</div>

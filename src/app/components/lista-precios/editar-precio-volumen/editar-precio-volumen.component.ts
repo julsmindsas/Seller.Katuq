@@ -3,7 +3,10 @@ import { FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { MaestroService } from 'src/app/shared/services/maestros/maestro.service';
 import { Producto } from 'src/app/shared/models/productos/Producto';
-import { confirmarEscalasNoMasBaratas } from 'src/app/shared/utils/escalas-volumen';
+import { CompanyFeaturesService } from 'src/app/shared/services/company-features.service';
+import {
+  baseSinIva, cambiarModoEscala, confirmarEscalasNoMasBaratas, enlazarModoEscala, limpiarEscalasParaGuardar, ModoEscala, recalcularFilasPorcentaje, tarifaIva,
+} from 'src/app/shared/utils/escalas-volumen';
 
 @Component({
   selector: 'app-editar-precio-volumen',
@@ -20,8 +23,29 @@ export class EditarPrecioVolumenComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private service: MaestroService,
-    public activeModal: NgbActiveModal
+    public activeModal: NgbActiveModal,
+    private companyFeatures: CompanyFeaturesService
   ) {}
+
+  /** Aviso al pasar una escala fija a % cuando el porcentaje no reproduce el precio al centavo. */
+  avisoConversion = '';
+
+  /** Base del producto (la misma cuenta del servidor): las escalas en % se calculan sobre ella. */
+  private get baseActual(): { sinIva: number; tarifa: number } {
+    return { sinIva: baseSinIva(this.producto?.precio as any), tarifa: tarifaIva(this.producto?.precio?.precioUnitarioIva) };
+  }
+
+  /** El selector «Precio fijo / % de descuento» solo se ofrece con la función encendida en la empresa, o si ya hay escalas en %. */
+  get puedeElegirModo(): boolean {
+    return this.companyFeatures.isEnabled('preciosVolumenPorcentaje') || this.preciosVolumen.controls.some((f) => f.get('modo')?.value === 'porcentaje');
+  }
+
+  alCambiarModo(indice: number, modo: ModoEscala): void {
+    const r = cambiarModoEscala(this.preciosVolumen.at(indice), modo, this.baseActual);
+    this.avisoConversion = modo === 'porcentaje' && !r.exacto
+      ? 'El porcentaje no reproduce el precio fijo al centavo: revisa el precio que quedó en la fila antes de guardar.'
+      : '';
+  }
 
   ngOnInit(): void {
     this.inicializarFormulario();
@@ -67,7 +91,10 @@ export class EditarPrecioVolumenComponent implements OnInit {
           valorUnitarioPorVolumenSinIVA: precioSinIva,
           valorIVAPorVolumen: iva,
           valorUnitarioPorVolumenIva: esFilaBase ? valorIva : precio.valorUnitarioPorVolumenIva,
-          valorUnitarioPorVolumenConIVA: esFilaBase ? precioSinIva + valorIva : precio.valorUnitarioPorVolumenConIVA
+          valorUnitarioPorVolumenConIVA: esFilaBase ? precioSinIva + valorIva : precio.valorUnitarioPorVolumenConIVA,
+          // Ticket 1407: la fila base siempre es precio fijo (es el precio del producto); las demás conservan su modo.
+          modo: !esFilaBase && (precio as any).modo === 'porcentaje' ? 'porcentaje' : 'fijo',
+          descuentoVolumenPct: !esFilaBase && (precio as any).modo === 'porcentaje' ? (precio as any).descuentoVolumenPct : null
         }, { emitEvent: false });
 
         // Si es la primera fila, deshabilitar los campos de cantidad
@@ -147,6 +174,8 @@ export class EditarPrecioVolumenComponent implements OnInit {
       }
     });
 
+    // Ticket 1407: modo «Precio fijo» / «% de descuento» y su cálculo en vivo.
+    enlazarModoEscala(fbSub, this.fb, () => this.baseActual);
     return fbSub;
   }
 
@@ -197,10 +226,14 @@ export class EditarPrecioVolumenComponent implements OnInit {
         valorUnitarioPorVolumenSinIVA: parseFloat(item.get('valorUnitarioPorVolumenSinIVA').value) || 0,
         valorIVAPorVolumen: parseFloat(item.get('valorIVAPorVolumen').value) || 0,
         valorUnitarioPorVolumenIva: item.get('valorUnitarioPorVolumenIva').value || 0,
-        valorUnitarioPorVolumenConIVA: item.get('valorUnitarioPorVolumenConIVA').value || 0
+        valorUnitarioPorVolumenConIVA: item.get('valorUnitarioPorVolumenConIVA').value || 0,
+        ...(index > 0 && item.get('modo')?.value === 'porcentaje'
+          ? { modo: 'porcentaje', descuentoVolumenPct: Number(item.get('descuentoVolumenPct').value) || 0 }
+          : {})
       };
     });
 
+    recalcularFilasPorcentaje(this.preciosVolumen.controls); // con la base de la pantalla, por si cambió
     // Ticket 1407: aviso si una escala no es más barata que el precio unitario (no bloquea).
     if (!(await confirmarEscalasNoMasBaratas(preciosVolumenData, this.producto?.precio?.precioUnitarioSinIva))) {
       return;

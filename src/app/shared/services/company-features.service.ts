@@ -20,6 +20,8 @@ export const COMPANY_FEATURE_FLAGS = [
   'landingPrompt',
   'product3d',
   'pickingAlistamiento',
+  // Ticket 1407: escalas de precio por volumen en «% de descuento» sobre el precio base (gobierna solo la escritura; mismo nombre que el backend).
+  'preciosVolumenPorcentaje',
   // Opttia organiza los despachos y una persona aprueba, en En vivo (D-410).
   'despachosOpttia',
   // Rutero en el mapa de Envíos (openspec rutero-envios): armar rutas por cercanía, ajustarlas a mano y

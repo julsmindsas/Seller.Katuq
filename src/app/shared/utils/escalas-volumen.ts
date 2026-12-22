@@ -60,3 +60,5 @@ export async function confirmarEscalasNoMasBaratas(filas: any[], precioBaseSinIv
   });
   return !!r.isConfirmed;
 }
+
+export * from './escalas-porcentaje';

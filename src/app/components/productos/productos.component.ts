@@ -32,6 +32,7 @@ import { RutaDePlantilla, rutasParaPlantilla } from '../../shared/services/catal
 // Ticket 1733: filtro y columnas por proveedor de Compras (solo con la bandera `comprasV2`).
 import { InventarioService, Proveedor as ProveedorDeCompras } from '../../shared/services/inventarios/inventario.service';
 
+import { escalasVivas } from '../../shared/utils/escalas-porcentaje'; // ticket 1407
 const FILTROS_SESSION_KEY = 'productos_filtros';
 /** D-501: bandera por comercio de «Uniformar fotos» (nace apagada, D-385). */
 const BANDERA_FOTOS_UNIFORMES: CompanyFeatureFlag = 'productPhotoUniform';
@@ -2073,7 +2074,7 @@ export class ProductosComponent implements OnInit, OnDestroy {
     // calculados, y traerlos invitaría a editarlos a mano.
     const filasVolumen: any[] = [];
     source.forEach(row => {
-      const rangos = row.precio?.preciosVolumen;
+      const rangos = escalasVivas(row.precio); // ticket 1407
       if (!Array.isArray(rangos) || !rangos.length) return;
       const ref = row.identificacion?.referencia || '';
       rangos.forEach((r: any) => {

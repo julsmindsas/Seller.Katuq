@@ -47,6 +47,7 @@ import { CustomFieldsService, CustomFieldGroup, CustomFieldConfig } from "../../
 import { VentasService } from "../../../../shared/services/ventas/ventas.service";
 import { firstValueFrom } from "rxjs";
 import { aplicarPrecioDeLista } from '../../../../shared/utils/precio-por-tipo-cliente';
+import { escalasVivas } from '../../../../shared/utils/escalas-porcentaje'; // ticket 1407
 @Component({
   selector: "app-conf-product-to-cart",
   templateUrl: "./conf-product-to-cart.component.html",
@@ -577,10 +578,10 @@ export class ConfProductToCartComponent
     this.actualizarTodosLosInputsCantidad();
 
     if (
-      this.producto?.precio?.preciosVolumen &&
-      this.producto.precio.preciosVolumen.length > 0
+      escalasVivas(this.producto?.precio) &&
+      escalasVivas(this.producto.precio).length > 0
     ) {
-      let rangoActual = this.producto.precio.preciosVolumen.find(
+      let rangoActual = escalasVivas(this.producto.precio).find(
         (x) =>
           this.cantidad >= x.numeroUnidadesInicial &&
           this.cantidad <= x.numeroUnidadesLimite,
@@ -634,10 +635,10 @@ export class ConfProductToCartComponent
       this.actualizarTodosLosInputsCantidad();
 
       if (
-        this.producto?.precio?.preciosVolumen &&
-        this.producto.precio.preciosVolumen.length > 0
+        escalasVivas(this.producto?.precio) &&
+        escalasVivas(this.producto.precio).length > 0
       ) {
-        let rangoActual = this.producto.precio.preciosVolumen.find(
+        let rangoActual = escalasVivas(this.producto.precio).find(
           (x) =>
             this.cantidad >= x.numeroUnidadesInicial &&
             this.cantidad <= x.numeroUnidadesLimite,
@@ -3039,13 +3040,13 @@ export class ConfProductToCartComponent
 
     // Si no hay precio por categoría, usar lógica de precios por volumen
     if (
-      this.producto?.precio?.preciosVolumen &&
-      this.producto.precio.preciosVolumen.length > 0
+      escalasVivas(this.producto?.precio) &&
+      escalasVivas(this.producto.precio).length > 0
     ) {
       const cantidad = parseInt(
         this.cantidadControl?.nativeElement?.value || "0",
       );
-      const precioVolumen = this.producto.precio.preciosVolumen.find(
+      const precioVolumen = escalasVivas(this.producto.precio).find(
         (x) =>
           cantidad >= x.numeroUnidadesInicial &&
           cantidad <= x.numeroUnidadesLimite,

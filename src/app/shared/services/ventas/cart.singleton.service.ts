@@ -1,6 +1,7 @@
 import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { BehaviorSubject } from "rxjs";
+import { escalasVivas } from '../../utils/escalas-porcentaje'; // ticket 1407
 
 @Injectable({
   providedIn: "root",
@@ -72,8 +73,8 @@ export class CartSingletonService {
       titulo: productoCompra.producto?.crearProducto?.titulo || 'Producto sin nombre',
       cantidad: productoCompra.cantidad,
       precioUnitarioConIva: productoCompra.producto?.precio?.precioUnitarioConIva,
-      tienePreciosVolumen: !!(productoCompra.producto?.precio?.preciosVolumen?.length > 0),
-      preciosVolumen: productoCompra.producto?.precio?.preciosVolumen || [],
+      tienePreciosVolumen: !!(escalasVivas(productoCompra.producto?.precio)?.length > 0),
+      preciosVolumen: escalasVivas(productoCompra.producto?.precio) || [],
       configuracion: productoCompra.configuracion ? 'presente' : 'ausente'
     });
   }

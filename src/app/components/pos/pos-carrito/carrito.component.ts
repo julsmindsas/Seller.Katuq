@@ -4,6 +4,7 @@ import { VentasService } from "../../../shared/services/ventas/ventas.service";
 import Swal from "sweetalert2";
 import { POSPedido } from "../pos-modelo/pedido";
 import { ToastrService } from "ngx-toastr";
+import { escalasVivas } from '../../../shared/utils/escalas-porcentaje'; // ticket 1407
 @Component({
   selector: "app-carrito",
   templateUrl: "./carrito.component.html",
@@ -57,8 +58,8 @@ export class CarritoComponent implements OnInit {
         return acumulador2 + producto.precioTotalConIva;
       }, 0);
       let precioproducto = producto.producto?.precio?.precioUnitarioConIva;
-      if (producto.producto.precio.preciosVolumen.length > 0 ) {
-        const rangoActual = producto.producto.precio.preciosVolumen.find(x =>
+      if (escalasVivas(producto.producto.precio).length > 0 ) {
+        const rangoActual = escalasVivas(producto.producto.precio).find(x =>
           parseInt(producto.cantidad) >= x.numeroUnidadesInicial && parseInt(producto.cantidad) <= x.numeroUnidadesLimite
         );
         if (rangoActual) {
@@ -72,8 +73,8 @@ export class CarritoComponent implements OnInit {
   }
 
   checkPriceScale(itemCarrito: any) {
-    if (itemCarrito.producto.precio.preciosVolumen.length > 0) {
-      const rangoActual = itemCarrito.producto.precio.preciosVolumen.find(x =>
+    if (escalasVivas(itemCarrito.producto.precio).length > 0) {
+      const rangoActual = escalasVivas(itemCarrito.producto.precio).find(x =>
         parseInt(itemCarrito.cantidad) >= x.numeroUnidadesInicial && parseInt(itemCarrito.cantidad) <= x.numeroUnidadesLimite
       );
       if (rangoActual) {
@@ -98,8 +99,8 @@ export class CarritoComponent implements OnInit {
       this.preciosPreferencias = producto.configuracion.preferencias.reduce((acumulador2, producto) => {
         return acumulador2 + producto.precioTotalConIva;
       }, 0);
-      if (producto.producto.precio.preciosVolumen.length > 0) {
-        producto.producto.precio.preciosVolumen.map(x => {
+      if (escalasVivas(producto.producto.precio).length > 0) {
+        escalasVivas(producto.producto.precio).map(x => {
           if (parseInt(producto.cantidad) >= x.numeroUnidadesInicial && parseInt(producto.cantidad) <= x.numeroUnidadesLimite) {
             this.precioproducto = x.valorUnitarioPorVolumenConIVA
 
@@ -123,7 +124,7 @@ export class CarritoComponent implements OnInit {
       // this.carsingleton.setProductInCart();
 
       this.refreshCartWithProducts();
-      const rangoActual = itemCarrito.producto.precio.preciosVolumen.find(x =>
+      const rangoActual = escalasVivas(itemCarrito.producto.precio).find(x =>
         itemCarrito.cantidad >= x.numeroUnidadesInicial && itemCarrito.cantidad <= x.numeroUnidadesLimite
       );
       if (rangoActual.numeroUnidadesInicial && this.rangoPreciosActual1?.numeroUnidadesInicial != rangoActual.numeroUnidadesInicial) {
@@ -144,7 +145,7 @@ export class CarritoComponent implements OnInit {
     localStorage.setItem("carrito", JSON.stringify(this.productos));
     // this.carsingleton.setProductInCart();
     this.refreshCartWithProducts();
-    const rangoActual = producto.producto.precio.preciosVolumen.find(x =>
+    const rangoActual = escalasVivas(producto.producto.precio).find(x =>
       producto.cantidad >= x.numeroUnidadesInicial && producto.cantidad <= x.numeroUnidadesLimite
     );
     if (rangoActual.numeroUnidadesInicial && this.rangoPreciosActual1?.numeroUnidadesInicial !== rangoActual.numeroUnidadesInicial) {

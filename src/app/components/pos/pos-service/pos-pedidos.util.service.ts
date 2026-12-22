@@ -5,6 +5,7 @@ import { MaestroService } from "../../../shared/services/maestros/maestro.servic
 import Swal from "sweetalert2";
 import { parse } from "flatted";
 import { POSPedido } from "../pos-modelo/pedido";
+import { escalasVivas } from '../../../shared/utils/escalas-porcentaje'; // ticket 1407
 @Injectable({
     providedIn: "root",
 })
@@ -173,8 +174,8 @@ export class POSPedidosUtilService {
         if (this.pedido && this.pedido.carrito) {
 
             this.pedido.carrito.forEach((itemCarrito: any) => {
-                if (itemCarrito.producto.precio.preciosVolumen.length > 0) {
-                    itemCarrito.producto.precio.preciosVolumen.map((x: any) => {
+                if (escalasVivas(itemCarrito.producto.precio).length > 0) {
+                    escalasVivas(itemCarrito.producto.precio).map((x: any) => {
                       if (itemCarrito.cantidad >= x.numeroUnidadesInicial && itemCarrito.cantidad <= x.numeroUnidadesLimite) {
                         totalPrecioSinIVA = x.valorUnitarioPorVolumenSinIVA *itemCarrito.cantidad;
                       }else {
@@ -211,8 +212,8 @@ export class POSPedidosUtilService {
         let totalPrecioIVA = 0;
 
         this.pedido.carrito?.forEach((itemCarrito: any) => {
-            if (itemCarrito.producto.precio.preciosVolumen.length > 0) {
-                itemCarrito.producto.precio.preciosVolumen.forEach(x => {
+            if (escalasVivas(itemCarrito.producto.precio).length > 0) {
+                escalasVivas(itemCarrito.producto.precio).forEach(x => {
                     if (itemCarrito.cantidad >= x.numeroUnidadesInicial && itemCarrito.cantidad <= x.numeroUnidadesLimite) {
                         totalPrecioIVA += x.valorUnitarioPorVolumenIva * itemCarrito.cantidad;
                     }

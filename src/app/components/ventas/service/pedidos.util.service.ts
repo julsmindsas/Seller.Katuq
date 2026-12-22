@@ -9,6 +9,7 @@ import { Pedido } from "../modelo/pedido";
 import { map, catchError, retry, shareReplay, switchMap, takeUntil, filter, timeout, take } from 'rxjs/operators';
 import { environment } from "src/environments/environment";
 import { zonaCubreCiudad } from "src/app/shared/util/zona-cobro.util";
+import { escalasVivas } from '../../../shared/utils/escalas-porcentaje'; // ticket 1407
 import { calcularTotalesCanonico } from "src/app/shared/services/ventas/iva-canonico"; // spec 010 — núcleo canónico (sin ciclo con PaymentService)
 
 interface MaestrosData {
@@ -636,7 +637,7 @@ export class PedidosUtilService {
             return Number(producto.precio.precioUnitarioSinIva) || 0;
         }
 
-        const preciosVolumen = producto.precio.preciosVolumen || [];
+        const preciosVolumen = escalasVivas(producto.precio) || [];
 
         // Si no hay precios por volumen, usar precio base
         if (preciosVolumen.length === 0) {
@@ -692,7 +693,7 @@ export class PedidosUtilService {
             return Number(producto.precio.precioUnitarioConIva) || 0;
         }
 
-        const preciosVolumen = producto.precio.preciosVolumen || [];
+        const preciosVolumen = escalasVivas(producto.precio) || [];
 
         // Si no hay precios por volumen, usar precio base
         if (preciosVolumen.length === 0) {
@@ -902,7 +903,7 @@ export class PedidosUtilService {
             return Number(producto.precio.valorIva) || 0;
         }
 
-        const preciosVolumen = producto.precio.preciosVolumen || [];
+        const preciosVolumen = escalasVivas(producto.precio) || [];
 
         // Si no hay precios por volumen, usar IVA base
         if (preciosVolumen.length === 0) {

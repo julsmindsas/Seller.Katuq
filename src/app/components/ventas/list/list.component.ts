@@ -107,9 +107,12 @@ import { AccionResaltada, resaltada, resaltadaSoloEnModal } from "./acciones-ped
 import { diaColombia } from "./acciones-pedido/acciones-pedido.dia";
 import { sugerencia } from "./acciones-pedido/acciones-pedido.sugerencia";
 import { OrderActionsService } from "../../../shared/services/ventas/order-actions.service";
+import { AjustePrecioPedidoComponent, ModoAjustePrecio } from "./ajuste-precio/ajuste-precio-pedido.component";
+import { AjustePrecioPedidoService } from "./ajuste-precio/ajuste-precio-pedido.service";
 import { CambiarClientePedidoComponent } from "./cambiar-cliente/cambiar-cliente-pedido.component";
 import { SuscripcionPedidoComponent } from "../suscripciones/suscripcion-pedido.component";
 import { CambiarClientePedidoService } from "./cambiar-cliente/cambiar-cliente-pedido.service";
+import { escalasVivas } from '../../../shared/utils/escalas-porcentaje'; // ticket 1407
 
 /** Estados en los que el pedido ya salió de la bodega (ticket 1318). */
 const ESTADOS_DE_SALIDA = ['Despachado', 'Entregado', 'Cerrado'];
@@ -208,6 +211,8 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
   private orderActions = inject(OrderActionsService);
   // D-670 (ticket 1505): solo se consulta con la bandera `cambiarClientePedido` encendida.
   private cambiarClienteServicio = inject(CambiarClientePedidoService);
+  private ajustePrecioServicio = inject(AjustePrecioPedidoService);
+  private consultaPrecio?: Subscription;
   // Ticket 1618 (openspec descuento-linea-edicion-pedido): textos nuevos del Swal de «Desc. %».
   private translate = inject(TranslateService);
 
@@ -900,6 +905,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     this.selectedOrder = order;
+    this.cargarAccionesPrecio(order);
     if (producto) {
       this.productoSeleccionado = producto;
     }
@@ -1168,6 +1174,57 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
     this.entradaEstadosAnterior = entrada;
     this.estadosAccionesAnterior = estadoAcciones(entrada);
     return this.estadosAccionesAnterior;
+  }
+
+  /**
+   * Tickets 1355 y 1356: pregunta al servidor qué puede hacer ESTA persona con ESTE pedido (permiso del rol, factura, pagos, anulado…).
+   * Sin permiso o sin respuesta la lista queda vacía y las dos acciones no se ven. Reemplaza la lista (no la muta), como pide el modal.
+   */
+  private cargarAccionesPrecio(order: any): void {
+    this.consultaPrecio?.unsubscribe();
+    if (this.accionesPrecioPedido.length) this.accionesPrecioPedido = [];
+    const id = String(order?._id || order?.id || "");
+    if (!id || this.isFromProduction || this.isPedidoPOS(order)) return;
+    this.consultaPrecio = this.ajustePrecioServicio.opciones(id).subscribe({
+      next: (o) => {
+        if (this.selectedOrder !== order) return;
+        const c = o?.capabilities;
+        const razon = o?.availability?.reason?.message || "No disponible para este pedido";
+        const hayLinea = (o?.lines || []).some((l) => l.eligible);
+        const lista: AccionPrecioEntrada[] = [];
+        if (c?.correctLinePrice) lista.push({ id: "correctPrice", habilitada: hayLinea, motivo: hayLinea ? undefined : "Ninguna línea tiene precio editable" });
+        if (c?.changePriceList) lista.push({ id: "changePriceList", habilitada: (o?.lists || []).length > 0, motivo: (o?.lists || []).length ? undefined : razon });
+        this.accionesPrecioPedido = lista;
+        this.changeDetectorRef.markForCheck();
+      },
+      error: () => { /* sin respuesta: las dos acciones no se ven */ },
+    });
+  }
+
+  abrirCorregirPrecio(order: Pedido): void {
+    this.abrirAjustePrecio(order, "linePrice");
+  }
+
+  abrirCambiarTipoPrecio(order: Pedido): void {
+    this.abrirAjustePrecio(order, "priceList");
+  }
+
+  private abrirAjustePrecio(order: Pedido, modo: ModoAjustePrecio): void {
+    if (!order) return;
+    const ref = this.modalService.open(AjustePrecioPedidoComponent, { size: "xl", centered: true, scrollable: false, backdrop: "static", keyboard: false });
+    ref.componentInstance.pedido = order;
+    ref.componentInstance.modo = modo;
+    ref.result.then(
+      (resultado: any) => {
+        const nuevo = resultado?.resultado?.order;
+        if (!resultado?.cambio || !nuevo) return;
+        // La fila toma el pedido tal como quedó guardado (totales, carrito, pagos, acuerdo de precios).
+        Object.assign(order as any, nuevo);
+        this.toastrService.success(modo === "linePrice" ? "El precio quedó corregido" : "El tipo de precio quedó cambiado", `Pedido ${(order as any).nroPedido || ""}`.trim());
+        this.changeDetectorRef.markForCheck();
+      },
+      () => { /* se cerró sin cambiar nada */ },
+    );
   }
 
   /** Marcar revisión o Quitar revisión: el ternario que traía la plantilla de «Más opciones», sin cambiarlo. */
@@ -4874,7 +4931,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   private tienePreciosPorVolumen(order: any): boolean {
     return (order?.carrito || []).some((item: any) => {
-      const preciosVolumen = item?.producto?.precio?.preciosVolumen;
+      const preciosVolumen = escalasVivas(item?.producto?.precio);
       return Array.isArray(preciosVolumen) && preciosVolumen.length > 0;
     });
   }
@@ -9177,7 +9234,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       }
 
       // PRIORIDAD 2: Precio por volumen
-      const preciosVolumen = producto?.precio?.preciosVolumen || [];
+      const preciosVolumen = escalasVivas(producto?.precio) || [];
       if (preciosVolumen.length > 0 && cantidad > 0) {
         const rangosValidos = preciosVolumen.filter((x: any) => {
           const tieneMinimo = x?.numeroUnidadesInicial !== undefined && x?.numeroUnidadesInicial !== null;

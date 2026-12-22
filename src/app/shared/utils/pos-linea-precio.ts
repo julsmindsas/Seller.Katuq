@@ -1,3 +1,4 @@
+import { escalasVivas } from './escalas-porcentaje'; // ticket 1407
 /**
  * D-536: precio base, IVA y descuento por línea en Ventas POS.
  *
@@ -76,7 +77,7 @@ function sinIvaDesde(precio: any): number {
 
 /** Escalón de volumen vigente; el que no declara rango se salta (ticket 1024). */
 function escalonVigente(precio: any, cantidad: number): any | null {
-  const escalones = Array.isArray(precio?.preciosVolumen) ? precio.preciosVolumen : [];
+  const escalones = escalasVivas(precio); // ticket 1407: escalas en % en vivo
   for (const x of escalones) {
     if (x?.numeroUnidadesInicial == null && x?.numeroUnidadesLimite == null) continue;
     const inicial = Number(x.numeroUnidadesInicial) || 0;
