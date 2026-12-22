@@ -18,7 +18,7 @@
       <tbody><tr *ngFor="let order of orders; trackBy: trackByOrder" [class.row-unavailable]="unavailable(order)">
         <td><strong>{{ order.nroPedido || id(order) }}</strong><div class="composer-chip" *ngIf="esMembresia(order)">{{ 'facturacionElectronica.membresias.esMembresia' | translate }}</div><small>{{ order.facturacionElectronica?.invoiceNumber || order.nroFactura || '' }}</small></td>
         <td><div class="customer-cell"><span class="customer-avatar">{{ customer(order).charAt(0).toUpperCase() }}</span><span>{{ customer(order) }}</span></div></td>
-        <td class="text-end line-amount">{{ amount(order) | currency:'COP':'symbol-narrow':'1.2-2' }}</td>
+        <td class="text-end line-amount">{{ amount(order) | copMoneda:'exacto' }}</td>
         <td><span class="composer-chip" [class.composer-chip--ready]="!unavailable(order)">{{ unavailable(order) || ('facturacionElectronica.invoiceOrderPicker.porFacturar' | translate) }}</span></td>
         <td class="text-end"><button class="btn btn-sm btn-outline-primary" type="button" [disabled]="disabled || !!unavailable(order)" (click)="choose(order)">{{ 'facturacionElectronica.invoiceOrderPicker.revisar' | translate }} <i class="pi pi-arrow-right"></i></button></td>
       </tr></tbody>
