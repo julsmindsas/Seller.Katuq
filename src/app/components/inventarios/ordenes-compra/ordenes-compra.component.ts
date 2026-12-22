@@ -45,6 +45,9 @@ export class OrdenesCompraComponent implements OnInit {
   ordenes: OrdenCompra[] = [];
   orden: OrdenCompra | null = null;
 
+  /** Subiendo la factura del proveedor (D-873). */
+  subiendoFactura = false;
+
   // Formulario de orden nueva
   creando = false;
   /** Del maestro. Si está vacío se puede escribir el nombre a mano, como antes. */
@@ -143,6 +146,13 @@ export class OrdenesCompraComponent implements OnInit {
           this.cargando = false;
         },
       });
+  }
+
+  /** La factura quedó en esa orden: se abre para ver la cuenta y recibir. El proveedor pudo ser nuevo. */
+  alGuardarFactura({ id, recibir }: { id: string; recibir: boolean }): void {
+    this.subiendoFactura = false;
+    this.inventarioService.listarProveedores().subscribe({ next: (r) => { this.proveedores = r.proveedores || []; }, error: () => {} });
+    this.abrirOrden(id, recibir);
   }
 
   // ---------- crear ----------
@@ -520,13 +530,15 @@ export class OrdenesCompraComponent implements OnInit {
 
   // ---------- recibir ----------
 
-  abrirOrden(id: string): void {
+  /** `todoLlego` deja puestas las cantidades pendientes: solo falta confirmar que entren al inventario. */
+  abrirOrden(id: string, todoLlego = false): void {
     this.cargando = true;
     this.inventarioService.obtenerOrdenCompra(id).subscribe({
       next: (orden) => {
         this.orden = orden;
         this.recepcion = {};
         this.cargando = false;
+        if (todoLlego) { this.llenarPendientes(); this.recibir(true); }
       },
       error: (err) => {
         this.error = err?.error?.message || 'No se pudo abrir la orden.';
@@ -564,7 +576,8 @@ export class OrdenesCompraComponent implements OnInit {
    * salga bien: si el usuario reintenta lo mismo después de un error de red, el servidor
    * reconoce la llave y no ingresa dos veces.
    */
-  async recibir(): Promise<void> {
+  /** `yaConfirmo`: la persona acaba de decir que llegó todo; no se le pregunta otra vez. */
+  async recibir(yaConfirmo = false): Promise<void> {
     if (!this.orden) return;
 
     const recibidas = Object.entries(this.recepcion)
@@ -576,7 +589,7 @@ export class OrdenesCompraComponent implements OnInit {
       return;
     }
 
-    const confirmacion = await Swal.fire({
+    const confirmacion = yaConfirmo ? { isConfirmed: true } : await Swal.fire({
       title: `¿Ingresar ${recibidas.length} productos?`,
       text: 'Entra al inventario de la bodega y queda anotado contra esta orden.',
       icon: 'question',

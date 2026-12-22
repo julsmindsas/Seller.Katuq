@@ -1,30 +1,82 @@
 {
-  "version": "2026.12.22.4 - 22 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-22T13:38:18.862Z",
+  "version": "2026.12.22.8 - 22 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-22T15:31:15.610Z",
   "notas": [
     {
-      "fecha": "2026-12-22T13:38:17Z",
-      "tipo": "CORRIGE",
-      "texto": "En Venta asistida, si eliges otra lista de precios solo para esa venta, el IVA y el total ya se calculan con esa misma lista.",
+      "fecha": "2026-12-22T15:30:54Z",
+      "tipo": "NUEVO",
+      "texto": "En Órdenes de compra puedes subir la factura de tu proveedor en PDF o foto: Katuq la lee, tú la revisas y queda la compra con lo que debes.",
       "modulos": [
-        "ventas"
+        "inventario/ordenes-compra"
       ]
     },
     {
-      "fecha": "2026-12-22T13:38:17Z",
-      "tipo": "CORRIGE",
-      "texto": "En Lista de precios, la comparación con el precio base ya no muestra una diferencia de más por el IVA.",
+      "fecha": "2026-12-22T15:30:54Z",
+      "tipo": "MEJORA",
+      "texto": "Al abrir una orden de compra ahora ves lo facturado, lo pagado y lo que falta pagar, y puedes anotar pagos, devolver mercancía o enviarla por WhatsApp.",
       "modulos": [
-        "lista-precios/lista-precios"
+        "inventario/ordenes-compra"
       ]
-    },
-    {
-      "fecha": "2026-12-22T13:38:17Z",
-      "tipo": "CORRIGE",
-      "texto": "Al crear un ticket de soporte ya se ve la miniatura de las imágenes que adjuntas."
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-22T15:30:54Z",
+      "tipo": "NUEVO",
+      "texto": "En Órdenes de compra puedes subir la factura de tu proveedor en PDF o foto: Katuq la lee, tú la revisas y queda la compra con lo que debes.",
+      "modulos": [
+        "inventario/ordenes-compra"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T15:30:54Z",
+      "tipo": "MEJORA",
+      "texto": "Al abrir una orden de compra ahora ves lo facturado, lo pagado y lo que falta pagar, y puedes anotar pagos, devolver mercancía o enviarla por WhatsApp.",
+      "modulos": [
+        "inventario/ordenes-compra"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T15:06:21Z",
+      "tipo": "MEJORA",
+      "texto": "En Medios de pago, lo que apagas, desmarcas o corriges ya se refleja en tu página web, y al guardar puedes elegir si un medio nuevo se muestra en ella de una vez.",
+      "modulos": [
+        "extras/formasPago"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T15:06:21Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora puedes subir el código QR de un medio de pago: tu comprador lo ve al confirmar el pedido en la tienda web y en su correo.",
+      "modulos": [
+        "extras/formasPago"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T15:06:21Z",
+      "tipo": "CORRIGE",
+      "texto": "Al editar un medio de pago ya se ve su clasificación, y desde la lista puedes activarlo o desactivarlo con un interruptor.",
+      "modulos": [
+        "extras/formasPago"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T15:06:21Z",
+      "tipo": "CORRIGE",
+      "texto": "Los clientes que compran o se registran en tu tienda web ya aparecen al buscarlos en Venta asistida y en Clientes.",
+      "modulos": [
+        "ventas/clienteslista",
+        "ventas/venta-asistida"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T15:06:21Z",
+      "tipo": "MEJORA",
+      "texto": "En Venta asistida, si el documento ya es de un cliente, puedes usarlo con un clic; y si la búsqueda no encuentra a nadie, te lo dice.",
+      "modulos": [
+        "ventas/venta-asistida"
+      ]
+    },
     {
       "fecha": "2026-12-22T13:38:17Z",
       "tipo": "CORRIGE",
@@ -461,64 +513,8 @@
       "modulos": [
         "sitios"
       ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "Ahora en Facturación electrónica hay una bandeja con los pedidos por facturar, por refacturar, en curso, facturados y anulados, para facturar varios de una vez.",
-      "modulos": [
-        "facturacion-electronica"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "En Nueva factura ahora puedes poner retenciones (ReteFuente, ReteIVA, ReteICA) y ver el neto a recibir, impuesto al consumo, conceptos excluidos de IVA, anticipos y facturas de exportación.",
-      "modulos": [
-        "facturacion-electronica"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "En Nueva factura puedes dar un descuento general, agregar un cargo (transporte o seguro), elegir la unidad de medida, ver la factura en PDF antes de enviarla y duplicar una factura anterior.",
-      "modulos": [
-        "facturacion-electronica"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "En la Bandeja de facturación, con una factura aceptada puedes «Anular y refacturar»: se anula con nota crédito y te deja lista la factura nueva para revisar.",
-      "modulos": [
-        "facturacion-electronica"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "En el detalle de cada factura ves ahora los eventos de tu comprador (acuse, recibo, aceptación o reclamo) y si ya es título valor; si reclama, te avisamos.",
-      "modulos": [
-        "facturacion-electronica"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "Nueva pestaña «Facturas recibidas»: carga las facturas de tus proveedores, da acuse y acepta ante la DIAN, y anótalas en tu orden de compra como cuenta por pagar.",
-      "modulos": [
-        "facturacion-electronica"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "Nuevo «Documento soporte» para tus compras a quien no factura, con su nota de ajuste; cuando falta algo de la DIAN, la pantalla te dice qué.",
-      "modulos": [
-        "facturacion-electronica"
-      ]
     }
   ],
-  "commit": "99d730e677f68cb875b8658fa419fdc33a75230f",
+  "commit": "134d286c400f325d97d317061440f248a76262be",
   "cambiosSinCommit": 0
 }

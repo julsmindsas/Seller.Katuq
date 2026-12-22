@@ -301,7 +301,55 @@ export interface FacturaOrden {
   numero: string;
   valor: number;
   fecha: string | null;
+  vence?: string | null;
   registradaPor?: string;
+}
+
+/** Un producto del comercio que Katuq reconoció, o sugiere, para una línea de la factura (D-873). */
+export interface ProductoReconocido { productoId: string; referencia: string | null; nombre: string | null; }
+
+export interface LineaFacturaLeida {
+  codigo: string | null;
+  descripcion: string | null;
+  cantidad: number | null;
+  unidad?: string | null;
+  /** Si se cobra por caja o paquete: cuántas unidades trae cada uno. */
+  porEmpaque?: number | null;
+  subtotal: number | null;
+  ivaPct: number;
+  /** Null = no se reconoció: lo escoge la persona. */
+  producto: ProductoReconocido | null;
+  sugeridos: ProductoReconocido[];
+  /** El costo por unidad quedó muy lejos del actual: puede venir por caja. */
+  costoRaro: boolean;
+}
+
+/** Lo que Katuq leyó de la factura y cómo cruza con lo que ya existe. No se ha guardado nada. */
+export interface FacturaCompraLeida {
+  fuente: 'xml' | 'pdf' | 'foto';
+  factura: {
+    proveedor: { nombre: string | null; nit: string | null };
+    comprador: { nombre: string | null; nit: string | null };
+    numero: string | null; fecha: string | null; vence: string | null; moneda: string; flete: number; total: number | null; dudas: string[];
+  };
+  proveedor: { id: string; nombre: string; nit: string | null; activo: boolean } | null;
+  lineas: LineaFacturaLeida[];
+  repetida: { ordenId: string } | null;
+  /** Donde se le recibió la última vez a este proveedor. */
+  bodegaHabitual: string | null;
+  ordenesAbiertas: { id: string; idBodega: string; estado: string; productos: number; creada: string | null; total: number }[];
+  otroComprador: boolean;
+}
+
+export interface FacturaCompraRevisada {
+  proveedor: { id?: string; nombre?: string; nit?: string };
+  factura: { numero: string; fecha?: string; vence?: string; total: number };
+  /** Si la factura es de una orden que ya existía. */
+  ordenId?: string;
+  bodega?: string;
+  flete?: number;
+  otrosCostos?: number;
+  lineas?: { productoId: string; cantidad: number; subtotal: number; ivaPct: number; codigoProveedor: string | null; descripcionProveedor: string | null }[];
 }
 
 export interface PagoOrden {
@@ -1112,6 +1160,16 @@ export class InventarioService {
     return this.http.get<{ proveedores: SaldoProveedor[]; total: number }>(
       `${this.apiUrl}/ordenes-compra/saldo-proveedores`,
     );
+  }
+
+  /** Lee la factura del proveedor (PDF, foto, XML o ZIP) y la cruza con proveedores y productos. No guarda nada. */
+  leerFacturaCompra(archivo: string): Observable<FacturaCompraLeida> {
+    return this.http.post<FacturaCompraLeida>(`${this.apiUrl}/ordenes-compra/factura/leer`, { archivo });
+  }
+
+  /** Guarda la factura ya revisada como compra con su cuenta por pagar. No mueve inventario. */
+  guardarFacturaCompra(cuerpo: FacturaCompraRevisada): Observable<{ id: string; nueva: boolean }> {
+    return this.http.post<{ id: string; nueva: boolean }>(`${this.apiUrl}/ordenes-compra/factura`, cuerpo);
   }
 
   /** Anota la factura del proveedor sobre una orden. No mueve inventario. */
