@@ -16088,7 +16088,7 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Publicado:** 22-dic con el «publicar» de Daniel: backend eb4608a1 y Seller 2026.12.22.4. En producción el tablero y la tarjeta de Prospectos dan 152.
 - **Siguiente D libre:** D-873.
 
-### 2026-12-22 — D-873: subir la factura del proveedor en PDF o foto (Daniel con Claude) — servidor y Opttia PUBLICADOS
+### 2026-12-22 — D-873: subir la factura del proveedor en PDF o foto (Daniel con Claude) — PUBLICADO (backend 117f5463, Opttia 0ee41e5, Seller 2026.12.22.8)
 
 - **Por qué:** Daniel, 22-dic: «me gusta» la idea de cargar la factura de compra subiendo el PDF.
 - **Cómo funciona:** en Compras → Órdenes, «Subir factura». El XML o ZIP de la DIAN se lee exacto; el PDF y la foto los lee Opttia (`/api/ai/json` ahora acepta PDF). La persona revisa y confirma. Queda una orden abierta con su factura y su cuenta por pagar, o la factura se anota en una orden que ya existía de ese proveedor.

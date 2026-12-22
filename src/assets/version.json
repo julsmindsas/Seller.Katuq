@@ -1,50 +1,41 @@
 {
-  "version": "2026.12.22.6 - 22 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-22T15:25:38.893Z",
+  "version": "2026.12.22.8 - 22 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-22T15:31:15.610Z",
   "notas": [
     {
-      "fecha": "2026-12-22T15:06:21Z",
-      "tipo": "MEJORA",
-      "texto": "En Medios de pago, lo que apagas, desmarcas o corriges ya se refleja en tu página web, y al guardar puedes elegir si un medio nuevo se muestra en ella de una vez.",
-      "modulos": [
-        "extras/formasPago"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T15:06:21Z",
+      "fecha": "2026-12-22T15:30:54Z",
       "tipo": "NUEVO",
-      "texto": "Ahora puedes subir el código QR de un medio de pago: tu comprador lo ve al confirmar el pedido en la tienda web y en su correo.",
+      "texto": "En Órdenes de compra puedes subir la factura de tu proveedor en PDF o foto: Katuq la lee, tú la revisas y queda la compra con lo que debes.",
       "modulos": [
-        "extras/formasPago"
+        "inventario/ordenes-compra"
       ]
     },
     {
-      "fecha": "2026-12-22T15:06:21Z",
-      "tipo": "CORRIGE",
-      "texto": "Al editar un medio de pago ya se ve su clasificación, y desde la lista puedes activarlo o desactivarlo con un interruptor.",
-      "modulos": [
-        "extras/formasPago"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T15:06:21Z",
-      "tipo": "CORRIGE",
-      "texto": "Los clientes que compran o se registran en tu tienda web ya aparecen al buscarlos en Venta asistida y en Clientes.",
-      "modulos": [
-        "ventas/clienteslista",
-        "ventas/venta-asistida"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T15:06:21Z",
+      "fecha": "2026-12-22T15:30:54Z",
       "tipo": "MEJORA",
-      "texto": "En Venta asistida, si el documento ya es de un cliente, puedes usarlo con un clic; y si la búsqueda no encuentra a nadie, te lo dice.",
+      "texto": "Al abrir una orden de compra ahora ves lo facturado, lo pagado y lo que falta pagar, y puedes anotar pagos, devolver mercancía o enviarla por WhatsApp.",
       "modulos": [
-        "ventas/venta-asistida"
+        "inventario/ordenes-compra"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-22T15:30:54Z",
+      "tipo": "NUEVO",
+      "texto": "En Órdenes de compra puedes subir la factura de tu proveedor en PDF o foto: Katuq la lee, tú la revisas y queda la compra con lo que debes.",
+      "modulos": [
+        "inventario/ordenes-compra"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T15:30:54Z",
+      "tipo": "MEJORA",
+      "texto": "Al abrir una orden de compra ahora ves lo facturado, lo pagado y lo que falta pagar, y puedes anotar pagos, devolver mercancía o enviarla por WhatsApp.",
+      "modulos": [
+        "inventario/ordenes-compra"
+      ]
+    },
     {
       "fecha": "2026-12-22T15:06:21Z",
       "tipo": "MEJORA",
@@ -522,24 +513,8 @@
       "modulos": [
         "sitios"
       ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "Ahora en Facturación electrónica hay una bandeja con los pedidos por facturar, por refacturar, en curso, facturados y anulados, para facturar varios de una vez.",
-      "modulos": [
-        "facturacion-electronica"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "En Nueva factura ahora puedes poner retenciones (ReteFuente, ReteIVA, ReteICA) y ver el neto a recibir, impuesto al consumo, conceptos excluidos de IVA, anticipos y facturas de exportación.",
-      "modulos": [
-        "facturacion-electronica"
-      ]
     }
   ],
-  "commit": "5e538eb4158427a895a1a6218911dffcc2f31224",
+  "commit": "134d286c400f325d97d317061440f248a76262be",
   "cambiosSinCommit": 0
 }
