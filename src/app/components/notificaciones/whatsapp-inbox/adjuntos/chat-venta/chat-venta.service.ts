@@ -40,6 +40,9 @@ export class ChatVentaService extends BaseService {
   contexto(threadId: string): Observable<VentaContexto> {
     return this.get<VentaContexto>(this.ruta(threadId));
   }
+  pedidoVivo(threadId: string): Observable<{ pedido: { nroPedido: string; valor: string; estado: string } | null; motivo?: 'sin_cliente' | 'sin_pedido' }> {
+    return this.get(`${this.ruta(threadId)}/pedido-vivo`);
+  }
   preparar(threadId: string, items: ItemVenta[], entrega: EntregaVenta): Observable<VentaPreparada> {
     return this.post<VentaPreparada>(`${this.ruta(threadId)}/preparar`, { items, entrega });
   }

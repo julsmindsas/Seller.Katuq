@@ -1,11 +1,13 @@
 import {
   AfterViewChecked,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   EventEmitter,
   Input,
   OnChanges,
+  OnDestroy,
   Output,
   SimpleChanges,
 } from "@angular/core";
@@ -154,7 +156,7 @@ export interface ChipFiltro {
   styleUrls: ["./bandeja-lista.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BandejaListaComponent implements OnChanges, AfterViewChecked {
+export class BandejaListaComponent implements OnChanges, AfterViewChecked, OnDestroy {
   @Input() conversaciones: ConversacionResumen[] = [];
   /** Canales que el usuario puede ver y están conectados: son los chips del filtro. */
   @Input() canalesDisponibles: CanalBandeja[] = [];
@@ -305,7 +307,55 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
   /** El chat de Informes cambió: al pintar se lleva a la vista una vez. */
   private llevarAFijada = false;
 
-  constructor(private readonly translate: TranslateService, private readonly host: ElementRef<HTMLElement>) {}
+  constructor(private readonly translate: TranslateService, private readonly host: ElementRef<HTMLElement>, private readonly cdr: ChangeDetectorRef) {}
+
+  /** Ticket 1403: «Más urgentes primero». Preferencia de cada asesor (su navegador, por correo); usa el objetivo de respuesta ya configurado. */
+  urgentesPrimero = false;
+  private urgentesCargado = "";
+  private relojUrgentes: ReturnType<typeof setInterval> | null = null;
+  private get claveUrgentes(): string {
+    return `katuq.bandeja.urgentes.${(this.miEmail || "").toLowerCase()}`;
+  }
+  get puedeUrgentes(): boolean {
+    return typeof this.objetivoRespuesta === "number" && this.objetivoRespuesta > 0;
+  }
+  alternarUrgentes(): void {
+    this.urgentesPrimero = !this.urgentesPrimero;
+    try { localStorage.setItem(this.claveUrgentes, this.urgentesPrimero ? "1" : "0"); } catch { /* sin almacenamiento */ }
+    this.ajustarRelojUrgentes();
+    this.recalcular();
+  }
+  private cargarUrgentes(): void {
+    if (!this.miEmail || this.urgentesCargado === this.miEmail) return;
+    this.urgentesCargado = this.miEmail;
+    try { this.urgentesPrimero = localStorage.getItem(this.claveUrgentes) === "1"; } catch { this.urgentesPrimero = false; }
+    this.ajustarRelojUrgentes();
+  }
+  /** Con el orden encendido, se revisa cada 30 s para que un chat suba justo cuando vence su tiempo de respuesta. */
+  private ajustarRelojUrgentes(): void {
+    if (this.urgentesPrimero && !this.relojUrgentes) {
+      this.relojUrgentes = setInterval(() => { this.recalcular(); this.cdr.markForCheck(); }, 30000);
+    } else if (!this.urgentesPrimero && this.relojUrgentes) {
+      clearInterval(this.relojUrgentes);
+      this.relojUrgentes = null;
+    }
+  }
+  ngOnDestroy(): void {
+    if (this.relojUrgentes) clearInterval(this.relojUrgentes);
+  }
+  /** Los que ya pasaron el objetivo, del que más espera al que menos; el resto conserva su orden. */
+  private ordenarUrgentes(lista: ConversacionResumen[]): ConversacionResumen[] {
+    if (!this.urgentesPrimero || !this.puedeUrgentes) return lista;
+    const ahora = Date.now();
+    const vencidos = lista
+      .map((c) => ({ c, e: esperaDeFila(c, this.objetivoRespuesta, ahora) }))
+      .filter((x) => x.e && x.e.pasoObjetivo)
+      .sort((a, b) => Date.parse(a.c.sinResponderDesde as string) - Date.parse(b.c.sinResponderDesde as string))
+      .map((x) => x.c);
+    if (!vencidos.length) return lista;
+    const set = new Set(vencidos);
+    return [...vencidos, ...lista.filter((c) => !set.has(c))];
+  }
 
   ngAfterViewChecked(): void {
     if (!this.llevarAFijada) return;
@@ -630,6 +680,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
   }
 
   private recalcular(): void {
+    this.cargarUrgentes();
     const todas = this.conversaciones || [];
     this.aplicarRestaurado(todas);
     this.hayDuenos = todas.some((c) => !!c.dueno);
@@ -698,6 +749,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
       const dePrimero = lista.filter((c) => c.threadId && orden.has(c.threadId)).sort((a, b) => orden.get(a.threadId!)! - orden.get(b.threadId!)!);
       if (dePrimero.length) lista = [...dePrimero, ...lista.filter((c) => !(c.threadId && orden.has(c.threadId)))];
     }
+    lista = this.ordenarUrgentes(lista);
     // Ticket 1671: el chat abierto desde Informes va de primero aunque no cumpla los filtros (o no esté cargado).
     // Se usa la fila cargada si existe, que es la que el canal en vivo pone al día.
     const claveFijada = this.fijada?.clave || null;
