@@ -1549,6 +1549,12 @@ export class PaymentService extends BaseService {
           ? sinIvaFila
           : (1 + tarifaFila !== 0 ? precioUnitarioConIva / (1 + tarifaFila) : precioUnitarioConIva);
         valorIva = Math.round((precioUnitarioConIva - precioUnitarioSinIva) * 100) / 100;
+      } else if (this.tienePromoLinea(producto)) {
+        // Promoción de catálogo vigente: gana a volumen (igual que el servidor y el resumen de pago)
+        precioUnitarioConIva = Number(producto.precioPromocional) || 0;
+        const tarifaPromo = (parseFloat(String(porcentajeIva)) || 0) / 100;
+        precioUnitarioSinIva = precioUnitarioConIva / (1 + tarifaPromo);
+        valorIva = precioUnitarioConIva - precioUnitarioSinIva;
       } else if (preciosVolumen.length > 0) {
         // Si no hay precio por categoría ni manual, verificar volumen
         // Filtrar solo rangos con límites válidos definidos

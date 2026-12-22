@@ -2081,7 +2081,7 @@ export class ProductosComponent implements OnInit, OnDestroy {
         filasVolumen.push({
           'Referencia (SKU)': ref,
           'Numero de unidades Inicial': r.numeroUnidadesInicial ?? '',
-          'Numero limite de Unidades': r.numeroUnidadesLimite ?? '',
+          'Numero limite de Unidades': r.numeroUnidadesLimite >= 999999999 ? 0 : (r.numeroUnidadesLimite ?? ''),
           'Precio Unitario (sin IVA)': r.valorUnitarioPorVolumenSinIVA ?? '',
           'Porcentaje IVA': r.valorIVAPorVolumen ?? '',
         });

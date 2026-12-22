@@ -425,7 +425,10 @@
 
 .product-details {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  justify-content: flex-start;
   color: var(--gray-600);
   font-size: 0.85rem;
   font-weight: 600;
@@ -437,6 +440,9 @@
   font-weight: 800;
   color: var(--primary-ink);
 }
+
+.product-details > span { white-space: nowrap; }
+.product-details > .desc-linea-badge { white-space: normal; }
 
 .desc-linea-badge {
   font-weight: 800;

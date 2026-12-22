@@ -113,6 +113,9 @@ export function limpiarEscalasParaGuardar<T extends { modo?: any; descuentoVolum
  * vuelven tal cual (mismo objeto). Cada pantalla que lee `preciosVolumen` lo lee por aquí, así ninguna usa
  * una copia guardada vieja. No muta nada.
  */
+/** Tope que se usa en pantalla para una escala «o más» (límite 0 guardado). */
+export const SIN_TOPE_ESCALA = 999999999;
+
 export function escalasVivas(precio: any): any[] {
   const lista = precio?.preciosVolumen;
   if (!Array.isArray(lista)) return [];
@@ -125,6 +128,8 @@ export function escalasVivas(precio: any): any[] {
     if (!v) return e;
     return {
       ...e,
+      // límite 0 = «o más»: las pantallas que comparan `cantidad <= límite` lo leen como sin tope
+      numeroUnidadesLimite: Number(e.numeroUnidadesLimite) > 0 ? e.numeroUnidadesLimite : SIN_TOPE_ESCALA,
       valorUnitarioPorVolumenSinIVA: v.sinIva,
       valorIVAPorVolumen: tarifa,
       valorUnitarioPorVolumenIva: v.iva,

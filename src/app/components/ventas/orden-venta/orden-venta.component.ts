@@ -245,6 +245,14 @@ export class OrdenVentaComponent implements OnInit, OnDestroy {
       return Number(producto?.precio?.precioUnitarioConIva) || 0;
     }
 
+    // PRIORIDAD 1b: promoción de catálogo vigente (gana a volumen, como en el servidor)
+    const tarifaPromo = Number(producto?.precio?.precioUnitarioIva) || 0;
+    if (item?._precioPromocional !== undefined && item?._precioPromocional !== null) {
+      return Number(item._precioPromocional) * (1 + tarifaPromo / 100);
+    }
+    const promoConIva = Number(producto?.precioPromocional);
+    if (promoConIva > 0 && promoConIva < Number(producto?.precio?.precioUnitarioConIva)) return promoConIva;
+
     // PRIORIDAD 2: Precio por volumen
     const preciosVolumen = escalasVivas(producto?.precio) || [];
     if (preciosVolumen.length > 0 && cantidad > 0) {
