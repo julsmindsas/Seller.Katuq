@@ -93,7 +93,8 @@ export class ProductosProveedoresComponent implements OnInit {
   rolFiltro: 'cualquiera' | 'principal' = 'cualquiera';
   sinProveedor = false;
   offset = 0;
-  readonly limite = 50;
+  readonly tamanos = [10, 25, 50];
+  limite = 10;
 
   // Selección y asignación masiva
   seleccion = new Set<string>();
@@ -193,9 +194,22 @@ export class ProductosProveedoresComponent implements OnInit {
     return Math.max(1, Math.ceil(this.total / this.limite));
   }
 
+  /** Números que se pintan: la primera, la última y las vecinas de la actual. 0 = puntos suspensivos. */
+  numeros(actual: number, total: number): number[] {
+    const visibles = Array.from({ length: total }, (_, i) => i + 1).filter((n) => n === 1 || n === total || Math.abs(n - actual) <= 1);
+    return visibles.reduce<number[]>((a, n) => (a.length && n - a[a.length - 1] > 1 ? [...a, 0, n] : [...a, n]), []);
+  }
+
+  cambiarTamano(): void {
+    this.offset = 0;
+    this.comparando = null;
+    this.cargar();
+  }
+
   irA(pagina: number): void {
     if (pagina < 1 || pagina > this.paginas) return;
     this.offset = (pagina - 1) * this.limite;
+    this.comparando = null;
     this.cargar();
   }
 
@@ -523,6 +537,7 @@ export class ProductosProveedoresComponent implements OnInit {
         from(this.enviarPorTandas(filas, true)).subscribe({
           next: (resultado) => {
             this.trabajando = false;
+            this.paginaRevision = 1;
             this.importacion = { archivo: archivo.name, filas, filaExcel, resultado };
           },
           error: (err) => this.fallo(err, 'No se pudo revisar el archivo.'),
@@ -649,6 +664,24 @@ export class ProductosProveedoresComponent implements OnInit {
 
   get pasosVisibles(): PasoAsignacion[] {
     return (this.importacion?.resultado.plan || []).filter((p) => p.accion !== 'ya_estaba');
+  }
+
+  readonly porRevision = 10;
+  paginaRevision = 1;
+
+  /** Los errores primero: son lo que hay que mirar. */
+  get pasosDePagina(): PasoAsignacion[] {
+    const pasos = this.pasosVisibles;
+    const orden = [...pasos.filter((p) => p.accion === 'error'), ...pasos.filter((p) => p.accion !== 'error')];
+    return orden.slice((this.paginaRevision - 1) * this.porRevision, this.paginaRevision * this.porRevision);
+  }
+
+  get paginasRevision(): number {
+    return Math.max(1, Math.ceil(this.pasosVisibles.length / this.porRevision));
+  }
+
+  irARevision(pagina: number): void {
+    if (pagina >= 1 && pagina <= this.paginasRevision) this.paginaRevision = pagina;
   }
 
   get cambiosImportacion(): number {

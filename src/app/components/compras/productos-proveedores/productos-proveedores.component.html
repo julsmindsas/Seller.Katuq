@@ -58,7 +58,7 @@
         <table class="kc-tabla">
           <thead><tr><th>Fila</th><th>Referencia</th><th>Proveedor</th><th>Qué pasa</th></tr></thead>
           <tbody>
-            <tr *ngFor="let paso of pasosVisibles" [class.pp-fila-error]="paso.accion === 'error'">
+            <tr *ngFor="let paso of pasosDePagina" [class.pp-fila-error]="paso.accion === 'error'">
               <td class="num">{{ filaDelArchivo(paso) }}</td>
               <td>{{ paso.referencia || '—' }}</td>
               <td>{{ paso.proveedorNombre || '—' }}</td>
@@ -70,6 +70,18 @@
           </tbody>
         </table>
       </div>
+      <nav class="pp-paginas" *ngIf="pasosVisibles.length > porRevision" aria-label="Páginas de la revisión">
+        <span class="pp-paginas__cuenta">{{ pasosVisibles.length | number }} cambios y errores</span>
+        <div class="pp-paginas__botones">
+          <button type="button" class="pp-num" (click)="irARevision(paginaRevision - 1)" [disabled]="paginaRevision === 1" aria-label="Página anterior">‹</button>
+          <ng-container *ngFor="let n of numeros(paginaRevision, paginasRevision)">
+            <span class="pp-puntos" *ngIf="!n">…</span>
+            <button type="button" class="pp-num" *ngIf="n" [class.is-active]="n === paginaRevision" [attr.aria-current]="n === paginaRevision ? 'page' : null"
+                    (click)="irARevision(n)">{{ n }}</button>
+          </ng-container>
+          <button type="button" class="pp-num" (click)="irARevision(paginaRevision + 1)" [disabled]="paginaRevision === paginasRevision" aria-label="Página siguiente">›</button>
+        </div>
+      </nav>
     </section>
 
     <!-- Filtros -->
@@ -136,11 +148,6 @@
     <section class="kc-panel">
       <div class="pp-cabecera">
         <span class="kc-label">{{ total | number }} producto(s)</span>
-        <span class="pp-pagina" *ngIf="paginas > 1">
-          <button class="kc-btn kc-btn--ghost kc-btn--mini" (click)="irA(paginaActual - 1)" [disabled]="paginaActual === 1 || cargando" aria-label="Página anterior">‹</button>
-          {{ paginaActual }} de {{ paginas }}
-          <button class="kc-btn kc-btn--ghost kc-btn--mini" (click)="irA(paginaActual + 1)" [disabled]="paginaActual === paginas || cargando" aria-label="Página siguiente">›</button>
-        </span>
       </div>
 
       <p class="kc-cargando" *ngIf="cargando"><i class="pi pi-spin pi-spinner"></i> Cargando…</p>
@@ -220,6 +227,23 @@
           </tbody>
         </table>
       </div>
+      <nav class="pp-paginas" *ngIf="total > tamanos[0]" aria-label="Páginas de productos">
+        <span class="pp-paginas__cuenta">{{ offset + 1 | number }}–{{ offset + filas.length | number }} de {{ total | number }}</span>
+        <label class="pp-paginas__tam">Por página
+          <select class="kc-select" [(ngModel)]="limite" (change)="cambiarTamano()">
+            <option *ngFor="let t of tamanos" [ngValue]="t">{{ t }}</option>
+          </select>
+        </label>
+        <div class="pp-paginas__botones">
+          <button type="button" class="pp-num" (click)="irA(paginaActual - 1)" [disabled]="paginaActual === 1 || cargando" aria-label="Página anterior">‹</button>
+          <ng-container *ngFor="let n of numeros(paginaActual, paginas)">
+            <span class="pp-puntos" *ngIf="!n">…</span>
+            <button type="button" class="pp-num" *ngIf="n" [class.is-active]="n === paginaActual" [attr.aria-current]="n === paginaActual ? 'page' : null"
+                    (click)="irA(n)" [disabled]="cargando">{{ n }}</button>
+          </ng-container>
+          <button type="button" class="pp-num" (click)="irA(paginaActual + 1)" [disabled]="paginaActual === paginas || cargando" aria-label="Página siguiente">›</button>
+        </div>
+      </nav>
       <p class="pp-nota">El primer proveedor que recibe un producto queda como principal. Al cambiar el principal, Katuq pregunta si el costo del producto también cambia.</p>
     </section>
   </ng-container>
