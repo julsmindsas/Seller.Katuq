@@ -4,7 +4,7 @@
       <h3>{{ 'facturacionElectronica.recurrentes.titulo' | translate }}</h3>
       <p>{{ 'facturacionElectronica.recurrentes.subtitulo' | translate }}</p>
     </div>
-    <button type="button" class="btn btn-soft" *ngIf="canAct && items.length" [disabled]="busy" (click)="runNow()">
+    <button type="button" class="rc-btn" *ngIf="canAct && items.length" [disabled]="busy" (click)="runNow()">
       <i class="pi pi-play"></i> {{ 'facturacionElectronica.recurrentes.correrAhora' | translate }}
     </button>
   </header>
@@ -27,12 +27,12 @@
       <tr *ngFor="let i of items">
         <td><b>{{ i.name }}</b><small *ngIf="i.lastError" class="rc-error">{{ i.lastError }}</small></td>
         <td>{{ 'facturacionElectronica.recurrentes.f.' + i.frequency | translate }}</td>
-        <td>{{ i.nextRunDate }}</td>
+        <td>{{ i.nextRunDate | date:'dd/MM/yyyy' }}</td>
         <td>{{ 'facturacionElectronica.recurrentes.m.' + i.mode | translate }}</td>
         <td><span class="rc-etiq" [class.rc-etiq--pausa]="i.status !== 'active'">{{ 'facturacionElectronica.recurrentes.s.' + i.status | translate }}</span></td>
         <td class="rc-acciones" *ngIf="canAct">
-          <button type="button" class="btn btn-soft" [disabled]="busy" (click)="toggle(i)">{{ (i.status === 'active' ? 'facturacionElectronica.recurrentes.pausar' : 'facturacionElectronica.recurrentes.reanudar') | translate }}</button>
-          <button type="button" class="btn btn-soft" [disabled]="busy" (click)="remove(i)" [attr.aria-label]="'facturacionElectronica.recurrentes.quitar' | translate"><i class="pi pi-trash"></i></button>
+          <button type="button" class="rc-btn" [disabled]="busy" (click)="toggle(i)">{{ (i.status === 'active' ? 'facturacionElectronica.recurrentes.pausar' : 'facturacionElectronica.recurrentes.reanudar') | translate }}</button>
+          <button type="button" class="rc-btn" [disabled]="busy" (click)="remove(i)" [attr.aria-label]="'facturacionElectronica.recurrentes.quitar' | translate"><i class="pi pi-trash"></i></button>
         </td>
       </tr>
     </tbody>

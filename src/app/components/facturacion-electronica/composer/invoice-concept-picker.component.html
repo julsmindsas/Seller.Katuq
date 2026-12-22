@@ -4,7 +4,7 @@
   <div class="concept-suggestions" *ngIf="results.length" [attr.aria-label]="'facturacionElectronica.invoiceConceptPicker.conceptosSugeridos' | translate">
     <button type="button" *ngFor="let concept of results" (click)="choose(concept)" [disabled]="disabled || saving">
       <strong>{{ concept.description }}</strong>
-      <small>{{ concept.unitPrice | currency:'COP':'symbol-narrow':'1.2-2' }} {{ 'facturacionElectronica.invoiceConceptPicker.sinIvaIva' | translate:{taxRate: concept.taxRate, guardado: (concept.source === 'saved' ? ('facturacionElectronica.invoiceConceptPicker.guardado' | translate) : ('facturacionElectronica.invoiceConceptPicker.facturadoAntes' | translate))} }}</small>
+      <small>{{ concept.unitPrice | copMoneda:'exacto' }} {{ 'facturacionElectronica.invoiceConceptPicker.sinIvaIva' | translate:{taxRate: concept.taxRate, guardado: (concept.source === 'saved' ? ('facturacionElectronica.invoiceConceptPicker.guardado' | translate) : ('facturacionElectronica.invoiceConceptPicker.facturadoAntes' | translate))} }}</small>
     </button>
     <button type="button" (click)="dismiss()">{{ 'facturacionElectronica.invoiceConceptPicker.cerrarSugerencias' | translate }}</button>
   </div>

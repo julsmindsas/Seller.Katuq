@@ -38,6 +38,8 @@ export class SupportDocumentsComponent implements OnInit {
       items: this.fb.array([this.nuevoItem()]),
     });
   }
+  /** El sistema contable se muestra con su nombre, no con la clave interna. */
+  nombreProveedor(id: string): string { return ({ siigo: 'Siigo', world_office: 'World Office', alegra: 'Alegra', aliaddo: 'Aliaddo' } as Record<string, string>)[id] || id; }
   ngOnInit(): void { this.reload(); }
   get itemsArray(): FormArray { return this.form.get('items') as FormArray; }
   nuevoItem(): FormGroup { return this.fb.group({ description: ['', [Validators.required, Validators.maxLength(300)]], quantity: [1, [Validators.required, Validators.min(0.001)]], unitPrice: [null, [Validators.required, Validators.min(0.01)]], taxRate: [0] }); }
