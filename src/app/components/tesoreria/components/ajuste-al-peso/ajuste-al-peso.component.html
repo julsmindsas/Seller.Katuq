@@ -41,8 +41,62 @@
       </div>
     </div>
 
-    <p class="tk-apz-ayuda tk-apz-ayuda--pie">{{ 'tesoreria.ajusteAlPeso.reglaMenor' | translate }} {{ 'tesoreria.ajusteAlPeso.techo' | translate:{ pesos: (techoPesos | number:'1.0-0'), porcentaje: techoPorcentaje } }}</p>
-    <div class="tk-apz-estado tk-apz-estado--err" *ngIf="!valido" role="alert">{{ 'tesoreria.ajusteAlPeso.revisaValores' | translate:{ pesos: (techoPesos | number:'1.0-0'), porcentaje: techoPorcentaje } }}</div>
+    <div class="tk-apz-seccion tk-apz-seccion--sep">{{ 'tesoreria.ajusteAlPeso.cuentasTitulo' | translate }}</div>
+    <p class="tk-apz-ayuda">{{ 'tesoreria.ajusteAlPeso.cuentasAyuda' | translate }}</p>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="tk-apz-c-falta">{{ 'tesoreria.ajusteAlPeso.cuentaFaltante' | translate }}</label>
+        <input id="tk-apz-c-falta" type="text" inputmode="numeric" class="form-control" maxlength="10" [(ngModel)]="cuentaFaltante" autocomplete="off">
+        <button type="button" class="tk-apz-enlace" *ngIf="recomendadas?.ajusteFaltante as r" (click)="usarRecomendada('ajusteFaltante')">{{ 'tesoreria.ajusteAlPeso.usarRecomendada' | translate:{ codigo: r.codigo, nombre: r.nombre } }}</button>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="tk-apz-c-sobra">{{ 'tesoreria.ajusteAlPeso.cuentaSobrante' | translate }}</label>
+        <input id="tk-apz-c-sobra" type="text" inputmode="numeric" class="form-control" maxlength="10" [(ngModel)]="cuentaSobrante" autocomplete="off">
+        <button type="button" class="tk-apz-enlace" *ngIf="recomendadas?.ajusteSobrante as r" (click)="usarRecomendada('ajusteSobrante')">{{ 'tesoreria.ajusteAlPeso.usarRecomendada' | translate:{ codigo: r.codigo, nombre: r.nombre } }}</button>
+      </div>
+    </div>
+
+    <p class="tk-apz-ayuda tk-apz-ayuda--pie">{{ 'tesoreria.ajusteAlPeso.reglaMenor' | translate }} {{ 'tesoreria.ajusteAlPeso.techo' | translate:{ pesos: (techoPesos | copMoneda), porcentaje: techoPorcentaje } }}</p>
+    <div class="tk-apz-estado tk-apz-estado--err" *ngIf="!valido" role="alert">{{ 'tesoreria.ajusteAlPeso.revisaValores' | translate:{ pesos: (techoPesos | copMoneda), porcentaje: techoPorcentaje } }}</div>
+
+    <div class="tk-apz-seccion tk-apz-seccion--sep">{{ 'tesoreria.ajusteAlPeso.informe.titulo' | translate }}</div>
+    <div class="tk-apz-informe-barra">
+      <label class="form-label mb-0" for="tk-apz-mes">{{ 'tesoreria.ajusteAlPeso.informe.mes' | translate }}</label>
+      <input id="tk-apz-mes" type="month" class="form-control tk-apz-mes" [(ngModel)]="mes">
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="verInforme()" [disabled]="cargandoReporte || !mes">
+        <i class="pi" [ngClass]="cargandoReporte ? 'pi-spin pi-spinner' : 'pi-search'" aria-hidden="true"></i> {{ 'tesoreria.ajusteAlPeso.informe.ver' | translate }}
+      </button>
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="descargarInforme()" *ngIf="reporte" [disabled]="!reporte.items.length && !reporte.anulados.items.length">
+        <i class="pi pi-download" aria-hidden="true"></i> {{ 'tesoreria.ajusteAlPeso.informe.descargar' | translate }}
+      </button>
+    </div>
+    <div class="tk-apz-estado tk-apz-estado--err mt-2" *ngIf="errorReporte" role="alert">{{ errorReporte }}</div>
+    <ng-container *ngIf="reporte">
+      <div class="tk-apz-totales">
+        <div class="tk-apz-total"><span class="tk-apz-total-rotulo">{{ 'tesoreria.ajusteAlPeso.informe.faltantes' | translate }}</span><span class="tk-apz-total-valor">{{ reporte.totales.faltante.valor | copMoneda }}</span><span class="tk-apz-total-nota">{{ reporte.totales.faltante.cantidad }}</span></div>
+        <div class="tk-apz-total"><span class="tk-apz-total-rotulo">{{ 'tesoreria.ajusteAlPeso.informe.sobrantes' | translate }}</span><span class="tk-apz-total-valor">{{ reporte.totales.sobrante.valor | copMoneda }}</span><span class="tk-apz-total-nota">{{ reporte.totales.sobrante.cantidad }}</span></div>
+        <div class="tk-apz-total"><span class="tk-apz-total-rotulo">{{ 'tesoreria.ajusteAlPeso.informe.neto' | translate }}</span><span class="tk-apz-total-valor">{{ reporte.totales.netoAjustado | copMoneda }}</span><span class="tk-apz-total-nota">{{ 'tesoreria.ajusteAlPeso.informe.netoNota' | translate }}</span></div>
+      </div>
+      <div class="tk-apz-estado" *ngIf="!reporte.items.length">{{ 'tesoreria.ajusteAlPeso.informe.vacio' | translate }}</div>
+      <div class="tk-apz-estado tk-apz-estado--err" *ngIf="reporte.truncado" role="alert">{{ 'tesoreria.ajusteAlPeso.informe.truncado' | translate }}</div>
+      <div class="table-responsive" *ngIf="reporte.items.length">
+        <table class="table table-sm tk-apz-tabla">
+          <thead><tr>
+            <th>{{ 'tesoreria.ajusteAlPeso.informe.colFecha' | translate }}</th><th>{{ 'tesoreria.ajusteAlPeso.informe.colPedido' | translate }}</th>
+            <th>{{ 'tesoreria.ajusteAlPeso.informe.colSentido' | translate }}</th><th class="text-end">{{ 'tesoreria.ajusteAlPeso.informe.colValor' | translate }}</th>
+            <th>{{ 'tesoreria.ajusteAlPeso.informe.colUsuario' | translate }}</th>
+          </tr></thead>
+          <tbody>
+            <tr *ngFor="let i of reporte.items">
+              <td>{{ i.fecha | date:'dd/MM/yyyy HH:mm' }}</td><td>{{ i.nroPedido }}</td>
+              <td>{{ (i.tipo === 'faltante' ? 'tesoreria.ajusteAlPeso.informe.faltante' : 'tesoreria.ajusteAlPeso.informe.sobrante') | translate }}</td>
+              <td class="text-end">{{ i.valor | copMoneda }}</td><td>{{ i.usuario }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tk-apz-ayuda" *ngIf="reporte.anulados.cantidad">{{ 'tesoreria.ajusteAlPeso.informe.anulados' | translate:{ n: reporte.anulados.cantidad, valor: (reporte.anulados.valor | copMoneda) } }}</p>
+    </ng-container>
   </ng-container>
 </div>
 

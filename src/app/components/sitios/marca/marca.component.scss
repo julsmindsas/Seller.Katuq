@@ -22,7 +22,7 @@
     justify-content: space-between;
     gap: 14px;
 
-    h5 { margin: 0 0 4px; }
+    h5 { margin: 0 0 4px; font-size: 18px !important; font-weight: 800; color: var(--kb-ink); letter-spacing: normal; }
   }
 
   &__cuerpo {
@@ -312,6 +312,7 @@
   }
 
   input[type="text"],
+  input[type="tel"],
   select {
     @include kb-input;
   }

@@ -65,6 +65,7 @@ export interface CuentaReceptora {
 export interface ComprobanteConfigVista {
   success: boolean;
   obligatorio: boolean;
+  validaciones?: 'alerta' | 'bloqueo';
   antiguedadMaximaDias: number;
   formasSinReferencia: string[];
   cuentasReceptoras: CuentaReceptora[];
@@ -73,7 +74,7 @@ export interface ComprobanteConfigVista {
 
 /** Ticket 1449: cuerpo de PUT /comprobante/config. */
 export interface ComprobanteConfigPayload {
-  comprobante?: { obligatorio?: boolean; antiguedadMaximaDias?: number; formasSinReferencia?: string[] };
+  comprobante?: { obligatorio?: boolean; validaciones?: 'alerta' | 'bloqueo'; antiguedadMaximaDias?: number; formasSinReferencia?: string[] };
   cuentasReceptoras?: CuentaReceptora[];
 }
 
@@ -92,10 +93,36 @@ export interface AjusteAlPesoConfigVista {
   sobrante?: AjusteAlPesoLado;
   techoPesos?: number;
   techoPorcentaje?: number;
+  cuentas?: AjusteAlPesoCuentasVista;
+}
+
+/** Ticket 1452 (1.8): cuentas contables del ajuste; sin valor por defecto, las confirma el contador. */
+export interface AjusteAlPesoCuentaRecomendada { codigo: string; nombre: string }
+export interface AjusteAlPesoCuentasVista {
+  ajusteFaltante: string | null;
+  ajusteSobrante: string | null;
+  recomendadas?: { ajusteFaltante: AjusteAlPesoCuentaRecomendada; ajusteSobrante: AjusteAlPesoCuentaRecomendada };
+}
+
+/** Ticket 1452 (1.9): GET /adjustments/report?mes=AAAA-MM. */
+export interface AjusteAlPesoReporteItem {
+  paymentId: string; fecha: string; nroPedido: string; orderId: string; tipo: 'faltante' | 'sobrante'; valor: number;
+  origen: 'manual' | 'automatico'; usuario: string; motivo: string; estado: string;
+}
+export interface AjusteAlPesoReporte {
+  success: boolean;
+  mes: string;
+  totales: { faltante: { cantidad: number; valor: number }; sobrante: { cantidad: number; valor: number }; netoAjustado: number; cantidad: number };
+  porDia: Array<{ dia: string; faltante: number; sobrante: number; cantidad: number }>;
+  porUsuario: Array<{ usuario: string; faltante: number; sobrante: number; cantidad: number }>;
+  items: AjusteAlPesoReporteItem[];
+  anulados: { cantidad: number; valor: number; items: AjusteAlPesoReporteItem[] };
+  truncado?: boolean;
 }
 
 /** Ticket 1452: cuerpo de PUT /ajuste-al-peso/config. */
 export interface AjusteAlPesoConfigPayload {
+  cuentas?: { ajusteFaltante?: string | null; ajusteSobrante?: string | null };
   activo?: boolean;
   faltante?: AjusteAlPesoLado;
   sobrante?: AjusteAlPesoLado;
@@ -465,6 +492,9 @@ export interface VistaPreviaPagoGrupo {
   repartido: number;
   sobrante: number;
   truncado: boolean;
+  /** Ticket 1453: el servidor permite guardar lo que sobra como saldo a favor, y cuánto tiene ya el cliente. */
+  permiteSaldoAFavor?: boolean;
+  saldoAFavorDisponible?: number;
   /** Otros formatos del mismo documento con pedidos abiertos (Cartera los cuenta como otro cliente). */
   variantes: { documento: string; pedidos: number }[];
 }
@@ -481,6 +511,8 @@ export interface PagoGrupoPayload {
   archivoHash: string;
   notas: string;
   reparto: ParteReparto[];
+  /** Ticket 1453: lo que no se reparte a pedidos queda como saldo a favor del cliente (pendiente de revisión). */
+  saldoAFavor?: boolean;
   /** Llave de esta apertura del diálogo: un reintento con la misma llave nunca duplica el pago. */
   idempotencyKey: string;
 }
@@ -538,4 +570,35 @@ export interface CorregirPagoResponse {
 export interface CorreccionPagoConfig {
   alertaDesde: number | null;
   porDefecto: number;
+}
+
+/** Ticket 1458: configuración de recibos de caja hacia Siigo (`companyConfig/{empresa}.siigoRecibos`). */
+export interface SiigoRecibosConfig {
+  modo: 'apagado' | 'manual' | 'lote';
+  desdeFecha: string;
+  tipoDocumentoId: number | null;
+  centroCostoId: number | null;
+  formasPago: { [formaKatuq: string]: { paymentTypeId: number | null; noEnviar: boolean } };
+  ajuste: { cuentaGasto: string; cuentaIngreso: string };
+}
+
+export interface SiigoLoteFila {
+  paymentId: string;
+  saldria?: boolean;
+  codigo?: string | null;
+  motivo?: string;
+  resumen?: { recibido: number; faltante: number; sobrante: number; pedidos: string[]; facturas: number };
+  estado?: string;
+  reciboNumero?: string | null;
+}
+
+export interface SiigoLoteResultado {
+  success: boolean;
+  simulacion: boolean;
+  candidatos: number;
+  procesados: number;
+  saldrian?: number;
+  enviados?: number;
+  quedan?: number;
+  resultados: SiigoLoteFila[];
 }

@@ -16,6 +16,10 @@
       <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="puedeConfigurarAjusteAlPeso" (click)="abrirAjusteAlPeso()">
         <i class="pi pi-sliders-h" aria-hidden="true"></i> {{ 'tesoreria.ajusteAlPeso.boton' | translate }}
       </button>
+      <!-- Ticket 1458: recibos de caja hacia Siigo (solo Administrador) -->
+      <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="puedeConfigurarRecibosSiigo" (click)="abrirRecibosSiigo()">
+        <i class="pi pi-send" aria-hidden="true"></i> {{ 'tesoreria.recibosSiigo.boton' | translate }}
+      </button>
       <button type="button" class="cfg-btn cfg-btn--sec" (click)="loadMetrics()" [disabled]="loadingMetrics"
               [attr.aria-label]="'tesoreria.gestionPagos.actualizarIndicadores' | translate">
         <i class="pi" [ngClass]="loadingMetrics ? 'pi-spin pi-spinner' : 'pi-refresh'"></i>

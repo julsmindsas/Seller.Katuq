@@ -1,3 +1,6 @@
+@import '../../../shared/styles/config-pagina';
+@include config-pagina;
+
 // Ticket 1344: asistente y preguntas. Plano, lila, acento #5F3FE0.
 .asi-pagina { max-width: 1040px; }
 .asi-pasos { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }

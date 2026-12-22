@@ -1,12 +1,12 @@
-<button type="button" class="kai__fab" (click)="abrir()" *ngIf="!abierto" aria-label="Pedir con KAI">
-  <span class="kai__fab-icono" aria-hidden="true">✦</span> Pedir con KAI
+<button type="button" class="kai__fab" (click)="abrir()" *ngIf="!abierto" aria-label="Pedir con Opttia">
+  <span class="kai__fab-icono" aria-hidden="true">✦</span> Pedir con Opttia
 </button>
 
-<section class="kai" *ngIf="abierto" role="dialog" aria-modal="true" aria-label="Pedir con KAI">
+<section class="kai" *ngIf="abierto" role="dialog" aria-modal="true" aria-label="Pedir con Opttia">
   <header class="kai__cabeza">
     <div>
       <p class="kai__eyebrow">Asistente</p>
-      <h2 class="kai__titulo">Pide con KAI</h2>
+      <h2 class="kai__titulo">Pide con Opttia</h2>
     </div>
     <button type="button" class="kai__cerrar" (click)="cerrar()" aria-label="Cerrar">×</button>
   </header>
@@ -79,7 +79,7 @@
   <!-- 4. Listo -->
   <div *ngIf="fase === 'listo' && resultado" class="kai__cuerpo">
     <p class="kai__ok">¡Listo! Recibimos tu pedido <strong>{{ resultado.nroPedido }}</strong> por {{ resultado.total | currency: 'COP':'symbol-narrow':'1.0-0' }}.</p>
-    <p class="kai__texto">El comercio lo revisará y te avisará. Pedido tomado por KAI.</p>
+    <p class="kai__texto">El comercio lo revisará y te avisará. Pedido tomado por Opttia.</p>
     <a class="kai__btn" *ngIf="resultado.pago?.url" [href]="resultado.pago?.url" rel="noopener">Pagar ahora</a>
     <a class="kai__btn kai__btn--sec" *ngIf="resultado.whatsappUrl" [href]="resultado.whatsappUrl" target="_blank" rel="noopener">Avisar por WhatsApp</a>
   </div>

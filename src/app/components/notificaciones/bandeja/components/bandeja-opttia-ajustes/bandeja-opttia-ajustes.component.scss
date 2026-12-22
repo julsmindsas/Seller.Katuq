@@ -1,0 +1,13 @@
+@import '../catalogo-comun';
+:host { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.ot-fila { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid $cfg-line; border-radius: 16px; list-style: none; }
+.ot-sub { margin: 8px 0 0; color: $cfg-ink; font-size: 14px !important; font-weight: 800; letter-spacing: normal; }
+.ot-sw { display: flex; align-items: center; gap: 8px; color: $cfg-ink; font-size: 14px; letter-spacing: normal; input { accent-color: #5F3FE0; } }
+.ot-chip { padding: 4px 10px; border-radius: 999px; background: #fff4e0; color: #8a5300; font-size: 12px; font-weight: 700; letter-spacing: normal; }
+.ot-agregar, .ot-quitar { align-self: flex-start; }
+.ot-prueba { padding: 10px 12px; border-radius: 11px; background: #f7f5ff; color: $cfg-ink; font-size: 14px; letter-spacing: normal; margin: 0; }
+.ot-informe { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid $cfg-line; padding-top: 12px; }
+.ot-lista { margin: 0; padding-left: 18px; color: $cfg-ink; font-size: 14px; }
+
+// En columna, el flex-basis de .ca-caja sería el alto: se fija a su tamaño natural.
+.ca-form > .ca-caja, .ot-fila > .ca-caja, .ca-form > .ca-caja--area { flex: 0 0 auto; width: 100%; box-sizing: border-box; }

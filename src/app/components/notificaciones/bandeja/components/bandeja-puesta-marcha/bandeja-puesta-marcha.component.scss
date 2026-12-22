@@ -166,3 +166,14 @@
   .arr-card { padding: 14px; }
   .arr-paso__acciones { flex: 1 1 100%; margin-left: 0; padding-left: 40px; }
 }
+
+.arr-arrastre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #ececf4;
+}

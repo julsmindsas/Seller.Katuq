@@ -1,0 +1,94 @@
+<div class="cfg-pagina">
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">{{ 'mesaAyuda.eyebrow' | translate }}</span>
+      <h1 class="cfg-titulo">{{ 'mesaAyuda.titulo' | translate }}</h1>
+      <p class="cfg-sub">{{ 'mesaAyuda.sub' | translate }}</p>
+    </div>
+    <div class="cfg-acciones">
+      <button type="button" class="cfg-btn" (click)="abrirNuevo()"><i class="pi pi-plus" aria-hidden="true"></i><span>{{ 'mesaAyuda.nuevo' | translate }}</span></button>
+    </div>
+  </header>
+
+  <section class="cfg-card" *ngIf="nuevo">
+    <h2 class="ma-titulo">{{ 'mesaAyuda.nuevo' | translate }}</h2>
+    <div class="ma-campos">
+      <label class="ma-campo ma-ancho"><span class="ma-etiqueta">{{ 'mesaAyuda.asunto' | translate }}</span><input type="text" maxlength="140" [(ngModel)]="nuevo.asunto" /></label>
+      <label class="ma-campo"><span class="ma-etiqueta">{{ 'mesaAyuda.cliente' | translate }}</span><input type="text" maxlength="120" [(ngModel)]="nuevo.nombre" /></label>
+      <label class="ma-campo"><span class="ma-etiqueta">{{ 'mesaAyuda.email' | translate }}</span><input type="email" maxlength="200" [(ngModel)]="nuevo.email" /></label>
+      <label class="ma-campo"><span class="ma-etiqueta">{{ 'mesaAyuda.telefono' | translate }}</span><input type="tel" maxlength="30" [(ngModel)]="nuevo.telefono" /></label>
+      <label class="ma-campo"><span class="ma-etiqueta">{{ 'mesaAyuda.prioridad' | translate }}</span>
+        <select [(ngModel)]="nuevo.prioridad"><option *ngFor="let p of PRIORIDADES" [value]="p">{{ 'mesaAyuda.prio.' + p | translate }}</option></select></label>
+      <label class="ma-campo ma-ancho"><span class="ma-etiqueta">{{ 'mesaAyuda.descripcion' | translate }}</span><textarea rows="3" maxlength="4000" [(ngModel)]="nuevo.descripcion"></textarea></label>
+    </div>
+    <p class="cfg-aviso cfg-aviso--error" *ngIf="errorNuevo" role="alert"><i class="pi pi-exclamation-circle" aria-hidden="true"></i><span class="ma-heredar">{{ errorNuevo }}</span></p>
+    <div class="cfg-acciones">
+      <button type="button" class="cfg-btn" (click)="guardarNuevo()" [disabled]="guardando"><i class="pi" [ngClass]="guardando ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i><span>{{ 'mesaAyuda.guardar' | translate }}</span></button>
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="nuevo = null">{{ 'mesaAyuda.cancelar' | translate }}</button>
+    </div>
+  </section>
+
+  <section class="cfg-card">
+    <div class="ma-barra">
+      <label class="ma-buscador"><i class="pi pi-search" aria-hidden="true"></i>
+        <input type="search" [(ngModel)]="texto" (keyup.enter)="cargar()" maxlength="80" autocomplete="off" [placeholder]="'mesaAyuda.buscar' | translate" [attr.aria-label]="'mesaAyuda.buscar' | translate" /></label>
+    </div>
+    <div class="ma-chips" role="group" [attr.aria-label]="'mesaAyuda.filtrar' | translate">
+      <button type="button" class="ma-chip" [class.is-activo]="!estado" [attr.aria-pressed]="!estado" (click)="elegirEstado('')">{{ 'mesaAyuda.todos' | translate }}</button>
+      <button type="button" class="ma-chip" *ngFor="let e of ESTADOS" [class.is-activo]="estado === e" [attr.aria-pressed]="estado === e" (click)="elegirEstado(e)">{{ 'mesaAyuda.estado.' + e | translate }}</button>
+    </div>
+  </section>
+
+  <p class="cfg-aviso cfg-aviso--error" *ngIf="error" role="alert"><i class="pi pi-exclamation-circle" aria-hidden="true"></i><span class="ma-heredar">{{ error }}</span></p>
+
+  <section class="cfg-card" *ngIf="cargando"><div class="cfg-vacio"><span class="cfg-vacio__icono" aria-hidden="true"><i class="pi pi-spin pi-spinner"></i></span><p class="cfg-vacio__titulo">{{ 'mesaAyuda.cargando' | translate }}</p></div></section>
+
+  <section class="cfg-card" *ngIf="!cargando && !error && !casos.length">
+    <div class="cfg-vacio"><span class="cfg-vacio__icono" aria-hidden="true"><i class="pi pi-inbox"></i></span>
+      <p class="cfg-vacio__titulo">{{ 'mesaAyuda.vacio' | translate }}</p><p class="cfg-vacio__texto">{{ 'mesaAyuda.vacioTexto' | translate }}</p></div>
+  </section>
+
+  <section class="cfg-card" *ngIf="!cargando && casos.length">
+    <div class="ma-fila" *ngFor="let c of casos; trackBy: porId">
+      <button type="button" class="ma-fila__cabeza" (click)="abrir(c)" [attr.aria-expanded]="abierto?.id === c.id">
+        <span class="ma-fila__asunto">{{ c.asunto }}</span>
+        <span class="ma-fila__meta">{{ c.nro }} · {{ c.cliente?.nombre || c.cliente?.email || c.cliente?.telefono || ('mesaAyuda.sinCliente' | translate) }} · {{ 'mesaAyuda.canal.' + c.canal | translate }}</span>
+        <span class="cfg-pill" [ngClass]="c.estado === 'abierto' ? 'cfg-pill--warn' : c.estado === 'en_proceso' ? 'cfg-pill--info' : 'cfg-pill--ok'">{{ 'mesaAyuda.estado.' + c.estado | translate }}</span>
+        <span class="cfg-pill cfg-pill--error" *ngIf="c.prioridad === 'alta'">{{ 'mesaAyuda.prio.alta' | translate }}</span>
+      </button>
+      <div class="ma-detalle" *ngIf="abierto?.id === c.id && abierto">
+        <p class="ma-texto" *ngIf="abierto.descripcion">{{ abierto.descripcion }}</p>
+        <p class="ma-meta" *ngIf="abierto.cliente">{{ abierto.cliente.email }} {{ abierto.cliente.telefono }}</p>
+        <div class="ma-campos">
+          <label class="ma-campo"><span class="ma-etiqueta">{{ 'mesaAyuda.estadoLbl' | translate }}</span>
+            <select [ngModel]="abierto.estado" (ngModelChange)="cambiar({ estado: $event })" [disabled]="ocupado"><option *ngFor="let e of ESTADOS" [value]="e">{{ 'mesaAyuda.estado.' + e | translate }}</option></select></label>
+          <label class="ma-campo"><span class="ma-etiqueta">{{ 'mesaAyuda.prioridad' | translate }}</span>
+            <select [ngModel]="abierto.prioridad" (ngModelChange)="cambiar({ prioridad: $event })" [disabled]="ocupado"><option *ngFor="let p of PRIORIDADES" [value]="p">{{ 'mesaAyuda.prio.' + p | translate }}</option></select></label>
+          <label class="ma-campo" *ngIf="esAdmin"><span class="ma-etiqueta">{{ 'mesaAyuda.responsable' | translate }}</span>
+            <input type="email" [(ngModel)]="responsable" maxlength="200" (keyup.enter)="cambiar({ responsable: responsable })" (blur)="responsable !== (abierto.responsable || '') && cambiar({ responsable: responsable })" /></label>
+        </div>
+        <h3 class="ma-titulo">{{ 'mesaAyuda.notas' | translate }}</h3>
+        <ul class="ma-notas"><li *ngFor="let n of abierto.notas" [class.ma-nota--sistema]="n.sistema"><span class="ma-nota__texto">{{ n.texto }}</span><span class="ma-meta">{{ n.por }} · {{ fecha(n.en) }}</span></li></ul>
+        <div class="ma-nueva-nota">
+          <textarea rows="2" maxlength="2000" [(ngModel)]="nota" [placeholder]="'mesaAyuda.notaPlaceholder' | translate" [attr.aria-label]="'mesaAyuda.notaPlaceholder' | translate"></textarea>
+          <button type="button" class="cfg-btn" (click)="anotar()" [disabled]="ocupado || !nota.trim()"><i class="pi pi-send" aria-hidden="true"></i><span>{{ 'mesaAyuda.anotar' | translate }}</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cfg-card" *ngIf="esAdmin && formulario">
+    <h2 class="ma-titulo">{{ 'mesaAyuda.formulario.titulo' | translate }}</h2>
+    <p class="ma-texto">{{ 'mesaAyuda.formulario.ayuda' | translate }}</p>
+    <ng-container *ngIf="formulario.activo">
+      <p class="ma-enlace">{{ enlaceFormulario }}</p>
+      <div class="cfg-acciones">
+        <button type="button" class="cfg-btn cfg-btn--sec" (click)="copiarEnlace()"><i class="pi pi-copy" aria-hidden="true"></i><span>{{ 'mesaAyuda.formulario.copiar' | translate }}</span></button>
+        <button type="button" class="cfg-btn cfg-btn--peligro" (click)="desactivarFormulario()"><i class="pi pi-ban" aria-hidden="true"></i><span>{{ 'mesaAyuda.formulario.desactivar' | translate }}</span></button>
+      </div>
+    </ng-container>
+    <div class="cfg-acciones" *ngIf="!formulario.activo">
+      <button type="button" class="cfg-btn" (click)="activarFormulario()"><i class="pi pi-link" aria-hidden="true"></i><span>{{ 'mesaAyuda.formulario.activar' | translate }}</span></button>
+    </div>
+  </section>
+</div>

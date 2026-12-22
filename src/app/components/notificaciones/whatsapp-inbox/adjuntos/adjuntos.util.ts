@@ -65,6 +65,13 @@ export function tipoAdmitidoWhatsapp(archivo: { type?: string; name?: string }):
   return !extension && !tipo;
 }
 
+/** Ticket 1693: otras formas de mandar un archivo que no cabe como archivo (`documento` solo para un video). */
+export type SalidaArchivo = "documento" | "enlace";
+export const SALIDAS_ARCHIVO: ReadonlyArray<SalidaArchivo> = ["documento", "enlace"];
+
+/** Ticket 1693: lo más que se manda como enlace de descarga o como video-documento. */
+export const TOPE_ENLACE = 100 * MB;
+
 /** Tope por tipo antes de subir. Las fotos de más de 5 MB las reduce el servidor, así que se dejan hasta 25 MB. */
 export const TOPE_SUBIDA: Record<MediaKind, number> = {
   image: 25 * MB,
@@ -208,7 +215,7 @@ export const MAX_ARCHIVOS = 10;
 
 /** Por qué no se puede enviar un archivo (clave de traducción y sus datos), o el tipo si sí se puede. */
 export type RevisionArchivo =
-  | { ok: true; kind: MediaKind }
+  | { ok: true; kind: MediaKind; modo?: SalidaArchivo; opciones?: SalidaArchivo[] }
   | { ok: false; clave: string; params?: Record<string, unknown> };
 
 /**
@@ -223,13 +230,20 @@ export function revisarArchivo(archivo: { type?: string; name?: string; size?: n
   if (/^image\/(heic|heif)$/i.test(tipo) || /\.(heic|heif)$/i.test(nombre)) {
     return { ok: false, clave: "notificaciones.wa2.adjuntos.avisoHeic" };
   }
-  if (kind === "video" && (/quicktime/i.test(tipo) || /\.mov$/i.test(nombre))) {
-    return { ok: false, clave: "notificaciones.wa2.adjuntos.errores.videoComoDocumento" };
+  // Ticket 1693: hasta 100 MB todo se puede mandar como enlace de descarga (vence); más, no.
+  if (Number(archivo.size) > TOPE_ENLACE) {
+    return { ok: false, clave: "notificaciones.wa2.adjuntos.avisoPesado", params: { mb: Math.round(TOPE_ENLACE / MB) } };
   }
-  if (!tipoAdmitidoWhatsapp(archivo)) return { ok: false, clave: "notificaciones.wa2.adjuntos.avisoTipo" };
+  // .mov y tipos que WhatsApp no acepta (ZIP, RAR, .md…): salen como enlace.
+  if ((kind === "video" && (/quicktime/i.test(tipo) || /\.mov$/i.test(nombre))) || !tipoAdmitidoWhatsapp(archivo)) {
+    return { ok: true, kind, modo: "enlace" };
+  }
   const tope = TOPE_SUBIDA[kind];
   if (Number(archivo.size) > tope) {
-    return { ok: false, clave: "notificaciones.wa2.adjuntos.avisoPesado", params: { mb: Math.round(tope / MB) } };
+    // Un video de más de 16 MB puede probarse como documento (hasta 100 MB); lo demás, como enlace.
+    return kind === "video"
+      ? { ok: true, kind, modo: "enlace", opciones: ["documento", "enlace"] }
+      : { ok: true, kind, modo: "enlace" };
   }
   return { ok: true, kind };
 }

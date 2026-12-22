@@ -14,7 +14,13 @@ import { ChatRapidosComponent } from './chat-rapidos/chat-rapidos.component';
 import { ChatNotasComponent } from './chat-notas/chat-notas.component';
 import { ChipLineaComponent } from './chip-linea/chip-linea.component';
 import { ChatPedidoComponent } from './chat-pedido/chat-pedido.component';
+import { ChatEtapaComponent } from './chat-etapa/chat-etapa.component';
+import { ChatSupervisionComponent } from './chat-supervision/chat-supervision.component';
+import { ChatCamposComponent } from './chat-campos/chat-campos.component';
+import { ChatSeguimientosComponent } from './chat-seguimientos/chat-seguimientos.component';
+import { ChatGestionComponent } from './chat-gestion/chat-gestion.component';
 import { ChatEtiquetasClienteComponent } from './chat-etiquetas-cliente/chat-etiquetas-cliente.component';
+import { ChatCasoAyudaComponent } from './chat-caso-ayuda/chat-caso-ayuda.component';
 
 /**
  * Piezas de presentación compartidas por los buzones (D-437), sin depender del
@@ -23,7 +29,7 @@ import { ChatEtiquetasClienteComponent } from './chat-etiquetas-cliente/chat-eti
  * usa ya; Meta las adopta en el cambio de unificación de buzones.
  */
 @NgModule({
-  imports: [CommonModule, FormsModule, RouterModule, SelectorEquipoModule, TranslateModule, CopMonedaPipe],
+  imports: [CommonModule, FormsModule, RouterModule, SelectorEquipoModule, TranslateModule, CopMonedaPipe, ChatCasoAyudaComponent],
   declarations: [
     ChatDuenoComponent,
     ChatNotasComponent,
@@ -34,6 +40,11 @@ import { ChatEtiquetasClienteComponent } from './chat-etiquetas-cliente/chat-eti
     ChatAyudaComponent,
     ChatPedidoComponent,
     ChatEtiquetasClienteComponent,
+    ChatGestionComponent,
+    ChatEtapaComponent,
+    ChatSupervisionComponent,
+    ChatCamposComponent,
+    ChatSeguimientosComponent,
   ],
   exports: [
     ChatDuenoComponent,
@@ -45,6 +56,12 @@ import { ChatEtiquetasClienteComponent } from './chat-etiquetas-cliente/chat-eti
     ChatAyudaComponent,
     ChatPedidoComponent,
     ChatEtiquetasClienteComponent,
+    ChatGestionComponent,
+    ChatEtapaComponent,
+    ChatSupervisionComponent,
+    ChatCamposComponent,
+    ChatSeguimientosComponent,
+    ChatCasoAyudaComponent,
   ],
 })
 export class InboxCoreModule {}

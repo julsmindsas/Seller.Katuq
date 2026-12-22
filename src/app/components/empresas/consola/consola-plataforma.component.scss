@@ -530,7 +530,7 @@ button.kpi:hover {
 .fila--abierta,
 .fila--abierta:hover {
   background: rgba(124, 92, 255, 0.09);
-  border-bottom-color: #d9cffb;
+  border-bottom-color: var(--ds-leg-line-d9cffb, #d9cffb);
 }
 
 .fila--inactiva {

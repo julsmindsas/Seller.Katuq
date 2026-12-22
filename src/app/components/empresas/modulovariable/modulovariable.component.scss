@@ -22,7 +22,7 @@
     transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
 
     &:hover {
-        border-color: #d9cffb;
+        border-color: var(--ds-leg-line-d9cffb, #d9cffb);
         transform: translateY(-2px);
         box-shadow: 0 10px 24px -14px rgba(95, 63, 224, .45);
     }

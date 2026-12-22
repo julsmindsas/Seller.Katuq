@@ -49,6 +49,12 @@ import { WhatsappKapsoConfigComponent } from './whatsapp-kapso-config/whatsapp-k
 import { WhatsappBotConfigComponent } from './whatsapp-kapso-config/whatsapp-bot-config/whatsapp-bot-config.component';
 
 import { MetaChannelsComponent } from './meta-channels/meta-channels.component';
+import { CanalesExtraComponent } from './meta-channels/canales-extra.component';
+import { SeguridadCanalesComponent } from './meta-channels/seguridad-canales.component';
+import { FlujosChatComponent } from './flujos-chat/flujos-chat.component';
+import { ConsumoCostosComponent } from './consumo-costos/consumo-costos.component';
+import { MigracionChatsComponent } from './migracion-chats/migracion-chats.component';
+import { CopMonedaPipe } from '../../shared/pipes/cop-moneda.pipe';
 import { MetaOauthReturnComponent } from './meta-channels/meta-oauth-return.component';
 
 // Mensajería (D-437): números del comercio y regreso genérico de conexiones por ventana emergente
@@ -97,6 +103,9 @@ const routes: Routes = [
   // Fallback: redirigir rutas desconocidas de este módulo al listado
   // Canales de mensajería de Meta (buzones de Instagram y Messenger)
   { path: 'meta', component: MetaChannelsComponent },
+  { path: 'flujos', component: FlujosChatComponent },
+  { path: 'consumo', component: ConsumoCostosComponent },
+  { path: 'migracion', component: MigracionChatsComponent },
   { path: 'meta/retorno', component: MetaOauthReturnComponent },
   // Regreso genérico de las conexiones por ventana emergente (connectors/connector-registry.ts).
   // DEBE ir antes del catch-all '**'.
@@ -107,6 +116,11 @@ const routes: Routes = [
 @NgModule({
   declarations: [
     MetaChannelsComponent,
+    CanalesExtraComponent,
+    SeguridadCanalesComponent,
+    FlujosChatComponent,
+    ConsumoCostosComponent,
+    MigracionChatsComponent,
     MetaOauthReturnComponent,
     MessagingLinesComponent,
     IntegrationConnectReturnComponent,
@@ -125,6 +139,7 @@ const routes: Routes = [
   ],
   imports: [
     McpGuideComponent,
+    CopMonedaPipe,
     CommonModule,
     FormsModule,
     ReactiveFormsModule,

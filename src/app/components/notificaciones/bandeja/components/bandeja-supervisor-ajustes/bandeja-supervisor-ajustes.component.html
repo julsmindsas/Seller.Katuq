@@ -1,0 +1,25 @@
+<section class="ca-card" aria-labelledby="sv-aj-titulo">
+  <div class="ca-cabeza">
+    <h2 class="ca-titulo" id="sv-aj-titulo">{{ 'notificaciones.supervisor.ajustes.titulo' | translate }}</h2>
+  </div>
+  <p class="ca-ayuda">{{ 'notificaciones.supervisor.ajustes.ayuda' | translate }}</p>
+  <p class="ca-ayuda" *ngIf="cargando">{{ 'notificaciones.whatsapp.list.loading' | translate }}</p>
+
+  <form class="ca-form" *ngIf="!cargando" (ngSubmit)="guardar()">
+    <label class="ca-campo sa-interruptor">
+      <input type="checkbox" name="sv-activo" [(ngModel)]="activo" (ngModelChange)="tocar()" />
+      <span class="ca-campo__etiqueta">{{ 'notificaciones.supervisor.ajustes.activo' | translate }}</span>
+    </label>
+    <label class="ca-campo">
+      <span class="ca-campo__etiqueta">{{ 'notificaciones.supervisor.ajustes.cupo' | translate }}</span>
+      <input class="ca-caja sa-numero" type="number" min="1" max="200" name="sv-cupo" [(ngModel)]="cupoDia" (ngModelChange)="tocar()" />
+      <span class="ca-ayuda">{{ 'notificaciones.supervisor.ajustes.cupoAyuda' | translate }}</span>
+    </label>
+    <p class="ca-ayuda">{{ 'notificaciones.supervisor.ajustes.privacidad' | translate }}</p>
+    <div class="ca-pie">
+      <button type="submit" class="ca-btn" [disabled]="guardando">{{ 'notificaciones.supervisor.ajustes.guardar' | translate }}</button>
+      <span class="ca-ok" role="status" *ngIf="ok">{{ 'notificaciones.supervisor.ajustes.guardado' | translate }}</span>
+      <span class="ca-errores ca-errores--servidor" role="alert" *ngIf="error">{{ error }}</span>
+    </div>
+  </form>
+</section>

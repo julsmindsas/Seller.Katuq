@@ -1,0 +1,108 @@
+<div class="mg cfg-pagina">
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">{{ 'integrations.facturacionHub.integraciones' | translate }}</span>
+      <h1 class="cfg-titulo">{{ 'integrations.migracion.titulo' | translate }}</h1>
+      <p class="cfg-sub">{{ 'integrations.migracion.sub' | translate }}</p>
+    </div>
+    <div class="cfg-acciones">
+      <a class="cfg-btn cfg-btn--sec" routerLink="/integrations/meta">{{ 'integrations.consumo.volver' | translate }}</a>
+    </div>
+  </header>
+
+  <div class="cfg-aviso" role="alert" *ngIf="aviso">{{ aviso }}</div>
+  <div class="cfg-aviso" *ngIf="!esAdministrador">{{ 'integrations.migracion.soloAdmin' | translate }}</div>
+
+  <ng-container *ngIf="esAdministrador">
+    <section class="cfg-card mg__seccion" *ngIf="!resumen || !resumen.confirmado">
+      <h2 class="mg__h2">{{ 'integrations.migracion.paso1' | translate }}</h2>
+      <div class="mg__origen" role="radiogroup" [attr.aria-label]="'integrations.migracion.origen' | translate">
+        <label class="mg__op" [class.is-activa]="origen === 'b2chat'"><input type="radio" name="origen" value="b2chat" [(ngModel)]="origen" /> B2Chat</label>
+        <label class="mg__op" [class.is-activa]="origen === 'hibot'"><input type="radio" name="origen" value="hibot" [(ngModel)]="origen" /> HiBot</label>
+        <label class="mg__op" [class.is-activa]="origen === 'otro'"><input type="radio" name="origen" value="otro" [(ngModel)]="origen" /> {{ 'integrations.migracion.otro' | translate }}</label>
+      </div>
+
+      <h2 class="mg__h2">{{ 'integrations.migracion.paso2' | translate }}</h2>
+      <p class="mg__nota">{{ 'integrations.migracion.formatos' | translate }}</p>
+      <ul class="mg__archivos">
+        <li class="mg__archivo" *ngFor="let p of partes">
+          <div class="mg__archivo-datos">
+            <strong>{{ 'integrations.migracion.parte.' + p | translate }}</strong>
+            <span class="mg__nota">{{ 'integrations.migracion.parteAyuda.' + p | translate }}</span>
+          </div>
+          <span class="mg__nombre" *ngIf="nombres[p]">{{ nombres[p] }} · {{ 'integrations.migracion.filas' | translate: { n: datos[p].length } }}</span>
+          <label class="cfg-btn cfg-btn--sec mg__elegir" [attr.for]="'mg-' + p">{{ (nombres[p] ? 'integrations.migracion.cambiar' : 'integrations.migracion.elegir') | translate }}</label>
+          <input class="mg__file" [id]="'mg-' + p" type="file" accept=".xlsx,.xls,.csv,.json" (change)="elegir(p, $event)" />
+          <button type="button" class="mg__quitar" *ngIf="nombres[p]" (click)="quitar(p)">{{ 'integrations.migracion.quitar' | translate }}</button>
+        </li>
+      </ul>
+
+      <h2 class="mg__h2">{{ 'integrations.migracion.paso3' | translate }}</h2>
+      <div class="mg__origen" role="radiogroup">
+        <label class="mg__op" [class.is-activa]="existentes === 'omitir'"><input type="radio" name="existentes" value="omitir" [(ngModel)]="existentes" /> {{ 'integrations.migracion.omitir' | translate }}</label>
+        <label class="mg__op" [class.is-activa]="existentes === 'completar'"><input type="radio" name="existentes" value="completar" [(ngModel)]="existentes" /> {{ 'integrations.migracion.completar' | translate }}</label>
+      </div>
+      <p class="mg__nota">{{ 'integrations.migracion.garantia' | translate }}</p>
+
+      <div class="mg__acciones">
+        <button type="button" class="cfg-btn" [disabled]="ocupado || !hayArchivos" (click)="revisar()">{{ 'integrations.migracion.revisar' | translate }}</button>
+      </div>
+    </section>
+
+    <!-- Vista previa o resultado -->
+    <section class="cfg-card mg__seccion" *ngIf="resumen">
+      <h2 class="mg__h2">{{ (resumen.confirmado ? 'integrations.migracion.resultado' : 'integrations.migracion.vistaPrevia') | translate }}</h2>
+      <div class="mg__kpis">
+        <div class="mg__kpi"><span class="mg__label">{{ 'integrations.migracion.contactosNuevos' | translate }}</span><strong class="mg__valor">{{ resumen.contactos.nuevos }}</strong></div>
+        <div class="mg__kpi"><span class="mg__label">{{ 'integrations.migracion.yaExisten' | translate }}</span><strong class="mg__valor">{{ resumen.contactos.yaExisten }}</strong><span class="mg__nota">{{ (resumen.contactos.accionExistentes === 'completar' ? 'integrations.migracion.seCompletan' : 'integrations.migracion.seDejan') | translate }}</span></div>
+        <div class="mg__kpi"><span class="mg__label">{{ 'integrations.migracion.repetidos' | translate }}</span><strong class="mg__valor">{{ resumen.contactos.repetidosEnArchivo }}</strong></div>
+        <div class="mg__kpi"><span class="mg__label">{{ 'integrations.migracion.sinDatos' | translate }}</span><strong class="mg__valor">{{ resumen.contactos.sinTelefonoNiCorreo }}</strong></div>
+      </div>
+      <p class="mg__nota" *ngIf="resumen.contactos.telefonoInvalido">{{ 'integrations.migracion.telefonoInvalido' | translate: { n: resumen.contactos.telefonoInvalido } }}</p>
+
+      <div class="mg__grupo" *ngIf="resumen.etiquetasDeChat.nuevas.length || resumen.etiquetasDeContacto.nuevas.length || resumen.respuestasRapidas.nuevas.length || resumen.etiquetasDeChat.noCaben || resumen.respuestasRapidas.noCaben">
+        <div *ngIf="resumen.etiquetasDeChat.nuevas.length || resumen.etiquetasDeChat.yaExisten">
+          <span class="mg__label">{{ 'integrations.migracion.etiquetasChat' | translate }}</span>
+          <div class="mg__chips"><span class="mg__chip" *ngFor="let t of resumen.etiquetasDeChat.nuevas">{{ t }}</span></div>
+          <span class="mg__nota" *ngIf="resumen.etiquetasDeChat.yaExisten">{{ 'integrations.migracion.yaEstaban' | translate: { n: resumen.etiquetasDeChat.yaExisten } }}</span>
+          <span class="mg__nota" *ngIf="resumen.etiquetasDeChat.noCaben">{{ 'integrations.migracion.noCaben' | translate: { n: resumen.etiquetasDeChat.noCaben } }}</span>
+        </div>
+        <div *ngIf="resumen.etiquetasDeContacto.nuevas.length">
+          <span class="mg__label">{{ 'integrations.migracion.etiquetasContacto' | translate }}</span>
+          <div class="mg__chips"><span class="mg__chip" *ngFor="let t of resumen.etiquetasDeContacto.nuevas">{{ t }}</span></div>
+          <span class="mg__nota" *ngIf="resumen.etiquetasDeContacto.noCaben">{{ 'integrations.migracion.noCaben' | translate: { n: resumen.etiquetasDeContacto.noCaben } }}</span>
+        </div>
+        <div *ngIf="resumen.respuestasRapidas.nuevas.length || resumen.respuestasRapidas.yaExisten || resumen.respuestasRapidas.conTextoDistinto">
+          <span class="mg__label">{{ 'integrations.migracion.rapidas' | translate }}</span>
+          <div class="mg__chips"><span class="mg__chip" *ngFor="let t of resumen.respuestasRapidas.nuevas">{{ t }}</span></div>
+          <span class="mg__nota" *ngIf="resumen.respuestasRapidas.yaExisten">{{ 'integrations.migracion.yaEstaban' | translate: { n: resumen.respuestasRapidas.yaExisten } }}</span>
+          <span class="mg__nota" *ngIf="resumen.respuestasRapidas.conTextoDistinto">{{ 'integrations.migracion.textoDistinto' | translate: { n: resumen.respuestasRapidas.conTextoDistinto } }}</span>
+          <span class="mg__nota" *ngIf="resumen.respuestasRapidas.invalidas || resumen.respuestasRapidas.largas">{{ 'integrations.migracion.rapidasOmitidas' | translate: { n: resumen.respuestasRapidas.invalidas + resumen.respuestasRapidas.largas } }}</span>
+          <span class="mg__nota" *ngIf="resumen.respuestasRapidas.noCaben">{{ 'integrations.migracion.noCaben' | translate: { n: resumen.respuestasRapidas.noCaben } }}</span>
+        </div>
+      </div>
+
+      <div class="mg__tabla-caja" *ngIf="resumen.muestra.length && !resumen.confirmado">
+        <span class="mg__label">{{ 'integrations.migracion.muestra' | translate }}</span>
+        <table class="mg__tabla">
+          <thead><tr><th>{{ 'integrations.migracion.colNombre' | translate }}</th><th>{{ 'integrations.migracion.colCelular' | translate }}</th><th>{{ 'integrations.migracion.colCorreo' | translate }}</th><th>{{ 'integrations.migracion.colEtiquetas' | translate }}</th></tr></thead>
+          <tbody><tr *ngFor="let c of resumen.muestra"><td>{{ c.nombre }}</td><td>{{ c.celular || '—' }}</td><td>{{ c.correo || '—' }}</td><td>{{ c.etiquetas.join(', ') || '—' }}</td></tr></tbody>
+        </table>
+      </div>
+
+      <p class="mg__nota">{{ 'integrations.migracion.sinEnvios' | translate }}</p>
+
+      <div class="mg__hecho" *ngIf="resumen.confirmado && resumen.hecho">
+        <strong>{{ 'integrations.migracion.listo' | translate }}</strong>
+        <span>{{ 'integrations.migracion.hechoContactos' | translate: { n: resumen.hecho.fichasCreadas, m: resumen.hecho.fichasCompletadas } }}</span>
+        <span>{{ 'integrations.migracion.hechoCatalogos' | translate: { a: resumen.hecho.etiquetasChat, b: resumen.hecho.etiquetasContacto, c: resumen.hecho.respuestasRapidas } }}</span>
+      </div>
+
+      <div class="mg__acciones">
+        <button type="button" class="cfg-btn" *ngIf="!resumen.confirmado" [disabled]="ocupado" (click)="importar()">{{ 'integrations.migracion.importar' | translate }}</button>
+        <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="!resumen.confirmado" (click)="resumen = null">{{ 'integrations.migracion.cambiarArchivos' | translate }}</button>
+        <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="resumen.confirmado" (click)="otra()">{{ 'integrations.migracion.otraImportacion' | translate }}</button>
+      </div>
+    </section>
+  </ng-container>
+</div>

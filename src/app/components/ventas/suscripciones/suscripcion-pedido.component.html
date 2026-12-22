@@ -62,7 +62,7 @@
       </ul>
       <ol class="sus-fechas">
         <li *ngFor="let e of vista.entregas; trackBy: trackFecha">
-          <span class="sus-fecha">{{ e.fecha }}</span><span class="sus-valor">{{ pesos(e.valor) }}</span>
+          <span class="sus-fecha">{{ fecha(e.fecha) }}</span><span class="sus-valor">{{ pesos(e.valor) }}</span>
         </li>
       </ol>
       <div class="sus-total"><span>Total de la suscripción</span><strong>{{ pesos(vista.total) }}</strong></div>

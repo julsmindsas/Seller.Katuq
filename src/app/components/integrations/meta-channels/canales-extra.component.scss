@@ -1,0 +1,78 @@
+// Canales nuevos, webhooks de salida, salud y costo de líneas. Plano, acento #5F3FE0 (design-system).
+.ce {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+
+  &__rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  &__tarjeta {
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-line);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(30, 20, 80, 0.04);
+  }
+  &__fila { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  &__titulo { margin: 0 0 6px; font-size: 16px !important; font-weight: 700; color: var(--ds-ink); }
+  &__texto { margin: 0 0 10px; font-size: 13px; color: var(--ds-muted); letter-spacing: normal; }
+  &__ayuda { font-size: 12px; color: var(--ds-muted); letter-spacing: normal; }
+  &__campo { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; &--fila { flex-direction: row; align-items: center; gap: 12px; flex-wrap: wrap; } }
+  &__label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ds-muted); }
+  &__input {
+    border: 1px solid var(--ds-line);
+    border-radius: 11px;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--ds-ink);
+    background: var(--ds-surface);
+    &:focus-visible { outline: 3px solid #7c5cff; }
+  }
+  &__color { width: 44px; height: 32px; border: 1px solid var(--ds-line); border-radius: 8px; padding: 2px; background: var(--ds-surface); }
+  &__check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ds-ink); }
+  &__acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  &__pill { font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--ds-surface-2, #f1eefc); color: var(--ds-muted); &.is-ok { background: var(--ds-ok-soft, #e3f6ec); color: #1f8a5b; } &.is-alerta { background: var(--ds-err-soft); color: #d64545; } }
+  &__codigo, &__secreto { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+  &__secreto { padding: 12px; border-radius: 11px; background: var(--ds-surface-2, #f6f4ff); border: 1px solid var(--ds-line); }
+  &__snippet { display: block; padding: 8px 10px; border-radius: 8px; background: var(--ds-surface-2, #f6f4ff); font-size: 12px; word-break: break-all; color: var(--ds-ink); }
+  &__lista { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  &__item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border: 1px solid var(--ds-line); border-radius: 11px; }
+  &__item-datos { display: flex; flex-direction: column; flex: 1 1 240px; min-width: 0; }
+  &__url { font-size: 13px; font-weight: 600; color: var(--ds-ink); word-break: break-all; }
+  &__eventos { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0; }
+  &__nuevo { margin-top: 8px; }
+  &__tabla { display: block; overflow-x: auto; width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 12.5px; color: var(--ds-ink);
+    th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ds-muted); padding: 6px 8px; border-bottom: 1px solid var(--ds-line); }
+    td { padding: 7px 8px; border-bottom: 1px solid var(--ds-line); } }
+  &__opttia { padding: 10px 12px; border: 1px solid var(--ds-line); border-radius: 11px; background: var(--ds-surface-2, #f6f4ff); }
+  &__mal { color: #d64545; font-weight: 700; }
+}
+
+// Botones y enlaces de las tarjetas (las clases mc__ las usa la pantalla madre, pero sus estilos no llegan aquí).
+.ce .mc__btn {
+  border-radius: 11px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  letter-spacing: normal;
+  text-decoration: none;
+  &:disabled { opacity: 0.55; cursor: default; }
+  &:focus-visible { outline: 3px solid #7c5cff !important; }
+  &--primario { background: #5f3fe0; color: #fff; }
+  &--ghost { background: var(--ds-surface); color: var(--ds-ink); border-color: var(--ds-line); }
+}
+.ce .mc__link {
+  background: none;
+  border: 0;
+  padding: 4px 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #5f3fe0;
+  cursor: pointer;
+  letter-spacing: normal;
+  &:focus-visible { outline: 3px solid #7c5cff !important; }
+  &--peligro { color: #d64545; }
+}
+.ce .mc__aviso { background: var(--ds-err-soft); border-radius: 14px; padding: 10px 14px; font-size: 12.5px; color: #b02a2a; }

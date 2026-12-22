@@ -112,7 +112,7 @@ import { VentasTatOfflineService } from '../../shared/services/ventas-tat/ventas
           </li>
         </ul>
         <p class="tat-nota" *ngIf="!dia.stops.length">Hoy no tienes tiendas en el plan.</p>
-        <div class="tat-fila"><label class="tat-nota"><input type="checkbox" [(ngModel)]="fueraDePlan"> Visitar una tienda fuera de plan (búscala abajo)</label></div>
+        <div class="tat-fila"><label class="tat-check"><input type="checkbox" [(ngModel)]="fueraDePlan"> Visitar una tienda fuera de plan (búscala abajo)</label></div>
         <div class="tat-campo" *ngIf="fueraDePlan"><label for="busq">Buscar tienda</label>
           <input id="busq" type="search" placeholder="Nombre o documento" [(ngModel)]="busqueda" (input)="buscar()">
         </div>
@@ -144,7 +144,7 @@ import { VentasTatOfflineService } from '../../shared/services/ventas-tat/ventas
     <div class="tat-campo"><label for="nt3">NIT o documento (opcional)</label><input id="nt3" [(ngModel)]="nt.document"></div>
     <div class="tat-campo"><label for="nt4">Dirección</label><input id="nt4" [(ngModel)]="nt.address"></div>
     <div class="tat-campo"><label for="nt5">Barrio</label><input id="nt5" [(ngModel)]="nt.barrio"></div>
-    <label class="tat-nota"><input type="checkbox" [(ngModel)]="nt.buys"> Compra hoy (si no, queda como prospecto en el CRM)</label>
+    <label class="tat-check"><input type="checkbox" [(ngModel)]="nt.buys"> Compra hoy (si no, queda como prospecto en el CRM)</label>
     <p class="tat-nota">Se guarda tu ubicación de este momento como la ubicación de la tienda.</p>
     <div class="cfg-aviso cfg-aviso--warn" *ngIf="duplicados">{{ duplicados }} <button class="cfg-btn cfg-btn--sec" type="button" (click)="guardarTienda(true)">Guardar de todos modos</button></div>
     <div class="tat-fila"><button class="cfg-btn" type="button" (click)="guardarTienda(false)" [disabled]="ocupado">Guardar</button>

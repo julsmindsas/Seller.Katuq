@@ -1,12 +1,17 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 
 import { RespuestaRapida } from '../../../../shared/services/messaging/messaging.models';
+import { TranslateService } from '@ngx-translate/core';
+import { ToastrService } from 'ngx-toastr';
+import { ChatVentaService } from '../../whatsapp-inbox/adjuntos/chat-venta/chat-venta.service';
 import { SecurityService } from '../../../../shared/services/security/security.service';
 
 /** Una opción de la lista: el comando y un resumen del texto. */
 export interface OpcionRapida {
   comando: string;
   texto: string;
+  /** Ticket 1305: enlace que se agrega al final del texto. */
+  enlace?: string;
 }
 
 /** Cuántas opciones se ven a la vez. */
@@ -37,6 +42,10 @@ export class ChatRapidosComponent implements OnChanges {
   @Input() cliente = '';
   /** Nombre de quien escribe. */
   @Input() asesor = '';
+  /** Ticket 1305: cola del chat; las respuestas con colas definidas solo salen en esas colas. */
+  @Input() colaId: string | null = null;
+  /** Ticket 1403: chat actual, para `{pedido}`, `{valor}` y `{estado}` (el pedido vivo más reciente de su cliente). */
+  @Input() threadId: string | null = null;
   /** El cuadro no se puede usar (enviando o solo lectura). */
   @Input() deshabilitado = false;
 
@@ -52,7 +61,13 @@ export class ChatRapidosComponent implements OnChanges {
   /** Texto con el que se cerró la lista a mano (Esc): no se reabre hasta que cambie. */
   private cerradaPara: string | null = null;
 
-  constructor(private cdr: ChangeDetectorRef, private security: SecurityService) {}
+  constructor(
+    private cdr: ChangeDetectorRef,
+    private security: SecurityService,
+    private venta: ChatVentaService,
+    private translate: TranslateService,
+    private toastr: ToastrService
+  ) {}
 
   ngOnChanges(): void {
     this.recalcular();
@@ -111,7 +126,26 @@ export class ChatRapidosComponent implements OnChanges {
     if (!o) return;
     this.abierta = false;
     this.cdr.markForCheck();
-    this.elegir.emit(this.resolver(o.texto));
+    const emitir = (base: string) => {
+      const texto = this.resolver(base);
+      // Ticket 1305: el enlace (de pago, archivo, imagen o producto) va en su propia línea.
+      this.elegir.emit(o.enlace ? `${texto}\n${o.enlace}` : texto);
+    };
+    if (!/\{(pedido|valor|estado)\}/i.test(o.texto || '')) {
+      emitir(o.texto);
+      return;
+    }
+    // Ticket 1403: con {pedido}/{valor}/{estado} se pregunta al servidor por el pedido vivo del cliente; sin él no se inserta nada.
+    const aviso = (clave: string) => this.toastr.warning(this.translate.instant(clave));
+    if (!this.threadId) { aviso('notificaciones.rapidos.pedido.sinCliente'); return; }
+    this.venta.pedidoVivo(this.threadId).subscribe({
+      next: (r) => {
+        if (!r.pedido) { aviso(r.motivo === 'sin_cliente' ? 'notificaciones.rapidos.pedido.sinCliente' : 'notificaciones.rapidos.pedido.sinPedido'); return; }
+        const p = r.pedido;
+        emitir((o.texto || '').replace(/\{pedido\}/gi, () => p.nroPedido).replace(/\{valor\}/gi, () => p.valor).replace(/\{estado\}/gi, () => p.estado));
+      },
+      error: () => aviso('notificaciones.rapidos.pedido.error'),
+    });
   }
 
   /**
@@ -144,9 +178,10 @@ export class ChatRapidosComponent implements OnChanges {
     const q = t.slice(1).toLowerCase();
     const previa = this.opciones[this.indice]?.comando;
     this.opciones = this.rapidos
+      .filter((r) => !r.colaIds?.length || (!!this.colaId && r.colaIds.includes(this.colaId)))
       .filter((r) => r.comando.toLowerCase().slice(1).includes(q))
       .slice(0, MAX_VISIBLES)
-      .map((r) => ({ comando: r.comando, texto: r.texto }));
+      .map((r) => ({ comando: r.comando, texto: r.texto, ...(r.enlace ? { enlace: r.enlace.url } : {}) }));
     const i = previa ? this.opciones.findIndex((o) => o.comando === previa) : -1;
     this.indice = i >= 0 ? i : 0;
     this.abierta = this.opciones.length > 0;

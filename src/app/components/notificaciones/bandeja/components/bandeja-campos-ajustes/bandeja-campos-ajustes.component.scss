@@ -1,0 +1,8 @@
+@import '../catalogo-comun';
+:host { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.kcampo-campo { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid $cfg-line; border-radius: 16px; }
+.kcampo-fila { align-items: center; }
+.kcampo-opcion { display: flex; align-items: center; gap: 8px; input { accent-color: #5F3FE0; } }
+.kcampo-opcion__texto { color: $cfg-ink; font-size: 13px; font-weight: 600; }
+.kcampo-colas { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.kcampo-agregar { align-self: flex-start; }

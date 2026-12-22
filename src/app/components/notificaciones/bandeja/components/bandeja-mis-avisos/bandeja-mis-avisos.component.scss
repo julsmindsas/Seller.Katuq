@@ -1,0 +1,6 @@
+@import '../catalogo-comun';
+:host { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.ma-opcion { display: flex; align-items: center; gap: 8px; input { accent-color: #5F3FE0; } }
+.ma-opcion__texto { color: $cfg-ink; font-size: 13px; font-weight: 600; }
+.ma-horas { display: flex; flex-wrap: wrap; gap: 12px; }
+.ma-hora { max-width: 140px; }

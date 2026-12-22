@@ -26,6 +26,7 @@ import { CorregirPagoComponent } from './components/corregir-pago/corregir-pago.
 import { RegistrarPagoComponent } from './components/registrar-pago/registrar-pago.component';
 import { AjustesComprobanteComponent } from './components/ajustes-comprobante/ajustes-comprobante.component';
 import { AjusteAlPesoComponent } from './components/ajuste-al-peso/ajuste-al-peso.component';
+import { RecibosSiigoComponent } from './components/recibos-siigo/recibos-siigo.component';
 import { CambiarEstadoPagoComponent } from './components/cambiar-estado-pago/cambiar-estado-pago.component';
 // Ticket 1455: la línea de tiempo vive en su módulo pequeño (también la usa el detalle del pedido de Ventas).
 import { LineaTiempoPagoModule } from './components/linea-tiempo-pago/linea-tiempo-pago.module';
@@ -46,6 +47,7 @@ import { LineaTiempoPagoModule } from './components/linea-tiempo-pago/linea-tiem
     RegistrarPagoComponent,
     AjustesComprobanteComponent,
     AjusteAlPesoComponent,
+    RecibosSiigoComponent,
     CambiarEstadoPagoComponent,
   ],
   imports: [

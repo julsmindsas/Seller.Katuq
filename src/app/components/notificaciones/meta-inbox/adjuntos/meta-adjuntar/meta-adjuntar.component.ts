@@ -19,6 +19,7 @@ import {
   CanalConArchivos,
   LOCALE_POR_IDIOMA,
   MAX_TEXTO_RED,
+  TOPE_ENLACE_RED,
   TOPE_SUBIDA_RED,
   acceptDe,
   duracionLegibleRed,
@@ -48,6 +49,8 @@ interface Elegido {
   /** Dirección local de la vista previa (foto, audio o nota); se revoca al quitar o enviar. */
   cruda: string | null;
   vista: SafeUrl | null;
+  /** Ticket 1693: sale como enlace de descarga (vence); sin valor, como archivo. */
+  modo?: 'enlace';
 }
 
 export interface EstadoAdjuntarRed {
@@ -253,18 +256,14 @@ export class MetaAdjuntarComponent implements OnChanges, OnDestroy {
       this.aviso = { clave: 'notificaciones.redes3.adjuntos.avisoHeic', params: this.paramsCanal };
       return false;
     }
-    if (!permitidoEnRed(this.canal, archivo)) {
-      this.aviso = {
-        clave: this.canal === 'instagram' ? 'notificaciones.redes3.adjuntos.tiposInstagram' : 'notificaciones.redes3.adjuntos.tiposFacebook',
-      };
+    // Ticket 1693: hasta 100 MB, lo que la red no recibe como archivo (tipo no admitido o muy pesado) sale como enlace
+    // de descarga con vencimiento; más de eso, no.
+    if (archivo.size > TOPE_ENLACE_RED) {
+      this.aviso = { clave: 'notificaciones.redes3.adjuntos.avisoPesado', params: { mb: Math.round(TOPE_ENLACE_RED / (1024 * 1024)) } };
       return false;
     }
     const kind = kindDeArchivoRed(archivo);
-    const tope = TOPE_SUBIDA_RED[kind];
-    if (archivo.size > tope) {
-      this.aviso = { clave: 'notificaciones.redes3.adjuntos.avisoPesado', params: { mb: Math.round(tope / (1024 * 1024)) } };
-      return false;
-    }
+    const comoEnlace = !permitidoEnRed(this.canal, archivo) || archivo.size > TOPE_SUBIDA_RED[kind];
     this.quitar();
     this.aviso = null;
     const conVista = kind === 'image' || kind === 'audio';
@@ -277,6 +276,7 @@ export class MetaAdjuntarComponent implements OnChanges, OnDestroy {
       segundos: null,
       cruda,
       vista: cruda ? this.sanitizer.bypassSecurityTrustUrl(cruda) : null,
+      ...(comoEnlace ? { modo: 'enlace' as const } : {}),
     };
     this.emitir();
     return true;
@@ -321,6 +321,7 @@ export class MetaAdjuntarComponent implements OnChanges, OnDestroy {
       kind: e.kind,
       voz: e.voz,
       texto: extra,
+      ...(e.modo ? { modo: e.modo } : {}),
     });
     if (!ok) {
       this.aviso = { clave: 'notificaciones.redes3.adjuntos.avisoUnoALaVez' };
@@ -351,6 +352,15 @@ export class MetaAdjuntarComponent implements OnChanges, OnDestroy {
 
   quitarEnvio(): void {
     this.envios.quitar(this.clave);
+  }
+
+  /** Ticket 1693: manda el archivo como enlace de descarga con vencimiento. */
+  reenviarComoEnlace(): void {
+    if (this.bloqueado || this.ventanaCerrada) {
+      this.avisarBloqueo();
+      return;
+    }
+    this.envios.reenviarComoEnlace(this.clave);
   }
 
   // ─── Nota de voz ─────────────────────────────────────────────────────

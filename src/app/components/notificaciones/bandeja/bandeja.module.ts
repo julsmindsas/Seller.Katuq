@@ -10,8 +10,22 @@ import { WhatsappInboxPiezasModule } from "../whatsapp-inbox/whatsapp-inbox-piez
 import { BandejaRoutingModule } from "./bandeja-routing.module";
 import { BandejaShellComponent } from "./components/bandeja-shell/bandeja-shell.component";
 import { BandejaListaComponent } from "./components/bandeja-lista/bandeja-lista.component";
+import { BandejaInformesAjustesComponent } from "./components/bandeja-informes-ajustes/bandeja-informes-ajustes.component";
+import { BandejaSupervisorAjustesComponent } from "./components/bandeja-supervisor-ajustes/bandeja-supervisor-ajustes.component";
+import { BandejaMisAvisosComponent } from "./components/bandeja-mis-avisos/bandeja-mis-avisos.component";
+import { BandejaAutomaticosAjustesComponent } from "./components/bandeja-automaticos-ajustes/bandeja-automaticos-ajustes.component";
+import { BandejaSeguimientosAjustesComponent } from "./components/bandeja-seguimientos-ajustes/bandeja-seguimientos-ajustes.component";
+import { BandejaConsentimientoAjustesComponent } from "./components/bandeja-consentimiento-ajustes/bandeja-consentimiento-ajustes.component";
+import { BandejaEstadosAjustesComponent } from "./components/bandeja-estados-ajustes/bandeja-estados-ajustes.component";
+import { BandejaCamposAjustesComponent } from "./components/bandeja-campos-ajustes/bandeja-campos-ajustes.component";
+import { BandejaEntradasComponent } from "./components/bandeja-entradas/bandeja-entradas.component";
+import { BandejaEnrutadoComponent } from "./components/bandeja-enrutado/bandeja-enrutado.component";
+import { BandejaAjustesGestionComponent } from "./components/bandeja-ajustes-gestion/bandeja-ajustes-gestion.component";
+import { BandejaMasivasComponent } from "./components/bandeja-masivas/bandeja-masivas.component";
 import { BandejaEquipoComponent } from "./components/bandeja-equipo/bandeja-equipo.component";
 import { BandejaColaEditorComponent } from "./components/bandeja-cola-editor/bandeja-cola-editor.component";
+import { BandejaOpttiaAjustesComponent } from "./components/bandeja-opttia-ajustes/bandeja-opttia-ajustes.component";
+import { BandejaWhatsappNegocioComponent } from "./components/bandeja-whatsapp-negocio/bandeja-whatsapp-negocio.component";
 import { BandejaMotivosComponent } from "./components/bandeja-motivos/bandeja-motivos.component";
 import { BandejaEtiquetasComponent } from "./components/bandeja-etiquetas/bandeja-etiquetas.component";
 import { BandejaInformesComponent } from "./components/bandeja-informes/bandeja-informes.component";
@@ -31,9 +45,23 @@ import { BandejaPuestaMarchaComponent } from "./components/bandeja-puesta-marcha
   declarations: [
     BandejaShellComponent,
     BandejaListaComponent,
+    BandejaMasivasComponent,
+    BandejaAjustesGestionComponent,
+    BandejaEnrutadoComponent,
+    BandejaCamposAjustesComponent,
+    BandejaEstadosAjustesComponent,
+    BandejaAutomaticosAjustesComponent,
+    BandejaSeguimientosAjustesComponent,
+    BandejaConsentimientoAjustesComponent,
+    BandejaEntradasComponent,
+    BandejaMisAvisosComponent,
+    BandejaSupervisorAjustesComponent,
+    BandejaInformesAjustesComponent,
     BandejaEquipoComponent,
     BandejaColaEditorComponent,
     BandejaMotivosComponent,
+    BandejaWhatsappNegocioComponent,
+    BandejaOpttiaAjustesComponent,
     BandejaEtiquetasComponent,
     BandejaRapidosComponent,
     BandejaAsesoresComponent,

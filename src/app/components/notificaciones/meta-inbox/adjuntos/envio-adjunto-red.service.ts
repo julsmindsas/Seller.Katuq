@@ -42,6 +42,10 @@ export interface EnvioAdjuntoRed {
   quizaEnviado: boolean;
   /** false: el error no se arregla reintentando (tipo no admitido, muy pesado…): no se ofrece «Reintentar». */
   reintentable?: boolean;
+  /** Ticket 1693: salida que el servidor ofrece cuando el archivo no cabe o no es de un tipo admitido. */
+  opciones?: 'enlace'[];
+  /** Ticket 1693: `enlace` = se manda como enlace de descarga con vencimiento. */
+  modo?: 'enlace';
 }
 
 export interface EventoEnvioRed {
@@ -191,6 +195,20 @@ export class EnvioAdjuntoRedService implements OnDestroy {
     this.lanzar(clave);
   }
 
+  /** Ticket 1693: manda el mismo archivo como enlace de descarga (con el mismo id: nada salió). */
+  reenviarComoEnlace(clave: string): void {
+    const e = this.envios.get(clave);
+    if (!e || e.etapa !== 'fallo' || !e.archivo || !e.opciones?.includes('enlace')) return;
+    e.modo = 'enlace';
+    e.opciones = undefined;
+    e.etapa = 'subiendo';
+    e.progreso = 0;
+    e.errorClave = null;
+    e.quizaEnviado = false;
+    this.falloDesde.delete(clave);
+    this.lanzar(clave);
+  }
+
   /** Quita un envío que falló (no hace nada mientras va en camino). */
   quitar(clave: string): void {
     const e = this.envios.get(clave);
@@ -288,7 +306,7 @@ export class EnvioAdjuntoRedService implements OnDestroy {
     form.append('clientMessageId', e.clientMessageId);
     // `voice` para la nota grabada: el servidor revisa que sea un audio que la red acepte (M4A con AAC o WAV) y la
     // guarda como nota de voz; cualquier otro archivo va con `auto` y el servidor decide por la firma.
-    form.append('kind', e.voz ? 'voice' : 'auto');
+    form.append('kind', e.voz ? 'voice' : e.modo === 'enlace' ? 'link' : 'auto');
     if (e.texto) form.append('texto', e.texto);
     // El archivo va al final: así el servidor ya tiene los campos cuando empieza a leerlo.
     form.append('file', e.archivo, e.nombre);
@@ -348,6 +366,8 @@ export class EnvioAdjuntoRedService implements OnDestroy {
         actual.etapa = 'fallo';
         actual.quizaEnviado = incierto;
         actual.reintentable = incierto || seArreglaReintentandoRed(err);
+        const ops = http && http.error && typeof http.error === 'object' ? (http.error as any).opciones : null;
+        actual.opciones = !incierto && Array.isArray(ops) && ops.includes('enlace') ? ['enlace'] : undefined;
         this.falloDesde.set(clave, Date.now());
         this.programarLimpieza();
         actual.errorClave = incierto ? 'notificaciones.redes3.adjuntos.quizaEnviado' : claveDeErrorArchivoRed(err);

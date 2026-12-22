@@ -2,15 +2,15 @@
 // Tokens: Nunito (texto), Baloo 2 (cifras y titulares), acento #5F3FE0.
 
 $acento: #5F3FE0;
-$texto: #211F3A;
-$texto2: #52586B;
-$texto3: #626878;
-$gris: #6B7280;
-$linea: #F0F1F6;
-$borde: #ECEDF3;
-$borde2: #E4E5EE;
-$campo: #F7F8FC;
-$fondo: #f5f4fb;
+$texto: var(--ds-ink, #211F3A);
+$texto2: var(--ds-leg-text-52586b, #52586B);
+$texto3: var(--ds-leg-text-626878, #626878);
+$gris: var(--ds-leg-text-6b7280, #6B7280);
+$linea: var(--ds-leg-line-f0f1f6, #F0F1F6);
+$borde: var(--ds-leg-line-ecedf3, #ECEDF3);
+$borde2: var(--ds-leg-line-e4e5ee, #E4E5EE);
+$campo: var(--ds-leg-bg-f7f8fc, #F7F8FC);
+$fondo: var(--ds-leg-bg-f5f4fb, #f5f4fb);
 $ok: #1E874B;
 
 :host {
@@ -57,7 +57,7 @@ $ok: #1E874B;
 }
 
 .ct-crumb-sep { color: #B0B6C5; }
-.ct-crumb-actual { color: $acento; }
+.ct-crumb-actual { color: var(--ds-accent-ink, #5F3FE0); }
 
 .ct-title {
   font-family: 'Baloo 2', sans-serif;
@@ -79,7 +79,7 @@ $ok: #1E874B;
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #fff;
+  background: var(--ds-surface, #fff);
   border: 1px solid $borde;
   border-radius: 16px;
   box-shadow: 0 1px 3px rgba(30, 20, 80, .04);
@@ -102,7 +102,7 @@ $ok: #1E874B;
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--ds-surface, #fff);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -131,7 +131,7 @@ $ok: #1E874B;
 }
 
 .ct-card {
-  background: #fff;
+  background: var(--ds-surface, #fff);
   border: 1px solid $borde;
   border-radius: 18px;
   box-shadow: 0 1px 3px rgba(30, 20, 80, .04);
@@ -152,7 +152,7 @@ $ok: #1E874B;
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: #efe9ff;
+  background: var(--ds-accent-soft, #efe9ff);
   color: $acento;
   display: flex;
   align-items: center;
@@ -189,8 +189,8 @@ $ok: #1E874B;
 .ct-req { color: #D64545; font-weight: 800; font-size: 14px; }
 
 .ct-badge {
-  background: #F1F2F5;
-  color: #5A6070;
+  background: var(--ds-leg-bg-f1f2f5, #F1F2F5);
+  color: var(--ds-leg-text-5a6070, #5A6070);
   font-size: 10px;
   font-weight: 800;
   padding: 3px 9px;
@@ -211,7 +211,7 @@ $ok: #1E874B;
   display: flex;
   align-items: flex-start;
   gap: 11px;
-  background: #fff;
+  background: var(--ds-surface, #fff);
   border: 2px solid $borde;
   border-radius: 14px;
   padding: 13px 15px;
@@ -220,7 +220,7 @@ $ok: #1E874B;
   text-align: left;
 
   &.is-on {
-    background: #F7F5FE;
+    background: var(--ds-leg-bg-f7f5fe, #F7F5FE);
     border-color: $acento;
   }
 
@@ -330,7 +330,7 @@ select.ct-input { cursor: pointer; font-size: 13.5px; }
   gap: 7px;
   font-size: 12px;
   font-weight: 700;
-  color: #8f8bab;
+  color: var(--ds-muted, #8f8bab);
   white-space: nowrap;
 
   &.is-ok { color: $ok; }
@@ -383,7 +383,7 @@ select.ct-input { cursor: pointer; font-size: 13.5px; }
 /* ===== 3. Evidencia ===== */
 .ct-drop {
   width: 100%;
-  background: #FBFCFE;
+  background: var(--ds-leg-bg-fbfcfe, #FBFCFE);
   border: 2px dashed #DCDFE8;
   border-radius: 14px;
   padding: 26px 18px;
@@ -397,7 +397,7 @@ select.ct-input { cursor: pointer; font-size: 13.5px; }
 
   &:hover,
   &.is-dragging {
-    border-color: #C9B9F7;
+    border-color: var(--ds-leg-line-c9b9f7, #C9B9F7);
     background: #F9F7FF;
   }
 }
@@ -406,7 +406,7 @@ select.ct-input { cursor: pointer; font-size: 13.5px; }
   width: 40px;
   height: 40px;
   border-radius: 13px;
-  background: #efe9ff;
+  background: var(--ds-accent-soft, #efe9ff);
   color: $acento;
   display: flex;
   align-items: center;
@@ -532,7 +532,7 @@ select.ct-input { cursor: pointer; font-size: 13.5px; }
 }
 
 .ct-today {
-  background: #efe9ff;
+  background: var(--ds-accent-soft, #efe9ff);
   color: $acento;
   font-size: 10px;
   font-weight: 800;
@@ -550,7 +550,7 @@ select.ct-input { cursor: pointer; font-size: 13.5px; }
     flex: 1;
     min-width: 0;
     height: 44px;
-    background: #fff;
+    background: var(--ds-surface, #fff);
     border: 2px solid $borde;
     border-radius: 12px;
     font-family: 'Nunito', sans-serif;
@@ -633,8 +633,8 @@ select.ct-input { cursor: pointer; font-size: 13.5px; }
 }
 
 .ct-check {
-  background: #FEFAF2;
-  border: 1px solid #F8EBD4;
+  background: var(--ds-leg-bg-fefaf2, #FEFAF2);
+  border: 1px solid var(--ds-leg-line-f8ebd4, #F8EBD4);
   border-radius: 16px;
   padding: 14px 16px;
 
@@ -655,8 +655,8 @@ select.ct-input { cursor: pointer; font-size: 13.5px; }
   width: 28px;
   height: 28px;
   border-radius: 9px;
-  background: #fff;
-  color: #D9820A;
+  background: var(--ds-surface, #fff);
+  color: var(--ds-warn, #D9820A);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -715,7 +715,7 @@ select.ct-input { cursor: pointer; font-size: 13.5px; }
 }
 
 .ct-cancel {
-  background: #fff;
+  background: var(--ds-surface, #fff);
   color: $texto2;
   border: 1px solid $borde2;
   border-radius: 13px;

@@ -126,3 +126,17 @@ a.tk-enlace-pedido {
   &:hover { text-decoration: underline; }
   &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; border-radius: 4px; }
 }
+
+/* Ticket 1458: recibo de Siigo en el historial */
+.tk-cell-siigo { font-size: 12px; color: #211F3A; }
+.tk-siigo { display: inline-block; padding: 2px 9px; border-radius: 11px; font-size: 11px; font-weight: 700; letter-spacing: .02em; background: #EEEAFB; color: #5F3FE0; }
+.tk-siigo--ok { background: #E3F6EC; color: #1B7A4A; }
+.tk-siigo--aviso { background: #FFF3D6; color: #8A5A00; }
+.tk-siigo--mal { background: #FDE8E8; color: #B42318; }
+.tk-siigo-num { font-size: 12px; color: #6B6890; margin-top: 2px; }
+.tk-siigo-aviso { font-size: 12px; color: #B42318; margin-top: 4px; white-space: normal; max-width: 240px; }
+.tk-siigo-acciones { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.tk-siigo-btn { background: #fff; border: 1px solid #E4DEF7; border-radius: 11px; padding: 4px 10px; font-size: 12px !important; font-weight: 600; color: #211F3A; letter-spacing: normal; cursor: pointer; white-space: nowrap; }
+.tk-siigo-btn--main { border-color: #5F3FE0; color: #5F3FE0; }
+.tk-siigo-btn:disabled { opacity: .5; cursor: default; }
+.tk-siigo-btn:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }

@@ -1,3 +1,6 @@
+@import '../../../shared/styles/config-pagina';
+@include config-pagina;
+
 .env-pagina { max-width: 960px; }
 .env-modo { margin: 0 0 14px; padding: 10px 14px; border-radius: 11px; background: #efeaff; color: #3b2a8f; font-size: 13px; letter-spacing: normal; i { color: inherit; margin-right: 6px; } }
 .env-sub { margin: 0 0 8px; color: var(--ds-ink); font-size: 16px !important; font-weight: 800; letter-spacing: normal; }

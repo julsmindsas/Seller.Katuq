@@ -1,11 +1,13 @@
 import {
   AfterViewChecked,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   EventEmitter,
   Input,
   OnChanges,
+  OnDestroy,
   Output,
   SimpleChanges,
 } from "@angular/core";
@@ -40,12 +42,16 @@ import {
   esEnCurso,
   esEsperaLarga,
   esNuevo,
+  esEnBot,
+  esPospuesto,
   esVentanaPorVencer,
+  ventanaCerrada,
   esperaDeFila,
   esperaDesdeMs,
   filtrar,
   mezclar,
   normalizarTexto,
+  PREFIJO_CUENTA,
   telefonoDe,
 } from "../../bandeja.util";
 import { textoMinutos } from "../bandeja-informes/bandeja-informes.util";
@@ -101,6 +107,17 @@ interface FilaVista {
   /** …y ya pasó el objetivo de respuesta (tono de aviso); `esperaTitulo` lo dice con palabras. */
   esperaTarde: boolean;
   esperaTitulo: string;
+  /** Ticket 1663: «Vuelve el 22/12 9:00» mientras está pospuesto; vacío = no. */
+  pospuestoTexto: string;
+  prioridad: "alta" | "baja" | "";
+  /** Ticket 1663: fijado arriba por esta persona (no confundir con `fijada`, la de Informes). */
+  anclada: boolean;
+  /** Ticket 1663: la ventana de 24 h cerró, solo admite plantilla. */
+  ventanaCerrada: boolean;
+  /** Ticket 1663: nombre del número (línea) por el que escribe, si el comercio tiene varios. */
+  lineaNombre: string;
+  /** Ticket 1663: marcado para una acción en bloque. */
+  marcada: boolean;
 }
 
 /** Ticket 1671: una opción del filtro «Cerró» (correo en minúsculas o «sistema»). */
@@ -115,7 +132,7 @@ const CIERRE_SISTEMA = "sistema";
 const LARGO_RESUMEN = 60;
 
 /** Filtros que viven dentro de «Filtros» (cerrado no se ven): cada uno sale como chip mientras está puesto. */
-export type TipoFiltroOculto = "asesor" | "cola" | "etiqueta" | "linea";
+export type TipoFiltroOculto = "asesor" | "cola" | "etiqueta" | "etiquetaContacto" | "linea";
 
 /** Chip «Filtrando por» de un filtro puesto (ticket 1670), con lo que hace falta para quitarlo. */
 export interface ChipFiltro {
@@ -140,7 +157,7 @@ export interface ChipFiltro {
   styleUrls: ["./bandeja-lista.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BandejaListaComponent implements OnChanges, AfterViewChecked {
+export class BandejaListaComponent implements OnChanges, AfterViewChecked, OnDestroy {
   @Input() conversaciones: ConversacionResumen[] = [];
   /** Canales que el usuario puede ver y están conectados: son los chips del filtro. */
   @Input() canalesDisponibles: CanalBandeja[] = [];
@@ -212,6 +229,23 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
    */
   @Input() fijada: ConversacionResumen | null = null;
 
+  /** Ticket 1663: `phoneHash` de los chats que Opttia atiende hoy (solo lectura); vacío = no se sabe. */
+  @Input() sesionesBot: ReadonlySet<string> = new Set<string>();
+  /** Ticket 1663: hilos que esta persona fijó arriba. */
+  @Input() fijados: string[] = [];
+  /** Ticket 1663: quien coordina puede marcar chats y hacer acciones en bloque. */
+  @Input() esCoordinador = false;
+  /** Ticket 1663: cifras de hoy de esta persona (respondidos, cerrados, pasados, pospuestos). */
+  @Input() resumenDia: { respondidos: number; cerrados: number; pasados: number; pospuestos: number } | null = null;
+  /** Ticket 1663: motivos de cierre del comercio (para «Cerrar» en bloque). */
+  @Input() motivosCierre: string[] = [];
+  /** Ticket 1664: nombres de las etiquetas de contacto (catálogo de Clientes) y los hilos del cliente con la elegida. */
+  @Input() etiquetasContactoCat: string[] = [];
+  @Input() hilosEtiquetaContacto: ReadonlySet<string> | null = null;
+  @Input() etiquetaContactoLimitada = false;
+  @Output() etiquetaContactoChange = new EventEmitter<string | null>();
+  @Output() masivaHecha = new EventEmitter<void>();
+
   @Output() colaChange = new EventEmitter<string | null>();
   @Output() asesorChange = new EventEmitter<string | null>();
   @Output() seleccionar = new EventEmitter<ConversacionResumen>();
@@ -242,6 +276,13 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
   enCursoTexto = "";
   esperaLargaTexto = "";
   readonly minutosEsperaLarga = MINUTOS_ESPERA_LARGA;
+  /** Ticket 1663: cifras de «En bot» y «Pospuestos» (de lo cargado); vacío = 0. */
+  enBotTexto = "";
+  pospuestosTexto = "";
+  /** Ticket 1663: marcar chats para una acción en bloque (solo quien coordina). */
+  modoSeleccion = false;
+  marcados = new Set<string>();
+  marcadosLista: string[] = [];
   /** Ticket 1404: cifra de «Ventana por vencer» (de lo cargado, como «Nuevos»); vacío = 0. */
   ventanaTexto = "";
   /** Ticket 1404: horas del umbral, para la ayuda del botón. */
@@ -267,7 +308,55 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
   /** El chat de Informes cambió: al pintar se lleva a la vista una vez. */
   private llevarAFijada = false;
 
-  constructor(private readonly translate: TranslateService, private readonly host: ElementRef<HTMLElement>) {}
+  constructor(private readonly translate: TranslateService, private readonly host: ElementRef<HTMLElement>, private readonly cdr: ChangeDetectorRef) {}
+
+  /** Ticket 1403: «Más urgentes primero». Preferencia de cada asesor (su navegador, por correo); usa el objetivo de respuesta ya configurado. */
+  urgentesPrimero = false;
+  private urgentesCargado = "";
+  private relojUrgentes: ReturnType<typeof setInterval> | null = null;
+  private get claveUrgentes(): string {
+    return `katuq.bandeja.urgentes.${(this.miEmail || "").toLowerCase()}`;
+  }
+  get puedeUrgentes(): boolean {
+    return typeof this.objetivoRespuesta === "number" && this.objetivoRespuesta > 0;
+  }
+  alternarUrgentes(): void {
+    this.urgentesPrimero = !this.urgentesPrimero;
+    try { localStorage.setItem(this.claveUrgentes, this.urgentesPrimero ? "1" : "0"); } catch { /* sin almacenamiento */ }
+    this.ajustarRelojUrgentes();
+    this.recalcular();
+  }
+  private cargarUrgentes(): void {
+    if (!this.miEmail || this.urgentesCargado === this.miEmail) return;
+    this.urgentesCargado = this.miEmail;
+    try { this.urgentesPrimero = localStorage.getItem(this.claveUrgentes) === "1"; } catch { this.urgentesPrimero = false; }
+    this.ajustarRelojUrgentes();
+  }
+  /** Con el orden encendido, se revisa cada 30 s para que un chat suba justo cuando vence su tiempo de respuesta. */
+  private ajustarRelojUrgentes(): void {
+    if (this.urgentesPrimero && !this.relojUrgentes) {
+      this.relojUrgentes = setInterval(() => { this.recalcular(); this.cdr.markForCheck(); }, 30000);
+    } else if (!this.urgentesPrimero && this.relojUrgentes) {
+      clearInterval(this.relojUrgentes);
+      this.relojUrgentes = null;
+    }
+  }
+  ngOnDestroy(): void {
+    if (this.relojUrgentes) clearInterval(this.relojUrgentes);
+  }
+  /** Los que ya pasaron el objetivo, del que más espera al que menos; el resto conserva su orden. */
+  private ordenarUrgentes(lista: ConversacionResumen[]): ConversacionResumen[] {
+    if (!this.urgentesPrimero || !this.puedeUrgentes) return lista;
+    const ahora = Date.now();
+    const vencidos = lista
+      .map((c) => ({ c, e: esperaDeFila(c, this.objetivoRespuesta, ahora) }))
+      .filter((x) => x.e && x.e.pasoObjetivo)
+      .sort((a, b) => Date.parse(a.c.sinResponderDesde as string) - Date.parse(b.c.sinResponderDesde as string))
+      .map((x) => x.c);
+    if (!vencidos.length) return lista;
+    const set = new Set(vencidos);
+    return [...vencidos, ...lista.filter((c) => !set.has(c))];
+  }
 
   ngAfterViewChecked(): void {
     if (!this.llevarAFijada) return;
@@ -276,7 +365,15 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     if (fila && typeof fila.scrollIntoView === "function") fila.scrollIntoView({ block: "nearest" });
   }
 
+  /** Ticket 1661: cada cambio abre las acciones en bloque ya en «viejos sin asignar» (lo pide la guía de puesta en marcha). */
+  @Input() abrirViejos = 0;
+  origenMasivas: "marcados" | "viejos" = "marcados";
+
   ngOnChanges(cambios: SimpleChanges): void {
+    if (cambios["abrirViejos"] && this.abrirViejos > 0 && this.coordina) {
+      this.origenMasivas = "viejos";
+      if (!this.modoSeleccion) this.alternarSeleccion();
+    }
     if (cambios["fijada"] && this.fijada) this.llevarAFijada = true;
     if (cambios["equipo"]) this.mapaEquipo = mapaDeEquipo(this.equipo);
     if (cambios["equipo"] || cambios["asesores"]) {
@@ -291,7 +388,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
 
   /** Asesor, etiqueta, cola y número van juntos en «Filtros», que se abre y se cierra. */
   get mostrarBotonFiltros(): boolean {
-    return this.mostrarAsesor || this.mostrarEtiqueta || this.mostrarCola || this.mostrarLinea;
+    return this.mostrarAsesor || this.mostrarEtiqueta || this.mostrarEtiquetaContacto || this.mostrarCola || this.mostrarLinea;
   }
 
   alternarFiltros(): void {
@@ -303,7 +400,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
   }
 
   get mostrarLinea(): boolean {
-    return this.multiNumero && this.opcionesLinea.length > 1;
+    return this.opcionesLinea.length > 1;
   }
 
   /** «Míos» solo existe donde hay dueños de chat; si ya está activo se deja para poder apagarlo. */
@@ -323,6 +420,51 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
 
   get mostrarEsperaLarga(): boolean {
     return this.mostrarNuevos;
+  }
+
+  /** Ticket 1663: «En bot» y «Pospuestos» existen con la atención y solo en «Abiertos»; «En bot» solo si hay WhatsApp. */
+  get mostrarPospuestos(): boolean {
+    return this.mostrarNuevos;
+  }
+
+  get mostrarEnBot(): boolean {
+    return this.mostrarNuevos && this.canalesDisponibles.includes("whatsapp");
+  }
+
+  alternarEnBot(): void {
+    const enBot = !this.filtro.enBot;
+    this.cambiarFiltro(enBot ? { enBot, pospuestos: false } : { enBot });
+  }
+
+  alternarPospuestos(): void {
+    const pospuestos = !this.filtro.pospuestos;
+    this.cambiarFiltro(pospuestos ? { pospuestos, enBot: false } : { pospuestos });
+  }
+
+  /** Ticket 1663: acciones en bloque. */
+  alternarSeleccion(): void {
+    this.modoSeleccion = !this.modoSeleccion;
+    if (!this.modoSeleccion) this.origenMasivas = "marcados";
+    this.marcados = new Set<string>();
+    this.marcadosLista = [];
+    this.recalcular();
+  }
+
+  private marcar(f: FilaVista): void {
+    const id = f.conversacion.threadId;
+    if (!id) return;
+    const nuevo = new Set(this.marcados);
+    if (nuevo.has(id)) nuevo.delete(id);
+    else if (nuevo.size < 100) nuevo.add(id);
+    this.marcados = nuevo;
+    this.marcadosLista = [...nuevo];
+    this.recalcular();
+  }
+
+  alTerminarMasiva(): void {
+    this.marcados = new Set<string>();
+    this.marcadosLista = [];
+    this.masivaHecha.emit();
   }
 
   /** Ticket 1404: «Ventana por vencer» solo tiene sentido en «Abiertos» (un chat cerrado no se responde). */
@@ -371,6 +513,15 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
 
   quitarFiltrosCierre(): void {
     this.cambiarFiltro({ cierreMotivo: null, cierrePor: null, cierreDesde: null, cierreHasta: null });
+  }
+
+  get mostrarEtiquetaContacto(): boolean {
+    return this.atencion && (this.etiquetasContactoCat.length > 0 || !!this.filtro.etiquetaContacto);
+  }
+
+  elegirEtiquetaContacto(valor: string): void {
+    this.cambiarFiltro({ etiquetaContacto: valor || null });
+    this.etiquetaContactoChange.emit(valor || null);
   }
 
   elegirEtiqueta(valor: string): void {
@@ -445,6 +596,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     if (tipo === "asesor") this.asesorChange.emit(null);
     else if (tipo === "cola") this.colaChange.emit(null);
     else if (tipo === "etiqueta") this.cambiarFiltro({ etiqueta: null });
+    else if (tipo === "etiquetaContacto") this.elegirEtiquetaContacto("");
     else this.cambiarFiltro({ lineId: null });
   }
 
@@ -477,6 +629,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
   }
 
   alElegir(fila: FilaVista): void {
+    if (this.modoSeleccion) return this.marcar(fila);
     this.seleccionar.emit(fila.conversacion);
   }
 
@@ -528,6 +681,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
   }
 
   private recalcular(): void {
+    this.cargarUrgentes();
     const todas = this.conversaciones || [];
     this.aplicarRestaurado(todas);
     this.hayDuenos = todas.some((c) => !!c.dueno);
@@ -563,6 +717,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     this.filtrosActivos = [
       this.filtro.asesor,
       this.mostrarEtiqueta ? this.filtro.etiqueta : null,
+      this.filtro.etiquetaContacto,
       this.filtro.colaId,
       this.mostrarLinea ? this.filtro.lineId : null,
     ].filter(Boolean).length;
@@ -579,11 +734,23 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     this.esperaLargaTexto = this.cifraDeCargados(todas.filter((c) => esEsperaLarga(c, ahoraMs)).length);
     // Ticket 1404: «Ventana por vencer» también se cuenta de lo cargado, con «+» si quedan páginas por traer.
     this.ventanaTexto = this.cifraDeCargados(todas.filter((c) => esVentanaPorVencer(c, ahoraMs)).length);
+    // Ticket 1663: «En bot» y «Pospuestos» también se cuentan de lo cargado.
+    this.enBotTexto = this.cifraDeCargados(todas.filter((c) => esEnBot(c, this.sesionesBot) && !esPospuesto(c, ahoraMs)).length);
+    this.pospuestosTexto = this.cifraDeCargados(todas.filter((c) => esPospuesto(c, ahoraMs)).length);
+    if (!this.atencion && (this.filtro.enBot || this.filtro.pospuestos)) this.filtro = { ...this.filtro, enBot: false, pospuestos: false };
+    if (!this.esCoordinador && this.modoSeleccion) this.modoSeleccion = false;
     this.chipsFiltro = this.armarChips();
     this.armarOpcionesCierre(todas);
     const f = this.filtro;
     this.filtrosCierreActivos = [f.cierreMotivo, f.cierrePor, f.cierreDesde, f.cierreHasta].filter(Boolean).length;
-    let lista = this.conBusquedaServidor(todas, filtrar(todas, this.filtro, this.miEmail, this.colas));
+    let lista = this.conBusquedaServidor(todas, filtrar(todas, this.filtro, this.miEmail, this.colas, this.sesionesBot, this.hilosEtiquetaContacto));
+    // Ticket 1663: los chats que esta persona fijó van arriba (en su orden de fijado); el resto, como venía.
+    if (this.fijados.length) {
+      const orden = new Map(this.fijados.map((id, i) => [id, i] as const));
+      const dePrimero = lista.filter((c) => c.threadId && orden.has(c.threadId)).sort((a, b) => orden.get(a.threadId!)! - orden.get(b.threadId!)!);
+      if (dePrimero.length) lista = [...dePrimero, ...lista.filter((c) => !(c.threadId && orden.has(c.threadId)))];
+    }
+    lista = this.ordenarUrgentes(lista);
     // Ticket 1671: el chat abierto desde Informes va de primero aunque no cumpla los filtros (o no esté cargado).
     // Se usa la fila cargada si existe, que es la que el canal en vivo pone al día.
     const claveFijada = this.fijada?.clave || null;
@@ -629,8 +796,8 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     const enMensaje = candidatas.filter((c) => enMensajeSrv.has(c.clave));
     const resto = candidatas.filter((c) => !enMensajeSrv.has(c.clave));
     const extra = [
-      ...filtrar(resto, soloCifras ? sinTexto : this.filtro, this.miEmail, this.colas),
-      ...filtrar(enMensaje, sinTexto, this.miEmail, this.colas),
+      ...filtrar(resto, soloCifras ? sinTexto : this.filtro, this.miEmail, this.colas, this.sesionesBot, this.hilosEtiquetaContacto),
+      ...filtrar(enMensaje, sinTexto, this.miEmail, this.colas, this.sesionesBot, this.hilosEtiquetaContacto),
     ];
     return extra.length ? mezclar([filtradas, extra]) : filtradas;
   }
@@ -656,6 +823,9 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
     if (this.mostrarEtiqueta && f.etiqueta) {
       const et = this.etiquetasCat.find((e) => e.id === f.etiqueta);
       chips.push({ tipo: "etiqueta", etiqueta: t("notificaciones.bandeja.etiquetas.filtro"), valor: et?.nombre || "" });
+    }
+    if (f.etiquetaContacto) {
+      chips.push({ tipo: "etiquetaContacto", etiqueta: t("notificaciones.gestion.filtro.etiquetaContacto"), valor: f.etiquetaContacto });
     }
     if (this.mostrarLinea && f.lineId) {
       const l = this.opcionesLinea.find((x) => x.id === f.lineId);
@@ -714,19 +884,38 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
    * suman los que aparecen en sus chats (igual que el buzón de WhatsApp). Sin la bandera, ninguno.
    */
   private armarOpcionesLinea(todas: ConversacionResumen[]): LineaResumen[] {
-    if (!this.multiNumero) return [];
     const mapa = new Map<string, LineaResumen>();
-    const yo = (this.miEmail || "").toLowerCase();
-    for (const l of this.lineas || []) {
-      const mia = (l.sellers || []).some((s) => (s.email || "").toLowerCase() === yo);
-      if (this.esAdministrador || mia) {
-        mapa.set(l.id, { id: l.id, displayName: l.displayName, displayPhone: l.displayPhone });
+    if (this.multiNumero) {
+      const yo = (this.miEmail || "").toLowerCase();
+      for (const l of this.lineas || []) {
+        const mia = (l.sellers || []).some((s) => (s.email || "").toLowerCase() === yo);
+        if (this.esAdministrador || mia) {
+          mapa.set(l.id, { id: l.id, displayName: l.displayName, displayPhone: l.displayPhone });
+        }
+      }
+      for (const c of todas) {
+        if (c.linea?.id && !c.linea.id.startsWith(PREFIJO_CUENTA) && !mapa.has(c.linea.id)) mapa.set(c.linea.id, c.linea);
       }
     }
+    // Ticket 1301: Instagram y Facebook con más de una cuenta conectada: cada cuenta se filtra como una línea.
+    const cuentas = new Map<string, Map<string, LineaResumen>>();
     for (const c of todas) {
-      if (c.linea?.id && !mapa.has(c.linea.id)) mapa.set(c.linea.id, c.linea);
+      if (c.canal === "whatsapp" || !c.linea?.id?.startsWith(PREFIJO_CUENTA)) continue;
+      if (!cuentas.has(c.canal)) cuentas.set(c.canal, new Map());
+      cuentas.get(c.canal)!.set(c.linea.id, c.linea);
     }
+    cuentas.forEach((porCanal, canal) => {
+      if (porCanal.size < 2) return;
+      const etiqueta = CANAL_BANDEJA_LABEL[canal as keyof typeof CANAL_BANDEJA_LABEL] || canal;
+      porCanal.forEach((l, id) => mapa.set(id, { ...l, displayName: `${etiqueta} · ${l.displayName || l.id.split(":").pop()}` }));
+    });
     return Array.from(mapa.values());
+  }
+
+  /** La fila muestra la línea o cuenta solo si esa línea está entre las opciones del selector. */
+  mostrarChipLinea(c: ConversacionResumen): boolean {
+    if (!c.linea?.id) return this.multiNumero;
+    return c.linea.id.startsWith(PREFIJO_CUENTA) ? this.opcionesLinea.some((l) => l.id === c.linea!.id) : this.multiNumero;
   }
 
   private armarFila(c: ConversacionResumen): FilaVista {
@@ -769,7 +958,25 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
       espera,
       esperaTarde,
       esperaTitulo,
+      pospuestoTexto: this.pospuestoDe(c),
+      prioridad: c.prioridad || "",
+      anclada: !!c.threadId && this.fijados.includes(c.threadId),
+      ventanaCerrada: this.atencion && ventanaCerrada(c),
+      lineaNombre: this.mostrarChipLinea(c) && c.linea ? c.linea.displayName || c.linea.displayPhone || "" : "",
+      marcada: !!c.threadId && this.marcados.has(c.threadId),
     };
+  }
+
+  private pospuestoDe(c: ConversacionResumen): string {
+    if (!esPospuesto(c)) return "";
+    const t = Date.parse(c.pospuestoHasta || "");
+    let cuando: string;
+    try {
+      cuando = new Date(t).toLocaleString(this.translate.currentLang || undefined, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    } catch {
+      cuando = new Date(t).toLocaleString();
+    }
+    return this.translate.instant("notificaciones.gestion.fila.pospuesto", { cuando });
   }
 
   /**

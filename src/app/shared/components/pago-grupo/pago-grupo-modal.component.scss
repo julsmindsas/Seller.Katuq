@@ -88,3 +88,7 @@
 .pgv-insignia-ia { background: #efeaff; color: #5f3fe0; }
 .pgv-insignia-editado { background: #f1f0f6; color: #5b5876; }
 .pgv-insignia-revisar { background: #fff4de; color: #8a5a00; }
+
+.pgv-saldo-favor { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.55rem 0.8rem; margin-top: 0.5rem; border: 1px solid #E4DEF7; border-radius: 11px; background: #fff; font-size: 13px; color: #211F3A; letter-spacing: normal; cursor: pointer;
+  input { margin-top: 0.2rem; width: 1.05rem; height: 1.05rem; accent-color: #5F3FE0; flex: 0 0 auto; }
+  input:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; } }

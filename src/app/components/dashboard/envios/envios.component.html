@@ -1,6 +1,6 @@
 <div class="cfg-pagina env-pagina">
   <header class="cfg-cabeza">
-    <div>
+    <div class="cfg-cabeza__textos">
       <p class="cfg-eyebrow">Reportes</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
       <h1 class="cfg-titulo">Envíos y alertas</h1> <!-- i18n-ignorar: texto nuevo, sin traducir -->
       <p class="cfg-sub">Recibe el resumen del negocio sin entrar a Katuq, y entérate solo de lo que de verdad hay que atender.</p> <!-- i18n-ignorar: texto nuevo, sin traducir -->
@@ -12,7 +12,7 @@
   </header>
 
   <div *ngIf="cargando" class="cfg-vacio" aria-live="polite"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Cargando… </div> <!-- i18n-ignorar: texto nuevo, sin traducir -->
-  <div *ngIf="error" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ error }}</div>
+  <div *ngIf="error" class="cfg-aviso cfg-aviso--error" role="alert">{{ error }}</div>
 
   <ng-container *ngIf="datos">
     <p class="env-modo" role="status"><i class="fa fa-info-circle" aria-hidden="true"></i> {{ textoModo }}</p>
@@ -83,7 +83,7 @@
         <button type="button" class="cfg-btn cfg-btn--sec" (click)="agregarExterno()">Agregar</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
       </div>
 
-      <div *ngIf="errorForm" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ errorForm }}</div>
+      <div *ngIf="errorForm" class="cfg-aviso cfg-aviso--error" role="alert">{{ errorForm }}</div>
       <div class="env-acciones">
         <button type="button" class="cfg-btn" (click)="guardar()" [disabled]="guardando">Guardar</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->
         <button type="button" class="cfg-btn cfg-btn--sec" (click)="cancelar()">Cancelar</button> <!-- i18n-ignorar: texto nuevo, sin traducir -->

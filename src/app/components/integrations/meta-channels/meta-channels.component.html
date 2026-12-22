@@ -43,6 +43,17 @@
         <span class="mc__cuenta-nombre">{{ estadoDe(c.id)?.cuentaNombre }}</span>
       </div>
 
+      <!-- Varias cuentas o páginas por canal (tickets 1301 y 1700) -->
+      <ul class="mc__cuentas" *ngIf="c.id !== 'tiktok' && cuentasDe(c.id).length > 1">
+        <li class="mc__cuenta-fila" *ngFor="let k of cuentasDe(c.id)">
+          <span class="mc__cuenta-nombre">{{ k.alias || k.cuentaNombre || k.cuentaId }}</span>
+          <span class="mc__cuenta-sub" *ngIf="k.alias && k.cuentaNombre">{{ k.cuentaNombre }}</span>
+          <span class="mc__pill" [class.is-conectado]="k.estado === 'conectado'" [class.is-reconectar]="k.estado === 'reconectar'">{{ k.estado === 'conectado' ? ('integrations.metaChannels.estadoConectado' | translate) : ('integrations.metaChannels.estadoReconectar' | translate) }}</span>
+          <button type="button" class="mc__link" *ngIf="esAdministrador" (click)="ponerAlias(c.id, k.cuentaId, k.alias)">{{ 'integrations.canalesExtra.alias' | translate }}</button>
+          <button type="button" class="mc__link mc__link--peligro" *ngIf="esAdministrador" (click)="desconectarCuenta(c.id, k.cuentaId, k.alias || k.cuentaNombre)">{{ 'integrations.messagingLines.desconectar' | translate }}</button>
+        </li>
+      </ul>
+
       <!-- Rechazo del servidor al conectar (p. ej. cuenta de TikTok que no es de empresa verificada), tal cual -->
       <div class="mc__alerta" role="alert" *ngIf="avisoTarjeta && avisoTarjeta.canal === c.id">
         <p class="mc__alerta-titulo">{{ 'integrations.metaChannels.tiktokNoConectada' | translate }}</p>
@@ -73,6 +84,16 @@
         >
           {{ ocupado === c.id ? ('integrations.metaChannels.desconectando' | translate) : ('integrations.messagingLines.desconectar' | translate) }}
         </button>
+
+        <button
+          type="button"
+          class="mc__btn mc__btn--ghost"
+          *ngIf="c.id !== 'tiktok' && estadoDe(c.id)?.estado === 'conectado' && esAdministrador"
+          [disabled]="ocupado === c.id"
+          (click)="agregar(c.id)"
+        >
+          {{ 'integrations.canalesExtra.agregarOtra' | translate }}
+        </button>
       </div>
 
       <!-- Conectar y desconectar es de los administradores (el servidor lo exige): los demás saben a quién pedirlo -->
@@ -82,6 +103,10 @@
       </p>
     </article>
   </div>
+
+  <app-canales-extra></app-canales-extra>
+
+  <app-seguridad-canales></app-seguridad-canales>
 
   <p class="mc__pie">
     {{ 'integrations.metaChannels.alDesconectarDejasDeRecibir' | translate }}

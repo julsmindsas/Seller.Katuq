@@ -41,10 +41,12 @@ export interface OpcionesPagoGrupo {
  * servidor, pero el servidor lo vuelve a calcular y valida; nada se escribe hasta que la persona confirma.
  * Cada pedido queda en «Pago en revisión» y Tesorería decide el pago completo en un paso.
  */
+import { CopMonedaPipe } from '../../pipes/cop-moneda.pipe';
+
 @Component({
   selector: 'app-pago-grupo-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslateModule, CopMonedaPipe],
   templateUrl: './pago-grupo-modal.component.html',
   styleUrls: ['./pago-grupo-modal.component.scss'],
 })
@@ -169,6 +171,18 @@ export class PagoGrupoModalComponent implements OnInit {
   get sobrante(): number {
     const topes = redondear2(this.elegidos.reduce((acc, p) => acc + p.tope, 0));
     return this.valor > topes + CENTAVO ? redondear2(this.valor - topes) : 0;
+  }
+
+  /** Ticket 1453: lo que sobra se guarda como saldo a favor del cliente (el mismo anticipo de siempre). */
+  saldoAFavor = false;
+
+  get permiteSaldoAFavor(): boolean {
+    return this.vista?.permiteSaldoAFavor === true && this.sobrante > 0;
+  }
+
+  /** Lo que se guardaría como saldo a favor con las opciones actuales (0 si no está marcado). */
+  get aSaldoAFavor(): number {
+    return this.saldoAFavor && this.permiteSaldoAFavor ? this.sinRepartir : 0;
   }
 
   get maxPedidos(): number {
@@ -363,7 +377,7 @@ export class PagoGrupoModalComponent implements OnInit {
       !this.subiendoArchivo && !this.leyendo &&
       this.valor > 0 && !!this.pago.formaPago && !!this.pago.referencia.trim() && !!this.pago.fecha && !!this.archivo &&
       this.conParte.length > 0 && this.conParte.length <= this.maxPedidos &&
-      !this.hayParteInvalida && Math.abs(this.sinRepartir) <= CENTAVO;
+      !this.hayParteInvalida && Math.abs(this.sinRepartir - this.aSaldoAFavor) <= CENTAVO;
   }
 
   async registrar(): Promise<void> {
@@ -396,6 +410,7 @@ export class PagoGrupoModalComponent implements OnInit {
       archivoHash: this.archivoSubido.hash,
       notas: (this.pago.notas || '').trim(),
       reparto: this.conParte.map((p) => ({ orderId: p.orderId, valor: redondear2(this.partes[p.orderId]) })),
+      ...(this.aSaldoAFavor > 0 ? { saldoAFavor: true } : {}),
       idempotencyKey: this.llave,
     };
     this.treasury.registerGroupPayment(payload).subscribe({

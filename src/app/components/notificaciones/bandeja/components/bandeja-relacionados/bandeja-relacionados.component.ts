@@ -34,6 +34,7 @@ const TEXTO_PORQUE: Record<PorqueRelacionado, string> = {
   mismo_telefono: 'notificaciones.bandeja.relacionados.porque.mismo_telefono',
   misma_ficha: 'notificaciones.bandeja.relacionados.porque.misma_ficha',
   vinculo_manual: 'notificaciones.bandeja.relacionados.porque.vinculo_manual',
+  mismo_usuario_meta: 'notificaciones.bandeja.relacionados.porque.mismo_usuario_meta',
 };
 
 /** Una fila ya lista para pintar (el HTML no calcula nada). */

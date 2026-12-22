@@ -46,7 +46,10 @@
         <button type="button" class="cp__quitar" (click)="quitarImagen(i)" [attr.aria-label]="'Quitar imagen ' + (i + 1)">Quitar</button>
       </div>
     </div>
-    <input class="cp__input" type="file" accept="image/*" multiple (change)="alElegirImagenes($event)" [disabled]="!productoId || subiendo || imagenes.length >= maxImagenes">
+    <label class="cp__btn cp__btn--sec cp__subir" [class.cp__subir--off]="!productoId || subiendo || imagenes.length >= maxImagenes">
+      {{ subiendo ? 'Subiendo…' : 'Elegir fotos' }}
+      <input class="cp__subir-input" type="file" accept="image/*" multiple (change)="alElegirImagenes($event)" [disabled]="!productoId || subiendo || imagenes.length >= maxImagenes">
+    </label>
     <span class="cp__ayuda" *ngIf="subiendo">Subiendo imágenes…</span>
   </div>
 

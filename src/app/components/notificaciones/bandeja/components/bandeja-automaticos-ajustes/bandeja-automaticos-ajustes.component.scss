@@ -1,0 +1,10 @@
+@import '../catalogo-comun';
+:host { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.au-fila { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid $cfg-line; border-radius: 16px; }
+.au-interruptor { display: flex; align-items: center; gap: 8px; input { accent-color: #5F3FE0; } }
+.au-nombre { color: $cfg-ink; font-size: 14px; font-weight: 700; letter-spacing: normal; }
+.au-minutos { display: flex; align-items: center; gap: 8px; }
+.au-minutos__texto { color: $cfg-muted; font-size: 12.5px; font-weight: 600; letter-spacing: normal; }
+.au-sub { margin: 8px 0 0; color: $cfg-ink; font-size: 14px !important; font-weight: 800; letter-spacing: normal; }
+.au-sw { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.au-agregar { align-self: flex-start; }

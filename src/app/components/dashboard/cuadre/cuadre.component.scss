@@ -1,3 +1,6 @@
+@import '../../../shared/styles/config-pagina';
+@include config-pagina;
+
 .cuadre-pagina { max-width: 980px; }
 .cuadre-filtro { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; }
 .cuadre-label { color: var(--ds-muted); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }

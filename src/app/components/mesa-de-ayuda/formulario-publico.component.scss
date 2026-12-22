@@ -1,0 +1,12 @@
+// Formulario público de la mesa de ayuda (ticket 1320). Marco y piezas de las pantallas públicas (D-398):
+// plano, acento #5F3FE0, sin gradientes. Ningún nombre de clase contiene «p-»; spans con color propio.
+@import '../../shared/components/publica/publica';
+
+:host {
+  display: block;
+  @include publica-piezas;
+}
+
+.fm-fuerte { color: inherit; font-size: inherit; font-weight: 800; }
+.fm-trampa { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+textarea.pub-input { resize: vertical; min-height: 96px; }

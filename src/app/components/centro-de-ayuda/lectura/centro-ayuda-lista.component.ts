@@ -4,8 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { TranslateService } from '@ngx-translate/core';
-import { Subject, Subscription } from 'rxjs';
-import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
+import { Subject, Subscription, of } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import { CentroAyudaService } from '../centro-ayuda.service';
 import { ArticuloAyuda, MODULOS_AYUDA, ModuloAyuda } from '../centro-ayuda.models';
 import { NOMBRE_MODULO, NOMBRE_TIPO, esOperadorKatuq, fechaCorta, mensajeError } from '../centro-ayuda-comun';
@@ -28,6 +28,8 @@ export class CentroAyudaListaComponent implements OnInit, OnDestroy {
   readonly puedeAdministrar = esOperadorKatuq();
 
   articulos: ArticuloAyuda[] = [];
+  /** Artículos destacados por el equipo; salen arriba de la portada (sin búsqueda ni filtro). */
+  destacados: ArticuloAyuda[] = [];
   texto = '';
   modulo: ModuloAyuda | '' = '';
   cargando = false;
@@ -36,6 +38,7 @@ export class CentroAyudaListaComponent implements OnInit, OnDestroy {
   buscando = false;
 
   private pedido: Subscription | null = null;
+  private ultimaSinRespuesta = '';
   private readonly escribe$ = new Subject<string>();
   private readonly destroy$ = new Subject<void>();
 
@@ -44,6 +47,11 @@ export class CentroAyudaListaComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.escribe$.pipe(debounceTime(350), distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(() => this.cargar());
     this.cargar();
+    // Portada: los destacados, de fondo. Si falla o no hay, el apartado no sale.
+    this.ayuda.articulosDeFondo({ destacados: true, limit: 6 }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (r) => (this.destacados = r?.data || []),
+      error: () => (this.destacados = []),
+    });
   }
 
   ngOnDestroy(): void {
@@ -74,7 +82,15 @@ export class CentroAyudaListaComponent implements OnInit, OnDestroy {
     // Cada carga cancela la anterior: si una respuesta lenta llega después, no pisa la lista del filtro actual.
     this.pedido?.unsubscribe();
     this.pedido = this.ayuda.articulos({ q: this.buscando ? q : '', module: this.modulo }).pipe(takeUntil(this.destroy$)).subscribe({
-      next: (r) => { this.articulos = r.data || []; this.cargando = false; },
+      next: (r) => {
+        this.articulos = r.data || [];
+        this.cargando = false;
+        // Terminó una búsqueda y no hubo nada: el equipo recibe la pregunta (sin datos personales) para escribir el artículo.
+        if (this.buscando && !this.articulos.length && q !== this.ultimaSinRespuesta) {
+          this.ultimaSinRespuesta = q;
+          this.ayuda.preguntaSinRespuesta(q, 'centro-de-ayuda').pipe(catchError(() => of(null)), takeUntil(this.destroy$)).subscribe();
+        }
+      },
       error: (e) => {
         this.cargando = false;
         this.articulos = [];

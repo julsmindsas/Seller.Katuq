@@ -72,6 +72,7 @@
         <th class="text-end" style="min-width: 120px">{{ 'tesoreria.historialPagos.valor' | translate }}</th>
         <th style="min-width: 110px">{{ 'tesoreria.historialPagos.fecha' | translate }}</th>
         <th class="text-center" style="min-width: 130px">{{ 'tesoreria.historialPagos.estado' | translate }}</th>
+        <th *ngIf="siigoActivo" style="min-width: 190px">{{ 'tesoreria.historialPagos.siigo.columna' | translate }}</th>
         <th style="min-width: 170px">{{ 'tesoreria.historialPagos.subidoPor' | translate }}</th>
         <th style="min-width: 170px">{{ 'tesoreria.historialPagos.revisadoPor' | translate }}</th>
         <th style="min-width: 200px">{{ 'tesoreria.historialPagos.notas' | translate }}</th>
@@ -122,6 +123,22 @@
             <div class="tk-hist-motivo-quien" *ngIf="item?.revisadoPor">{{ 'tesoreria.historialPagos.rechazadoPorEl' | translate:{quien: item?.revisadoPor, fecha: (item?.revisadoAt | date:'dd/MM/yyyy HH:mm')} }}</div>
           </div>
         </td>
+        <!-- Ticket 1458: recibo de caja en Siigo -->
+        <td *ngIf="siigoActivo" class="tk-cell-siigo">
+          <ng-container *ngIf="conRecibo(item)">
+            <span class="tk-siigo" [ngClass]="claseRecibo(estadoRecibo(item))">{{ 'tesoreria.historialPagos.siigo.estado.' + estadoRecibo(item) | translate }}</span>
+            <div class="tk-siigo-num" *ngIf="item?.siigoRecibo?.reciboNumero">{{ item.siigoRecibo.reciboNumero }}</div>
+            <div class="tk-siigo-aviso" *ngIf="estadoRecibo(item) === 'anulacion_pendiente'">{{ 'tesoreria.historialPagos.siigo.anulaTambien' | translate }}</div>
+            <div class="tk-siigo-acciones" *ngIf="item?.estadoVerificacion === 'Aprobado' || estadoRecibo(item) === 'anulacion_pendiente'">
+              <button type="button" class="tk-siigo-btn" *ngIf="['pendiente','error','incierto','esperando_factura'].includes(estadoRecibo(item))" [disabled]="siigoTrabajando === item?.id" (click)="siigoVistaPrevia(item)">{{ 'tesoreria.historialPagos.siigo.verVistaPrevia' | translate }}</button>
+              <button type="button" class="tk-siigo-btn tk-siigo-btn--main" *ngIf="['pendiente','esperando_factura'].includes(estadoRecibo(item))" [disabled]="siigoTrabajando === item?.id" (click)="siigoEnviar(item)">{{ 'tesoreria.historialPagos.siigo.enviar' | translate }}</button>
+              <button type="button" class="tk-siigo-btn tk-siigo-btn--main" *ngIf="['incierto','error'].includes(estadoRecibo(item))" [disabled]="siigoTrabajando === item?.id" (click)="siigoResolver(item, 'ya_esta')">{{ 'tesoreria.historialPagos.siigo.ya_esta' | translate }}</button>
+              <button type="button" class="tk-siigo-btn" *ngIf="['incierto','error'].includes(estadoRecibo(item))" [disabled]="siigoTrabajando === item?.id" (click)="siigoResolver(item, 'reenviar')">{{ 'tesoreria.historialPagos.siigo.reenviar' | translate }}</button>
+              <button type="button" class="tk-siigo-btn tk-siigo-btn--main" *ngIf="estadoRecibo(item) === 'anulacion_pendiente'" [disabled]="siigoTrabajando === item?.id" (click)="siigoResolver(item, 'anulado')">{{ 'tesoreria.historialPagos.siigo.anulado' | translate }}</button>
+            </div>
+          </ng-container>
+          <span *ngIf="!conRecibo(item)" class="tk-siigo-num">—</span>
+        </td>
         <td class="tk-cell-user">{{ item?.registradoPor || '—' }}</td>
         <!-- Ticket 1745 (D-857): lo aprobó la forma de pago, sin revisión de Tesorería -->
         <td class="tk-cell-user" *ngIf="item?.aprobacionAutomatica && !item?.revisadoPor; else celdaRevisor"
@@ -154,7 +171,7 @@
 
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="10">
+        <td [attr.colspan]="siigoActivo ? 11 : 10">
           <div class="tk-empty"><i class="pi pi-list"></i> {{ 'tesoreria.historialPagos.noHayPagosEnEl' | translate }}</div>
         </td>
       </tr>

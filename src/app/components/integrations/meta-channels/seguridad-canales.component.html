@@ -1,0 +1,98 @@
+<section class="sg" *ngIf="esAdministrador">
+  <header class="sg__cabeza">
+    <h2 class="sg__titulo">{{ 'integrations.seguridad.titulo' | translate }}</h2>
+    <p class="sg__sub">{{ 'integrations.seguridad.sub' | translate }}</p>
+  </header>
+
+  <div class="sg__aviso" role="alert" *ngIf="aviso">{{ aviso }}</div>
+
+  <div class="sg__rejilla">
+    <!-- Retención -->
+    <article class="sg__tarjeta" aria-labelledby="sg-ret-titulo">
+      <div class="sg__fila">
+        <h3 class="sg__subtitulo" id="sg-ret-titulo">{{ 'integrations.seguridad.retencionTitulo' | translate }}</h3>
+        <span class="sg__pill" [class.is-ok]="activa">{{ (activa ? 'integrations.canalesExtra.encendido' : 'integrations.canalesExtra.apagado') | translate }}</span>
+      </div>
+      <p class="sg__texto">{{ 'integrations.seguridad.retencionAyuda' | translate }}</p>
+
+      <label class="sg__check">
+        <input type="checkbox" [(ngModel)]="activa" [disabled]="cargando" />
+        {{ 'integrations.seguridad.retencionActiva' | translate }}
+      </label>
+
+      <div class="sg__tabla" role="group" [attr.aria-label]="'integrations.seguridad.mesesTitulo' | translate">
+        <div class="sg__celdas" *ngFor="let c of canales">
+          <label class="sg__label" [for]="'sg-m-' + c">{{ nombreCanal(c) }}</label>
+          <div class="sg__meses">
+            <input [id]="'sg-m-' + c" class="sg__input" type="number" inputmode="numeric" min="1" max="120" step="1" [(ngModel)]="meses[c]" [placeholder]="'integrations.seguridad.mesesVacio' | translate" [disabled]="cargando" />
+            <span class="sg__unidad">{{ 'integrations.seguridad.meses' | translate }}</span>
+          </div>
+        </div>
+      </div>
+
+      <label class="sg__check">
+        <input type="checkbox" [(ngModel)]="alDesconectar" [disabled]="cargando" />
+        {{ 'integrations.seguridad.alDesconectar' | translate }}
+      </label>
+      <div class="sg__meses sg__meses--solo" *ngIf="alDesconectar">
+        <label class="sg__label" for="sg-dias">{{ 'integrations.seguridad.despuesDe' | translate }}</label>
+        <input id="sg-dias" class="sg__input" type="number" inputmode="numeric" min="1" max="30" step="1" [(ngModel)]="diasDesconectar" />
+        <span class="sg__unidad">{{ 'integrations.seguridad.dias' | translate }}</span>
+      </div>
+
+      <div class="sg__acciones">
+        <button type="button" class="sg__btn sg__btn--primario" [disabled]="guardando || cargando" (click)="guardar()">{{ 'comun.guardar' | translate }}</button>
+        <button type="button" class="sg__btn sg__btn--sec" [disabled]="simulando || cargando" (click)="simular()">{{ 'integrations.seguridad.simular' | translate }}</button>
+        <span class="sg__ok" role="status" *ngIf="guardado">{{ 'integrations.seguridad.guardado' | translate }}</span>
+      </div>
+
+      <div class="sg__simulacion" *ngIf="acciones">
+        <p class="sg__label">{{ 'integrations.seguridad.simulacionTitulo' | translate }}</p>
+        <ng-container *ngIf="acciones.length; else sinAcciones">
+          <ul class="sg__lista">
+            <li *ngFor="let a of acciones">
+              <strong>{{ nombreCanal(a.canal) }}</strong>:
+              {{ (a.motivo === 'retencion' ? 'integrations.seguridad.simRetencion' : 'integrations.seguridad.simDesconexion') | translate: { n: a.mensajes | number:'1.0-0', fecha: (a.corte | date:'dd/MM/yyyy') } }}
+            </li>
+          </ul>
+          <p class="sg__texto">{{ 'integrations.seguridad.simNota' | translate: { n: totalSimulado | number:'1.0-0' } }}</p>
+        </ng-container>
+        <ng-template #sinAcciones><p class="sg__vacio">{{ 'integrations.seguridad.simVacia' | translate }}</p></ng-template>
+      </div>
+      <p class="sg__ayuda">{{ 'integrations.seguridad.quienBorra' | translate }}</p>
+    </article>
+
+    <!-- Exportaciones -->
+    <article class="sg__tarjeta" aria-labelledby="sg-exp-titulo">
+      <h3 class="sg__subtitulo" id="sg-exp-titulo">{{ 'integrations.seguridad.exportacionesTitulo' | translate }}</h3>
+      <p class="sg__texto">{{ 'integrations.seguridad.exportacionesAyuda' | translate }}</p>
+      <div class="sg__aviso" *ngIf="errorExportaciones">{{ 'integrations.seguridad.errorExportaciones' | translate }}</div>
+      <div class="sg__vacio" *ngIf="!errorExportaciones && !exportaciones.length">
+        <i class="fa fa-download" aria-hidden="true"></i>
+        <strong>{{ 'integrations.seguridad.exportacionesVacioTitulo' | translate }}</strong>
+        <span>{{ 'integrations.seguridad.exportacionesVacio' | translate }}</span>
+      </div>
+      <div class="sg__scroll" *ngIf="exportaciones.length">
+        <table class="sg__tablaexp">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'integrations.seguridad.colCuando' | translate }}</th>
+              <th scope="col">{{ 'integrations.seguridad.colQuien' | translate }}</th>
+              <th scope="col">{{ 'integrations.seguridad.colQue' | translate }}</th>
+              <th scope="col" class="sg__num">{{ 'integrations.seguridad.colCuantos' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let x of exportaciones; trackBy: trackId">
+              <td>{{ x.en | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td class="sg__corta">{{ x.quien || '—' }}</td>
+              <td>{{ nombreTipo(x.tipo) }}<ng-container *ngIf="x.canal && x.canal !== 'todos'"> · {{ nombreCanal(x.canal) }}</ng-container></td>
+              <td class="sg__num">{{ x.cantidad === null ? '—' : (x.cantidad | number:'1.0-0') }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sg__ayuda">{{ 'integrations.seguridad.iaNota' | translate }}</p>
+    </article>
+  </div>
+</section>

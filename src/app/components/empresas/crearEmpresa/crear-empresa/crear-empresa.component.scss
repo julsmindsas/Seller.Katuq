@@ -191,7 +191,7 @@ select.form-control {
 
   &:hover:not(:disabled) {
     background: $cfg-tint;
-    border-color: #d9cffb;
+    border-color: var(--ds-leg-line-d9cffb, #d9cffb);
     color: $cfg-accent-ink;
   }
 }

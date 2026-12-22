@@ -1,3 +1,4 @@
+import { Subject } from "rxjs";
 /**
  * Modo agencia (ticket 1253): la sesión delegada que una agencia abre para trabajar en el sitio de un comercio.
  *
@@ -35,12 +36,17 @@ export function leerSesionAgencia(): SesionAgencia | null {
   }
 }
 
+/** Avisa cuando se abre o se cierra la sesión de agencia (el menú se vuelve a calcular). */
+export const cambioSesionAgencia$ = new Subject<void>();
+
 export function guardarSesionAgencia(s: SesionAgencia): void {
   sessionStorage.setItem(CLAVE_SESION_AGENCIA, JSON.stringify(s));
+  cambioSesionAgencia$.next();
 }
 
 export function cerrarSesionAgencia(): void {
   sessionStorage.removeItem(CLAVE_SESION_AGENCIA);
+  cambioSesionAgencia$.next();
 }
 
 /** Códigos del servidor que significan «esta sesión de agencia ya no sirve». */

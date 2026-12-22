@@ -22,11 +22,11 @@
 }
 .tat-campo input:focus-visible, .tat-campo select:focus-visible, .tat-campo textarea:focus-visible, .cfg-btn:focus-visible, .tat-pestana:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 1px; }
 .tat-pestanas { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
-.tat-pestana { border: 1px solid #d9d3f5; background: #fff; color: #5b5878; border-radius: 20px; padding: 8px 14px; font-size: 12.5px; font-weight: 700; white-space: nowrap; min-height: 40px; cursor: pointer; }
+.tat-pestana { flex: 0 0 auto; border: 1px solid #d9d3f5; background: #fff; color: #5b5878; border-radius: 20px; padding: 8px 14px; font-size: 12.5px; font-weight: 700; white-space: nowrap; min-height: 40px; cursor: pointer; }
 .tat-pestana--on { background: #5F3FE0; border-color: #5F3FE0; color: #fff; }
 .tat-tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
 .tat-tabla th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #6b6890; padding: 8px 6px; border-bottom: 1px solid #e7e3fb; }
-.tat-tabla td { padding: 9px 6px; border-bottom: 1px solid #f0edfc; color: #211F3A; vertical-align: top; }
+.tat-tabla td { padding: 9px 6px; border-bottom: 1px solid #f0edfc; color: #211F3A; vertical-align: middle; }
 .tat-tabla-caja { overflow-x: auto; }
 .tat-texto-ok { color: #1a7f4b; font-weight: 700; }
 .tat-texto-mal { color: #b3261e; font-weight: 700; }
@@ -40,3 +40,35 @@
 }
 .tat-cuadro { background: #f6f3ff; border-radius: 11px; padding: 10px 12px; font-size: 13px; color: #211F3A; }
 .tat-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+
+// ── Separación pareja (12 px dentro de las tarjetas, 8 px entre casilla y texto) ──
+.cfg-card { display: flex; flex-direction: column; gap: 12px; }
+.cfg-card > .cfg-card__titulo { margin: 0; }
+.cfg-card > .tat-nota, .cfg-card > .cfg-aviso, .cfg-card > .tat-tabla-caja, .cfg-card > .tat-lista { margin: 0; }
+.cfg-card .cfg-aviso .cfg-btn { margin-left: 8px; }
+.tat-fila { gap: 12px; }
+.tat-col { gap: 12px; }
+.tat-tarjeta { gap: 12px; padding: 16px; }
+.tat-tarjeta > p { margin: 0; }
+.tat-lista { gap: 12px; }
+.tat-cuadro { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px; }
+.tat-check { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 44px; font-size: 14px !important; color: #211F3A; cursor: pointer; line-height: 1.3; }
+.tat-check input[type='checkbox'] { width: 18px; height: 18px; margin: 0; flex: none; accent-color: #5F3FE0; cursor: pointer; }
+.tat-check input[type='checkbox']:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+.tat-dia { min-width: 72px; padding: 0 12px; border: 1px solid #d9d3f5; border-radius: 11px; background: #fff; justify-content: center; }
+.tat-tabla td .tat-check { min-height: 40px; justify-content: center; }
+.tat-tabla th, .tat-tabla td { padding: 10px 8px; }
+.tat-tabla .tat-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+// Campos sueltos dentro de las tablas (motivos, conteo): mismo estilo que el resto de campos.
+.tat-entrada { border: 1px solid #d9d3f5; border-radius: 11px; padding: 8px 10px; font-size: 14px; color: #211F3A; background: #fff; min-height: 40px; min-width: 150px; width: 100%; }
+.tat-entrada--corta { max-width: 96px; min-width: 72px; }
+.tat-entrada:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 1px; }
+.tat-cuadro-busca { display: flex; flex-direction: column; gap: 8px; }
+.tat-opcion { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; text-align: left; min-height: 44px; padding: 8px 12px; border: 1px solid #d9d3f5; border-radius: 11px; background: #fff; color: #211F3A; font-size: 13.5px; cursor: pointer; }
+.tat-opcion:hover { background: #f6f3ff; }
+.tat-opcion:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 1px; }
+.tat-opcion--on { border-color: #5F3FE0; background: #f6f3ff; }
+.tat-opcion__stock { font-size: 12.5px; color: #5b5878; white-space: nowrap; }
+.cfg-aviso { flex-wrap: wrap; }
+.cfg-aviso .cfg-btn, .cfg-card .cfg-btn { white-space: normal; line-height: 1.25; padding: 8px 16px; text-align: center; }
+.cfg-card .tat-lista > li .cfg-btn { width: 100%; }

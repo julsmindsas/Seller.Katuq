@@ -71,6 +71,8 @@
       // No se encoge por debajo de 88 px y el selector de idioma deja solo la bandera.
       .header-logos-section { flex-shrink: 0 !important; min-width: 88px; max-width: 46%; }
       .nav-right .nav-menus > li.language-nav ::ng-deep .lang-txt { display: none; }
+      // Ticket 1439: en celular no cabe una sexta acción; la ayuda sigue en el menú.
+      .nav-right .nav-menus > li.explicar-nav { display: none; }
       // Los botones ya miden 44 px; el relleno extra del `li` sacaba el perfil de la pantalla
       // (22 px a 390 px de ancho).
       .nav-right .nav-menus > li { padding: 0 !important; }
@@ -83,6 +85,12 @@
       padding-right: 8px !important;
       .header-logos-section { padding-left: 4px !important; padding-right: 4px !important; }
       .header-logos-section ::ng-deep .company-brand-logo { max-width: 80px; }
+    }
+
+    // 360 px: las cinco acciones sacaban el perfil 28 px de la pantalla y toda la página quedaba con desplazamiento lateral.
+    @media (max-width: 380px) {
+      .header-logos-section { min-width: 72px; max-width: 96px; }
+      .nav-right .nav-menus { gap: 2px; margin-right: 0 !important; }
     }
 
     @media (max-width: 767.98px) {

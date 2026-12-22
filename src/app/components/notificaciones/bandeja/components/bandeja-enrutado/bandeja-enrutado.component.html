@@ -1,0 +1,69 @@
+<section class="ca-card" aria-labelledby="enr-menu-titulo">
+  <div class="ca-cabeza">
+    <h2 class="ca-titulo" id="enr-menu-titulo">{{ 'notificaciones.enrutado.menu.titulo' | translate }}</h2>
+  </div>
+  <p class="ca-ayuda">{{ 'notificaciones.enrutado.menu.ayuda' | translate }}</p>
+  <p class="ca-ayuda" *ngIf="cargando">{{ 'notificaciones.whatsapp.list.loading' | translate }}</p>
+
+  <form class="ca-form" *ngIf="!cargando" (ngSubmit)="guardar()">
+    <label class="ca-campo en-interruptor">
+      <input type="checkbox" name="enr-activo" [ngModel]="m.menu.activo" (ngModelChange)="alMenu('activo', $event)" />
+      <span class="ca-campo__etiqueta">{{ 'notificaciones.enrutado.menu.activo' | translate }}</span>
+    </label>
+
+    <label class="ca-campo" *ngFor="let c of ['general', 'whatsapp', 'instagram', 'facebook']">
+      <span class="ca-campo__etiqueta">
+        {{ (c === 'general' ? 'notificaciones.enrutado.menu.textoGeneral' : c === 'whatsapp' ? 'notificaciones.enrutado.menu.textoWhatsapp' : c === 'instagram' ? 'notificaciones.enrutado.menu.textoInstagram' : 'notificaciones.enrutado.menu.textoFacebook') | translate }}
+      </span>
+      <textarea class="ca-caja ca-caja--area" rows="3" maxlength="900" [name]="'enr-texto-' + c" [ngModel]="textoMenu($any(c))" (ngModelChange)="alTexto($any(c), $event)"></textarea>
+    </label>
+
+    <div class="ca-campo">
+      <span class="ca-campo__etiqueta">{{ 'notificaciones.enrutado.menu.opciones' | translate }}</span>
+      <ul class="ca-lista">
+        <li class="ca-fila en-fila" *ngFor="let o of m.menu.opciones; let i = index; trackBy: trackIndice">
+          <span class="en-num">{{ i + 1 }}</span>
+          <input class="ca-caja" type="text" maxlength="40" [name]="'enr-op-' + i" [ngModel]="o.etiqueta" (ngModelChange)="cambiarOpcion(i, { etiqueta: $event })" [attr.aria-label]="'notificaciones.enrutado.menu.nombreOpcion' | translate" />
+          <select class="ca-caja" [name]="'enr-opcola-' + i" [ngModel]="o.colaId" (ngModelChange)="cambiarOpcion(i, { colaId: $event })" [attr.aria-label]="'notificaciones.enrutado.cola' | translate">
+            <option *ngFor="let c of colasActivas" [value]="c.id">{{ c.nombre }}</option>
+          </select>
+          <button type="button" class="ca-btn ca-btn--sec" (click)="quitarOpcion(i)">{{ 'notificaciones.enrutado.quitar' | translate }}</button>
+        </li>
+      </ul>
+      <button type="button" class="ca-btn ca-btn--sec en-agregar" (click)="agregarOpcion()" [disabled]="m.menu.opciones.length >= maxOpciones || !colasActivas.length">{{ 'notificaciones.enrutado.menu.agregarOpcion' | translate }}</button>
+    </div>
+
+    <label class="ca-campo">
+      <span class="ca-campo__etiqueta">{{ 'notificaciones.enrutado.menu.invalida' | translate }}</span>
+      <textarea class="ca-caja ca-caja--area" rows="2" maxlength="900" name="enr-invalida" [ngModel]="m.menu.invalida" (ngModelChange)="alMenu('invalida', $event)"></textarea>
+    </label>
+    <label class="ca-campo">
+      <span class="ca-campo__etiqueta">{{ 'notificaciones.enrutado.menu.intentos' | translate }}</span>
+      <select class="ca-caja ca-caja--num" name="enr-intentos" [ngModel]="m.menu.intentos" (ngModelChange)="alMenu('intentos', $event)">
+        <option *ngFor="let n of [1, 2, 3, 4, 5]" [ngValue]="n">{{ n }}</option>
+      </select>
+    </label>
+
+    <h3 class="en-subtitulo">{{ 'notificaciones.enrutado.reglas.titulo' | translate }}</h3>
+    <p class="ca-ayuda">{{ 'notificaciones.enrutado.reglas.ayuda' | translate }}</p>
+    <ul class="ca-lista">
+      <li class="ca-fila en-fila" *ngFor="let r of m.reglas; let i = index; trackBy: trackIndice">
+        <select class="ca-caja" [name]="'enr-rt-' + i" [ngModel]="r.tipo" (ngModelChange)="cambiarRegla(i, { tipo: $event })" [attr.aria-label]="'notificaciones.enrutado.reglas.tipo' | translate">
+          <option *ngFor="let t of tipos" [value]="t">{{ claveTipo[t] | translate }}</option>
+        </select>
+        <input *ngIf="pideValor(r)" class="ca-caja" type="text" maxlength="80" [name]="'enr-rv-' + i" [ngModel]="r.valor" (ngModelChange)="cambiarRegla(i, { valor: $event })" [placeholder]="'notificaciones.enrutado.reglas.valor' | translate" [attr.aria-label]="'notificaciones.enrutado.reglas.valor' | translate" />
+        <select class="ca-caja" [name]="'enr-rc-' + i" [ngModel]="r.colaId" (ngModelChange)="cambiarRegla(i, { colaId: $event })" [attr.aria-label]="'notificaciones.enrutado.cola' | translate">
+          <option *ngFor="let c of colasActivas" [value]="c.id">{{ c.nombre }}</option>
+        </select>
+        <button type="button" class="ca-btn ca-btn--sec" (click)="quitarRegla(i)">{{ 'notificaciones.enrutado.quitar' | translate }}</button>
+      </li>
+    </ul>
+    <button type="button" class="ca-btn ca-btn--sec en-agregar" (click)="agregarRegla()" [disabled]="m.reglas.length >= maxReglas || !colasActivas.length">{{ 'notificaciones.enrutado.reglas.agregar' | translate }}</button>
+
+    <div class="ca-pie">
+      <button type="submit" class="ca-btn" [disabled]="guardando">{{ 'notificaciones.bandeja.equipo.ajustes.guardar' | translate }}</button>
+      <span class="ca-ok" role="status" *ngIf="ok">{{ 'notificaciones.bandeja.equipo.ajustes.guardado' | translate }}</span>
+      <span class="ca-errores ca-errores--servidor" role="alert" *ngIf="error">{{ error }}</span>
+    </div>
+  </form>
+</section>

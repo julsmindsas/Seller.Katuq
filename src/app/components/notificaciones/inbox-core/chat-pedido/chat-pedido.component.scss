@@ -89,3 +89,23 @@ $danger: #C2334D;
   &:focus-visible { outline: 3px solid $accent-2 !important; outline-offset: 2px; }
   i { font-size: 11px; }
 }
+
+.cp__enlace {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid $accent;
+  border-radius: 11px;
+  background: $accent;
+  color: #fff;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: normal;
+  cursor: pointer;
+  i { color: inherit; font-size: 13px !important; }
+  &:focus-visible { outline: 3px solid $accent-2 !important; outline-offset: 2px; }
+}

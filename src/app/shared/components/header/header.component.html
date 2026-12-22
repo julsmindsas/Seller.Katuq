@@ -56,6 +56,13 @@
           </button>
         </li>
 
+        <!-- Ticket 1439: «¿Cómo funciona esto?» explica la pantalla abierta (solo con el centro de ayuda activo) -->
+        <li class="explicar-nav" *ngIf="explicar.disponible$ | async">
+          <button class="mode" type="button" (click)="explicar.abrir()" [attr.aria-label]="'centroAyuda.explicar.boton' | translate" [title]="'centroAyuda.explicar.boton' | translate">
+            <i class="fa fa-question-circle-o" aria-hidden="true"></i>
+          </button>
+        </li>
+
         <!-- Ticket 1340: Opttia en el encabezado (antes era un botón flotante que tapaba
              los botones de pago del POS y otros controles abajo a la derecha). -->
         <li *ngIf="opttiaChat.launcherDisponible$ | async">
@@ -87,5 +94,8 @@
   <div class="header-actualizacion-franja">
     <app-aviso-actualizacion></app-aviso-actualizacion>
   </div>
+  <!-- Ticket 1619: aviso de pago vencido (solo avisa; Administrador y Tesorero) -->
+  <app-aviso-suspension></app-aviso-suspension>
+  <app-aviso-contrasena></app-aviso-contrasena>
 </div>
 <!-- Page Header Ends -->

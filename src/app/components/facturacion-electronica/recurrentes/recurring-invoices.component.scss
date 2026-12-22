@@ -16,3 +16,11 @@
 .rc-acciones { display: flex; gap: 6px; justify-content: flex-end; }
 .rc-acciones button:focus-visible, .rc-head button:focus-visible { outline: 3px solid #7C5CFF !important; }
 @media (max-width: 640px) { .rc-tabla thead { display: none; } .rc-tabla tr { display: block; padding: 8px 0; } .rc-tabla td { display: block; border: 0; padding: 3px 10px; } .rc-acciones { justify-content: flex-start; } }
+
+.rc-btn { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #E4DEFA; color: #5F3FE0; border-radius: 11px; padding: 7px 14px; font-size: .85rem; font-weight: 600; cursor: pointer; letter-spacing: normal; }
+.rc-btn:hover:not(:disabled) { background: #F3F1FB; }
+.rc-btn:disabled { opacity: .55; cursor: default; }
+.rc-btn:focus-visible { outline: 3px solid #7C5CFF !important; }
+.rc-head h3 { font-size: 1.1rem !important; font-weight: 700 !important; }
+.rc-tabla td { font-size: .9rem; letter-spacing: normal; }
+.rc-tabla td b { font-size: .9rem; }

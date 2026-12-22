@@ -1,0 +1,66 @@
+<div class="modal-header">
+  <h5 class="modal-title"><i class="pi pi-clock me-2" aria-hidden="true"></i>{{ 'sesiones.titulo' | translate }}</h5>
+  <button type="button" class="btn-close" [attr.aria-label]="'comun.cerrar' | translate" (click)="activeModal.dismiss()"></button>
+</div>
+<div class="modal-body">
+  <div class="ss-pestanas" role="tablist">
+    <button type="button" role="tab" class="ss-pestana" [class.ss-activa]="vista === 'mias'" [attr.aria-selected]="vista === 'mias'" (click)="cambiar('mias')">{{ 'sesiones.mias' | translate }}</button>
+    <button type="button" role="tab" class="ss-pestana" *ngIf="esAdmin" [class.ss-activa]="vista === 'empresa'" [attr.aria-selected]="vista === 'empresa'" (click)="cambiar('empresa')">{{ 'sesiones.equipo' | translate }}</button>
+    <button type="button" role="tab" class="ss-pestana" *ngIf="esPlataforma" [class.ss-activa]="vista === 'plataforma'" [attr.aria-selected]="vista === 'plataforma'" (click)="cambiar('plataforma')">{{ 'sesiones.comercios' | translate }}</button>
+  </div>
+
+  <p class="ss-aviso">{{ 'sesiones.aviso' | translate }}</p>
+  <div class="ss-estado" *ngIf="cargando" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i> {{ 'comun.cargando' | translate }}</div>
+  <div class="ss-estado ss-error" *ngIf="error" role="alert">{{ error }}</div>
+  <div class="ss-vacio" *ngIf="!cargando && !error && !activo">
+    <i class="pi pi-info-circle" aria-hidden="true"></i><strong>{{ 'sesiones.apagadoTitulo' | translate }}</strong><span>{{ 'sesiones.apagadoTexto' | translate }}</span>
+  </div>
+
+  <ng-container *ngIf="!cargando && !error && activo">
+    <!-- Mis sesiones -->
+    <ng-container *ngIf="vista === 'mias'">
+      <div class="ss-vacio" *ngIf="!mias.length"><i class="pi pi-inbox" aria-hidden="true"></i><span>{{ 'sesiones.sinSesiones' | translate }}</span></div>
+      <ul class="ss-lista" *ngIf="mias.length">
+        <li class="ss-fila" *ngFor="let s of mias">
+          <span class="ss-chip" [ngClass]="s.estado === 'abierta' ? 'ss-ficha-ok' : 'ss-ficha-gris'">{{ 'sesiones.estado.' + s.estado | translate }}</span>
+          <span class="ss-dato"><strong>{{ s.navegador }} · {{ s.sistema }}</strong> · {{ 'sesiones.equipoTipo.' + s.equipo | translate }}</span>
+          <span class="ss-sub">{{ 'sesiones.inicio' | translate }} {{ s.inicio | date:'dd/MM/yyyy HH:mm' }} · {{ 'sesiones.ultima' | translate }} {{ s.ultimaActividad | date:'dd/MM/yyyy HH:mm' }}</span>
+          <span class="ss-valor">{{ horas(segundosTotales(s)) }}</span>
+        </li>
+      </ul>
+    </ng-container>
+
+    <!-- Administrador: su empresa -->
+    <ng-container *ngIf="vista === 'empresa'">
+      <div class="ss-vacio" *ngIf="!usuarios.length"><i class="pi pi-inbox" aria-hidden="true"></i><span>{{ 'sesiones.sinDatos' | translate }}</span></div>
+      <div class="table-responsive" *ngIf="usuarios.length">
+        <table class="table table-sm ss-tabla">
+          <thead><tr>
+            <th>{{ 'sesiones.usuario' | translate }}</th><th>{{ 'sesiones.hoy' | translate }}</th><th>{{ 'sesiones.semana' | translate }}</th><th>{{ 'sesiones.mes' | translate }}</th>
+            <th>{{ 'sesiones.primerIngreso' | translate }}</th><th>{{ 'sesiones.ultima' | translate }}</th><th>{{ 'sesiones.abiertas' | translate }}</th>
+          </tr></thead>
+          <tbody>
+            <tr *ngFor="let u of usuarios">
+              <td>{{ u.email }}</td><td>{{ horas(u.segundosHoy) }}</td><td>{{ horas(u.segundosSemana) }}</td><td>{{ horas(u.segundosMes) }}</td>
+              <td>{{ u.primerIngreso | date:'dd/MM/yyyy' }}</td><td>{{ u.ultimaActividad | date:'dd/MM HH:mm' }}</td>
+              <td>{{ u.sesionesAbiertas }} <span class="ss-marca" *ngIf="u.variosEquipos" [title]="'sesiones.variosEquiposAyuda' | translate">{{ 'sesiones.variosEquipos' | translate }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="ss-aviso" *ngIf="truncado">{{ 'sesiones.truncado' | translate }}</p>
+    </ng-container>
+
+    <!-- Equipo Katuq: resumen por comercio -->
+    <ng-container *ngIf="vista === 'plataforma'">
+      <div class="ss-vacio" *ngIf="!comercios.length"><i class="pi pi-inbox" aria-hidden="true"></i><span>{{ 'sesiones.sinDatos' | translate }}</span></div>
+      <div class="table-responsive" *ngIf="comercios.length">
+        <table class="table table-sm ss-tabla">
+          <thead><tr><th>{{ 'sesiones.comercio' | translate }}</th><th>{{ 'sesiones.usuarios' | translate }}</th><th>{{ 'sesiones.abiertas' | translate }}</th><th>{{ 'sesiones.conVarios' | translate }}</th><th>{{ 'sesiones.mes' | translate }}</th><th>{{ 'sesiones.ultima' | translate }}</th></tr></thead>
+          <tbody><tr *ngFor="let c of comercios"><td>{{ c.company }}</td><td>{{ c.usuarios }}</td><td>{{ c.sesionesAbiertas }}</td><td>{{ c.usuariosConVariosEquipos }}</td><td>{{ horas(c.segundosMes) }}</td><td>{{ c.ultimaActividad | date:'dd/MM HH:mm' }}</td></tr></tbody>
+        </table>
+      </div>
+    </ng-container>
+  </ng-container>
+</div>
+<div class="modal-footer"><button type="button" class="ss-cerrar" (click)="activeModal.dismiss()">{{ 'comun.cerrar' | translate }}</button></div>

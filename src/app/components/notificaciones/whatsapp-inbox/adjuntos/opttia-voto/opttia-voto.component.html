@@ -1,0 +1,11 @@
+<span class="ov">
+  <button type="button" class="ov__b" [class.is-activo]="voto === 'arriba'" (click)="arriba()" [attr.aria-pressed]="voto === 'arriba'"
+    [attr.aria-label]="'notificaciones.opttiaVoto.arriba' | translate" [title]="'notificaciones.opttiaVoto.arriba' | translate"><i class="fa fa-thumbs-o-up" aria-hidden="true"></i></button>
+  <button type="button" class="ov__b" [class.is-activo]="voto === 'abajo'" (click)="abajo()" [attr.aria-pressed]="voto === 'abajo'"
+    [attr.aria-label]="'notificaciones.opttiaVoto.abajo' | translate" [title]="'notificaciones.opttiaVoto.abajo' | translate"><i class="fa fa-thumbs-o-down" aria-hidden="true"></i></button>
+  <span class="ov__motivo" *ngIf="pidiendoMotivo">
+    <input class="ov__campo" type="text" maxlength="200" [(ngModel)]="motivo" [placeholder]="'notificaciones.opttiaVoto.motivo' | translate" [attr.aria-label]="'notificaciones.opttiaVoto.motivo' | translate" (keyup.enter)="confirmarAbajo()" />
+    <button type="button" class="ov__ok" (click)="confirmarAbajo()">{{ 'notificaciones.opttiaVoto.enviar' | translate }}</button>
+  </span>
+  <span class="ov__error" *ngIf="error" role="alert">{{ 'notificaciones.opttiaVoto.error' | translate }}</span>
+</span>

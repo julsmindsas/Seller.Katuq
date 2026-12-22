@@ -1793,3 +1793,8 @@ body.dark-only {
 .favorites-section .favorite-link .favorite-text {
   @include ktq-nombre-menu;
 }
+
+// En celular el menú cerrado asomaba 17 px por la izquierda (la tarjeta es más ancha que lo que se corre la envoltura).
+@media (max-width: 991.98px) {
+  .sidebar-wrapper.close_icon .sidebar-container { transform: translateX(-40px); box-shadow: none; }
+}

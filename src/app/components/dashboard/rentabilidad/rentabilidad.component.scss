@@ -1,3 +1,6 @@
+@import '../../../shared/styles/config-pagina';
+@include config-pagina;
+
 .rent-pagina { max-width: 1040px; }
 .rent-vistas { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
 .rent-vista { padding: 8px 14px; border: 1px solid var(--ds-line); border-radius: 11px; background: var(--ds-surface); color: var(--ds-ink); font-size: 13px; font-weight: 600; letter-spacing: normal; cursor: pointer; text-align: left;
@@ -29,3 +32,5 @@
 .rent-lista { margin: 0 0 10px; padding: 0; list-style: none; li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--ds-line); color: var(--ds-ink); font-size: 13px; } em { color: var(--ds-muted); font-style: normal; } }
 .rent-metodo { margin-top: 12px; color: var(--ds-muted); font-size: 12.5px; letter-spacing: normal; summary { cursor: pointer; font-weight: 700; color: var(--ds-ink); } }
 @media (max-width: 480px) { .rent-kpi strong { font-size: 18px; } .rent-vista { width: 100%; } }
+.rent-aviso-txt { flex: 1 1 220px; color: inherit; font-size: inherit; letter-spacing: normal; }
+.rent-pagina .cfg-aviso { flex-wrap: wrap; }

@@ -754,6 +754,10 @@
                                                         <button type="button" class="pedido-detail__btn pedido-detail__btn--ghost" *ngIf="puedeVerHistorialPagos()" (click)="verHistorialPagos(pedidoDetalle)">
                                                             <i class="pi pi-history"></i> Historial de pagos
                                                         </button>
+                                                        <!-- Ticket 1385: recordatorios de cobro enviados por este pedido (bandera recordatoriosCobro) -->
+                                                        <button type="button" class="pedido-detail__btn pedido-detail__btn--ghost" *ngIf="puedeVerRecordatoriosCobro(pedidoDetalle)" (click)="verRecordatoriosCobro(pedidoDetalle)">
+                                                            <i class="pi pi-send"></i> Recordatorios de cobro
+                                                        </button>
                                                         <!-- D-807: copiar el link de Bold, o uno nuevo si el anterior venció -->
                                                         <button type="button" class="pedido-detail__btn pedido-detail__btn--ghost" *ngIf="puedeNuevoLinkBold(pedidoDetalle)" (click)="linkBold(pedidoDetalle)">
                                                             <i class="pi pi-link"></i> Link de Bold

@@ -20,7 +20,7 @@
     border-radius: 8px;
     padding: 0.75rem 1rem;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--ds-leg-line-e5e7eb, #e5e7eb);
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -56,13 +56,13 @@
       .stat-number {
         font-size: 1.25rem;
         font-weight: 700;
-        color: #1f2937;
+        color: var(--ds-leg-text-1f2937, #1f2937);
         line-height: 1;
       }
 
       .stat-label {
         font-size: 0.75rem;
-        color: #6b7280;
+        color: var(--ds-leg-text-6b7280, #6b7280);
         font-weight: 500;
       }
     }
@@ -73,15 +73,15 @@
 .card-header-compact {
   padding: 0.875rem 1.25rem;
   background: white;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--ds-leg-line-e5e7eb, #e5e7eb);
 
   .card-title-compact {
     font-size: 1.125rem;
     font-weight: 600;
-    color: #1f2937;
+    color: var(--ds-leg-text-1f2937, #1f2937);
 
     i {
-      color: #5F3FE0;
+      color: var(--ds-accent-ink, #5F3FE0);
       margin-right: 0.5rem;
     }
   }
@@ -95,7 +95,7 @@
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      color: #5F3FE0;
+      color: var(--ds-accent-ink, #5F3FE0);
       font-size: 0.875rem;
 
       i {
@@ -131,8 +131,8 @@
     .input-group-text {
       padding: 0.375rem 0.75rem;
       font-size: 0.875rem;
-      background: #f9fafb;
-      border-color: #d1d5db;
+      background: var(--ds-leg-bg-f9fafb, #f9fafb);
+      border-color: var(--ds-leg-line-d1d5db, #d1d5db);
     }
   }
 
@@ -1619,7 +1619,8 @@
 }
 
 // Dark mode adjustments
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+body.dark-only {
   :host {
     background: var(--intg-gray-900);
   }
@@ -1780,7 +1781,7 @@
   }
 
   .kx-aviso {
-    background: #FEFAF2; border: 1px solid #F8EBD4;
+    background: var(--ds-leg-bg-fefaf2, #FEFAF2); border: 1px solid var(--ds-leg-line-f8ebd4, #F8EBD4);
     .kx-aviso__icon { background: var(--kc-orange-wash); color: var(--kc-orange); }
     p { color: #8A7048; }
   }
@@ -1933,7 +1934,7 @@
 
   // ---------- Tarjeta de integración ----------
   .kx-int {
-    border-top: 3px solid #E4E5EE;
+    border-top: 3px solid var(--ds-leg-line-e4e5ee, #E4E5EE);
     border-radius: 16px;
     overflow: hidden;
     display: flex; flex-direction: column;
@@ -1970,7 +1971,7 @@
     &__foot {
       margin-top: auto;
       border-top: 1px solid var(--kc-line2);
-      background: #FBFCFE;
+      background: var(--ds-leg-bg-fbfcfe, #FBFCFE);
       padding: 11px 17px;
       display: flex; align-items: center; gap: 8px;
 

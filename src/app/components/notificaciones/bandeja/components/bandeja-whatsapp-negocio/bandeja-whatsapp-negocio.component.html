@@ -1,0 +1,65 @@
+<section class="ca-card" aria-labelledby="wn-titulo">
+  <div class="ca-cabeza"><h2 class="ca-titulo" id="wn-titulo">{{ 'notificaciones.wnegocio.titulo' | translate }}</h2></div>
+  <p class="ca-ayuda">{{ 'notificaciones.wnegocio.ayuda' | translate }}</p>
+  <p class="ca-ayuda" *ngIf="cargando">{{ 'notificaciones.whatsapp.list.loading' | translate }}</p>
+  <p class="ca-errores ca-errores--servidor" role="alert" *ngIf="error">{{ error }}</p>
+  <span class="ca-ok" role="status" *ngIf="ok">{{ 'notificaciones.wnegocio.ok.' + ok | translate }}</span>
+
+  <div class="ca-form" *ngIf="!cargando">
+    <ng-container *ngIf="lineas.length; else sinLinea">
+      <label class="wn-etq" for="wn-linea">{{ 'notificaciones.wnegocio.linea' | translate }}</label>
+      <select id="wn-linea" class="ca-caja" [(ngModel)]="lineaId" (ngModelChange)="alCambiarLinea()">
+        <option *ngFor="let l of lineas" [value]="l.id">{{ l.displayName || l.displayPhone }}</option>
+      </select>
+
+      <p class="wn-aviso" *ngIf="noDisponible">{{ 'notificaciones.wnegocio.noDisponible' | translate }}</p>
+
+      <ng-container *ngIf="perfil">
+        <h3 class="wn-sub">{{ 'notificaciones.wnegocio.perfilTitulo' | translate }}</h3>
+        <label class="wn-etq" for="wn-about">{{ 'notificaciones.wnegocio.about' | translate }}</label>
+        <input id="wn-about" class="ca-caja" type="text" maxlength="139" [(ngModel)]="perfil.about" />
+        <label class="wn-etq" for="wn-desc">{{ 'notificaciones.wnegocio.descripcion' | translate }}</label>
+        <textarea id="wn-desc" class="ca-caja ca-caja--area" rows="3" maxlength="512" [(ngModel)]="perfil.description"></textarea>
+        <label class="wn-etq" for="wn-dir">{{ 'notificaciones.wnegocio.direccion' | translate }}</label>
+        <input id="wn-dir" class="ca-caja" type="text" maxlength="256" [(ngModel)]="perfil.address" />
+        <label class="wn-etq" for="wn-mail">{{ 'notificaciones.wnegocio.correo' | translate }}</label>
+        <input id="wn-mail" class="ca-caja" type="email" maxlength="128" [(ngModel)]="perfil.email" />
+        <label class="wn-etq" for="wn-web">{{ 'notificaciones.wnegocio.sitios' | translate }}</label>
+        <textarea id="wn-web" class="ca-caja ca-caja--area" rows="2" [(ngModel)]="sitios"></textarea>
+        <label class="wn-etq" for="wn-cat">{{ 'notificaciones.wnegocio.categoria' | translate }}</label>
+        <select id="wn-cat" class="ca-caja" [(ngModel)]="perfil.vertical">
+          <option value="">—</option>
+          <option *ngFor="let v of perfil.verticales" [value]="v">{{ v }}</option>
+        </select>
+        <label class="wn-etq" for="wn-foto">{{ 'notificaciones.wnegocio.foto' | translate }}</label>
+        <input id="wn-foto" class="ca-caja" type="file" accept="image/png,image/jpeg" (change)="elegirFoto($event)" />
+        <p class="ca-ayuda">{{ 'notificaciones.wnegocio.sinHorario' | translate }}</p>
+        <div class="ca-pie"><button type="button" class="ca-btn" (click)="guardarPerfil()">{{ 'notificaciones.wnegocio.guardarPerfil' | translate }}</button></div>
+
+        <h3 class="wn-sub">{{ 'notificaciones.wnegocio.flowsTitulo' | translate }}</h3>
+        <p class="ca-ayuda">{{ 'notificaciones.wnegocio.flowsAyuda' | translate }}</p>
+        <div class="wn-fila"><button type="button" class="ca-btn ca-btn--sec" *ngFor="let p of plantillas" (click)="crear(p.clave)">{{ 'notificaciones.wnegocio.crear' | translate }}: {{ p.nombre }}</button></div>
+        <ul class="wn-lista">
+          <li *ngFor="let f of flows; trackBy: trackId" class="wn-item">
+            <span>{{ f.name }} <strong>{{ f.status }}</strong></span>
+            <span class="wn-fila" *ngIf="f.status === 'DRAFT'">
+              <button type="button" class="ca-btn ca-btn--sec" (click)="publicar(f)">{{ 'notificaciones.wnegocio.publicar' | translate }}</button>
+              <button type="button" class="ca-btn ca-btn--sec" (click)="borrar(f)">{{ 'notificaciones.wnegocio.borrar' | translate }}</button>
+            </span>
+          </li>
+        </ul>
+      </ng-container>
+    </ng-container>
+    <ng-template #sinLinea><p class="ca-ayuda">{{ 'notificaciones.wnegocio.sinLinea' | translate }}</p></ng-template>
+
+    <h3 class="wn-sub">{{ 'notificaciones.wnegocio.respuestasTitulo' | translate }}</h3>
+    <p class="ca-ayuda" *ngIf="!respuestas.length">{{ 'notificaciones.wnegocio.sinRespuestas' | translate }}</p>
+    <ul class="wn-lista"><li class="wn-item" *ngFor="let r of respuestas">{{ r.en | date: 'dd/MM/yyyy h:mm a' }} · {{ resumen(r.respuestas) }}</li></ul>
+
+    <h3 class="wn-sub">{{ 'notificaciones.wnegocio.catalogoTitulo' | translate }}</h3>
+    <p class="ca-ayuda">{{ 'notificaciones.wnegocio.catalogoAyuda' | translate }}</p>
+    <input class="ca-caja" type="text" inputmode="numeric" maxlength="30" [(ngModel)]="catalogId" [attr.aria-label]="'notificaciones.wnegocio.catalogoTitulo' | translate" />
+    <label class="wn-sw"><input type="checkbox" [(ngModel)]="catalogoActivo" /> <span>{{ 'notificaciones.wnegocio.catalogoActivo' | translate }}</span></label>
+    <div class="ca-pie"><button type="button" class="ca-btn" (click)="guardarCatalogo()">{{ 'notificaciones.wnegocio.guardarCatalogo' | translate }}</button></div>
+  </div>
+</section>

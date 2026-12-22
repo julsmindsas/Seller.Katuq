@@ -1,0 +1,22 @@
+// Ticket 1506: nombres de clase sin la secuencia "p-" (trampa de CSS global).
+.ss-pestanas { display: flex; gap: 0.4rem; margin-bottom: 0.8rem; flex-wrap: wrap; }
+.ss-pestana { background: #fff; border: 1px solid #E4DEF7; border-radius: 11px; padding: 0.4rem 0.9rem; font-size: 13px; font-weight: 600; color: #211F3A; letter-spacing: normal; cursor: pointer; }
+.ss-pestana.ss-activa { background: #5F3FE0; border-color: #5F3FE0; color: #fff; }
+.ss-pestana:focus-visible, .ss-cerrar:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+.ss-aviso { font-size: 12px; color: #6b6785; margin: 0 0 0.8rem; letter-spacing: normal; }
+.ss-estado { padding: 0.6rem 0.8rem; border-radius: 11px; background: #EFEBFF; color: #5F3FE0; font-size: 13px; font-weight: 600; letter-spacing: normal; }
+.ss-error { background: #fdecec; color: #b3261e; }
+.ss-vacio { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 1.4rem 1rem; text-align: center; color: #6b6785; font-size: 13px; letter-spacing: normal; }
+.ss-vacio i { font-size: 1.6rem; color: #5F3FE0; }
+.ss-vacio strong { color: #211F3A; font-size: 14px; }
+.ss-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.ss-fila { display: grid; grid-template-columns: auto 1fr auto; gap: 0.1rem 0.7rem; align-items: center; padding: 0.6rem 0.8rem; border: 1px solid #E4DEF7; border-radius: 11px; background: #fff; font-size: 13px; color: #211F3A; letter-spacing: normal; }
+.ss-chip { grid-row: 1 / span 2; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.ss-ficha-ok { background: #e3f6ec; color: #11713f; }
+.ss-ficha-gris { background: #EFEBFF; color: #5F3FE0; }
+.ss-sub { grid-column: 2; color: #6b6785; font-size: 12px; }
+.ss-valor { grid-column: 3; grid-row: 1 / span 2; font-weight: 700; }
+.ss-tabla { font-size: 13px; letter-spacing: normal; }
+.ss-tabla th { font-size: 11px; text-transform: uppercase; color: #6b6785; letter-spacing: 0.04em; }
+.ss-marca { display: inline-block; margin-left: 0.3rem; padding: 0.1rem 0.45rem; border-radius: 999px; background: #fdf6dc; color: #8a5a10; font-size: 11px; font-weight: 700; }
+.ss-cerrar { font-size: 14px; background: #fff; border: 1px solid #E4DEF7; border-radius: 11px; padding: 0.45rem 1rem; font-weight: 600; color: #211F3A; letter-spacing: normal; }

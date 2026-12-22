@@ -1,0 +1,67 @@
+<div class="cfg-pagina">
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">{{ 'listaConfiguracion.eyebrow' | translate }}</span>
+      <h1 class="cfg-titulo">{{ 'listaConfiguracion.implementador.titulo' | translate }}</h1>
+      <p class="cfg-sub">{{ 'listaConfiguracion.implementador.sub' | translate }}</p>
+    </div>
+  </header>
+
+  <section class="cfg-card">
+    <label class="lc-filtro" style="margin: 0">
+      <i class="pi pi-search" aria-hidden="true"></i>
+      <input type="search" [(ngModel)]="texto" (keyup.enter)="cargar(1)" maxlength="100" autocomplete="off"
+        [placeholder]="'listaConfiguracion.implementador.buscar' | translate" [attr.aria-label]="'listaConfiguracion.implementador.buscar' | translate" />
+    </label>
+  </section>
+
+  <p class="cfg-aviso cfg-aviso--error" *ngIf="error" role="alert">
+    <i class="pi pi-exclamation-circle" aria-hidden="true"></i><span class="lc-heredar">{{ error }}</span>
+  </p>
+
+  <section class="cfg-card" *ngIf="cargando">
+    <div class="cfg-vacio">
+      <span class="cfg-vacio__icono" aria-hidden="true"><i class="pi pi-spin pi-spinner"></i></span>
+      <p class="cfg-vacio__titulo">{{ 'listaConfiguracion.cargando' | translate }}</p>
+    </div>
+  </section>
+
+  <section class="cfg-card" *ngIf="!cargando && comercios.length">
+    <ul class="lc-items">
+      <li class="lc-item" *ngFor="let c of comercios" style="flex-wrap: wrap">
+        <button type="button" class="lc-item__texto lc-boton" (click)="abrir(c)" [attr.aria-expanded]="abierto === c.docId">{{ c.nomComercial }}</button>
+        <span class="lc-item__estado" *ngIf="!c.error" style="color: inherit">{{ c.porcentaje }}%</span>
+        <span class="cfg-pill cfg-pill--warn" *ngIf="c.faltanCriticos?.length">{{ 'listaConfiguracion.implementador.faltan' | translate:{ n: c.faltanCriticos!.length } }}</span>
+        <span class="cfg-pill cfg-pill--error" *ngIf="c.error">{{ 'listaConfiguracion.error' | translate }}</span>
+        <div *ngIf="abierto === c.docId" style="flex-basis: 100%">
+          <p *ngIf="cargandoDetalle" class="lc-heredar">{{ 'listaConfiguracion.cargando' | translate }}</p>
+          <ng-container *ngIf="detalle">
+            <div *ngFor="let g of detalle.grupos">
+              <h3 class="lc-grupo__titulo" style="margin-top: 10px">{{ g.titulo }} <span class="lc-grupo__cuenta">{{ g.listos }}/{{ g.total }}</span></h3>
+              <ul class="lc-items">
+                <li class="lc-item" *ngFor="let i of g.items" [class.lc-item--listo]="i.listo">
+                  <i class="pi lc-item__icono" [ngClass]="i.listo ? 'pi-check-circle' : 'pi-circle'" aria-hidden="true"></i>
+                  <span class="lc-item__texto">{{ i.titulo }}</span>
+                  <span class="cfg-pill cfg-pill--info" *ngIf="i.opcional">{{ 'listaConfiguracion.opcional' | translate }}</span>
+            <span class="cfg-pill cfg-pill--warn" *ngIf="i.critico && !i.listo">{{ 'listaConfiguracion.imprescindible' | translate }}</span>
+                </li>
+              </ul>
+            </div>
+          </ng-container>
+        </div>
+      </li>
+    </ul>
+    <div class="cfg-acciones" *ngIf="paginas > 1" style="margin-top: 14px">
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="cargar(pagina - 1)" [disabled]="pagina <= 1">{{ 'listaConfiguracion.implementador.anterior' | translate }}</button>
+      <span class="lc-heredar">{{ pagina }} / {{ paginas }}</span>
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="cargar(pagina + 1)" [disabled]="pagina >= paginas">{{ 'listaConfiguracion.implementador.siguiente' | translate }}</button>
+    </div>
+  </section>
+
+  <section class="cfg-card" *ngIf="!cargando && !error && !comercios.length">
+    <div class="cfg-vacio">
+      <span class="cfg-vacio__icono" aria-hidden="true"><i class="pi pi-building"></i></span>
+      <p class="cfg-vacio__titulo">{{ 'listaConfiguracion.implementador.vacio' | translate }}</p>
+    </div>
+  </section>
+</div>

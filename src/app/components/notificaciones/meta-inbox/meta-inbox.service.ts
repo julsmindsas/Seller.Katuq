@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpContext, HttpErrorResponse, HttpEvent, HttpRequest } from '@angular/common/http';
-import { Observable, of, throwError, timer } from 'rxjs';
-import { catchError, map, retry } from 'rxjs/operators';
+import { EMPTY, Observable, of, throwError, timer } from 'rxjs';
+import { catchError, expand, map, reduce, retry } from 'rxjs/operators';
 
 import { environment } from 'src/environments/environment';
 import { BaseService } from 'src/app/shared/services/base.service';
@@ -24,6 +24,9 @@ import {
   MetaVentanaEstado,
 } from './models/meta-thread.model';
 import { esRutaDeMediaRed } from './adjuntos/adjuntos-red.util';
+
+/** Ticket 1301: páginas de hilos que la bandeja pide como máximo por canal (500 chats cada una). */
+const MAX_PAGINAS_HILOS = 5;
 
 const VENTANA_SIN_DATOS: MetaVentana = { abierta: false, minutosRestantes: 0, expiraEn: null };
 
@@ -177,10 +180,12 @@ export class MetaInboxService extends BaseService {
     canal: MetaCanal,
     code: string,
     redirectUri?: string,
+    agregar = false,
   ): Observable<MetaConexiones | null> {
     const contexto = new HttpContext().set(SIN_AVISO_NEGOCIO, true);
+    const cuerpo: any = agregar ? { code, redirectUri, agregar: true } : { code, redirectUri };
     return this.http
-      .post<any>(`${environment.urlApi}/v1/meta/connections/${canal}`, { code, redirectUri }, { context: contexto })
+      .post<any>(`${environment.urlApi}/v1/meta/connections/${canal}`, cuerpo, { context: contexto })
       .pipe(
         map((r) => (r && r.data ? normalizarConexiones(r.data) : null)),
         catchError((err) => this.alFallarConexion(err, canal)),
@@ -192,6 +197,22 @@ export class MetaInboxService extends BaseService {
    * en vez de quedar en silencio. TikTok queda como siempre (sus 403 vienen también de la bandera
    * `tiktokMensajes`, y el interceptor y la pantalla de canales ya los cuentan).
    */
+  /** Desconecta UNA cuenta de un canal con varias (tickets 1301 y 1700). */
+  desconectarCuenta(canal: MetaCanal, cuentaId: string): Observable<MetaConexiones | null> {
+    return this.delete<any>(`/v1/meta/connections/${canal}?cuentaId=${encodeURIComponent(cuentaId)}`).pipe(
+      map((r) => (r && r.data ? normalizarConexiones(r.data) : null)),
+      catchError(() => of(null)),
+    );
+  }
+
+  /** Nombre corto para reconocer la cuenta («Ventas Bogotá»). */
+  ponerAlias(canal: MetaCanal, cuentaId: string, alias: string): Observable<boolean> {
+    return this.patch<any>(`/v1/meta/connections/${canal}/${encodeURIComponent(cuentaId)}/alias`, { alias }).pipe(
+      map(() => true),
+      catchError(() => of(false)),
+    );
+  }
+
   desconectar(canal: MetaCanal): Observable<MetaConexiones | null> {
     if (canal === 'tiktok') {
       return this.delete<any>(`/v1/meta/connections/${canal}`).pipe(
@@ -275,12 +296,21 @@ export class MetaInboxService extends BaseService {
 
   /** Igual que `listarHilos`, pero no tapa el error: quien lo necesita (la bandeja) distingue «sin chats» de «no cargó». */
   listarHilosEstricto(canal: MetaCanal, dias = 90): Observable<MetaHilo[]> {
-    return this.get<any>(`/v1/meta/conversations/${canal}?dias=${dias}`).pipe(
-      map((r) =>
-        r && r.data && r.data.items
-          ? (r.data.items as MetaHilo[]).map((h) => ({ ...h, ventana: normalizarVentana(h.ventana) }))
-          : [],
-      ),
+    return this.paginaDeHilos(canal, dias, null).pipe(
+      expand((p) => (p.hayMas && p.siguiente && p.numero < MAX_PAGINAS_HILOS ? this.paginaDeHilos(canal, dias, p.siguiente, p.numero + 1) : EMPTY)),
+      reduce((todos, p) => todos.concat(p.items), [] as MetaHilo[]),
+    );
+  }
+
+  /** Ticket 1301: una página de hilos (hasta 500) con el cursor `antes` de la anterior. Sin cursor, la más reciente. */
+  private paginaDeHilos(canal: MetaCanal, dias: number, antes: string | null, numero = 1): Observable<{ items: MetaHilo[]; hayMas: boolean; siguiente: string | null; numero: number }> {
+    const cursor = antes ? `&antes=${encodeURIComponent(antes)}` : '';
+    return this.get<any>(`/v1/meta/conversations/${canal}?dias=${dias}&limite=500${cursor}`).pipe(
+      map((r) => {
+        const d = r && r.data;
+        const items: MetaHilo[] = d && Array.isArray(d.items) ? (d.items as MetaHilo[]).map((h) => ({ ...h, ventana: normalizarVentana(h.ventana) })) : [];
+        return { items, hayMas: !!(d && d.hayMas), siguiente: (d && d.siguiente) || null, numero };
+      }),
     );
   }
 

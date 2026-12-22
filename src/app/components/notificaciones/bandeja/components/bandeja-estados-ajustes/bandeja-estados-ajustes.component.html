@@ -1,0 +1,55 @@
+<section class="ca-card" aria-labelledby="es-titulo">
+  <div class="ca-cabeza">
+    <h2 class="ca-titulo" id="es-titulo">{{ 'notificaciones.estados.ajustes.titulo' | translate }}</h2>
+  </div>
+  <p class="ca-ayuda">{{ 'notificaciones.estados.ajustes.ayuda' | translate }}</p>
+  <p class="ca-ayuda" *ngIf="cargando">{{ 'notificaciones.whatsapp.list.loading' | translate }}</p>
+
+  <form class="ca-form" *ngIf="!cargando" (ngSubmit)="guardar()">
+    <ul class="ca-lista">
+      <li class="es-estado" *ngFor="let e of propios; let i = index; trackBy: trackIndice">
+        <div class="ca-fila es-fila">
+          <input class="ca-caja" type="text" maxlength="30" [name]="'es-nombre-' + i" [ngModel]="e.nombre" (ngModelChange)="cambiar(i, { nombre: $event })" [attr.aria-label]="'notificaciones.estados.ajustes.nombre' | translate" [placeholder]="'notificaciones.estados.ajustes.nombre' | translate" />
+          <label class="es-opcion">
+            <input type="checkbox" [name]="'es-recibe-' + i" [ngModel]="e.recibe" (ngModelChange)="cambiar(i, { recibe: $event })" />
+            <span class="es-opcion__texto">{{ 'notificaciones.estados.ajustes.recibe' | translate }}</span>
+          </label>
+          <button type="button" class="ca-btn ca-btn--sec" (click)="quitar(i)">{{ 'notificaciones.enrutado.quitar' | translate }}</button>
+        </div>
+      </li>
+    </ul>
+    <button type="button" class="ca-btn ca-btn--sec es-agregar" (click)="agregar()" [disabled]="propios.length >= max">{{ 'notificaciones.estados.ajustes.agregar' | translate }}</button>
+    <span class="ca-ayuda">{{ 'notificaciones.estados.ajustes.sistema' | translate }}</span>
+
+    <div class="ca-pie">
+      <button type="submit" class="ca-btn" [disabled]="guardando">{{ 'notificaciones.bandeja.equipo.ajustes.guardar' | translate }}</button>
+      <span class="ca-ok" role="status" *ngIf="ok">{{ 'notificaciones.bandeja.equipo.ajustes.guardado' | translate }}</span>
+      <span class="ca-errores ca-errores--servidor" role="alert" *ngIf="error">{{ error }}</span>
+    </div>
+  </form>
+</section>
+
+<section class="ca-card" aria-labelledby="es-tiempos">
+  <div class="ca-cabeza">
+    <h2 class="ca-titulo" id="es-tiempos">{{ 'notificaciones.estados.tiempos.titulo' | translate }}</h2>
+  </div>
+  <p class="ca-ayuda">{{ 'notificaciones.estados.tiempos.ayuda' | translate }}</p>
+  <p class="ca-errores ca-errores--servidor" role="alert" *ngIf="errorTiempos">{{ 'notificaciones.estados.tiempos.error' | translate }}</p>
+  <p class="ca-ayuda" *ngIf="tiempos && !tiempos.personas.length">{{ 'notificaciones.estados.tiempos.vacio' | translate }}</p>
+  <div class="es-tabla-caja" *ngIf="tiempos && tiempos.personas.length">
+    <table class="es-tabla">
+      <thead>
+        <tr>
+          <th class="es-th" scope="col">{{ 'notificaciones.estados.tiempos.persona' | translate }}</th>
+          <th class="es-th es-th--num" scope="col" *ngFor="let c of columnas">{{ c.nombre }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of tiempos.personas">
+          <td class="es-td">{{ nombreDe(p.email) }}</td>
+          <td class="es-td es-td--num" *ngFor="let c of columnas">{{ duracion(p.estados[c.id]) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

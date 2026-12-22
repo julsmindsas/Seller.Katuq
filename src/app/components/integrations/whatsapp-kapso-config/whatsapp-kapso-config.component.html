@@ -168,17 +168,13 @@
         </button>
       </div>
 
+      <!-- Ticket 1669: qué avisos salen se elige en un solo lugar, Configuración › Notificaciones (no se pierde nada de lo guardado) -->
       <div class="wa-int__grupo">
         <span class="wa-int__grupo-titulo">{{ 'integrations.waIntegracion.cuandoAvisar' | translate }}</span>
-        <div class="wa-kapso__notif-grid" formGroupName="enabledNotificationTypes">
-          <label *ngFor="let opt of notificationTypeOptions" class="wa-kapso__notif-item">
-            <input type="checkbox" [formControlName]="opt.id" />
-            <span class="wa-kapso__notif-text">
-              <span class="wa-kapso__notif-nombre">{{ opt.label }}</span>
-              <span class="wa-kapso__notif-desc">{{ opt.description }}</span>
-            </span>
-          </label>
-        </div>
+        <p class="wa-int__sub">
+          {{ 'integrations.waIntegracion.avisosEnNotificaciones' | translate }}
+          <a routerLink="/notificaciones" class="wa-int__enlace">{{ 'integrations.waIntegracion.irNotificaciones' | translate }}</a>
+        </p>
       </div>
 
       <div class="wa-int__guardar">

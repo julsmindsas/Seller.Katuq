@@ -92,12 +92,12 @@ export class RondasUsabilidadComponent {
     }).subscribe({
       next: () => {
         this.guardando = false;
-        this.toastr.success('Nota guardada.');
+        this.toastr.success('Nota guardada.'); // i18n-ignorar
         this.nota = { participante: '', rol: this.nota.rol, ayuda: '', tiempoMin: '', comentario: '', problema: '', gravedad: 2 };
         this.problemas = [];
         this.cargar();
       },
-      error: (e) => { this.guardando = false; this.toastr.error(e?.error?.message || 'No se pudo guardar la nota.'); },
+      error: (e) => { this.guardando = false; this.toastr.error(e?.error?.message || 'No se pudo guardar la nota.'); }, // i18n-ignorar
     });
   }
 

@@ -1,17 +1,25 @@
 {
-  "version": "2026.12.21.4 - 21 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-21T21:09:29.127Z",
+  "version": "2026.12.21.6 - 21 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-21T22:01:11.330Z",
   "notas": [
     {
-      "fecha": "2026-12-21T19:00:27Z",
-      "tipo": "MEJORA",
-      "texto": "En los chats de Instagram y Facebook ahora tienes lo mismo que en WhatsApp: emojis, compartir un catálogo, tomar una foto con la cámara y pasar de una foto a otra del chat.",
+      "fecha": "2026-12-21T22:01:00Z",
+      "tipo": "CORRIGE",
+      "texto": "El PDF del pedido ya no sale con el total en $0 cuando un producto trae una opción elegida, como el color o la talla.",
       "modulos": [
-        "notificaciones"
+        "ventas/pedidos"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-21T22:01:00Z",
+      "tipo": "CORRIGE",
+      "texto": "El PDF del pedido ya no sale con el total en $0 cuando un producto trae una opción elegida, como el color o la talla.",
+      "modulos": [
+        "ventas/pedidos"
+      ]
+    },
     {
       "fecha": "2026-12-21T19:00:27Z",
       "tipo": "MEJORA",
@@ -488,16 +496,8 @@
       "fecha": "2026-12-11T00:49:27Z",
       "tipo": "MEJORA",
       "texto": "En modo oscuro, la pantalla Mis ideas se ve mejor: sus tarjetas, filtros y textos siguen el tema oscuro."
-    },
-    {
-      "fecha": "2026-12-11T00:49:26Z",
-      "tipo": "MEJORA",
-      "texto": "En modo oscuro, Automatizaciones se ve mejor en la lista, las plantillas y el historial de ejecuciones.",
-      "modulos": [
-        "flows"
-      ]
     }
   ],
-  "commit": "446ff48f31a4b5be9fbf78011bad9d1de422a764",
+  "commit": "756c4d83665e5c13e09495a308d175fdf4872ab3",
   "cambiosSinCommit": 0
 }

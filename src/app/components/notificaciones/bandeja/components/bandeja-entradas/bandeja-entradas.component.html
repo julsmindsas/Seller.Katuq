@@ -1,0 +1,73 @@
+<section class="ca-card" aria-labelledby="en-ent-titulo">
+  <div class="ca-cabeza">
+    <h2 class="ca-titulo" id="en-ent-titulo">{{ 'notificaciones.entradas.titulo' | translate }}</h2>
+  </div>
+  <p class="ca-ayuda">{{ 'notificaciones.entradas.ayuda' | translate }}</p>
+  <p class="ca-ayuda" *ngIf="cargando">{{ 'notificaciones.whatsapp.list.loading' | translate }}</p>
+
+  <form class="ca-form" *ngIf="!cargando" (ngSubmit)="guardar()">
+    <ul class="ca-lista">
+      <li class="pe-entrada" *ngFor="let e of entradas; let i = index; trackBy: trackIndice">
+        <div class="ca-fila pe-fila">
+          <input class="ca-caja" type="text" maxlength="60" [name]="'pe-nombre-' + i" [ngModel]="e.nombre" (ngModelChange)="cambiar(i, { nombre: $event })" [attr.aria-label]="'notificaciones.entradas.nombre' | translate" [placeholder]="'notificaciones.entradas.nombre' | translate" />
+          <input class="ca-caja" type="text" maxlength="30" [name]="'pe-codigo-' + i" [ngModel]="e.codigo" (ngModelChange)="cambiar(i, { codigo: $event })" [attr.aria-label]="'notificaciones.entradas.codigo' | translate" [placeholder]="'notificaciones.entradas.codigo' | translate" />
+          <button type="button" class="ca-btn ca-btn--sec" (click)="quitar(i)">{{ 'notificaciones.enrutado.quitar' | translate }}</button>
+        </div>
+        <label class="ca-campo" *ngIf="admiteMensaje(e)">
+          <span class="ca-campo__etiqueta">{{ 'notificaciones.entradas.mensaje' | translate }}</span>
+          <input class="ca-caja" type="text" maxlength="200" [name]="'pe-msg-' + i" [ngModel]="e.mensaje" (ngModelChange)="cambiar(i, { mensaje: $event })" />
+        </label>
+        <div class="ca-fila pe-fila">
+          <label class="ca-campo pe-mitad">
+            <span class="ca-campo__etiqueta">{{ 'notificaciones.entradas.canal' | translate }}</span>
+            <select class="ca-caja" [name]="'pe-canal-' + i" [ngModel]="e.canal || ''" (ngModelChange)="cambiarCanal(i, $event)">
+              <option value="">WhatsApp</option>
+              <option value="tiktok">TikTok</option>
+              <option value="instagram">Instagram</option>
+              <option value="facebook">Facebook</option>
+              <option value="telegram">Telegram</option>
+            </select>
+          </label>
+          <label class="ca-campo pe-mitad" *ngIf="!e.canal">
+            <span class="ca-campo__etiqueta">{{ 'notificaciones.entradas.numero' | translate }}</span>
+            <select class="ca-caja" [name]="'pe-linea-' + i" [ngModel]="e.lineId || ''" (ngModelChange)="cambiar(i, { lineId: $event || undefined })">
+              <option value="">{{ 'notificaciones.entradas.sinNumero' | translate }}</option>
+              <option *ngFor="let l of lineasWhatsapp" [value]="l.id">{{ l.nombre }}</option>
+            </select>
+          </label>
+          <label class="ca-campo pe-mitad" *ngIf="esRed(e) && (e.cuentas?.length || 0) > 1">
+            <span class="ca-campo__etiqueta">{{ 'notificaciones.entradas.cuenta' | translate }}</span>
+            <select class="ca-caja" [name]="'pe-cuenta-' + i" [ngModel]="e.cuentaId || ''" (ngModelChange)="cambiar(i, { cuentaId: $event || undefined })">
+              <option value="">{{ 'notificaciones.entradas.cuentaElige' | translate }}</option>
+              <option *ngFor="let c of e.cuentas" [value]="c.cuentaId">{{ c.nombre }}</option>
+            </select>
+          </label>
+          <label class="ca-campo pe-mitad">
+            <span class="ca-campo__etiqueta">{{ 'notificaciones.entradas.cola' | translate }}</span>
+            <select class="ca-caja" [name]="'pe-cola-' + i" [ngModel]="e.colaId || ''" (ngModelChange)="cambiar(i, { colaId: $event || undefined })">
+              <option value="">{{ 'notificaciones.entradas.sinCola' | translate }}</option>
+              <option *ngFor="let c of colasActivas" [value]="c.id">{{ c.nombre }}</option>
+            </select>
+          </label>
+        </div>
+        <div class="pe-enlace" *ngIf="e.enlace">
+          <span class="pe-enlace__texto">{{ e.enlace }}</span>
+          <button type="button" class="ca-btn ca-btn--sec" (click)="copiar(e)">{{ (copiado === e.codigo ? 'notificaciones.entradas.copiado' : 'notificaciones.entradas.copiar') | translate }}</button>
+          <button type="button" class="ca-btn ca-btn--sec" (click)="bajarQr(e)">{{ 'notificaciones.entradas.bajarQr' | translate }}</button>
+        </div>
+        <p class="ca-ayuda" *ngIf="!e.enlace && e.codigo && !e.canal">{{ 'notificaciones.entradas.guardaParaEnlace' | translate }}</p>
+        <p class="ca-ayuda" *ngIf="!e.enlace && e.codigo && e.canal === 'tiktok'">{{ 'notificaciones.entradas.tiktokSinEnlace' | translate }}</p>
+        <p class="ca-ayuda" *ngIf="!e.enlace && e.codigo && esRed(e)">{{ e.motivoSinEnlace || ('notificaciones.entradas.sinCuenta' | translate) }}</p>
+        <p class="ca-ayuda" *ngIf="e.canal === 'tiktok' && e.enlace">{{ 'notificaciones.entradas.tiktokAyuda' | translate }}</p>
+        <p class="ca-ayuda" *ngIf="esRed(e) && e.enlace">{{ 'notificaciones.entradas.redAyuda' | translate }}</p>
+      </li>
+    </ul>
+    <button type="button" class="ca-btn ca-btn--sec pe-agregar" (click)="agregar()" [disabled]="entradas.length >= max">{{ 'notificaciones.entradas.agregar' | translate }}</button>
+
+    <div class="ca-pie">
+      <button type="submit" class="ca-btn" [disabled]="guardando">{{ 'notificaciones.bandeja.equipo.ajustes.guardar' | translate }}</button>
+      <span class="ca-ok" role="status" *ngIf="ok">{{ 'notificaciones.bandeja.equipo.ajustes.guardado' | translate }}</span>
+      <span class="ca-errores ca-errores--servidor" role="alert" *ngIf="error">{{ error }}</span>
+    </div>
+  </form>
+</section>

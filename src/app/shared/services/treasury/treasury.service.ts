@@ -29,6 +29,9 @@ import {
   AjusteAlPesoConfigVista,
   AprobacionAutomaticaConfigVista,
   AjusteAlPesoConfigPayload,
+  AjusteAlPesoReporte,
+  SiigoRecibosConfig,
+  SiigoLoteResultado,
   CorregirPagoPayload,
   CorregirPagoResponse,
   CorreccionPagoConfig,
@@ -115,6 +118,11 @@ export class TreasuryService extends BaseService {
     return this.get<AjusteAlPesoConfigVista>(`${this.base}/ajuste-al-peso/config`);
   }
 
+  /** GET /adjustments/report — ticket 1452 (1.9): informe mensual del ajuste al peso (mes = AAAA-MM). */
+  getAjusteAlPesoReporte(mes: string): Observable<AjusteAlPesoReporte> {
+    return this.get<AjusteAlPesoReporte>(`${this.base}/adjustments/report?mes=${encodeURIComponent(mes)}`);
+  }
+
   /** PUT /ajuste-al-peso/config — ticket 1452: solo Administrador. */
   saveAjusteAlPesoConfig(payload: AjusteAlPesoConfigPayload): Observable<AjusteAlPesoConfigVista> {
     return this.put<AjusteAlPesoConfigVista>(`${this.base}/ajuste-al-peso/config`, payload);
@@ -152,8 +160,43 @@ export class TreasuryService extends BaseService {
   }
 
   /** POST /payments/:id/annul — ticket 1361: deshace un pago Aprobado (motivo obligatorio). */
-  annulPayment(paymentId: string, motivo: string): Observable<{ success: boolean; estadoPago: string; valorRestante: number }> {
-    return this.post<{ success: boolean; estadoPago: string; valorRestante: number }>(`${this.base}/payments/${paymentId}/annul`, { motivo });
+  annulPayment(paymentId: string, motivo: string): Observable<{ success: boolean; estadoPago: string; valorRestante: number; avisoSiigo?: { reciboNumero: string | null; mensaje: string } }> {
+    return this.post<{ success: boolean; estadoPago: string; valorRestante: number; avisoSiigo?: { reciboNumero: string | null; mensaje: string } }>(`${this.base}/payments/${paymentId}/annul`, { motivo });
+  }
+
+  // ── Ticket 1458: recibos de caja hacia Siigo ───────────────────────────────────────────────────────
+  siigoReciboVistaPrevia(paymentId: string): Observable<any> {
+    return this.get(`${this.base}/payments/${paymentId}/siigo-receipt/preview`);
+  }
+
+  siigoReciboEnviar(paymentId: string): Observable<any> {
+    return this.post(`${this.base}/payments/${paymentId}/siigo-receipt/send`, { confirmar: true });
+  }
+
+  siigoReciboResolver(paymentId: string, accion: 'ya_esta' | 'reenviar' | 'anulado', numero?: string): Observable<any> {
+    return this.post(`${this.base}/payments/${paymentId}/siigo-receipt/resolve`, { accion, ...(numero ? { numero } : {}) });
+  }
+
+  getSiigoRecibosConfig(): Observable<{ success: boolean; config: SiigoRecibosConfig }> {
+    return this.get(`${this.base}/siigo-receipts/config`);
+  }
+
+  saveSiigoRecibosConfig(config: Partial<SiigoRecibosConfig>): Observable<{ success: boolean; config: SiigoRecibosConfig; validacion?: { verificada: boolean; mensaje: string; invalidas: string[] } }> {
+    return this.put(`${this.base}/siigo-receipts/config`, config);
+  }
+
+  getSiigoRecibosResumen(): Observable<{ success: boolean; modo: string; porEstado: { [estado: string]: number } }> {
+    return this.get(`${this.base}/siigo-receipts/summary`);
+  }
+
+  /** Lote: por omisión SIMULA. `simular: false` exige `confirmar: true` y envía de a uno, con tope por llamada. */
+  siigoRecibosLote(cuerpo: { simular?: boolean; confirmar?: boolean; desde?: string; hasta?: string; ids?: string[] }): Observable<SiigoLoteResultado> {
+    return this.post(`${this.base}/siigo-receipts/batch`, cuerpo);
+  }
+
+  /** POST /orders/:orderId/sobrante-a-favor — ticket 1453: pasa lo que el pedido recibió de más a saldo a favor del cliente. */
+  sobranteASaldoAFavor(orderId: string): Observable<{ success: boolean; valor?: number; anticipoId?: string }> {
+    return this.post<{ success: boolean; valor?: number; anticipoId?: string }>(`${this.base}/orders/${encodeURIComponent(orderId)}/sobrante-a-favor`, {});
   }
 
   /** POST /orders/:orderId/adjust — ticket 1452: «Cerrar con ajuste» (motivo obligatorio; el servidor valida rol y tope). */

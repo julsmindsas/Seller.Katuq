@@ -1,0 +1,7 @@
+@import '../catalogo-comun';
+:host { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.en-interruptor { flex-direction: row; align-items: center; gap: 8px; input { accent-color: #5F3FE0; } }
+.en-fila { align-items: center; }
+.en-num { flex: 0 0 auto; width: 24px; color: $cfg-muted; font-size: 13px; font-weight: 700; }
+.en-agregar { align-self: flex-start; }
+.en-subtitulo { margin: 8px 0 0; color: $cfg-ink; font-size: 14px !important; font-weight: 800; letter-spacing: normal; }

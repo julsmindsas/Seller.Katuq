@@ -112,7 +112,7 @@ button:focus-visible { outline: 2px solid var(--kc-accent); outline-offset: 3px;
   &__name { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; strong { font-size: 15px; font-weight: 800; color: var(--kc-ink); overflow-wrap: anywhere; } }
 }
 .customer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; label { display: flex; flex-direction: column; margin: 0; } }
-.delivery-note { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 12.5px; font-weight: 700; color: var(--kc-ink2); overflow-wrap: anywhere; i { color: var(--kc-green); } b { color: var(--kc-ink); } }
+.delivery-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 12.5px; font-weight: 700; color: var(--kc-ink2); overflow-wrap: anywhere; i { color: var(--kc-green); } b { color: var(--kc-ink); } }
 
 // ----- Conceptos -----
 .table-responsive { overflow-x: auto; }
@@ -233,6 +233,21 @@ button:focus-visible { outline: 2px solid var(--kc-accent); outline-offset: 3px;
 .add-concept { flex-shrink: 0; }
 
 @media (max-width: 1399px) { .composer-layout { grid-template-columns: minmax(0, 1fr); } .invoice-summary { position: static; } }
+@media (max-width: 1599px) { // la tabla de conceptos pasa a tarjetas antes: con el resumen al lado no cabe en una fila
+  .composer-table:not(.orders-picker) {
+    display: block; min-width: 0;
+    thead { display: none; } tbody { display: block; }
+    tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; margin: 0 14px 12px; border: 1px solid var(--kc-line); border-radius: 12px; background: #fff; }
+    td { display: block; min-width: 0; padding: 0 !important; border: 0; background: transparent; }
+    td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 6px; font-size: 11px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; color: var(--kc-muted); text-align: left; }
+    .concept-cell { grid-column: 1 / -1; min-width: 0; }
+    .line-amount { padding-top: 0; text-align: left; }
+    .total-cell { text-align: left; }
+    td:last-child { text-align: right; align-self: end; }
+    .acciones-cell, .total-cell { position: static; width: auto; min-width: 0; box-shadow: none; } // Ticket 1487: en tarjetas no hace falta fijarlas.
+  }
+}
+
 @media (max-width: 1199px) {
   .composer-table {
     display: block; min-width: 0;
@@ -271,7 +286,7 @@ button:focus-visible { outline: 2px solid var(--kc-accent); outline-offset: 3px;
   select, input { font-size: .82rem; text-transform: none; } }
 .aj-toggle { width: 100%; display: flex; align-items: center; gap: 12px; border: 0; background: transparent; text-align: left; padding: 0; cursor: pointer; color: #211F3A;
   &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
-  &__text { flex: 1; display: flex; flex-direction: column; small { color: #8a86a8; font-size: .8rem; letter-spacing: normal; } } }
+  &__text { flex: 1; display: flex; flex-direction: column; align-items: flex-start; small { color: #8a86a8; font-size: .8rem; letter-spacing: normal; } } }
 .aj-body { margin-top: 16px; display: flex; flex-direction: column; gap: 18px; }
 .aj-grupo { border-top: 1px solid #e4defa; padding-top: 14px;
   h4 { font-size: .75rem; text-transform: uppercase; color: #8a86a8; font-weight: 700; margin: 0 0 8px; letter-spacing: .04em; } }
@@ -282,3 +297,17 @@ button:focus-visible { outline: 2px solid var(--kc-accent); outline-offset: 3px;
 .aj-sugerencia { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: #f4f1ff; border-radius: 11px; padding: 8px 12px; margin-bottom: 8px; font-size: .85rem; color: #5F3FE0; span { flex: 1; } }
 .aj-neto { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-top: 10px; background: #f4f1ff; border-radius: 11px; padding: 8px 12px; color: #211F3A; b { color: #5F3FE0; } small { flex-basis: 100%; color: #8a86a8; } }
 .aj-repetir { margin: 12px 0; display: flex; justify-content: flex-end; }
+
+.aj-campo--ancha { grid-column: 1 / -1; }
+.aj-check, .aj-campo span, .aj-toggle__text small { letter-spacing: normal; }
+.aj-toggle__text b { font-size: 1rem; }
+
+// Borradores: texto a la izquierda y el botón a la derecha, con aire entre ambos.
+.bj-borrador { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; strong { flex: 1 1 100%; } p { flex: 1 1 240px; margin: 0; } .btn { flex: 0 0 auto; } }
+
+// En celular la columna del resumen llegaba a encogerse tanto que un correo se partía letra por letra.
+@media (max-width: 575.98px) {
+  .summary-lines > div { flex-wrap: wrap; > dt { flex: 1 1 140px; min-width: 0; } }
+}
+// El global de Bootstrap deja el botón activo con fondo morado y letra morada.
+.btn-outline-primary.is-active, .btn-outline-primary:active, .btn-outline-primary:focus { background: var(--kc-accent-wash) !important; color: var(--kc-accent) !important; }

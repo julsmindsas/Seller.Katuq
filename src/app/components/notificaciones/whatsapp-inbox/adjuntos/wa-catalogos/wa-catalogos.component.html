@@ -40,4 +40,29 @@
       </button>
     </li>
   </ul>
+
+  <div class="wcat__seccion">
+    <label class="wcat__titulo" for="wcat-buscar">{{ 'notificaciones.wa2.catalogos.productoTitulo' | translate }}</label>
+    <input
+      id="wcat-buscar"
+      class="wcat__buscar"
+      type="search"
+      autocomplete="off"
+      maxlength="60"
+      [(ngModel)]="termino"
+      (ngModelChange)="alEscribirBusqueda()"
+      [placeholder]="'notificaciones.wa2.catalogos.productoBuscar' | translate"
+    />
+    <div class="wcat__estado" *ngIf="buscando" role="status">{{ 'notificaciones.wa2.catalogos.productoBuscando' | translate }}</div>
+    <div class="wcat__estado wcat__estado--error" *ngIf="!buscando && falloBusqueda" role="alert">{{ 'notificaciones.wa2.catalogos.productoError' | translate }}</div>
+    <div class="wcat__estado" *ngIf="!buscando && buscado && !falloBusqueda && !productos.length" role="status">{{ 'notificaciones.wa2.catalogos.productoNada' | translate }}</div>
+    <ul class="wcat__items" *ngIf="productos.length">
+      <li *ngFor="let p of productos">
+        <button type="button" class="wcat__item" (click)="alElegirProducto(p)">
+          <span class="wcat__nombre">{{ p.nombre }}</span>
+          <span class="wcat__clase" *ngIf="precioTexto(p)">{{ precioTexto(p) }}</span>
+        </button>
+      </li>
+    </ul>
+  </div>
 </div>

@@ -132,6 +132,14 @@ export class BandejaColaEditorComponent implements OnChanges {
     this.m = { ...this.m, reparto: v };
   }
 
+  /** Ticket 1303: tope de chats abiertos por asesor en la cola; vacío o inválido = sin tope. */
+  cambiarTope(v: number | string | null): void {
+    const n = Number(v);
+    const { topeChats, ...resto } = this.m;
+    void topeChats;
+    this.m = Number.isInteger(n) && n >= 1 && n <= 200 ? { ...resto, topeChats: n } : { ...resto };
+  }
+
   cambiarAsesores(emails: string[]): void {
     this.m = { ...this.m, asesores: [...(emails || [])] };
   }
@@ -234,6 +242,31 @@ export class BandejaColaEditorComponent implements OnChanges {
       e.push("notificaciones.bandeja.colas.err.mensajeLargo");
     }
     return e;
+  }
+
+  /** Colas que pueden ser «la de arriba»: principales (sin padre), distintas de esta y sin subcolas propias si esta lo es. */
+  get colasPosiblesPadre(): ColaAtencion[] {
+    const esPadre = !!this.cola?.id && (this.colas || []).some((c) => c.padreId === this.cola?.id);
+    if (esPadre) return [];
+    return (this.colas || []).filter((c) => c.id && c.id !== this.cola?.id && !c.padreId);
+  }
+
+  /** Ticket 1675: permisos de la cola. Marcado = permitido; desmarcado se guarda como restricción. */
+  permite(permiso: 'cerrarSinResponder' | 'notasDeVoz'): boolean {
+    return this.m.permisos?.[permiso] !== false;
+  }
+
+  cambiarPermiso(permiso: 'cerrarSinResponder' | 'notasDeVoz', permitido: boolean): void {
+    const p: { cerrarSinResponder?: false; notasDeVoz?: false } = { ...(this.m.permisos || {}) };
+    if (permitido) delete p[permiso];
+    else p[permiso] = false;
+    const { permisos, ...resto } = this.m;
+    void permisos;
+    this.m = Object.keys(p).length ? { ...resto, permisos: p } : resto;
+  }
+
+  cambiarPadre(v: string): void {
+    this.m = { ...this.m, padreId: v || null };
   }
 
   enviar(): void {

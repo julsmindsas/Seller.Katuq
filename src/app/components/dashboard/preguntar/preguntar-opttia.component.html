@@ -10,7 +10,7 @@
     <button *ngFor="let e of ejemplos" type="button" class="pre-ejemplo" (click)="usarEjemplo(e)">{{ e }}</button>
   </div>
 
-  <div *ngIf="error" class="cfg-aviso cfg-aviso--peligro" role="alert">{{ error }}</div>
+  <div *ngIf="error" class="cfg-aviso cfg-aviso--error" role="alert">{{ error }}</div>
   <p *ngIf="aclaracion" class="pre-aclaracion" role="status">{{ aclaracion }}</p>
 
   <div *ngIf="interpretaciones.length > 1" class="pre-interp" role="group" aria-label="Interpretaciones"> <!-- i18n-ignorar: texto nuevo, sin traducir -->

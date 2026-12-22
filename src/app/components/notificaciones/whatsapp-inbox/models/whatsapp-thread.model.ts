@@ -118,6 +118,10 @@ export interface WhatsappThread {
    * pantalla mira quién escribió último. El servidor solo manda `null` si el hilo tiene el campo.
    */
   sinResponderDesde?: string | null;
+  /** Ticket 1663: chat pospuesto hasta esta hora (con su nota) y prioridad (ausente = normal). */
+  pospuestoHasta?: string;
+  pospuestoNota?: string;
+  prioridad?: 'alta' | 'baja';
   /**
    * Ticket 1404: último mensaje del cliente (ISO), sin los traídos del historial del celular; null = no hay en los
    * 90 días o el servidor no lo manda. Solo para la Bandeja (ventana de 24 h por vencer).

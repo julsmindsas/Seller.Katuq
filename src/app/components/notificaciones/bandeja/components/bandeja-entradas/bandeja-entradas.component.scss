@@ -1,0 +1,10 @@
+@import '../catalogo-comun';
+:host { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pe-entrada { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid $cfg-line; border-radius: 16px; }
+.pe-fila { align-items: center; flex-wrap: wrap; }
+.pe-mitad { flex: 1 1 200px; min-width: 0; }
+.pe-enlace { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pe-enlace__texto { flex: 1 1 260px; min-width: 0; color: $cfg-body; font-size: 12px; overflow-wrap: anywhere; }
+.pe-agregar { align-self: flex-start; }
+// Dentro de un campo en columna, el flex-basis de .ca-caja sería el alto: se fija a su tamaño natural.
+.ca-campo > .ca-caja { flex: 0 0 auto; width: 100%; box-sizing: border-box; }

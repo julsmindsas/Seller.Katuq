@@ -1,0 +1,12 @@
+@import '../catalogo-comun';
+:host { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.wn-sub { margin: 12px 0 0; color: $cfg-ink; font-size: 14px !important; font-weight: 800; letter-spacing: normal; }
+.wn-etq { color: $cfg-muted; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.wn-aviso { padding: 10px 12px; border-radius: 11px; background: #fff4e0; color: #8a5300; font-size: 14px; letter-spacing: normal; margin: 0; }
+.wn-fila { display: flex; flex-wrap: wrap; gap: 8px; }
+.wn-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.wn-item { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid $cfg-line; border-radius: 11px; color: $cfg-ink; font-size: 14px; }
+.wn-sw { display: flex; align-items: center; gap: 8px; color: $cfg-ink; font-size: 14px; letter-spacing: normal; input { accent-color: #5F3FE0; } }
+
+// En columna, el flex-basis de .ca-caja sería el alto: se fija a su tamaño natural.
+.ca-form > .ca-caja, .ot-fila > .ca-caja, .ca-form > .ca-caja--area { flex: 0 0 auto; width: 100%; box-sizing: border-box; }

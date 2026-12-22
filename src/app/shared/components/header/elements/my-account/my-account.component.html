@@ -56,6 +56,15 @@
       <app-feather-icons [icon]="'chevron-right'" class="chevron"></app-feather-icons>
     </a>
 
+    <!-- Ticket 1506: sesiones y tiempo conectado -->
+    <button type="button" class="menu-item movil-boton" (click)="verSesiones()">
+      <div class="item-icon">
+        <app-feather-icons [icon]="'clock'"></app-feather-icons>
+      </div>
+      <span>{{ 'sesiones.titulo' | translate }}</span>
+      <app-feather-icons [icon]="'chevron-right'" class="chevron"></app-feather-icons>
+    </button>
+
     <!-- Lleva Katuq en tu celular (ticket 1525): QR y enlace a la App Store -->
     <button type="button" class="menu-item movil-boton" (click)="alternarAppMovil()"
             [attr.aria-expanded]="mostrarAppMovil" aria-controls="movil-panel">

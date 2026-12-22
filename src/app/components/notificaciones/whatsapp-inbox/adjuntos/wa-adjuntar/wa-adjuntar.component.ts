@@ -27,6 +27,7 @@ import {
   indicePie,
   nuevoClientMessageId,
   revisarArchivo,
+  SalidaArchivo,
   tamanoLegible,
 } from "../adjuntos.util";
 import { DatosEnvioAdjunto, EnvioAdjunto, EnvioAdjuntoService } from "../envio-adjunto.service";
@@ -80,6 +81,10 @@ interface Elegido {
   comoArchivo: boolean;
   /** Es un PDF: la vista previa dibuja la primera página. */
   pdf: boolean;
+  /** Ticket 1693: sale como `enlace` de descarga (vence) o como `documento` (video); sin valor, como archivo. */
+  modo?: SalidaArchivo;
+  /** Ticket 1693: salidas entre las que se puede cambiar (un video de más de 16 MB). */
+  opciones?: SalidaArchivo[];
 }
 
 export interface EstadoAdjuntar {
@@ -433,6 +438,8 @@ export class WaAdjuntarComponent implements OnChanges, OnDestroy {
           vista: cruda ? this.sanitizer.bypassSecurityTrustUrl(cruda) : null,
           comoArchivo: false,
           pdf: esPdf({ kind: r.kind, mime: archivo.type, filename: archivo.name }),
+          ...(r.modo ? { modo: r.modo } : {}),
+          ...(r.opciones ? { opciones: r.opciones } : {}),
         },
       ];
       agregados += 1;
@@ -452,6 +459,13 @@ export class WaAdjuntarComponent implements OnChanges, OnDestroy {
     }
     if (agregados) this.emitir();
     return agregados;
+  }
+
+  /** Ticket 1693: cambia entre mandar el video como documento o como enlace. */
+  alternarModo(e: Elegido): void {
+    if (!e.opciones || e.opciones.length < 2) return;
+    const nuevo: SalidaArchivo = e.modo === "enlace" ? "documento" : "enlace";
+    this.elegidos = this.elegidos.map((x) => (x === e ? { ...x, modo: nuevo } : x));
   }
 
   /** Quita un archivo de la bandeja. */
@@ -510,6 +524,7 @@ export class WaAdjuntarComponent implements OnChanges, OnDestroy {
       voz: e.voz,
       texto: i === conTexto ? pie : "",
       durationSec: e.segundos,
+      ...(e.modo ? { modo: e.modo } : {}),
     }));
     const ok = datos.length === 1 ? this.envios.enviar(datos[0]) : this.envios.enviarLote(datos);
     if (!ok) {
@@ -552,6 +567,15 @@ export class WaAdjuntarComponent implements OnChanges, OnDestroy {
 
   quitarEnvio(): void {
     this.envios.quitar(this.clave);
+  }
+
+  /** Ticket 1693: el archivo no cabe como archivo; se manda como documento (video) o como enlace de descarga. */
+  reenviarComo(modo: 'documento' | 'enlace'): void {
+    if (this.bloqueado || this.ventanaCerrada) {
+      this.avisarBloqueo();
+      return;
+    }
+    this.envios.reenviarComo(this.clave, modo);
   }
 
   // ─── Nota de voz ─────────────────────────────────────────────────────

@@ -54,7 +54,7 @@ $aviso-suave: #fdf6e3;
 }
 
 .tarjeta {
-  background: #ffffff;
+  background: var(--ds-surface, #ffffff);
   border: 1px solid $borde;
   border-radius: 16px;
   box-shadow: 0 10px 28px rgba(95, 63, 224, 0.06);
@@ -107,7 +107,7 @@ $aviso-suave: #fdf6e3;
   text-transform: uppercase;
 
   &--info {
-    background: #ffffff;
+    background: var(--ds-surface, #ffffff);
     color: $tinta-suave;
     border-color: $borde;
     letter-spacing: 0;
@@ -166,7 +166,7 @@ $aviso-suave: #fdf6e3;
     padding: 10px 12px;
     font-size: 15px;
     color: $tinta;
-    background: #ffffff;
+    background: var(--ds-surface, #ffffff);
 
     &:focus {
       outline: none;
@@ -212,7 +212,7 @@ $aviso-suave: #fdf6e3;
 }
 
 .btn-plano {
-  background: #ffffff;
+  background: var(--ds-surface, #ffffff);
   color: $acento;
   border: 1px solid rgba(95, 63, 224, 0.24);
   border-radius: 11px;
@@ -273,7 +273,7 @@ $aviso-suave: #fdf6e3;
 }
 
 .estado-vacio {
-  background: #ffffff;
+  background: var(--ds-surface, #ffffff);
   border: 1px dashed $borde;
   border-radius: 16px;
   padding: 32px;

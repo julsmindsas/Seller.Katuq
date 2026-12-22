@@ -412,14 +412,14 @@ export class SitiosListaComponent implements OnInit, OnDestroy {
     );
   }
 
-  // ── Ticket 1398 (E4.7): KAI arma una campaña desde un objetivo; el comercio aprueba y se crea un borrador ──
+  // ── Ticket 1398 (E4.7): Opttia arma una campaña desde un objetivo; el comercio aprueba y se crea un borrador ──
   kaiAbierto = false;
   kaiObjetivo = "";
   kaiTitular = 0;
   kaiOcupado = false;
   kaiPropuesta: PropuestaCampana | null = null;
 
-  /** Nombre en cristiano de cada tipo de landing que KAI puede proponer. */
+  /** Nombre en cristiano de cada tipo de landing que Opttia puede proponer. */
   nombreTipoKai(tipo: string): string {
     const nombres: { [t: string]: string } = {
       general: "Landing de oferta", reserva: "Reserva o cita", referidos: "Referidos", envivo: "Venta en vivo", coleccion: "Colección",
@@ -434,12 +434,12 @@ export class SitiosListaComponent implements OnInit, OnDestroy {
 
   kaiProponer(): void {
     const objetivo = this.kaiObjetivo.trim();
-    if (objetivo.length < 10) { this.toastr.info("Cuéntale a KAI qué quieres lograr, en una frase."); return; }
+    if (objetivo.length < 10) { this.toastr.info("Cuéntale a Opttia qué quieres lograr, en una frase."); return; }
     this.kaiOcupado = true;
     this.kaiPropuesta = null;
     this.service.kaiCampanaProponer(objetivo).subscribe({
       next: (res) => { this.kaiOcupado = false; this.kaiPropuesta = res.data.propuesta; this.kaiTitular = 0; },
-      error: (e) => { this.kaiOcupado = false; this.toastr.error((e && e.error && e.error.message) || "KAI no pudo preparar la propuesta."); },
+      error: (e) => { this.kaiOcupado = false; this.toastr.error((e && e.error && e.error.message) || "Opttia no pudo preparar la propuesta."); },
     });
   }
 

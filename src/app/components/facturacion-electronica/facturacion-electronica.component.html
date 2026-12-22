@@ -129,13 +129,13 @@
         <button type="button" class="fe-cifra__enlace" *ngIf="rejectedCount" (click)="showDocuments('rejected')">{{ 'facturacionElectronica.facturacionElectronica.porRevisar' | translate:{cantidad: rejectedCount} }} <i class="pi pi-arrow-right"></i></button>
       </div>
       <div class="fe-cifra" [title]="'facturacionElectronica.facturacionElectronica.diasPromedioEntreElPedido' | translate">
-        <span class="fe-cifra__nombre">{{ 'facturacionElectronica.facturacionElectronica.delPedidoALaFactura' | translate }}</span><strong>{{ i.diasPedidoAFactura === null ? '—' : ('facturacionElectronica.facturacionElectronica.diasCantidad' | translate:{cantidad: i.diasPedidoAFactura}) }}</strong>
+        <span class="fe-cifra__nombre">{{ 'facturacionElectronica.facturacionElectronica.delPedidoALaFactura' | translate }}</span><strong>{{ i.diasPedidoAFactura === null ? '—' : ('facturacionElectronica.facturacionElectronica.diasCantidad' | translate:{cantidad: diasTexto(i.diasPedidoAFactura)}) }}</strong>
         <small>{{ i.diasPedidoAFactura === null ? ('facturacionElectronica.facturacionElectronica.sinFacturasDePedidos' | translate) : ('facturacionElectronica.facturacionElectronica.promedio' | translate) }}</small>
       </div>
     </div>
     <!-- Ticket 1267 (FE-15): lo que pide el contador, del mismo período -->
     <div class="fe-contador" *ngIf="feDesde && feHasta">
-      <span class="fe-contador__texto">{{ 'facturacionElectronica.facturacionElectronica.paraTuContadorA' | translate:{feDesde: feDesde, feHasta: feHasta} }}</span>
+      <span class="fe-contador__texto">{{ 'facturacionElectronica.facturacionElectronica.paraTuContadorA' | translate:{feDesde: (feDesde | date:'dd/MM/yyyy'), feHasta: (feHasta | date:'dd/MM/yyyy')} }}</span>
       <button type="button" class="fe-contador__btn" (click)="descargarParaContador('excel')" [disabled]="descargandoContador !== null">
         <i class="pi" [ngClass]="descargandoContador === 'excel' ? 'pi-spin pi-spinner' : 'pi-file-excel'"></i>
         <span class="fe-contador__txt">{{ 'facturacionElectronica.facturacionElectronica.libroDeVentasExcel' | translate }}</span>

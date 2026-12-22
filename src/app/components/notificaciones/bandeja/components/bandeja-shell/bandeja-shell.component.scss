@@ -356,7 +356,10 @@ $bj-ficha-al-lado: 1600px;
 }
 
 .bj-estado {
+  // Ticket 1307 (revisión a 390 px): «Disponible / Ausente / Otro estado» se acomodan en varias líneas en vez de salirse de la pantalla.
+  &.cfg-acciones { flex-wrap: wrap; max-width: 100%; min-width: 0; }
   &__grupo {
+    max-width: 100%;
     display: inline-flex;
     padding: 3px;
     border: 1px solid var(--ds-line-strong);
@@ -393,6 +396,19 @@ $bj-ficha-al-lado: 1600px;
     border-radius: 50%;
     &--ok { background: $cfg-ok; }
     &--aus { background: $cfg-warn; }
+  }
+
+  &__otro {
+    max-width: 100%;
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--ds-line-strong);
+    border-radius: 12px;
+    background: var(--ds-surface);
+    color: $cfg-body;
+    font-size: 13px;
+    font-weight: 700;
+    &:focus-visible { outline: 3px solid #7c5cff !important; outline-offset: 2px; }
   }
 
   &__error { color: $cfg-err; font-size: 12.5px; font-weight: 700; }

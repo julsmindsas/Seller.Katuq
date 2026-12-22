@@ -87,6 +87,9 @@ export const TOPE_SUBIDA_RED: Record<'image' | 'audio' | 'video' | 'document', n
   document: 25 * MB,
 };
 
+/** Ticket 1693: lo más que se manda como enlace de descarga (lo que la red no recibe como archivo). */
+export const TOPE_ENLACE_RED = 100 * MB;
+
 /** Texto que acompaña un archivo (sale como un segundo mensaje, después del archivo). */
 export const MAX_TEXTO_RED = 2000;
 

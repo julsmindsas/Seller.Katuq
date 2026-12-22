@@ -1,0 +1,12 @@
+@import '../catalogo-comun';
+:host { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.es-estado { padding: 12px; border: 1px solid $cfg-line; border-radius: 16px; }
+.es-fila { align-items: center; flex-wrap: wrap; gap: 10px; }
+.es-opcion { display: flex; align-items: center; gap: 8px; input { accent-color: #5F3FE0; } }
+.es-opcion__texto { color: $cfg-ink; font-size: 13px; font-weight: 600; letter-spacing: normal; }
+.es-agregar { align-self: flex-start; }
+.es-tabla-caja { overflow-x: auto; }
+.es-tabla { width: 100%; border-collapse: collapse; }
+.es-th { padding: 8px 10px; color: $cfg-muted; font-size: 11.5px; font-weight: 700; text-transform: uppercase; text-align: left; letter-spacing: .04em; white-space: nowrap; }
+.es-td { padding: 8px 10px; border-top: 1px solid $cfg-line; color: $cfg-ink; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.es-th--num, .es-td--num { text-align: right; }

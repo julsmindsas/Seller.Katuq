@@ -8,7 +8,7 @@ export const CANAL_BANDEJA_LABEL: Record<CanalBandeja, string> = {
 };
 
 /** Orden en que se ofrecen los canales en los filtros. */
-export const CANALES_BANDEJA: readonly CanalBandeja[] = ["whatsapp", "instagram", "facebook", "tiktok"];
+export const CANALES_BANDEJA: readonly CanalBandeja[] = ["whatsapp", "instagram", "facebook", "tiktok", "telegram", "web"];
 
 /** Ícono de Font Awesome 4 de cada canal (TikTok no tiene: usa la nota musical). */
 export const CANAL_BANDEJA_ICONO: Record<CanalBandeja, string> = {
@@ -16,6 +16,8 @@ export const CANAL_BANDEJA_ICONO: Record<CanalBandeja, string> = {
   instagram: "fa fa-instagram",
   facebook: "fa fa-facebook",
   tiktok: "fa fa-music",
+  telegram: "fa fa-paper-plane",
+  web: "fa fa-comments",
 };
 
 // Ticket 1660: los canales que ve cada rol los decide `NavService.canalesAutorizados` (permisos de los buzones).

@@ -1,3 +1,5 @@
+@import '../../../../shared/styles/config-pagina';
+@include config-pagina;
 :host { display: block; }
 .ayuda { margin: 0 0 8px; color: #6B6890; font-size: 12px; letter-spacing: normal; }
 .campo { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }

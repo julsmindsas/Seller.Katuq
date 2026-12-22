@@ -1,0 +1,24 @@
+// Contacto de cobro (ticket 1619). Base config-pagina (D-400); plano. Ninguna clase contiene «p-».
+@import '../../shared/styles/config-pagina';
+
+@include config-pagina;
+
+.cc-heredar { color: inherit; font-size: inherit; }
+.cc-titulo { margin: 0 0 12px; color: $cfg-muted; font-size: 11.5px !important; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.cc-ayuda { margin: 0 0 14px; color: $cfg-muted; font-size: 14px; letter-spacing: normal; }
+.cc-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.cc-campo { display: flex; flex-direction: column; gap: 6px; }
+.cc-etiqueta { color: $cfg-muted; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.cc-campo input {
+  border: 1px solid var(--ds-control-border, #e9e7f3); border-radius: 11px; padding: 10px 12px; font: inherit; font-size: 14px; color: $cfg-ink; background: transparent;
+  &:disabled { opacity: .7; }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 1px; }
+}
+
+.cc-check { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; cursor: pointer; }
+.cc-check input { width: 18px; height: 18px; accent-color: $cfg-accent; }
+.cc-check__texto { color: $cfg-ink; font-size: 14px; font-weight: 600; }
+.cc-previa { margin-top: 16px; border: 1px solid $cfg-line-soft; border-radius: 16px; padding: 16px; background: $cfg-tint; }
+.cc-asunto { margin: 0 0 10px; color: $cfg-muted; font-size: 13px; }
+.cc-fuerte { color: $cfg-ink; font-size: inherit; font-weight: 800; }
+.cc-previa__cuerpo { background: #fff; border-radius: 11px; overflow: auto; max-width: 100%; }

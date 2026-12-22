@@ -7,7 +7,7 @@ import {
 } from "../../../../../shared/services/messaging/messaging.models";
 
 /** Máximo de días del informe (D-729). El servidor responde 422 si se pasa; el front lo valida antes. */
-export const MAX_DIAS_INFORME = 31;
+export const MAX_DIAS_INFORME = 90;
 
 /** Fecha `AAAA-MM-DD` de hoy en hora de Colombia (UTC-5), la misma que usa el servidor. */
 export function hoyColombia(ahora: number = Date.now()): string {
