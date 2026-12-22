@@ -118,7 +118,7 @@
           <td>{{ x.evento }}</td>
           <td>{{ ('integrations.canalesExtra.entrega.' + x.estado) | translate }}<ng-container *ngIf="x.status"> ({{ x.status }})</ng-container></td>
           <td>{{ x.intentos }}</td>
-          <td>{{ x.creadoEn | date:'short' }}</td>
+          <td>{{ x.creadoEn | date:'dd/MM/yyyy HH:mm' }}</td>
         </tr>
       </tbody>
     </table>
@@ -132,7 +132,7 @@
       <tbody>
         <tr *ngFor="let s of salud">
           <td>{{ nombreProveedor(s.provider) }}</td>
-          <td>{{ s.ultimoEvento | date:'short' }}</td>
+          <td>{{ s.ultimoEvento | date:'dd/MM/yyyy HH:mm' }}</td>
           <td>{{ s.recibidos24h }}</td>
           <td>{{ s.pendientes }}</td>
           <td [class.ce__mal]="s.fallidos24h > 0">{{ s.fallidos24h }}</td>

@@ -52,7 +52,7 @@
           <ul class="sg__lista">
             <li *ngFor="let a of acciones">
               <strong>{{ nombreCanal(a.canal) }}</strong>:
-              {{ (a.motivo === 'retencion' ? 'integrations.seguridad.simRetencion' : 'integrations.seguridad.simDesconexion') | translate: { n: a.mensajes | number:'1.0-0', fecha: (a.corte | date:'mediumDate') } }}
+              {{ (a.motivo === 'retencion' ? 'integrations.seguridad.simRetencion' : 'integrations.seguridad.simDesconexion') | translate: { n: a.mensajes | number:'1.0-0', fecha: (a.corte | date:'dd/MM/yyyy') } }}
             </li>
           </ul>
           <p class="sg__texto">{{ 'integrations.seguridad.simNota' | translate: { n: totalSimulado | number:'1.0-0' } }}</p>
@@ -84,7 +84,7 @@
           </thead>
           <tbody>
             <tr *ngFor="let x of exportaciones; trackBy: trackId">
-              <td>{{ x.en | date:'short' }}</td>
+              <td>{{ x.en | date:'dd/MM/yyyy HH:mm' }}</td>
               <td class="sg__corta">{{ x.quien || '—' }}</td>
               <td>{{ nombreTipo(x.tipo) }}<ng-container *ngIf="x.canal && x.canal !== 'todos'"> · {{ nombreCanal(x.canal) }}</ng-container></td>
               <td class="sg__num">{{ x.cantidad === null ? '—' : (x.cantidad | number:'1.0-0') }}</td>
