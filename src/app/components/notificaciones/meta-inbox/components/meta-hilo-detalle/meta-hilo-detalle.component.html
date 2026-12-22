@@ -93,6 +93,7 @@
                 (cargada)="alCargarAdjunto()"
                 (abrirFoto)="abrirGaleria($event)"
               ></app-meta-adjunto-vista>
+              <app-opttia-transcripcion *ngIf="m.transcripcion" [t]="m.transcripcion"></app-opttia-transcripcion>
             </span>
             <!-- Texto con formato y enlaces activos: escapado y pasado por el sanitizador (textoChat) -->
             <span class="mb-msg__texto" *ngIf="m.body" [innerHTML]="m.body | textoChat"></span>

@@ -14316,5 +14316,7 @@
   "notificaciones.entradas.redAyuda": "Este link abre o chat sem mensagem pré-carregada; o cliente escreve o que quiser e o chat guarda a origem e vai para a sua fila.",
   "notificaciones.entradas.sinCuenta": "Conecte sua conta em Mensagens de redes e salve para ver o link.",
   "notificaciones.informes3.conv.porReferencia": "Por link ou anúncio",
-  "notificaciones.informes3.conv.notaRedes": "No Instagram, Facebook, TikTok, Telegram e chat web, os pedidos são contados quando uma pessoa vincula o contato a um cliente."
+  "notificaciones.informes3.conv.notaRedes": "No Instagram, Facebook, TikTok, Telegram e chat web, os pedidos são contados quando uma pessoa vincula o contato a um cliente.",
+  "notificaciones.transcripcion.audio": "Transcrito pela Opttia",
+  "notificaciones.transcripcion.imagen": "Descrito pela Opttia"
 }

@@ -11,6 +11,7 @@ import { WaCamaraComponent } from "./wa-camara/wa-camara.component";
 import { ChatVentaComponent } from "./chat-venta/chat-venta.component";
 import { OpttiaVotoComponent } from "./opttia-voto/opttia-voto.component";
 import { WaFormularioComponent } from "./wa-formulario/wa-formulario.component";
+import { OpttiaTranscripcionComponent } from "./opttia-transcripcion/opttia-transcripcion.component";
 
 /**
  * Piezas del cuadro de escribir que no dependen del canal: emojis, compartir catálogo, galería de fotos del chat y
@@ -18,8 +19,8 @@ import { WaFormularioComponent } from "./wa-formulario/wa-formulario.component";
  * (antes solo estaban en WhatsApp). Nacieron en el buzón de WhatsApp (ticket 1677) y conservan su prefijo `wa-`.
  */
 @NgModule({
-  declarations: [WaEmojisComponent, WaCatalogosComponent, WaGaleriaComponent, WaCamaraComponent, ChatVentaComponent, OpttiaVotoComponent, WaFormularioComponent],
+  declarations: [WaEmojisComponent, WaCatalogosComponent, WaGaleriaComponent, WaCamaraComponent, ChatVentaComponent, OpttiaVotoComponent, WaFormularioComponent, OpttiaTranscripcionComponent],
   imports: [CommonModule, FormsModule, TranslateModule, PickerModule],
-  exports: [WaEmojisComponent, WaCatalogosComponent, WaGaleriaComponent, WaCamaraComponent, ChatVentaComponent, OpttiaVotoComponent, WaFormularioComponent],
+  exports: [WaEmojisComponent, WaCatalogosComponent, WaGaleriaComponent, WaCamaraComponent, ChatVentaComponent, OpttiaVotoComponent, WaFormularioComponent, OpttiaTranscripcionComponent],
 })
 export class ChatComunesModule {}
