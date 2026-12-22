@@ -16086,3 +16086,16 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Queda fuera:** pedir el motivo al dar de baja (1758), Adopción (1757) y Pauta (1755).
 - **Publicado:** 22-dic con el «publicar» de Daniel: backend eb4608a1 y Seller 2026.12.22.4. En producción el tablero y la tarjeta de Prospectos dan 152.
 - **Siguiente D libre:** D-873.
+
+### 2026-12-22 — D-873: subir la factura del proveedor en PDF o foto (Daniel con Claude) — HECHO, sin publicar
+
+- **Por qué:** Daniel, 22-dic: «me gusta» la idea de cargar la factura de compra subiendo el PDF.
+- **Cómo funciona:** en Compras → Órdenes, «Subir factura». El XML o ZIP de la DIAN se lee exacto; el PDF y la foto los lee Opttia (`/api/ai/json` ahora acepta PDF). La persona revisa y confirma. Queda una orden abierta con su factura y su cuenta por pagar, o la factura se anota en una orden que ya existía de ese proveedor.
+- **Qué da por reconocido:** el código o nombre que ese proveedor ya usó antes, el código de barras, la referencia o el nombre exacto. Lo parecido solo se sugiere: lo escoge la persona. Cada línea de la orden guarda cómo llama el proveedor a ese producto (`delProveedor`), y así la siguiente factura se reconoce sola.
+- **Qué escribe:** `ordenes_compra`, `proveedores` si es nuevo y el contador de `aiUsage`. No mueve inventario (entra con «Recibir»), no crea productos y no cambia precios (D-134). El archivo no se guarda.
+- **Repetidas:** la misma factura del mismo proveedor no se guarda dos veces, tampoco con doble clic.
+- **Tope:** 300 lecturas con IA al mes por comercio, en el código y sin bandera. El XML no gasta.
+- **Se corrige de paso:** el detalle de la orden no mostraba la cuenta ni los botones de factura, pago, devolución y WhatsApp, que ya estaban programados. «Facturó de más» no sale mientras la mercancía no ha llegado, y la cuenta se calcula al leer. Los títulos de la tabla de la orden se ven en su columna.
+- **Probado en local:** servidor y pantalla (1440 y 390 px) con respuesta de IA simulada. **Falta** leer facturas reales con la IA de producción.
+- **Orden para publicar:** Opttia, servidor y Seller. Sin tablas ni índices nuevos.
+- **Siguiente D libre:** D-874.

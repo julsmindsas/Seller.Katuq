@@ -45,6 +45,9 @@ export class OrdenesCompraComponent implements OnInit {
   ordenes: OrdenCompra[] = [];
   orden: OrdenCompra | null = null;
 
+  /** Subiendo la factura del proveedor (D-873). */
+  subiendoFactura = false;
+
   // Formulario de orden nueva
   creando = false;
   /** Del maestro. Si está vacío se puede escribir el nombre a mano, como antes. */
@@ -143,6 +146,13 @@ export class OrdenesCompraComponent implements OnInit {
           this.cargando = false;
         },
       });
+  }
+
+  /** La factura quedó en esa orden: se abre para ver la cuenta y recibir. El proveedor pudo ser nuevo. */
+  alGuardarFactura(id: string): void {
+    this.subiendoFactura = false;
+    this.inventarioService.listarProveedores().subscribe({ next: (r) => { this.proveedores = r.proveedores || []; }, error: () => {} });
+    this.abrirOrden(id);
   }
 
   // ---------- crear ----------

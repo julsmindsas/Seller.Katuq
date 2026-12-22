@@ -1,0 +1,163 @@
+<section class="kc-panel">
+  <header class="fc-cabeza">
+    <div>
+      <h2>Subir factura del proveedor</h2>
+      <p *ngIf="paso !== 'revisar'">Katuq la lee y te muestra los datos para que los revises antes de guardar.</p>
+      <p *ngIf="paso === 'revisar'">Revisa los datos. Nada se guarda hasta que confirmes.</p>
+    </div>
+    <button type="button" class="kc-btn kc-btn--ghost" (click)="cancelar.emit()" [disabled]="guardando">Cerrar</button>
+  </header>
+
+  <p class="kc-error" role="alert" *ngIf="error"><i class="pi pi-exclamation-triangle"></i> {{ error }}</p>
+
+  <!-- ======== SUBIR ======== -->
+  <div class="fc-zona" *ngIf="paso === 'subir'" [class.fc-zona--encima]="arrastrando"
+       (dragover)="$event.preventDefault(); arrastrando = true" (dragleave)="arrastrando = false" (drop)="alSoltar($event)">
+    <i class="pi pi-file"></i>
+    <strong>Arrastra aquí la factura</strong>
+    <small>PDF, foto, XML o ZIP de la factura electrónica. Hasta 8 MB.</small>
+    <button type="button" class="kc-btn" (click)="archivo.click()">Escoger archivo</button>
+    <input #archivo type="file" hidden accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.xml,.zip" (change)="alEscoger($event)" aria-label="Archivo de la factura" />
+  </div>
+
+  <!-- ======== LEYENDO ======== -->
+  <div class="fc-zona" *ngIf="paso === 'leyendo'" role="status">
+    <i class="pi pi-spin pi-spinner"></i>
+    <strong>Leyendo la factura…</strong>
+    <small>{{ nombreArchivo }}. Puede tardar hasta un minuto.</small>
+    <button type="button" class="kc-btn kc-btn--ghost" (click)="dejarDeLeer()">Cancelar</button>
+  </div>
+
+  <!-- ======== REVISAR ======== -->
+  <ng-container *ngIf="paso === 'revisar' && leida as r">
+    <p class="fc-aviso fc-aviso--rojo" *ngIf="r.repetida">
+      <i class="pi pi-info-circle"></i> <b>Esta factura ya está registrada.</b>
+      <button type="button" class="fc-enlace" (click)="guardada.emit(r.repetida.ordenId)">Ver la orden</button>
+    </p>
+    <p class="fc-aviso" *ngIf="r.otroComprador">
+      <i class="pi pi-exclamation-triangle"></i> <b>La factura está a nombre de {{ r.factura.comprador.nombre || r.factura.comprador.nit }}.</b> Revisa que sea de tu empresa.
+    </p>
+    <p class="fc-aviso" *ngFor="let duda of r.factura.dudas"><i class="pi pi-eye"></i> {{ duda }}</p>
+
+    <div class="oc-form">
+      <label>
+        <span>Proveedor</span>
+        <select [(ngModel)]="proveedorId" (ngModelChange)="alCambiarProveedor()" [class.fc-falta]="!proveedorId">
+          <option value="">Crear proveedor nuevo</option>
+          <option *ngFor="let p of opcionesProveedor" [value]="p.id">{{ p.nombre }}</option>
+        </select>
+      </label>
+      <label *ngIf="!proveedorId">
+        <span>Nombre del proveedor nuevo</span>
+        <input type="text" maxlength="140" [(ngModel)]="proveedorNombre" [class.fc-falta]="!proveedorNombre.trim()" />
+      </label>
+      <label *ngIf="!proveedorId">
+        <span>NIT</span>
+        <input type="text" maxlength="30" [(ngModel)]="proveedorNit" />
+      </label>
+      <label>
+        <span>Número de factura</span>
+        <input type="text" maxlength="40" [(ngModel)]="numero" [class.fc-falta]="!numero.trim()" />
+      </label>
+      <label>
+        <span>Fecha</span>
+        <input type="date" [(ngModel)]="fecha" />
+      </label>
+      <label>
+        <span>Vence</span>
+        <input type="date" [(ngModel)]="vence" />
+      </label>
+      <label>
+        <span>Total de la factura</span>
+        <input type="number" min="0" [(ngModel)]="total" [class.fc-falta]="!total" />
+      </label>
+      <label *ngIf="ordenesDelProveedor.length > 0">
+        <span>¿Es de una orden que ya tenías?</span>
+        <select [(ngModel)]="ordenId">
+          <option value="">No, es una compra nueva</option>
+          <option *ngFor="let o of ordenesDelProveedor" [value]="o.id">
+            {{ o.creada | date: 'dd/MM/yyyy' }} · {{ o.productos }} productos · {{ o.total | copMoneda }} · {{ nombreBodega(o.idBodega) }}
+          </option>
+        </select>
+      </label>
+      <label *ngIf="!ordenId">
+        <span>Bodega que recibe</span>
+        <select [(ngModel)]="bodega" [class.fc-falta]="!bodega">
+          <option value="">Escoge la bodega</option>
+          <option *ngFor="let b of bodegas" [value]="b.idBodega">{{ b.nombre || b.idBodega }}</option>
+        </select>
+      </label>
+      <label *ngIf="!ordenId">
+        <span>Flete</span>
+        <input type="number" min="0" [(ngModel)]="flete" placeholder="0" />
+      </label>
+    </div>
+
+    <p class="oc-nota" *ngIf="ordenId">La factura queda anotada en esa orden. Sus productos y cantidades no cambian.</p>
+
+    <ng-container *ngIf="!ordenId">
+      <h3 class="fc-titulo">Productos de la factura</h3>
+      <article class="fc-linea" *ngFor="let l of lineas" [class.fc-linea--falta]="!l.producto && !l.fuera" [class.fc-linea--fuera]="l.fuera">
+        <div class="fc-linea__factura">
+          <span class="kc-label">En la factura</span>
+          <strong>{{ l.descripcion || l.codigo }}</strong>
+          <small *ngIf="l.codigo && l.descripcion">Código {{ l.codigo }}</small>
+        </div>
+
+        <div class="fc-linea__producto">
+          <span class="kc-label">Tu producto</span>
+          <ng-container *ngIf="l.fuera">
+            <span class="fc-gris">No entra al inventario. Su valor va a otros costos.</span>
+            <button type="button" class="fc-enlace" (click)="dejarFuera(l, false)">Sí es mercancía</button>
+          </ng-container>
+          <ng-container *ngIf="!l.fuera && l.producto as p">
+            <span class="fc-listo"><i class="pi pi-check-circle"></i> {{ p.nombre || p.referencia }}</span>
+            <small *ngIf="p.referencia && p.nombre">{{ p.referencia }}</small>
+            <button type="button" class="fc-enlace" (click)="cambiarProducto(l)">Cambiar</button>
+          </ng-container>
+          <ng-container *ngIf="!l.fuera && !l.producto">
+            <div class="fc-sugeridos" *ngIf="l.sugeridos.length > 0">
+              <button type="button" *ngFor="let s of l.sugeridos" (click)="escoger(l, s)">{{ s.nombre || s.referencia }}</button>
+            </div>
+            <input type="search" class="fc-buscar" [(ngModel)]="l.busqueda" (ngModelChange)="buscar(l)" placeholder="Buscar por nombre o referencia" aria-label="Buscar el producto" />
+            <ul class="oc-resultados" *ngIf="l.resultados.length > 0">
+              <li *ngFor="let x of l.resultados" tabindex="0" role="button" (click)="escoger(l, x)" (keydown.enter)="escoger(l, x)">
+                <strong>{{ x.nombre || x.referencia }}</strong><span>{{ x.referencia }}</span>
+              </li>
+            </ul>
+            <button type="button" class="fc-enlace" (click)="dejarFuera(l, true)">No es mercancía</button>
+          </ng-container>
+        </div>
+
+        <div class="fc-linea__numeros">
+          <label><span class="kc-label">Unidades</span><input type="number" min="0" [(ngModel)]="l.cantidad" [class.fc-falta]="!l.fuera && !l.cantidad" /></label>
+          <label><span class="kc-label">Valor sin IVA</span><input type="number" min="0" [(ngModel)]="l.subtotal" /></label>
+          <label><span class="kc-label">IVA %</span><input type="number" min="0" max="100" [(ngModel)]="l.ivaPct" /></label>
+          <div><span class="kc-label">Costo por unidad</span><b>{{ costo(l) | copMoneda }}</b></div>
+        </div>
+
+        <p class="fc-aviso" *ngIf="l.costoRaro && !l.fuera">
+          <i class="pi pi-exclamation-triangle"></i> El costo cambió mucho frente al actual. Si la factura viene por caja, escribe cuántas unidades son en total.
+        </p>
+      </article>
+
+      <div class="oc-desglose">
+        <span>Mercancía <strong>{{ cuentas.mercancia | copMoneda }}</strong></span>
+        <span>IVA <strong>{{ cuentas.iva | copMoneda }}</strong></span>
+        <span *ngIf="flete">Flete <strong>{{ flete | copMoneda }}</strong></span>
+        <span *ngIf="cuentas.fuera > 0">Otros costos <strong>{{ cuentas.fuera | copMoneda }}</strong></span>
+        <span>Suma <strong>{{ cuentas.total | copMoneda }}</strong></span>
+      </div>
+      <p class="fc-aviso" *ngIf="diferencia !== 0">
+        <i class="pi pi-exclamation-triangle"></i> <b>La suma no da el total de la factura:</b> hay {{ (diferencia < 0 ? -diferencia : diferencia) | copMoneda }} de {{ diferencia < 0 ? 'más' : 'menos' }}. Revisa cantidades, valores e IVA.
+      </p>
+    </ng-container>
+
+    <div class="oc-acciones">
+      <span class="fc-gris fc-acciones__falta" role="status">{{ falta }}</span>
+      <button type="button" class="kc-btn kc-btn--ghost" (click)="paso = 'subir'" [disabled]="guardando">Subir otra</button>
+      <button type="button" class="kc-btn" (click)="guardar()" [disabled]="guardando || !!falta || !!r.repetida">{{ guardando ? 'Guardando…' : 'Guardar factura' }}</button>
+    </div>
+    <p class="oc-nota">La mercancía entra al inventario cuando le des «Recibir» en la orden.</p>
+  </ng-container>
+</section>

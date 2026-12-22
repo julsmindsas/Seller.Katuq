@@ -17,7 +17,10 @@
         <button [class.is-active]="soloPendientes" (click)="soloPendientes = true; cargar()">Pendientes</button>
         <button [class.is-active]="!soloPendientes" (click)="soloPendientes = false; cargar()">Todas</button>
       </div>
-      <button class="kc-btn" (click)="creando = !creando">
+      <button class="kc-btn kc-btn--ghost" (click)="subiendoFactura = true; creando = false">
+        <i class="pi pi-upload"></i> Subir factura
+      </button>
+      <button class="kc-btn" (click)="creando = !creando; subiendoFactura = false">
         <i class="pi pi-plus"></i> Nueva orden
       </button>
     </div>
@@ -37,6 +40,9 @@
   </div>
 
   <p class="kc-error" *ngIf="error"><i class="pi pi-exclamation-triangle"></i> {{ error }}</p>
+
+  <app-factura-compra *ngIf="subiendoFactura && !orden" [bodegas]="bodegas" [proveedores]="proveedores" [bodega]="bodegaSeleccionada"
+                      (guardada)="alGuardarFactura($event)" (cancelar)="subiendoFactura = false"></app-factura-compra>
 
   <!-- ======== CREAR ======== -->
   <section class="kc-panel" *ngIf="creando && !orden">
@@ -131,7 +137,7 @@
   </section>
 
   <!-- ======== LISTA ======== -->
-  <section class="kc-panel" *ngIf="!orden">
+  <section class="kc-panel" *ngIf="!orden && !subiendoFactura">
     <h2 class="oc-titulo-panel">
       {{ soloPendientes ? 'Órdenes pendientes' : 'Todas las órdenes' }}
       <span class="oc-conteo">{{ ordenes.length | number }}</span>
@@ -193,7 +199,7 @@
         </span>
         <div>
           <h2>{{ o.proveedor?.nombre }}</h2>
-          <span class="oc-sub">{{ nombreBodega(o.idBodega) }} · {{ o.total | copMoneda }}</span>
+          <span class="oc-sub">{{ nombreBodega(o.idBodega) }} · {{ o.total | copMoneda }} sin IVA</span>
         </div>
       </div>
       <div class="oc-detalle-acciones">
@@ -243,6 +249,30 @@
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <!-- Cuenta por pagar: lo que facturó el proveedor y lo que ya se le pagó. -->
+    <ng-container *ngIf="o.cuenta as c">
+      <div class="oc-cuenta">
+        <div class="oc-cuenta-dato" [class.oc-cuenta-dato--alerta]="c.facturadoDeMas">
+          <span class="kc-label">Facturado</span><strong>{{ c.facturado | copMoneda }}</strong>
+          <span class="oc-pie" *ngIf="c.facturadoDeMas">Más de lo que corresponde a la orden</span>
+        </div>
+        <div class="oc-cuenta-dato"><span class="kc-label">Pagado</span><strong>{{ (c.pagado || 0) | copMoneda }}</strong></div>
+        <div class="oc-cuenta-dato"><span class="kc-label">Falta pagar</span><strong>{{ (c.porPagar || 0) | copMoneda }}</strong></div>
+      </div>
+      <ul class="oc-facturas">
+        <li *ngFor="let f of o.facturas || []">
+          <span class="oc-referencia">Factura {{ f.numero }}<span class="oc-desc" *ngIf="f.vence">Vence {{ f.vence | date: 'dd/MM/yyyy' }}</span></span>
+          <strong>{{ f.valor | copMoneda }}</strong>
+        </li>
+      </ul>
+    </ng-container>
+    <div class="oc-acciones" *ngIf="o.estado !== 'anulada' && o.estado !== 'borrador'">
+      <button class="kc-btn kc-btn--ghost" (click)="registrarFactura()" [disabled]="guardando">Anotar factura</button>
+      <button class="kc-btn kc-btn--ghost" (click)="registrarPago()" [disabled]="guardando">Anotar pago</button>
+      <button class="kc-btn kc-btn--ghost" (click)="devolverAlProveedor()" [disabled]="guardando">Devolver al proveedor</button>
+      <button class="kc-btn kc-btn--ghost" (click)="enviarPorWhatsapp()">Enviar por WhatsApp</button>
     </div>
 
     <!-- Un borrador no se recibe: primero se confirma. -->

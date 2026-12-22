@@ -510,5 +510,7 @@
   {"fecha": "2026-12-22T12:45:19Z", "tipo": "CORRIGE", "modulos": ["ventas/pedidos"], "texto": "En Pedidos, al pasar el mouse por el número de Guía Cereza ya se leen bien la transportadora, la última novedad y la fecha de la última consulta."},
   {"fecha": "2026-12-22T13:38:17Z", "tipo": "CORRIGE", "modulos": ["ventas"], "texto": "En Venta asistida, si eliges otra lista de precios solo para esa venta, el IVA y el total ya se calculan con esa misma lista."},
   {"fecha": "2026-12-22T13:38:17Z", "tipo": "CORRIGE", "modulos": ["lista-precios/lista-precios"], "texto": "En Lista de precios, la comparación con el precio base ya no muestra una diferencia de más por el IVA."},
-  {"fecha": "2026-12-22T13:38:17Z", "tipo": "CORRIGE", "texto": "Al crear un ticket de soporte ya se ve la miniatura de las imágenes que adjuntas."}
+  {"fecha": "2026-12-22T13:38:17Z", "tipo": "CORRIGE", "texto": "Al crear un ticket de soporte ya se ve la miniatura de las imágenes que adjuntas."},
+  {"fecha": "2026-12-22T14:47:52Z", "tipo": "NUEVO", "modulos": ["inventario/ordenes-compra"], "texto": "En Órdenes de compra puedes subir la factura de tu proveedor en PDF o foto: Katuq la lee, tú la revisas y queda la compra con lo que debes."},
+  {"fecha": "2026-12-22T14:47:52Z", "tipo": "MEJORA", "modulos": ["inventario/ordenes-compra"], "texto": "Al abrir una orden de compra ahora ves lo facturado, lo pagado y lo que falta pagar, y puedes anotar pagos, devolver mercancía o enviarla por WhatsApp."}
 ]

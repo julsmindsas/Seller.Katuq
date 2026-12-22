@@ -50,6 +50,7 @@ import { IndicadoresComponent } from './indicadores/indicadores.component';
 import { UbicacionesComponent } from './ubicaciones/ubicaciones.component';
 import { ConteosComponent } from './conteos/conteos.component';
 import { OrdenesCompraComponent } from './ordenes-compra/ordenes-compra.component';
+import { FacturaCompraComponent } from './ordenes-compra/factura-compra/factura-compra.component';
 
 import { ImagenProductoPipe } from '../../shared/pipes/imagen-producto.pipe';
 @NgModule({
@@ -105,7 +106,8 @@ import { ImagenProductoPipe } from '../../shared/pipes/imagen-producto.pipe';
         IndicadoresComponent,
         UbicacionesComponent,
         ConteosComponent,
-        OrdenesCompraComponent
+        OrdenesCompraComponent,
+        FacturaCompraComponent
     ],
     providers: [NgbActiveModal, ModalGalleryService, ImageOptimizerDirective, ConfirmationService],
 })
