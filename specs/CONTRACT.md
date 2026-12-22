@@ -16003,6 +16003,7 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Evidencia:** pruebas locales de punta a punta con respuestas simuladas de la IA (permisos, otra empresa, repetición, fallos, reinicio y límites); navegador a 1440 y 390 px sin errores; las pruebas del menú fallan igual que en la rama base. **Falta** el primer estudio con la IA real, para medir calidad, tiempo y costo.
 - **Publicado:** 22-dic con el «si» de Daniel: Opttia 07b8c85, backend 41aa3677 y Seller 2026.12.22.1. Encendida solo en Julsmind.
 - **Siguiente D libre:** D-871.
+- **Corrección (22-dic, Opttia `1c7539d`, PUBLICADA):** el primer estudio real falló porque el buscador de la IA no admite Colombia como ubicación y rechazaba la petición. Se quitó ese dato (el país va en las instrucciones y la ciudad en el encargo) y el registro ahora guarda el motivo del fallo. Verificado con dos estudios reales de joyas: mercado en 137 s y proveedores en 101 s; costo calculado, cerca de 1 dólar por estudio completo.
 
 ### 2026-12-21 — D-859 a D-869: ideas de los tickets, publicadas el 22-dic (Daniel con Claude)
 
