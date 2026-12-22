@@ -13411,5 +13411,9 @@
     "integrations.canalesExtra.entrega.pendiente": "Neuer Versuch",
     "integrations.canalesExtra.proveedor.telegram": "Telegram",
     "integrations.canalesExtra.proveedor.tiktok": "TikTok",
-    "integrations.canalesExtra.proveedor.webhook_saliente": "Benachrichtigungen an deine Systeme"
+    "integrations.canalesExtra.proveedor.webhook_saliente": "Benachrichtigungen an deine Systeme",
+    "integrations.canalesExtra.lineasTope": "Du hast das Maximum von {{tope}} Leitungen erreicht. Trenne eine oder frage nach mehr.",
+    "integrations.canalesExtra.lineaAdicionalTitulo": "Dies wird eine zusätzliche Leitung",
+    "integrations.canalesExtra.lineaAdicionalTexto": "Dein Plan enthält {{incluidas}}. Jede zusätzliche Leitung kostet {{valor}} COP pro Monat; der Rest dieses Monats wären {{hoy}} COP. Wenn du sie trennst, wird sie nicht mehr berechnet.",
+    "integrations.canalesExtra.lineaAdicionalAceptar": "Ich akzeptiere die Kosten, verbinden"
 }

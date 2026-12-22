@@ -13685,5 +13685,9 @@
     "integrations.canalesExtra.entrega.pendiente": "Retrying",
     "integrations.canalesExtra.proveedor.telegram": "Telegram",
     "integrations.canalesExtra.proveedor.tiktok": "TikTok",
-    "integrations.canalesExtra.proveedor.webhook_saliente": "Alerts to your systems"
+    "integrations.canalesExtra.proveedor.webhook_saliente": "Alerts to your systems",
+    "integrations.canalesExtra.lineasTope": "You reached the limit of {{tope}} lines. Disconnect one or ask for more.",
+    "integrations.canalesExtra.lineaAdicionalTitulo": "This will be an additional line",
+    "integrations.canalesExtra.lineaAdicionalTexto": "Your plan includes {{incluidas}}. Each additional line costs {{valor}} COP per month; the rest of this month would be {{hoy}} COP. If you disconnect it, it stops being charged.",
+    "integrations.canalesExtra.lineaAdicionalAceptar": "I accept the cost, connect"
 }

@@ -159,6 +159,38 @@ export class MessagingLinesComponent implements OnInit, OnDestroy {
 
   // ─── Conectar ──────────────────────────────────────────────────────────
 
+  /**
+   * Línea adicional con valor definido (tickets 1667 y 1301): muestra el costo y pide aceptar ANTES de abrir nada.
+   * Sin valor definido el servidor no pide nada y esto responde que sí de inmediato.
+   */
+  private async aceptaElCargo(): Promise<boolean> {
+    try {
+      const c = await this.servicio.cotizacion().toPromise();
+      if (!c || !(Number(c.valorMensualCOP) > 0) || !c.laSiguienteEsAdicional) return true;
+      if (!c.puedeConectarOtra) {
+        this.aviso = { tipo: 'error', texto: this.translate.instant('integrations.canalesExtra.lineasTope', { tope: c.topePorComercio }) };
+        this.cdr.markForCheck();
+        return false;
+      }
+      const r = await Swal.fire({
+        title: this.translate.instant('integrations.canalesExtra.lineaAdicionalTitulo'),
+        text: this.translate.instant('integrations.canalesExtra.lineaAdicionalTexto', {
+          incluidas: c.incluidas,
+          valor: Math.round(c.valorMensualCOP as number).toLocaleString('es-CO'),
+          hoy: Math.round(c.costoSiguienteProrrateadoCOP || 0).toLocaleString('es-CO'),
+        }),
+        icon: 'info',
+        showCancelButton: true,
+        confirmButtonText: this.translate.instant('integrations.canalesExtra.lineaAdicionalAceptar'),
+        cancelButtonText: this.translate.instant('comun.cancelar'),
+        reverseButtons: true,
+      });
+      return r.isConfirmed;
+    } catch {
+      return true; // si no se puede consultar, el servidor decide (responde 409 y se muestra su mensaje)
+    }
+  }
+
   conectar(): void {
     if (this.conectando || !this.puedeAdministrar) return;
     this.aviso = null;
@@ -170,6 +202,10 @@ export class MessagingLinesComponent implements OnInit, OnDestroy {
     }
     // La ventana se abre en el clic: abrirla después de la respuesta del
     // servidor la bloquean los navegadores.
+    this.aceptaElCargo().then((ok) => (ok ? this.abrirVentanaKapso() : undefined));
+  }
+
+  private abrirVentanaKapso(): void {
     this.ventana = window.open('', 'katuq_conectar_numero', 'width=600,height=740');
     if (!this.ventana) {
       this.aviso = {
@@ -180,7 +216,7 @@ export class MessagingLinesComponent implements OnInit, OnDestroy {
     }
     this.conectando = true;
     this.servicio
-      .conectar(PROVEEDOR, this.nuevoEstadoConexion())
+      .conectar(PROVEEDOR, this.nuevoEstadoConexion(), undefined, true)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (conexion) => {
@@ -216,10 +252,14 @@ export class MessagingLinesComponent implements OnInit, OnDestroy {
     if (this.conectando || !this.puedeAdministrar) return;
     if (modo === 'celular' && !this.metaDirecto.modoCelular) return;
     this.aviso = null;
+    this.aceptaElCargo().then((ok) => (ok ? this.iniciarConexionMeta(modo) : undefined));
+  }
+
+  private iniciarConexionMeta(modo: ModoConexionMeta): void {
     this.conectando = true;
     this.cdr.markForCheck();
     this.servicio
-      .conectar(PROVEEDOR_META, this.estadoAleatorio(), modo)
+      .conectar(PROVEEDOR_META, this.estadoAleatorio(), modo, true)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (datos) => {
