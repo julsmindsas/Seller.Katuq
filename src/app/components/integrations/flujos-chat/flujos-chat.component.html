@@ -64,7 +64,6 @@
           <select class="fc__input fc__input--corto" [(ngModel)]="p.tipo" (ngModelChange)="cambiarTipo(p)" [disabled]="!esAdministrador" [attr.aria-label]="'integrations.flujos.tipoPaso' | translate">
             <option *ngFor="let t of tipos" [value]="t">{{ ('integrations.flujos.tipo.' + t) | translate }}</option>
           </select>
-          <input class="fc__input fc__input--id" [(ngModel)]="p.id" maxlength="24" [disabled]="!esAdministrador" [attr.aria-label]="'integrations.flujos.idPaso' | translate" />
           <span class="fc__espacio"></span>
           <ng-container *ngIf="esAdministrador">
             <button type="button" class="fc__link" (click)="mover(i, -1)" [disabled]="i === 0" [attr.aria-label]="'integrations.flujos.subir' | translate">↑</button>
@@ -89,7 +88,7 @@
             <input class="fc__input" maxlength="60" [(ngModel)]="o.texto" [placeholder]="'integrations.flujos.textoOpcion' | translate" [disabled]="!esAdministrador" />
             <select class="fc__input fc__input--corto" [(ngModel)]="o.siguiente" [disabled]="!esAdministrador" [attr.aria-label]="'integrations.flujos.llevaA' | translate">
               <option value="">{{ 'integrations.flujos.llevaA' | translate }}</option>
-              <option *ngFor="let q of e.def.pasos" [value]="q.id">{{ q.id }}</option>
+              <option *ngFor="let q of e.def.pasos; let n = index" [value]="q.id">{{ nombrePaso(q, n) }}</option>
             </select>
             <button type="button" class="fc__link fc__link--peligro" *ngIf="esAdministrador && p.opciones!.length > 2" (click)="quitarOpcion(p, k)">✕</button>
           </div>
@@ -97,10 +96,18 @@
         </ng-container>
 
         <ng-container *ngIf="p.tipo === 'etiquetar'">
-          <input class="fc__input" [(ngModel)]="p.etiqueta" [placeholder]="'integrations.flujos.idEtiqueta' | translate" [disabled]="!esAdministrador" />
+          <select class="fc__input" [(ngModel)]="p.etiqueta" [disabled]="!esAdministrador" [attr.aria-label]="'integrations.flujos.etiquetaPaso' | translate">
+            <option [ngValue]="undefined">{{ 'integrations.flujos.elegirEtiqueta' | translate }}</option>
+            <option *ngFor="let t of etiquetas" [value]="t.id">{{ t.nombre }}</option>
+          </select>
+          <span class="fc__label" *ngIf="!etiquetas.length">{{ 'integrations.flujos.sinEtiquetas' | translate }}</span>
         </ng-container>
         <ng-container *ngIf="p.tipo === 'cola'">
-          <input class="fc__input" [(ngModel)]="p.colaId" [placeholder]="'integrations.flujos.idCola' | translate" [disabled]="!esAdministrador" />
+          <select class="fc__input" [(ngModel)]="p.colaId" [disabled]="!esAdministrador" [attr.aria-label]="'integrations.flujos.colaPaso' | translate">
+            <option [ngValue]="undefined">{{ 'integrations.flujos.elegirCola' | translate }}</option>
+            <option *ngFor="let c of colas" [value]="c.id">{{ c.nombre }}</option>
+          </select>
+          <span class="fc__label" *ngIf="!colas.length">{{ 'integrations.flujos.sinColas' | translate }}</span>
         </ng-container>
         <ng-container *ngIf="p.tipo === 'asesor'">
           <input class="fc__input" type="email" [(ngModel)]="p.email" [placeholder]="'integrations.flujos.correoAsesor' | translate" [disabled]="!esAdministrador" />
@@ -114,7 +121,7 @@
           <label class="fc__label">{{ 'integrations.flujos.despues' | translate }}</label>
           <select class="fc__input fc__input--corto" [(ngModel)]="p.siguiente" [disabled]="!esAdministrador">
             <option [ngValue]="undefined">{{ 'integrations.flujos.siguientePaso' | translate }}</option>
-            <option *ngFor="let q of e.def.pasos" [value]="q.id">{{ q.id }}</option>
+            <option *ngFor="let q of e.def.pasos; let n = index" [value]="q.id">{{ nombrePaso(q, n) }}</option>
           </select>
         </ng-container>
       </li>

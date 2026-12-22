@@ -1,0 +1,50 @@
+@import '../../../shared/styles/config-pagina';
+@include config-pagina;
+
+// «Consumo y costos». Plano, acento #5F3FE0 (design-system).
+.cc {
+  max-width: 1100px;
+  color: var(--ds-ink);
+  &__seccion { margin-bottom: 16px; }
+  &__h2 { font-size: 16px !important; font-weight: 700; margin: 0 0 10px; color: var(--ds-ink); }
+  &__h3 { font-size: 13px !important; font-weight: 700; margin: 18px 0 8px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ds-muted); }
+  &__nota { margin: 6px 0 10px; font-size: 12.5px; color: var(--ds-muted); letter-spacing: normal; }
+  &__ayuda { font-size: 12px; color: var(--ds-muted); letter-spacing: normal; }
+  &__ok { margin-left: 10px; font-size: 12.5px; font-weight: 600; color: #1f8a5b; }
+  &__filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+  &__atajos { display: flex; gap: 6px; flex-wrap: wrap; }
+  &__atajo { border: 1px solid var(--ds-line); background: var(--ds-surface); color: var(--ds-ink); border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; &:hover { background: var(--ds-surface-2, #f1eefc); } &:focus-visible { outline: 3px solid #7c5cff !important; } }
+  &__campo { display: flex; flex-direction: column; gap: 4px; }
+  &__label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ds-muted); }
+  &__input { border: 1px solid var(--ds-line); border-radius: 11px; padding: 8px 10px; font-size: 13px; color: var(--ds-ink); background: var(--ds-surface); min-width: 130px; &:focus-visible { outline: 3px solid #7c5cff; } }
+  &__kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 10px 0 12px; }
+  &__kpi { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--ds-line); border-radius: 14px; background: var(--ds-surface-2, #f6f4ff); }
+  &__kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ds-muted); }
+  &__kpi-valor { font-size: 22px; font-weight: 700; color: var(--ds-ink); &--pordefinir { font-size: 15px; color: var(--ds-muted); } }
+  &__kpi-sub { font-size: 12px; color: var(--ds-muted); letter-spacing: normal; }
+  &__saldo { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 10px 14px; border-radius: 11px; background: var(--ds-surface-2, #f6f4ff); font-size: 13px; }
+  &__aviso-trunc { margin-top: 10px; padding: 10px 14px; border-radius: 11px; font-size: 12.5px; background: #fff4e0; color: #8a5a00; }
+  &__vacio { padding: 18px; text-align: center; font-size: 13px; color: var(--ds-muted); border: 1px dashed var(--ds-line); border-radius: 14px; }
+  &__barras { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow: auto; }
+  &__barra { display: grid; grid-template-columns: 110px 1fr 90px 90px; align-items: center; gap: 10px; font-size: 12.5px; }
+  &__barra-etiqueta { color: var(--ds-muted); }
+  &__barra-pista { height: 10px; border-radius: 999px; background: var(--ds-surface-2, #f1eefc); overflow: hidden; }
+  &__barra-relleno { display: block; height: 100%; border-radius: 999px; background: #5f3fe0; }
+  &__barra-valor, &__barra-costo { text-align: right; font-variant-numeric: tabular-nums; }
+  &__tabla-caja { overflow-x: auto; }
+  &__tabla { width: 100%; border-collapse: collapse; font-size: 12.5px; color: var(--ds-ink);
+    th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ds-muted); padding: 6px 8px; border-bottom: 1px solid var(--ds-line); white-space: nowrap; }
+    td { padding: 8px; border-bottom: 1px solid var(--ds-line); } }
+  &__num { text-align: right !important; font-variant-numeric: tabular-nums; }
+  &__aprox { margin-top: 12px; font-size: 12px; color: var(--ds-muted); letter-spacing: normal; }
+  &__calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 10px; }
+  &__resultado { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 14px; background: var(--ds-surface-2, #f6f4ff); }
+  &__total { font-size: 28px; font-weight: 700; color: var(--ds-ink); &--pordefinir { font-size: 18px; color: var(--ds-muted); } }
+  &__practicas { margin: 0; padding-left: 18px; list-style: disc; font-size: 13px; color: var(--ds-ink); display: flex; flex-direction: column; gap: 6px; }
+}
+@media (max-width: 600px) {
+  .cc__barra { grid-template-columns: 74px 1fr 64px; }
+  .cc__barra-costo { display: none; }
+  .cc__filtros { flex-direction: column; align-items: stretch; }
+  .cc__input { width: 100%; }
+}

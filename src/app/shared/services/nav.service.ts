@@ -565,9 +565,12 @@ export class NavService implements OnDestroy {
   canalesAutorizados(): string[] {
     const { authorizedPaths } = this.permisosDeLaSesion(false);
     const tiktok = this.features.isEnabled("tiktokMensajes");
-    return NavService.BUZONES.filter(
+    const canales = NavService.BUZONES.filter(
       (b) => authorizedPaths.includes(b.permiso) && (b.canal !== "tiktok" || tiktok),
     ).map((b) => b.canal);
+    // Tickets 1673 y 1666: Telegram y el chat web no son un permiso propio: los ve quien ve algún buzón. Si no están
+    // conectados, la bandeja no los pide (no es error).
+    return canales.length ? [...canales, "telegram", "web"] : canales;
   }
 
   /**

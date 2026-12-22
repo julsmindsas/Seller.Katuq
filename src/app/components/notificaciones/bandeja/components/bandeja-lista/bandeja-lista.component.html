@@ -373,12 +373,11 @@
       <span class="bj-numero__etiqueta">{{ 'notificaciones.whatsapp.list.line' | translate }}</span>
       <select
         class="bj-numero__campo"
-        [ngModel]="filtro.lineId || ''"
-        (ngModelChange)="elegirLinea($event)"
+        (change)="elegirLinea($any($event.target).value)"
         [attr.aria-label]="'notificaciones.whatsapp.list.lineFilterAria' | translate"
       >
-        <option value="">{{ 'notificaciones.whatsapp.list.allLines' | translate }}</option>
-        <option *ngFor="let l of opcionesLinea" [value]="l.id">
+        <option value="" [selected]="!filtro.lineId">{{ 'notificaciones.whatsapp.list.allLines' | translate }}</option>
+        <option *ngFor="let l of opcionesLinea" [value]="l.id" [selected]="filtro.lineId === l.id">
           {{ l.displayName || l.displayPhone }}{{ l.displayName && l.displayPhone ? " · " + l.displayPhone : "" }}
         </option>
       </select>
@@ -469,8 +468,9 @@
             <span class="bj-canal__texto">{{ fila.canalLabel }}</span>
           </span>
           <app-linea-chip
-            *ngIf="multiNumero"
+            *ngIf="mostrarChipLinea(fila.conversacion)"
             [linea]="fila.conversacion.linea"
+            [icono]="fila.conversacion.canal === 'whatsapp' ? 'fa fa-whatsapp' : fila.canalIcono"
             [compacta]="true"
           ></app-linea-chip>
           <span class="bj-fila__numero" *ngIf="fila.numero">{{ fila.numero }}</span>

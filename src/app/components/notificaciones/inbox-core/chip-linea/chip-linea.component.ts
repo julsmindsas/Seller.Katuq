@@ -11,7 +11,7 @@ import { LineaResumen } from '../../../../shared/services/messaging/messaging.mo
   template: `
     <span class="linea-etiqueta" *ngIf="linea" [class.linea-etiqueta--compacta]="compacta"
           [attr.title]="titulo">
-      <i class="fa fa-whatsapp" aria-hidden="true"></i>
+      <i [class]="icono" aria-hidden="true"></i>
       <span class="linea-etiqueta__nombre">{{ linea.displayName || linea.displayPhone }}</span>
       <span class="linea-etiqueta__tel" *ngIf="!compacta && linea.displayName">{{ linea.displayPhone }}</span>
     </span>
@@ -39,6 +39,8 @@ export class ChipLineaComponent {
   @Input() linea: LineaResumen | null | undefined = null;
   /** Solo el nombre, para filas angostas de la lista. */
   @Input() compacta = false;
+  /** Ícono del canal: WhatsApp por defecto; las cuentas de Instagram y Facebook pasan el suyo. */
+  @Input() icono = 'fa fa-whatsapp';
 
   /** Nombre y teléfono del número, sin «null» ni separadores sueltos cuando falta uno. */
   get titulo(): string {

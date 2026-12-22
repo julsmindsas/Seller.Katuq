@@ -1,0 +1,156 @@
+<div class="cc cfg-pagina">
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">{{ 'integrations.facturacionHub.integraciones' | translate }}</span>
+      <h1 class="cfg-titulo">{{ 'integrations.consumo.titulo' | translate }}</h1>
+      <p class="cfg-sub">{{ 'integrations.consumo.sub' | translate }}</p>
+    </div>
+    <div class="cfg-acciones">
+      <a class="cfg-btn cfg-btn--sec" routerLink="/integrations/meta">{{ 'integrations.consumo.volver' | translate }}</a>
+    </div>
+  </header>
+
+  <div class="cfg-aviso" role="alert" *ngIf="aviso">{{ aviso }}</div>
+  <div class="cfg-aviso" *ngIf="!esAdministrador">{{ 'integrations.consumo.soloAdmin' | translate }}</div>
+
+  <ng-container *ngIf="esAdministrador">
+    <!-- Consumo -->
+    <section class="cfg-card cc__seccion">
+      <h2 class="cc__h2">{{ 'integrations.consumo.consumoTitulo' | translate }}</h2>
+      <div class="cc__filtros">
+        <div class="cc__atajos" role="group" [attr.aria-label]="'integrations.consumo.periodo' | translate">
+          <button type="button" class="cc__atajo" (click)="rango('hoy')">{{ 'integrations.consumo.hoy' | translate }}</button>
+          <button type="button" class="cc__atajo" (click)="rango('7')">{{ 'integrations.consumo.dias7' | translate }}</button>
+          <button type="button" class="cc__atajo" (click)="rango('30')">{{ 'integrations.consumo.dias30' | translate }}</button>
+          <button type="button" class="cc__atajo" (click)="rango('mes')">{{ 'integrations.consumo.esteMes' | translate }}</button>
+        </div>
+        <label class="cc__campo"><span class="cc__label">{{ 'integrations.consumo.desde' | translate }}</span><input class="cc__input" type="date" [(ngModel)]="filtro.desde" /></label>
+        <label class="cc__campo"><span class="cc__label">{{ 'integrations.consumo.hasta' | translate }}</span><input class="cc__input" type="date" [(ngModel)]="filtro.hasta" /></label>
+        <label class="cc__campo">
+          <span class="cc__label">{{ 'integrations.consumo.agrupar' | translate }}</span>
+          <select class="cc__input" [(ngModel)]="filtro.agrupar">
+            <option *ngFor="let a of agrupaciones" [value]="a">{{ 'integrations.consumo.agr.' + a | translate }}</option>
+          </select>
+        </label>
+        <label class="cc__campo">
+          <span class="cc__label">{{ 'integrations.consumo.cortarPor' | translate }}</span>
+          <select class="cc__input" [(ngModel)]="filtro.corte">
+            <option *ngFor="let c of cortes" [value]="c">{{ 'integrations.consumo.corte.' + c | translate }}</option>
+          </select>
+        </label>
+        <button type="button" class="cfg-btn" [disabled]="cargando" (click)="cargar()">{{ 'integrations.consumo.ver' | translate }}</button>
+      </div>
+
+      <p class="cc__nota" *ngIf="cargando">{{ 'comun.cargando' | translate }}</p>
+
+      <ng-container *ngIf="consumo && !cargando">
+        <p class="cc__nota">{{ 'integrations.consumo.periodoDe' | translate: { desde: fecha(consumo.periodo.desde), hasta: fecha(consumo.periodo.hasta) } }}</p>
+        <div class="cc__kpis">
+          <div class="cc__kpi"><span class="cc__kpi-label">{{ 'integrations.consumo.enviados' | translate }}</span><strong class="cc__kpi-valor">{{ n(consumo.totales.mensajesEnviados) }}</strong>
+            <span class="cc__kpi-sub" *ngIf="variacion(consumo.totales.mensajesEnviados, consumo.anterior.mensajesEnviados) !== null">{{ 'integrations.consumo.vsAnterior' | translate: { n: variacion(consumo.totales.mensajesEnviados, consumo.anterior.mensajesEnviados) } }}</span></div>
+          <div class="cc__kpi"><span class="cc__kpi-label">{{ 'integrations.consumo.recibidos' | translate }}</span><strong class="cc__kpi-valor">{{ n(consumo.totales.mensajesRecibidos) }}</strong>
+            <span class="cc__kpi-sub" *ngIf="variacion(consumo.totales.mensajesRecibidos, consumo.anterior.mensajesRecibidos) !== null">{{ 'integrations.consumo.vsAnterior' | translate: { n: variacion(consumo.totales.mensajesRecibidos, consumo.anterior.mensajesRecibidos) } }}</span></div>
+          <div class="cc__kpi"><span class="cc__kpi-label">{{ 'integrations.consumo.chatsRecibidos' | translate }}</span><strong class="cc__kpi-valor">{{ n(consumo.totales.chatsRecibidos) }}</strong></div>
+          <div class="cc__kpi"><span class="cc__kpi-label">{{ 'integrations.consumo.chatsIniciados' | translate }}</span><strong class="cc__kpi-valor">{{ n(consumo.totales.chatsIniciados) }}</strong></div>
+          <div class="cc__kpi"><span class="cc__kpi-label">{{ 'integrations.consumo.chatsAtendidos' | translate }}</span><strong class="cc__kpi-valor">{{ n(consumo.totales.chatsAtendidos) }}</strong></div>
+          <div class="cc__kpi"><span class="cc__kpi-label">{{ 'integrations.consumo.costoSaldo' | translate }}</span><strong class="cc__kpi-valor">{{ consumo.totales.costoCOP | copMoneda }}</strong>
+            <span class="cc__kpi-sub" *ngIf="consumo.totales.costoPorMensajeCOP !== null">{{ 'integrations.consumo.porMensaje' | translate: { valor: (consumo.totales.costoPorMensajeCOP | copMoneda) } }}</span></div>
+          <div class="cc__kpi"><span class="cc__kpi-label">{{ 'integrations.consumo.costoMeta' | translate }}</span>
+            <strong class="cc__kpi-valor" *ngIf="consumo.totales.costoEstimadoMetaCOP !== null">{{ consumo.totales.costoEstimadoMetaCOP | copMoneda }}</strong>
+            <strong class="cc__kpi-valor cc__kpi-valor--pordefinir" *ngIf="consumo.totales.costoEstimadoMetaCOP === null">{{ 'integrations.consumo.porDefinir' | translate }}</strong>
+            <span class="cc__kpi-sub" *ngIf="consumo.totales.costoEstimadoMetaCOP !== null && consumo.totales.mensajesSinTarifa > 0">{{ 'integrations.consumo.sinTarifaSome' | translate: { n: consumo.totales.mensajesSinTarifa } }}</span>
+            <span class="cc__kpi-sub" *ngIf="consumo.totales.costoEstimadoMetaCOP === null">{{ 'integrations.consumo.sinTarifaTexto' | translate }}</span></div>
+        </div>
+
+        <div class="cc__saldo" *ngIf="consumo.saldo">
+          <span>{{ 'integrations.consumo.saldo' | translate }}: <strong>{{ consumo.saldo.saldoCOP | copMoneda }}</strong></span>
+          <span *ngIf="consumo.proyeccion && consumo.proyeccion.diasRestantes !== null">{{ 'integrations.consumo.proyeccion' | translate: { dias: consumo.proyeccion.diasRestantes, diario: (consumo.proyeccion.gastoDiarioCOP | copMoneda) } }}</span>
+          <span *ngIf="consumo.proyeccion && consumo.proyeccion.diasRestantes === null">{{ 'integrations.consumo.sinGasto' | translate }}</span>
+        </div>
+
+        <div class="cc__aviso-trunc" *ngIf="consumo.truncado">{{ 'integrations.consumo.truncado' | translate }}</div>
+
+        <h3 class="cc__h3">{{ 'integrations.consumo.porPeriodo' | translate }}</h3>
+        <div class="cc__vacio" *ngIf="!consumo.porPeriodo.length">{{ 'integrations.consumo.sinMovimiento' | translate }}</div>
+        <ul class="cc__barras" *ngIf="consumo.porPeriodo.length">
+          <li class="cc__barra" *ngFor="let p of consumo.porPeriodo">
+            <span class="cc__barra-etiqueta">{{ etiquetaPeriodo(p.clave) }}</span>
+            <span class="cc__barra-pista"><span class="cc__barra-relleno" [style.width.%]="ancho(p)"></span></span>
+            <span class="cc__barra-valor">{{ p.enviados }} / {{ p.recibidos }}</span>
+            <span class="cc__barra-costo">{{ p.costoCOP | copMoneda }}</span>
+          </li>
+        </ul>
+        <p class="cc__nota">{{ 'integrations.consumo.leyendaBarras' | translate }}</p>
+
+        <h3 class="cc__h3">{{ 'integrations.consumo.porCorte' | translate: { corte: ('integrations.consumo.corte.' + consumo.corte | translate) } }}</h3>
+        <div class="cc__tabla-caja" *ngIf="consumo.porCorte.length">
+          <table class="cc__tabla">
+            <thead><tr>
+              <th>{{ 'integrations.consumo.corte.' + consumo.corte | translate }}</th>
+              <th class="cc__num">{{ 'integrations.consumo.enviados' | translate }}</th>
+              <th class="cc__num">{{ 'integrations.consumo.recibidos' | translate }}</th>
+              <th class="cc__num">{{ 'integrations.consumo.costoSaldo' | translate }}</th>
+              <th class="cc__num">{{ 'integrations.consumo.costoMeta' | translate }}</th>
+            </tr></thead>
+            <tbody>
+              <tr *ngFor="let f of consumo.porCorte">
+                <td>{{ nombreFila(f) }}</td>
+                <td class="cc__num">{{ f.enviados }}</td>
+                <td class="cc__num">{{ f.recibidos }}</td>
+                <td class="cc__num">{{ f.costoCOP | copMoneda }}</td>
+                <td class="cc__num">{{ f.costoEstimadoMetaCOP === null ? ('integrations.consumo.porDefinir' | translate) : (f.costoEstimadoMetaCOP | copMoneda) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="cc__vacio" *ngIf="!consumo.porCorte.length">{{ 'integrations.consumo.sinMovimiento' | translate }}</div>
+
+        <p class="cc__aprox">{{ 'integrations.consumo.aproximado' | translate }}</p>
+      </ng-container>
+    </section>
+
+    <!-- Calculadora -->
+    <section class="cfg-card cc__seccion">
+      <h2 class="cc__h2">{{ 'integrations.consumo.calcTitulo' | translate }}</h2>
+      <p class="cc__nota">{{ 'integrations.consumo.calcSub' | translate }}</p>
+      <div class="cc__calc">
+        <label class="cc__campo" *ngFor="let c of categorias">
+          <span class="cc__label">{{ 'integrations.consumo.cat.' + c | translate }}</span>
+          <input class="cc__input" type="number" min="0" step="1" [(ngModel)]="cantidades[c]" (ngModelChange)="calcular()" />
+          <span class="cc__ayuda">{{ 'integrations.consumo.catAyuda.' + c | translate }}</span>
+        </label>
+      </div>
+      <div class="cc__resultado" *ngIf="calculo">
+        <ng-container *ngIf="!calculo.porDefinir">
+          <span class="cc__label">{{ 'integrations.consumo.calcTotal' | translate }}</span>
+          <strong class="cc__total">{{ calculo.total | copMoneda }}</strong>
+          <span class="cc__ayuda">{{ 'integrations.consumo.vigenteDesde' | translate: { fecha: fecha(calculo.vigente?.desde) } }}</span>
+        </ng-container>
+        <ng-container *ngIf="calculo.porDefinir">
+          <span class="cc__label">{{ 'integrations.consumo.calcTotal' | translate }}</span>
+          <strong class="cc__total cc__total--pordefinir">{{ 'integrations.consumo.porDefinir' | translate }}</strong>
+          <span class="cc__ayuda">{{ 'integrations.consumo.calcSinTarifa' | translate }}</span>
+        </ng-container>
+        <span class="cc__ayuda">{{ 'integrations.consumo.katuqCobra' | translate }}</span>
+      </div>
+      <h3 class="cc__h3">{{ 'integrations.consumo.practicas' | translate }}</h3>
+      <ul class="cc__practicas" *ngIf="calculo">
+        <li *ngFor="let p of calculo.buenasPracticas">{{ p }}</li>
+        <li>{{ 'integrations.consumo.practicaAnuncio' | translate }}</li>
+        <li>{{ 'integrations.consumo.practicaCerrar' | translate }}</li>
+      </ul>
+    </section>
+
+    <!-- Tarifa de Meta: solo la plataforma -->
+    <section class="cfg-card cc__seccion" *ngIf="esPlataforma">
+      <h2 class="cc__h2">{{ 'integrations.consumo.tarifaTitulo' | translate }}</h2>
+      <p class="cc__nota">{{ 'integrations.consumo.tarifaSub' | translate }}</p>
+      <div class="cc__calc">
+        <label class="cc__campo"><span class="cc__label">{{ 'integrations.consumo.vigenteDesdeCampo' | translate }}</span><input class="cc__input" type="date" [(ngModel)]="tarifa.desde" /></label>
+        <label class="cc__campo" *ngFor="let c of categorias"><span class="cc__label">{{ 'integrations.consumo.cat.' + c | translate }} (COP)</span><input class="cc__input" type="number" min="0" step="1" [(ngModel)]="tarifa[c]" /></label>
+      </div>
+      <button type="button" class="cfg-btn" (click)="guardarTarifa()">{{ 'integrations.consumo.tarifaGuardar' | translate }}</button>
+      <span class="cc__ok" *ngIf="tarifaGuardada">{{ 'integrations.consumo.tarifaGuardada' | translate }}</span>
+    </section>
+  </ng-container>
+</div>

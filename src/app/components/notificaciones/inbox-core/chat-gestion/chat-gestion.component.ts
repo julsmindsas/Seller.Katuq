@@ -42,6 +42,8 @@ export class ChatGestionComponent implements OnChanges {
   nota = '';
   retomar: VistaRetomar | null = null;
   retomarConfirmar = false;
+  /** Ticket 1404: lo que han costado los mensajes de este chat; null mientras carga o si no aplica. */
+  costoChat: { costoCOP: number | null; mensajes: number } | null = null;
   bloquearConfirmar = false;
 
   constructor(
@@ -54,6 +56,7 @@ export class ChatGestionComponent implements OnChanges {
   ngOnChanges(c: SimpleChanges): void {
     if (c['threadId'] && !c['threadId'].firstChange) this.reiniciar();
     if ((c['threadId'] || c['ventanaCerrada']) && this.abierto) this.cargarRetomar();
+    if (c['threadId'] && this.abierto) this.cargarCosto();
   }
 
   /** Mínimo del selector: dentro de 5 minutos, en la hora local del navegador (`AAAA-MM-DDThh:mm`). */
@@ -74,6 +77,7 @@ export class ChatGestionComponent implements OnChanges {
     if (!this.abierto) return this.reiniciar();
     this.abrio.emit();
     this.cargarRetomar();
+    this.cargarCosto();
   }
 
   /** Lo cierra quien lo aloja porque se abrió otro panel (no corta una petición en curso). */
@@ -179,6 +183,26 @@ export class ChatGestionComponent implements OnChanges {
     const c = this.retomar?.costoCOP;
     if (c === null || c === undefined) return this.traducir.instant('notificaciones.gestion.retomar.costoNoSe');
     return `$${Math.round(c).toLocaleString('es-CO')} COP`;
+  }
+
+  /** Ticket 1404: costo acumulado del chat de WhatsApp (solo lectura; en redes no aplica). */
+  private cargarCosto(): void {
+    this.costoChat = null;
+    if (!this.esWhatsapp || !this.threadId) return;
+    const id = this.threadId;
+    this.gestion.costoDeChat(id).subscribe({
+      next: (r) => {
+        if (this.threadId !== id) return;
+        this.costoChat = r && r.aplica ? { costoCOP: r.costoCOP, mensajes: r.mensajes } : null;
+        this.cdr.markForCheck();
+      },
+      error: () => undefined,
+    });
+  }
+
+  costoChatTexto(): string {
+    const c = this.costoChat?.costoCOP;
+    return c === null || c === undefined ? '' : `$${Math.round(c).toLocaleString('es-CO')}`;
   }
 
   private cargarRetomar(): void {
