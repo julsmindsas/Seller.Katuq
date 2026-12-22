@@ -85,6 +85,7 @@ import { catchError, debounceTime, distinctUntilChanged, finalize, map, switchMa
 import { OrdenVentaComponent } from "../orden-venta/orden-venta.component";
 import { IntegrationsService } from "../../integrations/integrations.service";
 import { referenciaDistrisex } from "../../../shared/utils/referencia-distrisex";
+import { tooltipCereza } from "../../../shared/utils/referencia-cereza";
 import { CompanyFeaturesService } from "../../../shared/services/company-features.service";
 import {
   FacturacionAutomaticaService,
@@ -3260,7 +3261,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     const osmosisId = integ.osmosis?.orderId || integ.osmosis?.osmosisOrderId || integ.osmosis?.id;
     if (osmosisId) {
-      const tooltip = this.buildOsmosisTooltip(integ.osmosis);
+      const tooltip = tooltipCereza(integ.osmosis);
       out.push({
         label: `OSM-${osmosisId}`,
         platform: 'Osmosis (Cereza)',
@@ -3275,51 +3276,6 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       out.push({ label: dsx.label, platform: 'DistriSex', tooltip: dsx.tooltip, alerta: dsx.alerta });
     }
     return out;
-  }
-
-  /**
-   * Construye tooltip HTML para una referencia OSM-XX que incluye:
-   *   - Estado actual en Cereza (mapeado a Katuq)
-   *   - Tracking / guia (lastNote) si existe
-   *   - Timestamp del ultimo sync
-   * Capturado por el flow cereza-orders-status-pull cada 30 min en producción.
-   */
-  private buildOsmosisTooltip(osmosis: any): string {
-    if (!osmosis) return '';
-    const parts: string[] = [];
-    parts.push(`<strong>Cereza / Guía Cereza</strong>`);
-    if (osmosis.status) {
-      const labelMap: Record<string, string> = {
-        pending: 'Pendiente',
-        confirmed: 'Confirmado',
-        processing: 'En producción',
-        shipped: 'Despachado',
-        delivered: 'Entregado',
-        cancelled: 'Cancelado',
-      };
-      const label = labelMap[String(osmosis.status).toLowerCase()] || osmosis.status;
-      parts.push(`Estado: <b>${this.escaparHtml(label)}</b>`);
-    }
-    if (osmosis.lastNote) {
-      parts.push(`Tracking: ${this.escaparHtml(osmosis.lastNote)}`);
-    }
-    if (osmosis.lastStatusSync) {
-      try {
-        const d = new Date(osmosis.lastStatusSync);
-        parts.push(`Último sync: ${d.toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' })}`);
-      } catch (_) { /* skip */ }
-    }
-    return parts.join('<br>');
-  }
-
-  // El tooltip va con [escape]="false": todo dato que venga de Cereza se escapa.
-  private escaparHtml(valor: any): string {
-    return String(valor)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
   }
 
   /**
