@@ -18,6 +18,7 @@ import { TranslateService } from "@ngx-translate/core";
 import Swal from "sweetalert2";
 
 import { AtencionService } from "../../../../../shared/services/messaging/atencion.service";
+import { GestionService } from "../../../../../shared/services/messaging/gestion.service";
 import { CompanyFeaturesService } from "../../../../../shared/services/company-features.service";
 import { MessagingThreadsService } from "../../../../../shared/services/messaging/messaging-threads.service";
 import {
@@ -376,6 +377,7 @@ export class WhatsappThreadDetailComponent
     private readonly toastr: ToastrService,
     private readonly hilos: MessagingThreadsService,
     private readonly atencionSrv: AtencionService,
+    private readonly gestionSrv: GestionService,
     private readonly translate: TranslateService,
     private readonly envios: EnvioAdjuntoService,
     sanitizer: DomSanitizer,
@@ -1117,6 +1119,22 @@ export class WhatsappThreadDetailComponent
     this.plantillaError = "";
     const t = this.plantillaElegida;
     this.plantillaVariables = t ? new Array(t.variables.length).fill("") : [];
+    this.cargarCostoPlantilla(t ? t.category : "");
+  }
+
+  /** Ticket 1404: lo que costaría esta plantilla; sin tarifa vigente queda «por definir» (nunca se inventa). */
+  plantillaCosto: { texto: string; porDefinir: boolean } | null = null;
+  private cargarCostoPlantilla(categoria: string): void {
+    this.plantillaCosto = null;
+    if (!categoria) return;
+    const cat = categoria.toLowerCase();
+    this.gestionSrv.costoEstimadoPlantilla(cat).subscribe({
+      next: (r) => {
+        if ((this.plantillaElegida?.category || "").toLowerCase() !== cat) return;
+        this.plantillaCosto = r.porDefinir || r.costoCOP === null ? { texto: "", porDefinir: true } : { texto: `$${Math.round(r.costoCOP).toLocaleString("es-CO")}`, porDefinir: false };
+      },
+      error: () => undefined,
+    });
   }
 
   cargarPlantillas(): void {

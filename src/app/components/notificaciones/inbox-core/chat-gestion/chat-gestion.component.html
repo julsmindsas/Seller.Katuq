@@ -27,6 +27,13 @@
     </button>
   </div>
 
+  <!-- Ticket 1404: costo del chat -->
+  <section class="gs-seccion" *ngIf="costoChat">
+    <h3 class="gs-seccion__titulo">{{ 'notificaciones.gestion.costo.titulo' | translate }}</h3>
+    <p class="gs-texto" *ngIf="costoChat.costoCOP">{{ 'notificaciones.gestion.costo.valor' | translate: { costo: costoChatTexto(), n: costoChat.mensajes } }}</p>
+    <p class="gs-texto" *ngIf="!costoChat.costoCOP">{{ 'notificaciones.gestion.costo.sinCosto' | translate }}</p>
+  </section>
+
   <!-- Posponer -->
   <section class="gs-seccion" *ngIf="!cerrado">
     <h3 class="gs-seccion__titulo">{{ 'notificaciones.gestion.posponer.titulo' | translate }}</h3>

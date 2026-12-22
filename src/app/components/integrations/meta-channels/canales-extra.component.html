@@ -68,6 +68,21 @@
     <a class="mc__btn mc__btn--ghost" routerLink="/integrations/flujos">{{ 'integrations.flujos.abrir' | translate }}</a>
   </article>
 
+  <div class="ce__rejilla">
+    <!-- Consumo y costos -->
+    <article class="ce__tarjeta">
+      <h2 class="ce__titulo">{{ 'integrations.consumo.titulo' | translate }}</h2>
+      <p class="ce__texto">{{ 'integrations.consumo.tarjetaTexto' | translate }}</p>
+      <a class="mc__btn mc__btn--ghost" routerLink="/integrations/consumo">{{ 'integrations.consumo.abrir' | translate }}</a>
+    </article>
+    <!-- Migración desde HiBot o B2Chat -->
+    <article class="ce__tarjeta">
+      <h2 class="ce__titulo">{{ 'integrations.migracion.titulo' | translate }}</h2>
+      <p class="ce__texto">{{ 'integrations.migracion.tarjetaTexto' | translate }}</p>
+      <a class="mc__btn mc__btn--ghost" routerLink="/integrations/migracion">{{ 'integrations.migracion.abrir' | translate }}</a>
+    </article>
+  </div>
+
   <!-- Webhooks de salida -->
   <article class="ce__tarjeta ce__tarjeta--ancha">
     <h2 class="ce__titulo">{{ 'integrations.canalesExtra.webhooksTitulo' | translate }}</h2>
@@ -114,7 +129,7 @@
           <td>{{ x.evento }}</td>
           <td>{{ ('integrations.canalesExtra.entrega.' + x.estado) | translate }}<ng-container *ngIf="x.status"> ({{ x.status }})</ng-container></td>
           <td>{{ x.intentos }}</td>
-          <td>{{ x.creadoEn | date:'short' }}</td>
+          <td>{{ x.creadoEn | date:'dd/MM/yyyy HH:mm' }}</td>
         </tr>
       </tbody>
     </table>
@@ -128,7 +143,7 @@
       <tbody>
         <tr *ngFor="let s of salud">
           <td>{{ nombreProveedor(s.provider) }}</td>
-          <td>{{ s.ultimoEvento | date:'short' }}</td>
+          <td>{{ s.ultimoEvento | date:'dd/MM/yyyy HH:mm' }}</td>
           <td>{{ s.recibidos24h }}</td>
           <td>{{ s.pendientes }}</td>
           <td [class.ce__mal]="s.fallidos24h > 0">{{ s.fallidos24h }}</td>
@@ -142,7 +157,7 @@
     <h2 class="ce__titulo">{{ 'integrations.canalesExtra.lineasTitulo' | translate }}</h2>
     <p class="ce__texto">{{ 'integrations.canalesExtra.lineasResumen' | translate: { incluidas: costos.resumen.incluidas, conectadas: costos.resumen.lineasConectadas, adicionales: costos.resumen.adicionales } }}
       <ng-container *ngIf="costos.resumen.porDefinir"> {{ 'integrations.canalesExtra.lineasPorDefinir' | translate }}</ng-container>
-      <ng-container *ngIf="!costos.resumen.porDefinir && costos.resumen.costoMensualEstimadoCOP !== null"> {{ 'integrations.canalesExtra.lineasCosto' | translate: { valor: (costos.resumen.costoMensualEstimadoCOP | number:'1.0-0') } }}</ng-container>
+      <ng-container *ngIf="!costos.resumen.porDefinir && costos.resumen.costoMensualEstimadoCOP !== null"> {{ 'integrations.canalesExtra.lineasCosto' | translate: { valor: (costos.resumen.costoMensualEstimadoCOP | copMoneda) } }}</ng-container>
     </p>
     <table class="ce__tabla">
       <thead><tr><th>{{ 'integrations.canalesExtra.colLinea' | translate }}</th><th>{{ 'integrations.canalesExtra.colEstado' | translate }}</th><th>{{ 'integrations.canalesExtra.colCostoMes' | translate }}</th><th>{{ 'integrations.canalesExtra.colChats30' | translate }}</th></tr></thead>
@@ -150,7 +165,7 @@
         <tr *ngFor="let l of costos.lineas">
           <td>{{ l.nombre }}</td>
           <td>{{ (l.estado === 'connected' ? (l.adicional ? 'integrations.canalesExtra.adicional' : 'integrations.canalesExtra.incluida') : 'integrations.canalesExtra.desconectada') | translate }}</td>
-          <td>{{ l.costoMensualCOP === null ? '—' : (l.costoMensualCOP | number:'1.0-0') }}</td>
+          <td>{{ l.costoMensualCOP === null ? '—' : (l.costoMensualCOP | copMoneda) }}</td>
           <td>{{ l.chatsActivos30d }}</td>
         </tr>
       </tbody>

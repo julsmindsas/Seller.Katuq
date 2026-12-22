@@ -550,6 +550,10 @@
               </label>
             </div>
 
+            <span class="wpl-nota" *ngIf="plantillaElegida && plantillaCosto">
+              {{ (plantillaCosto.porDefinir ? 'notificaciones.cierre2.plantilla.costoPorDefinir' : 'notificaciones.cierre2.plantilla.costo') | translate: { costo: plantillaCosto.texto } }}
+            </span>
+
             <div class="wpl-vista" *ngIf="plantillaElegida">
               <span class="wpl-etiqueta">{{ 'notificaciones.whatsapp.newConversation.preview' | translate }}</span>
               <div class="wpl-burbuja">{{ plantillaVista }}</div>
