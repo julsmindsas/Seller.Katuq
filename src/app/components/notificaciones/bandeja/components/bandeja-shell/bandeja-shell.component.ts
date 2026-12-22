@@ -1,3 +1,4 @@
+import { AuditoriaExportacionesService } from 'src/app/shared/services/auditoria-exportaciones.service';
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { ChatNotasComponent } from "../../../inbox-core/chat-notas/chat-notas.component";
@@ -365,6 +366,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
     private readonly enVivoSrv: BandejaEnVivoService,
     private readonly route: ActivatedRoute,
     private readonly router: Router,
+    private readonly auditoriaExport: AuditoriaExportacionesService,
     features: CompanyFeaturesService,
   ) {
     this.multiNumero = features.isEnabled("whatsappMultiNumero");
@@ -1169,6 +1171,7 @@ export class BandejaShellComponent implements OnInit, OnDestroy {
           a.click();
           document.body.removeChild(a);
           setTimeout(() => URL.revokeObjectURL(url), 1000);
+          this.auditoriaExport.registrar("informe_atencion", (res.filas || []).length);
         },
         error: () => {
           this.descargandoInforme = false;
