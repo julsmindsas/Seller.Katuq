@@ -356,7 +356,10 @@ $bj-ficha-al-lado: 1600px;
 }
 
 .bj-estado {
+  // Ticket 1307 (revisión a 390 px): «Disponible / Ausente / Otro estado» se acomodan en varias líneas en vez de salirse de la pantalla.
+  &.cfg-acciones { flex-wrap: wrap; max-width: 100%; min-width: 0; }
   &__grupo {
+    max-width: 100%;
     display: inline-flex;
     padding: 3px;
     border: 1px solid var(--ds-line-strong);
@@ -396,6 +399,7 @@ $bj-ficha-al-lado: 1600px;
   }
 
   &__otro {
+    max-width: 100%;
     min-height: 42px;
     padding: 0 12px;
     border: 1px solid var(--ds-line-strong);

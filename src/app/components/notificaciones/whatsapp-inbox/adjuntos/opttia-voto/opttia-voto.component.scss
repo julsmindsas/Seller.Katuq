@@ -1,0 +1,10 @@
+// Pulgares sobre las respuestas automáticas. Ninguna clase lleva «p-».
+:host { display: inline-flex; }
+.ov { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.ov__b { width: 28px; height: 28px; border: 1px solid #e9e6f3; border-radius: 8px; background: #fff; color: #6b6785; cursor: pointer; font-size: 13px;
+  i { color: inherit; } &:hover { color: #5F3FE0; border-color: #d9cffb; } &.is-activo { background: #f2eeff; color: #5F3FE0; border-color: #5F3FE0; }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; } }
+.ov__motivo { display: inline-flex; gap: 4px; align-items: center; }
+.ov__campo { height: 28px; width: 170px; max-width: 50vw; padding: 0 8px; border: 1px solid #e9e6f3; border-radius: 8px; font-size: 12px; color: #211F3A; }
+.ov__ok { height: 28px; padding: 0 10px; border-radius: 8px; border: 0; background: #5F3FE0; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
+.ov__error { font-size: 12px; color: #b42318; letter-spacing: normal; }

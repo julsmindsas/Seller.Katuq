@@ -334,6 +334,12 @@
           <div class="eq-aj__panel" [hidden]="seccionActiva !== 'automaticos'">
           <app-bandeja-automaticos-ajustes *ngIf="modo === 'ajustes' && seccionActiva === 'automaticos'"></app-bandeja-automaticos-ajustes>
           </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'wnegocio'">
+          <app-bandeja-whatsapp-negocio *ngIf="modo === 'ajustes' && seccionActiva === 'wnegocio'"></app-bandeja-whatsapp-negocio>
+          </div>
+          <div class="eq-aj__panel" [hidden]="seccionActiva !== 'opttia'">
+          <app-bandeja-opttia-ajustes *ngIf="modo === 'ajustes' && seccionActiva === 'opttia'"></app-bandeja-opttia-ajustes>
+          </div>
           <div class="eq-aj__panel" [hidden]="seccionActiva !== 'seguimientos'">
           <app-bandeja-seguimientos-ajustes *ngIf="modo === 'ajustes' && seccionActiva === 'seguimientos'" [colas]="colas"></app-bandeja-seguimientos-ajustes>
           </div>
