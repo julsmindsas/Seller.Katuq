@@ -16061,7 +16061,7 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Sin probar aquí:** pasarelas, DIAN, Siigo, Meta, TikTok, Telegram e IA reales. Las formas de entrega del engranaje de edición se probaron por el servidor, no en pantalla.
 - **Tablas:** `functions/scripts/crear-tablas-ideas-2026-12-21.js` (dry-run por defecto), antes de los índices.
 - **Colecciones nuevas:** onlinePayments, customerPortalEvents, customerPortalCodes, customerPortalRequests, invoiceGroups, dian_events, dian_received, dian_recurring, salesRoutes, salesRouteStops, salesVisits, routeSettlements, salesTargets, storeSubscriptions, storeSubscriptionPeriods, agencyAccessGrants, referrals, live_cupos, customerSupportTickets, helpQuestions, messaging_flow_responses, userSessions.
-- **Publicado:** 22-dic con el «si» de Daniel. Tablas e índices nuevos creados antes del código; en `orders`, `products` y `clients` se quitaron cuatro índices que ya estaban cubiertos.
+- **Publicado:** 22-dic con el «si» de Daniel: backend 6bb184f8, Opttia 680704a y Seller 2026.12.22.3. Pedidos ficticios en FLORECER para el 30-ene-2027, por anular cuando Daniel diga: CER-000016, CER-000017 y CER-000018. Tablas e índices nuevos creados antes del código; en `orders`, `products` y `clients` se quitaron cuatro índices que ya estaban cubiertos.
 - **Índices:** `sql/indices/2026-12-21-*` y `2026-12-22-*`, ANTES del código. Los de colecciones nuevas necesitan que la tabla exista.
 - **Procesos programados nuevos:** recurrentes 6:10, suscripciones 6:15, cortes 6:20, cola DIAN cada 20 min, eventos DIAN cada 3 h, atención cada 2 min, reportes cada hora (apagado).
 - **Se enciende aparte, cada uno con el sí de Daniel:** ver la lista de D-859 a D-869.
