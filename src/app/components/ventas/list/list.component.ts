@@ -9948,6 +9948,12 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     }
 
+    // Sin pagos ni anticipo, el saldo es el total nuevo: antes la pantalla seguía mostrando el saldo viejo tras cambiar los
+    // productos (el servidor lo guardaba bien). No toca pedidos sin saldo, con anticipo o cuyo pago decide Tesorería.
+    if (!tesoreriaDecideElPago && !order.PagosAsentados?.length && !(Number(order.anticipo) > 0) && Number(order.faltaPorPagar) > 0) {
+      order.faltaPorPagar = order.totalPedididoConDescuento;
+    }
+
     return order;
   }
 
