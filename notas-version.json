@@ -508,7 +508,7 @@
   {"fecha": "2026-12-22T12:54:48Z", "tipo": "CORRIGE", "modulos": ["ventas/ventas-pos"], "texto": "En el POS, el valor a cobrar ahora incluye el descuento por cantidad y las promociones vigentes: lo que cobras en caja es lo mismo que queda guardado en el pedido."},
   {"fecha": "2026-12-22T12:54:48Z", "tipo": "CORRIGE", "modulos": ["ventas", "ventas/ventas-pos", "productos"], "texto": "Los productos con IVA 0 % y promoción de valor fijo ya se cobran con el precio correcto, y el resumen del pedido dice cuánto vale cada unidad y de dónde viene el descuento."},
   {"fecha": "2026-12-22T12:45:19Z", "tipo": "CORRIGE", "modulos": ["ventas/pedidos"], "texto": "En Pedidos, al pasar el mouse por el número de Guía Cereza ya se leen bien la transportadora, la última novedad y la fecha de la última consulta."},
-  {"fecha": "2026-12-22T13:27:12Z", "tipo": "CORRIGE", "modulos": ["ventas"], "texto": "En Venta asistida, si eliges otra lista de precios solo para esa venta, el IVA y el total ya se calculan con esa misma lista."},
-  {"fecha": "2026-12-22T13:27:12Z", "tipo": "CORRIGE", "modulos": ["lista-precios/lista-precios"], "texto": "En Lista de precios, la comparación con el precio base ya no muestra una diferencia de más por el IVA."},
-  {"fecha": "2026-12-22T13:27:12Z", "tipo": "CORRIGE", "texto": "Al crear un ticket de soporte ya se ve la miniatura de las imágenes que adjuntas."}
+  {"fecha": "2026-12-22T13:38:17Z", "tipo": "CORRIGE", "modulos": ["ventas"], "texto": "En Venta asistida, si eliges otra lista de precios solo para esa venta, el IVA y el total ya se calculan con esa misma lista."},
+  {"fecha": "2026-12-22T13:38:17Z", "tipo": "CORRIGE", "modulos": ["lista-precios/lista-precios"], "texto": "En Lista de precios, la comparación con el precio base ya no muestra una diferencia de más por el IVA."},
+  {"fecha": "2026-12-22T13:38:17Z", "tipo": "CORRIGE", "texto": "Al crear un ticket de soporte ya se ve la miniatura de las imágenes que adjuntas."}
 ]
