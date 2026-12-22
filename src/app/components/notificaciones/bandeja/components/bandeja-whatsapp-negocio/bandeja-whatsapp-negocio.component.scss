@@ -9,4 +9,4 @@
 .wn-sw { display: flex; align-items: center; gap: 8px; color: $cfg-ink; font-size: 14px; letter-spacing: normal; input { accent-color: #5F3FE0; } }
 
 // En columna, el flex-basis de .ca-caja sería el alto: se fija a su tamaño natural.
-.ca-form > .ca-caja, .op-fila > .ca-caja, .ca-form > .ca-caja--area { flex: 0 0 auto; width: 100%; box-sizing: border-box; }
+.ca-form > .ca-caja, .ot-fila > .ca-caja, .ca-form > .ca-caja--area { flex: 0 0 auto; width: 100%; box-sizing: border-box; }

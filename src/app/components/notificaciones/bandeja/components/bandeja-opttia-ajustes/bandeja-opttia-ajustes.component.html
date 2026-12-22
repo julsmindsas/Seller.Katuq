@@ -1,7 +1,7 @@
-<section class="ca-card" aria-labelledby="op-titulo">
+<section class="ca-card" aria-labelledby="ot-titulo">
   <div class="ca-cabeza">
-    <h2 class="ca-titulo" id="op-titulo">{{ 'notificaciones.opttia.titulo' | translate }}</h2>
-    <span class="op-chip" *ngIf="estado?.sinPublicar">{{ 'notificaciones.opttia.sinPublicar' | translate }}</span>
+    <h2 class="ca-titulo" id="ot-titulo">{{ 'notificaciones.opttia.titulo' | translate }}</h2>
+    <span class="ot-chip" *ngIf="estado?.sinPublicar">{{ 'notificaciones.opttia.sinPublicar' | translate }}</span>
   </div>
   <p class="ca-ayuda">{{ 'notificaciones.opttia.ayuda' | translate }}</p>
   <p class="ca-ayuda" *ngIf="cargando">{{ 'notificaciones.whatsapp.list.loading' | translate }}</p>
@@ -12,47 +12,47 @@
       {{ (estado.cupo.restantes === null ? 'notificaciones.opttia.cupoSinTope' : 'notificaciones.opttia.cupo') | translate: { restantes: estado.cupo.restantes, tope: estado.cupo.tope } }}
     </p>
 
-    <h3 class="op-sub">{{ 'notificaciones.opttia.faqTitulo' | translate }}</h3>
+    <h3 class="ot-sub">{{ 'notificaciones.opttia.faqTitulo' | translate }}</h3>
     <p class="ca-ayuda">{{ 'notificaciones.opttia.faqAyuda' | translate }}</p>
     <ul class="ca-lista">
-      <li class="op-fila" *ngFor="let f of faq; let i = index; trackBy: trackIndice">
-        <input class="ca-caja" type="text" maxlength="120" [name]="'op-p-' + i" [(ngModel)]="f.pregunta" [placeholder]="'notificaciones.opttia.pregunta' | translate" [attr.aria-label]="'notificaciones.opttia.pregunta' | translate" />
-        <input class="ca-caja" type="text" maxlength="200" [name]="'op-k-' + i" [(ngModel)]="f.palabras" [placeholder]="'notificaciones.opttia.palabras' | translate" [attr.aria-label]="'notificaciones.opttia.palabras' | translate" />
-        <textarea class="ca-caja ca-caja--area" rows="2" maxlength="600" [name]="'op-r-' + i" [(ngModel)]="f.respuesta" [placeholder]="'notificaciones.opttia.respuesta' | translate" [attr.aria-label]="'notificaciones.opttia.respuesta' | translate"></textarea>
-        <button type="button" class="ca-btn ca-btn--sec op-quitar" (click)="quitar(i)">{{ 'notificaciones.enrutado.quitar' | translate }}</button>
+      <li class="ot-fila" *ngFor="let f of faq; let i = index; trackBy: trackIndice">
+        <input class="ca-caja" type="text" maxlength="120" [name]="'ot-p-' + i" [(ngModel)]="f.pregunta" [placeholder]="'notificaciones.opttia.pregunta' | translate" [attr.aria-label]="'notificaciones.opttia.pregunta' | translate" />
+        <input class="ca-caja" type="text" maxlength="200" [name]="'ot-k-' + i" [(ngModel)]="f.palabras" [placeholder]="'notificaciones.opttia.palabras' | translate" [attr.aria-label]="'notificaciones.opttia.palabras' | translate" />
+        <textarea class="ca-caja ca-caja--area" rows="2" maxlength="600" [name]="'ot-r-' + i" [(ngModel)]="f.respuesta" [placeholder]="'notificaciones.opttia.respuesta' | translate" [attr.aria-label]="'notificaciones.opttia.respuesta' | translate"></textarea>
+        <button type="button" class="ca-btn ca-btn--sec ot-quitar" (click)="quitar(i)">{{ 'notificaciones.enrutado.quitar' | translate }}</button>
       </li>
     </ul>
-    <button type="button" class="ca-btn ca-btn--sec op-agregar" (click)="agregar()" [disabled]="faq.length >= 30">{{ 'notificaciones.opttia.agregar' | translate }}</button>
+    <button type="button" class="ca-btn ca-btn--sec ot-agregar" (click)="agregar()" [disabled]="faq.length >= 30">{{ 'notificaciones.opttia.agregar' | translate }}</button>
 
-    <h3 class="op-sub">{{ 'notificaciones.opttia.conocimientoTitulo' | translate }}</h3>
+    <h3 class="ot-sub">{{ 'notificaciones.opttia.conocimientoTitulo' | translate }}</h3>
     <p class="ca-ayuda">{{ 'notificaciones.opttia.conocimientoAyuda' | translate }}</p>
-    <textarea class="ca-caja ca-caja--area" rows="5" maxlength="3000" name="op-conocimiento" [(ngModel)]="conocimiento" [attr.aria-label]="'notificaciones.opttia.conocimientoTitulo' | translate"></textarea>
+    <textarea class="ca-caja ca-caja--area" rows="5" maxlength="3000" name="ot-conocimiento" [(ngModel)]="conocimiento" [attr.aria-label]="'notificaciones.opttia.conocimientoTitulo' | translate"></textarea>
 
-    <h3 class="op-sub">{{ 'notificaciones.opttia.archivoTitulo' | translate }}</h3>
+    <h3 class="ot-sub">{{ 'notificaciones.opttia.archivoTitulo' | translate }}</h3>
     <p class="ca-ayuda">{{ 'notificaciones.opttia.archivoAyuda' | translate }}</p>
-    <textarea class="ca-caja ca-caja--area" rows="2" maxlength="500" name="op-archivo" [(ngModel)]="archivoIlegible" [attr.aria-label]="'notificaciones.opttia.archivoTitulo' | translate"></textarea>
+    <textarea class="ca-caja ca-caja--area" rows="2" maxlength="500" name="ot-archivo" [(ngModel)]="archivoIlegible" [attr.aria-label]="'notificaciones.opttia.archivoTitulo' | translate"></textarea>
 
-    <h3 class="op-sub">{{ 'notificaciones.opttia.encuestaTitulo' | translate }}</h3>
-    <label class="op-sw"><input type="checkbox" name="op-enc" [(ngModel)]="encuestaActiva" /> <span>{{ 'notificaciones.opttia.encuestaActiva' | translate }}</span></label>
+    <h3 class="ot-sub">{{ 'notificaciones.opttia.encuestaTitulo' | translate }}</h3>
+    <label class="ot-sw"><input type="checkbox" name="ot-enc" [(ngModel)]="encuestaActiva" /> <span>{{ 'notificaciones.opttia.encuestaActiva' | translate }}</span></label>
     <ng-container *ngIf="encuestaActiva">
-      <select class="ca-caja" name="op-escala" [(ngModel)]="escala" [attr.aria-label]="'notificaciones.opttia.escala' | translate">
+      <select class="ca-caja" name="ot-escala" [(ngModel)]="escala" [attr.aria-label]="'notificaciones.opttia.escala' | translate">
         <option value="estrellas">{{ 'notificaciones.opttia.estrellas' | translate }}</option>
         <option value="pulgares">{{ 'notificaciones.opttia.pulgares' | translate }}</option>
       </select>
-      <textarea class="ca-caja ca-caja--area" rows="2" maxlength="300" name="op-enc-texto" [(ngModel)]="encuestaTexto" [placeholder]="'notificaciones.opttia.encuestaTexto' | translate" [attr.aria-label]="'notificaciones.opttia.encuestaTexto' | translate"></textarea>
+      <textarea class="ca-caja ca-caja--area" rows="2" maxlength="300" name="ot-enc-texto" [(ngModel)]="encuestaTexto" [placeholder]="'notificaciones.opttia.encuestaTexto' | translate" [attr.aria-label]="'notificaciones.opttia.encuestaTexto' | translate"></textarea>
     </ng-container>
 
-    <h3 class="op-sub">{{ 'notificaciones.opttia.redesTitulo' | translate }}</h3>
+    <h3 class="ot-sub">{{ 'notificaciones.opttia.redesTitulo' | translate }}</h3>
     <p class="ca-ayuda">{{ 'notificaciones.opttia.redesAyuda' | translate }}</p>
-    <label class="op-sw"><input type="checkbox" name="op-ig" [(ngModel)]="instagram" /> <span>Instagram</span></label>
-    <label class="op-sw"><input type="checkbox" name="op-fb" [(ngModel)]="facebook" /> <span>Facebook</span></label>
+    <label class="ot-sw"><input type="checkbox" name="ot-ig" [(ngModel)]="instagram" /> <span>Instagram</span></label>
+    <label class="ot-sw"><input type="checkbox" name="ot-fb" [(ngModel)]="facebook" /> <span>Facebook</span></label>
 
-    <h3 class="op-sub">{{ 'notificaciones.opttia.probarTitulo' | translate }}</h3>
+    <h3 class="ot-sub">{{ 'notificaciones.opttia.probarTitulo' | translate }}</h3>
     <div class="ca-fila">
-      <input class="ca-caja" type="text" maxlength="400" name="op-prueba" [(ngModel)]="pregunta" [placeholder]="'notificaciones.opttia.probarPh' | translate" [attr.aria-label]="'notificaciones.opttia.probarTitulo' | translate" />
+      <input class="ca-caja" type="text" maxlength="400" name="ot-prueba" [(ngModel)]="pregunta" [placeholder]="'notificaciones.opttia.probarPh' | translate" [attr.aria-label]="'notificaciones.opttia.probarTitulo' | translate" />
       <button type="button" class="ca-btn ca-btn--sec" (click)="probar()" [disabled]="!pregunta.trim()">{{ 'notificaciones.opttia.probar' | translate }}</button>
     </div>
-    <p class="op-prueba" *ngIf="prueba" role="status">{{ prueba }}</p>
+    <p class="ot-prueba" *ngIf="prueba" role="status">{{ prueba }}</p>
 
     <div class="ca-pie">
       <button type="submit" class="ca-btn ca-btn--sec" [disabled]="guardando">{{ 'notificaciones.opttia.guardarBorrador' | translate }}</button>
@@ -62,15 +62,15 @@
     </div>
   </form>
 
-  <div class="op-informe" *ngIf="informe">
-    <h3 class="op-sub">{{ 'notificaciones.opttia.informeTitulo' | translate }}</h3>
+  <div class="ot-informe" *ngIf="informe">
+    <h3 class="ot-sub">{{ 'notificaciones.opttia.informeTitulo' | translate }}</h3>
     <p class="ca-ayuda">{{ 'notificaciones.opttia.desborde' | translate: { n: informe.desborde.chats } }}</p>
-    <ul class="op-lista"><li *ngFor="let m of informe.desborde.porMotivo">{{ m.nombre }}: <strong>{{ m.chats }}</strong></li></ul>
+    <ul class="ot-lista"><li *ngFor="let m of informe.desborde.porMotivo">{{ m.nombre }}: <strong>{{ m.chats }}</strong></li></ul>
     <p class="ca-ayuda" *ngIf="informe.calificaciones">{{ 'notificaciones.opttia.calificaciones' | translate: { arriba: informe.calificaciones.arriba, abajo: informe.calificaciones.abajo } }}</p>
-    <ul class="op-lista" *ngIf="informe.calificaciones?.motivosAbajo?.length"><li *ngFor="let m of informe.calificaciones!.motivosAbajo">{{ m.motivo }}: <strong>{{ m.n }}</strong></li></ul>
+    <ul class="ot-lista" *ngIf="informe.calificaciones?.motivosAbajo?.length"><li *ngFor="let m of informe.calificaciones!.motivosAbajo">{{ m.motivo }}: <strong>{{ m.n }}</strong></li></ul>
     <p class="ca-ayuda">
       {{ 'notificaciones.opttia.encuestaResumen' | translate: { enviadas: informe.encuesta.enviadas, respondidas: informe.encuesta.respondidas, promedio: informe.encuesta.promedio === null ? '—' : informe.encuesta.promedio } }}
     </p>
-    <ul class="op-lista"><li *ngFor="let a of informe.encuesta.porAsesor">{{ a.nombre }}: <strong>{{ a.promedio === null ? '—' : a.promedio }}</strong> ({{ a.respondidas }})</li></ul>
+    <ul class="ot-lista"><li *ngFor="let a of informe.encuesta.porAsesor">{{ a.nombre }}: <strong>{{ a.promedio === null ? '—' : a.promedio }}</strong> ({{ a.respondidas }})</li></ul>
   </div>
 </section>

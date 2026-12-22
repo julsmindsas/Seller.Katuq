@@ -54,7 +54,7 @@
 
     <h3 class="wn-sub">{{ 'notificaciones.wnegocio.respuestasTitulo' | translate }}</h3>
     <p class="ca-ayuda" *ngIf="!respuestas.length">{{ 'notificaciones.wnegocio.sinRespuestas' | translate }}</p>
-    <ul class="wn-lista"><li class="wn-item" *ngFor="let r of respuestas">{{ r.en | date: 'short' }} · {{ resumen(r.respuestas) }}</li></ul>
+    <ul class="wn-lista"><li class="wn-item" *ngFor="let r of respuestas">{{ r.en | date: 'dd/MM/yyyy h:mm a' }} · {{ resumen(r.respuestas) }}</li></ul>
 
     <h3 class="wn-sub">{{ 'notificaciones.wnegocio.catalogoTitulo' | translate }}</h3>
     <p class="ca-ayuda">{{ 'notificaciones.wnegocio.catalogoAyuda' | translate }}</p>
