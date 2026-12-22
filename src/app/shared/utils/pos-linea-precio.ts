@@ -11,8 +11,8 @@ import { escalasVivas } from './escalas-porcentaje'; // ticket 1407
  * Sin redondeo intermedio, igual que el servidor. Los casos de referencia viven
  * en tests/ventas/pos-linea-precio.fixtures.json (copia idéntica en el back).
  *
- * Una línea SIN cambios no pasa por aquí: el POS la sigue cobrando con
- * `discount_price || precioUnitarioConIva`, como antes.
+ * Una línea SIN cambios y sin escalón de volumen no pasa por aquí: el POS la
+ * sigue cobrando con `discount_price || precioUnitarioConIva`, como antes.
  */
 
 export const TARIFAS_IVA = [0, 5, 8, 19] as const;
@@ -144,6 +144,11 @@ export function lineaDesdePedido(linea: any): LineaPos {
 export function precioUnitarioPos(item: any): number {
   const linea = lineaDesdeItemPos(item);
   if (tieneCambios(linea)) return resolverLineaPos(linea).conIvaUnitarioNeto;
+  // ticket 1407: el servidor cobra el escalón de volumen que corresponde a la cantidad;
+  // el POS lo mostraba y lo cobraba a precio base (caja y pedido guardado no coincidían).
+  if (!item?.discount_price && escalonVigente(item?.precio, Number(item?.cantidad) || 0)) {
+    return resolverLineaPos(linea).conIvaUnitarioNeto;
+  }
   return item?.discount_price || item?.precio?.precioUnitarioConIva || 0;
 }
 
