@@ -15991,7 +15991,17 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Servidor:** sin cambios. El catálogo es un enlace en el texto, y la foto de la cámara sale por el envío de archivos que ya existía.
 - **Evidencia:** `tsc` y build de producción sin errores; revisión de traducciones igual a la rama base. Prueba en navegador con datos inventados, a 1440 y 390 px, en la página de Instagram y en la bandeja: emojis y catálogo quedan en el texto que se envía; la galería va de 3 de 3 a 1 de 3 y se cierra con Esc; la cámara abre su ventana. Sin scroll horizontal y sin claves sin traducir.
 - **Publicado:** 21-dic con el «si» de Daniel, Seller 2026.12.21.4 (commit 446ff48f). `version.json` en vivo confirmado.
-- **Siguiente D libre:** D-859.
+- **Siguiente D libre:** D-859 (D-859 a D-869 están tomadas por la rama local de ideas; ver D-870).
+
+### 2026-12-22 — D-870: «Qué vender», estudio de mercado y proveedores hecho por Opttia (Daniel con Claude)
+
+- **Por qué:** Daniel, 21-dic: muchos emprendedores no saben qué vender; quiere que la IA de Opttia estudie el mercado, busque proveedores y revise si despachan directo al cliente. Primero solo para su cuenta y que se pueda activar con un clic.
+- **Qué hace:** en Sitio web → «Qué vender» el administrador escribe su idea o pide ideas. Opttia investiga en internet y entrega demanda, precios, competencia, riesgos y proveedores. Lo que no aparece en una página consultada se descarta, y un contacto que no se encontró escrito se marca «sin verificar». De ahí se puede pasar a «Tu tienda en minutos».
+- **Piezas:** motor en Opttia (`estudio_negocio_service.py`), rutas `/v1/business-studies` y colección nueva `business_studies` en el backend, pantalla `sitios/estudio-negocio` en el Seller. El trabajo sigue en el servidor aunque se cierre la pantalla. Límites por comercio: uno a la vez, 5 por día y 3 intentos.
+- **Bandera `estudioNegocio`, apagada para todos.** Dueño: Daniel; se retira el 2027-06-30. El operador la prende o apaga desde la ficha del comercio en la consola de plataforma («Funciones»), con registro de auditoría.
+- **No hace:** no les escribe a los proveedores. Esa es la segunda parte, con aprobación de una persona por cada mensaje, y necesita su propio sí.
+- **Evidencia:** pruebas locales de punta a punta con respuestas simuladas de la IA (permisos, otra empresa, repetición, fallos, reinicio y límites); navegador a 1440 y 390 px sin errores; las pruebas del menú fallan igual que en la rama base. **Falta** el primer estudio con la IA real, para medir calidad, tiempo y costo.
+- **Siguiente D libre:** D-871.
 
 ### 2026-12-21 — D-859 a D-869: ideas de los tickets, construidas y probadas en local (Daniel con Claude) — SIN PUBLICAR
 

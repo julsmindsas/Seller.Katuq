@@ -141,6 +141,8 @@ export class NavService implements OnDestroy {
   private npsPrendido: boolean = false;
   // Leads de landing (D-633): bandera `landingsV2`. Último valor con el que se filtró el menú.
   private landingsV2Prendido = false;
+  // «Qué vender»: bandera `estudioNegocio` y administrador. Último valor con el que se filtró el menú.
+  private estudioNegocioPrendido = false;
   // Productos y proveedores (D-826): bandera `comprasV2`. Último valor con el que se filtró el menú.
   private comprasV2Prendido = false;
   // Ventas TAT (ruta tienda a tienda): bandera `routeSales`. Último valor con el que se filtró el menú.
@@ -310,6 +312,14 @@ export class NavService implements OnDestroy {
       .pipe(takeUntil(this.unsubscriber))
       .subscribe((prendida) => {
         if (prendida !== this.landingsV2Prendido) {
+          this.filterMenuItemsByAuthorization();
+        }
+      });
+    this.features
+      .isEnabled$("estudioNegocio")
+      .pipe(takeUntil(this.unsubscriber))
+      .subscribe((prendida) => {
+        if (prendida !== this.estudioNegocioPrendido) {
           this.filterMenuItemsByAuthorization();
         }
       });
@@ -678,6 +688,7 @@ export class NavService implements OnDestroy {
       this.ayudaPrendida = this.features.isEnabled("centroDeAyuda");
       // Leads de landing (D-633): igual, con su bandera.
       this.landingsV2Prendido = this.features.isEnabled("landingsV2");
+      this.estudioNegocioPrendido = this.features.isEnabled("estudioNegocio");
       // Productos y proveedores (D-826): igual, con `comprasV2`.
       this.comprasV2Prendido = this.features.isEnabled("comprasV2");
       // Ventas TAT: igual, con `routeSales`.
@@ -691,6 +702,7 @@ export class NavService implements OnDestroy {
     const agendaPrendida = todasLasBanderas || this.agendaPrendida;
     const ayudaPrendida = todasLasBanderas || this.ayudaPrendida;
     const landingsV2Prendido = todasLasBanderas || this.landingsV2Prendido;
+    const estudioNegocioPrendido = todasLasBanderas || this.estudioNegocioPrendido;
     const comprasV2Prendido = todasLasBanderas || this.comprasV2Prendido;
     const routeSalesPrendido = todasLasBanderas || this.routeSalesPrendido;
     const tiktokPrendido = todasLasBanderas || this.tiktokPrendido;
@@ -764,6 +776,8 @@ export class NavService implements OnDestroy {
 
           // Leads de landing (D-633): sin la bandera `landingsV2` no se ofrece.
           if (child.path === "sitios/leads" && !landingsV2Prendido) return false;
+          // «Qué vender»: con la bandera `estudioNegocio` y solo para administradores (el servidor responde 403 a los demás).
+          if (child.path === "sitios/estudio-negocio" && !(estudioNegocioPrendido && esFamiliaAdministrador(user.rol))) return false;
 
           // Productos y proveedores (D-826): sin la bandera `comprasV2` no se ofrece.
           if (child.path === "compras/productos-proveedores" && !comprasV2Prendido) return false;
@@ -1028,6 +1042,8 @@ export class NavService implements OnDestroy {
         { path: "sitios/rastreo", title: "Rastreo y SEO", type: "link", icon: "activity", inheritsPermissionFrom: "sitios" },
         // D-633 (fase 1): bandeja de leads de las landings; solo con la bandera `landingsV2`. Hereda el permiso de «Mis sitios».
         { path: "sitios/leads", title: "Leads landing", type: "link", icon: "users", inheritsPermissionFrom: "sitios" },
+        // Estudio de mercado y proveedores con Opttia; bandera `estudioNegocio`. Hereda el permiso de «Mis sitios».
+        { path: "sitios/estudio-negocio", title: "Qué vender", type: "link", icon: "search", inheritsPermissionFrom: "sitios" },
         // Ticket 1175: acceso directo a los catálogos digitales (vitrina D-141).
         {
           path: "sitios/catalogos",

@@ -11,6 +11,7 @@ import { SelectorProductosModule } from "./selector-productos/selector-productos
 import { MarcaComponent } from "./marca/marca.component";
 import { MetricasComponent } from "./metricas/metricas.component";
 import { LeadsLandingComponent } from "./leads/leads-landing.component";
+import { EstudioNegocioComponent } from "./estudio-negocio/estudio-negocio.component";
 import { TiendaEnUnPasoComponent } from "./tienda-en-un-paso/tienda-en-un-paso.component";
 import { SitioRenderModule } from "../sitio-render/sitio-render.module";
 import { AlBodyModule } from "../../shared/directives/al-body.module";
@@ -41,6 +42,8 @@ import { AgenciaBannerComponent } from "../agencia/agencia-banner.component";
     // Bandeja «Leads de landing» (D-633, fase 1; bandera landingsV2).
     LeadsLandingComponent,
     RastreoSeoComponent,
+    // «Qué vender»: estudio de mercado y proveedores con Opttia (bandera estudioNegocio).
+    EstudioNegocioComponent,
     // Tienda en minutos con IA, en un solo paso (bandera singleStepStore). Solo se dibuja
     // cuando SitiosListaComponent lo pide con la bandera prendida.
     TiendaEnUnPasoComponent,

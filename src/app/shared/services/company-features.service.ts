@@ -219,6 +219,10 @@ export const COMPANY_FEATURE_FLAGS = [
   // Ventas TAT (tienda a tienda): rutas, visitas, preventa y autoventa, reparto, liquidación y tablero. Mismo nombre que el
   // backend (`requireFeature('routeSales')`). Nace apagada; se enciende por empresa con set-company-feature.js. Dueño: Daniel.
   'routeSales',
+  // «Qué vender» en Sitio web: Opttia estudia el mercado de una idea y busca proveedores sin inventario. Mismo nombre
+  // que el backend. Se prende con un clic desde la ficha del comercio en la consola de plataforma. Primero Julsmind.
+  // Dueño: Daniel. Se retira el 2027-06-30: encendida para todos o eliminada.
+  'estudioNegocio',
 ] as const;
 
 export type CompanyFeatureFlag = typeof COMPANY_FEATURE_FLAGS[number];

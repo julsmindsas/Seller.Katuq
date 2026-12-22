@@ -139,7 +139,7 @@ test('ninguna ruta cambió: solo se suman Landings y el Centro de ayuda (D-628)'
   assert.deepEqual(antes.filter(r => !rutas.has(r)), [], 'ninguna ruta de antes de F3 desapareció');
   // Ticket 1660: Canales de atención es una entrada nueva de Integraciones (hereda su permiso). Los buzones conservan
   // aquí su ruta de antes, que es el permiso que guardan los roles.
-  assert.deepEqual([...rutas].filter(r => !antes.includes(r)).sort(), ['centro-de-ayuda', 'centro-de-ayuda/administrar', 'integrations/canales-de-atencion', 'sitios/landings', 'sitios/leads'], 'las únicas rutas nuevas son Landings, Leads landing (D-633), el Centro de ayuda (D-628) y Canales de atención (ticket 1660)');
+  assert.deepEqual([...rutas].filter(r => !antes.includes(r)).sort(), ['centro-de-ayuda', 'centro-de-ayuda/administrar', 'integrations/canales-de-atencion', 'sitios/estudio-negocio', 'sitios/landings', 'sitios/leads'], 'las únicas rutas nuevas son Qué vender, Landings, Leads landing (D-633), el Centro de ayuda (D-628) y Canales de atención (ticket 1660)');
 });
 
 test('Leads landing (D-633) solo se ofrece con la bandera landingsV2 y a quien ve «Mis sitios»', () => {
@@ -153,4 +153,16 @@ test('Leads landing (D-633) solo se ofrece con la bandera landingsV2 y a quien v
   assert(!rutas(sitios).includes('sitios/leads'), 'sin la bandera no aparece');
   assert(rutas({ ...sitios, flags: { landingsV2: true } }).includes('sitios/leads'), 'con la bandera aparece');
   assert(!rutas({ user: { rol: 'Vendedor', company: 'QA' }, paths: ['ventas/pedidos'], flags: { landingsV2: true } }).includes('sitios/leads'), 'quien no ve «Mis sitios» no la ve');
+});
+
+test('Qué vender solo se ofrece con la bandera estudioNegocio y a un administrador', () => {
+  const rutas = (rol, flags) => {
+    const { nav } = fixture(1440, { user: { rol, company: 'QA' }, paths: ['sitios'], flags });
+    const r = nav.getMenuItems().flatMap(i => [i, ...(i.children || [])]).map(i => i.path);
+    nav.ngOnDestroy();
+    return r;
+  };
+  assert(!rutas('Administrador', {}).includes('sitios/estudio-negocio'), 'sin la bandera no aparece');
+  assert(rutas('Administrador', { estudioNegocio: true }).includes('sitios/estudio-negocio'), 'con la bandera aparece');
+  assert(!rutas('Vendedor', { estudioNegocio: true }).includes('sitios/estudio-negocio'), 'quien no administra no la ve');
 });

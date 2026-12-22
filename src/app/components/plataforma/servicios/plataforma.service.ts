@@ -8,7 +8,7 @@ import { SKIP_LOADER } from '../../../shared/services/interceptor/loader.interce
 import { SIN_AVISO_NEGOCIO } from '../../../shared/services/interceptor/sin-aviso-negocio.context';
 import { BaseService } from '../../../shared/services/base.service';
 import {
-  AperturaSoporte, Calidad, CambioMotivoBaja, CambioTipoCuenta, CuerpoPagoManual, Definiciones, Excluidas, FiltrosTabla, FormatoExportacion, ListaSegmento, Listado, MePlataforma, NombreSeccion, Overview, ResumenMensualRespuesta,
+  AperturaSoporte, Calidad, CambioMotivoBaja, CambioTipoCuenta, CuerpoPagoManual, Definiciones, FuncionesComercio, Excluidas, FiltrosTabla, FormatoExportacion, ListaSegmento, Listado, MePlataforma, NombreSeccion, Overview, ResumenMensualRespuesta,
   ListaPagosManuales, MotivoBajaValor, PagosPorPersona, Reclasificadas, Senales, PagoManualAnulado, PagoManualRegistrado, ResumenSegmento, SoporteSubido, SobrePlataforma, Sugerencias, Tendencias, TipoCuentaValor,
 } from '../plataforma.tipos';
 import { paramsDeFiltros, paramsExportacion, queryString } from '../logica/consulta';
@@ -123,6 +123,18 @@ export class PlataformaService extends BaseService {
     return this.http.put<SobrePlataforma<CambioTipoCuenta>>(
       `${environment.urlApi}/v1/platform/companies/${encodeURIComponent(docId)}/account-type`,
       { tipoCuenta, motivo },
+      { context: new HttpContext().set(SKIP_LOADER, true).set(SIN_AVISO_NEGOCIO, true) },
+    );
+  }
+
+  /** Solo el operador: funciones que se prenden con un clic para una empresa. */
+  funciones(docId: string): Observable<SobrePlataforma<FuncionesComercio>> {
+    return this.getSinLoader(`/v1/platform/companies/${encodeURIComponent(docId)}/features`);
+  }
+
+  cambiarFuncion(docId: string, funcion: string, activa: boolean): Observable<SobrePlataforma<FuncionesComercio>> {
+    return this.http.put<SobrePlataforma<FuncionesComercio>>(
+      `${environment.urlApi}/v1/platform/companies/${encodeURIComponent(docId)}/features`, { funcion, activa },
       { context: new HttpContext().set(SKIP_LOADER, true).set(SIN_AVISO_NEGOCIO, true) },
     );
   }

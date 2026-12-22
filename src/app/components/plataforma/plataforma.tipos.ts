@@ -455,3 +455,7 @@ export interface EstadoOpttiaPlataforma {
   activo: boolean;
   narrativa: boolean;
 }
+
+/** Una función que el operador prende o apaga con un clic desde la ficha del comercio. */
+export interface FuncionComercio { clave: string; activa: boolean; }
+export interface FuncionesComercio { docId: string; funciones: FuncionComercio[]; }
