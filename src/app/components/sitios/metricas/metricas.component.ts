@@ -222,7 +222,9 @@ export class MetricasComponent implements OnInit {
   mostrarEtiqueta(i: number): boolean {
     if (!this.datos) return false;
     const cada = this.datos.serie.length > 45 ? 15 : this.datos.serie.length > 14 ? 7 : 2;
-    return i % cada === 0 || i === this.datos.serie.length - 1;
+    const ultimo = this.datos.serie.length - 1;
+    // El último día siempre se rotula; el múltiplo anterior se omite si quedaría pegado a él.
+    return i === ultimo || (i % cada === 0 && ultimo - i >= Math.ceil(cada / 2) + 1);
   }
 
   /** Ticket 1239: fuentes con visitas o pedidos en el período. */
@@ -260,6 +262,11 @@ export class MetricasComponent implements OnInit {
     a.download = `ventas-por-fuente-${(this.datos && this.datos.sitio.slug) || "pagina"}-${this.rango}-dias.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  /** 3.8 → «3,8» (coma decimal, como el resto de la pantalla). */
+  coma(n: number | string | null): string {
+    return String(n === null || n === undefined ? "" : n).replace(".", ",");
   }
 
   dinero(valor: number): string {

@@ -452,8 +452,12 @@ body.dark-only .velo {
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
 
+  // En celular siguen los tres lado a lado (apilados ocupaban una pantalla entera); la pista se oculta.
   @media (max-width: 479px) {
-    grid-template-columns: 1fr;
+    gap: 8px;
+
+    .metrica { padding: 10px 11px; }
+    .metrica__pista { display: none; }
   }
 }
 

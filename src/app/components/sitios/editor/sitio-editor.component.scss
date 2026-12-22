@@ -154,7 +154,8 @@
   .barra {
     flex-wrap: nowrap;
 
-    &__titulo { flex: 0 1 auto; overflow: hidden; }
+    &__titulo { flex: 0 1 auto; overflow: hidden; flex-wrap: nowrap; }
+    &__titulo .estado { flex: none; white-space: nowrap; }
     &__nombre { min-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .guardado-estado, .btn-primario, .btn-fantasma { flex: none; white-space: nowrap; }
   }
@@ -4268,3 +4269,14 @@ input.is-error { border-color: #b42318 !important; }
 }
 .dominio-hora { display: block; margin: -4px 0 8px; color: #6E6A8C; }
 .enlace-vendedor__titulo { margin: 16px 0 4px; font-size: 14px; font-weight: 700; color: #211F3A; letter-spacing: normal; }
+
+.recurrente-fila { display: grid; gap: 0.6rem; }
+.recurrente-campo { display: grid; gap: 0.25rem; margin: 0; }
+.recurrente-campo span { font-size: 0.75rem; font-weight: 600; color: #6b6890; }
+.recurrente-fila .btn-fantasma { justify-self: start; white-space: nowrap; }
+
+.pregunta-propuesta { display: grid; gap: 0.4rem; margin-top: 0.6rem; padding: 0.7rem 0.8rem; background: #fff; border: 1px solid #E4DFF5; border-radius: 11px; }
+.pregunta-propuesta__texto { margin: 0; font-size: 0.85rem; line-height: 1.4; color: #211F3A; letter-spacing: normal; }
+.pregunta-propuesta .btn-fantasma { justify-self: start; }
+@media (min-width: 1200px) and (max-width: 1599px) { .barra .compartir__texto { display: none; } }
+.campo > button.btn-fantasma--sm { margin-top: 0.5rem; }
