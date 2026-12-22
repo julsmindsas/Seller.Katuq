@@ -15993,3 +15993,64 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Publicado:** 21-dic con el «si» de Daniel, Seller 2026.12.21.4 (commit 446ff48f). `version.json` en vivo confirmado.
 - **Siguiente D libre:** D-859.
 
+### 2026-12-21 — D-859 a D-869: ideas de los tickets, construidas y probadas en local (Daniel con Claude) — SIN PUBLICAR
+
+- **Por qué:** Daniel, 21-dic: «vamos a terminar todas las ideas de los tikets bien, sin preguntar cosas pendejas». Las decisiones de detalle las tomó Claude y quedan aquí; publicar y encender siguen siendo de Daniel.
+- **Reglas que cumplen todas:** empresa tomada del token; sin escribir productos, precios ni existencias desde otro dominio (D-134); una sola bandera nueva por empresa (`routeSales`); lo que sale a clientes o a terceros nace apagado; un cobro, un pedido o una factura se crean una sola vez aunque se repita la petición.
+
+**D-859 — Tesorería y Cartera** (tickets 1738, 1730, 1280, 1283, 1512, 1463, 1705, 1385, 1452, 1453, 1455, 1449, 1461)
+- Un pago en revisión se corrige con motivo y su historia queda completa. Cartera trae también las facturas que no nacieron de un pedido; un pago puede cubrir varias, con retenciones, anticipo y recibo de caja.
+- «Cerrar con ajuste» (tope del Tesorero: la tolerancia del comercio) con cuentas contables e informe mensual. Lo que sobra queda como saldo a favor: es el MISMO anticipo de Cartera, no uno nuevo; mientras esté vivo no se anula el pago original.
+- Modo bloqueo de comprobante repetido (apagado), también en el pago a varios pedidos.
+
+**D-860 — Pago en línea y cuenta del cliente** (1731, 1732, 1645, 1648, 1282)
+- `onlinePayments`: un cobro solo se aprueba con el aviso firmado de la pasarela confirmado con ella, o preguntándole. Wompi, Bold y ePayco. El reparto se guarda una vez; el exceso es anticipo.
+- Enlace firmado `/mi-cuenta/<token>`; ver toda la cuenta pide un código por correo. Cada factura dice cómo pagarla. Opción de facturar al pagar. Todo se enciende en Cartera › «Pagos de clientes».
+
+**D-861 — Facturación electrónica** (1264, 1265, 1268, 1272, 1273, 1274, 1275, 1277, 1278, 1281)
+- Bandeja, refacturar, contingencia con reintento del mismo número, eventos del comprador, facturas recibidas, documento soporte, recurrentes, tiquete POS electrónico, ajustes fiscales y una factura para varios pedidos o por partes, con cortes por cliente (arman borrador, no emiten).
+- El XML de siempre sale idéntico. La nómina electrónica no se emite (valor aprobado el 18-oct).
+
+**D-862 — Recibos de caja hacia Siigo** (1458, D-664)
+- Apagado por omisión. Nada sale sin que una persona confirme; si Siigo no responde queda «incierto» y no se reenvía solo. El cuerpo del recibo está por confirmar con una cuenta de pruebas de Siigo.
+
+**D-863 — Pedidos: precio, lista y escalas** (1355, 1356, 1407, 1734, 1746, 1428)
+- Corregir precio y cambiar lista en un pedido creado, por permiso de rol (`ventas.correct_price`, `ventas.change_price_list`, `clientes.edit`); nadie los recibe por defecto. La vista previa es lo que se guarda; se bloquea con factura, anulado o sobrepago.
+- Escalas por volumen en precio fijo o %, con una sola función en servidor y Seller. Lo corregido en el pedido pasa a la ficha del cliente; hacia Shopify, con interruptor `shopifyClienteSalida` apagado.
+
+**D-864 — Reportes** (1341 a 1348)
+- Tablero, metas, rentabilidad, cuadre con facturación, asistente, preguntas a Opttia y envíos programados (`config/reportes_envios.modo`, apagado).
+
+**D-865 — Ventas en ruta, tienda a tienda** (1541 a 1546, 1553 a 1570)
+- Módulo `/ventas/ruta-tat` con la bandera `routeSales`. El pedido es el de siempre con un bloque `routeSale` que solo arma el servidor. La comisión es un cálculo de reporte. Exige que el Administrador acepte el aviso legal.
+
+**D-866 — Catálogos, tienda y sitios** (1230, 1234, 1235, 1249, 1251, 1253, 1389 a 1395, 1397 a 1399)
+- Catálogo por link que recibe pedidos: nacen pendientes y apartan existencias al pre-aprobar; la reserva vence a las 24 h salvo contra entrega, en preparación o con pago por revisar, y se puede volver a tomar. `restoreStock` devuelve solo lo que sigue descontado.
+- Suscripciones, landings nuevas, rastreo y SEO, referidos, comentarios y aprobación, y modo agencia (`agencyAccessEnabled` apagado: no se enciende sin cerrar antes lo pendiente del ticket 1320).
+
+**D-867 — Conversaciones** (1298, 1301, 1303, 1305, 1307, 1311, 1400 a 1404, 1661, 1663, 1664, 1666 a 1669, 1671 a 1675, 1693 a 1695, 1700)
+- Varias cuentas por canal, Telegram, chat web, flujos, automáticos, seguimientos, consentimiento, costos, importador, avisos a otros sistemas y venta desde el chat. Todo igual en los canales que lo permiten.
+- Opttia propone el pedido y solo se crea cuando el cliente confirma el resumen exacto. Descuentos y reembolsos van a una persona. Si un flujo o el menú ya contestó, Opttia no contesta encima.
+- Una línea adicional no pide confirmar cargo mientras no haya valor definido. TikTok sigue con D-709.
+
+**D-868 — Ayuda, configuración y cobro de Katuq** (1180, 1320, 1438 a 1440, 1619, 1620, 1647)
+- Centro de ayuda, lista de configuración, mesa de ayuda del comercio, consumo del plan, checklist de soporte y modo oscuro. No se suspende ni se baja de plan a nadie. Se corrige el historial de cobros, que a todos les decía que no tenían facturas.
+
+**D-869 — Sesiones y tiempo conectado** (1506, D-634 fase 1)
+- `sid` en el token e interruptor `userSessionTracking` apagado. Solo mide: nunca decide quién entra, y un token viejo sigue sirviendo.
+
+**Correcciones que salen con esto (ya pasaban en producción; no se revisó si afectaron a algún comercio)**
+- POS: cobraba sin el descuento por cantidad ni la promoción, y el pedido quedaba guardado con el descuento. Ahora caja y pedido coinciden.
+- IVA 0 % con promoción de valor fijo se calculaba como 19 %. El IVA vacío sigue en 19.
+- Tienda: al aplicar un cupón se perdían los datos del comprador, y la etiqueta mostraba el valor completo del cupón aunque rebajara menos.
+- «Falta por pagar» no se actualizaba en pantalla al cambiar los productos de un pedido sin pagos.
+
+**Opttia (repo kai, rama `feature/ideas-kai`):** modelo en las respuestas, notas de voz e imágenes, conocimiento del comercio como dato y reglas de precio. Sin probar con IA real.
+
+- **Sin probar aquí:** pasarelas, DIAN, Siigo, Meta, TikTok, Telegram e IA reales. Las formas de entrega del engranaje de edición se probaron por el servidor, no en pantalla.
+- **Tablas:** `functions/scripts/crear-tablas-ideas-2026-12-21.js` (dry-run por defecto), antes de los índices.
+- **Colecciones nuevas:** onlinePayments, customerPortalEvents, customerPortalCodes, customerPortalRequests, invoiceGroups, dian_events, dian_received, dian_recurring, salesRoutes, salesRouteStops, salesVisits, routeSettlements, salesTargets, storeSubscriptions, storeSubscriptionPeriods, agencyAccessGrants, referrals, live_cupos, customerSupportTickets, helpQuestions, messaging_flow_responses, userSessions.
+- **Índices:** `sql/indices/2026-12-21-*` y `2026-12-22-*`, ANTES del código. Los de colecciones nuevas necesitan que la tabla exista.
+- **Procesos programados nuevos:** recurrentes 6:10, suscripciones 6:15, cortes 6:20, cola DIAN cada 20 min, eventos DIAN cada 3 h, atención cada 2 min, reportes cada hora (apagado).
+- **Se enciende aparte, cada uno con el sí de Daniel:** ver la lista de D-859 a D-869.
+- **Siguiente D libre:** D-870.
