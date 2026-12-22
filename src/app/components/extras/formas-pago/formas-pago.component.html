@@ -44,7 +44,16 @@
         <ng-template pTemplate="body" let-row let-columns="columns">
           <tr>
             <td *ngFor="let col of columns" class="text-center">
-              {{ row[col.field] }}
+              <ng-container [ngSwitch]="col.field">
+                <ng-container *ngSwitchCase="'activo'">
+                  <button type="button" class="fp-interruptor" role="switch" [class.fp-interruptor--si]="row.activo === true"
+                    [attr.aria-checked]="row.activo === true" [attr.aria-label]="'Activo: ' + row.nombre"
+                    [disabled]="cambiando === row.cd" (click)="alternarActivo(row)"></button>
+                </ng-container>
+                <ng-container *ngSwitchCase="'online'">{{ textoClasificacion(row.online) | translate }}</ng-container>
+                <ng-container *ngSwitchCase="'canales'">{{ row.canales || '—' }}</ng-container>
+                <ng-container *ngSwitchDefault>{{ row[col.field] }}</ng-container>
+              </ng-container>
             </td>
             <td class="text-center">
               <i placement="top" ngbTooltip="{{'Edit' | translate}}"
@@ -61,7 +70,7 @@
 
         <ng-template pTemplate="emptymessage">
           <tr>
-            <td colspan="6">{{ 'No hay datos disponibles' | translate }}</td>
+            <td colspan="7">{{ 'No hay datos disponibles' | translate }}</td>
           </tr>
         </ng-template>
 

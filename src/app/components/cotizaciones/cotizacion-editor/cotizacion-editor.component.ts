@@ -592,6 +592,9 @@ export class CotizacionEditorComponent implements OnInit, OnDestroy {
   }
 
   // ---- Picker de cliente ----
+  /** Ticket 1762: la última búsqueda falló (distinto de no encontrar a nadie). */
+  errorBusquedaCliente = false;
+
   private configurarBusquedaCliente(): void {
     const sub = this.clienteSearch$
       .pipe(
@@ -602,8 +605,9 @@ export class CotizacionEditorComponent implements OnInit, OnDestroy {
             return of([] as any[]);
           }
           this.buscandoCliente = true;
+          this.errorBusquedaCliente = false;
           return this.maestro.searchClients(term, 10).pipe(
-            catchError(() => of([] as any[]))
+            catchError(() => { this.errorBusquedaCliente = true; return of([] as any[]); })
           );
         })
       )

@@ -1,11 +1,12 @@
 import { Component, OnInit } from '@angular/core';
-import { FormGroup, FormBuilder,FormControl, Validators,FormArray } from '@angular/forms';
-import { Session } from 'inspector';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MaestroService } from 'src/app/shared/services/maestros/maestro.service';
 import { DataStoreService } from 'src/app/shared/services/dataStoreService';
 import Swal from 'sweetalert2';
 import { TreasuryService } from 'src/app/shared/services/treasury/treasury.service';
+import { SitiosService } from 'src/app/components/sitios/sitios.service';
+import { canalesDeForma, CLASIFICACIONES, resumenPaginas } from 'src/app/shared/utils/forma-pago';
 import { esFamiliaAdministrador } from 'src/app/shared/utils/roles';
 
 @Component({
@@ -21,17 +22,23 @@ export class CrearFormasPagoComponent implements OnInit {
   /** Ticket 1745 (D-857): la opción solo se muestra y se manda con la bandera encendida y sesión de Administrador. */
   puedeConfigurarAprobacion = false;
   techoAprobacion = 5000000;
+  /** Ticket 1760: opciones de clasificación e integración; un valor guardado que no esté en la lista se agrega para no perderlo. */
+  clasificaciones = [...CLASIFICACIONES];
+  integraciones = ['Si', 'No'];
+  subiendoQr = false;
+  guardando = false;
   
   constructor(
     private fb: FormBuilder,
     private service: MaestroService,
     private router: Router,
     private dataStore: DataStoreService,
-    private treasury: TreasuryService
+    private treasury: TreasuryService,
+    private sitios: SitiosService
   ) {
     this.fomrasPagoForm = this.fb.group({
       id:['', Validators.required],
-      online:['Offline (Efectivo,Datafono, consignación, Transferencia, App, QR)', Validators.required],
+      online:['Offline (Efectivo, Datafono, consignación, Transferencia, App, QR)', Validators.required],
       nombre: ['', Validators.required],
       posicion: ['', Validators.required],
       integracion: ['No', Validators.required],
@@ -46,6 +53,8 @@ export class CrearFormasPagoComponent implements OnInit {
       disponibleCatalogoWeb: [false],
       nombrePublico: [''],
       instruccionesComprador: [''],
+      // Ticket 1760: imagen del código QR que ve el comprador al confirmar el pedido y en su correo.
+      imagenQr: [''],
       // Ticket 1732: si se ofrece en las facturas y con qué medio de pago va a la DIAN ('' = según el nombre).
       enFacturas: [false],
       codigoDian: [''],
@@ -60,17 +69,14 @@ export class CrearFormasPagoComponent implements OnInit {
     if(this.payEditData) {
       this.editando = true;
       this.fomrasPagoForm.patchValue(this.payEditData);
-      // Ticket 1215: una forma de antes (sin la marca) conserva lo que ya hacía en la tienda web:
-      // salía, salvo que fuera un concepto interno. Así editarla no la saca de la web por sorpresa.
-      if (this.payEditData.disponibleWeb === undefined) {
-        this.fomrasPagoForm.patchValue({ disponibleWeb: !esConceptoInterno(this.payEditData) });
-      }
-      // KCAT-E1.13: una forma sin marca por catálogo conserva lo que ya hacía (seguir la regla de la tienda web).
-      const web = this.fomrasPagoForm.value.disponibleWeb === true;
+      // Tickets 1215 y KCAT-E1.13: una forma sin las marcas conserva lo que ya hacía.
+      const canales = canalesDeForma(this.payEditData);
       this.fomrasPagoForm.patchValue({
-        disponibleCatalogoLink: this.payEditData.disponibleCatalogoLink === undefined ? web : this.payEditData.disponibleCatalogoLink === true,
-        disponibleCatalogoWeb: this.payEditData.disponibleCatalogoWeb === undefined ? web : this.payEditData.disponibleCatalogoWeb === true,
+        disponibleWeb: canales.web, disponibleCatalogoLink: canales.link, disponibleCatalogoWeb: canales.catalogo,
       });
+      const { online, integracion } = this.payEditData;
+      if (online && !this.clasificaciones.some((c) => c.valor === online)) this.clasificaciones.push({ valor: online, texto: online });
+      if (integracion && !this.integraciones.includes(integracion)) this.integraciones.push(integracion);
       const aprobacion = this.payEditData.aprobacionAutomatica;
       this.fomrasPagoForm.patchValue({
         aprobacionActiva: aprobacion?.activa === true,
@@ -115,6 +121,7 @@ export class CrearFormasPagoComponent implements OnInit {
   }
 
   private errorAlGuardar(err: any): void {
+    this.guardando = false;
     Swal.fire({
       title: 'No se pudo guardar',
       text: err?.error?.error || 'Intenta de nuevo en un momento.',
@@ -162,39 +169,95 @@ export class CrearFormasPagoComponent implements OnInit {
     });
   }
 
+  /** Sube la imagen del código QR; queda en el medio al guardar. */
+  subirQr(evento: Event): void {
+    const entrada = evento.target as HTMLInputElement;
+    const archivo = entrada.files && entrada.files[0];
+    entrada.value = '';
+    if (!archivo) return;
+    if (!/^image\/(png|jpe?g|webp)$/.test(archivo.type) || archivo.size > 5 * 1024 * 1024) {
+      Swal.fire({ title: 'Esa imagen no sirve', text: 'Sube el código QR en PNG, JPG o WebP, de máximo 5 MB.', icon: 'warning', confirmButtonText: 'Entendido' });
+      return;
+    }
+    this.subiendoQr = true;
+    this.sitios.subirImagen(archivo).subscribe({
+      next: (r) => {
+        this.subiendoQr = false;
+        if (r?.url) { this.fomrasPagoForm.patchValue({ imagenQr: r.url }); return; }
+        this.errorAlGuardar({ error: { error: 'No pudimos subir la imagen. Intenta de nuevo.' } });
+      },
+      error: () => {
+        this.subiendoQr = false;
+        this.errorAlGuardar({ error: { error: 'No pudimos subir la imagen. Intenta de nuevo.' } });
+      },
+    });
+  }
+
+  quitarQr(): void {
+    this.fomrasPagoForm.patchValue({ imagenQr: '' });
+  }
+
   private guardarForma(){
     const datos = this.payload();
     if (!datos) return;
-    this.service.crearFormaPago(datos).subscribe({ next: r => {
-      console.log(r)
-      Swal.fire({
-        title: 'Guardado!',
-        text: 'Guardado con exito',
-        icon: 'success',
-        confirmButtonText: 'Ok'
-      });
-    }, error: (err) => this.errorAlGuardar(err) });
+    this.guardando = true;
+    this.service.crearFormaPago(datos).subscribe({
+      next: (r: any) => this.alGuardar(r, { ...datos, cd: r?.cd }),
+      error: (err) => this.errorAlGuardar(err),
+    });
   }
-  
-  private editarForma(){
-    const formValue = this.payload();
-    if (!formValue) return;
-    formValue['cd'] = this.payEditData.cd;
-    this.service.editFormaPago(formValue).subscribe({ next: r => {
-      console.log(r)
-      Swal.fire({
-        title: 'Guardado!',
-        text: 'Editado con exito',
-        icon: 'success',
-        confirmButtonText: 'Ok'
-      });
-    }, error: (err) => this.errorAlGuardar(err) });
-  }
-}
 
-/** Ticket 1215: misma regla del servidor (utils/siteFormasPago.js) para conceptos internos. */
-function esConceptoInterno(forma: any): boolean {
-  const norm = (v: any) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const re = /\b(ajuste|cxc|cuentas? por cobrar|cartera|marketplace|anticipo|nota credito|cruce de cuentas|uso interno)\b/;
-  return re.test(norm(forma && forma.nombre));
+  private editarForma(){
+    const datos = this.payload();
+    if (!datos) return;
+    datos['cd'] = this.payEditData.cd;
+    this.guardando = true;
+    this.service.editFormaPago(datos).subscribe({
+      next: (r: any) => this.alGuardar(r, datos),
+      error: (err) => this.errorAlGuardar(err),
+    });
+  }
+
+  /**
+   * Ticket 1760: el servidor responde qué pasó en las páginas del comercio. Si el medio está marcado para la tienda web
+   * pero alguna página no lo ofrece, se pregunta antes de encenderlo: esa página pudo dejarlo por fuera a propósito.
+   */
+  private alGuardar(res: any, datos: any): void {
+    this.guardando = false;
+    // Lo creado pasa a edición: volver a guardar no crea otro medio igual.
+    if (!this.editando && datos.cd) this.editando = true;
+    this.payEditData = { ...(this.payEditData || {}), ...datos };
+    const faltan = (res?.paginas || []).filter((p: any) => p.estado === 'falta').map((p: any) => `«${p.nombre}»`);
+    if (faltan.length && datos.cd) {
+      Swal.fire({
+        title: 'Guardado',
+        text: `Este medio todavía no se ofrece en ${faltan.join(', ')}. ¿Quieres que tus compradores lo vean allí desde ya?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Sí, mostrarlo',
+        cancelButtonText: 'Ahora no',
+        confirmButtonColor: '#5F3FE0',
+      }).then((r) => {
+        if (!r.isConfirmed) return;
+        this.guardando = true;
+        this.service.editFormaPago({ cd: datos.cd, mostrarEnPagina: true }).subscribe({
+          next: (otra: any) => { this.guardando = false; this.avisarGuardado(otra); },
+          error: (err) => this.errorAlGuardar(err),
+        });
+      });
+      return;
+    }
+    this.avisarGuardado(res);
+  }
+
+  private avisarGuardado(res: any): void {
+    const texto = resumenPaginas(res);
+    Swal.fire({
+      title: 'Guardado',
+      text: texto || 'El medio de pago quedó guardado.',
+      icon: res?.paginasError || (res?.paginas || []).some((p: any) => ['unica', 'llena'].includes(p.estado)) ? 'warning' : 'success',
+      confirmButtonText: 'Entendido',
+      confirmButtonColor: '#5F3FE0',
+    });
+  }
 }

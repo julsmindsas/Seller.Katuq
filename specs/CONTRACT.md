@@ -16086,3 +16086,13 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Queda fuera:** pedir el motivo al dar de baja (1758), Adopción (1757) y Pauta (1755).
 - **Publicado:** 22-dic con el «publicar» de Daniel: backend eb4608a1 y Seller 2026.12.22.4. En producción el tablero y la tarjeta de Prospectos dan 152.
 - **Siguiente D libre:** D-873.
+
+### 2026-12-22 — D-874: correcciones de los tickets de Baudio 1760 y 1762 (Daniel con Claude) — EN RAMA, SIN PUBLICAR (salvo el buscador)
+
+- **1762, buscador de clientes (PUBLICADO, backend 8a1c5454):** la tienda, los catálogos y la API creaban la ficha sin agregarla al índice de búsqueda. Ahora la agregan, también al volver a comprar. Se indexaron los 7 clientes de Baudio.
+- **1762, pantallas:** venta asistida dice «No encontramos ese cliente» con la opción de crearlo, y distingue una búsqueda que falló (también en POS y Cotizaciones). El aviso de documento repetido trae «Usar este cliente». El listado avisa cuando hay filtros aplicados.
+- **1760, medios de pago:** apagar, desmarcar o borrar un medio en Configuración › Pagos lo saca de las páginas; sus correcciones llegan a donde ya se ofrece. Solo entra a una página si la persona lo confirma al guardar, y nunca se quita la única forma de pagar. Se escriben solo `tienda.otrasFormasPago` y `tienda.contraEntrega`.
+- **Campo nuevo:** `pagos.imagenQr` (y `qr` en la lista de la página, `qrPago` en el pedido). Reemplaza dos campos de imagen del formulario que no guardaban nada.
+- **Clasificación:** no se convierten datos; el formulario ahora ofrece los valores que ya existen en los medios guardados.
+- **Pendiente:** elegir medios por canal de venta y unirlo con Métodos POS (requiere propuesta); 1761 espera el inventario de Baudio; 1763 ya existe como «Productos y proveedores» (D-826) y depende de encender `comprasV2`.
+- **D-873** es de la sesión aws-claude-2 (factura del proveedor en PDF). **Siguiente D libre:** D-875.

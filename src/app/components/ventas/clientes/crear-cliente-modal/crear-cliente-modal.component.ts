@@ -561,6 +561,27 @@ export class CrearClienteModalComponent implements OnInit, OnChanges {
    */
   documentoExistente: string | null = null;
   private documentoRevisado = '';
+  /** Ticket 1762: la ficha que ya tiene ese documento, para usarla sin salir de la pantalla. */
+  clienteDelDocumento: any = null;
+
+  usarClienteDelDocumento(): void {
+    const ficha = this.clienteDelDocumento;
+    if (ficha?.cd) this.entregarExistente(ficha);
+  }
+
+  /** Entrega una ficha que ya existía, como si se hubiera elegido en la búsqueda. */
+  private entregarExistente(ficha: any): void {
+    this.documentoExistente = null;
+    this.clienteDelDocumento = null;
+    if (this.modo === 'inline') {
+      // En la pantalla el formulario sigue abierto: pasa a editar el existente.
+      this.isEdit = true;
+      this.clienteData = ficha;
+      this.cargarArreglos(ficha);
+      this.cargarEnFormulario(ficha);
+    }
+    this.emitirResultado({ cliente: ficha, action: 'existing_found' });
+  }
 
   avisarSiDocumentoExiste(): void {
     if (this.isEdit || this.target === 'corporate') return;
@@ -568,12 +589,14 @@ export class CrearClienteModalComponent implements OnInit, OnChanges {
     const clave = claveDocumento(doc);
     if (!clave || clave.length < 5) {
       this.documentoExistente = null;
+      this.clienteDelDocumento = null;
       this.documentoRevisado = '';
       return;
     }
     if (clave === this.documentoRevisado) return;
     this.documentoRevisado = clave;
     this.documentoExistente = null;
+    this.clienteDelDocumento = null;
     this.maestroService.getClientByDocument({ documento: doc }, true).subscribe({
       next: (res: any) => {
         if (claveDocumento(this.formulario.controls['documento'].value) !== clave) return;
@@ -581,6 +604,7 @@ export class CrearClienteModalComponent implements OnInit, OnChanges {
           ? [res.nombres_completos, res.apellidos_completos].map((v: any) => String(v || '').trim()).filter(Boolean).join(' ')
           : '';
         this.documentoExistente = nombre || null;
+        this.clienteDelDocumento = nombre ? res : null;
       },
       error: (err: any) => {
         if (claveDocumento(this.formulario.controls['documento'].value) !== clave) return;
@@ -1564,14 +1588,7 @@ export class CrearClienteModalComponent implements OnInit, OnChanges {
     this.listaService.obtenerFicha(cd).subscribe({
       next: (ficha: any) => {
         if (!ficha) return;
-        if (this.modo === 'inline') {
-          // En la pantalla el formulario sigue abierto: pasa a editar el existente.
-          this.isEdit = true;
-          this.clienteData = ficha;
-          this.cargarArreglos(ficha);
-          this.cargarEnFormulario(ficha);
-        }
-        this.emitirResultado({ cliente: ficha, action: 'existing_found' });
+        this.entregarExistente(ficha);
       },
       error: () => {
         Swal.fire(this.translate.instant('comun.error'), this.translate.instant('ventas.crearClienteModal.calidadNoSePudoAbrir'), 'error');
