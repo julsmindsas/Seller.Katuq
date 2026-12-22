@@ -109,9 +109,11 @@
             <span class="mb-msg__adjunto" *ngIf="textoAdjunto(m) as texto">
               <i class="pi pi-paperclip"></i> {{ texto }}
             </span>
-            <span class="mb-msg__meta" *ngIf="horaDe(m) || autorDe(m)">
+            <span class="mb-msg__meta" *ngIf="horaDe(m) || autorDe(m) || (atencion && m.direccion === 'outbound' && !m.enviadoPor)">
               <time class="mb-msg__hora" *ngIf="horaDe(m) as hora" [attr.datetime]="m.sentAt">{{ hora }}</time>
               <span class="mb-msg__autor" *ngIf="autorDe(m) as autor">· {{ autor }}</span>
+              <!-- Ticket 1311: respuesta automática (sin persona que la envió): el asesor la califica -->
+              <app-opttia-voto *ngIf="atencion && m.direccion === 'outbound' && !m.enviadoPor && m.id" [threadId]="threadId" [mensajeId]="m.id"></app-opttia-voto>
             </span>
             <span class="mb-msg__fallido" *ngIf="m.estado === 'failed'">
               {{ 'notificaciones.meta.notSent' | translate }}
@@ -191,6 +193,7 @@
         *ngIf="atencion && rapidos.length"
         [rapidos]="rapidos"
         [colaId]="hilo?.colaId || null"
+        [threadId]="threadId"
         [texto]="borrador"
         [cliente]="nombreCliente"
         [asesor]="miNombre"
