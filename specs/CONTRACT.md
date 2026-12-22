@@ -16138,3 +16138,12 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 ### 2026-12-22 — KATUQ 1.3.0 y Mensajeros 1.3.0 iOS / 2.3.0 Android
 
 Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel. Revisión de documentos reservada al Super Administrador de la operadora. El comercio configura las ofertas y el pago. Domicilios permite seguimiento y cancelación por grupo. El rutero móvil agrupa dos a cinco entregas de una ciudad con recogida única y aceptación atómica. Publicación directa solicitada por Daniel, sin nueva ronda de pruebas previas.
+
+### 2026-12-22 — D-877: publicar el backend ya no corta el servicio (Daniel con Claude) — EN PRODUCCIÓN (backend 34740f7a)
+
+- **Qué cambia:** en el servidor se publica con `bash scripts/publicar-sin-corte.sh`, no con `pm2 restart katuq-api`. El proceso nuevo arranca y solo cuando ya atiende se apaga el viejo.
+- **Por qué:** cada `pm2 restart` dejaba 12-18 s sin servicio. El relevo existía desde el ticket 1081. La regla de no usarlo era solo para el cambio de base del 1-nov (D-579), cuando no podían convivir dos motores.
+- **Protecciones:** se detiene y sigue el proceso anterior si el código no carga, si hay poca memoria o si cambiaron las dependencias (pide `npm install` y repetir con `--sin-pull`). Hace el relevo entre dos minutos para que las tareas programadas no corran dos veces.
+- **`pm2 restart` queda** para cambios que no toleren dos procesos a la vez y para emergencias.
+- **Comprobado en producción (16:43 UTC):** 700 peticiones durante el relevo (tienda de Baudio y servidor), 0 fallos, respuesta más lenta 2 s.
+- **Siguiente D libre:** D-878.
