@@ -13,7 +13,7 @@ import { DuenoChat } from '../../../../shared/services/messaging/messaging.model
  * resuelve solo — hay que vincularlo a mano.
  */
 
-export type MetaCanal = 'instagram' | 'facebook' | 'tiktok';
+export type MetaCanal = 'instagram' | 'facebook' | 'tiktok' | 'telegram' | 'web';
 
 export type MetaDireccion = 'inbound' | 'outbound';
 
@@ -183,8 +183,20 @@ export interface MetaPerfilContacto {
 }
 
 /** Estado público de la conexión de un canal. */
+/** Una cuenta o página conectada (tickets 1301 y 1700: puede haber varias por canal). */
+export interface MetaCuenta {
+  cuentaId: string;
+  cuentaNombre: string | null;
+  alias: string | null;
+  principal: boolean;
+  estado: MetaEstadoConexion;
+  conectadoEn?: string | null;
+}
+
 export interface MetaConexion {
   estado: MetaEstadoConexion;
+  /** Todas las cuentas conectadas de este canal (Instagram y Facebook). */
+  cuentas?: MetaCuenta[];
   cuentaNombre: string | null;
   cuentaId: string | null;
   conectadoEn: string | null;
@@ -197,6 +209,8 @@ export interface MetaConexiones {
   facebook: MetaConexion;
   /** Solo llega con la bandera `tiktokMensajes` encendida (D-709). */
   tiktok?: MetaConexion;
+  telegram?: MetaConexion;
+  web?: MetaConexion;
 }
 
 /**
@@ -224,4 +238,6 @@ export const META_CANAL_LABEL: Record<MetaCanal, string> = {
   instagram: 'Instagram',
   facebook: 'Facebook',
   tiktok: 'TikTok',
+  telegram: 'Telegram',
+  web: 'Chat web',
 };

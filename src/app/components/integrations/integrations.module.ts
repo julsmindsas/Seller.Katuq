@@ -49,6 +49,7 @@ import { WhatsappKapsoConfigComponent } from './whatsapp-kapso-config/whatsapp-k
 import { WhatsappBotConfigComponent } from './whatsapp-kapso-config/whatsapp-bot-config/whatsapp-bot-config.component';
 
 import { MetaChannelsComponent } from './meta-channels/meta-channels.component';
+import { CanalesExtraComponent } from './meta-channels/canales-extra.component';
 import { MetaOauthReturnComponent } from './meta-channels/meta-oauth-return.component';
 
 // Mensajería (D-437): números del comercio y regreso genérico de conexiones por ventana emergente
@@ -107,6 +108,7 @@ const routes: Routes = [
 @NgModule({
   declarations: [
     MetaChannelsComponent,
+    CanalesExtraComponent,
     MetaOauthReturnComponent,
     MessagingLinesComponent,
     IntegrationConnectReturnComponent,

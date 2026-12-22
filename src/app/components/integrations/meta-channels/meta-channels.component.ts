@@ -58,6 +58,8 @@ export class MetaChannelsComponent implements OnInit, OnDestroy {
   private vigilaCierre?: Subscription;
   /** El código ya volvió de la ventana: lo que sigue es hablar con el servidor, no una cancelación. */
   private recibioRetorno = false;
+  /** La conexión en curso suma una cuenta más al canal (no reemplaza la actual). */
+  private modoAgregar = false;
   /** El `state` firmado que devolvió el servidor para el intento de conexión de TikTok en curso. */
   private stateTiktok: string | null = null;
   /** Camino alterno del retorno de TikTok cuando su página corta el vínculo con la ventana (`window.opener`). */
@@ -217,8 +219,15 @@ export class MetaChannelsComponent implements OnInit, OnDestroy {
    * Abre el diálogo de Meta en una ventana emergente. Al terminar, la página de
    * retorno le envía el código a esta ventana por `postMessage`.
    */
-  conectar(canal: MetaCanal): void {
+  /** Suma otra cuenta o página al canal sin tocar las que ya están conectadas. */
+  agregar(canal: MetaCanal): void {
     if (this.ocupado || !this.esAdministrador) return;
+    this.conectar(canal, true);
+  }
+
+  conectar(canal: MetaCanal, agregando = false): void {
+    if (this.ocupado || !this.esAdministrador) return;
+    this.modoAgregar = agregando;
     this.aviso = null;
     this.avisoTarjeta = null;
 
@@ -360,10 +369,11 @@ export class MetaChannelsComponent implements OnInit, OnDestroy {
           return;
         }
         this.servicio
-          .conectar(canal, code, redirectUri)
+          .conectar(canal, code, redirectUri, this.modoAgregar)
           .pipe(takeUntil(this.destroy$))
           .subscribe((c) => {
             this.ocupado = null;
+            this.modoAgregar = false;
             if (c) {
               this.conexiones = c;
             } else {
@@ -442,6 +452,51 @@ export class MetaChannelsComponent implements OnInit, OnDestroy {
         if (c) this.conexiones = c;
         if (alTerminar) alTerminar();
       });
+  }
+
+  cuentasDe(canal: MetaCanal) {
+    return (this.estadoDe(canal)?.cuentas || []).filter((c) => c.estado !== 'sin_conectar');
+  }
+
+  /** Desconecta una sola cuenta (con confirmación: deja de recibir sus mensajes). */
+  async desconectarCuenta(canal: MetaCanal, cuentaId: string, nombre: string | null): Promise<void> {
+    if (this.ocupado || !this.esAdministrador) return;
+    const r = await Swal.fire({
+      title: this.translate.instant('integrations.canalesExtra.desconectarCuentaTitulo'),
+      text: this.translate.instant('integrations.canalesExtra.desconectarCuentaTexto', { cuenta: nombre || cuentaId }),
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: this.translate.instant('integrations.messagingLines.desconectar'),
+      cancelButtonText: this.translate.instant('comun.cancelar'),
+      confirmButtonColor: '#D64545',
+      reverseButtons: true,
+    });
+    if (!r.isConfirmed) return;
+    this.servicio
+      .desconectarCuenta(canal, cuentaId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((c) => {
+        if (c) this.conexiones = c;
+        else this.aviso = this.translate.instant('integrations.canalesExtra.errorGuardar');
+      });
+  }
+
+  async ponerAlias(canal: MetaCanal, cuentaId: string, actual: string | null): Promise<void> {
+    if (!this.esAdministrador) return;
+    const r = await Swal.fire({
+      title: this.translate.instant('integrations.canalesExtra.aliasTitulo'),
+      input: 'text',
+      inputValue: actual || '',
+      inputAttributes: { maxlength: '40' },
+      showCancelButton: true,
+      confirmButtonText: this.translate.instant('comun.guardar'),
+      cancelButtonText: this.translate.instant('comun.cancelar'),
+    });
+    if (!r.isConfirmed) return;
+    this.servicio
+      .ponerAlias(canal, cuentaId, String(r.value || ''))
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((ok) => (ok ? this.cargar() : (this.aviso = this.translate.instant('integrations.canalesExtra.errorGuardar'))));
   }
 
   async desconectar(canal: MetaCanal): Promise<void> {

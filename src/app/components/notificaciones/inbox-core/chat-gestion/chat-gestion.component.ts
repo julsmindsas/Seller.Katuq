@@ -19,7 +19,7 @@ import { WhatsappInboxService } from '../../whatsapp-inbox/whatsapp-inbox.servic
 })
 export class ChatGestionComponent implements OnChanges {
   @Input() threadId: string | null = null;
-  @Input() canal: 'whatsapp' | 'instagram' | 'facebook' | 'tiktok' = 'whatsapp';
+  @Input() canal: 'whatsapp' | 'instagram' | 'facebook' | 'tiktok' | 'telegram' | 'web' = 'whatsapp';
   @Input() cerrado = false;
   @Input() pospuestoHasta: string | null = null;
   @Input() pospuestoNota = '';

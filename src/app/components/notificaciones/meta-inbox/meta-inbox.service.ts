@@ -177,10 +177,12 @@ export class MetaInboxService extends BaseService {
     canal: MetaCanal,
     code: string,
     redirectUri?: string,
+    agregar = false,
   ): Observable<MetaConexiones | null> {
     const contexto = new HttpContext().set(SIN_AVISO_NEGOCIO, true);
+    const cuerpo: any = agregar ? { code, redirectUri, agregar: true } : { code, redirectUri };
     return this.http
-      .post<any>(`${environment.urlApi}/v1/meta/connections/${canal}`, { code, redirectUri }, { context: contexto })
+      .post<any>(`${environment.urlApi}/v1/meta/connections/${canal}`, cuerpo, { context: contexto })
       .pipe(
         map((r) => (r && r.data ? normalizarConexiones(r.data) : null)),
         catchError((err) => this.alFallarConexion(err, canal)),
@@ -192,6 +194,22 @@ export class MetaInboxService extends BaseService {
    * en vez de quedar en silencio. TikTok queda como siempre (sus 403 vienen también de la bandera
    * `tiktokMensajes`, y el interceptor y la pantalla de canales ya los cuentan).
    */
+  /** Desconecta UNA cuenta de un canal con varias (tickets 1301 y 1700). */
+  desconectarCuenta(canal: MetaCanal, cuentaId: string): Observable<MetaConexiones | null> {
+    return this.delete<any>(`/v1/meta/connections/${canal}?cuentaId=${encodeURIComponent(cuentaId)}`).pipe(
+      map((r) => (r && r.data ? normalizarConexiones(r.data) : null)),
+      catchError(() => of(null)),
+    );
+  }
+
+  /** Nombre corto para reconocer la cuenta («Ventas Bogotá»). */
+  ponerAlias(canal: MetaCanal, cuentaId: string, alias: string): Observable<boolean> {
+    return this.patch<any>(`/v1/meta/connections/${canal}/${encodeURIComponent(cuentaId)}/alias`, { alias }).pipe(
+      map(() => true),
+      catchError(() => of(false)),
+    );
+  }
+
   desconectar(canal: MetaCanal): Observable<MetaConexiones | null> {
     if (canal === 'tiktok') {
       return this.delete<any>(`/v1/meta/connections/${canal}`).pipe(

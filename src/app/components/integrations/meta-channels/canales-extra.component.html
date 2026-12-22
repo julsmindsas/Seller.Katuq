@@ -1,0 +1,153 @@
+<section class="ce" *ngIf="esAdministrador">
+  <div class="mc__aviso" *ngIf="aviso">{{ aviso }}</div>
+
+  <div class="ce__rejilla">
+    <!-- Telegram -->
+    <article class="ce__tarjeta">
+      <header class="ce__fila">
+        <h2 class="ce__titulo">Telegram</h2>
+        <span class="ce__pill" [class.is-ok]="telegram.estado === 'conectado'" [class.is-alerta]="telegram.estado === 'reconectar'">
+          {{ ('integrations.metaChannels.estado' + (telegram.estado === 'conectado' ? 'Conectado' : telegram.estado === 'reconectar' ? 'Reconectar' : 'SinConectar')) | translate }}
+        </span>
+      </header>
+      <p class="ce__texto">{{ 'integrations.canalesExtra.telegramAyuda' | translate }}</p>
+      <p class="ce__texto" *ngIf="telegram.estado === 'conectado'"><strong>{{ telegram.cuentaNombre }}</strong></p>
+      <div *ngIf="telegram.estado !== 'conectado'" class="ce__campo">
+        <label class="ce__label" for="ce-tg-token">{{ 'integrations.canalesExtra.telegramToken' | translate }}</label>
+        <input id="ce-tg-token" class="ce__input" type="password" autocomplete="off" [(ngModel)]="tokenTelegram" [placeholder]="'integrations.canalesExtra.telegramTokenEjemplo' | translate" />
+      </div>
+      <div class="ce__acciones">
+        <button type="button" class="mc__btn mc__btn--primario" *ngIf="telegram.estado !== 'conectado'" [disabled]="ocupado === 'telegram' || !tokenTelegram.trim()" (click)="conectarTelegram()">{{ 'notificaciones.meta.connect' | translate }}</button>
+        <button type="button" class="mc__btn mc__btn--ghost" *ngIf="telegram.estado === 'conectado'" (click)="desconectarTelegram()">{{ 'integrations.messagingLines.desconectar' | translate }}</button>
+      </div>
+    </article>
+
+    <!-- Chat web -->
+    <article class="ce__tarjeta">
+      <header class="ce__fila">
+        <h2 class="ce__titulo">{{ 'integrations.canalesExtra.chatWebTitulo' | translate }}</h2>
+        <span class="ce__pill" [class.is-ok]="chatWeb?.estado === 'conectado'">
+          {{ (chatWeb?.estado === 'conectado' ? 'integrations.canalesExtra.encendido' : 'integrations.canalesExtra.apagado') | translate }}
+        </span>
+      </header>
+      <p class="ce__texto">{{ 'integrations.canalesExtra.chatWebAyuda' | translate }}</p>
+      <div class="ce__campo">
+        <label class="ce__label" for="ce-w-nombre">{{ 'integrations.canalesExtra.chatWebNombre' | translate }}</label>
+        <input id="ce-w-nombre" class="ce__input" maxlength="40" [(ngModel)]="ajustes.nombre" />
+      </div>
+      <div class="ce__campo">
+        <label class="ce__label" for="ce-w-saludo">{{ 'integrations.canalesExtra.chatWebSaludo' | translate }}</label>
+        <input id="ce-w-saludo" class="ce__input" maxlength="240" [(ngModel)]="ajustes.saludo" />
+      </div>
+      <div class="ce__campo ce__campo--fila">
+        <label class="ce__label" for="ce-w-color">{{ 'integrations.canalesExtra.chatWebColor' | translate }}</label>
+        <input id="ce-w-color" class="ce__color" type="color" [(ngModel)]="ajustes.color" />
+        <label class="ce__check"><input type="checkbox" [(ngModel)]="ajustes.pedirContacto" /> {{ 'integrations.canalesExtra.chatWebPedirContacto' | translate }}</label>
+      </div>
+      <div class="ce__campo">
+        <label class="ce__label" for="ce-w-dom">{{ 'integrations.canalesExtra.chatWebDominios' | translate }}</label>
+        <input id="ce-w-dom" class="ce__input" [(ngModel)]="dominiosTexto" placeholder="mitienda.com, www.mitienda.com" />
+        <span class="ce__ayuda">{{ 'integrations.canalesExtra.chatWebDominiosAyuda' | translate }}</span>
+      </div>
+      <div class="ce__acciones">
+        <button type="button" class="mc__btn mc__btn--primario" [disabled]="ocupado === 'web'" (click)="guardarChatWeb()">{{ (chatWeb?.estado === 'conectado' ? 'comun.guardar' : 'integrations.canalesExtra.encender') | translate }}</button>
+        <button type="button" class="mc__btn mc__btn--ghost" *ngIf="chatWeb?.estado === 'conectado'" (click)="apagarChatWeb()">{{ 'integrations.canalesExtra.apagar' | translate }}</button>
+      </div>
+      <div class="ce__codigo" *ngIf="chatWeb?.snippet">
+        <p class="ce__ayuda">{{ 'integrations.canalesExtra.chatWebPegar' | translate }}</p>
+        <code class="ce__snippet">{{ chatWeb?.snippet }}</code>
+        <button type="button" class="mc__link" (click)="copiarSnippet()">{{ (copiado ? 'integrations.canalesExtra.copiado' : 'integrations.canalesExtra.copiar') | translate }}</button>
+      </div>
+    </article>
+  </div>
+
+  <!-- Webhooks de salida -->
+  <article class="ce__tarjeta ce__tarjeta--ancha">
+    <h2 class="ce__titulo">{{ 'integrations.canalesExtra.webhooksTitulo' | translate }}</h2>
+    <p class="ce__texto">{{ 'integrations.canalesExtra.webhooksAyuda' | translate }}</p>
+
+    <div class="ce__secreto" role="status" *ngIf="secretoNuevo">
+      <p class="ce__texto"><strong>{{ 'integrations.canalesExtra.secretoTitulo' | translate }}</strong> {{ 'integrations.canalesExtra.secretoAyuda' | translate }}</p>
+      <code class="ce__snippet">{{ secretoNuevo.secreto }}</code>
+      <button type="button" class="mc__link" (click)="secretoNuevo = null">{{ 'integrations.canalesExtra.secretoGuardado' | translate }}</button>
+    </div>
+
+    <ul class="ce__lista" *ngIf="destinos.length">
+      <li class="ce__item" *ngFor="let d of destinos">
+        <div class="ce__item-datos">
+          <span class="ce__url">{{ d.url }}</span>
+          <span class="ce__ayuda">{{ d.eventos.length }} {{ 'integrations.canalesExtra.eventos' | translate }}<ng-container *ngIf="d.incluirTexto"> · {{ 'integrations.canalesExtra.conTexto' | translate }}</ng-container><ng-container *ngIf="resultadoPrueba[d.id]"> · {{ resultadoPrueba[d.id] }}</ng-container></span>
+        </div>
+        <span class="ce__pill" [class.is-ok]="d.activo && d.ultimoEstado !== 'fallido'" [class.is-alerta]="d.ultimoEstado === 'fallido'">{{ (d.activo ? 'integrations.canalesExtra.activo' : 'integrations.canalesExtra.pausado') | translate }}</span>
+        <button type="button" class="mc__link" (click)="probarWebhook(d)">{{ 'integrations.canalesExtra.probar' | translate }}</button>
+        <button type="button" class="mc__link" (click)="alternarWebhook(d)">{{ (d.activo ? 'integrations.canalesExtra.pausar' : 'integrations.canalesExtra.reanudar') | translate }}</button>
+        <button type="button" class="mc__link mc__link--peligro" (click)="borrarWebhook(d)">{{ 'comun.eliminar' | translate }}</button>
+      </li>
+    </ul>
+
+    <div class="ce__nuevo" *ngIf="!tieneDestinoLleno">
+      <div class="ce__campo">
+        <label class="ce__label" for="ce-wh-url">{{ 'integrations.canalesExtra.webhookUrl' | translate }}</label>
+        <input id="ce-wh-url" class="ce__input" type="url" placeholder="https://" [(ngModel)]="nuevo.url" />
+      </div>
+      <div class="ce__eventos">
+        <label class="ce__check" *ngFor="let e of eventosDisponibles"><input type="checkbox" [(ngModel)]="nuevo.eventos[e]" /> {{ nombreEvento(e) }}</label>
+      </div>
+      <label class="ce__check"><input type="checkbox" [(ngModel)]="nuevo.incluirTexto" /> {{ 'integrations.canalesExtra.incluirTexto' | translate }}</label>
+      <div class="ce__acciones">
+        <button type="button" class="mc__btn mc__btn--primario" [disabled]="ocupado === 'webhook' || !nuevo.url.trim()" (click)="crearWebhook()">{{ 'integrations.canalesExtra.webhookAgregar' | translate }}</button>
+      </div>
+    </div>
+
+    <table class="ce__tabla" *ngIf="entregas.length">
+      <caption class="ce__label">{{ 'integrations.canalesExtra.ultimasEntregas' | translate }}</caption>
+      <thead><tr><th>{{ 'integrations.canalesExtra.colEvento' | translate }}</th><th>{{ 'integrations.canalesExtra.colEstado' | translate }}</th><th>{{ 'integrations.canalesExtra.colIntentos' | translate }}</th><th>{{ 'integrations.canalesExtra.colCuando' | translate }}</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let x of entregas | slice:0:8">
+          <td>{{ x.evento }}</td>
+          <td>{{ ('integrations.canalesExtra.entrega.' + x.estado) | translate }}<ng-container *ngIf="x.status"> ({{ x.status }})</ng-container></td>
+          <td>{{ x.intentos }}</td>
+          <td>{{ x.creadoEn | date:'short' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </article>
+
+  <!-- Salud de los canales -->
+  <article class="ce__tarjeta ce__tarjeta--ancha" *ngIf="salud.length">
+    <h2 class="ce__titulo">{{ 'integrations.canalesExtra.saludTitulo' | translate }}</h2>
+    <table class="ce__tabla">
+      <thead><tr><th>{{ 'integrations.canalesExtra.colCanal' | translate }}</th><th>{{ 'integrations.canalesExtra.colUltimo' | translate }}</th><th>{{ 'integrations.canalesExtra.colRecibidos' | translate }}</th><th>{{ 'integrations.canalesExtra.colPendientes' | translate }}</th><th>{{ 'integrations.canalesExtra.colFallidos' | translate }}</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let s of salud">
+          <td>{{ nombreProveedor(s.provider) }}</td>
+          <td>{{ s.ultimoEvento | date:'short' }}</td>
+          <td>{{ s.recibidos24h }}</td>
+          <td>{{ s.pendientes }}</td>
+          <td [class.ce__mal]="s.fallidos24h > 0">{{ s.fallidos24h }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </article>
+
+  <!-- Costo y consumo de las líneas de WhatsApp -->
+  <article class="ce__tarjeta ce__tarjeta--ancha" *ngIf="costos && costos.lineas.length">
+    <h2 class="ce__titulo">{{ 'integrations.canalesExtra.lineasTitulo' | translate }}</h2>
+    <p class="ce__texto">{{ 'integrations.canalesExtra.lineasResumen' | translate: { incluidas: costos.resumen.incluidas, conectadas: costos.resumen.lineasConectadas, adicionales: costos.resumen.adicionales } }}
+      <ng-container *ngIf="costos.resumen.porDefinir"> {{ 'integrations.canalesExtra.lineasPorDefinir' | translate }}</ng-container>
+      <ng-container *ngIf="!costos.resumen.porDefinir && costos.resumen.costoMensualEstimadoCOP !== null"> {{ 'integrations.canalesExtra.lineasCosto' | translate: { valor: (costos.resumen.costoMensualEstimadoCOP | number:'1.0-0') } }}</ng-container>
+    </p>
+    <table class="ce__tabla">
+      <thead><tr><th>{{ 'integrations.canalesExtra.colLinea' | translate }}</th><th>{{ 'integrations.canalesExtra.colEstado' | translate }}</th><th>{{ 'integrations.canalesExtra.colCostoMes' | translate }}</th><th>{{ 'integrations.canalesExtra.colChats30' | translate }}</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let l of costos.lineas">
+          <td>{{ l.nombre }}</td>
+          <td>{{ (l.estado === 'connected' ? (l.adicional ? 'integrations.canalesExtra.adicional' : 'integrations.canalesExtra.incluida') : 'integrations.canalesExtra.desconectada') | translate }}</td>
+          <td>{{ l.costoMensualCOP === null ? '—' : (l.costoMensualCOP | number:'1.0-0') }}</td>
+          <td>{{ l.chatsActivos30d }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="ce__ayuda">{{ 'integrations.canalesExtra.lineasNota' | translate }}</p>
+  </article>
+</section>

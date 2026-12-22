@@ -6,7 +6,7 @@ import { environment } from '../../../../environments/environment';
 import { CompanyFeaturesService } from '../company-features.service';
 
 /** Canales que viajan por el canal en vivo. */
-export type CanalEnVivo = 'whatsapp' | 'instagram' | 'facebook' | 'tiktok';
+export type CanalEnVivo = 'whatsapp' | 'instagram' | 'facebook' | 'tiktok' | 'telegram' | 'web';
 
 /**
  * Qué cambió en el chat, según el servidor (v1):
@@ -57,7 +57,7 @@ export const RUTA_EN_VIVO = '/v1/messaging/en-vivo';
 /** Con el canal en vivo conectado, las pantallas sondean solo de respaldo, como mucho cada 30 s. */
 export const SONDEO_RESPALDO_MS = 30000;
 
-const CANALES: ReadonlySet<string> = new Set(['whatsapp', 'instagram', 'facebook', 'tiktok']);
+const CANALES: ReadonlySet<string> = new Set(['whatsapp', 'instagram', 'facebook', 'tiktok', 'telegram', 'web']);
 const MOTIVOS: ReadonlySet<string> = new Set(['entrante', 'saliente', 'dueno', 'estado', 'leido', 'etiquetas', 'nota']);
 
 /** Espera creciente: 1 s, 2 s, 4 s… con tope de 30 s. */
