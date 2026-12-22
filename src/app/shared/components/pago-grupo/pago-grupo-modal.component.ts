@@ -41,10 +41,12 @@ export interface OpcionesPagoGrupo {
  * servidor, pero el servidor lo vuelve a calcular y valida; nada se escribe hasta que la persona confirma.
  * Cada pedido queda en «Pago en revisión» y Tesorería decide el pago completo en un paso.
  */
+import { CopMonedaPipe } from '../../pipes/cop-moneda.pipe';
+
 @Component({
   selector: 'app-pago-grupo-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslateModule, CopMonedaPipe],
   templateUrl: './pago-grupo-modal.component.html',
   styleUrls: ['./pago-grupo-modal.component.scss'],
 })

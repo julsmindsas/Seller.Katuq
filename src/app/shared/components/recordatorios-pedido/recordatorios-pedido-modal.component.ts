@@ -10,10 +10,12 @@ import { EventoRecordatorio } from '../../services/cartera/cartera.models';
  * (`GET /v1/treasury/cobro/recordatorio/historial?orderId=`): cuándo se le recordó el pago al cliente, por qué canal,
  * quién lo envió y si salió o falló. Para enviar uno nuevo se usa «Recordar pago» de Cartera o de «Sin pago».
  */
+import { CopMonedaPipe } from '../../pipes/cop-moneda.pipe';
+
 @Component({
   selector: 'app-recordatorios-pedido-modal',
   standalone: true,
-  imports: [CommonModule, TranslateModule],
+  imports: [CommonModule, TranslateModule, CopMonedaPipe],
   template: `
     <div class="modal-header">
       <h5 class="modal-title"><i class="pi pi-send me-2" aria-hidden="true"></i>{{ 'cartera.recordatorio.pedidoTitulo' | translate }}<span class="rp-pedido" *ngIf="nroPedido"> · {{ nroPedido }}</span></h5>
@@ -32,7 +34,7 @@ import { EventoRecordatorio } from '../../services/cartera/cartera.models';
           <span class="rp-chip" [ngClass]="e.resultado === 'enviado' ? 'rp-chip-ok' : 'rp-chip-mal'">{{ (e.resultado === 'enviado' ? 'cartera.recordatorio.estado_enviado' : 'cartera.recordatorio.estado_fallido') | translate }}</span>
           <span class="rp-dato"><strong>{{ e.fecha | date:'dd/MM/yyyy HH:mm' }}</strong> · {{ (e.canal === 'whatsapp' ? 'cartera.recordatorio.canalWhatsapp' : 'cartera.recordatorio.canalCorreo') | translate }}</span>
           <span class="rp-sub">{{ e.por }}<ng-container *ngIf="e.destino"> · {{ e.destino }}</ng-container></span>
-          <span class="rp-monto">{{ e.saldo | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+          <span class="rp-monto">{{ e.saldo | copMoneda }}</span>
         </li>
       </ul>
     </div>

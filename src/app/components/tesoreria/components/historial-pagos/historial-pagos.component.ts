@@ -108,12 +108,15 @@ export class HistorialPagosComponent implements OnChanges, OnDestroy {
         this.siigoTrabajando = null;
         if (!r?.enviable) { Swal.fire({ icon: 'info', title: this.tr('noSaldria'), text: r?.mensaje || '' }); return; }
         const rc = r.recibo || {};
-        const lineas = (rc.items || []).map((i: any) => `<li>${this.esc(i.description || i.due?.prefix || '')} ${this.esc(String(i.value ?? i.due?.quote ?? ''))}</li>`).join('');
+        const cop = (v: any) => Number(v || 0).toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+        const fecha = rc.date ? String(rc.date).split('-').reverse().join('/') : '';
+        const nombre = (i: any) => i.description || (i.due ? this.tr('factura', { numero: `${i.due.prefix || ''}${i.due.prefix ? '-' : ''}${i.due.consecutive || ''}` }) : '');
+        const lineas = (rc.items || []).map((i: any) => `<li class="d-flex justify-content-between gap-3"><span>${this.esc(nombre(i))}</span><strong>${this.esc(cop(i.value))}</strong></li>`).join('');
         Swal.fire({
           icon: 'info', title: this.tr('vistaPrevia'), width: 560,
-          html: `<div class="text-start"><div><strong>${this.tr('fecha')}:</strong> ${this.esc(rc.date || '')}</div>` +
-            `<div><strong>${this.tr('formaPago')}:</strong> ${this.esc(String(rc.payment?.id ?? ''))} · ${this.esc(String(rc.payment?.value ?? ''))}</div>` +
-            `<ul class="mt-2 mb-0">${lineas}</ul><div class="text-muted mt-2">${this.esc(rc.observations || '')}</div></div>`,
+          html: `<div class="text-start"><div><strong>${this.tr('fecha')}:</strong> ${this.esc(fecha)}</div>` +
+            `<div><strong>${this.tr('recibido')}:</strong> ${this.esc(cop(rc.payment?.value))}</div>` +
+            `<ul class="mt-2 mb-0 list-unstyled">${lineas}</ul><div class="text-muted mt-2">${this.esc(rc.observations || '')}</div></div>`,
         });
       },
       error: (err) => { this.siigoTrabajando = null; this.reciboError(err); },
