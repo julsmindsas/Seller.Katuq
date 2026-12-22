@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import Swal from 'sweetalert2';
-import { mensajeDeError } from './suscripcion-pedido.component';
+import { fechaCorta, mensajeDeError } from './suscripcion-pedido.component';
 import { EstadoSuscripcion, Suscripcion, SuscripcionesService } from './suscripciones.service';
 
 /**
@@ -16,6 +16,7 @@ import { EstadoSuscripcion, Suscripcion, SuscripcionesService } from './suscripc
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SuscripcionesListaComponent implements OnInit {
+  fecha = fechaCorta;
   readonly filtros: { id: EstadoSuscripcion | ''; texto: string }[] = [
     { id: '', texto: 'Todas' },
     { id: 'activa', texto: 'Activas' },
@@ -60,6 +61,7 @@ export class SuscripcionesListaComponent implements OnInit {
     this.cargar();
   }
 
+  pendientesTexto(s: Suscripcion): string { return this.pendientes(s).map(fechaCorta).join(', '); }
   viva(s: Suscripcion): boolean { return s.estado === 'activa' || s.estado === 'pausada'; }
   pendientes(s: Suscripcion): string[] { return (s.fechas || []).filter(f => !(s.cerradas || []).includes(f)); }
   pesos(n: number): string { return '$' + (Number(n) || 0).toLocaleString('es-CO'); }

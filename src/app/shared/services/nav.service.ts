@@ -14,6 +14,7 @@ import { dropshippingHabilitadoEnLaSesion } from "./dropshipping-settings.servic
 import { npsDisponible } from "./nps/nps.service";
 import { esFamiliaAdministrador, esRolSupervisor, esSuperAdministrador } from "../utils/roles";
 import { canalesFuturosVisibles } from "../data/future-message-channels";
+import { cambioSesionAgencia$, leerSesionAgencia } from "./interceptor/agencia-sesion";
 
 // Menu
 export interface Menu {
@@ -257,6 +258,7 @@ export class NavService implements OnDestroy {
     });
     this.ALLMENUITEMS = this.utils.deepClone(this.MENUITEMS);
     this.filterMenuItemsByAuthorization();
+    cambioSesionAgencia$.subscribe(() => this.filterMenuItemsByAuthorization());
 
     // No se consulta plataforma en sesiones comerciales. Al cambiar de empresa, descartar la respuesta anterior.
     if (platform) this.securityService.companyInformation$.pipe(
@@ -447,6 +449,12 @@ export class NavService implements OnDestroy {
     const menuDeComercio = this.calcularMenu(false);
     const enModoKatuq = this.enModoKatuq();
     this.MENUITEMS = enModoKatuq ? this.menuDePlataforma() : menuDeComercio;
+    // Modo agencia (ticket 1253): la agencia solo trabaja en «Sitio web»; el servidor ya bloquea el resto, aquí no se le muestra.
+    if (!enModoKatuq && leerSesionAgencia()) {
+      this.MENUITEMS = menuDeComercio
+        .filter((m) => m.id === "sitio-web")
+        .map((m) => ({ ...m, children: (m.children || []).filter((h) => String(h.path || "").startsWith("sitios")) }));
+    }
     if (this.modoKatuq$.getValue() !== enModoKatuq) this.modoKatuq$.next(enModoKatuq);
     this.items.next(this.MENUITEMS);
   }

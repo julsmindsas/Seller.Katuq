@@ -34,8 +34,8 @@
       <div class="sus-tarjeta__texto">{{ s.cliente }}</div>
       <div class="sus-tarjeta__texto">{{ nombres[s.frecuencia] || s.frecuencia }} · {{ pesos(s.valorPorEntrega) }} por entrega</div>
       <ul class="sus-tarjeta__lineas"><li *ngFor="let l of s.lineas | slice:0:3">{{ l.cantidad }} × {{ l.titulo }}</li></ul>
-      <div class="sus-tarjeta__texto" *ngIf="viva(s) && s.proxima">Próxima entrega: <strong>{{ s.proxima }}</strong></div>
-      <div class="sus-tarjeta__texto">Entregas: {{ (s.cerradas || []).length }} de {{ (s.fechas || []).length }}<ng-container *ngIf="viva(s) && pendientes(s).length"> · faltan {{ pendientes(s).join(', ') }}</ng-container></div>
+      <div class="sus-tarjeta__texto" *ngIf="viva(s) && s.proxima">Próxima entrega: <strong>{{ fecha(s.proxima) }}</strong></div>
+      <div class="sus-tarjeta__texto">Entregas: {{ (s.cerradas || []).length }} de {{ (s.fechas || []).length }}<ng-container *ngIf="viva(s) && pendientes(s).length"> · faltan {{ pendientesTexto(s) }}</ng-container></div>
       <div class="cfg-aviso sus-alerta" *ngFor="let a of (s.alertas || []) | slice:-2">{{ a.mensaje }}</div>
       <div class="sus-tarjeta__acciones" *ngIf="viva(s)">
         <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="s.estado === 'activa'" [disabled]="ocupada === s.id" (click)="accion(s, 'pause')">Pausar</button>

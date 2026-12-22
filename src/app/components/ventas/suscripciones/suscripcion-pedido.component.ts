@@ -17,6 +17,14 @@ export function mensajeDeError(e: any, porDefecto: string): { codigo: string; me
  * cuándo (o cuántas entregas, o las fechas exactas); la vista previa trae las fechas y el valor de cada entrega que calcula el
  * servidor. Nada se calcula aquí. Clases con prefijo `sus-` (ninguna lleva «p-»: AGENTS.md, trampas de CSS global).
  */
+/** «2027-03-17» → «17 mar 2027» (sin pasar por Date: evita correr el día por la zona horaria). */
+export function fechaCorta(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+  if (!m) return String(iso || "");
+  const meses = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  return `${parseInt(m[3], 10)} ${meses[parseInt(m[2], 10) - 1]} ${m[1]}`;
+}
+
 @Component({
   selector: 'app-suscripcion-pedido',
   templateUrl: './suscripcion-pedido.component.html',
@@ -24,6 +32,7 @@ export function mensajeDeError(e: any, porDefecto: string): { codigo: string; me
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SuscripcionPedidoComponent {
+  fecha = fechaCorta;
   /** El pedido de la fila (solo se lee su id y su número). */
   @Input() pedido: any = null;
 
