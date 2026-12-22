@@ -420,6 +420,8 @@ $rl-err: #D64545;
   gap: 8px;
 }
 
+.rol-permisos-alis + .rol-permisos-alis { margin-top: 18px; }
+
 .rol-permiso {
   display: flex;
   gap: 10px;
@@ -428,6 +430,7 @@ $rl-err: #D64545;
   cursor: pointer;
 
   input {
+    flex: none;
     width: 18px;
     height: 18px;
     accent-color: $cfg-accent;
