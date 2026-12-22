@@ -38,9 +38,9 @@
       <p class="cc-ayuda">{{ 'cobro.params.escalonesAyuda' | translate }}</p>
       <div class="cc-campos" *ngFor="let e of ESCALONES">
         <label class="cc-campo"><span class="cc-etiqueta">{{ e }} · {{ 'cobro.params.precioUsd' | translate }}</span>
-          <input type="number" min="0" step="0.01" [(ngModel)]="escalones[e].priceUSD" /></label>
+          <input type="number" min="0" step="0.01" [(ngModel)]="escalones[e].priceUSD" [placeholder]="HOY[e].usd" /></label>
         <label class="cc-campo"><span class="cc-etiqueta">{{ e }} · {{ 'cobro.params.topeVentas' | translate }}</span>
-          <input type="number" min="0" [(ngModel)]="escalones[e].maxSalesCOP" /></label>
+          <input type="number" min="0" [(ngModel)]="escalones[e].maxSalesCOP" [placeholder]="HOY[e].tope" /></label>
       </div>
     </section>
 
