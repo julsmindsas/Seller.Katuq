@@ -1762,7 +1762,7 @@
             <div class="campo">
               <label>Productos del live</label>
               <div class="repetible" *ngFor="let p of b.datos.productos; let i = index">
-                <strong>{{ nombreLive[p.productoId] || "Producto del live" }}</strong>
+                <strong>{{ nombreLive[p.productoId] || "Producto del live" }}<small *ngIf="precioNormalLive[p.productoId]"> · precio normal {{ moneda(precioNormalLive[p.productoId]) }}</small></strong>
                 <div class="campo-doble">
                   <div class="campo">
                     <label>Precio del live ($)</label>
@@ -1780,7 +1780,7 @@
                 <button class="btn-fantasma btn-fantasma--sm" (click)="buscarProductoLive()" [disabled]="buscandoLive">{{ buscandoLive ? 'Buscando…' : 'Buscar' }}</button>
               </div>
               <div class="resultados-inline" *ngIf="resultadosLive.length">
-                <button *ngFor="let r of resultadosLive" (click)="agregarProductoLive(b, r)">{{ r.titulo }}</button>
+                <button *ngFor="let r of resultadosLive" (click)="agregarProductoLive(b, r)">{{ r.titulo }}<small *ngIf="r.precio"> · {{ moneda(r.precio) }}</small></button>
               </div>
             </div>
             <p class="nota">
@@ -3304,7 +3304,7 @@
             <svg class="acordeon__flecha" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
           </button>
           <div class="acordeon__cuerpo" *ngIf="estiloAbierto === 'tema-modo'">
-            <app-presentacion-sitio [sitioId]="id" (antes)="antesDeCambiarEnElServidor($event)" (cambio)="recargarTrasCambioDelServidor($event)"></app-presentacion-sitio>
+            <app-presentacion-sitio [sitioId]="id" (antes)="antesDeCambiarEnElServidor($event)" (cambio)="recargarTrasCambioDelServidor($event)" (deshacible)="recargarTrasCambioDelServidor($event.mensaje, $event.borradorId)"></app-presentacion-sitio>
           </div>
         </div>
 
@@ -4505,6 +4505,7 @@
               <option value="boton">El texto del botón de la portada</option>
             </select>
             <small>Una sola cosa a la vez. La versión A es lo que dice hoy tu página; la B es el texto de abajo. La mitad de los visitantes ve cada una.</small>
+            <small class="error-campo" *ngIf="contenido.ab?.variable && abSinPortada" role="alert">Tu página no tiene la sección «Portada», que es lo que se compara: la versión B nunca se vería. Agrégala en Secciones antes de encender la prueba.</small>
           </div>
           <div class="campo" *ngIf="contenido.ab?.variable">
             <label>Texto de la versión B</label>

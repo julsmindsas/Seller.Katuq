@@ -19,6 +19,7 @@ export interface LeadLanding {
   asignadoEn: string | null;
   landingId: string;
   landingSlug: string;
+  landingNombre?: string;
   campana: { utm_source?: string; utm_medium?: string; utm_campaign?: string } | null;
   consentimiento: { aceptado: boolean; fecha: string | null; version: string } | null;
   fecha: string;

@@ -69,7 +69,7 @@
       <div class="ll-lead__cabeza">
         <div class="ll-lead__quien">
           <h2 class="ll-lead__nombre">{{ l.nombre }}</h2>
-          <span class="ll-meta" *ngIf="l.fecha">{{ fecha(l.fecha) }}<ng-container *ngIf="l.landingSlug"> · {{ l.landingSlug }}</ng-container></span>
+          <span class="ll-meta" *ngIf="l.fecha">{{ fecha(l.fecha) }}<ng-container *ngIf="l.landingNombre || l.landingSlug"> · {{ l.landingNombre || l.landingSlug }}</ng-container></span>
         </div>
         <span class="cfg-pill" [ngClass]="CLASE_ESTADO[l.estado]">{{ 'sitiosLeads.estado.' + l.estado | translate }}</span>
       </div>

@@ -464,6 +464,16 @@
           <small class="slug-marca" *ngIf="!esPrimerSitio">¿Es otra página de tu misma marca? Mejor créala dentro de tu sitio (Editar sitio → Páginas) para que todo quede en una sola dirección.</small>
         </div>
 
+        <!-- Tipo de landing: se elige aquí al crearla (también se puede cambiar en el editor, pestaña Pauta). -->
+        <div class="campo" *ngIf="tipoElegido === 'landing' && landingTiposLista.length">
+          <label for="tipo-landing">Tipo de landing (opcional)</label>
+          <select id="tipo-landing" [(ngModel)]="landingTipoElegido" name="tipo-landing">
+            <option value="">Una página normal, sin tipo</option>
+            <option *ngFor="let t of landingTiposLista" [value]="t.id">{{ t.nombre }}</option>
+          </select>
+          <small>{{ pistaLandingTipo || 'Reserva, mayoristas, venta en vivo, referidos, reseñas… arma las secciones listas para llenar.' }}</small>
+        </div>
+
         <!-- El objetivo ya quedó decidido con la intención del paso 1: no se
              vuelve a preguntar. -->
 

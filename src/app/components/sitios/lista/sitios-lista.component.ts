@@ -613,7 +613,20 @@ export class SitiosListaComponent implements OnInit, OnDestroy {
 
   // ── Asistente ──────────────────────────────────────────────────────────────
 
+  /** Tipos de landing (reserva, mayoristas, en vivo…) para elegirlos al crear la página, sin ir a buscarlos en el editor. */
+  landingTiposLista: { id: string; nombre: string; pista: string }[] = [];
+  landingTipoElegido = "";
+
+  get pistaLandingTipo(): string {
+    const t = this.landingTiposLista.find((x) => x.id === this.landingTipoElegido);
+    return t ? t.pista : "";
+  }
+
   abrirAsistente(): void {
+    this.landingTipoElegido = "";
+    if (!this.landingTiposLista.length) {
+      this.service.landingTipos().subscribe({ next: (r) => (this.landingTiposLista = (r && r.data) || []), error: () => {} });
+    }
     this.mostrandoAsistente = true;
     this.paso = "tipo";
     this.plantillaElegida = null;
@@ -967,7 +980,16 @@ export class SitiosListaComponent implements OnInit, OnDestroy {
             return;
           }
           this.mostrandoAsistente = false;
-          this.router.navigate(["/sitios/editor", data.id]);
+          const ir = () => this.router.navigate(["/sitios/editor", data.id]);
+          // Si eligió un tipo de landing, se arma sobre la página recién creada (nace vacía de tipo: no pisa nada).
+          if (this.tipoElegido === "landing" && this.landingTipoElegido) {
+            this.service.landingAplicarTipo(data.id, this.landingTipoElegido, true).subscribe({
+              next: () => ir(),
+              error: () => { this.toastr.warning("Creamos la página, pero no pudimos armar el tipo de landing. Puedes elegirlo en Pauta."); ir(); },
+            });
+            return;
+          }
+          ir();
         },
         error: (e) => {
           this.creando = false;
