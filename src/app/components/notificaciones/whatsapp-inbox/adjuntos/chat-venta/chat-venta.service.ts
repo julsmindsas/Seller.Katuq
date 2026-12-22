@@ -54,7 +54,7 @@ export class ChatVentaService extends BaseService {
   }
   buscar(termino: string): Observable<ProductoBusqueda[]> {
     const params = new HttpParams().set('q', termino).set('searchBy', 'all').set('limit', '8');
-    return this.http.get<any>(`${environment.urlApi}/productos/search/quick`, { params }).pipe(
+    return this.http.get<any>(`${environment.urlApi}/v1/productos/search/quick`, { params }).pipe(
       map((r) =>
         (r?.products || []).map((p: any) => ({
           cd: p.cd || p.id,
