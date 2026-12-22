@@ -1,0 +1,15 @@
+@import '../../tesoreria-shared';
+// Ticket 1458. Nombres de clase sin la secuencia "p-" (trampa de CSS global).
+@include config-pagina;
+@include tk-modal-canon;
+.rs-ayuda { font-size: 13px; color: $cfg-muted; margin: 0 0 0.75rem; letter-spacing: normal; }
+.rs-seccion { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: $cfg-ink; font-weight: 800; margin: 1.3rem 0 0.4rem; padding-top: 1rem; border-top: 1px solid $cfg-line-soft; }
+.rs-estado { padding: 0.6rem 0.8rem; border-radius: 11px; background: $cfg-info-soft; color: $cfg-info; font-size: 13px; font-weight: 600; &.rs-err { background: $cfg-err-soft; color: $cfg-err; } }
+.rs-forma { display: grid; grid-template-columns: 1fr 9rem auto auto; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; }
+.rs-check { font-size: 13px; color: $cfg-body; display: flex; gap: 0.4rem; align-items: center; letter-spacing: normal; input { accent-color: #5F3FE0; } }
+.rs-quitar, .rs-enlace { background: none; border: 0; color: #5F3FE0; font-weight: 600; font-size: 13px; letter-spacing: normal; cursor: pointer; &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; } }
+.rs-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.8rem; }
+.rs-chip { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; background: #EFEBFF; color: #5F3FE0; font-size: 12px; font-weight: 700; letter-spacing: normal; &.rs-ok { background: #e3f6ec; color: #11713f; } &.rs-mal { background: #fdf6dc; color: #8a5a10; } }
+.rs-barra { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.6rem 0; }
+.rs-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; li { display: flex; gap: 0.6rem; align-items: center; font-size: 13px; color: $cfg-body; padding: 0.45rem 0.7rem; border: 1px solid $cfg-chip-border; border-radius: 11px; background: #fff; letter-spacing: normal; } }
+@media (max-width: 600px) { .rs-forma { grid-template-columns: 1fr 1fr; } }

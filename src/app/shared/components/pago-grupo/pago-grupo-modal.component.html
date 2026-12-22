@@ -149,8 +149,15 @@
           <div class="pgv-dato-val">{{ sinRepartir | currency:'COP':'symbol-narrow':'1.0-0' }}</div>
         </div>
       </div>
-      <div class="pgv-aviso pgv-aviso-alerta" role="status" *ngIf="sobrante > 0">
+      <div class="pgv-aviso pgv-aviso-alerta" role="status" *ngIf="sobrante > 0 && !permiteSaldoAFavor">
         {{ 'tesoreria.pagoGrupo.sobra' | translate:{ valor: (sobrante | currency:'COP':'symbol-narrow':'1.0-0') } }}
+      </div>
+      <label class="pgv-saldo-favor" for="pgv-saldo-favor" *ngIf="permiteSaldoAFavor">
+        <input id="pgv-saldo-favor" type="checkbox" [(ngModel)]="saldoAFavor">
+        <span>{{ 'tesoreria.pagoGrupo.guardarSaldoAFavor' | translate:{ valor: (sobrante | currency:'COP':'symbol-narrow':'1.0-0') } }}</span>
+      </label>
+      <div class="pgv-aviso pgv-aviso-alerta" role="status" *ngIf="vista?.saldoAFavorDisponible">
+        {{ 'tesoreria.pagoGrupo.saldoAFavorActual' | translate:{ valor: (vista?.saldoAFavorDisponible | currency:'COP':'symbol-narrow':'1.0-0') } }}
       </div>
       <div class="pgv-aviso pgv-aviso-alerta" role="status" *ngIf="sobrante === 0 && sinRepartir > 0 && valor > 0">
         {{ 'tesoreria.pagoGrupo.faltaRepartir' | translate:{ valor: (sinRepartir | currency:'COP':'symbol-narrow':'1.0-0') } }}

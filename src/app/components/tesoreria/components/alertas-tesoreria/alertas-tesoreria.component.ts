@@ -247,6 +247,43 @@ export class AlertasTesoreriaComponent implements OnChanges, OnDestroy {
     });
   }
 
+  /** Ticket 1453: el aviso de pago de más trae la opción de pasar lo que sobró a saldo a favor del cliente (mismo anticipo de siempre). */
+  puedePasarASaldoAFavor(g: AlertGroup): boolean {
+    return g?.alertType === 'sobrepago' && !g?.resolved && !!g?.pedidos?.length;
+  }
+
+  pasarASaldoAFavor(grupo: AlertGroup): void {
+    const pedidos = (grupo?.pedidos || []).filter((p) => !!p.orderId);
+    if (!pedidos.length) return;
+    Swal.fire({
+      icon: 'question',
+      title: this.translate.instant('tesoreria.alertasTesoreria.saldoAFavorTitulo'),
+      text: this.translate.instant('tesoreria.alertasTesoreria.saldoAFavorTexto', { pedidos: pedidos.length }),
+      showCancelButton: true,
+      confirmButtonText: this.translate.instant('tesoreria.alertasTesoreria.saldoAFavorConfirmar'),
+      cancelButtonText: this.translate.instant('comun.cancelar'),
+      confirmButtonColor: '#5F3FE0',
+      cancelButtonColor: '#8f8bab',
+    }).then((result) => {
+      if (!result.isConfirmed) return;
+      this.resolviendo = grupo.key;
+      forkJoin(pedidos.map((p) => this.treasury.sobranteASaldoAFavor(p.orderId)))
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: () => {
+            this.resolviendo = null;
+            this.toastr.success(this.translate.instant('tesoreria.alertasTesoreria.saldoAFavorListo'));
+            this.load();
+            this.changed.emit();
+          },
+          error: (err) => {
+            this.resolviendo = null;
+            Swal.fire({ icon: 'error', title: this.translate.instant('tesoreria.alertasTesoreria.saldoAFavorError'), text: err?.error?.message || this.translate.instant('tesoreria.alertasTesoreria.intentaloDeNuevo') });
+          },
+        });
+    });
+  }
+
   trackByGrupo(_index: number, grupo: AlertGroup): string {
     return grupo?.key || `grupo-${_index}`;
   }

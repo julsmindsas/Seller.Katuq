@@ -1,0 +1,70 @@
+<div class="modal-header">
+  <h5 class="modal-title"><i class="pi pi-send me-2" aria-hidden="true"></i>{{ 'tesoreria.recibosSiigo.titulo' | translate }}</h5>
+  <button type="button" class="btn-close" [attr.aria-label]="'comun.cerrar' | translate" (click)="activeModal.dismiss()"></button>
+</div>
+<div class="modal-body">
+  <div class="rs-estado" *ngIf="cargando" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i> {{ 'comun.cargando' | translate }}</div>
+  <div class="rs-estado rs-err" *ngIf="errorCarga" role="alert">{{ 'tesoreria.recibosSiigo.noSePudoCargar' | translate }}</div>
+
+  <ng-container *ngIf="!cargando && !errorCarga">
+    <p class="rs-ayuda">{{ 'tesoreria.recibosSiigo.ayuda' | translate }}</p>
+
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label" for="rs-modo">{{ 'tesoreria.recibosSiigo.modo' | translate }}</label>
+        <select id="rs-modo" class="form-select" [(ngModel)]="modo">
+          <option value="apagado">{{ 'tesoreria.recibosSiigo.modoApagado' | translate }}</option>
+          <option value="manual">{{ 'tesoreria.recibosSiigo.modoManual' | translate }}</option>
+          <option value="lote">{{ 'tesoreria.recibosSiigo.modoLote' | translate }}</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="rs-desde">{{ 'tesoreria.recibosSiigo.desde' | translate }}</label>
+        <input id="rs-desde" type="date" class="form-control" [(ngModel)]="desdeFecha">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="rs-doc">{{ 'tesoreria.recibosSiigo.tipoDocumento' | translate }}</label>
+        <input id="rs-doc" type="number" min="1" class="form-control" [(ngModel)]="tipoDocumentoId" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="rs-seccion">{{ 'tesoreria.recibosSiigo.formasTitulo' | translate }}</div>
+    <p class="rs-ayuda">{{ 'tesoreria.recibosSiigo.formasAyuda' | translate }}</p>
+    <div class="rs-forma" *ngFor="let f of filas; let i = index; trackBy: trackPorIndice">
+      <input type="text" class="form-control" [attr.aria-label]="'tesoreria.recibosSiigo.formaKatuq' | translate" [placeholder]="'tesoreria.recibosSiigo.formaKatuq' | translate" [(ngModel)]="f.forma" maxlength="60" autocomplete="off">
+      <input type="number" min="1" class="form-control" [attr.aria-label]="'tesoreria.recibosSiigo.formaSiigo' | translate" [placeholder]="'tesoreria.recibosSiigo.formaSiigo' | translate" [(ngModel)]="f.paymentTypeId" [disabled]="f.noEnviar" autocomplete="off">
+      <label class="rs-check"><input type="checkbox" [(ngModel)]="f.noEnviar"> {{ 'tesoreria.recibosSiigo.noEnviar' | translate }}</label>
+      <button type="button" class="rs-quitar" (click)="quitarForma(i)" [attr.aria-label]="'comun.eliminar' | translate"><i class="pi pi-trash" aria-hidden="true"></i></button>
+    </div>
+    <button type="button" class="rs-enlace" (click)="agregarForma()"><i class="pi pi-plus" aria-hidden="true"></i> {{ 'tesoreria.recibosSiigo.agregarForma' | translate }}</button>
+
+    <div class="rs-seccion">{{ 'tesoreria.recibosSiigo.ajusteTitulo' | translate }}</div>
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label" for="rs-gasto">{{ 'tesoreria.recibosSiigo.cuentaGasto' | translate }}</label><input id="rs-gasto" type="text" inputmode="numeric" maxlength="12" class="form-control" [(ngModel)]="cuentaGasto" autocomplete="off"></div>
+      <div class="col-md-6"><label class="form-label" for="rs-ingreso">{{ 'tesoreria.recibosSiigo.cuentaIngreso' | translate }}</label><input id="rs-ingreso" type="text" inputmode="numeric" maxlength="12" class="form-control" [(ngModel)]="cuentaIngreso" autocomplete="off"></div>
+    </div>
+
+    <div class="rs-seccion">{{ 'tesoreria.recibosSiigo.estadoTitulo' | translate }}</div>
+    <p class="rs-ayuda" *ngIf="!estados().length">{{ 'tesoreria.recibosSiigo.sinEstados' | translate }}</p>
+    <div class="rs-chips"><span class="rs-chip" *ngFor="let e of estados()">{{ 'tesoreria.recibosSiigo.estado.' + e | translate }}: {{ resumen[e] }}</span></div>
+
+    <div class="rs-barra">
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="simular()" [disabled]="trabajando || modo === 'apagado'"><i class="pi" [ngClass]="trabajando ? 'pi-spin pi-spinner' : 'pi-search'" aria-hidden="true"></i> {{ 'tesoreria.recibosSiigo.simular' | translate }}</button>
+      <button type="button" class="cfg-btn" (click)="enviar()" *ngIf="simulacion && simulacion.saldrian > 0" [disabled]="trabajando"><i class="pi pi-send" aria-hidden="true"></i> {{ 'tesoreria.recibosSiigo.enviarN' | translate:{ n: simulacion.saldrian } }}</button>
+    </div>
+    <p class="rs-ayuda" *ngIf="modo === 'apagado'">{{ 'tesoreria.recibosSiigo.apagadoAyuda' | translate }}</p>
+    <ng-container *ngIf="simulacion">
+      <p class="rs-ayuda">{{ 'tesoreria.recibosSiigo.simulacionResumen' | translate:{ candidatos: simulacion.candidatos, saldrian: simulacion.saldrian } }}</p>
+      <ul class="rs-lista">
+        <li *ngFor="let f of simulacion.filas" [class.rs-no]="!f.saldria">
+          <span class="rs-chip" [ngClass]="f.saldria ? 'rs-ok' : 'rs-mal'">{{ (f.saldria ? 'tesoreria.recibosSiigo.saldria' : 'tesoreria.recibosSiigo.noSaldria') | translate }}</span>
+          <span>{{ f.saldria ? ((f.resumen?.pedidos || []).join(', ') + ' · $ ' + ((f.resumen?.recibido || 0) | number:'1.0-0')) : f.motivo }}</span>
+        </li>
+      </ul>
+    </ng-container>
+  </ng-container>
+</div>
+<div class="modal-footer">
+  <button type="button" class="cfg-btn cfg-btn--sec" (click)="activeModal.dismiss()">{{ 'comun.cerrar' | translate }}</button>
+  <button type="button" class="cfg-btn" (click)="guardar()" [disabled]="cargando || errorCarga || guardando || !valido"><i class="pi" [ngClass]="guardando ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i> {{ 'comun.guardar' | translate }}</button>
+</div>

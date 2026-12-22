@@ -1,4 +1,6 @@
-import { Injectable, OnInit, NgZone } from "@angular/core";
+import { Injectable, OnInit, NgZone, Injector } from "@angular/core";
+import { SesionesService } from "../sesiones/sesiones.service";
+import { LatidoSesionService } from "../sesiones/latido-sesion.service";
 import { Router } from "@angular/router";
 import { ToastrService } from "ngx-toastr";
 import { ServiciosService } from "../servicios.service";
@@ -50,7 +52,8 @@ export class AuthService implements OnInit {
     private initializationService: InitializationService,
     private onboardingService: OnboardingService,
     private loaderService: LoaderService,
-    private themeMode: ThemeModeService
+    private themeMode: ThemeModeService,
+    private injector: Injector
   ) { }
 
   ngOnInit(): void { }
@@ -295,6 +298,11 @@ export class AuthService implements OnInit {
   }
 
   SignOut(): void {
+    // Ticket 1506: avisa al servidor que la sesión terminó (se hace antes de borrar el token; si falla, no pasa nada).
+    try {
+      this.injector.get(SesionesService).cerrar().subscribe({ next: () => undefined, error: () => undefined });
+      this.injector.get(LatidoSesionService).detener();
+    } catch { /* la medición nunca impide salir */ }
     this.showLoader = false;
     this.loaderService.reset();
     this.setLanguage(DEFAULT_APP_LANGUAGE);

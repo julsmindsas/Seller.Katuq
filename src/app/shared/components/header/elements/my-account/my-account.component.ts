@@ -1,3 +1,5 @@
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { abrirSesiones } from '../../../sesiones/sesiones-modal.component';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../../services/firebase/auth.service';
@@ -67,9 +69,16 @@ export class MyAccountComponent implements OnInit {
   // Authorized paths from localStorage
   private authorizedPaths: string[] = [];
 
+  /** Ticket 1506: «Sesiones y tiempo conectado». */
+  verSesiones(): void {
+    this.openAccount = false;
+    abrirSesiones(this.modal);
+  }
+
   constructor(
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    private modal: NgbModal
   ) {
     try {
       const userData = localStorage.getItem('user');

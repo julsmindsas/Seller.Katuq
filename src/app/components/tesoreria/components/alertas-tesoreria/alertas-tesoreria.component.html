@@ -87,6 +87,9 @@
         <button *ngIf="!conMensaje(grupo)" type="button" class="btn btn-primary tk-btn-sm" (click)="irARevisar()">
           <i class="pi pi-search"></i> {{ 'tesoreria.alertasTesoreria.irARevisar' | translate }}
         </button>
+        <button *ngIf="puedePasarASaldoAFavor(grupo)" type="button" class="btn btn-outline-secondary tk-btn-sm" [disabled]="resolviendo === grupo.key" (click)="pasarASaldoAFavor(grupo)">
+          <i class="pi pi-wallet"></i> {{ 'tesoreria.alertasTesoreria.saldoAFavorBoton' | translate }}
+        </button>
         <button type="button" class="btn btn-outline-secondary tk-btn-sm" [disabled]="resolviendo === grupo.key" (click)="resolver(grupo)">
           <i class="pi" [ngClass]="resolviendo === grupo.key ? 'pi-spin pi-spinner' : 'pi-check'"></i> {{ 'tesoreria.alertasTesoreria.resolver' | translate }}
         </button>

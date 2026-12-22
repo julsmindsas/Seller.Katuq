@@ -85,6 +85,7 @@ import { catchError, debounceTime, distinctUntilChanged, finalize, map, switchMa
 import { OrdenVentaComponent } from "../orden-venta/orden-venta.component";
 import { IntegrationsService } from "../../integrations/integrations.service";
 import { referenciaDistrisex } from "../../../shared/utils/referencia-distrisex";
+import { abrirRecordatoriosPedido } from "../../../shared/components/recordatorios-pedido/recordatorios-pedido-modal.component";
 import { CompanyFeaturesService } from "../../../shared/services/company-features.service";
 import {
   FacturacionAutomaticaService,
@@ -648,6 +649,15 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
         label: 'Historial de pagos',
         icon: 'pi pi-history',
         command: () => this.verHistorialPagos(this.selectedMenuPedido)
+      });
+    }
+
+    // Ticket 1385: recordatorios de cobro enviados por este pedido (bandera recordatoriosCobro).
+    if (this.puedeVerRecordatoriosCobro(pedido)) {
+      items.push({
+        label: 'Recordatorios de cobro',
+        icon: 'pi pi-send',
+        command: () => this.verRecordatoriosCobro(this.selectedMenuPedido)
       });
     }
 
@@ -2662,6 +2672,21 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
   verHistorialPagos(pedido: any): void {
     if (!pedido?._id || !this.puedeVerHistorialPagos()) return;
     abrirHistorialPago(this.modalService, { orderId: String(pedido._id) });
+  }
+
+  /**
+   * Ticket 1385: «Recordatorios de cobro» del pedido (cuándo y por qué canal se le recordó el pago al cliente). Con la bandera
+   * `recordatoriosCobro` y los roles de Tesorería; el servidor vuelve a exigir ambas cosas.
+   */
+  puedeVerRecordatoriosCobro(pedido: any): boolean {
+    if (this.isFromProduction || !pedido?._id || !this.companyFeatures.isEnabled("recordatoriosCobro")) return false;
+    const rol = this.UserLogged?.rol;
+    return ["tesorero", "tesoreria"].includes(normalizarRol(rol)) || esFamiliaAdministrador(rol);
+  }
+
+  verRecordatoriosCobro(pedido: any): void {
+    if (!this.puedeVerRecordatoriosCobro(pedido)) return;
+    abrirRecordatoriosPedido(this.modalService, String(pedido._id), String(pedido.nroPedido || ""));
   }
 
   /** D-807: pedido cobrado con Bold y todavía sin pagar (ni cancelado). */

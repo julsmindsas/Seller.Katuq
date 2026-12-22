@@ -38,3 +38,13 @@
   input:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
 }
 .tk-apz-casilla-texto { font-size: 13px; color: $cfg-body; line-height: 1.35; letter-spacing: normal; }
+
+.tk-apz-enlace { background: none; border: 0; padding: 0.25rem 0 0; font-size: 12px; font-weight: 600; color: #5F3FE0; text-align: left; letter-spacing: normal; cursor: pointer; &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; } }
+.tk-apz-informe-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.tk-apz-mes { width: 11rem; }
+.tk-apz-totales { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.6rem; margin: 0.8rem 0; }
+.tk-apz-total { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.6rem 0.8rem; border: 1px solid $cfg-chip-border; border-radius: 11px; background: var(--kc-surface, #fff); }
+.tk-apz-total-rotulo { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: $cfg-muted; font-weight: 700; }
+.tk-apz-total-valor { font-size: 1.1rem; font-weight: 800; color: $cfg-ink; letter-spacing: normal; }
+.tk-apz-total-nota { font-size: 12px; color: $cfg-muted; letter-spacing: normal; }
+.tk-apz-tabla { font-size: 13px; th { font-size: 11px; text-transform: uppercase; color: $cfg-muted; letter-spacing: 0.04em; } }
