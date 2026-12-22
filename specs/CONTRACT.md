@@ -16110,7 +16110,7 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **1760, medios de pago:** apagar, desmarcar o borrar un medio en Configuración › Pagos lo saca de las páginas; sus correcciones llegan a donde ya se ofrece. Solo entra a una página si la persona lo confirma al guardar, y nunca se quita la única forma de pagar. Se escriben solo `tienda.otrasFormasPago` y `tienda.contraEntrega`.
 - **Campo nuevo:** `pagos.imagenQr` (y `qr` en la lista de la página, `qrPago` en el pedido). Reemplaza dos campos de imagen del formulario que no guardaban nada.
 - **Clasificación:** no se convierten datos; el formulario ahora ofrece los valores que ya existen en los medios guardados.
-- **Pendiente:** elegir medios por canal de venta y unirlo con Métodos POS (requiere propuesta); 1761 espera el inventario de Baudio; 1763 ya existe como «Productos y proveedores» (D-826) y depende de encender `comprasV2`.
+- **Pendiente:** elegir medios por canal de venta y unirlo con Métodos POS (requiere propuesta); 1761 espera el inventario de Baudio; 1763: `comprasV2` encendida para Baudio el 2026-12-22 (sí de Daniel); quedan pendientes el permiso propio en Roles, comparar costos por proveedor, el filtro por marca y verlo desde las fichas de proveedor y producto.
 - **D-873** es de la sesión aws-claude-2 (factura del proveedor en PDF). **Siguiente D libre:** D-875.
 
 ### 2026-12-22 — D-875: «Qué vender» más corto y tienda con los productos del proveedor (Daniel con Claude)
