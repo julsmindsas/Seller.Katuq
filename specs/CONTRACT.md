@@ -16112,3 +16112,14 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Clasificación:** no se convierten datos; el formulario ahora ofrece los valores que ya existen en los medios guardados.
 - **Pendiente:** elegir medios por canal de venta y unirlo con Métodos POS (requiere propuesta); 1761 espera el inventario de Baudio; 1763 ya existe como «Productos y proveedores» (D-826) y depende de encender `comprasV2`.
 - **D-873** es de la sesión aws-claude-2 (factura del proveedor en PDF). **Siguiente D libre:** D-875.
+
+### 2026-12-22 — D-875: «Qué vender» más corto y tienda con los productos del proveedor (Daniel con Claude)
+
+- **Por qué:** Daniel, 22-dic, al probar su estudio: «lo siento largo y confuso, debería ser más simple, y que cuando le dé crear tienda me traiga los catálogos y productos de una vez».
+- **Resultado corto:** qué vender, si conviene y los tres mejores proveedores (primero los que tienen catálogo que se puede traer). Lo demás queda en «Ver detalle».
+- **Crear la tienda:** la persona elige el proveedor y cuánto ganar. Katuq lee el catálogo público del proveedor (Shopify o WooCommerce); Opttia escoge hasta 20 productos y les pone categoría y descripción. El precio no pasa por la IA: es el publicado más la ganancia. Las fotos se copian a nuestro almacén.
+- **Borrador hasta la autorización:** esos productos nacen con `supplierPending: true`. Ni la tienda, ni el punto de venta, ni el bot, ni la API pública los ofrecen. La tienda solo se publica cuando la persona confirma que el proveedor la autoriza; queda quién y cuándo. Si el comercio publica otro sitio, no salen en él.
+- **Qué escribe:** `business_studies.catalogs`, `sites`, `products` y categorías nuevas. No toca inventario (D-134) y no se usa si hay Shopify o WooCommerce conectados.
+- **Sin banderas nuevas:** `estudioNegocio` (solo Julsmind) y `singleStepStore`.
+- **Pruebas:** 9 nuevas en local, las de tienda en un paso, rutas y publicación, catálogos y fotos reales, y el recorrido a 1440 y 390 px.
+- **Siguiente D libre:** D-876.
