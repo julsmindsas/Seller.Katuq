@@ -31,7 +31,7 @@
   <section class="gs-seccion" *ngIf="!cerrado">
     <h3 class="gs-seccion__titulo">{{ 'notificaciones.gestion.posponer.titulo' | translate }}</h3>
     <ng-container *ngIf="pospuestoHasta; else formPosponer">
-      <p class="gs-texto">{{ 'notificaciones.gestion.posponer.vuelve' | translate: { cuando: (pospuestoHasta | date: 'short') } }}</p>
+      <p class="gs-texto">{{ 'notificaciones.gestion.posponer.vuelve' | translate: { cuando: (pospuestoHasta | date: 'dd/MM/yyyy HH:mm') } }}</p>
       <p class="gs-texto gs-texto--nota" *ngIf="pospuestoNota">{{ pospuestoNota }}</p>
       <button type="button" class="gs-btn gs-btn--sec" [disabled]="ocupado" (click)="reactivar()">{{ 'notificaciones.gestion.posponer.reactivar' | translate }}</button>
     </ng-container>

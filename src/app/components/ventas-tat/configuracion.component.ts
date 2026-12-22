@@ -22,7 +22,7 @@ import { mensajeDeError, hoyColombia, MODO_RUTA, PERIODO_META, FRECUENCIA_PARADA
     <p class="cfg-card__titulo">Aviso legal de ubicación y datos personales</p>
     <div class="cfg-aviso cfg-aviso--warn">Texto en BORRADOR, pendiente de revisión de un abogado. Katuq solo guarda la ubicación del vendedor en cada llegada y salida de una tienda, con su consentimiento; nunca de fondo.</div>
     <p class="tat-nota">Debes tener firmadas las autorizaciones de tratamiento de datos y de ubicación de tus vendedores y repartidores antes de usar Ventas TAT.</p>
-    <p class="tat-nota" *ngIf="cfg?.legalAcceptance">Aceptado por {{ cfg.legalAcceptance.by }} el {{ cfg.legalAcceptance.at | date:'short' }} (versión {{ cfg.legalAcceptance.version }}).</p>
+    <p class="tat-nota" *ngIf="cfg?.legalAcceptance">Aceptado por {{ cfg.legalAcceptance.by }} el {{ cfg.legalAcceptance.at | date: 'dd/MM/yyyy HH:mm' }} (versión {{ cfg.legalAcceptance.version }}).</p>
     <label class="tat-check"><input type="checkbox" [(ngModel)]="legalOk"> Confirmo que tengo las autorizaciones firmadas</label>
     <button class="cfg-btn" type="button" (click)="aceptar()" [disabled]="!legalOk">Aceptar y activar</button>
   </section>

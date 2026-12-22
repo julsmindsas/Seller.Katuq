@@ -38,7 +38,7 @@
 
     <div class="campo destinatario">
       <span class="etiqueta">Link para un cliente (opcional)</span>
-      <p class="chips-uno" *ngIf="destinatarioId"><span class="chip-uno">{{ destinatarioNombre || "Cargando…" }}</span> <button type="button" class="cfg-btn cfg-btn--sec" (click)="quitarDestinatario()">Quitar</button></p>
+      <p class="chips-uno" *ngIf="destinatarioId"><span class="chipuno">{{ destinatarioNombre || "Cargando…" }}</span> <button type="button" class="cfg-btn cfg-btn--sec" (click)="quitarDestinatario()">Quitar</button></p>
       <app-selector-cliente placeholder="Buscar cliente del CRM" (elegido)="elegirDestinatario($event)"></app-selector-cliente>
       <span class="ayuda">Con un cliente elegido, el link le muestra los precios de su lista.</span>
     </div>
