@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -50,6 +50,7 @@ export class PlataformaShellComponent implements OnInit, OnDestroy {
   mensaje: Mensaje = null;
   version: string | null = null;
   definiciones: Definicion[] | null = null;
+  @ViewChild('barra') barra?: ElementRef<HTMLElement>;
   private fin$ = new Subject<void>();
 
   constructor(
@@ -82,6 +83,18 @@ export class PlataformaShellComponent implements OnInit, OnDestroy {
   private ajustarVista(url: string): void {
     this.mostrarVista = /\/plataforma\/resumen(\?|$|\/)/.test(url);
     this.cd.markForCheck();
+    // Ticket 1750: son 14 pestañas y no caben; la barra se corre sola hasta la que está abierta.
+    setTimeout(() => this.mostrarPestanaActiva());
+  }
+
+  /** Solo mueve la barra de pestañas, nunca la página. */
+  private mostrarPestanaActiva(): void {
+    const barra = this.barra?.nativeElement;
+    const activa = barra?.querySelector<HTMLElement>('.pl-activa');
+    if (!barra || !activa) return;
+    const b = barra.getBoundingClientRect();
+    const a = activa.getBoundingClientRect();
+    barra.scrollLeft += a.left - b.left - (b.width - a.width) / 2;
   }
 
   cambiarVista(v: 'creacion' | 'entrega'): void {

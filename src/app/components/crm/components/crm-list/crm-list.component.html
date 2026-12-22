@@ -85,7 +85,7 @@
           <div class="dash-grid" *ngIf="showDashboard">
             <div class="dash-card dash-blue">
               <div class="dash-label">{{ 'crm.lista.valorDelPipeline' | translate }}</div>
-              <div class="dash-value">{{ formatCurrency(stats.totalValue) }}</div>
+              <div class="dash-value">{{ formatCurrency(stats.totalValue) || '$ 0' }}</div>
               <div class="dash-sub">{{ 'crm.lista.valorPotencialTotal' | translate }}</div>
             </div>
             <div class="dash-card dash-indigo">

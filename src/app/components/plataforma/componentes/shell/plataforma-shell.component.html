@@ -23,7 +23,7 @@
 
   <app-aviso-definicion [version]="version" [definiciones]="definiciones"></app-aviso-definicion>
 
-  <nav class="pl-pestanas" [attr.aria-label]="textos.titulo">
+  <nav class="pl-pestanas" #barra [attr.aria-label]="textos.titulo">
     <a *ngFor="let t of pestanas" class="pl-pestana" [routerLink]="['/plataforma', t.ruta]" routerLinkActive="pl-activa">{{ t.rotulo }}</a>
   </nav>
 

@@ -8,11 +8,8 @@ import { conEstado, estadoInicial } from '../../logica/carga';
 import { filtrosIniciales, ordenarPor, TAMANOS, textoUltimoPago, totalDelServidor } from '../../logica/consulta';
 import { fechaCo } from '../../logica/formato';
 import { TEXTOS } from '../../plataforma.textos';
+import { CICLOS, cicloEnTexto } from '../../logica/ciclos';
 
-const CICLOS: Array<[string, string]> = [
-  ['trial', 'En prueba'], ['active', 'Activo'], ['past_due', 'En mora'], ['suspended', 'Suspendido'],
-  ['paused', 'Pausado'], ['blocked', 'Bloqueado'], ['cancelled', 'Cancelado'], ['deleted', 'Eliminado'],
-];
 const TIPOS: Array<[string, string]> = [
   ['real', 'Real'], ['porConfirmar', 'Por confirmar'], ['demo', 'Demo'], ['prueba', 'Prueba'], ['cortesia', 'Cortesía'], ['interna', 'Interna'],
 ];
@@ -113,8 +110,7 @@ export class ComerciosTablaComponent implements OnInit, OnDestroy {
   }
 
   cicloTexto(c: string | null): string {
-    const par = CICLOS.find((x) => x[0] === c);
-    return par ? par[1] : c || '—';
+    return cicloEnTexto(c);
   }
 
   planTexto(p: string | null): string {

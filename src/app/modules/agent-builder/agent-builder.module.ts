@@ -39,7 +39,6 @@ import { LibraryComponent } from './library/library.component';
 import { AgentCardComponent } from './library/agent-card/agent-card.component';
 import { ChatAguiComponent } from './chat-agui/chat-agui.component';
 
-import { A2aMonitorComponent } from './monitoring/a2a-monitor.component';
 
 // Standalone Components
 import { ArtifactRendererComponent } from './chat-agui/artifact-renderer/artifact-renderer.component';
@@ -57,7 +56,6 @@ import { ArtifactRendererComponent } from './chat-agui/artifact-renderer/artifac
     LibraryComponent,
     AgentCardComponent,
 
-    A2aMonitorComponent,
     SafeHtmlPipe
   ],
   imports: [

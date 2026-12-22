@@ -8,6 +8,7 @@ import { conEstado, estadoInicial } from '../../logica/carga';
 import { detalleSegmento } from '../../logica/segmentos';
 import { textoONulo } from '../../logica/formato';
 import { TEXTOS } from '../../plataforma.textos';
+import { cicloEnTexto } from '../../logica/ciclos';
 
 /** D-700 14.6 — Segmentos accionables: cada lista dice su criterio y sale de la capa viva (sin recalcular pedidos). */
 @Component({
@@ -62,8 +63,8 @@ import { TEXTOS } from '../../plataforma.textos';
             <tbody>
               <tr *ngFor="let f of l.filas; trackBy: trackFila">
                 <td><a class="pl-vinculo" [routerLink]="['/plataforma/comercios', f.docId]">{{ f.nomComercial || f.docId }}</a></td>
-                <td>{{ nulo(f.ciclo) }}</td>
-                <td>{{ nulo(f.clasePlan) }}</td>
+                <td>{{ cicloTexto(f.ciclo) }}</td>
+                <td>{{ planTexto(f.clasePlan) }}</td>
                 <td>{{ detalle(l.clave, f.datos) }}</td>
               </tr>
             </tbody>
@@ -83,6 +84,9 @@ export class SegmentosComponent implements OnInit, OnDestroy {
   detalle = detalleSegmento;
   private cargarLista$ = new Subject<void>();
   private fin$ = new Subject<void>();
+
+  readonly cicloTexto = cicloEnTexto;
+  planTexto(p: any): string { return TEXTOS.comercios.planesNombres[p] || '—'; }
 
   constructor(private servicio: PlataformaService, public ctx: PlataformaContextoService, private cd: ChangeDetectorRef) {}
 

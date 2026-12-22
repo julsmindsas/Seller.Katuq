@@ -3,6 +3,7 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { PlataformaContextoService } from '../../servicios/plataforma-contexto.service';
 import { TEXTOS } from '../../plataforma.textos';
+import { cicloEnTexto } from '../../logica/ciclos';
 import { fechaCo, textoONulo, textoSiNo } from '../../logica/formato';
 
 /** D-700 13.7a — Identidad (del perfil ya cargado) y usuarios con contactos enmascarados. */
@@ -21,9 +22,9 @@ import { fechaCo, textoONulo, textoSiNo } from '../../logica/formato';
         <div *ngIf="perfil['tipoCuenta']?.motivo"><dt>Motivo del tipo</dt><dd>{{ perfil['tipoCuenta'].motivo }}</dd></div>
         <div *ngIf="perfil['bajaMotivo']"><dt>{{ textos.cuentas.bajaFila }}</dt><dd>{{ textos.cuentas.motivos[perfil['bajaMotivo']] || perfil['bajaMotivo'] }}</dd></div>
         <div><dt>Universo</dt><dd>{{ nulo(perfil['universo']) }}</dd></div>
-        <div><dt>Ciclo</dt><dd>{{ nulo(perfil['ciclo']) }}</dd></div>
+        <div><dt>Ciclo</dt><dd>{{ cicloTexto(perfil['ciclo']) }}</dd></div>
         <div><dt>Activa</dt><dd>{{ si(perfil['activa']) }}</dd></div>
-        <div><dt>Plan</dt><dd>{{ nulo(perfil['clasePlan']) }}</dd></div>
+        <div><dt>Plan</dt><dd>{{ planTexto(perfil['clasePlan']) }}</dd></div>
         <div><dt>Alta</dt><dd>{{ perfil['alta']?.fecha | fechaCo:false }} <small class="pl-muted" *ngIf="perfil['alta']?.origen">({{ perfil['alta'].origen }})</small></dd></div>
         <div><dt>Antigüedad</dt><dd>{{ perfil['antiguedadDias'] === null || perfil['antiguedadDias'] === undefined ? '—' : perfil['antiguedadDias'] + ' días' }}</dd></div>
         <div><dt>Comercio nuevo</dt><dd>{{ si(perfil['nueva']) }}</dd></div>
@@ -75,6 +76,9 @@ export class FichaIdentidadComponent implements OnInit, OnDestroy {
   dialogoTipo = false;
   dialogoBaja = false;
   private fin$ = new Subject<void>();
+
+  readonly cicloTexto = cicloEnTexto;
+  planTexto(p: any): string { return TEXTOS.comercios.planesNombres[p] || '—'; }
 
   constructor(private ctx: PlataformaContextoService, private cd: ChangeDetectorRef) {}
 

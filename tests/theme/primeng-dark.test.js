@@ -328,7 +328,7 @@ function componentesDePlantillas() {
 
 test('cada componente PrimeNG de las plantillas con colores de lara-dark-purple tiene su sección en el generador', () => {
   const usados = componentesDePlantillas();
-  for (const t of ['selectbutton', 'togglebutton', 'avatar', 'organizationchart', 'table']) assert.ok(usados.has(t), `no se encontró <p-${t}> en src/app`);
+  for (const t of ['togglebutton', 'avatar', 'organizationchart', 'table']) assert.ok(usados.has(t), `no se encontró <p-${t}> en src/app`);
   // Clases raíz de lara con colores que este archivo reemplaza.
   const conColor = new Set();
   postcss.parse(fs.readFileSync(abs(LARA.oscuro), 'utf8')).walkRules(r => {

@@ -115,6 +115,8 @@ export interface EmpresaPanorama {
    * no cobrarles les quitaría las funciones, que es lo contrario de lo que son.
    */
   cobroCortesia: boolean;
+  /** Motivo por el que no cuenta en las tarjetas (sin confirmar su correo, cuenta de prueba); null si cuenta. */
+  metricsExcluded?: string | null;
   motivoCortesia: string | null;
   /** Días de gracia pactados con esta empresa. `null` = se usa el default. */
   diasGracia: number | null;
@@ -190,6 +192,7 @@ export interface TotalesPlataformaBase {
   empresas: number;
   activas: number;
   inactivas: number;
+  excluidasDeMetricas?: number;
   premium: number;
   freemium: number;
   empresasSinMovimiento: number;
@@ -436,6 +439,8 @@ export interface FilaCobro {
   } | null;
   montoMensualCOP: number | null;
   montoPeriodoCOP: number | null;
+  /** Su corte cae después de este periodo: no suma en «A cobrar este periodo». */
+  cobroFuturo?: boolean;
   trm: number | null;
   /**
    * El último COBRO de esta empresa (lo que Katuq le factura), no el documento
@@ -533,6 +538,9 @@ export interface CobrosOverview {
     vencidas: number;
     porVencer: number;
     montoTotalCOP: number;
+    /** Lo que corta después de este periodo (anualidades futuras): va aparte (ticket 1756). */
+    montoFuturoCOP?: number;
+    empresasFuturas?: number;
     empresasConMonto: number;
     empresasSinMonto: number;
   };

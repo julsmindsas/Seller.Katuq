@@ -6,8 +6,6 @@ import { ChatAguiComponent } from './chat-agui/chat-agui.component';
 import { WizardComponent } from './wizard/wizard.component';
 import { LibraryComponent } from './library/library.component';
 
-import { A2aMonitorComponent } from './monitoring/a2a-monitor.component';
-
 const routes: Routes = [
   {
     path: '',
@@ -20,7 +18,8 @@ const routes: Routes = [
       { path: 'library', component: LibraryComponent },
       { path: 'wizard', component: WizardComponent },
 
-      { path: 'monitor', component: A2aMonitorComponent }
+      // El monitor A2A era del motor anterior de agentes, apagado desde el 1-nov-2026 (ticket 1753).
+      { path: 'monitor', redirectTo: 'chat-agui', pathMatch: 'full' }
     ]
   }
 ];

@@ -89,6 +89,7 @@
         <span class="kpi-label">{{ 'empresas.consolaPlataforma.empresasActivas' | translate }}</span>
         <span class="kpi-valor">{{ num(totales.activas) }}<small class="kpi-de">/ {{ num(totales.empresas) }}</small></span>
         <span class="kpi-pie">{{ num(totales.empresasQuePagan) }} {{ 'empresas.consolaPlataforma.paganEnElPlanGratis' | translate:{freemium: (num(totales.freemium))} }}</span>
+        <span class="kpi-pie" *ngIf="totales.excluidasDeMetricas">{{ 'empresas.consolaPlataforma.fueraDeCuentasPie' | translate:{n: num(totales.excluidasDeMetricas)} }}</span>
       </button>
 
       <!-- Las inactivas tienen tarjeta propia, no un renglón escondido en el
@@ -127,7 +128,7 @@
       <button type="button" class="kpi kpi--alerta" [class.kpi--activo]="filtroEstado === 'porVencer'"
               [class.kpi--encendida]="totales.planesVencidos > 0 || totales.planesPorVencer > 0"
               (click)="filtrarPor('porVencer')">
-        <span class="kpi-label">{{ 'empresas.consolaPlataforma.porCobrar' | translate }}</span>
+        <span class="kpi-label">{{ 'empresas.consolaPlataforma.planesPorRenovar' | translate }}</span>
         <span class="kpi-valor">{{ num(totales.planesVencidos + totales.planesPorVencer) }}</span>
         <span class="kpi-pie">{{ num(totales.planesVencidos) }} {{ 'empresas.consolaPlataforma.vencidosEstaSemana' | translate:{planesPorVencer: (num(totales.planesPorVencer))} }}</span>
       </button>
@@ -344,6 +345,7 @@
             <option value="cortesia">{{ 'empresas.consolaPlataforma.cortesiaNoSeCobra' | translate }}</option>
             <option value="enRiesgo">{{ 'empresas.consolaPlataforma.enRiesgo' | translate }}</option>
             <option value="freemium">{{ 'empresas.consolaPlataforma.freemiumGratis' | translate }}</option>
+            <option value="fueraDeCuentas">{{ 'empresas.consolaPlataforma.fueraDeCuentas' | translate }}</option>
             <option value="inactivas">{{ 'empresas.consolaPlataforma.inactivas' | translate }}</option>
             <option value="nuevas">{{ 'empresas.consolaPlataforma.nuevasUltimos30Dias' | translate }}</option>
             <option value="anual">{{ 'empresas.consolaPlataforma.paganPorAno' | translate }}</option>
@@ -1266,6 +1268,9 @@
           <span class="kpi-valor kpi-valor--money">{{ dinero(cobros.totales.montoTotalCOP) }}</span>
           <span class="kpi-pie">
             {{ num(cobros.totales.empresasConMonto) }} {{ 'empresas.consolaPlataforma.deEmpresasCalculadas' | translate:{aCobrar: (num(cobros.totales.aCobrar))} }}
+          </span>
+          <span class="kpi-pie" *ngIf="cobros.totales.montoFuturoCOP">
+            {{ 'empresas.consolaPlataforma.masAdelante' | translate:{monto: dinero(cobros.totales.montoFuturoCOP), n: num(cobros.totales.empresasFuturas)} }}
           </span>
         </button>
 

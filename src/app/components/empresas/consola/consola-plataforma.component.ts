@@ -29,6 +29,9 @@ import { mensajeErrorInforme, periodoMesAnterior, validarPeriodo } from '../../.
 
 import { TranslateService } from '@ngx-translate/core';
 /** Filtros de la pestaña de cobros. Cada tarjeta enciende el suyo. */
+/** Filtros que abre una tarjeta (o que repiten su cifra): usan el mismo universo que los totales del backend. */
+const FILTROS_DE_TARJETA = new Set<string>(['activas', 'inactivas', 'premium', 'freemium', 'enRiesgo', 'sinMovimiento',
+  'sinEntrar', 'porVencer', 'conTarjeta', 'sinTarjeta', 'sinIntegrar']);
 type FiltroCobros = 'todas' | 'aCobrar' | 'sinTarjeta' | 'vencidas' | 'cortesia';
 
 /** Qué tickets muestra la ficha. Lo enciende la tarjeta del mismo nombre. */
@@ -44,6 +47,7 @@ type FiltroEstado =
   | 'todas'
   | 'activas'
   | 'inactivas'
+  | 'fueraDeCuentas'
   | 'conTarjeta'
   | 'sinTarjeta'
   | 'premium'
@@ -458,7 +462,7 @@ export class ConsolaPlataformaComponent implements OnInit, OnDestroy {
     switch (this.filtroCobros) {
       case 'aCobrar':
         // Las que suman en "A cobrar este periodo": ni cortesía, ni sin calcular.
-        return filas.filter((c) => c.modoCobro !== 'cortesia' && c.montoPeriodoCOP !== null);
+        return filas.filter((c) => c.modoCobro !== 'cortesia' && c.montoPeriodoCOP !== null && !c.cobroFuturo);
       case 'sinTarjeta':
         return filas.filter((c) => c.modoCobro === 'manual');
       case 'vencidas':
@@ -963,6 +967,7 @@ export class ConsolaPlataformaComponent implements OnInit, OnDestroy {
     const e = fila.ultimaFactura?.estado;
     if (!e) return this.translate.instant('empresas.consolaPlataforma.sinFacturas');
     const mapa: Record<string, string> = {
+      overdue: this.translate.instant('empresas.consolaPlataforma.facturaVencida'),
       paid: this.translate.instant('empresas.consolaPlataforma.facturaPagada'),
       open: this.translate.instant('empresas.consolaPlataforma.facturaAbierta'),
       pending_manual: this.translate.instant('empresas.consolaPlataforma.facturaPendientePago'),
@@ -1040,6 +1045,9 @@ export class ConsolaPlataformaComponent implements OnInit, OnDestroy {
         }
       }
 
+      // Ticket 1752: las que no cuentan en las tarjetas tampoco entran en la lista que abre cada tarjeta.
+      if (e.metricsExcluded && FILTROS_DE_TARJETA.has(this.filtroEstado)) return false;
+
       switch (this.filtroEstado) {
         case 'activas':
           return e.activo;
@@ -1077,6 +1085,8 @@ export class ConsolaPlataformaComponent implements OnInit, OnDestroy {
           return this.planVencido(e) || this.planPorVencer(e);
         case 'sinIntegrar':
           return this.sinIntegrar(e);
+        case 'fueraDeCuentas':
+          return !!e.metricsExcluded;
         case 'nuevas':
           return this.esNueva(e);
         case 'cortesia':
@@ -2032,18 +2042,19 @@ export class ConsolaPlataformaComponent implements OnInit, OnDestroy {
    */
   private recalcularTotalesLocales(): void {
     if (!this.totales) return;
+    const lista = this.empresas.filter((e) => !e.metricsExcluded); // el mismo universo del backend
     this.totales = {
       ...this.totales,
-      activas: this.empresas.filter((e) => e.activo).length,
-      inactivas: this.empresas.filter((e) => !e.activo).length,
-      premium: this.empresas.filter((e) => e.plan === 'premium').length,
-      freemium: this.empresas.filter((e) => e.plan !== 'premium').length,
-      empresasSinMovimiento: this.empresas.filter((e) => this.sinMovimiento(e)).length,
-      empresasEnRiesgo: this.empresas.filter(
+      activas: lista.filter((e) => e.activo).length,
+      inactivas: lista.filter((e) => !e.activo).length,
+      premium: lista.filter((e) => e.plan === 'premium').length,
+      freemium: lista.filter((e) => e.plan !== 'premium').length,
+      empresasSinMovimiento: lista.filter((e) => this.sinMovimiento(e)).length,
+      empresasEnRiesgo: lista.filter(
         (e) => this.sinMovimiento(e) || this.sinEntrar(e)
       ).length,
-      empresasSinTarjeta: this.empresas.filter((e) => e.modoCobro === 'manual').length,
-      empresasConTarjeta: this.empresas.filter((e) => e.modoCobro === 'automatico').length,
+      empresasSinTarjeta: lista.filter((e) => e.modoCobro === 'manual').length,
+      empresasConTarjeta: lista.filter((e) => e.modoCobro === 'automatico').length,
       // El ingreso NO se recalcula acá: subir una empresa a plan pago le cambia
       // el escalón, y ese lo deduce el backend de sus ventas. Inventarlo en el
       // front sería una segunda copia de la tabla de precios, que es justo lo
@@ -2238,14 +2249,15 @@ export class ConsolaPlataformaComponent implements OnInit, OnDestroy {
     return d.getTime();
   }
 
+  // La cortesía no se cobra: no vence ni está por vencer, igual que en el total del backend (ticket 1752).
   planVencido(empresa: EmpresaPanorama): boolean {
-    if (empresa.plan !== 'premium') return false;
+    if (empresa.plan !== 'premium' || this.esCortesia(empresa)) return false;
     const exp = this.expiracion(empresa);
     return exp !== null && exp < Date.now();
   }
 
   planPorVencer(empresa: EmpresaPanorama): boolean {
-    if (empresa.plan !== 'premium') return false;
+    if (empresa.plan !== 'premium' || this.esCortesia(empresa)) return false;
     const exp = this.expiracion(empresa);
     if (exp === null) return false;
     return exp >= Date.now() && exp <= Date.now() + DIAS_POR_VENCER * MS_DIA;

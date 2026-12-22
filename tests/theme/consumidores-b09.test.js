@@ -56,7 +56,6 @@ const ARCHIVOS = [
   'soporte/mis-tickets/mis-tickets.component.scss',
 ].map(f => C + f).concat([
   'agent-builder/library/library.component.scss',
-  'agent-builder/monitoring/a2a-monitor.component.scss',
   'agent-builder/wizard/wizard.component.scss',
   'marketing/components/pauta-embudo/pauta-embudo.component.scss',
   'video-agent/components/appointments-list/appointments-list.component.scss',

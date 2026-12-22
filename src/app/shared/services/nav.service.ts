@@ -1538,8 +1538,6 @@ export class NavService implements OnDestroy {
         { path: "agent-builder/general-chat", title: "Chat básico", previousTitle: "Chat Básico", type: "link", icon: "message-square" },
         { path: "agent-builder/library", title: "Mis agentes", previousTitle: "Mis Agentes IA", type: "link", icon: "cpu" },
         { path: "agent-builder/wizard", title: "Nuevo agente", previousTitle: "Crear Agente", type: "link", icon: "plus" },
-        // Herramienta interna: a un comercio le fallaba con error 500 (ticket 1636).
-        { path: "agent-builder/monitor", title: "Monitor A2A", type: "link", icon: "activity", soloKatuq: true },
       ],
     },
 
