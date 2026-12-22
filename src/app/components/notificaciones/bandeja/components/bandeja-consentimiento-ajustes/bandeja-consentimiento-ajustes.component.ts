@@ -1,3 +1,4 @@
+import { AuditoriaExportacionesService } from 'src/app/shared/services/auditoria-exportaciones.service';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -35,6 +36,7 @@ export class BandejaConsentimientoAjustesComponent implements OnInit {
     private readonly gestion: GestionService,
     private readonly traducir: TranslateService,
     private readonly cdr: ChangeDetectorRef,
+    private readonly auditoria: AuditoriaExportacionesService,
   ) {}
 
   ngOnInit(): void {
@@ -114,6 +116,7 @@ export class BandejaConsentimientoAjustesComponent implements OnInit {
     a.download = 'consentimientos.csv';
     a.click();
     URL.revokeObjectURL(url);
+    this.auditoria.registrar('contactos', this.items.length);
   }
 
   trackFila(_i: number, r: RegistroConsentimiento): string {

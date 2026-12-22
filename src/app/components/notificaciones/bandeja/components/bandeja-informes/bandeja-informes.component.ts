@@ -1,3 +1,4 @@
+import { AuditoriaExportacionesService } from 'src/app/shared/services/auditoria-exportaciones.service';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -142,6 +143,7 @@ export class BandejaInformesComponent implements OnChanges, OnInit {
     private translate: TranslateService,
     private gestion: GestionService,
     private cdr: ChangeDetectorRef,
+    private auditoria: AuditoriaExportacionesService,
   ) {
     this.rangoPorDefecto();
   }
@@ -340,6 +342,7 @@ export class BandejaInformesComponent implements OnChanges, OnInit {
     if (this.completo && this.informe) {
       const inf = this.informe;
       descargarCsv(construirCsv(inf.filas || [], this.textosAuditoria()), `informe-atencion-${inf.rango.desde}-${inf.rango.hasta}.csv`);
+      this.auditoria.registrar('informe_atencion', (inf.filas || []).length);
       return;
     }
     this.descargar.emit({ ...this.aplicados });
