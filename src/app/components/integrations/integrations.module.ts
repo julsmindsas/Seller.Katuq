@@ -50,6 +50,7 @@ import { WhatsappBotConfigComponent } from './whatsapp-kapso-config/whatsapp-bot
 
 import { MetaChannelsComponent } from './meta-channels/meta-channels.component';
 import { CanalesExtraComponent } from './meta-channels/canales-extra.component';
+import { SeguridadCanalesComponent } from './meta-channels/seguridad-canales.component';
 import { FlujosChatComponent } from './flujos-chat/flujos-chat.component';
 import { ConsumoCostosComponent } from './consumo-costos/consumo-costos.component';
 import { MigracionChatsComponent } from './migracion-chats/migracion-chats.component';
@@ -116,6 +117,7 @@ const routes: Routes = [
   declarations: [
     MetaChannelsComponent,
     CanalesExtraComponent,
+    SeguridadCanalesComponent,
     FlujosChatComponent,
     ConsumoCostosComponent,
     MigracionChatsComponent,

@@ -1,0 +1,82 @@
+// Seguridad y privacidad de los chats (ticket 1400). Plano, acento #5F3FE0 (design-system, D-131).
+.sg {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+  color: var(--ds-ink);
+
+  &__cabeza { padding: 4px 2px 0; }
+  &__titulo { margin: 0 0 4px; font-size: 16px !important; font-weight: 700; color: var(--ds-ink); }
+  &__sub { margin: 0; font-size: 13px; color: var(--ds-muted); letter-spacing: normal; max-width: 640px; }
+  &__aviso {
+    background: var(--ds-err-soft);
+    border: 1px solid rgba(214, 69, 69, 0.25);
+    border-radius: 14px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: #b02a2a;
+  }
+  &__rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 16px; }
+  &__tarjeta {
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-line);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(30, 20, 80, 0.04);
+    min-width: 0;
+  }
+  &__fila { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  &__subtitulo { margin: 0 0 6px; font-size: 15px !important; font-weight: 700; color: var(--ds-ink); }
+  &__texto { margin: 0 0 12px; font-size: 13px; color: var(--ds-muted); letter-spacing: normal; }
+  &__ayuda { margin: 12px 0 0; font-size: 12px; color: var(--ds-muted); letter-spacing: normal; }
+  &__pill { font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--ds-surface-2, #f1eefc); color: var(--ds-muted); &.is-ok { background: var(--ds-ok-soft, #e3f6ec); color: #1f8a5b; } }
+  &__check { display: flex; align-items: center; gap: 8px; margin: 6px 0 12px; font-size: 13px; color: var(--ds-ink); cursor: pointer; }
+  &__label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ds-muted); margin: 0; }
+  &__tabla { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 14px; margin: 4px 0 14px; }
+  &__celdas { display: flex; flex-direction: column; gap: 4px; }
+  &__meses { display: flex; align-items: center; gap: 8px; &--solo { margin: -4px 0 12px 26px; flex-wrap: wrap; } }
+  &__unidad { font-size: 12px; color: var(--ds-muted); letter-spacing: normal; }
+  &__input {
+    width: 100%;
+    max-width: 120px;
+    border: 1px solid var(--ds-line);
+    border-radius: 11px;
+    padding: 8px 10px;
+    font-size: 13px;
+    color: var(--ds-ink);
+    background: var(--ds-surface);
+    &:focus-visible { outline: 3px solid #7c5cff; }
+  }
+  &__acciones { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  &__btn {
+    border-radius: 11px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    cursor: pointer;
+    letter-spacing: normal;
+    &:disabled { opacity: 0.55; cursor: default; }
+    &:focus-visible { outline: 3px solid #7c5cff !important; }
+    &--primario { background: #5f3fe0; color: #fff; }
+    &--sec { background: var(--ds-surface); color: var(--ds-ink); border-color: var(--ds-line); }
+  }
+  &__ok { font-size: 12.5px; color: #1f8a5b; font-weight: 600; letter-spacing: normal; }
+  &__simulacion { margin-top: 14px; padding: 12px 14px; border-radius: 11px; background: var(--ds-surface-2, #f6f4ff); border: 1px solid var(--ds-line); }
+  &__lista { margin: 6px 0 8px; padding-left: 18px; font-size: 13px; color: var(--ds-ink); li { margin: 3px 0; } }
+  &__vacio {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+    padding: 18px 12px; border-radius: 11px; background: var(--ds-surface-2, #f6f4ff); font-size: 13px; color: var(--ds-muted);
+    strong { color: var(--ds-ink); font-size: 13.5px; }
+    i { font-size: 20px; color: #5f3fe0; }
+  }
+  &__scroll { overflow-x: auto; }
+  &__tablaexp {
+    width: 100%; border-collapse: collapse; font-size: 12.5px; color: var(--ds-ink);
+    th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ds-muted); padding: 6px 8px; border-bottom: 1px solid var(--ds-line); white-space: nowrap; }
+    td { padding: 7px 8px; border-bottom: 1px solid var(--ds-line); vertical-align: top; }
+  }
+  &__num { text-align: right !important; white-space: nowrap; }
+  &__corta { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

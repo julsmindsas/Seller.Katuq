@@ -1,3 +1,4 @@
+import { AuditoriaExportacionesService } from 'src/app/shared/services/auditoria-exportaciones.service';
 import { Component, OnInit, ViewChild, OnDestroy, HostListener } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { Table } from 'primeng/table';
@@ -114,7 +115,8 @@ export class ClientesListaComponent implements OnInit, OnDestroy {
         private sitiosService: SitiosService,
         private listaService: ClientesListaService,
         private translate: TranslateService,
-        private features: CompanyFeaturesService
+        private features: CompanyFeaturesService,
+        private auditoriaExport: AuditoriaExportacionesService
     ) {
         this.formFiltros = this.fb.group({
             cliente: [''],
@@ -749,6 +751,7 @@ export class ClientesListaComponent implements OnInit, OnDestroy {
         XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(dataEntrega), 'Entrega');
 
         XLSX.writeFile(workbook, `clientes_${new Date().getTime()}.xlsx`);
+        this.auditoriaExport.registrar('contactos', lista.length);
 
         this.messageService.add({
             severity: 'success',

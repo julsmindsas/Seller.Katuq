@@ -496,5 +496,6 @@
   {"fecha": "2026-12-22T02:00:00Z", "tipo": "NUEVO", "modulos": ["integrations"], "texto": "Nueva pantalla «Consumo y costos» en Canales: ves cuántos mensajes de WhatsApp envías y recibes por línea, cola, asesor y origen, lo que descuentan de tu saldo, y una calculadora de lo que cuestan los mensajes de Meta."},
   {"fecha": "2026-12-22T02:00:00Z", "tipo": "MEJORA", "modulos": ["comunicaciones/bandeja"], "texto": "En el chat de WhatsApp ves cuánto han descontado de tu saldo sus mensajes, y al enviar una plantilla ves su costo estimado."},
   {"fecha": "2026-12-22T02:00:00Z", "tipo": "NUEVO", "modulos": ["integrations"], "texto": "Ahora puedes traer tus contactos, etiquetas y respuestas rápidas desde HiBot o B2Chat con un archivo: primero ves qué pasaría y no se envía nada a nadie."},
-  {"fecha": "2026-12-22T02:00:00Z", "tipo": "MEJORA", "modulos": ["comunicaciones/bandeja"], "texto": "Si tienes varias cuentas de Instagram o Facebook, filtras la bandeja por cuenta, y la lista de chats ya no se corta cuando hay muchos."}
+  {"fecha": "2026-12-22T02:00:00Z", "tipo": "MEJORA", "modulos": ["comunicaciones/bandeja"], "texto": "Si tienes varias cuentas de Instagram o Facebook, filtras la bandeja por cuenta, y la lista de chats ya no se corta cuando hay muchos."},
+  {"fecha": "2026-12-22T02:10:00Z", "tipo": "NUEVO", "modulos": ["integrations"], "texto": "En Canales de atención puedes definir cuánto tiempo se guardan los chats de cada canal, ver cuánto saldría con esa regla y revisar quién ha bajado chats o contactos."}
 ]
