@@ -72,7 +72,7 @@
           </div>
 
           <p class="conversion" *ngIf="datos.conversion !== null">
-            De cada 100 personas que entran, <strong>{{ datos.conversion }}</strong> te escriben o compran.
+            De cada 100 personas que entran, <strong>{{ coma(datos.conversion) }}</strong> te escriben o compran.
           </p>
 
           <!-- Visitas por día -->
@@ -100,7 +100,7 @@
               </li>
             </ul>
             <p class="grafica__pie" *ngIf="datos.visitantesUnicos">
-              {{ datos.visitantesUnicos }} persona(s) distinta(s) en este período.
+              {{ datos.visitantesUnicos }} {{ datos.visitantesUnicos === 1 ? 'persona distinta' : 'personas distintas' }} en este período.
             </p>
           </section>
 
@@ -136,7 +136,7 @@
             <ul>
               <li *ngFor="let c of datos.porCupon">
                 <span>{{ c.cupon }}</span>
-                <strong>{{ c.pedidos }} pedido(s) · {{ dinero(c.ventas) }}</strong>
+                <strong>{{ c.pedidos }} {{ c.pedidos === 1 ? 'pedido' : 'pedidos' }} · {{ dinero(c.ventas) }}</strong>
               </li>
             </ul>
           </section>
@@ -157,7 +157,7 @@
               <ul>
                 <li *ngFor="let c of datos.campanas">
                   <span>{{ c.campana }}</span>
-                  <strong>{{ c.vistas }}<small class="campana__ventas" *ngIf="ventasDeCampana(c.campana) as v"> · {{ v.pedidos }} pedido(s), {{ dinero(v.ventas) }}</small></strong>
+                  <strong>{{ c.vistas }}<small class="campana__ventas" *ngIf="ventasDeCampana(c.campana) as v"> · {{ v.pedidos }} {{ v.pedidos === 1 ? 'pedido' : 'pedidos' }}, {{ dinero(v.ventas) }}</small></strong>
                 </li>
               </ul>
             </section>

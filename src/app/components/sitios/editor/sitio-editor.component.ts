@@ -4362,6 +4362,25 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
     return { raiz: partes.slice(-n).join("."), subdominio: partes.slice(0, partes.length - n).join(".") };
   }
 
+  /** El dominio como lo guarda el servidor: sin https://, sin ruta y en minúsculas (www. se conserva). */
+  get dominioLimpio(): string {
+    return (this.dominioPropio || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/[\/?#].*$/, "");
+  }
+
+  /** Aviso inmediato (antes de guardar) cuando lo escrito no puede ser un dominio propio; vacío si está bien. */
+  get avisoDominio(): string {
+    const d = this.dominioLimpio;
+    if (!d) return "";
+    if (!/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(d)) {
+      return "Escríbelo completo, con su terminación, por ejemplo mitienda.com.";
+    }
+    const casa = (environment.dominioSitios || "katuq.com").toLowerCase();
+    if (d === casa || d.endsWith("." + casa)) {
+      return `Ese dominio es de Katuq. Escribe el tuyo, el que compraste en GoDaddy, Namecheap o similar.`;
+    }
+    return "";
+  }
+
   /** El estado del DNS, dicho en cristiano. */
   get mensajeDominio(): string {
     const d = this.estadoDominio;
@@ -6428,6 +6447,32 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   /**
+   * El panel de «Venta en vivo», el producto destacado y la lista de espera guardan
+   * solo el identificador del producto. Al reabrir el sitio el panel mostraba ese
+   * código; aquí se piden los nombres de los que falten para mostrar el título.
+   */
+  private resolverNombresDeCampos(): void {
+    const faltan = new Set<string>();
+    for (const b of this.bloques || []) {
+      const d: any = b.datos || {};
+      if (b.tipo === "envivo") for (const p of d.productos || []) if (p && p.productoId && !this.nombreLive[p.productoId]) faltan.add(p.productoId);
+      if (b.tipo === "destacado" && d.productoId && !this.nombreDestacado[d.productoId]) faltan.add(d.productoId);
+      if (b.tipo === "landingTipo" && d.productoId && !this.nombreDestacado[d.productoId]) faltan.add(d.productoId);
+    }
+    const ids = [...faltan];
+    if (!ids.length) return;
+    this.service.productosPorIds(ids).subscribe({
+      next: (res) => {
+        for (const p of res.products || []) {
+          const titulo = (p.crearProducto && p.crearProducto.titulo) || "";
+          if (titulo) { this.nombreLive[p.cd] = titulo; this.nombreDestacado[p.cd] = titulo; }
+        }
+      },
+      error: () => {},
+    });
+  }
+
+  /**
    * Trae los productos elegidos para que la vista previa los muestre con foto y
    * precio, en vez de un "3 productos seleccionados".
    *
@@ -6435,6 +6480,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
    * precio real lo resuelve el servidor al servir la página pública.
    */
   private resolverProductosDePrevia(): void {
+    this.resolverNombresDeCampos();
     const ids = [
       ...new Set(
         this.bloques
@@ -6819,7 +6865,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
     if (this.estadoAutoguardado === "error") return "Sin conexión: reintentando";
     if (this.estadoAutoguardado === "pendiente" && this.sucio) return "Sin guardar";
     if (this.sucio) return "Guardando…";
-    return this.estadoAutoguardado === "guardado" ? "Guardado hace un momento" : "Guardado";
+    return this.estadoAutoguardado === "guardado" ? "Guardado ahora" : "Guardado";
   }
 
   /** Ticket 1219: avisar al cerrar o recargar la pestaña con cambios sin guardar. */
@@ -7384,6 +7430,11 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
     if (campo === "variable" && !valor) { this.contenido.ab = { variable: "", textoB: "", activo: false } as unknown as PruebaAB; this.marcarSucio(); return; }
     this.contenido.ab = { ...previo, [campo]: valor } as PruebaAB;
     this.marcarSucio();
+  }
+
+  /** Un número con coma decimal (formato de Colombia). */
+  coma(n: number | string): string {
+    return String(n ?? "").replace(".", ",");
   }
 
   verResultadosAB(): void {

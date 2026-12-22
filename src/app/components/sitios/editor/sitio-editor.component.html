@@ -46,10 +46,10 @@
     </div>
 
     <!-- Ticket 1247: enlace privado de vista previa, para revisar desde el celular. -->
-    <button class="btn-fantasma" (click)="compartirVistaPrevia()" [disabled]="armandoVistaPrevia"
+    <button class="btn-fantasma" (click)="compartirVistaPrevia()" [disabled]="armandoVistaPrevia" aria-label="Compartir vista previa"
             title="Enlace privado de tu borrador para verlo en el celular o mandárselo a alguien">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
-      <span class="dispositivos__texto">{{ armandoVistaPrevia ? 'Armando…' : 'Compartir vista previa' }}</span>
+      <span class="dispositivos__texto compartir__texto">{{ armandoVistaPrevia ? 'Armando…' : 'Compartir vista previa' }}</span>
     </button>
 
     <!-- Ticket 1219: estado del guardado automático; tocarlo guarda ya. -->
@@ -58,11 +58,11 @@
             [title]="motivoAutoguardado || (sucio ? 'Guardar ahora' : 'Tu borrador está guardado')" aria-live="polite">
       {{ textoGuardado }}
     </button>
-    <button class="btn-primario btn-primario--sm" (click)="publicar()" [disabled]="guardando || publicando"
-            [class.is-bloqueado]="pendientesCriticos.length" [attr.aria-disabled]="pendientesCriticos.length ? 'true' : null"
-            [title]="motivoBloqueo">
+    <button class="btn-primario btn-primario--sm" (click)="puedePublicarVersiones ? publicar() : irACampo('ajustes', 'campo-comentarios')" [disabled]="guardando || publicando"
+            [class.is-bloqueado]="puedePublicarVersiones && pendientesCriticos.length" [attr.aria-disabled]="puedePublicarVersiones && pendientesCriticos.length ? 'true' : null"
+            [title]="puedePublicarVersiones ? motivoBloqueo : 'En este sitio publica otra persona. Escribe una nota y pídele que lo revise.'">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-      {{ publicando ? 'Publicando…' : (sitio?.estado === 'publicado' ? 'Publicar cambios' : 'Publicar') }}
+      {{ publicando ? 'Publicando…' : (!puedePublicarVersiones ? 'Pedir aprobación' : (sitio?.estado === 'publicado' ? 'Publicar cambios' : 'Publicar')) }}
     </button>
   </header>
   <!-- Ticket 1253: modo agencia -->
@@ -1323,7 +1323,7 @@
             <div class="campo">
               <label>El producto</label>
               <p class="nota nota--simple" *ngIf="b.datos.productoId">
-                Elegido: <strong>{{ nombreDestacado[b.datos.productoId] || b.datos.productoId }}</strong>.
+                Elegido: <strong>{{ nombreDestacado[b.datos.productoId] || "ese producto" }}</strong>.
                 La foto, el precio y la disponibilidad salen de tu catálogo al publicar.
               </p>
               <div class="buscador-inline">
@@ -1692,11 +1692,12 @@
               </div>
               <div class="campo">
                 <label>¿Cuál tipo de cliente es el Mayorista?</label>
-                <select [(ngModel)]="b.datos.tipoClienteId" (ngModelChange)="marcarSucio()" name="katuq-may-tipo">
+                <select [ngModel]="b.datos.tipoClienteId || ''" (ngModelChange)="b.datos.tipoClienteId = $event; marcarSucio()" name="katuq-may-tipo">
                   <option value="">Elige un tipo de cliente</option>
                   <option *ngFor="let t of tiposClienteLanding" [value]="t.id">{{ t.nombre }}</option>
                 </select>
                 <small>Quien ya tiene ese tipo se verifica solo (con un código que le llega al correo que tienes de él) y ve su lista de precios. Sin elegirlo, nadie se verifica solo.</small>
+                <small *ngIf="!cargandoTiposCliente && !tiposClienteLanding.length"><strong>Aún no tienes tipos de cliente.</strong> Créalos en tus listas de precios (por ejemplo «Mayorista») y vuelve aquí para elegirlo; mientras tanto, todos los negocios nuevos pasan a revisión de un asesor.</small>
               </div>
               <div class="campo">
                 <label>Categorías que ofreces</label>
@@ -1761,11 +1762,11 @@
             <div class="campo">
               <label>Productos del live</label>
               <div class="repetible" *ngFor="let p of b.datos.productos; let i = index">
-                <strong>{{ nombreLive[p.productoId] || p.productoId }}</strong>
+                <strong>{{ nombreLive[p.productoId] || "Producto del live" }}</strong>
                 <div class="campo-doble">
                   <div class="campo">
                     <label>Precio del live ($)</label>
-                    <input type="number" min="1" [ngModel]="p.precioLive || null" (ngModelChange)="cambiarNumeroLive(p, 'precioLive', $event, 50000000)" />
+                    <input type="number" min="1" placeholder="Ej.: 19000" [ngModel]="p.precioLive || null" (ngModelChange)="cambiarNumeroLive(p, 'precioLive', $event, 50000000)" />
                   </div>
                   <div class="campo">
                     <label>Unidades a ese precio</label>
@@ -1792,7 +1793,7 @@
                 <small *ngIf="!livesResumen.length">Todavía no hay lives publicados.</small>
                 <ng-container *ngFor="let l of livesResumen">
                   <small><b>{{ l.titulo || 'Live' }}</b> ({{ l.estado === 'envivo' ? 'en vivo' : l.estado === 'antes' ? 'por empezar' : 'terminó' }})</small>
-                  <small *ngFor="let p of l.productos">{{ nombreLive[p.productoId] || p.productoId }}: {{ p.vendidos }} de {{ p.cupo }}</small>
+                  <small *ngFor="let p of l.productos">{{ nombreLive[p.productoId] || "Producto del live" }}: {{ p.vendidos }} de {{ p.cupo }}</small>
                 </ng-container>
               </ng-container>
             </div>
@@ -1859,7 +1860,7 @@
             <div class="campo" *ngIf="sitio?.estado === 'publicado'">
               <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="referidosOcupado" (click)="verResumenReferidos()">Ver cómo va</button>
               <ng-container *ngIf="referidosResumen as r">
-                <small>{{ r.codigos }} personas pidieron su código · {{ r.amigos }} amigos compraron · {{ r.premiados }} regalos ganados ({{ r.premiosUsados }} ya usados)</small>
+                <small>{{ r.codigos }} {{ r.codigos === 1 ? 'persona pidió' : 'personas pidieron' }} su código · {{ r.amigos }} {{ r.amigos === 1 ? 'amigo compró' : 'amigos compraron' }} · {{ r.premiados }} {{ r.premiados === 1 ? 'regalo ganado' : 'regalos ganados' }} ({{ r.premiosUsados }} {{ r.premiosUsados === 1 ? 'ya usado' : 'ya usados' }})</small>
                 <small *ngFor="let f of r.top">{{ f.nombre || f.codigo }}: {{ f.amigos }} {{ f.amigos === 1 ? 'amigo' : 'amigos' }}</small>
               </ng-container>
             </div>
@@ -4516,8 +4517,8 @@
           <div class="campo" *ngIf="contenido.ab?.variable && sitio?.estado === 'publicado'">
             <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="abOcupado" (click)="verResultadosAB()">Ver resultados</button>
             <ng-container *ngIf="abEstado as e">
-              <small>Versión A: {{ e.versiones.A.visitas }} visitas · {{ e.versiones.A.contactos + e.versiones.A.pedidos }} resultados ({{ e.versiones.A.conversion }} %)</small>
-              <small>Versión B: {{ e.versiones.B.visitas }} visitas · {{ e.versiones.B.contactos + e.versiones.B.pedidos }} resultados ({{ e.versiones.B.conversion }} %)</small>
+              <small>Versión A: {{ e.versiones.A.visitas }} visitas · {{ e.versiones.A.contactos + e.versiones.A.pedidos }} resultados ({{ coma(e.versiones.A.conversion) }} %)</small>
+              <small>Versión B: {{ e.versiones.B.visitas }} visitas · {{ e.versiones.B.contactos + e.versiones.B.pedidos }} resultados ({{ coma(e.versiones.B.conversion) }} %)</small>
               <small><strong>{{ e.mensaje }}</strong></small>
               <div class="acciones-publicacion" *ngIf="e.config">
                 <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="abOcupado" (click)="aplicarGanadorAB('A')">Quedarme con la A</button>
@@ -4527,9 +4528,13 @@
           </div>
           <div class="campo">
             <label>Campaña recurrente</label>
-            <div class="favicon-fila">
-              <input type="number" min="1" max="366" [(ngModel)]="recurrenteDias" name="katuq-recurrente-dias" aria-label="Días que se corre" />
-              <input type="text" [(ngModel)]="recurrenteSufijo" maxlength="30" placeholder="febrero" name="katuq-recurrente-sufijo" aria-label="Nombre de la nueva campaña" />
+            <div class="recurrente-fila">
+              <label class="recurrente-campo"><span>Días que se corre</span>
+                <input type="number" min="1" max="366" [(ngModel)]="recurrenteDias" name="katuq-recurrente-dias" />
+              </label>
+              <label class="recurrente-campo"><span>Nombre de la nueva campaña</span>
+                <input type="text" [(ngModel)]="recurrenteSufijo" maxlength="30" placeholder="febrero" name="katuq-recurrente-sufijo" />
+              </label>
               <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="abOcupado" (click)="crearCampanaRecurrente()">Duplicar para la próxima</button>
             </div>
             <small>Crea una copia en borrador con la vigencia corrida esos días y tus enlaces de campaña con el nombre nuevo.</small>
@@ -4646,12 +4651,13 @@
               activa solo.</small>
           </div>
 
-          <div class="dns" *ngIf="dominioPropio">
+          <small class="error-campo" *ngIf="avisoDominio" role="alert">{{ avisoDominio }}</small>
+          <div class="dns" *ngIf="dominioPropio && !avisoDominio">
             <p class="dns__paso"><b>1.</b> Guarda los cambios de este sitio
               (botón <b>Guardar</b> arriba).</p>
 
             <p class="dns__paso"><b>2.</b> Entra a donde compraste
-              <b>{{ dominioPropio }}</b> (GoDaddy, Namecheap, Hostinger…) y busca la
+              <b>{{ dominioLimpio }}</b> (GoDaddy, Namecheap, Hostinger…) y busca la
               sección <b>DNS</b> o <b>Administrar registros</b>.</p>
 
             <ng-container *ngIf="partesDominio.subdominio; else dnsRaiz">
@@ -4673,7 +4679,7 @@
                 </div>
               </div>
               <small>Tu sitio principal (<b>{{ partesDominio.raiz }}</b>) no se toca: sigue
-                igual, y este sitio vive en <b>{{ dominioPropio }}</b>.</small>
+                igual, y este sitio vive en <b>{{ dominioLimpio }}</b>.</small>
             </ng-container>
             <ng-template #dnsRaiz>
             <p class="dns__aviso">
@@ -4826,9 +4832,9 @@
           <div class="campo">
             <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="seoOcupado" (click)="revisarDatosEstructurados()">Revisar datos estructurados</button>
             <button type="button" class="btn-fantasma btn-fantasma--sm" [disabled]="seoOcupado" (click)="proponerPreguntasFrecuentes()">Proponer preguntas frecuentes</button>
-            <div *ngFor="let p of preguntasPropuestas; let i = index">
-              <small><strong>{{ p.pregunta }}</strong> {{ p.respuesta }}</small>
-              <button type="button" class="btn-fantasma btn-fantasma--sm" (click)="agregarPreguntaPropuesta(i)">Agregar a mis preguntas frecuentes</button>
+            <div class="pregunta-propuesta" *ngFor="let p of preguntasPropuestas; let i = index">
+              <p class="pregunta-propuesta__texto"><strong>{{ p.pregunta }}</strong><br />{{ p.respuesta }}</p>
+              <button type="button" class="btn-fantasma btn-fantasma--sm" (click)="agregarPreguntaPropuesta(i)">Agregar esta pregunta</button>
             </div>
             <small *ngFor="let e of seoErrores" class="error-campo">{{ e }}</small>
             <small *ngFor="let a of seoAvisos">{{ a }}</small>
@@ -4842,7 +4848,7 @@
             <button class="btn-fantasma btn-fantasma--sm" (click)="copiarEnlace()">Copiar enlace</button>
             <button class="btn-fantasma btn-fantasma--sm" *ngIf="sitio?.estado === 'publicado'" (click)="verPublicado()">Ver publicado</button>
             <button class="btn-fantasma btn-fantasma--sm btn-fantasma--peligro"
-                    *ngIf="sitio?.estado === 'publicado'"
+                    *ngIf="sitio?.estado === 'publicado' && puedePublicarVersiones"
                     (click)="despublicar()" [disabled]="publicando">Quitar de línea</button>
           </div>
         </div>
