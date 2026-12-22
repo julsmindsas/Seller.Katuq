@@ -2,11 +2,20 @@ import { Component, OnDestroy, OnInit } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { Subscription } from "rxjs";
 import { CompanyFeaturesService } from "../../../shared/services/company-features.service";
-import { Contacto, EntradaEstudio, Estudio, EstudioNegocioService, Fuente, Oportunidad, ResumenEstudio } from "./estudio-negocio.service";
+import { Catalogo, Contacto, EntradaEstudio, Estudio, EstudioNegocioService, Fuente, Oportunidad, Proveedor, ResumenEstudio } from "./estudio-negocio.service";
 
 const CADA_MS = 5000;
 const MAX_FALLOS = 5;
+const MEJORES = 3;
 const VACIA: EntradaEstudio = { idea: "", gustos: "", ciudad: "", presupuesto: "" };
+
+interface ProveedorCorto {
+  indice: number;
+  datos: Proveedor;
+  catalogo: Catalogo | null;
+  /** La compra mínima en pesos que publica; 0 si no la dice. */
+  minimo: number;
+}
 
 /**
  * «Qué vender» (bandera `estudioNegocio`): la persona cuenta su idea, o pide ideas, y Opttia investiga en
@@ -55,6 +64,10 @@ export class EstudioNegocioComponent implements OnInit, OnDestroy {
   estudio: Estudio | null = null;
   abriendo = false;
   fuentes: Fuente[] = [];
+  /** Los tres proveedores del resultado corto. El resto está en «Ver detalle». */
+  mejores: ProveedorCorto[] = [];
+  verDetalle = false;
+  revisando = false;
 
   private requestId = "";
   private huella = "";
@@ -185,6 +198,7 @@ export class EstudioNegocioComponent implements OnInit, OnDestroy {
   private mostrar(estudio: Estudio): void {
     this.soltar();
     this.fallos = 0;
+    this.verDetalle = false;
     this.recibir(estudio);
     this.enDireccion(estudio.id);
   }
@@ -196,7 +210,52 @@ export class EstudioNegocioComponent implements OnInit, OnDestroy {
       for (const f of (fase && fase.fuentes) || []) vistas.set(f.url, f);
     }
     this.fuentes = [...vistas.values()];
+    this.mejores = this.elegirMejores(estudio);
+    if (this.corto && estudio.suppliers && !estudio.catalogs) this.revisarCatalogos(estudio.id);
     if (estudio.status === "running") this.reloj = setTimeout(() => this.consultar(estudio.id), CADA_MS);
+  }
+
+  /** El resultado corto es para un estudio terminado con una idea; mientras tanto se ve lo que va llegando. */
+  get corto(): boolean {
+    return !!this.estudio && this.estudio.status === "done" && !!this.estudio.input.idea;
+  }
+
+  get puedeCrear(): boolean {
+    const r = this.estudio && this.estudio.market && this.estudio.market.resultado.recomendacion;
+    return !!r && !!r.nombreTienda && this.features.isEnabled("singleStepStore");
+  }
+
+  get hayCatalogo(): boolean {
+    return this.mejores.some((v) => !!v.catalogo);
+  }
+
+  /** Primero los que tienen catálogo para traer; luego los que dicen que despachan y los que piden menos compra mínima. */
+  private elegirMejores(estudio: Estudio): ProveedorCorto[] {
+    const catalogos = new Map((estudio.catalogs || []).map((c) => [c.index, c] as [number, Catalogo]));
+    const puntos = (p: ProveedorCorto) => (p.catalogo ? 10 : 0) + (p.datos.despachoDirecto === "si" ? 2 : p.datos.despachoDirecto === "no" ? -1 : 0);
+    const lista = ((estudio.suppliers && estudio.suppliers.resultado.proveedores) || [])
+      .map((datos, indice) => ({ indice, datos, catalogo: catalogos.get(indice) || null, minimo: this.montoMinimo(datos.pedidoMinimo) }));
+    return lista.sort((a, b) => puntos(b) - puntos(a) || a.minimo - b.minimo || a.indice - b.indice).slice(0, MEJORES);
+  }
+
+  /** «Compra mínima $150.000 (…)» → 150000. */
+  private montoMinimo(texto: string): number {
+    const m = /\$\s?(\d{1,3}(?:\.\d{3})+)/.exec(texto || "");
+    return m ? Number(m[1].replace(/\./g, "")) : 0;
+  }
+
+  private revisarCatalogos(id: string): void {
+    this.revisando = true;
+    this.consulta = this.service.revisarCatalogos(id).subscribe({
+      next: (r) => {
+        this.revisando = false;
+        this.recibir({ ...r.data, catalogs: r.data.catalogs || [] });
+      },
+      error: () => {
+        // Sin esta revisión el estudio se ve igual; solo no se ofrece traer los productos.
+        this.revisando = false;
+      },
+    });
   }
 
   private consultar(id: string): void {
@@ -220,12 +279,19 @@ export class EstudioNegocioComponent implements OnInit, OnDestroy {
     this.reloj = null;
     if (this.consulta) this.consulta.unsubscribe();
     this.consulta = null;
+    this.revisando = false;
   }
 
   // ── Textos y enlaces ──
 
   titulo(e: ResumenEstudio): string {
     return e.input.idea || `Ideas para: ${e.input.gustos}`;
+  }
+
+  /** Solo la primera frase: lo demás está en el detalle. */
+  frase(texto: string): string {
+    const m = /^.{15,}?[.!?](?=\s|$)/.exec(texto || "");
+    return m ? m[0] : texto || "";
   }
 
   pesos(valor: number): string {
@@ -251,12 +317,17 @@ export class EstudioNegocioComponent implements OnInit, OnDestroy {
     return c.tipo === "telefono" ? `tel:${c.valor.replace(/[^\d+]/g, "")}` : null;
   }
 
-  /** La tienda con IA ya existe en Mis sitios: se abre con el nombre y la frase que propuso el estudio. */
-  crearTienda(): void {
+  /**
+   * La tienda con IA ya existe en Mis sitios: se abre con el nombre y la frase que propuso el estudio. Con un
+   * proveedor, nace con los productos de su catálogo.
+   */
+  crearTienda(proveedor?: ProveedorCorto): void {
     const r = this.estudio && this.estudio.market && this.estudio.market.resultado.recomendacion;
     if (!r) return;
     this.router.navigate(["/sitios"], {
-      queryParams: { tiendaEnUnPaso: 1, nombre: r.nombreTienda, descripcion: r.descripcionTienda || r.queVender },
+      queryParams: { tiendaEnUnPaso: 1, nombre: r.nombreTienda, descripcion: r.descripcionTienda || r.queVender,
+        ...(proveedor ? { estudio: this.estudio!.id, proveedor: proveedor.indice } : {}),
+      },
     });
   }
 

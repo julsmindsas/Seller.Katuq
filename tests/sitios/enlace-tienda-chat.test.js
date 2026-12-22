@@ -82,7 +82,7 @@ test('solo la dirección del chat se entiende; cualquier otra no abre nada', () 
   assert.equal(E.leerEnlaceTienda(leerDe('tiendaEnUnPaso=true&nombre=Flores')), null);
   assert.equal(E.leerEnlaceTienda(undefined), null);
   const ok = E.leerEnlaceTienda(leerDe('tiendaEnUnPaso=1&nombre=Flores%20del%20Valle&descripcion=Vendo%20ramos'));
-  assert.equal(JSON.stringify(ok), JSON.stringify({ nombre: 'Flores del Valle', descripcion: 'Vendo ramos' }));
+  assert.equal(JSON.stringify(ok), JSON.stringify({ nombre: 'Flores del Valle', descripcion: 'Vendo ramos', proveedor: null }));
 });
 
 test('lo que llega por la dirección se limpia y se recorta a los topes de la pantalla', () => {
@@ -92,7 +92,7 @@ test('lo que llega por la dirección se limpia y se recorta a los topes de la pa
   assert.ok(!/[\n\t]/.test(r.descripcion));
   assert.match(r.descripcion, /^bhola\/b mundo d/);
   const vacio = E.leerEnlaceTienda(leerDe('tiendaEnUnPaso=1'));
-  assert.equal(JSON.stringify(vacio), JSON.stringify({ nombre: '', descripcion: '' }));
+  assert.equal(JSON.stringify(vacio), JSON.stringify({ nombre: '', descripcion: '', proveedor: null }));
 });
 
 test('el enlace que arma la herramienta del servidor se lee igual (ida y vuelta)', () => {
@@ -271,4 +271,11 @@ test('la pantalla recibe lo precargado desde la lista y el módulo no usa HttpCl
   const html = leer(path.join(LISTA, 'sitios-lista.component.html'));
   assert.match(html, /\[nombreInicial\]="precargaNombre"[\s\S]*?\[descripcionInicial\]="precargaDescripcion"/);
   assert.ok(!/HttpClient/.test(leer(ARCHIVO_LISTA)));
+});
+
+test('con un proveedor de «Qué vender» solo viajan identificadores válidos', () => {
+  const id = 'a'.repeat(32);
+  const p = (q) => E.leerEnlaceTienda(leerDe(`tiendaEnUnPaso=1&nombre=X&${q}`)).proveedor;
+  assert.equal(JSON.stringify(p(`estudio=${id}&proveedor=6`)), JSON.stringify({ estudioId: id, indice: 6 }));
+  for (const q of [`estudio=${id}`, `estudio=x&proveedor=1`, `estudio=${id}&proveedor=-1`, `estudio=${id}&proveedor=https://x.co`]) assert.equal(p(q), null);
 });

@@ -43,7 +43,7 @@ export const ORIGEN_TIENDA_EN_UN_PASO = 'tienda-en-un-paso';
 export type EstadoTrabajo = 'queued' | 'running' | 'done' | 'interrupted' | 'failed';
 export type PasoTrabajo = 'photos' | 'texts' | 'design' | 'publishing' | 'finished';
 export type EstadoFoto = 'pending' | 'processing' | 'ready' | 'skipped';
-export type LoQueFalta = 'product' | 'plan' | 'setup' | 'publish' | null;
+export type LoQueFalta = 'product' | 'plan' | 'setup' | 'publish' | 'authorization' | null;
 
 export interface FotoDelAvance {
   index: number;
@@ -71,6 +71,8 @@ export interface AvanceTienda {
   warnings: string[];
   published: boolean;
   missing: LoQueFalta;
+  /** Si los productos salieron del catálogo de un proveedor (D-870). */
+  supplier?: { name: string; authorized: boolean } | null;
   canRetry: boolean;
   siteUrl: string;
   previewUrl: string;
@@ -265,6 +267,26 @@ export function validarFormulario(form: FormularioTienda, opciones: { preparando
   return { valido, errores };
 }
 
+/** Lo que se gana sobre el precio que publica el proveedor, en porcentaje. */
+export const GANANCIAS = [20, 30, 50];
+export const MAX_GANANCIA = 300;
+
+export function gananciaValida(valor: unknown): valor is number {
+  return typeof valor === 'number' && Number.isInteger(valor) && valor >= 0 && valor <= MAX_GANANCIA;
+}
+
+/** El precio de venta de ejemplo, con la misma cuenta del servidor: hacia arriba a la centena. */
+export function precioConGanancia(costo: number, ganancia: number): number {
+  return Math.ceil((costo * (100 + ganancia)) / 10000) * 100;
+}
+
+export interface SolicitudConProveedor {
+  requestId: string;
+  businessName: string;
+  description: string;
+  supplier: { studyId: string; index: number; margin: number };
+}
+
 export interface SolicitudTienda {
   requestId: string;
   businessName: string;
@@ -343,6 +365,7 @@ const ORDEN_PASOS: ClavePaso[] = ['photos', 'texts', 'design', 'publishing'];
 
 const TITULOS_PASOS: { [clave: string]: string } = {
   photos: 'Leemos tus fotos y creamos tus productos',
+  catalog: 'Traemos los productos del proveedor',
   texts: 'Escribimos los textos de tu tienda',
   design: 'Elegimos los colores y el diseño',
   publishing: 'Publicamos tu tienda',
@@ -362,7 +385,8 @@ function indiceDelPaso(paso: PasoTrabajo | undefined): number {
  */
 export function pasosDelAvance(avance: AvanceTienda | null, conFotos: boolean): PasoVisible[] {
   const total = avance ? avance.productsTotal : conFotos ? 1 : 0;
-  const hayFotos = avance ? total > 0 : conFotos;
+  const deProveedor = !!(avance && avance.supplier);
+  const hayFotos = avance ? total > 0 || deProveedor : conFotos;
   const actual = avance ? indiceDelPaso(avance.step) : 0;
   const trabajando = !avance || avance.state === 'queued' || avance.state === 'running';
   const terminado = !!avance && avance.state === 'done';
@@ -378,7 +402,7 @@ export function pasosDelAvance(avance: AvanceTienda | null, conFotos: boolean): 
     } else if (terminado) {
       if (clave === 'publishing' && !avance!.published) {
         estado = 'omitido';
-        detalle = 'Falta un paso tuyo para publicarla.';
+        detalle = avance!.missing === 'authorization' ? 'Falta que el proveedor te autorice.' : 'Falta un paso tuyo para publicarla.';
       } else {
         estado = 'listo';
       }
@@ -390,10 +414,10 @@ export function pasosDelAvance(avance: AvanceTienda | null, conFotos: boolean): 
       estado = 'pendiente';
     }
 
-    if (clave === 'photos' && hayFotos && avance && (estado === 'activo' || estado === 'listo' || estado === 'detenido')) {
+    if (clave === 'photos' && total > 0 && avance && (estado === 'activo' || estado === 'listo' || estado === 'detenido')) {
       detalle = `${avance.productsReady} de ${avance.productsTotal} ${avance.productsTotal === 1 ? 'producto listo' : 'productos listos'}`;
     }
-    return { clave, titulo: TITULOS_PASOS[clave], detalle, estado };
+    return { clave, titulo: TITULOS_PASOS[clave === 'photos' && deProveedor ? 'catalog' : clave], detalle, estado };
   });
 }
 
@@ -456,6 +480,8 @@ export interface ResumenFinal {
   puedeVer: boolean;
   puedeAgregarProducto: boolean;
   puedeReintentar: boolean;
+  /** Falta que la persona confirme que el proveedor la autoriza. */
+  faltaProveedor: boolean;
 }
 
 /** Lo que se le cuenta a la persona cuando el trabajo termina (o se detiene). */
@@ -473,6 +499,7 @@ export function resumenFinal(avance: AvanceTienda): ResumenFinal {
     puedeVer: false,
     puedeAgregarProducto: false,
     puedeReintentar: false,
+    faltaProveedor: false,
   };
 
   if (etapa === 'publicada') {
@@ -488,9 +515,10 @@ export function resumenFinal(avance: AvanceTienda): ResumenFinal {
     return {
       ...base,
       tono: 'info',
-      titulo: 'Tu tienda quedó como borrador',
+      titulo: avance.missing === 'authorization' ? 'Tu tienda ya tiene productos' : 'Tu tienda quedó como borrador',
       texto: avance.message,
       puedeAgregarProducto: avance.missing === 'product',
+      faltaProveedor: avance.missing === 'authorization',
     };
   }
   if (etapa === 'interrumpido') {
@@ -561,7 +589,7 @@ export function mensajeDeError(err: unknown): MensajeDeError {
 export interface SitioConAvance {
   id: string;
   origen?: string;
-  creationProgress?: { state?: string; heartbeatAt?: string } | null;
+  creationProgress?: { state?: string; heartbeatAt?: string; missing?: string | null } | null;
 }
 
 /**
@@ -584,6 +612,12 @@ export function sitioSinTerminar<T extends SitioConAvance>(sitios: T[] | null | 
     }
   }
   return null;
+}
+
+/** La tienda quedó lista con productos de un proveedor que todavía no la autoriza. */
+export function esperaAlProveedor(sitio: SitioConAvance | null | undefined): boolean {
+  const avance = sitio && sitio.origen === ORIGEN_TIENDA_EN_UN_PASO ? sitio.creationProgress : null;
+  return !!avance && avance.state === 'done' && avance.missing === 'authorization';
 }
 
 export type EstadoDeTarjeta = 'creandose' | 'sin-terminar' | null;

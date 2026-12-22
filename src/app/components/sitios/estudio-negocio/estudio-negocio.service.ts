@@ -78,9 +78,18 @@ export interface ResumenEstudio {
   createdAt: string;
 }
 
+export interface Catalogo {
+  index: number;
+  products: number;
+  minPrice: number;
+  maxPrice: number;
+}
+
 export interface Estudio extends ResumenEstudio {
   market: Fase<Mercado> | null;
   suppliers: Fase<Proveedores> | null;
+  /** Los proveedores (por su puesto en la lista) cuyo catálogo se puede traer. Vacío: ninguno; null: sin revisar. */
+  catalogs: Catalogo[] | null;
 }
 
 interface Respuesta<T> {
@@ -102,6 +111,11 @@ export class EstudioNegocioService extends BaseService {
 
   continuar(id: string): Observable<Respuesta<Estudio>> {
     return this.post<Respuesta<Estudio>>(`/v1/business-studies/${encodeURIComponent(id)}/retry`, {});
+  }
+
+  /** Revisa qué proveedores muestran un catálogo que se puede traer (los estudios de antes no lo tienen). */
+  revisarCatalogos(id: string): Observable<Respuesta<Estudio>> {
+    return this.post<Respuesta<Estudio>>(`/v1/business-studies/${encodeURIComponent(id)}/catalogs`, {});
   }
 
   listar(): Observable<Respuesta<ResumenEstudio[]>> {

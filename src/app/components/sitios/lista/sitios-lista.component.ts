@@ -8,7 +8,7 @@ import { environment } from "../../../../environments/environment";
 import { CompanyFeaturesService } from "../../../shared/services/company-features.service";
 import { AgencyAccessService } from "../../agencia/agencia.service";
 import { leerSesionAgencia } from "../../../shared/services/interceptor/agencia-sesion";
-import { EstadoDeTarjeta, estadoDeTarjeta, sitioSinTerminar } from "../tienda-en-un-paso/tienda-en-un-paso.logic";
+import { EstadoDeTarjeta, esperaAlProveedor, estadoDeTarjeta, sitioSinTerminar } from "../tienda-en-un-paso/tienda-en-un-paso.logic";
 import {
   DESCRIPCION_MAX,
   DESCRIPCION_MIN,
@@ -18,7 +18,7 @@ import {
   mensajeDeErrorPaginaConIA,
   validarDescripcion,
 } from "./pagina-con-ia.logic";
-import { PrecargaTienda, leerEnlaceTienda } from "./enlace-tienda.logic";
+import { PrecargaTienda, leerEnlaceTienda, ProveedorDelEnlace } from "./enlace-tienda.logic";
 
 /** Nombre humano de cada tipo de bloque, para los chips de la plantilla. */
 const NOMBRE_BLOQUE: { [tipo: string]: string } = {
@@ -194,6 +194,8 @@ export class SitiosListaComponent implements OnInit, OnDestroy {
   /** Lo que el chat de Opttia dejó escrito en el enlace: la pantalla abre con esto puesto. */
   precargaNombre = "";
   precargaDescripcion = "";
+  /** La tienda nace con los productos de este proveedor de «Qué vender». */
+  precargaProveedor: ProveedorDelEnlace | null = null;
   /** El enlace del chat, leído al abrir la pantalla y gastado una sola vez (cuando la lista ya cargó). */
   private enlaceTienda: PrecargaTienda | null = null;
   /** Una tienda de esta función que quedó a medias: se muestra su avance en vez del formulario. */
@@ -269,6 +271,7 @@ export class SitiosListaComponent implements OnInit, OnDestroy {
     if (!enlace || !this.features.isEnabled("singleStepStore")) return;
     this.precargaNombre = enlace.nombre;
     this.precargaDescripcion = enlace.descripcion;
+    this.precargaProveedor = enlace.proveedor;
     this.abrirTiendaEnUnPaso();
   }
 
@@ -361,6 +364,11 @@ export class SitiosListaComponent implements OnInit, OnDestroy {
     return estadoDeTarjeta(sitio as any);
   }
 
+  /** Su tienda está lista, pero el proveedor todavía no la autoriza: se confirma desde la tarjeta. */
+  faltaProveedor(sitio: Sitio): boolean {
+    return this.features.isEnabled("singleStepStore") && esperaAlProveedor(sitio as any);
+  }
+
   abrirTiendaEnUnPaso(): void {
     if (!this.features.isEnabled("singleStepStore")) return;
     this.mostrandoAsistente = false;
@@ -380,6 +388,7 @@ export class SitiosListaComponent implements OnInit, OnDestroy {
     this.sitioPendienteId = "";
     this.precargaNombre = "";
     this.precargaDescripcion = "";
+    this.precargaProveedor = null;
     this.refrescar();
   }
 

@@ -160,3 +160,19 @@
   font-weight: 800;
   text-decoration: none;
 }
+
+.en-grande { margin: 8px 0 0; color: $cfg-ink; font-size: 18px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+
+.en-corto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid $cfg-line;
+
+  .cfg-btn { text-decoration: none; }
+}
+
+.en-corto__texto { display: flex; flex: 1 1 240px; flex-direction: column; gap: 2px; min-width: 0; }

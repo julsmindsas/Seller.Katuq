@@ -92,6 +92,46 @@
       </ng-container>
     </section>
 
+    <!-- El resultado corto -->
+    <ng-container *ngIf="corto && e.market?.resultado as m">
+      <section class="cfg-card">
+        <div class="en-cabeza">
+          <span class="cfg-label">Vende</span>
+          <span class="cfg-pill" [ngClass]="VEREDICTO[m.veredicto].clase">{{ VEREDICTO[m.veredicto].texto }}</span>
+        </div>
+        <p class="en-grande">{{ frase(m.recomendacion.queVender || m.resumen) }}</p>
+      </section>
+
+      <section class="cfg-card" *ngIf="mejores.length">
+        <h2 class="cfg-card__titulo">Elige con quién</h2>
+        <p class="en-nota" *ngIf="revisando"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i> Mirando qué catálogos podemos traer…</p>
+        <div class="en-corto" *ngFor="let v of mejores">
+          <div class="en-corto__texto">
+            <span class="en-fuerte">{{ v.datos.nombre }}</span>
+            <span class="en-texto" *ngIf="v.catalogo as c">{{ c.products }}{{ c.products >= 200 ? ' o más' : '' }} productos, desde {{ pesos(c.minPrice) }}</span>
+            <span class="en-nota" *ngIf="!v.catalogo && !revisando">Su catálogo no se puede traer: pídeselo.</span>
+            <span class="en-nota">{{ DESPACHO[v.datos.despachoDirecto].texto }}<ng-container *ngIf="v.minimo"> · Compra mínima {{ pesos(v.minimo) }}</ng-container></span>
+          </div>
+          <button type="button" class="cfg-btn" *ngIf="v.catalogo && puedeCrear" (click)="crearTienda(v)">
+            <i class="pi pi-shopping-bag" aria-hidden="true"></i><span>Crear mi tienda</span>
+          </button>
+          <a class="cfg-btn cfg-btn--sec" *ngIf="!v.catalogo && !revisando && v.datos.sitio" [href]="v.datos.sitio" target="_blank" rel="noopener noreferrer nofollow">
+            <span>Ver su página</span>
+          </a>
+        </div>
+      </section>
+
+      <div class="en-pie">
+        <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="puedeCrear && !revisando && !hayCatalogo" (click)="crearTienda()">
+          <i class="pi pi-shopping-bag" aria-hidden="true"></i><span>Crear mi tienda sin productos</span>
+        </button>
+        <button type="button" class="cfg-btn cfg-btn--sec" [attr.aria-expanded]="verDetalle" (click)="verDetalle = !verDetalle">
+          <i class="pi" [ngClass]="verDetalle ? 'pi-chevron-up' : 'pi-chevron-down'" aria-hidden="true"></i><span>{{ verDetalle ? 'Ocultar detalle' : 'Ver detalle' }}</span>
+        </button>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="!corto || verDetalle">
     <ng-container *ngIf="e.market?.resultado as m">
       <section class="cfg-card">
         <div class="en-cabeza">
@@ -103,9 +143,6 @@
           <span class="cfg-label">Opttia recomienda empezar con</span>
           <p class="en-fuerte">{{ m.recomendacion.queVender }}</p>
           <p class="en-texto" *ngIf="m.recomendacion.primerPaso">{{ m.recomendacion.primerPaso }}</p>
-          <button type="button" class="cfg-btn en-arriba" *ngIf="e.status === 'done' && e.input.idea && m.recomendacion.nombreTienda && features.isEnabled('singleStepStore')" (click)="crearTienda()">
-            <i class="pi pi-shopping-bag" aria-hidden="true"></i><span>Crear mi tienda</span>
-          </button>
         </div>
       </section>
 
@@ -210,6 +247,7 @@
         <a class="en-enlace" [href]="f.url" target="_blank" rel="noopener noreferrer nofollow">{{ f.titulo }}</a> <span class="en-nota en-junto">{{ dominio(f.url) }}</span></li></ol>
       <p class="en-nota">Opttia investigó esto el {{ e.createdAt | date: 'd/MM/yyyy' }}. Los precios y las condiciones cambian: confírmalos antes de invertir.</p>
     </section>
+    </ng-container>
   </ng-container>
 </div>
 

@@ -4,29 +4,37 @@ import { ToastrService } from 'ngx-toastr';
 import { Subscription } from 'rxjs';
 
 import { FichaDesdeFotoService } from '../../../shared/services/productos/ficha-desde-foto.service';
+import { EstudioNegocioService } from '../estudio-negocio/estudio-negocio.service';
 import { TiendaEnUnPasoService } from './tienda-en-un-paso.service';
 import {
   AvanceTienda,
   ErroresFormulario,
   FormularioTienda,
   FotoDelFormulario,
+  GANANCIAS,
   MAX_DESCRIPCION,
   MAX_FALLOS_SEGUIDOS,
   MAX_FOTOS,
+  MAX_GANANCIA,
   MAX_NOMBRE,
   MENSAJES,
   PasoVisible,
   ResumenFinal,
+  SolicitudConProveedor,
+  SolicitudTienda,
   construirSolicitud,
   debeSeguirConsultando,
   esperaAntesDeConsultar,
   etapaDelAvance,
   formatearPesos,
+  gananciaValida,
   huellaDelFormulario,
+  limpiarTexto,
   mensajeDeError,
   nuevoRequestId,
   parsearPrecio,
   pasosDelAvance,
+  precioConGanancia,
   resumenFinal,
   textoPlural,
   validarFormulario,
@@ -69,6 +77,8 @@ export class TiendaEnUnPasoComponent implements OnInit, OnDestroy {
   /** Nombre y descripción que ya trae la persona (por ejemplo, del chat de Opttia). Solo precargan el formulario. */
   @Input() nombreInicial = '';
   @Input() descripcionInicial = '';
+  /** La tienda nace con el catálogo de un proveedor de «Qué vender»: no se piden fotos, solo cuánto ganar. */
+  @Input() proveedor: { estudioId: string; indice: number } | null = null;
 
   @Output() cerrar = new EventEmitter<void>();
   /** El trabajo terminó (publicado o en borrador) o se detuvo: la lista se refresca. */
@@ -77,6 +87,13 @@ export class TiendaEnUnPasoComponent implements OnInit, OnDestroy {
   readonly maxFotos = MAX_FOTOS;
   readonly maxNombre = MAX_NOMBRE;
   readonly maxDescripcion = MAX_DESCRIPCION;
+
+  readonly ganancias = GANANCIAS;
+  readonly maxGanancia = MAX_GANANCIA;
+  ganancia: number | null = 30;
+  proveedorNombre = '';
+  proveedorPrecio = 0;
+  autorizado = false;
 
   fase: Fase = 'formulario';
   formulario: FormularioTienda = { nombre: '', descripcion: '', fotos: [] };
@@ -112,7 +129,8 @@ export class TiendaEnUnPasoComponent implements OnInit, OnDestroy {
     private servicio: TiendaEnUnPasoService,
     private fotos: FichaDesdeFotoService,
     private router: Router,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private estudios: EstudioNegocioService
   ) {}
 
   ngOnInit(): void {
@@ -127,6 +145,7 @@ export class TiendaEnUnPasoComponent implements OnInit, OnDestroy {
     const descripcion = (this.descripcionInicial || '').replace(/\s+/g, ' ').trim().slice(0, MAX_DESCRIPCION);
     if (nombre) this.formulario.nombre = nombre;
     if (descripcion) this.formulario.descripcion = descripcion;
+    if (this.proveedor) this.cargarProveedor(this.proveedor);
   }
 
   ngOnDestroy(): void {
@@ -137,11 +156,79 @@ export class TiendaEnUnPasoComponent implements OnInit, OnDestroy {
     }
   }
 
+  // ── Con el catálogo de un proveedor ────────────────────────────────────────
+
+  private cargarProveedor(p: { estudioId: string; indice: number }): void {
+    this.fase = 'cargando';
+    this.suscripcion = this.estudios.ver(p.estudioId).subscribe({
+      next: ({ data }) => {
+        this.fase = 'formulario';
+        const proveedor = data.suppliers && data.suppliers.resultado.proveedores[p.indice];
+        const catalogo = (data.catalogs || []).find((c) => c.index === p.indice);
+        if (!proveedor || !catalogo) {
+          this.proveedor = null;
+          this.errorGeneral = 'No encontramos el catálogo de ese proveedor. Puedes crear la tienda con tus fotos.';
+          return;
+        }
+        this.proveedorNombre = proveedor.nombre;
+        this.proveedorPrecio = catalogo.minPrice;
+      },
+      error: (error) => {
+        this.fase = 'formulario';
+        this.proveedor = null;
+        this.errorGeneral = mensajeDeError(error).texto;
+      },
+    });
+  }
+
+  get ejemploDeGanancia(): string {
+    if (!gananciaValida(this.ganancia) || !this.proveedorPrecio) return '';
+    const venta = precioConGanancia(this.proveedorPrecio, this.ganancia);
+    return `Lo que él muestra en ${formatearPesos(this.proveedorPrecio)}, tú lo vendes en ${formatearPesos(venta)}.`;
+  }
+
+  private crearConProveedor(p: { estudioId: string; indice: number }): void {
+    this.errores = { fotos: {} };
+    const nombre = limpiarTexto(this.formulario.nombre, MAX_NOMBRE);
+    if (nombre.length < 2) {
+      this.errores.nombre = MENSAJES.nombre;
+      return;
+    }
+    if (!gananciaValida(this.ganancia)) {
+      this.errorGeneral = `Escribe cuánto quieres ganar: un número entero entre 0 y ${MAX_GANANCIA}.`;
+      return;
+    }
+    const pedido = {
+      businessName: nombre,
+      description: limpiarTexto(this.formulario.descripcion, MAX_DESCRIPCION) || nombre,
+      supplier: { studyId: p.estudioId, index: p.indice, margin: this.ganancia },
+    };
+    this.enviar(JSON.stringify(pedido), () => ({ requestId: this.requestId, ...pedido }));
+  }
+
+  /** «El proveedor me autoriza»: queda registrado quién lo confirmó, y la tienda se publica. */
+  confirmarProveedor(): void {
+    if (this.enviando || !this.autorizado) return;
+    this.enviando = true;
+    this.errorGeneral = '';
+    this.servicio.autorizar(this.siteId).subscribe({
+      next: (respuesta) => {
+        this.enviando = false;
+        this.entrarAlAvance(respuesta.data);
+      },
+      error: (error) => {
+        this.enviando = false;
+        this.errorGeneral = mensajeDeError(error).texto;
+      },
+    });
+  }
+
   // ── Cerrar ─────────────────────────────────────────────────────────────────
 
   /** ¿La persona ya escribió o subió algo que se perdería al cerrar? */
   get hayContenido(): boolean {
     return (
+      !!this.proveedor ||
       this.formulario.nombre.trim() !== '' ||
       this.formulario.descripcion.trim() !== '' ||
       this.formulario.fotos.length > 0
@@ -243,6 +330,10 @@ export class TiendaEnUnPasoComponent implements OnInit, OnDestroy {
     if (this.enviando) {
       return;
     }
+    if (this.proveedor) {
+      this.crearConProveedor(this.proveedor);
+      return;
+    }
     this.intentoDeEnvio = true;
     const revision = validarFormulario(this.formulario, { preparando: this.preparandoFotos > 0 });
     this.errores = revision.errores;
@@ -253,7 +344,10 @@ export class TiendaEnUnPasoComponent implements OnInit, OnDestroy {
 
     // Si el formulario cambió desde el último intento, es OTRA solicitud: un identificador nuevo. Con el
     // mismo contenido se reusa el mismo, así un reintento de red nunca duplica nada.
-    const huella = huellaDelFormulario(this.formulario);
+    this.enviar(huellaDelFormulario(this.formulario), () => construirSolicitud(this.formulario, this.requestId));
+  }
+
+  private enviar(huella: string, armar: () => SolicitudTienda | SolicitudConProveedor): void {
     if (this.huellaEnviada !== '' && this.huellaEnviada !== huella) {
       this.requestId = nuevoRequestId();
     }
@@ -262,8 +356,7 @@ export class TiendaEnUnPasoComponent implements OnInit, OnDestroy {
     this.enviando = true;
     this.errorGeneral = '';
     this.avisoDatosAnteriores = '';
-    const solicitud = construirSolicitud(this.formulario, this.requestId);
-    this.servicio.iniciar(solicitud).subscribe({
+    this.servicio.iniciar(armar()).subscribe({
       next: (respuesta) => {
         this.enviando = false;
         this.entrarAlAvance(respuesta.data.progress);

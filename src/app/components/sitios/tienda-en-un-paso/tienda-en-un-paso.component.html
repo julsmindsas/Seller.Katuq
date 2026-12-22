@@ -10,7 +10,10 @@
         <h2 id="tep-titulo" class="tep__titulo">
           {{ fase === 'resultado' ? 'Tu tienda' : 'Tu tienda en minutos' }}
         </h2>
-        <p class="tep__subtitulo" *ngIf="fase === 'formulario'">
+        <p class="tep__subtitulo" *ngIf="fase === 'formulario' && proveedor">
+          Opttia trae las categorías y unos 20 productos de {{ proveedorNombre }}, con foto y precio.
+        </p>
+        <p class="tep__subtitulo" *ngIf="fase === 'formulario' && !proveedor">
           Cuéntanos qué vendes o sube hasta {{ maxFotos }} fotos de tus productos con su precio.
           Nosotros armamos los productos, los textos y el diseño.
         </p>
@@ -44,7 +47,22 @@
           <p class="tep__error" *ngIf="errores.nombre" role="alert">{{ errores.nombre }}</p>
         </div>
 
-        <div class="tep__campo" [class.has-error]="errores.descripcion">
+        <div class="tep__campo" *ngIf="proveedor">
+          <label class="tep__label" for="tep-ganancia">¿Cuánto quieres ganar?</label>
+          <div class="tep__ganancia">
+            <button type="button" class="tep__btn tep__btn--fantasma" *ngFor="let g of ganancias" [class.is-activo]="ganancia === g"
+                    [attr.aria-pressed]="ganancia === g" (click)="ganancia = g; alEditar()" [disabled]="enviando">{{ g }}%</button>
+            <span class="tep__ganancia-otra">
+              <input id="tep-ganancia" class="tep__input" type="number" name="ganancia" min="0" [max]="maxGanancia" step="1"
+                     [(ngModel)]="ganancia" (ngModelChange)="alEditar()" [disabled]="enviando" />
+              <span class="tep__ganancia-signo" aria-hidden="true">%</span>
+            </span>
+          </div>
+          <p class="tep__ayuda" *ngIf="ejemploDeGanancia">{{ ejemploDeGanancia }}</p>
+          <p class="tep__nota">Es sobre el precio que él publica. Si te da precio de mayorista, ganas más.</p>
+        </div>
+
+        <div class="tep__campo" *ngIf="!proveedor" [class.has-error]="errores.descripcion">
           <label class="tep__label" for="tep-descripcion">¿Qué vendes? Cuéntalo en una frase</label>
           <textarea id="tep-descripcion" class="tep__input tep__input--area" name="descripcion" rows="2"
                     [(ngModel)]="formulario.descripcion" (ngModelChange)="alEditar()"
@@ -58,7 +76,7 @@
           </div>
         </div>
 
-        <div class="tep__campo">
+        <div class="tep__campo" *ngIf="!proveedor">
           <span class="tep__label">Fotos de tus productos <span class="tep__opcional">(opcional, hasta {{ maxFotos }})</span></span>
           <p class="tep__ayuda">
             Una foto por producto. El precio lo escribes tú: nosotros nunca lo inventamos.
@@ -175,13 +193,18 @@
         </div>
 
         <p class="tep__cuenta" *ngIf="resumen.productos > 0">
-          {{ textoProductos(resumen.productos) }} {{ avisoDatosAnteriores ? 'con los precios del envío anterior.' : 'con los precios que pusiste.' }}
+          {{ textoProductos(resumen.productos) }} {{ avance?.supplier ? 'con tu ganancia incluida.' : avisoDatosAnteriores ? 'con los precios del envío anterior.' : 'con los precios que pusiste.' }}
         </p>
 
         <div class="tep__banner tep__banner--aviso" *ngIf="avisoDatosAnteriores" role="status">
           <i class="pi pi-info-circle" aria-hidden="true"></i>
           <span>{{ avisoDatosAnteriores }}</span>
         </div>
+
+        <label class="tep__confirmar" *ngIf="resumen.faltaProveedor">
+          <input type="checkbox" name="autorizado" [(ngModel)]="autorizado" [disabled]="enviando" />
+          <span>{{ avance?.supplier?.name }} me autoriza a vender sus productos y a usar sus fotos, y ya acordamos quién despacha.</span>
+        </label>
 
         <ul class="tep__avisos" *ngIf="resumen.avisos.length">
           <li *ngFor="let aviso of resumen.avisos">{{ aviso }}</li>
@@ -216,6 +239,10 @@
         <button type="button" class="tep__btn tep__btn--fantasma" (click)="cerrarVentana()">Cerrar</button>
         <button type="button" class="tep__btn tep__btn--fantasma" *ngIf="!resumen.puedeReintentar" (click)="irAlEditor()">Abrir en el editor</button>
         <button type="button" class="tep__btn tep__btn--fantasma" *ngIf="!resumen.puedeVer && avance && avance.previewUrl && !resumen.puedeReintentar" (click)="verVistaPrevia()">Ver vista previa</button>
+        <button type="button" class="tep__btn tep__btn--primario" *ngIf="resumen.faltaProveedor" (click)="confirmarProveedor()" [disabled]="enviando || !autorizado">
+          <span class="tep__giro tep__giro--chico tep__giro--blanco" *ngIf="enviando" aria-hidden="true"></span>
+          {{ enviando ? 'Publicando…' : 'Publicar mi tienda' }}
+        </button>
         <button type="button" class="tep__btn tep__btn--primario" *ngIf="resumen.puedeVer" (click)="verTienda()">Ver mi tienda</button>
         <button type="button" class="tep__btn tep__btn--primario" *ngIf="resumen.puedeAgregarProducto" (click)="agregarProducto()">Agregar un producto</button>
         <button type="button" class="tep__btn tep__btn--primario" *ngIf="resumen.puedeReintentar" (click)="reintentar()" [disabled]="enviando">

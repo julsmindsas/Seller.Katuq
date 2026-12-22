@@ -176,6 +176,7 @@
             <button class="btn-primario btn-primario--sm" *ngIf="tarjeta(s)" (click)="verAvanceDe(s)">
               {{ tarjeta(s) === 'creandose' ? 'Ver avance' : 'Retomar' }}
             </button>
+            <button class="btn-primario btn-primario--sm" *ngIf="faltaProveedor(s)" (click)="verAvanceDe(s)">Confirmar proveedor</button>
             <button class="btn-primario btn-primario--sm" *ngIf="!tarjeta(s)" (click)="abrir(s)">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>
               Editar sitio
@@ -581,6 +582,7 @@
                        [sitioPendienteId]="sitioPendienteId"
                        [nombreInicial]="precargaNombre"
                        [descripcionInicial]="precargaDescripcion"
+                       [proveedor]="precargaProveedor"
                        (terminado)="alTerminarTiendaEnUnPaso()"
                        (cerrar)="cerrarTiendaEnUnPaso()">
 </app-tienda-en-un-paso>

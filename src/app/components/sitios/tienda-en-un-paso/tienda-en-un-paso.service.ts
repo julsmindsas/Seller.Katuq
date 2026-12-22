@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { BaseService } from '../../../shared/services/base.service';
-import { RespuestaAvance, RespuestaIniciar, SolicitudTienda } from './tienda-en-un-paso.logic';
+import { RespuestaAvance, RespuestaIniciar, SolicitudConProveedor, SolicitudTienda } from './tienda-en-un-paso.logic';
 
 /**
  * Tienda en minutos con IA, en UN solo paso (bandera `singleStepStore`).
@@ -24,13 +24,18 @@ export class TiendaEnUnPasoService extends BaseService {
     super(http);
   }
 
-  iniciar(solicitud: SolicitudTienda): Observable<RespuestaIniciar> {
+  iniciar(solicitud: SolicitudTienda | SolicitudConProveedor): Observable<RespuestaIniciar> {
     return this.post<RespuestaIniciar>('/v1/onboarding/tienda-en-un-paso', solicitud);
   }
 
   /** Retoma un trabajo interrumpido: la misma solicitud, solo con su identificador (las fotos ya están guardadas). */
   retomar(requestId: string): Observable<RespuestaIniciar> {
     return this.post<RespuestaIniciar>('/v1/onboarding/tienda-en-un-paso', { requestId });
+  }
+
+  /** La persona confirma que el proveedor la autoriza: sus productos salen a la venta y la tienda se publica. */
+  autorizar(siteId: string): Observable<RespuestaAvance> {
+    return this.post<RespuestaAvance>(`/v1/onboarding/tienda-en-un-paso/${encodeURIComponent(siteId)}/autorizar`, { confirmed: true });
   }
 
   avance(siteId: string): Observable<RespuestaAvance> {

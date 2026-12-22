@@ -868,3 +868,57 @@ $pd-sombra-boton: 0 8px 18px -8px rgba(95, 63, 224, 0.7);
     animation: none;
   }
 }
+
+// ── Con el catálogo de un proveedor (D-870) ──
+.tep__ganancia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+
+  .is-activo {
+    background: $pd-primary-soft;
+    border-color: $pd-accent;
+    color: $pd-accent;
+  }
+}
+
+.tep__ganancia-otra {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  input {
+    width: 84px;
+  }
+}
+
+.tep__ganancia-signo {
+  color: $pd-muted;
+  font-size: 14px;
+}
+
+.tep__confirmar {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 14px;
+  background: $pd-tint;
+  border: 1px solid $pd-line;
+  border-radius: $pd-radius-fila;
+  cursor: pointer;
+
+  input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    accent-color: $pd-accent;
+  }
+
+  span {
+    color: $pd-ink;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}

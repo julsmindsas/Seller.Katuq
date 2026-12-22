@@ -16,6 +16,18 @@ import { MAX_DESCRIPCION, MAX_NOMBRE } from "../tienda-en-un-paso/tienda-en-un-p
 export interface PrecargaTienda {
   nombre: string;
   descripcion: string;
+  /** Con el catálogo de un proveedor de «Qué vender» (D-870): el estudio y cuál de sus proveedores. */
+  proveedor: ProveedorDelEnlace | null;
+}
+
+export interface ProveedorDelEnlace {
+  estudioId: string;
+  indice: number;
+}
+
+/** Solo identificadores: el nombre y la dirección del proveedor los pone el servidor desde el estudio. */
+function leerProveedor(estudio: string, indice: string): ProveedorDelEnlace | null {
+  return /^[a-f0-9]{32}$/.test(estudio) && /^\d{1,2}$/.test(indice) ? { estudioId: estudio, indice: Number(indice) } : null;
 }
 
 /** Una línea de texto plano: sin `<` ni `>`, sin caracteres de control y con espacios simples. */
@@ -38,5 +50,6 @@ export function leerEnlaceTienda(leer: (clave: string) => string | null | undefi
   return {
     nombre: limpiar(leer("nombre"), MAX_NOMBRE),
     descripcion: limpiar(leer("descripcion"), MAX_DESCRIPCION),
+    proveedor: leerProveedor(String(leer("estudio") || ""), String(leer("proveedor") || "")),
   };
 }
