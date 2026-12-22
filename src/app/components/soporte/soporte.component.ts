@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { SecurityService } from '../../shared/services/security/security.service';
 import { TicketsSoporteService } from '../../shared/services/soporte/tickets-soporte.service';
@@ -31,7 +32,7 @@ export class SoporteComponent implements OnInit, OnDestroy {
   fileBase64String: any;
   // Una sola lista para toda la evidencia: archivo y su miniatura viajan juntos,
   // así el orden y la eliminación son siempre consistentes
-  archivos: { file: File; tipo: 'imagen' | 'video' | 'audio' | 'documento'; url: string }[] = [];
+  archivos: { file: File; tipo: 'imagen' | 'video' | 'audio' | 'documento'; url: string; vista: SafeUrl }[] = [];
   clasOpen = false;
   // Hasta 15 MB sube por el servidor; de ahí a 50 MB, con dirección firmada (AlmacenServidorService, D-815).
   readonly MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
@@ -105,7 +106,8 @@ export class SoporteComponent implements OnInit, OnDestroy {
     private almacen: AlmacenServidorService,
     private translate: TranslateService,
     private features: CompanyFeaturesService,
-    private centroAyuda: CentroAyudaService
+    private centroAyuda: CentroAyudaService,
+    private sanitizer: DomSanitizer
   ) {
     // Get currently logged in user
     this.currentUser = this.getCurrentUser();
@@ -372,11 +374,14 @@ export class SoporteComponent implements OnInit, OnDestroy {
         continue;
       }
 
+      const url = URL.createObjectURL(file);
       // objectURL es síncrono: la miniatura queda en la misma posición que el archivo
       this.archivos.push({
         file,
         tipo: esImagen ? 'imagen' : (esVideo ? 'video' : (esAudio ? 'audio' : 'documento')),
-        url: URL.createObjectURL(file)
+        url,
+        // Angular marca las direcciones blob: como «unsafe» y la miniatura salía rota (ticket 1754).
+        vista: this.sanitizer.bypassSecurityTrustUrl(url)
       });
     }
 
