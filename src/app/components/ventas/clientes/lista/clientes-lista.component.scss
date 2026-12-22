@@ -1678,3 +1678,7 @@ $border-radius: 11px;
 
     .cli-filtros-cabeza { min-height: 44px; }
 }
+
+// Ticket 1762: aviso de filtros aplicados.
+.cli-filtro-activo { flex-wrap: wrap; align-items: center; margin: 12px 16px; }
+.cli-filtro-activo__texto { flex: 1 1 220px; color: inherit !important; font-size: 13.5px !important; }

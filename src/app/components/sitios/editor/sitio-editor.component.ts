@@ -1389,7 +1389,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
         if (t && Array.isArray(t.otrasFormasPago)) {
           t.otrasFormasPago = t.otrasFormasPago.map((f) => {
             const m = maestro.find((x) => x.cd === f.cd);
-            return m && (m.nombrePublico || m.instrucciones) ? this.formaParaTienda(m) : f;
+            return m && (m.nombrePublico || m.instrucciones || m.qr) ? this.formaParaTienda(m) : f;
           });
         }
       },
@@ -1407,7 +1407,7 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   /** Enciende o apaga una forma de pago manual del maestro. */
-  alternarFormaPago(forma: { cd: string; nombre: string; nombrePublico?: string; instrucciones?: string }): void {
+  alternarFormaPago(forma: { cd: string; nombre: string; nombrePublico?: string; instrucciones?: string; qr?: string }): void {
     const t = this.contenido && this.contenido.tienda;
     if (!t) return;
     if (this.formaPagoActiva(forma.cd)) {
@@ -1422,9 +1422,13 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
     this.marcarSucio();
   }
 
-  private formaParaTienda(forma: { cd: string; nombre: string; nombrePublico?: string; instrucciones?: string }): { cd: string; nombre: string; instrucciones?: string } {
+  private formaParaTienda(forma: { cd: string; nombre: string; nombrePublico?: string; instrucciones?: string; qr?: string }): { cd: string; nombre: string; instrucciones?: string; qr?: string } {
     const nombre = (forma.nombrePublico || forma.nombre || "").slice(0, 60);
-    return forma.instrucciones ? { cd: forma.cd, nombre, instrucciones: forma.instrucciones } : { cd: forma.cd, nombre };
+    return {
+      cd: forma.cd, nombre,
+      ...(forma.instrucciones ? { instrucciones: forma.instrucciones } : {}),
+      ...(forma.qr ? { qr: forma.qr } : {}), // Ticket 1760
+    };
   }
 
   /**

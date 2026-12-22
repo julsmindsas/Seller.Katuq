@@ -315,6 +315,7 @@
                       (completeMethod)="searchClientesAutocomplete($event)"
                       (onSelect)="onClienteAutocompleteSelect($event)"
                       (onClear)="onClienteAutocompleteClear()"
+                [showEmptyMessage]="true"
                       field="displayLabel"
                       [minLength]="3"
                       [forceSelection]="false"
@@ -347,7 +348,8 @@
                       <ng-template pTemplate="empty">
                         <div class="empty-results">
                           <i class="fa fa-user-slash"></i>
-                          <span>No se encontraron clientes</span>
+                          <span>{{ errorBusquedaCliente ? 'No pudimos buscar en este momento. Intenta de nuevo antes de crear el cliente.' : 'No encontramos ese cliente' }}</span>
+                          <button type="button" class="empty-results__crear" *ngIf="!errorBusquedaCliente" (mousedown)="$event.preventDefault()" (click)="crearClienteDesdeBusqueda()">Crear cliente nuevo</button>
                         </div>
                       </ng-template>
                     </p-autoComplete>

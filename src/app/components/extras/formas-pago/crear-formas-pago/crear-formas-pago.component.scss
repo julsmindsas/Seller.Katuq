@@ -20,3 +20,27 @@ input[type="checkbox"] {
   label { margin: 0; font-weight: 700; }
 }
 .web-pago-ayuda { display: block; width: 100%; font-size: 12px; color: var(--ds-muted); letter-spacing: normal; }
+
+// Ticket 1760: formulario por bloques y vista de lo que ve el comprador.
+.fp-bloque {
+  margin: 22px 0 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ds-line);
+  font-size: 15px !important;
+  font-weight: 800;
+  color: var(--ds-ink);
+  letter-spacing: normal;
+  &:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+}
+.web-pago-marca input[type="checkbox"] { margin: 0 6px; }
+.fp-quitar { margin-top: 8px; }
+.fp-vista {
+  padding: 16px;
+  border: 1px solid var(--ds-line);
+  border-radius: 16px;
+  background: var(--ds-surface-2);
+}
+.fp-vista__rotulo { display: block; margin-bottom: 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--ds-muted); }
+.fp-vista__nombre { display: block; font-size: 15px; color: var(--ds-ink); }
+.fp-vista__texto { margin: 4px 0 0; font-size: 13px; color: var(--ds-body); letter-spacing: normal; white-space: pre-line; overflow-wrap: anywhere; }
+.fp-vista__qr { display: block; width: 200px; max-width: 100%; height: auto; margin-top: 12px; border-radius: 11px; background: #fff; }

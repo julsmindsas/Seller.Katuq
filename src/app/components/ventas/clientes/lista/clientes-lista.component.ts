@@ -221,6 +221,12 @@ export class ClientesListaComponent implements OnInit, OnDestroy {
         };
     }
 
+    /** Ticket 1762: la tabla muestra solo una parte de los clientes. */
+    get hayFiltrosAplicados(): boolean {
+        const f = this.filtrosAplicados;
+        return [f.q, f.cliente, f.documento, f.email, f.estado, f.tipoCliente].some(v => !!String(v ?? '').trim()) || f.etiquetas.length > 0;
+    }
+
     /** Parámetros del servidor según los filtros YA aplicados (no lo escrito sin pulsar Buscar). */
     private paramsPagina(): ClientesPaginaParams {
         const f = this.filtrosAplicados;

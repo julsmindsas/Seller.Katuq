@@ -23,7 +23,7 @@ export interface TiendaSitio {
   pagoEnLinea: boolean;
   contraEntrega: boolean;
   /** Formas de pago manuales del maestro (transferencia, Nequi...). */
-  otrasFormasPago: { cd: string; nombre: string; instrucciones?: string }[];
+  otrasFormasPago: { cd: string; nombre: string; instrucciones?: string; qr?: string }[];
   /**
    * D-517: pago a cuotas en el checkout. Apagados por omisión; además del interruptor, el
    * servidor exige la bandera del comercio y el proveedor conectado en Integraciones.
@@ -257,7 +257,7 @@ export interface VentaConfig {
   pasarela: { configurada: boolean; proveedor: string | null };
   zonas: number;
   /** Ticket 1215: nombre público, instrucciones y si se puede ofrecer en la web. */
-  formasPago: { cd: string; nombre: string; categoria: string; nombrePublico?: string; instrucciones?: string; disponibleWeb?: boolean; interna?: boolean }[];
+  formasPago: { cd: string; nombre: string; categoria: string; nombrePublico?: string; instrucciones?: string; qr?: string; disponibleWeb?: boolean; interna?: boolean }[];
   /** Ticket 1213: si la empresa tiene razón social y NIT (solo si están, no los valores). */
   datosLegales?: { razonSocial: boolean; nit: boolean } | null;
   /** D-517: bandera del comercio y estado de cada proveedor de pago a cuotas. */

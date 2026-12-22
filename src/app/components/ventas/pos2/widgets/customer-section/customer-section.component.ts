@@ -90,9 +90,11 @@ export class CustomerSectionComponent implements OnInit, OnDestroy {
           return of([]);
         }
         this.isSearching = true;
+        this.errorBusqueda = false;
         return this.service.searchClients(term, 10).pipe(
           catchError((error) => {
             console.error("Error en búsqueda de clientes:", error);
+            this.errorBusqueda = true;
             return of([]);
           })
         );
@@ -109,6 +111,9 @@ export class CustomerSectionComponent implements OnInit, OnDestroy {
       this.searchSubscription.unsubscribe();
     }
   }
+
+  /** Ticket 1762: la última búsqueda falló (distinto de no encontrar a nadie). */
+  errorBusqueda = false;
 
   /**
    * Método para el autocompletado - se llama cuando el usuario escribe
