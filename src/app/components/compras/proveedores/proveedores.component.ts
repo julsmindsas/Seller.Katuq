@@ -40,7 +40,7 @@ export class ProveedoresComponent implements OnInit {
   mostrarFormulario = false;
   formulario: Partial<Proveedor> = this.formularioVacio();
 
-  /** Qué productos vende cada proveedor (D-875): solo con Compras V2 y permiso de esa pantalla. */
+  /** Qué productos vende cada proveedor (D-876): solo con Compras V2 y permiso de esa pantalla. */
   verProductos = false;
 
   constructor(private inventarioService: InventarioService, private features: CompanyFeaturesService, private nav: NavService) {}

@@ -25,7 +25,7 @@ const COL_PRODUCTO = 'Producto';
 const COL_PRINCIPAL = 'Proveedor principal';
 const COL_SECUNDARIOS = 'Proveedores secundarios';
 
-/** Segunda hoja (D-875): una fila por producto y proveedor, con sus condiciones. */
+/** Segunda hoja (D-876): una fila por producto y proveedor, con sus condiciones. */
 const HOJA_CONDICIONES = 'Costos y condiciones';
 const COL_PROVEEDOR = 'Proveedor';
 const COL_ROL = 'Principal';
@@ -104,7 +104,7 @@ export class ProductosProveedoresComponent implements OnInit {
   agregandoEn: string | null = null;
   proveedorParaAgregar = '';
 
-  /** Producto con la comparación de proveedores abierta (D-875). */
+  /** Producto con la comparación de proveedores abierta (D-876). */
   comparando: string | null = null;
 
   // Importación

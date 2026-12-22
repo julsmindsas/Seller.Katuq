@@ -19,7 +19,7 @@ interface LineaNueva {
   costoUnitario: number;
   /** Porcentaje. Solo cuenta para lo que va a facturar el proveedor. */
   ivaPct: number;
-  /** El costo salió de lo que cobra el proveedor elegido (D-875), no lo escribió la persona. */
+  /** El costo salió de lo que cobra el proveedor elegido (D-876), no lo escribió la persona. */
   delProveedor?: boolean;
   /** Lo que tenía antes de tomar el del proveedor, para volver si se cambia de proveedor. */
   antes?: { costoUnitario: number; ivaPct: number };
@@ -60,7 +60,7 @@ export class OrdenesCompraComponent implements OnInit {
   proveedorId = '';
   proveedorNombre = '';
   proveedorNit = '';
-  /** Lo que cobra el proveedor elegido por cada producto (D-875). */
+  /** Lo que cobra el proveedor elegido por cada producto (D-876). */
   private condiciones = new Map<string, { costo: number; iva: number | null }>();
   observaciones = '';
   /** Lo que cuesta traer la mercancía. Va al costo del producto, prorrateado. */

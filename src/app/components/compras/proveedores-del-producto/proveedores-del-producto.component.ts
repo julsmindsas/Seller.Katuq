@@ -18,7 +18,7 @@ interface Edicion {
 }
 
 /**
- * Quién vende un producto y en qué condiciones: costo, moneda, IVA, mínimo y días (D-875, ticket 1763).
+ * Quién vende un producto y en qué condiciones: costo, moneda, IVA, mínimo y días (D-876, ticket 1763).
  * Se usa en «Productos y proveedores» (comparar y editar) y en la ficha del producto (solo consulta).
  */
 @Component({

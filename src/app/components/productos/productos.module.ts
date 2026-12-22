@@ -27,7 +27,7 @@ import { ImportarFotosReferenciaComponent } from './importar-fotos-referencia/im
     FotosUniformesComponent,
     // Ticket 1425: importar fotos por la referencia del nombre del archivo.
     ImportarFotosReferenciaComponent,
-    // D-875: quién vende el producto, en su ficha.
+    // D-876: quién vende el producto, en su ficha.
     ProveedoresDelProductoComponent,
     CommonModule,
     SharedModule,

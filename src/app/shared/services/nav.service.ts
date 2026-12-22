@@ -1322,7 +1322,7 @@ export class NavService implements OnDestroy {
           type: "link",
           icon: "users",
         },
-        // D-826 (ticket 1707): quién surte cada producto. Solo con `comprasV2`. Desde D-875
+        // D-826 (ticket 1707): quién surte cada producto. Solo con `comprasV2`. Desde D-876
         // tiene permiso propio en Roles.
         {
           path: "compras/productos-proveedores",

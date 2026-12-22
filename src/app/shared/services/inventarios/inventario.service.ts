@@ -189,7 +189,7 @@ export interface RelacionProductoProveedor {
   cambioCostoProducto?: boolean;
 }
 
-/** Condiciones de un proveedor para un producto (D-875). `diasEntrega` e `ivaCompra` en null se borran. */
+/** Condiciones de un proveedor para un producto (D-876). `diasEntrega` e `ivaCompra` en null se borran. */
 export interface CondicionesProveedor {
   costoCompra?: number;
   moneda?: 'COP' | 'USD';
