@@ -71,9 +71,9 @@
 .pp-col-check { width: 32px; }
 .pp-col-accion { white-space: nowrap; text-align: right; }
 
-.pp-producto { display: flex; flex-direction: column; gap: 2px; min-width: 200px; }
-.pp-nombre { font-weight: 700; color: $kc-ink; }
-.pp-ref { font-size: 11px; color: $kc-muted; }
+.pp-producto { min-width: 200px; }
+.pp-nombre { display: block; font-weight: 700; color: $kc-ink; }
+.pp-ref { display: block; margin-top: 2px; font-size: 11px; color: $kc-muted; }
 
 .pp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
