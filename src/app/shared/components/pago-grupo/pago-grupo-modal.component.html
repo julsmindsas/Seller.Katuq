@@ -117,18 +117,18 @@
               <div class="pgv-nro">{{ p.nroPedido }}</div>
               <div class="pgv-fecha">{{ p.fechaCreacion | date:'dd/MM/yyyy' }}</div>
               <div class="pgv-revision" *ngIf="p.enRevision > 0 && p.tope > 0">
-                {{ 'tesoreria.pagoGrupo.enRevision' | translate:{ valor: (p.enRevision | currency:'COP':'symbol-narrow':'1.0-0'), tope: (p.tope | currency:'COP':'symbol-narrow':'1.0-0') } }}
+                {{ 'tesoreria.pagoGrupo.enRevision' | translate:{ valor: (p.enRevision | copMoneda), tope: (p.tope | copMoneda) } }}
               </div>
               <div class="pgv-revision" *ngIf="p.tope <= 0">{{ 'tesoreria.pagoGrupo.sinTope' | translate }}</div>
             </td>
             <td [attr.data-etiqueta]="'tesoreria.pagoGrupo.colEstado' | translate">{{ etiquetaEstado(p.estadoPago) }}</td>
-            <td class="pgv-num" [attr.data-etiqueta]="'tesoreria.pagoGrupo.colSaldo' | translate">{{ p.saldo | currency:'COP':'symbol-narrow':'1.0-0' }}</td>
+            <td class="pgv-num" [attr.data-etiqueta]="'tesoreria.pagoGrupo.colSaldo' | translate">{{ p.saldo | copMoneda }}</td>
             <td class="pgv-num" [attr.data-etiqueta]="'tesoreria.pagoGrupo.colParte' | translate">
               <input type="number" class="pgv-input pgv-input-parte" min="0" inputmode="numeric"
                      [class.pgv-input-mal]="parteSupera(p)" [disabled]="!incluido.has(p.orderId) || p.tope <= 0 || guardando"
                      [ngModel]="partes[p.orderId] || null" (ngModelChange)="alCambiarParte(p.orderId, $event)" [name]="'pgvParte' + p.orderId"
                      [attr.aria-label]="'tesoreria.pagoGrupo.parteDe' | translate:{ nro: p.nroPedido }">
-              <div class="pgv-error-parte" *ngIf="parteSupera(p)">{{ 'tesoreria.pagoGrupo.parteSupera' | translate:{ tope: (p.tope | currency:'COP':'symbol-narrow':'1.0-0') } }}</div>
+              <div class="pgv-error-parte" *ngIf="parteSupera(p)">{{ 'tesoreria.pagoGrupo.parteSupera' | translate:{ tope: (p.tope | copMoneda) } }}</div>
             </td>
           </tr>
         </tbody>
@@ -138,32 +138,32 @@
       <div class="pgv-resumen" role="status" aria-live="polite">
         <div class="pgv-dato">
           <div class="pgv-dato-etq">{{ 'tesoreria.pagoGrupo.valorDelPago' | translate }}</div>
-          <div class="pgv-dato-val">{{ valor | currency:'COP':'symbol-narrow':'1.0-0' }}</div>
+          <div class="pgv-dato-val">{{ valor | copMoneda }}</div>
         </div>
         <div class="pgv-dato">
           <div class="pgv-dato-etq">{{ 'tesoreria.pagoGrupo.repartido' | translate }}</div>
-          <div class="pgv-dato-val">{{ repartido | currency:'COP':'symbol-narrow':'1.0-0' }}</div>
+          <div class="pgv-dato-val">{{ repartido | copMoneda }}</div>
         </div>
         <div class="pgv-dato" [class.pgv-dato-ok]="valor > 0 && sinRepartir === 0" [class.pgv-dato-mal]="sinRepartir !== 0">
           <div class="pgv-dato-etq">{{ 'tesoreria.pagoGrupo.sinRepartir' | translate }}</div>
-          <div class="pgv-dato-val">{{ sinRepartir | currency:'COP':'symbol-narrow':'1.0-0' }}</div>
+          <div class="pgv-dato-val">{{ sinRepartir | copMoneda }}</div>
         </div>
       </div>
       <div class="pgv-aviso pgv-aviso-alerta" role="status" *ngIf="sobrante > 0 && !permiteSaldoAFavor">
-        {{ 'tesoreria.pagoGrupo.sobra' | translate:{ valor: (sobrante | currency:'COP':'symbol-narrow':'1.0-0') } }}
+        {{ 'tesoreria.pagoGrupo.sobra' | translate:{ valor: (sobrante | copMoneda) } }}
       </div>
       <label class="pgv-saldo-favor" for="pgv-saldo-favor" *ngIf="permiteSaldoAFavor">
         <input id="pgv-saldo-favor" type="checkbox" [(ngModel)]="saldoAFavor">
-        <span>{{ 'tesoreria.pagoGrupo.guardarSaldoAFavor' | translate:{ valor: (sobrante | currency:'COP':'symbol-narrow':'1.0-0') } }}</span>
+        <span>{{ 'tesoreria.pagoGrupo.guardarSaldoAFavor' | translate:{ valor: (sobrante | copMoneda) } }}</span>
       </label>
       <div class="pgv-aviso pgv-aviso-alerta" role="status" *ngIf="vista?.saldoAFavorDisponible">
-        {{ 'tesoreria.pagoGrupo.saldoAFavorActual' | translate:{ valor: (vista?.saldoAFavorDisponible | currency:'COP':'symbol-narrow':'1.0-0') } }}
+        {{ 'tesoreria.pagoGrupo.saldoAFavorActual' | translate:{ valor: (vista?.saldoAFavorDisponible | copMoneda) } }}
       </div>
       <div class="pgv-aviso pgv-aviso-alerta" role="status" *ngIf="sobrante === 0 && sinRepartir > 0 && valor > 0">
-        {{ 'tesoreria.pagoGrupo.faltaRepartir' | translate:{ valor: (sinRepartir | currency:'COP':'symbol-narrow':'1.0-0') } }}
+        {{ 'tesoreria.pagoGrupo.faltaRepartir' | translate:{ valor: (sinRepartir | copMoneda) } }}
       </div>
       <div class="pgv-aviso pgv-aviso-alerta" role="status" *ngIf="sinRepartir < 0">
-        {{ 'tesoreria.pagoGrupo.repartidoDeMas' | translate:{ valor: (-sinRepartir | currency:'COP':'symbol-narrow':'1.0-0') } }}
+        {{ 'tesoreria.pagoGrupo.repartidoDeMas' | translate:{ valor: (-sinRepartir | copMoneda) } }}
       </div>
       <div class="pgv-aviso pgv-aviso-alerta" role="status" *ngIf="conParte.length > maxPedidos">
         {{ 'tesoreria.pagoGrupo.maximo' | translate:{ max: maxPedidos } }}

@@ -58,7 +58,7 @@
       <ul class="rs-lista">
         <li *ngFor="let f of simulacion.filas" [class.rs-no]="!f.saldria">
           <span class="rs-chip" [ngClass]="f.saldria ? 'rs-ok' : 'rs-mal'">{{ (f.saldria ? 'tesoreria.recibosSiigo.saldria' : 'tesoreria.recibosSiigo.noSaldria') | translate }}</span>
-          <span>{{ f.saldria ? ((f.resumen?.pedidos || []).join(', ') + ' · $ ' + ((f.resumen?.recibido || 0) | number:'1.0-0')) : f.motivo }}</span>
+          <span>{{ f.saldria ? ((f.resumen?.pedidos || []).join(', ') + ' · ' + ((f.resumen?.recibido || 0) | copMoneda)) : f.motivo }}</span>
         </li>
       </ul>
     </ng-container>
