@@ -515,10 +515,15 @@
                      [class.valid]="isFieldValid('nombre')">
               <span *ngIf="isFieldValid('nombre')" class="reg-input__ok" aria-hidden="true">✓</span>
             </div>
-            <p *ngIf="!getFieldError('nombre')" class="reg-help">{{ 'diagnosticSurvey.diagnosticSurvey.asiTeVeranTusClientes' | translate }}</p>
+            <p *ngIf="!getFieldError('nombre') && promocionCampana?.beneficio !== 'queVender'" class="reg-help">{{ 'diagnosticSurvey.diagnosticSurvey.asiTeVeranTusClientes' | translate }}</p>
             <div *ngIf="getFieldError('nombre')" class="error-message">
               {{ getFieldError('nombre') }}
             </div>
+            <!-- D-879: quien llega con el código de «Qué vender» puede no tener nombre todavía. -->
+            <ng-container *ngIf="promocionCampana?.beneficio === 'queVender'">
+              <button type="button" class="reg-sin-nombre" (click)="usarNombreProvisional()">{{ 'diagnosticSurvey.diagnosticSurvey.aunNoTengoNombre' | translate }}</button>
+              <p class="reg-help">{{ 'diagnosticSurvey.diagnosticSurvey.aunNoTengoNombreAyuda' | translate }}</p>
+            </ng-container>
 
             <!-- D-327: solo con perfil de campaña (perfil=vendedor). Opcional. -->
             <fieldset *ngIf="perfilRegistro" class="reg-perfil">

@@ -21,8 +21,22 @@
       <p class="cfg-vacio__titulo">Abriendo el estudio…</p></div>
   </section>
 
+  <!-- Sin la función: se enciende con un código especial -->
+  <form class="cfg-card en-form" *ngIf="!activa" (ngSubmit)="usarCodigo()">
+    <label class="en-campo">
+      <span class="cfg-label">Tu código especial</span>
+      <input type="text" name="codigo" maxlength="40" autocomplete="off" autocapitalize="characters" [(ngModel)]="codigo" />
+    </label>
+    <div class="en-pie">
+      <button type="submit" class="cfg-btn" [disabled]="enviando || !codigo.trim()">
+        <i class="pi" [ngClass]="enviando ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i><span>Activar</span>
+      </button>
+      <p class="en-nota">Sirve también en el plan gratis.</p>
+    </div>
+  </form>
+
   <!-- Pedir un estudio -->
-  <ng-container *ngIf="!estudio && !abriendo">
+  <ng-container *ngIf="activa && !estudio && !abriendo">
     <form class="cfg-card en-form" (ngSubmit)="empezar()">
       <div class="en-chips" role="group" aria-label="¿Ya sabes qué vender?">
         <button type="button" class="en-chip" [class.is-activo]="conIdea" [attr.aria-pressed]="conIdea" (click)="conIdea = true">Ya tengo una idea</button>
@@ -100,6 +114,15 @@
           <span class="cfg-pill" [ngClass]="VEREDICTO[m.veredicto].clase">{{ VEREDICTO[m.veredicto].texto }}</span>
         </div>
         <p class="en-grande">{{ frase(m.recomendacion.queVender || m.resumen) }}</p>
+      </section>
+
+      <section class="cfg-card" *ngIf="puedeCrear && nombres.length > 1">
+        <h2 class="cfg-card__titulo">Ponle nombre</h2>
+        <div class="en-chips" role="group" aria-label="Nombres para tu tienda">
+          <button type="button" class="en-chip" *ngFor="let n of nombres" [class.is-activo]="n === (nombre || nombres[0])"
+                  [attr.aria-pressed]="n === (nombre || nombres[0])" (click)="nombre = n">{{ n }}</button>
+        </div>
+        <p class="en-nota en-arriba">Son ideas de Opttia y puedes escribir otro al crear la tienda. Antes de imprimir o registrar, revisa que nadie más lo use.</p>
       </section>
 
       <section class="cfg-card" *ngIf="mejores.length">

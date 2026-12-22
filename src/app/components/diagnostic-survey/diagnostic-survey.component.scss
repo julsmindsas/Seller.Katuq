@@ -2649,6 +2649,20 @@ $reg-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
         &:hover { text-decoration: underline; }
     }
 
+    .reg-sin-nombre {
+        align-self: flex-start;
+        min-height: 44px;
+        padding: 0 16px;
+        background: #fff;
+        border: 1px solid $reg-accent;
+        border-radius: 11px;
+        color: $reg-accent;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        &:focus-visible { outline: 3px solid #7C5CFF !important; }
+    }
+
     /* ── Bienvenida ── */
     .welcome-landing {
         max-width: none;

@@ -588,6 +588,19 @@ export class DiagnosticSurveyComponent implements OnInit, OnDestroy {
         return null;
     }
 
+    /**
+     * Un nombre de paso para la cuenta. La tienda lleva el suyo, que se elige al crearla. Solo letras, porque así lo pide
+     * el campo, y al azar porque no puede repetirse entre comercios.
+     */
+    usarNombreProvisional(): void {
+        const PRIMERA = ['Luna', 'Brisa', 'Selva', 'Aurora', 'Montaña', 'Laguna', 'Palma', 'Estrella', 'Semilla', 'Colina', 'Ribera', 'Flor', 'Nube', 'Arena', 'Perla', 'Orquídea'];
+        const SEGUNDA = ['Clara', 'Serena', 'Viva', 'Dorada', 'Alegre', 'Nueva', 'Serrana', 'Morena', 'Bonita', 'Violeta', 'Tranquila', 'Celeste', 'Blanca', 'Rosada', 'Andina', 'Fresca'];
+        const azar = crypto.getRandomValues(new Uint8Array(3));
+        const control = this.mainForm.get('registration.nombre');
+        control?.setValue(`Mi Tienda ${PRIMERA[azar[0] % 16]} ${SEGUNDA[azar[1] % 16]} ${String.fromCharCode(65 + (azar[2] % 26))}`);
+        control?.markAsDirty();
+    }
+
     private getRequiredMessage(fieldName: string): string {
         const messages: { [key: string]: string } = {
             'nombre': this.translate.instant('diagnosticSurvey.diagnosticSurvey.elNombreDeLaEmpresa'),
@@ -996,6 +1009,16 @@ export class DiagnosticSurveyComponent implements OnInit, OnDestroy {
                 control?.setValue('');
                 control?.markAsTouched();
                 control?.setErrors({ servidor: errorContrasena.message || this.translate.instant('diagnosticSurvey.diagnosticSurvey.eligeOtraContrasena') });
+                return;
+            }
+
+            // Otro comercio ya usa ese nombre: volver a ese paso. Antes caía al final y decía que la cuenta quedó creada.
+            if (error.code === 'NOMBRE_YA_EXISTE') {
+                this.currentStep = 'registration';
+                this.registrationIndex = this.registrationQuestions.findIndex((q) => q.formControl === 'nombre');
+                const control = this.mainForm.get('registration.nombre');
+                control?.markAsTouched();
+                control?.setErrors({ servidor: error.message });
                 return;
             }
 

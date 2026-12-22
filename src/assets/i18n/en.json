@@ -7262,6 +7262,8 @@
   "diagnosticSurvey.diagnosticSurvey.nombreDelNegocio": "Business name",
   "diagnosticSurvey.diagnosticSurvey.ejTiendaAurora": "E.g.: Aurora Store",
   "diagnosticSurvey.diagnosticSurvey.asiTeVeranTusClientes": "This is how your customers will see you in your store.",
+  "diagnosticSurvey.diagnosticSurvey.aunNoTengoNombre": "I don't have a name yet",
+  "diagnosticSurvey.diagnosticSurvey.aunNoTengoNombreAyuda": "We'll put a temporary one on your account. You choose your store's name later, with ideas from Opttia.",
   "diagnosticSurvey.diagnosticSurvey.opcional": "(optional)",
   "diagnosticSurvey.diagnosticSurvey.correo": "Email",
   "diagnosticSurvey.diagnosticSurvey.tuCorreoCom": "you@email.com",

@@ -32,7 +32,7 @@ export interface Mercado {
   competidores: { nombre: string; sitio: string; queHace: string; fuentes: string[] }[];
   oportunidades: Oportunidad[];
   riesgos: { riesgo: string; queHacer: string; fuentes: string[] }[];
-  recomendacion: { queVender: string; nombreTienda: string; descripcionTienda: string; primerPaso: string };
+  recomendacion: { queVender: string; nombreTienda: string; otrosNombres?: string[]; descripcionTienda: string; primerPaso: string };
 }
 
 export interface Contacto {
@@ -107,6 +107,11 @@ export class EstudioNegocioService extends BaseService {
   /** Responde enseguida; el estudio sigue en el servidor. El mismo `requestId` nunca crea dos. */
   empezar(requestId: string, entrada: EntradaEstudio): Observable<Respuesta<Estudio>> {
     return this.post<Respuesta<Estudio>>("/v1/business-studies", { requestId, ...entrada });
+  }
+
+  /** Enciende «Qué vender» en el comercio con un código especial. */
+  usarCodigo(codigo: string): Observable<Respuesta<{ enabled: boolean }>> {
+    return this.post<Respuesta<{ enabled: boolean }>>("/v1/business-studies/access", { codigo });
   }
 
   continuar(id: string): Observable<Respuesta<Estudio>> {

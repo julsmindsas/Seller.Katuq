@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { Subscription } from "rxjs";
 import { CompanyFeaturesService } from "../../../shared/services/company-features.service";
+import { SecurityService } from "../../../shared/services/security/security.service";
 import { Catalogo, Contacto, EntradaEstudio, Estudio, EstudioNegocioService, Fuente, Oportunidad, Proveedor, ResumenEstudio } from "./estudio-negocio.service";
 
 const CADA_MS = 5000;
@@ -52,6 +53,10 @@ export class EstudioNegocioComponent implements OnInit, OnDestroy {
   };
   readonly ICONO = { correo: "pi-envelope", telefono: "pi-phone", whatsapp: "pi-whatsapp", instagram: "pi-instagram" };
 
+  codigo = "";
+  /** El nombre elegido entre los que propone Opttia. Se puede cambiar al crear la tienda. */
+  nombre = "";
+
   conIdea = true;
   entrada: EntradaEstudio = { ...VACIA };
   enviando = false;
@@ -78,6 +83,7 @@ export class EstudioNegocioComponent implements OnInit, OnDestroy {
   constructor(
     readonly features: CompanyFeaturesService,
     private readonly service: EstudioNegocioService,
+    private readonly security: SecurityService,
     private readonly route: ActivatedRoute,
     private readonly router: Router
   ) {}
@@ -86,9 +92,41 @@ export class EstudioNegocioComponent implements OnInit, OnDestroy {
     const q = this.route.snapshot.queryParamMap;
     // El chat de Opttia trae la idea escrita: solo se precarga, la persona decide si empieza.
     this.entrada.idea = (q.get("idea") || "").replace(/[<>\u0000-\u001f\u007f]/g, " ").trim().slice(0, 600);
+    this.codigo = (q.get("codigo") || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 40);
+    if (this.activa) this.cargar();
+  }
+
+  private cargar(): void {
     this.cargarLista(true);
-    const id = q.get("estudio");
+    const id = this.route.snapshot.queryParamMap.get("estudio");
     if (id) this.abrir(id);
+  }
+
+  // ── Código especial ──
+
+  /** Decide qué se muestra; el servidor responde 403 sin la función encendida. */
+  get activa(): boolean {
+    return this.features.isEnabled("estudioNegocio");
+  }
+
+  usarCodigo(): void {
+    if (this.enviando || !this.codigo.trim()) return;
+    this.enviando = true;
+    this.error = "";
+    this.service.usarCodigo(this.codigo.trim()).subscribe({
+      next: () => {
+        this.enviando = false;
+        // Las banderas llegan al iniciar sesión: se actualiza la copia de esta sesión para no pedir que entre otra vez.
+        const empresa = JSON.parse(localStorage.getItem("currentCompany") || "{}");
+        this.security.setCompanyInformationLogged({ ...empresa, featureFlags: { ...empresa.featureFlags, estudioNegocio: true } });
+        this.enDireccion(null);
+        this.cargar();
+      },
+      error: (e) => {
+        this.enviando = false;
+        this.error = this.mensaje(e);
+      },
+    });
   }
 
   ngOnDestroy(): void {
@@ -199,6 +237,7 @@ export class EstudioNegocioComponent implements OnInit, OnDestroy {
     this.soltar();
     this.fallos = 0;
     this.verDetalle = false;
+    this.nombre = "";
     this.recibir(estudio);
     this.enDireccion(estudio.id);
   }
@@ -223,6 +262,12 @@ export class EstudioNegocioComponent implements OnInit, OnDestroy {
   get puedeCrear(): boolean {
     const r = this.estudio && this.estudio.market && this.estudio.market.resultado.recomendacion;
     return !!r && !!r.nombreTienda && this.features.isEnabled("singleStepStore");
+  }
+
+  /** Los nombres que propone Opttia. Los estudios viejos traen uno solo. */
+  get nombres(): string[] {
+    const r = this.estudio && this.estudio.market && this.estudio.market.resultado.recomendacion;
+    return r && r.nombreTienda ? [r.nombreTienda, ...(r.otrosNombres || [])] : [];
   }
 
   get hayCatalogo(): boolean {
@@ -325,7 +370,7 @@ export class EstudioNegocioComponent implements OnInit, OnDestroy {
     const r = this.estudio && this.estudio.market && this.estudio.market.resultado.recomendacion;
     if (!r) return;
     this.router.navigate(["/sitios"], {
-      queryParams: { tiendaEnUnPaso: 1, nombre: r.nombreTienda, descripcion: r.descripcionTienda || r.queVender,
+      queryParams: { tiendaEnUnPaso: 1, nombre: this.nombre || r.nombreTienda, descripcion: r.descripcionTienda || r.queVender,
         ...(proveedor ? { estudio: this.estudio!.id, proveedor: proveedor.indice } : {}),
       },
     });

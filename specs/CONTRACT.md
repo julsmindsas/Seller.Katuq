@@ -16156,3 +16156,13 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **Comprobado:** pruebas de motor (61), servidor y cuentas del editor (4) pasan; build de producción; recorrido en navegador a 1440 y 390 px. Fallan 17 pruebas viejas de `tests/sitios` que ya fallaban igual sin este cambio.
 - **En producción:** quitar fondo, borrar y ampliar con IA real desde el servidor, 1 a 4 s cada uno. El probador virtual con foto y el espejo con cámara son etapas aparte.
 - **Siguiente D libre:** D-879.
+
+### 2026-12-22 — D-879: «Qué vender» en el plan gratis con un código especial (Daniel con Claude) — SIN PUBLICAR
+
+- **Qué:** un código enciende «Qué vender» sin cambiar el plan. Quien llega por el enlace del código se registra con él; una cuenta que ya existe lo escribe en la pantalla `sitios/estudio-negocio`.
+- **Cómo:** es una campaña más de `subscriptionPlans`, con beneficio `queVender`, cupo y vencimiento. Al canjear enciende `featureFlags.estudioNegocio`. Sin banderas ni colecciones nuevas. Ruta nueva: `POST /v1/business-studies/access` (administrador, con tope de intentos). El código no se escribe en el repositorio: se crea con `scripts/crear-cupones-feria.js --que-vender`.
+- **Tope:** el plan gratis tiene 3 estudios terminados cada 30 días, porque cada uno cuesta. Los demás planes siguen con 5 al día.
+- **Sin nombre todavía:** quien se registra con el código puede tocar «Aún no tengo nombre» y la cuenta recibe uno de paso. Opttia propone varios nombres en el resultado del estudio y el elegido pasa a la tienda. El nombre de la cuenta es la llave de la empresa y no cambia.
+- **Corrección:** si el nombre del negocio ya existía, el registro terminaba diciendo que la cuenta quedó creada. Ahora vuelve al paso del nombre con el aviso.
+- **Comprobado:** 6 pruebas del código y del tope, las del registro, las 6 del motor del estudio, build de producción y recorrido en navegador a 1440 y 390 px con respuestas simuladas. Falta un estudio real con los nombres nuevos.
+- **Siguiente D libre:** D-880.
