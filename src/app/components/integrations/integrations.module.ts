@@ -50,6 +50,7 @@ import { WhatsappBotConfigComponent } from './whatsapp-kapso-config/whatsapp-bot
 
 import { MetaChannelsComponent } from './meta-channels/meta-channels.component';
 import { CanalesExtraComponent } from './meta-channels/canales-extra.component';
+import { FlujosChatComponent } from './flujos-chat/flujos-chat.component';
 import { MetaOauthReturnComponent } from './meta-channels/meta-oauth-return.component';
 
 // Mensajería (D-437): números del comercio y regreso genérico de conexiones por ventana emergente
@@ -98,6 +99,7 @@ const routes: Routes = [
   // Fallback: redirigir rutas desconocidas de este módulo al listado
   // Canales de mensajería de Meta (buzones de Instagram y Messenger)
   { path: 'meta', component: MetaChannelsComponent },
+  { path: 'flujos', component: FlujosChatComponent },
   { path: 'meta/retorno', component: MetaOauthReturnComponent },
   // Regreso genérico de las conexiones por ventana emergente (connectors/connector-registry.ts).
   // DEBE ir antes del catch-all '**'.
@@ -109,6 +111,7 @@ const routes: Routes = [
   declarations: [
     MetaChannelsComponent,
     CanalesExtraComponent,
+    FlujosChatComponent,
     MetaOauthReturnComponent,
     MessagingLinesComponent,
     IntegrationConnectReturnComponent,
