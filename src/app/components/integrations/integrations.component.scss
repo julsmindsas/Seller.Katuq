@@ -205,7 +205,7 @@
 // ============================================================
 .card {
   background: var(--ds-surface);
-  border: 1px solid #e2e8f0 !important;
+  border: 1px solid var(--ds-leg-line-e2e8f0, #e2e8f0) !important;
   border-radius: 10px !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
   margin-bottom: 1rem;
@@ -214,7 +214,7 @@
   // Card Header
   .card-header {
     background: #f8fafc !important;
-    border-bottom: 1px solid #e2e8f0 !important;
+    border-bottom: 1px solid var(--ds-leg-line-e2e8f0, #e2e8f0) !important;
     padding: 0.875rem 1.25rem !important;
 
     h3, h6 {
@@ -228,7 +228,7 @@
 
       i {
         font-size: 0.875rem;
-        color: #64748b;
+        color: var(--ds-leg-text-64748b, #64748b);
         width: 20px;
         text-align: center;
       }
@@ -268,12 +268,12 @@ form[formGroup] {
     gap: 0.5rem;
     font-size: 0.8125rem;
     font-weight: 600;
-    color: #334155;
+    color: var(--ds-leg-text-334155, #334155);
     margin-bottom: 0.5rem;
 
     i {
       font-size: 0.75rem;
-      color: #64748b;
+      color: var(--ds-leg-text-64748b, #64748b);
 
       &.text-primary {
         color: var(--ds-accent-ink) !important;
@@ -281,7 +281,7 @@ form[formGroup] {
     }
 
     .text-danger {
-      color: #ef4444 !important;
+      color: var(--ds-leg-text-ef4444, #ef4444) !important;
       font-weight: 500;
       font-size: 0.875rem;
     }
@@ -290,10 +290,10 @@ form[formGroup] {
   // Input Groups
   .input-group {
     .input-group-text {
-      background: #f1f5f9 !important;
-      border: 1px solid #e2e8f0 !important;
+      background: var(--ds-leg-bg-f1f5f9, #f1f5f9) !important;
+      border: 1px solid var(--ds-leg-line-e2e8f0, #e2e8f0) !important;
       border-right: none !important;
-      color: #64748b;
+      color: var(--ds-leg-text-64748b, #64748b);
       padding: 0.625rem 0.875rem;
       min-width: 44px;
       justify-content: center;
@@ -303,18 +303,18 @@ form[formGroup] {
       }
 
       &:last-child {
-        border-right: 1px solid #e2e8f0 !important;
+        border-right: 1px solid var(--ds-leg-line-e2e8f0, #e2e8f0) !important;
         border-left: none !important;
       }
     }
 
     .form-control {
-      border: 1px solid #e2e8f0 !important;
+      border: 1px solid var(--ds-leg-line-e2e8f0, #e2e8f0) !important;
       border-radius: 0 !important;
       padding: 0.625rem 0.875rem !important;
       font-size: 0.8125rem !important;
       color: #1e293b !important;
-      background: #fff !important;
+      background: var(--ds-surface, #fff) !important;
       height: auto !important;
       min-height: 42px;
 
@@ -342,7 +342,7 @@ form[formGroup] {
       }
 
       &.is-invalid {
-        border-color: #ef4444 !important;
+        border-color: var(--ds-leg-line-ef4444, #ef4444) !important;
 
         &:focus {
           box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12) !important;
@@ -352,23 +352,23 @@ form[formGroup] {
 
     // Toggle password button
     .btn-outline-secondary {
-      background: #f1f5f9 !important;
-      border: 1px solid #e2e8f0 !important;
+      background: var(--ds-leg-bg-f1f5f9, #f1f5f9) !important;
+      border: 1px solid var(--ds-leg-line-e2e8f0, #e2e8f0) !important;
       border-left: none !important;
-      color: #64748b !important;
+      color: var(--ds-leg-text-64748b, #64748b) !important;
       padding: 0.625rem 0.875rem;
       transition: all 0.15s ease;
 
       &:hover {
-        background: #e2e8f0 !important;
-        color: #334155 !important;
+        background: var(--ds-leg-bg-e2e8f0, #e2e8f0) !important;
+        color: var(--ds-leg-text-334155, #334155) !important;
       }
     }
   }
 
   // Standalone Form Controls
   .form-control:not(.input-group .form-control) {
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid var(--ds-leg-line-e2e8f0, #e2e8f0) !important;
     border-radius: 6px !important;
     padding: 0.625rem 0.875rem !important;
     font-size: 0.8125rem !important;
@@ -386,7 +386,7 @@ form[formGroup] {
     }
 
     &.is-invalid {
-      border-color: #ef4444 !important;
+      border-color: var(--ds-leg-line-ef4444, #ef4444) !important;
     }
   }
 
@@ -407,7 +407,7 @@ form[formGroup] {
   // Form Text Helper
   .form-text {
     font-size: 0.6875rem;
-    color: #64748b;
+    color: var(--ds-leg-text-64748b, #64748b);
     margin-top: 0.375rem;
     line-height: 1.4;
   }
@@ -416,7 +416,7 @@ form[formGroup] {
   .invalid-feedback,
   .text-danger:not(label .text-danger) {
     font-size: 0.75rem !important;
-    color: #dc2626 !important;
+    color: var(--ds-leg-text-dc2626, #dc2626) !important;
     margin-top: 0.375rem;
     display: flex;
     align-items: center;
@@ -455,7 +455,7 @@ form[formGroup] {
     .form-check-label {
       font-size: 0.8125rem;
       font-weight: 500;
-      color: #334155;
+      color: var(--ds-leg-text-334155, #334155);
       padding-top: 2px;
     }
   }
@@ -464,7 +464,7 @@ form[formGroup] {
   .form-check:not(.form-switch) {
     padding: 0.75rem 1rem;
     background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--ds-leg-line-e2e8f0, #e2e8f0);
     border-radius: 6px;
     margin-top: 0.5rem;
 
@@ -488,7 +488,7 @@ form[formGroup] {
 
     .form-check-label {
       font-size: 0.8125rem;
-      color: #334155;
+      color: var(--ds-leg-text-334155, #334155);
       cursor: pointer;
       padding-left: 0.375rem;
     }
@@ -577,13 +577,13 @@ form[formGroup] {
     }
 
     &.badge-warning {
-      background: #fef3c7 !important;
+      background: var(--ds-leg-bg-fef3c7, #fef3c7) !important;
       color: #92400e !important;
       border: 1px solid #fcd34d;
     }
 
     &.badge-success {
-      background: #d1fae5 !important;
+      background: var(--ds-leg-bg-d1fae5, #d1fae5) !important;
       color: #065f46 !important;
       border: 1px solid #6ee7b7;
     }
@@ -599,14 +599,14 @@ form[formGroup] {
   gap: 1rem;
   padding: 1rem 1.25rem;
   background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--ds-leg-line-e2e8f0, #e2e8f0);
   border-radius: 8px;
   margin-bottom: 1.25rem;
 
   span {
     font-size: 0.8125rem;
     font-weight: 500;
-    color: #334155;
+    color: var(--ds-leg-text-334155, #334155);
 
     &.text-muted {
       color: #94a3b8 !important;
@@ -665,7 +665,7 @@ form[formGroup] {
     align-items: center;
     gap: 0.5rem;
     font-size: 0.75rem;
-    color: #64748b;
+    color: var(--ds-leg-text-64748b, #64748b);
 
     i {
       color: #94a3b8;
@@ -703,11 +703,11 @@ form[formGroup] {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f1f5f9;
-    border: 1px solid #e2e8f0;
+    background: var(--ds-leg-bg-f1f5f9, #f1f5f9);
+    border: 1px solid var(--ds-leg-line-e2e8f0, #e2e8f0);
     border-right: none;
     border-radius: 6px 0 0 6px;
-    color: #64748b;
+    color: var(--ds-leg-text-64748b, #64748b);
     font-size: 0.8125rem;
     z-index: 2;
   }
@@ -721,25 +721,25 @@ form[formGroup] {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f1f5f9;
-    border: 1px solid #e2e8f0;
+    background: var(--ds-leg-bg-f1f5f9, #f1f5f9);
+    border: 1px solid var(--ds-leg-line-e2e8f0, #e2e8f0);
     border-left: none;
     border-radius: 0 6px 6px 0;
-    color: #64748b;
+    color: var(--ds-leg-text-64748b, #64748b);
     cursor: pointer;
     transition: all 0.15s ease;
     z-index: 2;
 
     &:hover {
-      background: #e2e8f0;
-      color: #334155;
+      background: var(--ds-leg-bg-e2e8f0, #e2e8f0);
+      color: var(--ds-leg-text-334155, #334155);
     }
   }
 
   input {
     width: 100%;
     padding: 0.625rem 0.875rem 0.625rem 54px !important;
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid var(--ds-leg-line-e2e8f0, #e2e8f0) !important;
     border-radius: 6px !important;
     font-size: 0.8125rem !important;
     color: #1e293b !important;
@@ -767,7 +767,7 @@ form[formGroup] {
   gap: 0.75rem;
   padding: 1rem 1.25rem;
   background: #f8fafc;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--ds-leg-line-e2e8f0, #e2e8f0);
 
   .btn {
     padding: 0.625rem 1.25rem;
@@ -777,12 +777,12 @@ form[formGroup] {
     transition: all 0.15s ease;
 
     &.btn-secondary {
-      background: #fff;
-      color: #334155;
-      border: 1px solid #e2e8f0;
+      background: var(--ds-surface, #fff);
+      color: var(--ds-leg-text-334155, #334155);
+      border: 1px solid var(--ds-leg-line-e2e8f0, #e2e8f0);
 
       &:hover {
-        background: #f1f5f9;
+        background: var(--ds-leg-bg-f1f5f9, #f1f5f9);
         border-color: #cbd5e1;
       }
     }
@@ -883,7 +883,7 @@ form[formGroup] {
     background: #f8fafc;
 
     .card-header {
-      background: #f1f5f9 !important;
+      background: var(--ds-leg-bg-f1f5f9, #f1f5f9) !important;
 
       h6 {
         font-size: 0.8125rem !important;
@@ -897,7 +897,7 @@ form[formGroup] {
         color: #475569;
 
         strong {
-          color: #334155;
+          color: var(--ds-leg-text-334155, #334155);
         }
       }
     }
@@ -952,12 +952,12 @@ form[formGroup] {
 
   &.status-ok,
   &.status-valid {
-    background: #d1fae5;
+    background: var(--ds-leg-bg-d1fae5, #d1fae5);
     color: #065f46;
   }
 
   &.status-warning {
-    background: #fef3c7;
+    background: var(--ds-leg-bg-fef3c7, #fef3c7);
     color: #92400e;
   }
 
@@ -969,7 +969,7 @@ form[formGroup] {
 
   &.status-checking {
     background: var(--ds-accent-soft);
-    color: #4a2fc0;
+    color: var(--ds-leg-text-4a2fc0, #4a2fc0);
   }
 }
 
@@ -996,7 +996,7 @@ form[formGroup] {
 // ============================================================
 .form-control.ng-invalid.ng-touched,
 .form-control.ng-invalid.ng-dirty {
-  border-color: #ef4444 !important;
+  border-color: var(--ds-leg-line-ef4444, #ef4444) !important;
 }
 
 .ng-invalid.ng-touched + .invalid-feedback,
@@ -1170,7 +1170,7 @@ form[formGroup] {
     padding: 0.5rem 0.75rem;
     border: 1px solid #c7ddf5;
     border-radius: 4px;
-    background: #fff;
+    background: var(--ds-surface, #fff);
     font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
     font-size: 0.82rem;
     color: #0d47a1;

@@ -6,7 +6,7 @@
   padding: 20px;
   border-radius: 16px;
   border: 1px solid rgba(95, 63, 224, 0.18);
-  background: #fff;
+  background: var(--ds-surface, #fff);
 
   &__header {
     display: flex;
@@ -24,7 +24,7 @@
       margin: 0;
       font-size: 1.02rem;
       font-weight: 700;
-      color: #211f3a;
+      color: var(--ds-ink, #211f3a);
     }
   }
 
@@ -39,7 +39,7 @@
     border-radius: 11px;
     border: 1px solid rgba(95, 63, 224, 0.25);
     background: rgba(95, 63, 224, 0.08);
-    color: #5f3fe0;
+    color: var(--ds-accent-ink, #5f3fe0);
     font-size: 1rem;
   }
 
@@ -71,7 +71,7 @@
     &.is-shadow {
       border-color: rgba(95, 63, 224, 0.35);
       background: rgba(95, 63, 224, 0.1);
-      color: #5f3fe0;
+      color: var(--ds-accent-ink, #5f3fe0);
     }
   }
 
@@ -92,10 +92,10 @@
     border: 1px solid rgba(95, 63, 224, 0.22);
     background: rgba(95, 63, 224, 0.06);
     font-size: 0.8rem;
-    color: #211f3a;
+    color: var(--ds-ink, #211f3a);
 
     i {
-      color: #5f3fe0;
+      color: var(--ds-accent-ink, #5f3fe0);
       margin-top: 2px;
     }
   }
@@ -154,7 +154,7 @@
       width: 18px;
       height: 18px;
       border-radius: 50%;
-      background: #fff;
+      background: var(--ds-surface, #fff);
       transition: transform 0.15s ease;
     }
   }
@@ -163,7 +163,7 @@
     strong {
       display: block;
       font-size: 0.86rem;
-      color: #211f3a;
+      color: var(--ds-ink, #211f3a);
     }
 
     small {
@@ -232,16 +232,16 @@
     height: 32px;
     border-radius: 11px;
     border: 1px solid rgba(33, 31, 58, 0.2);
-    background: #fff;
+    background: var(--ds-surface, #fff);
     color: rgba(33, 31, 58, 0.6);
     font-size: 0.76rem;
     font-weight: 700;
     cursor: pointer;
 
     &.is-active {
-      border-color: #5f3fe0;
+      border-color: var(--ds-accent-ink, #5f3fe0);
       background: rgba(95, 63, 224, 0.1);
-      color: #5f3fe0;
+      color: var(--ds-accent-ink, #5f3fe0);
     }
   }
 

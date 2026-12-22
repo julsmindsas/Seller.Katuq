@@ -299,6 +299,8 @@
           (reabrir)="reabrirChat()"
           (abrio)="alAbrirPanel('cierre')"
         ></app-chat-cierre>
+        <!-- Ticket 1320: crear un caso de la mesa de ayuda de clientes desde este chat (igual en WhatsApp, Instagram y Facebook) -->
+        <app-chat-caso-ayuda [threadId]="threadIdAbierto" [canal]="relCanal"></app-chat-caso-ayuda>
         <app-chat-etiquetas
           [threadId]="threadIdAbierto"
           [catalogo]="etiquetasCat"

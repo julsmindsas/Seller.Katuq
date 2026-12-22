@@ -1,0 +1,69 @@
+<div class="cfg-pagina">
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">{{ 'listaConfiguracion.eyebrow' | translate }}</span>
+      <h1 class="cfg-titulo">{{ 'listaConfiguracion.titulo' | translate }}</h1>
+      <p class="cfg-sub">{{ 'listaConfiguracion.sub' | translate }}</p>
+    </div>
+    <div class="cfg-acciones">
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="cargar()" [disabled]="cargando">
+        <i class="pi pi-refresh" [class.pi-spin]="cargando" aria-hidden="true"></i>
+        <span>{{ 'listaConfiguracion.actualizar' | translate }}</span>
+      </button>
+    </div>
+  </header>
+
+  <p class="cfg-aviso cfg-aviso--error" *ngIf="error" role="alert">
+    <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+    <span class="lc-heredar">{{ error }}</span>
+  </p>
+
+  <section class="cfg-card" *ngIf="cargando && !datos">
+    <div class="cfg-vacio">
+      <span class="cfg-vacio__icono" aria-hidden="true"><i class="pi pi-spin pi-spinner"></i></span>
+      <p class="cfg-vacio__titulo">{{ 'listaConfiguracion.cargando' | translate }}</p>
+    </div>
+  </section>
+
+  <ng-container *ngIf="datos">
+    <section class="cfg-card">
+      <div class="lc-avance">
+        <span class="lc-avance__cifra">{{ datos.porcentaje }}%</span>
+        <span class="lc-avance__texto">{{ 'listaConfiguracion.avance' | translate:{ listos: datos.listos, total: datos.total } }}</span>
+      </div>
+      <div class="lc-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="datos.porcentaje" [attr.aria-label]="'listaConfiguracion.titulo' | translate">
+        <div class="lc-barra__relleno" [style.width.%]="datos.porcentaje"></div>
+      </div>
+      <p class="cfg-aviso cfg-aviso--warn" *ngIf="datos.faltanCriticos.length" style="margin-top: 14px">
+        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+        <span class="lc-heredar">{{ 'listaConfiguracion.faltanCriticos' | translate:{ n: datos.faltanCriticos.length } }}</span>
+      </p>
+      <ul class="lc-criticos" *ngIf="datos.faltanCriticos.length">
+        <li *ngFor="let f of datos.faltanCriticos"><a [routerLink]="enlace(f.ruta)">{{ f.titulo }}</a></li>
+      </ul>
+      <label class="lc-filtro">
+        <input type="checkbox" [(ngModel)]="soloPendientes" />
+        <span class="lc-heredar">{{ 'listaConfiguracion.soloPendientes' | translate }}</span>
+      </label>
+    </section>
+
+    <section class="cfg-card" *ngFor="let g of datos.grupos">
+      <h2 class="lc-grupo__titulo">{{ g.titulo }} <span class="lc-grupo__cuenta">{{ g.listos }}/{{ g.total }}</span></h2>
+      <ul class="lc-items">
+        <ng-container *ngFor="let i of g.items">
+          <li class="lc-item" *ngIf="!soloPendientes || !i.listo" [class.lc-item--listo]="i.listo">
+            <i class="pi lc-item__icono" [ngClass]="i.listo ? 'pi-check-circle' : 'pi-circle'" aria-hidden="true"></i>
+            <span class="lc-item__texto">{{ i.titulo }}</span>
+            <span class="cfg-pill cfg-pill--info" *ngIf="i.opcional">{{ 'listaConfiguracion.opcional' | translate }}</span>
+            <span class="cfg-pill cfg-pill--warn" *ngIf="i.critico && !i.listo">{{ 'listaConfiguracion.imprescindible' | translate }}</span>
+            <a class="lc-item__enlace" *ngIf="!i.listo" [routerLink]="enlace(i.ruta)">{{ 'listaConfiguracion.configurar' | translate }}</a>
+            <span class="lc-item__estado" *ngIf="i.listo">{{ 'listaConfiguracion.listo' | translate }}</span>
+          </li>
+        </ng-container>
+      </ul>
+    </section>
+  </ng-container>
+
+  <!-- Ticket 1620: caducidad de contraseña (apagada; solo Administrador) -->
+  <app-politica-contrasena></app-politica-contrasena>
+</div>

@@ -71,6 +71,8 @@ export class ArticuloComponent implements OnInit, OnDestroy {
         this.indice = indiceDeBloques(this.bloques);
         this.cargando = false;
         this.relacionados$.next(r.data);
+        // Cuenta la vista (de fondo; si falla no se nota).
+        this.ayuda.registrarVista(r.data.id).pipe(catchError(() => of(null)), takeUntil(this.destroy$)).subscribe();
       },
       error: (e) => {
         this.cargando = false;
@@ -95,9 +97,12 @@ export class ArticuloComponent implements OnInit, OnDestroy {
     destino.focus({ preventScroll: true });
   }
 
-  /** Solo cambia lo que se muestra: no se envía ni se guarda en ningún lado. */
+  /** Guarda el voto (anónimo, de fondo) y cambia lo que se muestra. Un solo voto por visita al artículo. */
   responder(valor: 'si' | 'no'): void {
+    const primera = this.respuesta === null;
     this.respuesta = valor;
+    if (!primera || !this.articulo) return;
+    this.ayuda.votar(this.articulo.id, valor === 'si').pipe(catchError(() => of(null)), takeUntil(this.destroy$)).subscribe();
   }
 
   porId(_: number, a: ArticuloAyuda): string { return a.id; }

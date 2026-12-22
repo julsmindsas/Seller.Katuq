@@ -1,0 +1,15 @@
+// Caducidad de contraseña (ticket 1620). Base config-pagina (D-400). Sin clases con «p-».
+@import '../../shared/styles/config-pagina';
+
+@include config-pagina;
+
+.pc-heredar { color: inherit; font-size: inherit; }
+.pc-titulo { margin: 0 0 6px; color: $cfg-muted; font-size: 11.5px !important; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.pc-ayuda { margin: 0 0 14px; color: $cfg-muted; font-size: 14px; letter-spacing: normal; }
+.pc-fila { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+.pc-campo { display: flex; flex-direction: column; gap: 6px; }
+.pc-etiqueta { color: $cfg-muted; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.pc-campo input {
+  width: 220px; max-width: 100%; border: 1px solid $cfg-line-soft; border-radius: 11px; padding: 10px 12px; font: inherit; font-size: 14px; color: $cfg-ink; background: transparent;
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 1px; }
+}

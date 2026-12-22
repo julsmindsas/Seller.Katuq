@@ -14,3 +14,20 @@
   color: $cfg-ink;
   font-size: 13.5px;
 }
+
+// Tickets 1438 y 1439: panel de métricas y sugerencias (mismas piezas de lista que el artículo).
+.ay-relacionados__titulo {
+  margin: 14px 0 8px;
+  color: $cfg-muted;
+  font-size: 11.5px !important;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.ay-relacionados__lista { list-style: none; margin: 0; padding: 0; }
+.ay-relacionados__enlace {
+  display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 0;
+  color: $cfg-accent-ink; font-size: 14px; font-weight: 700; letter-spacing: normal; text-decoration: none;
+  &:hover .ay-relacionados__texto { text-decoration: underline; }
+}
+.ay-relacionados__texto { min-width: 0; color: inherit; font-size: 14px; overflow-wrap: anywhere; }

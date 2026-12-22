@@ -963,6 +963,8 @@ export class NavService implements OnDestroy {
           type: "link",
           icon: "list",
         },
+        // Ticket 1320, Fase 2: casos de los clientes finales (aparte de «Soporte», que es con el equipo de Katuq).
+        { path: "mesa-de-ayuda", title: "Mesa de ayuda", type: "link", icon: "life-buoy" },
       ],
     },
     {

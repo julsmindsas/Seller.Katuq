@@ -125,7 +125,9 @@ test('a) cada --ds-* de design-f1.md §1 existe en :root y en body.dark-only con
     assert.equal(normalizar(claro[token]), normalizar(vClaro), `--ds-${token} claro`);
     assert.equal(normalizar(oscuro[token]), normalizar(vOscuro), `--ds-${token} oscuro`);
   }
-  const sobrantes = [...Object.keys(claro), ...Object.keys(oscuro)].filter(t => !(t in ESPERADO));
+  // Ticket 1180: la familia `leg-*` son los colores sueltos de soporte, flows, integraciones y empresas pasados a tema;
+  // se prueban aparte (cada uno con su par claro y oscuro, y contraste de los de texto).
+  const sobrantes = [...Object.keys(claro), ...Object.keys(oscuro)].filter(t => !(t in ESPERADO) && !t.startsWith('leg-'));
   assert.deepEqual([...new Set(sobrantes)], [], 'tokens que no están en design-f1.md §1');
 });
 
@@ -199,4 +201,20 @@ test('c) en oscuro, cada semántico >= 4,5:1 sobre su -soft', () => {
     const c = contraste(oscuro[s], oscuro[`${s}-soft`]);
     assert.ok(c >= 4.5, `${s} sobre ${s}-soft: ${c.toFixed(2)} < 4,5`);
   }
+});
+
+test('a2) cada --ds-leg-* tiene par claro y oscuro, y los de texto dan >= 4,5:1 en oscuro contra cada superficie', () => {
+  const { claro, oscuro } = tokens();
+  const leg = Object.keys(claro).filter(t => t.startsWith('leg-'));
+  assert.ok(leg.length > 0, 'no hay tokens leg-*');
+  for (const t of leg) {
+    assert.ok(t in oscuro, `--ds-${t} falta en body.dark-only`);
+    assert.match(String(claro[t]).trim(), /^#[0-9a-f]{3,6}$/i, `--ds-${t} claro es un hex`);
+  }
+  for (const t of Object.keys(oscuro).filter(x => x.startsWith('leg-') && x.startsWith('leg-text-'))) {
+    for (const sup of ['canvas', 'surface', 'surface-2', 'tile']) {
+      assert.ok(contraste(oscuro[t].trim(), oscuro[sup].trim()) >= 4.5, `--ds-${t} sobre ${sup} en oscuro`);
+    }
+  }
+  for (const t of Object.keys(oscuro).filter(x => x.startsWith('leg-') && !x.startsWith('leg-text-'))) assert.ok(!(t in claro) === false);
 });

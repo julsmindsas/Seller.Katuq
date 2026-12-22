@@ -131,7 +131,7 @@ $em-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   padding: 0 16px;
   border-radius: 11px;
   border: 1px solid $em-ghost-border;
-  background: #fff;
+  background: var(--ds-surface, #fff);
   color: $em-body;
   font-family: $em-display;
   font-size: 13px;
@@ -158,7 +158,7 @@ $em-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   &::placeholder { color: $em-muted; }
   &:focus {
-    background: #fff;
+    background: var(--ds-surface, #fff);
     border-color: $em-accent;
     box-shadow: 0 0 0 3px $em-accent-soft;
   }
@@ -168,13 +168,13 @@ $em-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 // se devuelve solo al navegar con teclado.
 @mixin em-foco-visible {
   &:focus-visible {
-    outline: 3px solid #7C5CFF !important;
+    outline: 3px solid var(--ds-focus, #7C5CFF) !important;
     outline-offset: 2px;
   }
 }
 
 @mixin em-panel {
-  background: #fff;
+  background: var(--ds-surface, #fff);
   border: 1px solid $em-line;
   border-radius: 16px;
   box-shadow: $em-shadow-panel;
