@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpContext, HttpErrorResponse, HttpEvent, HttpRequest } from '@angular/common/http';
-import { Observable, of, throwError, timer } from 'rxjs';
-import { catchError, map, retry } from 'rxjs/operators';
+import { EMPTY, Observable, of, throwError, timer } from 'rxjs';
+import { catchError, expand, map, reduce, retry } from 'rxjs/operators';
 
 import { environment } from 'src/environments/environment';
 import { BaseService } from 'src/app/shared/services/base.service';
@@ -24,6 +24,9 @@ import {
   MetaVentanaEstado,
 } from './models/meta-thread.model';
 import { esRutaDeMediaRed } from './adjuntos/adjuntos-red.util';
+
+/** Ticket 1301: páginas de hilos que la bandeja pide como máximo por canal (500 chats cada una). */
+const MAX_PAGINAS_HILOS = 5;
 
 const VENTANA_SIN_DATOS: MetaVentana = { abierta: false, minutosRestantes: 0, expiraEn: null };
 
@@ -293,12 +296,21 @@ export class MetaInboxService extends BaseService {
 
   /** Igual que `listarHilos`, pero no tapa el error: quien lo necesita (la bandeja) distingue «sin chats» de «no cargó». */
   listarHilosEstricto(canal: MetaCanal, dias = 90): Observable<MetaHilo[]> {
-    return this.get<any>(`/v1/meta/conversations/${canal}?dias=${dias}`).pipe(
-      map((r) =>
-        r && r.data && r.data.items
-          ? (r.data.items as MetaHilo[]).map((h) => ({ ...h, ventana: normalizarVentana(h.ventana) }))
-          : [],
-      ),
+    return this.paginaDeHilos(canal, dias, null).pipe(
+      expand((p) => (p.hayMas && p.siguiente && p.numero < MAX_PAGINAS_HILOS ? this.paginaDeHilos(canal, dias, p.siguiente, p.numero + 1) : EMPTY)),
+      reduce((todos, p) => todos.concat(p.items), [] as MetaHilo[]),
+    );
+  }
+
+  /** Ticket 1301: una página de hilos (hasta 500) con el cursor `antes` de la anterior. Sin cursor, la más reciente. */
+  private paginaDeHilos(canal: MetaCanal, dias: number, antes: string | null, numero = 1): Observable<{ items: MetaHilo[]; hayMas: boolean; siguiente: string | null; numero: number }> {
+    const cursor = antes ? `&antes=${encodeURIComponent(antes)}` : '';
+    return this.get<any>(`/v1/meta/conversations/${canal}?dias=${dias}&limite=500${cursor}`).pipe(
+      map((r) => {
+        const d = r && r.data;
+        const items: MetaHilo[] = d && Array.isArray(d.items) ? (d.items as MetaHilo[]).map((h) => ({ ...h, ventana: normalizarVentana(h.ventana) })) : [];
+        return { items, hayMas: !!(d && d.hayMas), siguiente: (d && d.siguiente) || null, numero };
+      }),
     );
   }
 

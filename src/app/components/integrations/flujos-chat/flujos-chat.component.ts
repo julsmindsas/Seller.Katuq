@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import Swal from 'sweetalert2';
+import { AtencionService } from 'src/app/shared/services/messaging/atencion.service';
 
 import { esFamiliaAdministrador } from 'src/app/shared/utils/roles';
 import { AccionPrueba, DefFlujo, Flujo, FlujosChatService, PasoFlujo, TipoDisparador, TipoPaso } from './flujos-chat.service';
@@ -32,6 +33,9 @@ export class FlujosChatComponent implements OnInit, OnDestroy {
 
   flujos: Flujo[] = [];
   campos: { id: string; nombre: string }[] = [];
+  /** Etiquetas y colas del comercio, para elegirlas por nombre (nunca por código). */
+  etiquetas: { id: string; nombre: string }[] = [];
+  colas: { id: string; nombre: string }[] = [];
   topePasos = 30;
   cargando = true;
   aviso: string | null = null;
@@ -43,7 +47,7 @@ export class FlujosChatComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  constructor(private servicio: FlujosChatService, private translate: TranslateService) {}
+  constructor(private servicio: FlujosChatService, private translate: TranslateService, private atencion: AtencionService) {}
 
   ngOnInit(): void {
     this.cargar();
@@ -61,7 +65,22 @@ export class FlujosChatComponent implements OnInit, OnDestroy {
     return e?.error?.message || e?.error?.error || this.t('integrations.flujos.errorGenerico');
   }
 
+  /** «3. Enviar mensaje»: cómo se nombra un paso donde se elige a dónde ir (el código interno no se muestra). */
+  nombrePaso(p: PasoFlujo, i: number): string {
+    return `${i + 1}. ${this.t('integrations.flujos.tipo.' + p.tipo)}`;
+  }
+
+  private cargarCatalogos(): void {
+    this.atencion.catalogos().pipe(takeUntil(this.destroy$)).subscribe((c) => {
+      this.etiquetas = (c.etiquetas || []).filter((x) => !!x.id).map((x) => ({ id: x.id as string, nombre: x.nombre }));
+    }, () => undefined);
+    this.atencion.colas().pipe(takeUntil(this.destroy$)).subscribe((c) => {
+      this.colas = (c.colas || []).filter((x) => x.activa !== false).map((x) => ({ id: x.id, nombre: x.nombre }));
+    }, () => undefined);
+  }
+
   cargar(): void {
+    this.cargarCatalogos();
     this.cargando = true;
     this.servicio.listar().pipe(takeUntil(this.destroy$)).subscribe(
       (r) => {

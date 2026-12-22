@@ -49,6 +49,7 @@ import {
   filtrar,
   mezclar,
   normalizarTexto,
+  PREFIJO_CUENTA,
   telefonoDe,
 } from "../../bandeja.util";
 import { textoMinutos } from "../bandeja-informes/bandeja-informes.util";
@@ -349,7 +350,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
   }
 
   get mostrarLinea(): boolean {
-    return this.multiNumero && this.opcionesLinea.length > 1;
+    return this.opcionesLinea.length > 1;
   }
 
   /** «Míos» solo existe donde hay dueños de chat; si ya está activo se deja para poder apagarlo. */
@@ -831,19 +832,38 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
    * suman los que aparecen en sus chats (igual que el buzón de WhatsApp). Sin la bandera, ninguno.
    */
   private armarOpcionesLinea(todas: ConversacionResumen[]): LineaResumen[] {
-    if (!this.multiNumero) return [];
     const mapa = new Map<string, LineaResumen>();
-    const yo = (this.miEmail || "").toLowerCase();
-    for (const l of this.lineas || []) {
-      const mia = (l.sellers || []).some((s) => (s.email || "").toLowerCase() === yo);
-      if (this.esAdministrador || mia) {
-        mapa.set(l.id, { id: l.id, displayName: l.displayName, displayPhone: l.displayPhone });
+    if (this.multiNumero) {
+      const yo = (this.miEmail || "").toLowerCase();
+      for (const l of this.lineas || []) {
+        const mia = (l.sellers || []).some((s) => (s.email || "").toLowerCase() === yo);
+        if (this.esAdministrador || mia) {
+          mapa.set(l.id, { id: l.id, displayName: l.displayName, displayPhone: l.displayPhone });
+        }
+      }
+      for (const c of todas) {
+        if (c.linea?.id && !c.linea.id.startsWith(PREFIJO_CUENTA) && !mapa.has(c.linea.id)) mapa.set(c.linea.id, c.linea);
       }
     }
+    // Ticket 1301: Instagram y Facebook con más de una cuenta conectada: cada cuenta se filtra como una línea.
+    const cuentas = new Map<string, Map<string, LineaResumen>>();
     for (const c of todas) {
-      if (c.linea?.id && !mapa.has(c.linea.id)) mapa.set(c.linea.id, c.linea);
+      if (c.canal === "whatsapp" || !c.linea?.id?.startsWith(PREFIJO_CUENTA)) continue;
+      if (!cuentas.has(c.canal)) cuentas.set(c.canal, new Map());
+      cuentas.get(c.canal)!.set(c.linea.id, c.linea);
     }
+    cuentas.forEach((porCanal, canal) => {
+      if (porCanal.size < 2) return;
+      const etiqueta = CANAL_BANDEJA_LABEL[canal as keyof typeof CANAL_BANDEJA_LABEL] || canal;
+      porCanal.forEach((l, id) => mapa.set(id, { ...l, displayName: `${etiqueta} · ${l.displayName || l.id.split(":").pop()}` }));
+    });
     return Array.from(mapa.values());
+  }
+
+  /** La fila muestra la línea o cuenta solo si esa línea está entre las opciones del selector. */
+  mostrarChipLinea(c: ConversacionResumen): boolean {
+    if (!c.linea?.id) return this.multiNumero;
+    return c.linea.id.startsWith(PREFIJO_CUENTA) ? this.opcionesLinea.some((l) => l.id === c.linea!.id) : this.multiNumero;
   }
 
   private armarFila(c: ConversacionResumen): FilaVista {
@@ -890,7 +910,7 @@ export class BandejaListaComponent implements OnChanges, AfterViewChecked {
       prioridad: c.prioridad || "",
       anclada: !!c.threadId && this.fijados.includes(c.threadId),
       ventanaCerrada: this.atencion && ventanaCerrada(c),
-      lineaNombre: this.multiNumero && c.linea ? c.linea.displayName || c.linea.displayPhone || "" : "",
+      lineaNombre: this.mostrarChipLinea(c) && c.linea ? c.linea.displayName || c.linea.displayPhone || "" : "",
       marcada: !!c.threadId && this.marcados.has(c.threadId),
     };
   }
