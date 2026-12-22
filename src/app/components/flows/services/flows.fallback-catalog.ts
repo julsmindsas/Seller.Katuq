@@ -1546,6 +1546,85 @@ export const FALLBACK_NODE_CATALOG: NodeSpec[] = [
     ]
   },
   {
+    "type": "osmosis-content-sweep",
+    "category": "action",
+    "group": "osmosis",
+    "displayName": "Cereza: Completar descripciones y fotos",
+    "description": "Compara la descripción y las fotos de Guía Cereza con las de Katuq y completa lo que falta. No toca lo que editó el comercio. Sombra por defecto.",
+    "icon": "pi pi-align-left",
+    "color": "#E4405F",
+    "version": 1,
+    "inputs": [
+      {
+        "name": "main",
+        "dataType": "item[]"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "main",
+        "dataType": "item[]"
+      },
+      {
+        "name": "error",
+        "isError": true,
+        "dataType": "item[]"
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {
+        "modo": {
+          "type": "string",
+          "title": "Modo",
+          "enum": [
+            "sombra",
+            "escritura"
+          ],
+          "default": "sombra"
+        },
+        "soloReferencias": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "Solo estas referencias (vacío = todas)",
+          "default": []
+        },
+        "maxProductos": {
+          "type": "number",
+          "title": "Máximo de productos por corrida",
+          "default": 2500
+        },
+        "pageDelayMs": {
+          "type": "number",
+          "title": "Espera entre páginas (ms)",
+          "default": 1000
+        },
+        "maxPaginas": {
+          "type": "number",
+          "title": "Máximo de páginas",
+          "default": 130
+        }
+      }
+    },
+    "defaults": {
+      "modo": "sombra",
+      "soloReferencias": [],
+      "maxProductos": 2500,
+      "pageDelayMs": 1000,
+      "maxPaginas": 130
+    },
+    "tags": [
+      "osmosis",
+      "cereza",
+      "contenido",
+      "fotos",
+      "descripcion",
+      "sombra"
+    ]
+  },
+  {
     "type": "osmosis-stock-sweep",
     "category": "action",
     "group": "osmosis",
@@ -1635,6 +1714,43 @@ export const FALLBACK_NODE_CATALOG: NodeSpec[] = [
       "cron",
       "schedule",
       "time"
+    ]
+  },
+  {
+    "type": "shopify-description-sync",
+    "category": "action",
+    "group": "shopify",
+    "displayName": "Shopify: Actualizar descripción",
+    "description": "Envía a Shopify la descripción de Katuq con su formato. Solo la descripción, y solo si el comercio no la editó en la tienda.",
+    "icon": "pi pi-align-left",
+    "color": "#95BF47",
+    "version": 1,
+    "inputs": [
+      {
+        "name": "main",
+        "dataType": "item[]"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "main",
+        "dataType": "item[]"
+      },
+      {
+        "name": "error",
+        "isError": true,
+        "dataType": "item[]"
+      }
+    ],
+    "schema": {
+      "type": "object",
+      "properties": {}
+    },
+    "defaults": {},
+    "tags": [
+      "shopify",
+      "descripcion",
+      "contenido"
     ]
   },
   {
