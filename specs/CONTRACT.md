@@ -16157,7 +16157,7 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **En producción:** quitar fondo, borrar y ampliar con IA real desde el servidor, 1 a 4 s cada uno. El probador virtual con foto y el espejo con cámara son etapas aparte.
 - **Siguiente D libre:** D-879.
 
-### 2026-12-22 — D-879: «Qué vender» en el plan gratis con un código especial (Daniel con Claude) — SIN PUBLICAR
+### 2026-12-22 — D-879: «Qué vender» en el plan gratis con un código especial (Daniel con Claude) — PUBLICADO (Opttia 766c510, backend ae1aa340, Seller 2026.12.22.13)
 
 - **Qué:** un código enciende «Qué vender» sin cambiar el plan. Quien llega por el enlace del código se registra con él; una cuenta que ya existe lo escribe en la pantalla `sitios/estudio-negocio`.
 - **Cómo:** es una campaña más de `subscriptionPlans`, con beneficio `queVender`, cupo y vencimiento. Al canjear enciende `featureFlags.estudioNegocio`. Sin banderas ni colecciones nuevas. Ruta nueva: `POST /v1/business-studies/access` (administrador, con tope de intentos). El código no se escribe en el repositorio: se crea con `scripts/crear-cupones-feria.js --que-vender`.

@@ -1,16 +1,7 @@
 {
-  "version": "2026.12.22.12 - 22 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-22T19:17:33.144Z",
-  "notas": [
-    {
-      "fecha": "2026-12-22T17:15:08Z",
-      "tipo": "NUEVO",
-      "texto": "En el editor de tu página ahora puedes editar las fotos: recortar, girar, ajustar la luz y el color, y con Opttia quitar el fondo, borrar algo que sobra o ampliar una foto pequeña.",
-      "modulos": [
-        "sitios"
-      ]
-    }
-  ],
+  "version": "2026.12.22.13 - 22 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-22T19:28:40.946Z",
+  "notas": [],
   "recientes": [
     {
       "fecha": "2026-12-22T17:15:08Z",
@@ -507,6 +498,6 @@
       ]
     }
   ],
-  "commit": "bf299bb882b592e1cc2fd747174f5540772299b8",
+  "commit": "71b8855833ea26e25f6b27e2685c9db4dadb3bdb",
   "cambiosSinCommit": 0
 }
