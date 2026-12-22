@@ -1031,9 +1031,12 @@ export class CrearVentasComponent
           return of([]);
         }
         this.isSearchingCliente = true;
+        this.errorBusquedaCliente = false;
         return this.service.searchClients(term, 10).pipe(
           catchError((error) => {
             console.error("Error en búsqueda de clientes:", error);
+            // Ticket 1762: un fallo no es «no existe»; si se callara, la persona crearía un duplicado.
+            this.errorBusquedaCliente = true;
             return of([]);
           })
         );
@@ -2273,11 +2276,25 @@ export class CrearVentasComponent
     return "";
   }
 
+  /** Ticket 1762: la última búsqueda de clientes falló (distinto de no encontrar a nadie). */
+  errorBusquedaCliente = false;
+  private ultimaBusquedaCliente = "";
+
+  /** Ticket 1762: desde «No encontramos ese cliente», abre el formulario con el documento que se buscó. */
+  crearClienteDesdeBusqueda(): void {
+    const buscado = this.ultimaBusquedaCliente.trim();
+    this.clienteSuggestions = [];
+    this.mostrarFormularioNuevoCliente();
+    if (/^[\d.\-\s]{5,20}$/.test(buscado)) this.formulario.patchValue({ documento: buscado });
+    this.ref.detectChanges();
+  }
+
   /**
    * Método para el autocompletado - se llama cuando el usuario escribe
    */
   searchClientesAutocomplete(event: any): void {
     const query = event.query || "";
+    this.ultimaBusquedaCliente = query;
     this.clienteSearchSubject.next(query);
   }
 

@@ -79,7 +79,7 @@
                   </span>
                 </button>
                 <div class="cot-sugg-empty" *ngIf="clienteSuggestions.length === 0">
-                  Sin resultados.
+                  {{ errorBusquedaCliente ? 'No pudimos buscar en este momento. Intenta de nuevo.' : 'No encontramos ese cliente.' }}
                 </div>
               </ng-container>
             </div>

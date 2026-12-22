@@ -28,7 +28,7 @@
             <!-- Autocompletado de clientes -->
             <div class="autocomplete-box" [class.cli-oculto]="datosCliente && !cambiando">
                 <i class="fa fa-search search-icon-left"></i>
-                <p-autoComplete
+                <p-autoComplete [showEmptyMessage]="true"
                     [(ngModel)]="selectedCliente"
                     [suggestions]="clienteSuggestions"
                     (completeMethod)="searchClientes($event)"
@@ -64,7 +64,7 @@
                     <ng-template pTemplate="empty">
                         <div class="empty-results">
                             <i class="fa fa-user-times"></i>
-                            <span>{{ 'No se encontraron clientes' | translate }}</span>
+                            <span>{{ (errorBusqueda ? 'No pudimos buscar en este momento. Intenta de nuevo.' : 'No se encontraron clientes') | translate }}</span>
                         </div>
                     </ng-template>
                 </p-autoComplete>

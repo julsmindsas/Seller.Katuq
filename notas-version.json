@@ -512,5 +512,10 @@
   {"fecha": "2026-12-22T13:38:17Z", "tipo": "CORRIGE", "modulos": ["lista-precios/lista-precios"], "texto": "En Lista de precios, la comparación con el precio base ya no muestra una diferencia de más por el IVA."},
   {"fecha": "2026-12-22T13:38:17Z", "tipo": "CORRIGE", "texto": "Al crear un ticket de soporte ya se ve la miniatura de las imágenes que adjuntas."},
   {"fecha": "2026-12-22T14:47:52Z", "tipo": "NUEVO", "modulos": ["inventario/ordenes-compra"], "texto": "En Órdenes de compra puedes subir la factura de tu proveedor en PDF o foto: Katuq la lee, tú la revisas y queda la compra con lo que debes."},
-  {"fecha": "2026-12-22T14:47:52Z", "tipo": "MEJORA", "modulos": ["inventario/ordenes-compra"], "texto": "Al abrir una orden de compra ahora ves lo facturado, lo pagado y lo que falta pagar, y puedes anotar pagos, devolver mercancía o enviarla por WhatsApp."}
+  {"fecha": "2026-12-22T14:47:52Z", "tipo": "MEJORA", "modulos": ["inventario/ordenes-compra"], "texto": "Al abrir una orden de compra ahora ves lo facturado, lo pagado y lo que falta pagar, y puedes anotar pagos, devolver mercancía o enviarla por WhatsApp."},
+  {"fecha": "2026-12-22T15:06:21Z", "tipo": "MEJORA", "modulos": ["extras/formasPago"], "texto": "En Medios de pago, lo que apagas, desmarcas o corriges ya se refleja en tu página web, y al guardar puedes elegir si un medio nuevo se muestra en ella de una vez."},
+  {"fecha": "2026-12-22T15:06:21Z", "tipo": "NUEVO", "modulos": ["extras/formasPago"], "texto": "Ahora puedes subir el código QR de un medio de pago: tu comprador lo ve al confirmar el pedido en la tienda web y en su correo."},
+  {"fecha": "2026-12-22T15:06:21Z", "tipo": "CORRIGE", "modulos": ["extras/formasPago"], "texto": "Al editar un medio de pago ya se ve su clasificación, y desde la lista puedes activarlo o desactivarlo con un interruptor."},
+  {"fecha": "2026-12-22T15:06:21Z", "tipo": "CORRIGE", "modulos": ["ventas/clienteslista", "ventas/venta-asistida"], "texto": "Los clientes que compran o se registran en tu tienda web ya aparecen al buscarlos en Venta asistida y en Clientes."},
+  {"fecha": "2026-12-22T15:06:21Z", "tipo": "MEJORA", "modulos": ["ventas/venta-asistida"], "texto": "En Venta asistida, si el documento ya es de un cliente, puedes usarlo con un clic; y si la búsqueda no encuentra a nadie, te lo dice."}
 ]

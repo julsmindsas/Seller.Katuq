@@ -65,6 +65,7 @@
                     <div *ngIf="documentoExistente" class="error-message mt-1" role="alert">
                       <i class="pi pi-info-circle"></i>{{ (documentoExistente === '*' ? 'ventas.crearClienteModal.documentoVariasFichas' : 'ventas.crearClienteModal.documentoYaExiste') | translate:{ nombre: documentoExistente } }}
                     </div>
+                    <button *ngIf="clienteDelDocumento && documentoExistente !== '*'" type="button" class="usar-existente" (click)="usarClienteDelDocumento()">{{ 'ventas.crearClienteModal.usarEsteCliente' | translate }}</button>
                     <!-- Ticket 1462 (D-667): NIT y dígito de verificación separados; el DV se calcula solo. -->
                     <div class="nit-dv" *ngIf="mostrarDv">
                       <label class="nit-dv__etiqueta" for="cliente-dv">{{ 'ventas.crearClienteModal.dvLabel' | translate }}</label>

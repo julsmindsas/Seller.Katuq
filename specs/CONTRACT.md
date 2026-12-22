@@ -16003,6 +16003,7 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Evidencia:** pruebas locales de punta a punta con respuestas simuladas de la IA (permisos, otra empresa, repetición, fallos, reinicio y límites); navegador a 1440 y 390 px sin errores; las pruebas del menú fallan igual que en la rama base. **Falta** el primer estudio con la IA real, para medir calidad, tiempo y costo.
 - **Publicado:** 22-dic con el «si» de Daniel: Opttia 07b8c85, backend 41aa3677 y Seller 2026.12.22.1. Encendida solo en Julsmind.
 - **Siguiente D libre:** D-871.
+- **Corrección (22-dic, Opttia `1c7539d`, PUBLICADA):** el primer estudio real falló porque el buscador de la IA no admite Colombia como ubicación y rechazaba la petición. Se quitó ese dato (el país va en las instrucciones y la ciudad en el encargo) y el registro ahora guarda el motivo del fallo. Verificado con dos estudios reales de joyas: mercado en 137 s y proveedores en 101 s; costo calculado, cerca de 1 dólar por estudio completo.
 
 ### 2026-12-21 — D-859 a D-869: ideas de los tickets, publicadas el 22-dic (Daniel con Claude)
 
@@ -16099,3 +16100,13 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Probado en local:** servidor y pantalla (1440 y 390 px) con respuesta de IA simulada. **Falta** leer facturas reales con la IA de producción.
 - **Orden para publicar:** Opttia, servidor y Seller. Sin tablas ni índices nuevos.
 - **Siguiente D libre:** D-874.
+
+### 2026-12-22 — D-874: correcciones de los tickets de Baudio 1760 y 1762 (Daniel con Claude) — PUBLICADO (backend 0c2772ea)
+
+- **1762, buscador de clientes (PUBLICADO, backend 8a1c5454):** la tienda, los catálogos y la API creaban la ficha sin agregarla al índice de búsqueda. Ahora la agregan, también al volver a comprar. Se indexaron los 7 clientes de Baudio.
+- **1762, pantallas:** venta asistida dice «No encontramos ese cliente» con la opción de crearlo, y distingue una búsqueda que falló (también en POS y Cotizaciones). El aviso de documento repetido trae «Usar este cliente». El listado avisa cuando hay filtros aplicados.
+- **1760, medios de pago:** apagar, desmarcar o borrar un medio en Configuración › Pagos lo saca de las páginas; sus correcciones llegan a donde ya se ofrece. Solo entra a una página si la persona lo confirma al guardar, y nunca se quita la única forma de pagar. Se escriben solo `tienda.otrasFormasPago` y `tienda.contraEntrega`.
+- **Campo nuevo:** `pagos.imagenQr` (y `qr` en la lista de la página, `qrPago` en el pedido). Reemplaza dos campos de imagen del formulario que no guardaban nada.
+- **Clasificación:** no se convierten datos; el formulario ahora ofrece los valores que ya existen en los medios guardados.
+- **Pendiente:** elegir medios por canal de venta y unirlo con Métodos POS (requiere propuesta); 1761 espera el inventario de Baudio; 1763 ya existe como «Productos y proveedores» (D-826) y depende de encender `comprasV2`.
+- **D-873** es de la sesión aws-claude-2 (factura del proveedor en PDF). **Siguiente D libre:** D-875.

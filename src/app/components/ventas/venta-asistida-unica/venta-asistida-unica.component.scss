@@ -3932,3 +3932,16 @@
     bottom: calc(88px + 64px + 44px + 12px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
+
+// Ticket 1762: crear el cliente desde «No encontramos ese cliente».
+.empty-results__crear {
+  padding: 8px 14px;
+  border: 1px solid #5F3FE0;
+  border-radius: 11px;
+  background: #fff;
+  color: #5F3FE0;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  &:focus-visible { outline: 3px solid #7C5CFF !important; }
+}

@@ -2,7 +2,7 @@
     <header class="cfg-cabeza">
         <div class="cfg-cabeza__textos">
             <span class="cfg-eyebrow">Configuración</span>
-            <h1 class="cfg-titulo"><i class="icofont icofont-money"></i>&nbsp;{{ 'Crea una Forma de Pago' | translate }}</h1>
+            <h1 class="cfg-titulo"><i class="icofont icofont-money"></i>&nbsp;{{ (editando ? 'Editar forma de pago' : 'Crea una Forma de Pago') | translate }}<ng-container *ngIf="editando && fomrasPagoForm.value.nombre">: {{ fomrasPagoForm.value.nombre }}</ng-container></h1>
             <p class="cfg-sub">
                 {{ 'Ingresa todos los datos y define la forma de pago, sino existe, la puedes crear.' | translate }}
             </p>
@@ -15,6 +15,7 @@
     </header>
     <section class="cfg-card cfg-form">
                     <form [formGroup]="fomrasPagoForm">
+                        <h2 class="fp-bloque">Datos básicos</h2>
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="form-group">
@@ -34,14 +35,7 @@
                                         <i class="icon-help-alt cfg-ayuda"></i>
                                     </span>
                                     <select class="form-control" id="online" formControlName="online">
-                                        <option value="Online">{{ 'Online' | translate }}</option>
-                                        <option value="Offline (Efectivo, Datafono, consignación, Transferencia, App, QR)">
-                                            {{ 'Offline (efectivo, datafono, consignación, transferencia, App, QR)' | translate }}</option>
-                                        <option value="Billeteras Virtuales">{{ 'Billeteras virtuales' | translate }}</option>
-                                        <option value="Criptomonedas">{{ 'Criptomonedas' | translate }}</option>
-                                        <option value="Pago a Credito">{{ 'Pago a crédito' | translate }}</option>
-                                        <option value="Envío de dinero a Colombia desde cualquier lugar del mundo">
-                                            {{ 'Envío de dinero a Colombia desde cualquier lugar del mundo' | translate }}</option>
+                                        <option *ngFor="let c of clasificaciones" [value]="c.valor">{{ c.texto | translate }}</option>
                                     </select>
                                 </div>
                             </div>
@@ -76,58 +70,72 @@
                                         <i class="icon-help-alt cfg-ayuda"></i>
                                     </span>
                                     <select class="form-control" id="integracion" formControlName="integracion">
-                                        <option value="Si">{{ 'Si' | translate }}</option>
-                                        <option value="No" selected>{{ 'No' | translate }}</option>
+                                        <option *ngFor="let i of integraciones" [value]="i">{{ i | translate }}</option>
                                     </select>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="activo">{{ 'Activo' | translate }}</label>&nbsp;
-                                    <input type="checkbox" id="activo" formControlName="activo">
-                                </div>
+                        <div class="fp-marcas">
+                            <div class="form-group web-pago-marca">
+                                <input type="checkbox" id="activo" formControlName="activo">
+                                <label for="activo">{{ 'Activo' | translate }}</label>
+                                <small class="web-pago-ayuda">Apagado, no se ofrece en ningún lado.</small>
                             </div>
                         </div>
 
-                        <!-- Ticket 1215: la tienda web solo ofrece las formas marcadas aquí -->
-                        <div class="row web-pago">
-                            <div class="col-12">
-                                <div class="form-group web-pago-marca">
-                                    <input type="checkbox" id="disponibleWeb" formControlName="disponibleWeb">
-                                    <label for="disponibleWeb">Disponible en la tienda web</label>
-                                    <small class="web-pago-ayuda">Márcala solo si es un medio de pago para el comprador (Nequi, transferencia, efectivo). Los conceptos internos, como "Ajuste al peso" o cuentas por cobrar, no se marcan.</small>
-                                </div>
+                        <!-- Tickets 1215 y 1760: dónde se ofrece -->
+                        <h2 class="fp-bloque">Dónde se ofrece</h2>
+                        <div class="fp-marcas">
+                            <div class="form-group web-pago-marca">
+                                <input type="checkbox" id="disponibleWeb" formControlName="disponibleWeb">
+                                <label for="disponibleWeb">Disponible en la tienda web</label>
+                                <small class="web-pago-ayuda">Márcala solo si es un medio de pago para el comprador (Nequi, transferencia, efectivo). Los conceptos internos, como "Ajuste al peso" o cuentas por cobrar, no se marcan. Al desmarcarla, deja de salir en tu página.</small>
                             </div>
-                            <div class="col-12">
-                                <div class="form-group web-pago-marca">
-                                    <input type="checkbox" id="disponibleCatalogoLink" formControlName="disponibleCatalogoLink">
-                                    <label for="disponibleCatalogoLink">Disponible en el catálogo por link</label>
-                                </div>
-                                <div class="form-group web-pago-marca">
-                                    <input type="checkbox" id="disponibleCatalogoWeb" formControlName="disponibleCatalogoWeb">
-                                    <label for="disponibleCatalogoWeb">Disponible en el catálogo web</label>
-                                    <small class="web-pago-ayuda">Cada catálogo ofrece solo los medios marcados para su canal.</small>
-                                </div>
+                            <div class="form-group web-pago-marca">
+                                <input type="checkbox" id="disponibleCatalogoLink" formControlName="disponibleCatalogoLink">
+                                <label for="disponibleCatalogoLink">Disponible en el catálogo por link</label>
                             </div>
-                            <div class="col-md-6" *ngIf="fomrasPagoForm.value.disponibleWeb">
+                            <div class="form-group web-pago-marca">
+                                <input type="checkbox" id="disponibleCatalogoWeb" formControlName="disponibleCatalogoWeb">
+                                <label for="disponibleCatalogoWeb">Disponible en el catálogo web</label>
+                                <small class="web-pago-ayuda">Cada catálogo ofrece solo los medios marcados para su canal.</small>
+                            </div>
+                        </div>
+
+                        <ng-container *ngIf="fomrasPagoForm.value.disponibleWeb">
+                        <h2 class="fp-bloque">Lo que ve el comprador</h2>
+                        <div class="row">
+                            <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="nombrePublico">Nombre para el comprador</label>
                                     <input class="form-control" type="text" id="nombrePublico" formControlName="nombrePublico" maxlength="60" placeholder="Ej: Transferencia Bancolombia">
-                                    <small class="web-pago-ayuda">Vacío = el nombre de arriba.</small>
+                                    <small class="web-pago-ayuda">Vacío = el título de arriba.</small>
                                 </div>
-                            </div>
-                            <div class="col-md-6" *ngIf="fomrasPagoForm.value.disponibleWeb">
                                 <div class="form-group">
                                     <label for="instruccionesComprador">Instrucciones para el comprador</label>
                                     <textarea class="form-control" id="instruccionesComprador" formControlName="instruccionesComprador" rows="3" maxlength="300" placeholder="Ej: Cuenta de ahorros 123-456 a nombre de… Envía el comprobante al WhatsApp 300…"></textarea>
                                     <small class="web-pago-ayuda">Las ve al elegir esta forma de pago y en el correo de su pedido.</small>
                                 </div>
+                                <div class="form-group">
+                                    <label for="imagenQr">Imagen del código QR (opcional)</label>
+                                    <input class="form-control" type="file" id="imagenQr" accept="image/png,image/jpeg,image/webp" (change)="subirQr($event)" [disabled]="subiendoQr">
+                                    <small class="web-pago-ayuda">{{ subiendoQr ? 'Subiendo la imagen…' : 'Sale al confirmar el pedido en la tienda web y en el correo.' }}</small>
+                                    <button *ngIf="fomrasPagoForm.value.imagenQr" type="button" class="cfg-btn cfg-btn--sec fp-quitar" (click)="quitarQr()">Quitar el código QR</button>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="fp-vista" aria-label="Vista previa">
+                                    <small class="fp-vista__rotulo">Así lo verá el comprador</small>
+                                    <strong class="fp-vista__nombre">{{ fomrasPagoForm.value.nombrePublico || fomrasPagoForm.value.nombre || 'Nombre del medio' }}</strong>
+                                    <p class="fp-vista__texto">{{ fomrasPagoForm.value.instruccionesComprador || 'Sin instrucciones: el comprador no sabrá a dónde pagar.' }}</p>
+                                    <img *ngIf="fomrasPagoForm.value.imagenQr" class="fp-vista__qr" [src]="fomrasPagoForm.value.imagenQr" alt="Código QR">
+                                </div>
                             </div>
                         </div>
+                        </ng-container>
 
+                        <h2 class="fp-bloque">Facturas y cobro</h2>
                         <!-- Ticket 1732: «Cómo pagar» de las facturas -->
                         <div class="row web-pago">
                             <div class="col-12">
@@ -191,31 +199,8 @@
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="imagenInterna">{{ 'Imagen Interna' | translate }}</label>&nbsp;
-                                    <span type="button" class="help" placement="top"
-                                        ngbPopover="{{ 'Selecciona la imagen que se mostrará internamente.' | translate }}">
-                                        <i class="icon-help-alt cfg-ayuda"></i>
-                                    </span>
-                                    <input class="form-control" type="file" id="imagenInterna">
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="imagenCarrito">{{ 'Imagen Carrito' | translate }}</label>&nbsp;
-                                    <span type="button" class="help" placement="top"
-                                        ngbPopover="{{ 'Selecciona la imagen que se mostrará en el carrito.' | translate }}">
-                                        <i class="icon-help-alt cfg-ayuda"></i>
-                                    </span>
-                                    <input class="form-control" type="file" id="imagenCarrito">
-                                </div>
-                            </div>
-                        </div>
-
                         <div class="cfg-form__pie">
-                                <button class="cfg-btn" type="submit" (click)="editando ? editar() : guardar()">
+                                <button class="cfg-btn" type="submit" [disabled]="guardando || subiendoQr" (click)="editando ? editar() : guardar()">
                                     {{ editando ? 'Guardar cambios' : 'Crear Forma de Pago' | translate }}
                                 </button>
                         </div>

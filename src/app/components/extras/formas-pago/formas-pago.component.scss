@@ -1,3 +1,32 @@
 // Pantalla de Configuración (D-400): base compartida cfg-*.
 @import '../../../shared/styles/config-pagina';
 @include config-pagina;
+
+// Ticket 1760: interruptor Activo en la lista.
+.fp-interruptor {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--ds-control-border);
+  cursor: pointer;
+  &::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    transition: left .15s;
+  }
+  &:disabled { opacity: .6; cursor: wait; }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; }
+}
+.fp-interruptor--si { background: var(--ds-accent); &::after { left: 21px; } }
+
+// Ticket 1760: los textos largos bajan de línea para que Acciones no quede por fuera de la tabla.
+.custom-datatable td, .custom-datatable th { white-space: normal !important; overflow-wrap: break-word; }
