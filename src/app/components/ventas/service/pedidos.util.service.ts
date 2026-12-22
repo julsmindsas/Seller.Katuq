@@ -741,7 +741,7 @@ export class PedidosUtilService {
                 // Sumar precios de preferencias
                 if (itemCarrito.configuracion && itemCarrito.configuracion.preferencias) {
                     itemCarrito.configuracion.preferencias.forEach(preferencia => {
-                        totalPrecioSinIVA += (preferencia['valorUnitarioSinIva']) * itemCarrito.cantidad;
+                        totalPrecioSinIVA += (Number(preferencia['valorUnitarioSinIva']) || 0) * itemCarrito.cantidad;
                     });
                 }
                 
@@ -828,7 +828,7 @@ export class PedidosUtilService {
                 // Sumar precios de preferencias
                 if (itemCarrito.configuracion && itemCarrito.configuracion.preferencias) {
                     itemCarrito.configuracion.preferencias.forEach(preferencia => {
-                        totalPrecioSinIVA += (preferencia['valorUnitarioSinIva']) * itemCarrito.cantidad;
+                        totalPrecioSinIVA += (Number(preferencia['valorUnitarioSinIva']) || 0) * itemCarrito.cantidad;
                     });
                 }
                 
@@ -862,7 +862,7 @@ export class PedidosUtilService {
 
                 if (itemCarrito.configuracion && itemCarrito.configuracion.preferencias) {
                     itemCarrito.configuracion.preferencias.forEach(preferencia => {
-                        totalPrecioSinIVA += (preferencia['valorUnitarioSinIva']) * itemCarrito.cantidad;
+                        totalPrecioSinIVA += (Number(preferencia['valorUnitarioSinIva']) || 0) * itemCarrito.cantidad;
                     });
                 }
 
@@ -965,7 +965,7 @@ export class PedidosUtilService {
             // Sumar precios de preferencias
             if (itemCarrito.configuracion && itemCarrito.configuracion.preferencias) {
                 itemCarrito.configuracion.preferencias.forEach(preferencia => {
-                    totalPrecioIVA += preferencia['valorIva'] * itemCarrito.cantidad;
+                    totalPrecioIVA += (Number(preferencia['valorIva']) || 0) * itemCarrito.cantidad;
                 });
             }
         });

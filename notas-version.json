@@ -479,5 +479,6 @@
   {"fecha": "2026-12-22T00:15:00Z", "tipo": "NUEVO", "modulos": ["tesoreria"], "texto": "En los ajustes del comprobante ya puedes elegir que no se registre un pago cuya referencia o archivo ya se usó en otro pago."},
   {"fecha": "2026-12-22T00:20:00Z", "tipo": "NUEVO", "modulos": ["ventas/pedidos"], "texto": "En el detalle del pedido ahora puedes ver los recordatorios de cobro que se le enviaron al cliente: cuándo, por qué canal y quién los envió."},
   {"fecha": "2026-12-22T00:25:00Z", "tipo": "NUEVO", "modulos": ["tesoreria"], "texto": "Ahora puedes enviar a Siigo los recibos de caja de los pagos aprobados: simulas primero, confirmas y cada recibo se envía una sola vez."},
-  {"fecha": "2026-12-22T00:30:00Z", "tipo": "NUEVO", "texto": "En el menú de tu cuenta hay una nueva opción, «Sesiones y tiempo conectado», donde ves tus sesiones y, si eres administrador, el tiempo de uso de tu equipo."}
+  {"fecha": "2026-12-22T00:30:00Z", "tipo": "NUEVO", "texto": "En el menú de tu cuenta hay una nueva opción, «Sesiones y tiempo conectado», donde ves tus sesiones y, si eres administrador, el tiempo de uso de tu equipo."},
+  {"fecha": "2026-12-21T22:01:00Z", "tipo": "CORRIGE", "modulos": ["ventas/pedidos"], "texto": "El PDF del pedido ya no sale con el total en $0 cuando un producto trae una opción elegida, como el color o la talla."}
 ]
