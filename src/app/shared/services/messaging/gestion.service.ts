@@ -73,6 +73,8 @@ export interface EntradaChat {
   mensaje: string;
   lineId?: string;
   colaId?: string;
+  /** Ticket 1401: sin valor es de WhatsApp; `tiktok` arma un enlace de TikTok con la referencia. */
+  canal?: 'tiktok';
   lineaNombre?: string | null;
   enlace?: string | null;
 }

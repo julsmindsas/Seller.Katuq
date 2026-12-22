@@ -14022,5 +14022,10 @@
   "integrations.seguridad.canal.web": "Chat web",
   "integrations.seguridad.tipo.chats": "Chats",
   "integrations.seguridad.tipo.contactos": "Contatos",
-  "integrations.seguridad.tipo.informe_atencion": "Relatório de atendimento"
+  "integrations.seguridad.tipo.informe_atencion": "Relatório de atendimento",
+  "notificaciones.entradas.canal": "Canal",
+  "notificaciones.entradas.tiktokSinEnlace": "Conecte sua conta do TikTok e salve para ver o link.",
+  "notificaciones.entradas.tiktokAyuda": "O cliente que entrar por este link chega à caixa de entrada com a origem e, se o ponto tiver fila, vai para essa fila.",
+  "notificaciones.informes3.conv.porReferencia": "Por link ou anúncio",
+  "notificaciones.informes3.conv.notaRedes": "No Instagram, Facebook, TikTok, Telegram e chat web, os pedidos são contados quando uma pessoa vincula o contato a um cliente."
 }

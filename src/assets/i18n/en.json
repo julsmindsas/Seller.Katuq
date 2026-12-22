@@ -14034,5 +14034,10 @@
   "integrations.seguridad.canal.web": "Web chat",
   "integrations.seguridad.tipo.chats": "Chats",
   "integrations.seguridad.tipo.contactos": "Contacts",
-  "integrations.seguridad.tipo.informe_atencion": "Attention report"
+  "integrations.seguridad.tipo.informe_atencion": "Attention report",
+  "notificaciones.entradas.canal": "Channel",
+  "notificaciones.entradas.tiktokSinEnlace": "Connect your TikTok account and save to see the link.",
+  "notificaciones.entradas.tiktokAyuda": "The customer who comes in through this link reaches the inbox with their origin and, if the point has a queue, goes to that queue.",
+  "notificaciones.informes3.conv.porReferencia": "By link or ad",
+  "notificaciones.informes3.conv.notaRedes": "On Instagram, Facebook, TikTok, Telegram and web chat, orders are counted when a person links the contact to a customer."
 }

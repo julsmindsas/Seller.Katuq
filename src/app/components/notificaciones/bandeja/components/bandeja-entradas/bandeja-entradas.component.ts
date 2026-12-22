@@ -86,7 +86,7 @@ export class BandejaEntradasComponent implements OnInit {
       codigo: (e.codigo || '').trim().toLowerCase(),
       nombre: e.nombre,
       mensaje: e.mensaje,
-      ...(e.lineId ? { lineId: e.lineId } : {}),
+      ...(e.canal === 'tiktok' ? { canal: 'tiktok' as const } : e.lineId ? { lineId: e.lineId } : {}),
       ...(e.colaId ? { colaId: e.colaId } : {}),
     }));
     this.gestion.guardarEntradas(cuerpo).subscribe({

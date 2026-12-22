@@ -219,6 +219,7 @@ export class BandejaInformesComponent implements OnChanges, OnInit {
       { titulo: "notificaciones.informes3.conv.porCanal", filas: c.porCanal },
       { titulo: "notificaciones.informes3.conv.porLinea", filas: c.porLinea },
       { titulo: "notificaciones.informes3.conv.porOrigen", filas: c.porOrigen },
+      { titulo: "notificaciones.informes3.conv.porReferencia", filas: c.porReferencia || [] },
     ].filter((t) => t.filas && t.filas.length);
   }
 

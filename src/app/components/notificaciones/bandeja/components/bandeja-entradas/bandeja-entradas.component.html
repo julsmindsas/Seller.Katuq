@@ -19,6 +19,13 @@
         </label>
         <div class="ca-fila pe-fila">
           <label class="ca-campo pe-mitad">
+            <span class="ca-campo__etiqueta">{{ 'notificaciones.entradas.canal' | translate }}</span>
+            <select class="ca-caja" [name]="'pe-canal-' + i" [ngModel]="e.canal || ''" (ngModelChange)="cambiar(i, $event === 'tiktok' ? { canal: 'tiktok', lineId: undefined } : { canal: undefined })">
+              <option value="">WhatsApp</option>
+              <option value="tiktok">TikTok</option>
+            </select>
+          </label>
+          <label class="ca-campo pe-mitad" *ngIf="e.canal !== 'tiktok'">
             <span class="ca-campo__etiqueta">{{ 'notificaciones.entradas.numero' | translate }}</span>
             <select class="ca-caja" [name]="'pe-linea-' + i" [ngModel]="e.lineId || ''" (ngModelChange)="cambiar(i, { lineId: $event || undefined })">
               <option value="">{{ 'notificaciones.entradas.sinNumero' | translate }}</option>
@@ -38,7 +45,9 @@
           <button type="button" class="ca-btn ca-btn--sec" (click)="copiar(e)">{{ (copiado === e.codigo ? 'notificaciones.entradas.copiado' : 'notificaciones.entradas.copiar') | translate }}</button>
           <button type="button" class="ca-btn ca-btn--sec" (click)="bajarQr(e)">{{ 'notificaciones.entradas.bajarQr' | translate }}</button>
         </div>
-        <p class="ca-ayuda" *ngIf="!e.enlace && e.codigo">{{ 'notificaciones.entradas.guardaParaEnlace' | translate }}</p>
+        <p class="ca-ayuda" *ngIf="!e.enlace && e.codigo && e.canal !== 'tiktok'">{{ 'notificaciones.entradas.guardaParaEnlace' | translate }}</p>
+        <p class="ca-ayuda" *ngIf="!e.enlace && e.codigo && e.canal === 'tiktok'">{{ 'notificaciones.entradas.tiktokSinEnlace' | translate }}</p>
+        <p class="ca-ayuda" *ngIf="e.canal === 'tiktok' && e.enlace">{{ 'notificaciones.entradas.tiktokAyuda' | translate }}</p>
       </li>
     </ul>
     <button type="button" class="ca-btn ca-btn--sec pe-agregar" (click)="agregar()" [disabled]="entradas.length >= max">{{ 'notificaciones.entradas.agregar' | translate }}</button>

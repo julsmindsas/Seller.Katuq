@@ -13854,5 +13854,10 @@
   "integrations.seguridad.canal.web": "Web-Chat",
   "integrations.seguridad.tipo.chats": "Chats",
   "integrations.seguridad.tipo.contactos": "Kontakte",
-  "integrations.seguridad.tipo.informe_atencion": "Betreuungsbericht"
+  "integrations.seguridad.tipo.informe_atencion": "Betreuungsbericht",
+  "notificaciones.entradas.canal": "Kanal",
+  "notificaciones.entradas.tiktokSinEnlace": "Verbinden Sie Ihr TikTok-Konto und speichern Sie, um den Link zu sehen.",
+  "notificaciones.entradas.tiktokAyuda": "Der Kunde, der über diesen Link kommt, landet mit seiner Herkunft im Posteingang und, wenn der Punkt eine Warteschlange hat, in dieser Warteschlange.",
+  "notificaciones.informes3.conv.porReferencia": "Nach Link oder Anzeige",
+  "notificaciones.informes3.conv.notaRedes": "Bei Instagram, Facebook, TikTok, Telegram und Web-Chat werden Bestellungen gezählt, wenn eine Person den Kontakt mit einem Kunden verknüpft."
 }

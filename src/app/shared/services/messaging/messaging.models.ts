@@ -487,6 +487,8 @@ export interface ConversionInforme {
   porCanal: FilaConversion[];
   porLinea: FilaConversion[];
   porOrigen: FilaConversion[];
+  /** Ticket 1401: chats, pedidos y valor por código de enlace o anuncio. */
+  porReferencia?: FilaConversion[];
 }
 
 /**
