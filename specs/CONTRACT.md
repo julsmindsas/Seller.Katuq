@@ -16088,7 +16088,7 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Publicado:** 22-dic con el «publicar» de Daniel: backend eb4608a1 y Seller 2026.12.22.4. En producción el tablero y la tarjeta de Prospectos dan 152.
 - **Siguiente D libre:** D-873.
 
-### 2026-12-22 — D-874: correcciones de los tickets de Baudio 1760 y 1762 (Daniel con Claude) — EN RAMA, SIN PUBLICAR (salvo el buscador)
+### 2026-12-22 — D-874: correcciones de los tickets de Baudio 1760 y 1762 (Daniel con Claude) — PUBLICADO (backend 0c2772ea)
 
 - **1762, buscador de clientes (PUBLICADO, backend 8a1c5454):** la tienda, los catálogos y la API creaban la ficha sin agregarla al índice de búsqueda. Ahora la agregan, también al volver a comprar. Se indexaron los 7 clientes de Baudio.
 - **1762, pantallas:** venta asistida dice «No encontramos ese cliente» con la opción de crearlo, y distingue una búsqueda que falló (también en POS y Cotizaciones). El aviso de documento repetido trae «Usar este cliente». El listado avisa cuando hay filtros aplicados.
