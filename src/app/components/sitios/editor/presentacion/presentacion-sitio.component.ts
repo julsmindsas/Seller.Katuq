@@ -36,6 +36,8 @@ export class PresentacionSitioComponent implements OnChanges {
   @Output() antes = new EventEmitter<{ que: string; accion: () => void }>();
   /** Algo cambió en el servidor: el editor debe recargar el borrador. */
   @Output() cambio = new EventEmitter<string>();
+  /** Un cambio que se puede deshacer: el mensaje y el borrador de antes (el editor ofrece «Volver al anterior»). */
+  @Output() deshacible = new EventEmitter<{ mensaje: string; borradorId: string }>();
 
   cargando = true;
   error = "";
@@ -117,7 +119,12 @@ export class PresentacionSitioComponent implements OnChanges {
         this.service.cambiarTema(this.sitioId, id, this.reordenar).subscribe({
           next: (r) => {
             this.trabajando = false;
-            if (r && r.success) { this.cambio.emit("Tema cambiado. Tus textos, secciones y colores siguen igual."); this.cargar(); }
+            if (r && r.success) {
+              const mensaje = "Tema cambiado. Tus textos, secciones y colores siguen igual.";
+              const borradorId = (r.data && r.data.borradorId) || "";
+              if (borradorId) this.deshacible.emit({ mensaje, borradorId }); else this.cambio.emit(mensaje);
+              this.cargar();
+            }
             else this.toastr.error((r && r.message) || "No pudimos cambiar el tema.");
           },
           error: (e) => {

@@ -796,6 +796,12 @@ body.dark-only .velo {
     @include kb-input;
   }
 
+  select {
+    @include kb-input;
+    width: 100%;
+    max-width: 100%;
+  }
+
   textarea {
     @include kb-input;
     min-height: 120px;

@@ -2830,9 +2830,26 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   /** El borrador cambió en el servidor: se recarga la pantalla para no pisarlo con la copia de esta. */
-  recargarTrasCambioDelServidor(mensaje: string): void {
-    Swal.fire({ title: mensaje, icon: "success", confirmButtonText: "Listo", confirmButtonColor: "#5F3FE0" })
-      .then(() => location.reload());
+  recargarTrasCambioDelServidor(mensaje: string, borradorId = ""): void {
+    Swal.fire({
+      title: mensaje,
+      icon: "success",
+      confirmButtonText: "Listo",
+      confirmButtonColor: "#5F3FE0",
+      // Camino de vuelta evidente: el borrador de antes quedó guardado.
+      showDenyButton: !!borradorId,
+      denyButtonText: "Volver al diseño anterior",
+      denyButtonColor: "#6B6890",
+    }).then((r) => {
+      if (r.isDenied && borradorId && this.id) {
+        this.service.recuperarBorrador(this.id, borradorId).subscribe({
+          next: () => Swal.fire({ title: "Volvimos al diseño anterior.", icon: "success", confirmButtonText: "Listo", confirmButtonColor: "#5F3FE0" }).then(() => location.reload()),
+          error: () => { this.toastr.error("No pudimos volver al diseño anterior. Búscalo en Ajustes → Borradores guardados."); location.reload(); },
+        });
+        return;
+      }
+      location.reload();
+    });
   }
 
   programarPublicacion(): void {
@@ -6466,6 +6483,8 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
         for (const p of res.products || []) {
           const titulo = (p.crearProducto && p.crearProducto.titulo) || "";
           if (titulo) { this.nombreLive[p.cd] = titulo; this.nombreDestacado[p.cd] = titulo; }
+          const precio = Number((p.precio || {}).precioUnitarioConIva) || 0;
+          if (precio) this.precioNormalLive[p.cd] = precio;
         }
       },
       error: () => {},
@@ -7299,7 +7318,8 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   // ── Ticket 1398 (L7): venta en vivo ──
   busquedaLive = "";
   buscandoLive = false;
-  resultadosLive: { cd: string; titulo: string }[] = [];
+  resultadosLive: { cd: string; titulo: string; precio: number }[] = [];
+  precioNormalLive: { [id: string]: number } = {};
   nombreLive: { [id: string]: string } = {};
   livesResumen: ResumenLive[] | null = null;
 
@@ -7310,17 +7330,18 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
     this.service.buscarProductos(termino).subscribe({
       next: (res) => {
         this.buscandoLive = false;
-        this.resultadosLive = (res.products || []).slice(0, 8).map((p) => ({ cd: p.cd, titulo: (p.crearProducto && p.crearProducto.titulo) || p.cd }));
+        this.resultadosLive = (res.products || []).slice(0, 8).map((p: any) => ({ cd: p.cd, titulo: (p.crearProducto && p.crearProducto.titulo) || p.cd, precio: Number((p.precio || {}).precioUnitarioConIva) || 0 }));
       },
       error: () => { this.buscandoLive = false; this.resultadosLive = []; },
     });
   }
 
-  agregarProductoLive(b: BloqueSitio, r: { cd: string; titulo: string }): void {
+  agregarProductoLive(b: BloqueSitio, r: { cd: string; titulo: string; precio: number }): void {
     const lista: any[] = (b.datos.productos = Array.isArray(b.datos.productos) ? b.datos.productos : []);
     if (lista.length >= 24) { this.toastr.warning("Un live admite hasta 24 productos."); return; }
     if (lista.some((p) => p.productoId === r.cd)) { this.toastr.info("Ese producto ya está en el live."); return; }
     this.nombreLive[r.cd] = r.titulo;
+    if (r.precio) this.precioNormalLive[r.cd] = r.precio;
     lista.push({ productoId: r.cd, precioLive: 0, cupo: 10 });
     this.resultadosLive = [];
     this.busquedaLive = "";
@@ -7424,12 +7445,26 @@ export class SitioEditorComponent implements OnInit, OnDestroy, AfterViewChecked
   recurrenteDias = 28;
   recurrenteSufijo = "";
 
+  /** La prueba compara el título o el botón de la portada: sin sección «Portada» (hero) no hay qué comparar. */
+  get abSinPortada(): boolean {
+    return !((this.contenido && this.contenido.bloques) || []).some((b: any) => b && b.tipo === "hero");
+  }
+
   cambiarAB(campo: "variable" | "textoB" | "activo", valor: string | boolean): void {
+    if (campo === "activo" && valor === true && this.abSinPortada) {
+      this.toastr.warning("Tu página no tiene la sección «Portada», que es lo que se compara. Agrégala en Secciones y luego enciende la prueba.");
+      return;
+    }
     const previo = this.contenido.ab || { variable: "titulo", textoB: "", activo: false };
     // Vacío (no «undefined») para que al guardar el servidor quite la prueba.
     if (campo === "variable" && !valor) { this.contenido.ab = { variable: "", textoB: "", activo: false } as unknown as PruebaAB; this.marcarSucio(); return; }
     this.contenido.ab = { ...previo, [campo]: valor } as PruebaAB;
     this.marcarSucio();
+  }
+
+  /** Pesos con punto de miles, como los ve el comprador: $ 25.000. */
+  moneda(n: number): string {
+    return "$ " + String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   }
 
   /** Un número con coma decimal (formato de Colombia). */
