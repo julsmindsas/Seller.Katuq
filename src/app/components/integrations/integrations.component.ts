@@ -2668,7 +2668,7 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
           defaultCostCenter: formData.defaultCostCenter,
           documentTypeId: formData.documentTypeId,
           defaultPriceList: formData.defaultPriceList || 1,
-          defaultTaxRate: formData.defaultTaxRate || 19,
+          defaultTaxRate: formData.defaultTaxRate ?? 19,
           enableAutoInvoicing: formData.enableAutoInvoicing || false,
           autoSyncInventory: formData.autoSyncInventory || false,
           syncFrequency: formData.syncFrequency || 'manual',

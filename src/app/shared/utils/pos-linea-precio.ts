@@ -144,6 +144,11 @@ export function lineaDesdePedido(linea: any): LineaPos {
 export function precioUnitarioPos(item: any): number {
   const linea = lineaDesdeItemPos(item);
   if (tieneCambios(linea)) return resolverLineaPos(linea).conIvaUnitarioNeto;
+  // Promoción de catálogo vigente (`precioPromocional`, con IVA, la trae el inventario de la bodega):
+  // el servidor la cobra en lugar del escalón de volumen; el precio de lista del cliente la anula (D-219).
+  const promo = Number(item?.precioPromocional);
+  const conIva = Number(item?.precio?.precioUnitarioConIva);
+  if (!item?.discount_price && promo > 0 && conIva > 0 && promo < conIva) return promo;
   // ticket 1407: el servidor cobra el escalón de volumen que corresponde a la cantidad;
   // el POS lo mostraba y lo cobraba a precio base (caja y pedido guardado no coincidían).
   if (!item?.discount_price && escalonVigente(item?.precio, Number(item?.cantidad) || 0)) {

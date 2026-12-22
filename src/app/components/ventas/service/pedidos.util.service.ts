@@ -614,6 +614,13 @@ export class PedidosUtilService {
     //calcular valores del pedido
     pedido: Pedido;
 
+    /** Promoción de catálogo vigente (con IVA, entera): gana a volumen; manual y lista del cliente la anulan (D-219). */
+    private promoConIvaVigente(producto: any): number {
+        const promo = Number(producto?.precioPromocional);
+        const base = Number(producto?.precio?.precioUnitarioConIva);
+        return promo > 0 && base > 0 && promo < base ? promo : 0;
+    }
+
     /**
      * Calcula el precio unitario sin IVA considerando escalas de volumen
      */
@@ -635,6 +642,10 @@ export class PedidosUtilService {
         // 🔒 Si el producto tiene precio por categoría de cliente, usar precio fijo SIN escalar por volumen
         if (producto._precioAplicadoPorCategoria) {
             return Number(producto.precio.precioUnitarioSinIva) || 0;
+        }
+        const promoVigente = this.promoConIvaVigente(producto);
+        if (promoVigente) {
+            return promoVigente / (1 + (parseFloat(producto.precio.precioUnitarioIva) || 0) / 100);
         }
 
         const preciosVolumen = escalasVivas(producto.precio) || [];
@@ -692,6 +703,8 @@ export class PedidosUtilService {
         if (producto._precioAplicadoPorCategoria) {
             return Number(producto.precio.precioUnitarioConIva) || 0;
         }
+        const promoVigente = this.promoConIvaVigente(producto);
+        if (promoVigente) return promoVigente;
 
         const preciosVolumen = escalasVivas(producto.precio) || [];
 
@@ -901,6 +914,10 @@ export class PedidosUtilService {
         // 🔒 Si el producto tiene precio por categoría de cliente, usar IVA fijo SIN escalar por volumen
         if (producto._precioAplicadoPorCategoria) {
             return Number(producto.precio.valorIva) || 0;
+        }
+        const promoVigente = this.promoConIvaVigente(producto);
+        if (promoVigente) {
+            return promoVigente - promoVigente / (1 + (parseFloat(producto.precio.precioUnitarioIva) || 0) / 100);
         }
 
         const preciosVolumen = escalasVivas(producto.precio) || [];

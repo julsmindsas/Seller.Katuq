@@ -264,7 +264,7 @@ export class SiigoConfigComponent implements OnInit, OnDestroy {
       documentTypeId: config.documentTypeId || '',
       defaultPaymentTypeId: config.defaultPaymentTypeId || '',
       defaultPriceList: config.defaultPriceList || 1,
-      defaultTaxRate: config.defaultTaxRate || 19,
+      defaultTaxRate: config.defaultTaxRate ?? 19,
       tax0Id: config.tax0Id || '',
       tax5Id: config.tax5Id || '',
       tax19Id: config.tax19Id || '',

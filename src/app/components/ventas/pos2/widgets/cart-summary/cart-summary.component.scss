@@ -1037,3 +1037,16 @@
     }
   }
 }
+
+// Ticket 1407 (revisión a 390 px): en el cajón móvil los botones miden 44 px y el
+// «+» quedaba cortado por el ancho fijo de la columna; el control toma su ancho natural.
+.cart-summary-sticky .right-details {
+  flex: none;
+  width: auto;
+}
+
+.cart-summary-sticky .touchspin-wrapper {
+  flex: none;
+  width: max-content;
+  overflow: visible;
+}

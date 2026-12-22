@@ -490,6 +490,14 @@ export class CheckOutComponent implements OnInit, OnChanges {
       return productoPrecio.precioUnitarioSinIva || 0;
     }
 
+    // Promoción de catálogo vigente (gana a volumen, igual que el servidor y payment.service)
+    const promoConIva = Number(item?.producto?.precioPromocional);
+    const baseConIva = Number(productoPrecio.precioUnitarioConIva);
+    if (promoConIva > 0 && baseConIva > 0 && promoConIva < baseConIva) {
+      const tarifa = parseFloat(productoPrecio.precioUnitarioIva) || 0;
+      return promoConIva / (1 + tarifa / 100);
+    }
+
     if (escalasVivas(productoPrecio) && escalasVivas(productoPrecio).length > 0) {
       const cantidad = parseInt(item.cantidad?.toString() || '0');
       
@@ -533,6 +541,20 @@ export class CheckOutComponent implements OnInit, OnChanges {
   /**
    * Calcula el precio de un producto específico considerando cantidad, adiciones y preferencias
    */
+  /** Línea del resumen: cantidad × valor unitario cobrado (sin IVA) y, si hubo rebaja, de dónde viene. */
+  detalleLinea(item: any): { unitario: number; nota: string } {
+    const unitario = this.getUnitPriceSinIVAWithScale(item);
+    const base = Number(item?.producto?.precio?.precioUnitarioSinIva) || 0;
+    let nota = '';
+    if (base > 0 && unitario > 0 && unitario < base - 0.005) {
+      const pct = Math.round((1 - unitario / base) * 1000) / 10;
+      const promo = Number(item?.producto?.precioPromocional) > 0 &&
+        Number(item.producto.precioPromocional) < Number(item?.producto?.precio?.precioUnitarioConIva);
+      nota = (promo ? 'Promoción' : 'Descuento por volumen') + ' −' + pct + ' %';
+    }
+    return { unitario, nota };
+  }
+
   checkPriceScaleProd(item: any): number {
     if (!item || !item.producto || !item.producto.precio) {
       return 0;

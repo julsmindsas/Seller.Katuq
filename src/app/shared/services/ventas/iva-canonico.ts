@@ -163,6 +163,25 @@ export const resolverPrecioLinea = (item: any, ctx: { categoriaClienteId?: any; 
     }
   }
 
+  // 2b. Promoción de catálogo vigente: gana a volumen, pierde contra manual y lista del cliente (D-219).
+  //     La línea guardada trae `_precioPromocional` (sin IVA); la del carrito, `producto.precioPromocional` (con IVA).
+  if (item?._precioPromocional !== undefined && item?._precioPromocional !== null) {
+    return {
+      fuentePrecio: "promocional",
+      precioSinIVA: _num(item._precioPromocional),
+      tarifa: ivaManual !== null ? ivaManual : _num(precio.precioUnitarioIva),
+    };
+  }
+  const promoConIva = _num(producto.precioPromocional);
+  if (promoConIva > 0 && promoConIva < _num(precio.precioUnitarioConIva)) {
+    const tarifaPromo = _num(precio.precioUnitarioIva);
+    return {
+      fuentePrecio: "promocional",
+      precioSinIVA: promoConIva / (1 + tarifaPromo / 100),
+      tarifa: ivaManual !== null ? ivaManual : tarifaPromo,
+    };
+  }
+
   // 3. Precio por volumen (sinIVA robusto)
   const rango = _rangoVolumenPorCantidad(escalasVivas(precio), cantidad);
   if (rango) {

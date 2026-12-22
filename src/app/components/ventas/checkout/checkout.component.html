@@ -635,7 +635,9 @@
                   <div class="product-name">{{item?.producto?.crearProducto?.titulo}}</div>
                   <div class="product-details">
                     <span class="quantity">{{item?.cantidad}} × </span>
-                    <span class="price">{{checkPriceScaleProd(item) | currency:'USD':'symbol':'1.0-0'}}</span>
+                    <span class="price">{{detalleLinea(item).unitario | currency:'USD':'symbol':'1.0-0'}} c/u</span>
+                    <span class="desc-linea-badge" *ngIf="detalleLinea(item).nota">{{detalleLinea(item).nota}}</span>
+                    <span class="price"> = {{checkPriceScaleProd(item) | currency:'USD':'symbol':'1.0-0'}}</span>
                     <span class="desc-linea-badge" *ngIf="item?.descuentoLinea > 0">-{{item.descuentoLinea}}%</span>
                   </div>
                 </div>
