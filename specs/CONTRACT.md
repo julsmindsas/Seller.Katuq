@@ -16004,3 +16004,9 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Publicado:** 22-dic con el «si» de Daniel: Opttia 07b8c85, backend 41aa3677 y Seller 2026.12.22.1. Encendida solo en Julsmind.
 - **Siguiente D libre:** D-871.
 
+### 2026-12-22 — D-871: la tienda en un paso queda encendida en todos los comercios (Daniel con Claude) — HECHO
+
+- **Por qué:** Daniel, 22-dic: «préndela para todo el mundo».
+- **Qué cambió:** `singleStepStore` encendida en los 128 comercios que no la tenían; ya son 151 de 151. Ninguno la tenía apagada a propósito y las demás banderas quedaron iguales (comparadas antes y después). Las empresas nuevas ya nacían con ella. Sin cambios de código.
+- **No cambia:** «Qué vender» (`estudioNegocio`, D-870) sigue solo en Julsmind.
+- **Siguiente D libre:** D-872.
