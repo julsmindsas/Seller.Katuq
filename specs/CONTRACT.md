@@ -16001,9 +16001,10 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Bandera `estudioNegocio`, apagada para todos.** Dueño: Daniel; se retira el 2027-06-30. El operador la prende o apaga desde la ficha del comercio en la consola de plataforma («Funciones»), con registro de auditoría.
 - **No hace:** no les escribe a los proveedores. Esa es la segunda parte, con aprobación de una persona por cada mensaje, y necesita su propio sí.
 - **Evidencia:** pruebas locales de punta a punta con respuestas simuladas de la IA (permisos, otra empresa, repetición, fallos, reinicio y límites); navegador a 1440 y 390 px sin errores; las pruebas del menú fallan igual que en la rama base. **Falta** el primer estudio con la IA real, para medir calidad, tiempo y costo.
+- **Publicado:** 22-dic con el «si» de Daniel: Opttia 07b8c85, backend 41aa3677 y Seller 2026.12.22.1. Encendida solo en Julsmind.
 - **Siguiente D libre:** D-871.
 
-### 2026-12-21 — D-859 a D-869: ideas de los tickets, construidas y probadas en local (Daniel con Claude) — SIN PUBLICAR
+### 2026-12-21 — D-859 a D-869: ideas de los tickets, publicadas el 22-dic (Daniel con Claude)
 
 - **Por qué:** Daniel, 21-dic: «vamos a terminar todas las ideas de los tikets bien, sin preguntar cosas pendejas». Las decisiones de detalle las tomó Claude y quedan aquí; publicar y encender siguen siendo de Daniel.
 - **Reglas que cumplen todas:** empresa tomada del token; sin escribir productos, precios ni existencias desde otro dominio (D-134); una sola bandera nueva por empresa (`routeSales`); lo que sale a clientes o a terceros nace apagado; un cobro, un pedido o una factura se crean una sola vez aunque se repita la petición.
@@ -16060,7 +16061,15 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Sin probar aquí:** pasarelas, DIAN, Siigo, Meta, TikTok, Telegram e IA reales. Las formas de entrega del engranaje de edición se probaron por el servidor, no en pantalla.
 - **Tablas:** `functions/scripts/crear-tablas-ideas-2026-12-21.js` (dry-run por defecto), antes de los índices.
 - **Colecciones nuevas:** onlinePayments, customerPortalEvents, customerPortalCodes, customerPortalRequests, invoiceGroups, dian_events, dian_received, dian_recurring, salesRoutes, salesRouteStops, salesVisits, routeSettlements, salesTargets, storeSubscriptions, storeSubscriptionPeriods, agencyAccessGrants, referrals, live_cupos, customerSupportTickets, helpQuestions, messaging_flow_responses, userSessions.
+- **Publicado:** 22-dic con el «si» de Daniel. Tablas e índices nuevos creados antes del código; en `orders`, `products` y `clients` se quitaron cuatro índices que ya estaban cubiertos.
 - **Índices:** `sql/indices/2026-12-21-*` y `2026-12-22-*`, ANTES del código. Los de colecciones nuevas necesitan que la tabla exista.
 - **Procesos programados nuevos:** recurrentes 6:10, suscripciones 6:15, cortes 6:20, cola DIAN cada 20 min, eventos DIAN cada 3 h, atención cada 2 min, reportes cada hora (apagado).
 - **Se enciende aparte, cada uno con el sí de Daniel:** ver la lista de D-859 a D-869.
-- **Siguiente D libre:** D-870.
+- **Siguiente D libre:** D-872.
+
+### 2026-12-22 — D-871: la tienda en un paso queda encendida en todos los comercios (Daniel con Claude) — HECHO
+
+- **Por qué:** Daniel, 22-dic: «préndela para todo el mundo».
+- **Qué cambió:** `singleStepStore` encendida en los 128 comercios que no la tenían; ya son 151 de 151. Ninguno la tenía apagada a propósito y las demás banderas quedaron iguales (comparadas antes y después). Las empresas nuevas ya nacían con ella. Sin cambios de código.
+- **No cambia:** «Qué vender» (`estudioNegocio`, D-870) sigue solo en Julsmind.
+- **Siguiente D libre:** D-872.

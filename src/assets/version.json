@@ -1,17 +1,25 @@
 {
-  "version": "2026.12.21.6 - 21 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-21T22:01:11.330Z",
+  "version": "2026.12.22.2 - 22 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-22T12:49:56.235Z",
   "notas": [
     {
-      "fecha": "2026-12-21T22:01:00Z",
+      "fecha": "2026-12-22T12:45:19Z",
       "tipo": "CORRIGE",
-      "texto": "El PDF del pedido ya no sale con el total en $0 cuando un producto trae una opción elegida, como el color o la talla.",
+      "texto": "En Pedidos, al pasar el mouse por el número de Guía Cereza ya se leen bien la transportadora, la última novedad y la fecha de la última consulta.",
       "modulos": [
         "ventas/pedidos"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-22T12:45:19Z",
+      "tipo": "CORRIGE",
+      "texto": "En Pedidos, al pasar el mouse por el número de Guía Cereza ya se leen bien la transportadora, la última novedad y la fecha de la última consulta.",
+      "modulos": [
+        "ventas/pedidos"
+      ]
+    },
     {
       "fecha": "2026-12-21T22:01:00Z",
       "tipo": "CORRIGE",
@@ -491,13 +499,8 @@
       "modulos": [
         "comunicaciones/bandeja"
       ]
-    },
-    {
-      "fecha": "2026-12-11T00:49:27Z",
-      "tipo": "MEJORA",
-      "texto": "En modo oscuro, la pantalla Mis ideas se ve mejor: sus tarjetas, filtros y textos siguen el tema oscuro."
     }
   ],
-  "commit": "756c4d83665e5c13e09495a308d175fdf4872ab3",
+  "commit": "45055cff82dd356d49e1902ca84cf174036e92eb",
   "cambiosSinCommit": 0
 }
