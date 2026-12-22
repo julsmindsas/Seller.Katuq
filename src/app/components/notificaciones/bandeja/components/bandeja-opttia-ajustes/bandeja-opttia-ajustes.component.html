@@ -66,6 +66,8 @@
     <h3 class="op-sub">{{ 'notificaciones.opttia.informeTitulo' | translate }}</h3>
     <p class="ca-ayuda">{{ 'notificaciones.opttia.desborde' | translate: { n: informe.desborde.chats } }}</p>
     <ul class="op-lista"><li *ngFor="let m of informe.desborde.porMotivo">{{ m.nombre }}: <strong>{{ m.chats }}</strong></li></ul>
+    <p class="ca-ayuda" *ngIf="informe.calificaciones">{{ 'notificaciones.opttia.calificaciones' | translate: { arriba: informe.calificaciones.arriba, abajo: informe.calificaciones.abajo } }}</p>
+    <ul class="op-lista" *ngIf="informe.calificaciones?.motivosAbajo?.length"><li *ngFor="let m of informe.calificaciones!.motivosAbajo">{{ m.motivo }}: <strong>{{ m.n }}</strong></li></ul>
     <p class="ca-ayuda">
       {{ 'notificaciones.opttia.encuestaResumen' | translate: { enviadas: informe.encuesta.enviadas, respondidas: informe.encuesta.respondidas, promedio: informe.encuesta.promedio === null ? '—' : informe.encuesta.promedio } }}
     </p>

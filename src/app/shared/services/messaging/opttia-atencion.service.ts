@@ -22,6 +22,7 @@ export interface OpttiaEstado {
 export interface OpttiaInforme {
   rango: { desde: string; hasta: string };
   desborde: { chats: number; porMotivo: { motivo: string; nombre: string; chats: number }[] };
+  calificaciones?: { arriba: number; abajo: number; motivosAbajo: { motivo: string; n: number }[] };
   encuesta: { enviadas: number; respondidas: number; noEnviadas: number; tasaRespuestaPct: number | null; promedio: number | null;
     porAsesor: { nombre: string; respondidas: number; promedio: number | null }[] };
 }
