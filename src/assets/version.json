@@ -1,8 +1,73 @@
 {
-  "version": "2026.12.22.9 - 22 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-22T15:56:04.025Z",
-  "notas": [],
+  "version": "2026.12.22.10 - 22 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-22T16:19:36.060Z",
+  "notas": [
+    {
+      "fecha": "2026-12-22T16:01:26Z",
+      "tipo": "NUEVO",
+      "texto": "En Productos y proveedores ahora puedes comparar cuánto cobra cada proveedor, con su IVA, cantidad mínima y días de entrega, y filtrar por marca.",
+      "modulos": [
+        "compras/productos-proveedores"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T16:01:26Z",
+      "tipo": "MEJORA",
+      "texto": "El Excel de Productos y proveedores ahora también sirve para cargar los costos y las condiciones de cada proveedor.",
+      "modulos": [
+        "compras/productos-proveedores"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T16:01:26Z",
+      "tipo": "MEJORA",
+      "texto": "Al crear una orden de compra, si eliges un proveedor, los productos toman el costo que tienes registrado con él.",
+      "modulos": [
+        "inventario/ordenes-compra"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T16:01:26Z",
+      "tipo": "MEJORA",
+      "texto": "En Roles ya puedes dar o quitar el permiso de Productos y proveedores por separado.",
+      "modulos": [
+        "rol"
+      ]
+    }
+  ],
   "recientes": [
+    {
+      "fecha": "2026-12-22T16:01:26Z",
+      "tipo": "NUEVO",
+      "texto": "En Productos y proveedores ahora puedes comparar cuánto cobra cada proveedor, con su IVA, cantidad mínima y días de entrega, y filtrar por marca.",
+      "modulos": [
+        "compras/productos-proveedores"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T16:01:26Z",
+      "tipo": "MEJORA",
+      "texto": "El Excel de Productos y proveedores ahora también sirve para cargar los costos y las condiciones de cada proveedor.",
+      "modulos": [
+        "compras/productos-proveedores"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T16:01:26Z",
+      "tipo": "MEJORA",
+      "texto": "Al crear una orden de compra, si eliges un proveedor, los productos toman el costo que tienes registrado con él.",
+      "modulos": [
+        "inventario/ordenes-compra"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T16:01:26Z",
+      "tipo": "MEJORA",
+      "texto": "En Roles ya puedes dar o quitar el permiso de Productos y proveedores por separado.",
+      "modulos": [
+        "rol"
+      ]
+    },
     {
       "fecha": "2026-12-22T15:30:54Z",
       "tipo": "NUEVO",
@@ -464,40 +529,8 @@
       "modulos": [
         "sitios"
       ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "Nueva sección «Referidos»: cada cliente recibe su código para invitar amigos; el amigo compra con descuento y, cuando su pago se aprueba, quien invitó recibe su regalo. Tú ves cómo va desde el editor.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "Nueva sección «Venta en vivo»: cuenta regresiva real, productos con precio y unidades solo mientras dura la transmisión, y al terminar tus clientes pasan al catálogo.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "En el editor puedes crear un enlace para cada vendedor de tu equipo y ver en «Cómo va» cuánto trajo cada uno.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "MEJORA",
-      "texto": "Al abrir una página con dominio propio, el editor te muestra al instante si ya quedó conectado, si falta un registro o si el dominio apunta a otro servidor.",
-      "modulos": [
-        "sitios"
-      ]
     }
   ],
-  "commit": "5747e9758b6e293d278dbd98dd7a62286b28972e",
+  "commit": "4f6213e1bb6eb4acc11dd955d58c5175b61b4c7a",
   "cambiosSinCommit": 0
 }

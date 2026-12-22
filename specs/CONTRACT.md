@@ -16124,7 +16124,7 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Pruebas:** 9 nuevas en local, las de tienda en un paso, rutas y publicación, catálogos y fotos reales, y el recorrido a 1440 y 390 px.
 - **Siguiente D libre:** D-876.
 
-### 2026-12-22 — D-876: condiciones por proveedor en «Productos y proveedores» (ticket 1763, Daniel con Claude) — PUBLICADO (backend a019bec0)
+### 2026-12-22 — D-876: condiciones por proveedor en «Productos y proveedores» (ticket 1763, Daniel con Claude) — PUBLICADO (backend a019bec0, Seller 2026.12.22.10)
 
 - **Qué hace:** cada proveedor de un producto guarda su referencia, costo, moneda, IVA, cantidad mínima y días de entrega, con la fecha del último costo. Se comparan y editan en la lista, se consultan en la ficha del producto, y desde Proveedores se abre lo que vende cada uno. Hay filtro por marca.
 - **Costo:** va por la regla única (`registrarCosto`): el del proveedor principal es también el costo del producto y deja historial; el de un secundario no lo toca. Solo lo ve y lo cambia quien tiene permiso de costos.
