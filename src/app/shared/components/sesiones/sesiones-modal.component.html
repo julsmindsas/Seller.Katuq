@@ -22,7 +22,7 @@
       <div class="ss-vacio" *ngIf="!mias.length"><i class="pi pi-inbox" aria-hidden="true"></i><span>{{ 'sesiones.sinSesiones' | translate }}</span></div>
       <ul class="ss-lista" *ngIf="mias.length">
         <li class="ss-fila" *ngFor="let s of mias">
-          <span class="ss-chip" [ngClass]="s.estado === 'abierta' ? 'ss-chip-ok' : 'ss-chip-gris'">{{ 'sesiones.estado.' + s.estado | translate }}</span>
+          <span class="ss-chip" [ngClass]="s.estado === 'abierta' ? 'ss-ficha-ok' : 'ss-ficha-gris'">{{ 'sesiones.estado.' + s.estado | translate }}</span>
           <span class="ss-dato"><strong>{{ s.navegador }} · {{ s.sistema }}</strong> · {{ 'sesiones.equipoTipo.' + s.equipo | translate }}</span>
           <span class="ss-sub">{{ 'sesiones.inicio' | translate }} {{ s.inicio | date:'dd/MM/yyyy HH:mm' }} · {{ 'sesiones.ultima' | translate }} {{ s.ultimaActividad | date:'dd/MM/yyyy HH:mm' }}</span>
           <span class="ss-valor">{{ horas(segundosTotales(s)) }}</span>
