@@ -65,10 +65,88 @@ export class HistorialPagosComponent implements OnChanges, OnDestroy {
     this.search$
       .pipe(debounceTime(350), takeUntil(this.destroy$))
       .subscribe(() => this.applyFilters());
+    // Ticket 1458: el recibo de Siigo solo se muestra si el comercio tiene el modo encendido.
+    this.treasury.getSiigoRecibosConfig().pipe(takeUntil(this.destroy$)).subscribe({
+      next: (c) => (this.siigoModo = c?.config?.modo || 'apagado'),
+      error: () => (this.siigoModo = 'apagado'),
+    });
     // Ticket 1452: «Cerrar con ajuste» solo aparece si el comercio tiene el ajuste al peso activo.
     this.treasury.getAjusteAlPesoConfig().pipe(takeUntil(this.destroy$)).subscribe({
       next: (c) => (this.ajusteActivo = !!(c && c.habilitada && c.activo)),
       error: () => (this.ajusteActivo = false),
+    });
+  }
+
+  /** Ticket 1458: modo de los recibos de Siigo del comercio. Con «apagado» la columna y sus botones no aparecen. */
+  siigoModo = 'apagado';
+  siigoTrabajando: string | null = null;
+
+  get siigoActivo(): boolean { return this.siigoModo !== 'apagado'; }
+
+  /** Qué pagos llevan recibo: los que son un cobro (no anticipos, ajustes ni traslados) y tienen estado de recibo o están aprobados. */
+  conRecibo(item: any): boolean {
+    if (!this.siigoActivo || !item || ['anticipo', 'ajuste', 'traslado', 'retencion'].includes(item.tipo)) return false;
+    return !!item.siigoRecibo?.estado || item.estadoVerificacion === 'Aprobado';
+  }
+
+  estadoRecibo(item: any): string { return item?.siigoRecibo?.estado || (item?.estadoVerificacion === 'Aprobado' ? 'pendiente' : ''); }
+
+  claseRecibo(estado: string): string {
+    return ({ enviado: 'tk-siigo--ok', error: 'tk-siigo--mal', incierto: 'tk-siigo--aviso', anulacion_pendiente: 'tk-siigo--mal', esperando_factura: 'tk-siigo--aviso' } as any)[estado] || 'tk-siigo--neutro';
+  }
+
+  private tr(clave: string, params?: object): string { return this.translate.instant('tesoreria.historialPagos.siigo.' + clave, params); }
+
+  private reciboError(err: any): void {
+    Swal.fire({ icon: 'error', title: this.tr('noSePudo'), text: err?.error?.message || this.tr('intentaDeNuevo') });
+  }
+
+  siigoVistaPrevia(item: any): void {
+    this.siigoTrabajando = item.id;
+    this.treasury.siigoReciboVistaPrevia(item.id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (r) => {
+        this.siigoTrabajando = null;
+        if (!r?.enviable) { Swal.fire({ icon: 'info', title: this.tr('noSaldria'), text: r?.mensaje || '' }); return; }
+        const rc = r.recibo || {};
+        const lineas = (rc.items || []).map((i: any) => `<li>${this.esc(i.description || i.due?.prefix || '')} ${this.esc(String(i.value ?? i.due?.quote ?? ''))}</li>`).join('');
+        Swal.fire({
+          icon: 'info', title: this.tr('vistaPrevia'), width: 560,
+          html: `<div class="text-start"><div><strong>${this.tr('fecha')}:</strong> ${this.esc(rc.date || '')}</div>` +
+            `<div><strong>${this.tr('formaPago')}:</strong> ${this.esc(String(rc.payment?.id ?? ''))} · ${this.esc(String(rc.payment?.value ?? ''))}</div>` +
+            `<ul class="mt-2 mb-0">${lineas}</ul><div class="text-muted mt-2">${this.esc(rc.observations || '')}</div></div>`,
+        });
+      },
+      error: (err) => { this.siigoTrabajando = null; this.reciboError(err); },
+    });
+  }
+
+  private esc(v: string): string { return String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as any)[c]); }
+
+  async siigoEnviar(item: any): Promise<void> {
+    const r = await Swal.fire({ icon: 'question', title: this.tr('enviarTitulo'), text: this.tr('enviarTexto'), showCancelButton: true, confirmButtonText: this.tr('enviar'), cancelButtonText: this.translate.instant('comun.cancelar') });
+    if (!r.isConfirmed) return;
+    this.siigoTrabajando = item.id;
+    this.treasury.siigoReciboEnviar(item.id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        this.siigoTrabajando = null;
+        const ok = res?.estado === 'enviado';
+        Swal.fire({ icon: ok ? 'success' : res?.estado === 'incierto' ? 'warning' : 'error', title: ok ? this.tr('enviado', { numero: res?.reciboNumero || '' }) : this.tr('noSeEnvio'), text: ok ? '' : (res?.mensaje || '') });
+        this.loadData();
+      },
+      error: (err) => { this.siigoTrabajando = null; this.reciboError(err); this.loadData(); },
+    });
+  }
+
+  /** «Ya está en Siigo» pide el número del recibo; «Reenviar» y «Ya lo anulé» solo confirman. */
+  async siigoResolver(item: any, accion: 'ya_esta' | 'reenviar' | 'anulado'): Promise<void> {
+    const base: any = { icon: accion === 'reenviar' ? 'warning' : 'question', title: this.tr(accion + 'Titulo'), text: this.tr(accion + 'Texto'), showCancelButton: true, confirmButtonText: this.tr(accion), cancelButtonText: this.translate.instant('comun.cancelar') };
+    if (accion === 'ya_esta') Object.assign(base, { input: 'text', inputLabel: this.tr('numeroRecibo'), inputValidator: (v: string) => (String(v || '').trim() ? null : this.tr('escribeNumero')) });
+    const r = await Swal.fire(base);
+    if (!r.isConfirmed) return;
+    this.siigoTrabajando = item.id;
+    this.treasury.siigoReciboResolver(item.id, accion, accion === 'ya_esta' ? String(r.value).trim() : undefined).pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => { this.siigoTrabajando = null; this.loadData(); },
+      error: (err) => { this.siigoTrabajando = null; this.reciboError(err); },
     });
   }
 
@@ -243,7 +321,8 @@ export class HistorialPagosComponent implements OnChanges, OnDestroy {
       next: (res) => {
         this.anulando = null;
         const saldo = Number(res?.valorRestante || 0).toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
-        Swal.fire({ icon: 'success', title: t('pagoAnulado'), text: t('pedidoQuedoEn', { estado: res?.estadoPago, saldo }) });
+        const aviso = res?.avisoSiigo ? `<div class="mt-2 text-danger">${this.esc(res.avisoSiigo.mensaje)}</div>` : '';
+        Swal.fire({ icon: res?.avisoSiigo ? 'warning' : 'success', title: t('pagoAnulado'), html: `${this.esc(t('pedidoQuedoEn', { estado: res?.estadoPago, saldo }))}${aviso}` });
         this.loadData();
       },
       error: (err) => {

@@ -84,7 +84,13 @@ export class RecibosSiigoComponent implements OnInit {
       formasPago,
       ajuste: { cuentaGasto: this.cuentaGasto.trim(), cuentaIngreso: this.cuentaIngreso.trim() },
     }).subscribe({
-      next: () => { this.guardando = false; this.toastr.success(this.translate.instant('tesoreria.recibosSiigo.guardado')); this.cargarResumen(); },
+      next: (r) => {
+        this.guardando = false;
+        this.toastr.success(this.translate.instant('tesoreria.recibosSiigo.guardado'));
+        // Si Siigo no respondió, se guardó igual y se le dice a la persona.
+        if (r?.validacion && !r.validacion.verificada && r.validacion.mensaje) this.toastr.warning(r.validacion.mensaje);
+        this.cargarResumen();
+      },
       error: (err) => { this.guardando = false; this.toastr.error(err?.error?.message || this.translate.instant('tesoreria.recibosSiigo.noSePudoGuardar')); },
     });
   }
