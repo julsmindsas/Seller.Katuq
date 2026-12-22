@@ -16134,3 +16134,7 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Órdenes de compra:** al elegir el proveedor, las líneas toman su costo e IVA. Lo escrito a mano no se pisa.
 - **Permiso propio en Roles:** la pantalla ya no hereda el de «Proveedores».
 - **Siguiente D libre:** D-877.
+
+### 2026-12-22 — KATUQ 1.3.0 y Mensajeros 1.3.0 iOS / 2.3.0 Android
+
+Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel. Revisión de documentos reservada al Super Administrador de la operadora. El comercio configura las ofertas y el pago. Domicilios permite seguimiento y cancelación por grupo. El rutero móvil agrupa dos a cinco entregas de una ciudad con recogida única y aceptación atómica. Publicación directa solicitada por Daniel, sin nueva ronda de pruebas previas.

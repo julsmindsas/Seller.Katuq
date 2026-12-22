@@ -1,0 +1,112 @@
+<div class="cfg-pagina">
+  <header class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">{{ 'Logística' | translate }}</span>
+      <h1 class="cfg-titulo">{{ 'Domicilios' | translate }}</h1>
+      <p class="cfg-sub">
+        {{ 'Monta tus entregas a mano o con un archivo, sigue cada domicilio y conecta tu tienda por API.' | translate }}
+      </p>
+    </div>
+  </header>
+
+  <!-- Falta preparar algo: un solo botón lo deja todo listo -->
+  <div class="cfg-aviso cfg-aviso--warn dom-aviso" role="status" *ngIf="pasosPendientes.length">
+    <i class="pi pi-info-circle dom-aviso__icono" aria-hidden="true"></i>
+    <div class="dom-aviso__textos">
+      <strong class="dom-aviso__titulo">{{ 'Falta un paso para crear tu primer domicilio' | translate }}</strong>
+      <ul class="dom-aviso__detalle dom-aviso__lista">
+        <li *ngFor="let frase of frasesPendientes">{{ frase | translate }}</li>
+      </ul>
+      <div class="dom-aviso__acciones dom-preparar" *ngIf="pedirPago">
+        <label class="cfg-label" for="dom-preparar-pago">{{ 'Pago al mensajero por entrega ($)' | translate }}</label>
+        <input
+          id="dom-preparar-pago"
+          class="dom-input dom-preparar__pago"
+          type="number"
+          inputmode="numeric"
+          min="1"
+          max="500000"
+          [placeholder]="'Por ejemplo, 5000' | translate"
+          [(ngModel)]="pagoPreparacion"
+          [disabled]="preparando"
+          (keydown.enter)="prepararTodo()"
+        />
+      </div>
+      <div class="dom-aviso__detalle text-danger" role="alert" *ngIf="errorPreparacion">{{ errorPreparacion }}</div>
+      <div class="dom-aviso__acciones">
+        <button type="button" class="cfg-btn dom-boton-chico" [disabled]="!puedePreparar" (click)="prepararTodo()">
+          <i class="pi" [ngClass]="preparando ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>{{ (preparando ? 'Preparando…' : 'Dejar todo listo') | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Los domicilios están apagados y quien mira no es administrador: no puede encenderlos, solo se le avisa -->
+  <div class="cfg-aviso cfg-aviso--warn dom-aviso" role="status" *ngIf="config && !config.habilitado && !esAdmin">
+    <i class="pi pi-info-circle dom-aviso__icono" aria-hidden="true"></i>
+    <div class="dom-aviso__textos">
+      <strong class="dom-aviso__titulo">{{ 'Los domicilios están desactivados' | translate }}</strong>
+      <div class="dom-aviso__detalle">
+        {{ 'Pídele a un administrador de tu comercio que los active.' | translate }}
+      </div>
+    </div>
+  </div>
+
+  <div class="cfg-aviso cfg-aviso--warn dom-aviso" role="status" *ngIf="avisoConfig">
+    <i class="pi pi-exclamation-triangle dom-aviso__icono" aria-hidden="true"></i>
+    <div class="dom-aviso__textos">{{ avisoConfig }}</div>
+  </div>
+
+  <!-- Pestañas -->
+  <div class="dom-pestanas" role="tablist" [attr.aria-label]="'Secciones de Domicilios' | translate" (keydown)="alTeclado($event)">
+    <button
+      *ngFor="let p of pestanas; trackBy: trackPorClave"
+      type="button"
+      role="tab"
+      class="dom-pestana"
+      [class.dom-pestana--activa]="p.clave === pestana"
+      [id]="idPestana(p.clave)"
+      [attr.aria-selected]="p.clave === pestana"
+      [attr.aria-controls]="idPanel(p.clave)"
+      [attr.tabindex]="p.clave === pestana ? 0 : -1"
+      (click)="seleccionar(p.clave)"
+    >
+      <i class="pi" [ngClass]="p.icono" aria-hidden="true"></i>{{ p.texto | translate }}
+    </button>
+  </div>
+
+  <section class="dom-panel" role="tabpanel" [id]="idPanel('nuevo')" [attr.aria-labelledby]="idPestana('nuevo')" [hidden]="pestana !== 'nuevo'">
+    <app-domicilios-nuevo
+      *ngIf="fueVisitada('nuevo')"
+      [recogida]="recogida"
+      [esAdmin]="esAdmin"
+      (verEnLista)="verEnLista($event)"
+      (irAIntegracion)="seleccionar('integracion')"
+      (recogidaGuardada)="alGuardarRecogida($event)"
+    ></app-domicilios-nuevo>
+  </section>
+
+  <section class="dom-panel" role="tabpanel" [id]="idPanel('archivo')" [attr.aria-labelledby]="idPestana('archivo')" [hidden]="pestana !== 'archivo'">
+    <app-domicilios-archivo
+      *ngIf="fueVisitada('archivo')"
+      [recogida]="recogida"
+      [esAdmin]="esAdmin"
+      (irAIntegracion)="seleccionar('integracion')"
+      (verLista)="seleccionar('lista')"
+    ></app-domicilios-archivo>
+  </section>
+
+  <section class="dom-panel" role="tabpanel" [id]="idPanel('lista')" [attr.aria-labelledby]="idPestana('lista')" [hidden]="pestana !== 'lista'">
+    <app-domicilios-lista *ngIf="fueVisitada('lista')" [activa]="pestana === 'lista'" [busqueda]="busquedaLista"></app-domicilios-lista>
+  </section>
+
+  <section
+    class="dom-panel"
+    role="tabpanel"
+    *ngIf="esAdmin && pestana === 'integracion'"
+    [id]="idPanel('integracion')"
+    [attr.aria-labelledby]="idPestana('integracion')"
+  >
+    <app-domicilios-integracion (configuracionCambio)="alCambiarConfiguracion($event)"></app-domicilios-integracion>
+  </section>
+</div>

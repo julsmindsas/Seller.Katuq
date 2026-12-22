@@ -119,6 +119,7 @@ export function menuPlataformaCompleto(): Menu[] {
     { id: 'katuq-en-vivo', title: 'Katuq en vivo', menuIcon: 'live-view', icon: 'globe', type: 'link', path: 'en-vivo/katuq' },
     // Ticket 1750: los tickets de soporte, que solo se abrían desde el botón flotante.
     { id: 'katuq-soporte', title: 'Soporte', previousTitle: 'Mis tickets', menuIcon: 'messages', icon: 'life-buoy', type: 'link', path: 'misTickets' },
+    { id: 'katuq-mensajeros', title: 'Mensajeros independientes', menuIcon: 'users', icon: 'users', type: 'link', path: 'mensajeros-independientes' },
     { id: 'katuq-ayuda', title: 'Centro de ayuda', menuIcon: 'notes', icon: 'book', type: 'link', path: 'centro-de-ayuda/administrar' },
 
     { headTitle1: 'Equipo', id: 'katuq-seccion-equipo', menuIcon: 'users' },

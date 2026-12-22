@@ -12,7 +12,29 @@ import { BandejaUnicaGuard } from "../../components/notificaciones/bandeja/bande
 import { SinAccesoComponent } from "../components/sin-acceso/sin-acceso.component";
 import { vistaBandejaMatcher } from "./comunicaciones.rutas";
 
+import { MensajerosIndependientesGuard } from "../../components/mensajeros-independientes/mensajeros-independientes.guard";
+
 export const content: Routes = [
+  {
+    // Solicitudes de mensajeros independientes: solo el Super Administrador de la operadora.
+    // El guardia evita mostrar la pantalla a los demás; el candado real es del backend (403).
+    path: "mensajeros-independientes",
+    loadChildren: () =>
+      import("../../components/mensajeros-independientes/mensajeros-independientes.module").then(
+        (m) => m.MensajerosIndependientesModule,
+      ),
+    canActivate: [AuthGuard, MensajerosIndependientesGuard],
+  },
+  {
+    // Domicilios: el comercio monta sus entregas (a mano o por archivo), las sigue y administra su
+    // integración por API. La pestaña Integración la cierra el backend (403) a quien no es administrador.
+    path: "domicilios",
+    loadChildren: () =>
+      import("../../components/domicilios/domicilios.module").then(
+        (m) => m.DomiciliosModule,
+      ),
+    canActivate: [AuthGuard],
+  },
   // Ticket 1637: a donde lleva MenuRolGuard cuando el rol no tiene la pantalla.
   { path: "sin-acceso", component: SinAccesoComponent, canActivate: [AuthGuard] },
   {

@@ -736,6 +736,7 @@ export class NavService implements OnDestroy {
           if (child.path === "kuvo" && !isCompanyAdmin && !isSuperAdmin) return false;
           // Las pantallas internas de Katuq no dependen del menú del rol. Sin esta línea las veía el
           // Administrador de cualquier comercio, que ve todo el menú (ticket 1636).
+          if (child.path === "mensajeros-independientes") return isSuperAdmin && esAdministradorDeKatuq;
           if (child.soloKatuq) return esAdministradorDeKatuq;
           // NPS (D-490): con la bandera `npsModulo` de la empresa (Julsmind siempre). Resultados y
           // Encuestas son de la familia Administrador (el servidor responde 403 a los demás);
@@ -1169,6 +1170,8 @@ export class NavService implements OnDestroy {
       type: "sub",
       active: false,
       children: [
+        { path: "domicilios", title: "Domicilios", type: "link", icon: "package", permisoPrevio: "despachos" },
+        { path: "mensajeros-independientes", title: "Mensajeros independientes", type: "link", icon: "users", soloKatuq: true, isOnlySuperAdministrador: true },
         { path: "despachos", title: "Envíos", previousTitle: "Envíos y entregas", type: "link", icon: "send" },
         // D-354: lo ve el rol que tenga esta entrada en sus menús (se agrega en Roles).
         { path: "centro-operaciones", title: "Centro operativo", previousTitle: "Centro de operaciones", type: "link", icon: "layers" },
