@@ -16166,3 +16166,21 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **Corrección:** si el nombre del negocio ya existía, el registro terminaba diciendo que la cuenta quedó creada. Ahora vuelve al paso del nombre con el aviso.
 - **Comprobado:** 6 pruebas del código y del tope, las del registro, las 6 del motor del estudio, build de producción y recorrido en navegador a 1440 y 390 px con respuestas simuladas. Falta un estudio real con los nombres nuevos.
 - **Siguiente D libre:** D-880.
+
+### 2026-12-22 — D-880: el precio de mayorista llega a Shopify al guardar el cliente (Daniel con Claude) — PUBLICADO (backend 15352755)
+
+- **Pedido de Daniel:** que el precio de mayorista o de modelo no espere una hora para verse en Shopify; «que corra a los 5 minutos».
+- **Qué cambió:** al guardar un cliente con su tipo de precio, Katuq lo inscribe de una vez en la lista de precios de la tienda. El repaso que corría cada hora ahora corre cada 5 minutos y recoge lo que haya fallado.
+- **Alcance:** los comercios que ya tenían encendidas las listas de precios de Shopify. No se encendió nada nuevo.
+- **Comprobado:** pruebas de inscripción, y el repaso corriendo cada 5 minutos en producción después de publicar.
+
+### 2026-12-22 — D-881: catálogo de OH MY STORE al día, tickets 1764, 1765, 1766, 1767 y 1770 (Daniel con Claude) — LISTO, SIN PUBLICAR
+
+- **1765:** un producto que estaba en borrador en Shopify vuelve a la tienda al reactivarlo en Katuq, si tiene existencias y precio.
+- **1764:** los productos de DistriSex con variantes que no caben en un solo producto entran uno por referencia; un precio sugerido que no supera el costo ya no se usa; los productos que ya existían sueltos se conectan con `scripts/vincular-distrisex.js`; el catálogo se lee cada hora.
+- **1766:** el Excel de productos y los reportes toman las existencias del inventario y no del campo guardado en el producto.
+- **1767:** lo que no es de Cereza ni de DistriSex publica su cantidad real. El producto que «no maneja inventario» no se publica en cero. Fullpi se compara completo una vez al día.
+- **1770:** la descripción llega a la tienda con su formato, y en Cereza se completa con la de su mejor ficha y su tabla de especificaciones. Se agregan las fotos que faltan. Nunca se cambia lo que redactó el comercio ni vuelve una foto que quitó.
+- **Pasos nuevos en los flujos:** `osmosis-content-sweep` y `shopify-description-sync`. Todo lo que cambia datos simula por defecto y guarda respaldo.
+- **Falta:** publicar y aplicar los datos, con el sí de Daniel. El 1768 lo tiene Santiago en su copia.
+- **Siguiente D libre:** D-882.
