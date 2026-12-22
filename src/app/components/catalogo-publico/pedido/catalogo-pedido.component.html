@@ -69,7 +69,7 @@
     <ul class="kc-grilla" *ngIf="visibles.length">
       <li class="kc-tarjeta" *ngFor="let p of visibles">
         <div class="kc-foto">
-          <img *ngIf="p.imagen" [src]="p.imagen" [alt]="p.titulo" loading="lazy" />
+          <img *ngIf="p.imagen" (error)="$any($event.target).style.visibility='hidden'" [src]="p.imagen" [alt]="p.titulo" loading="lazy" />
           <span class="kc-foto-vacia" *ngIf="!p.imagen">Sin foto</span>
           <span class="kc-sello kc-sello--oferta" *ngIf="p.descuentoPorcentaje">-{{ p.descuentoPorcentaje }} %</span>
           <span class="kc-sello kc-sello--nuevo" *ngIf="!p.descuentoPorcentaje && p.nuevo">Nuevo</span>
@@ -214,7 +214,7 @@
         <legend class="kc-etq">¿Cómo quieres pagar?</legend>
         <label class="kc-check" *ngFor="let m of info.medios">
           <input type="radio" name="medio" [value]="m.paymentMethodId" [(ngModel)]="medioId" (ngModelChange)="metodoDeMedio()" />
-          <span class="kc-check-texto">{{ m.nombre }}<em class="kc-nota" *ngIf="m.tipo === 'online'"> · pago en línea</em><em class="kc-nota" *ngIf="m.tipo === 'contra_entrega'"> · contra entrega</em></span>
+          <span class="kc-check-texto">{{ m.nombre }}<em class="kc-nota" *ngIf="m.tipo === 'online' && !m.nombre.toLowerCase().includes('en línea')"> · pago en línea</em><em class="kc-nota" *ngIf="m.tipo === 'contra_entrega'"> · contra entrega</em></span>
         </label>
         <p class="kc-nota" *ngIf="medio?.instrucciones">{{ medio?.instrucciones }}</p>
       </fieldset>
@@ -223,8 +223,8 @@
       <p class="kc-nota">Tu pedido queda pendiente hasta que el comercio lo apruebe. Te avisaremos por correo.</p>
     </div>
 
-    <p class="kc-aviso kc-aviso--error" *ngIf="errorEnvio"><span class="kc-aviso-texto">{{ errorEnvio }}</span></p>
-    <div class="kc-aviso kc-aviso--warn" *ngIf="duplicado"><span class="kc-aviso-texto">Parece que ya enviaste este pedido.</span><button type="button" class="kc-enlace" (click)="confirmar(true)">Enviarlo de nuevo</button></div>
+    <p class="kc-aviso kc-aviso--error" *ngIf="errorEnvio && !duplicado"><span class="kc-aviso-texto">{{ errorEnvio }}</span></p>
+    <div class="kc-aviso kc-aviso--warn" *ngIf="duplicado"><span class="kc-aviso-texto">{{ errorEnvio || "Parece que ya enviaste este pedido." }}</span><button type="button" class="kc-enlace" (click)="confirmar(true)">Enviarlo de nuevo</button></div>
     <div class="kc-acciones">
       <button type="button" class="kc-btn kc-btn--sec" (click)="atras()">Atrás</button>
       <button type="button" class="kc-btn" *ngIf="paso < 4" (click)="siguiente()">Continuar</button>

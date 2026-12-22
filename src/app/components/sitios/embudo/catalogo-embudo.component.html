@@ -46,7 +46,7 @@
         <thead><tr><th>Producto</th><th>Vistas</th><th>Al carrito</th></tr></thead>
         <tbody>
           <tr *ngFor="let t of embudo.topProductos; trackBy: trackPorClave">
-            <td>{{ t.productoId }}</td><td>{{ t.vistas }}</td><td>{{ t.alCarrito }}</td>
+            <td>{{ t.nombre || "Producto retirado" }}</td><td>{{ t.vistas }}</td><td>{{ t.alCarrito }}</td>
           </tr>
         </tbody>
       </table>

@@ -29,7 +29,7 @@
         </button>
         <button class="btn-fantasma" *ngIf="soloTipo !== 'catalogo'" (click)="kaiAbierto = !kaiAbierto">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/></svg>
-          Armar campaña con KAI
+          Armar campaña con Opttia
         </button>
         <button class="btn-primario" (click)="abrirAsistente()">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>
@@ -38,14 +38,14 @@
       </div>
     </header>
 
-    <!-- Ticket 1398 (E4.7): KAI propone la campaña; el comercio aprueba y se crea un BORRADOR -->
-    <section class="kai-campana" *ngIf="kaiAbierto" aria-label="Campaña con KAI">
-      <h2 class="kai-campana__titulo">Cuéntale a KAI qué quieres lograr</h2>
-      <p class="kai-campana__nota">KAI propone el tipo de landing, los textos, los productos, las preguntas y los enlaces por canal. Tú revisas y apruebas; no se publica nada solo.</p>
+    <!-- Ticket 1398 (E4.7): Opttia propone la campaña; el comercio aprueba y se crea un BORRADOR -->
+    <section class="kai-campana" *ngIf="kaiAbierto" aria-label="Campaña con Opttia">
+      <h2 class="kai-campana__titulo">Cuéntale a Opttia qué quieres lograr</h2>
+      <p class="kai-campana__nota">Opttia propone el tipo de landing, los textos, los productos, las preguntas y los enlaces por canal. Tú revisas y apruebas; no se publica nada solo.</p>
       <label class="kai-campana__campo">Tu objetivo
         <textarea rows="2" maxlength="400" [(ngModel)]="kaiObjetivo" placeholder="Vender los arreglos del Día de la Madre en Pereira"></textarea>
       </label>
-      <button class="btn-primario btn-primario--sm" (click)="kaiProponer()" [disabled]="kaiOcupado">{{ kaiOcupado && !kaiPropuesta ? 'KAI está pensando…' : 'Proponer campaña' }}</button>
+      <button class="btn-primario btn-primario--sm" (click)="kaiProponer()" [disabled]="kaiOcupado">{{ kaiOcupado && !kaiPropuesta ? 'Opttia está pensando…' : 'Proponer campaña' }}</button>
 
       <div class="kai-campana__propuesta" *ngIf="kaiPropuesta as p">
         <p class="kai-campana__etiqueta">Tipo de landing</p>

@@ -61,10 +61,10 @@ export class CatalogosLinkListaComponent implements OnInit {
     this.router.navigate(["/cotizaciones/catalogos", fila.catalogo.id]);
   }
 
-  /** KCAT-E7.7: «Sugerir con KAI». Opttia propone; el comercio acepta y se crea el catálogo con esos productos. */
+  /** KCAT-E7.7: «Sugerir con Opttia». Opttia propone; el comercio acepta y se crea el catálogo con esos productos. */
   async sugerirConKai(): Promise<void> {
     const r = await Swal.fire({
-      title: "Sugerir con KAI", input: "text", inputLabel: "¿Para qué o para quién es el catálogo?",
+      title: "Sugerir con Opttia", input: "text", inputLabel: "¿Para qué o para quién es el catálogo?",
       inputPlaceholder: "Ej.: clientes mayoristas de plantas", inputAttributes: { maxlength: "300" },
       showCancelButton: true, confirmButtonText: "Sugerir", cancelButtonText: "Cancelar",
       inputValidator: (v) => (!v || v.trim().length < 5 ? "Cuéntanos un poco más (mínimo 5 letras)." : null),
@@ -85,7 +85,7 @@ export class CatalogosLinkListaComponent implements OnInit {
           error: (e) => this.toastr.error(mensajeDeError(e, "No pudimos crear el catálogo.")),
         });
       },
-      error: (e) => { this.sugiriendo = false; this.toastr.error(mensajeDeError(e, "KAI no pudo sugerir ahora. Intenta de nuevo.")); },
+      error: (e) => { this.sugiriendo = false; this.toastr.error(mensajeDeError(e, "Opttia no pudo sugerir ahora. Intenta de nuevo.")); },
     });
   }
 }

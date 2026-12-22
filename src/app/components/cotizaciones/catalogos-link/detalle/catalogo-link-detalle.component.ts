@@ -127,12 +127,12 @@ export class CatalogoLinkDetalleComponent implements OnInit, OnDestroy {
     });
   }
 
-  // ── KCAT-E4 (ticket 1393): KAI toma pedidos y «Redactar con KAI» ──────────────────────────────
+  // ── KCAT-E4 (ticket 1393): Opttia toma pedidos y «Redactar con Opttia» ──────────────────────────────
 
   redactando = false;
   guardandoKai = false;
 
-  /** Pide una sugerencia de descripción a KAI; queda en el campo para editarla antes de guardar. */
+  /** Pide una sugerencia de descripción a Opttia; queda en el campo para editarla antes de guardar. */
   redactarDescripcion(): void {
     if (this.redactando) return;
     this.redactando = true;
@@ -144,12 +144,12 @@ export class CatalogoLinkDetalleComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.redactando = false;
-        this.toastr.error(mensajeDeError(err, "KAI no pudo redactar ahora. Intenta de nuevo."));
+        this.toastr.error(mensajeDeError(err, "Opttia no pudo redactar ahora. Intenta de nuevo."));
       },
     });
   }
 
-  /** Enciende o apaga «KAI toma pedidos» de inmediato (no espera al botón Guardar del formulario). */
+  /** Enciende o apaga «Opttia toma pedidos» de inmediato (no espera al botón Guardar del formulario). */
   alternarKai(): void {
     if (!this.catalogo || this.guardandoKai) return;
     const encender = this.catalogo.kaiPedidos !== true;
@@ -158,7 +158,7 @@ export class CatalogoLinkDetalleComponent implements OnInit, OnDestroy {
       next: () => {
         this.guardandoKai = false;
         if (this.catalogo) this.catalogo = { ...this.catalogo, kaiPedidos: encender || undefined };
-        this.toastr.success(encender ? "KAI ya puede tomar pedidos en este catálogo." : "KAI dejó de tomar pedidos en este catálogo.");
+        this.toastr.success(encender ? "Opttia ya puede tomar pedidos en este catálogo." : "Opttia dejó de tomar pedidos en este catálogo.");
       },
       error: (err) => {
         this.guardandoKai = false;

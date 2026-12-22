@@ -59,9 +59,9 @@
             </label>
             <div class="campo" *ngIf="nombre.trim()">
               <button type="button" class="cfg-btn cfg-btn--sec" (click)="redactarDescripcion()" [disabled]="redactando">
-                {{ redactando ? 'KAI está escribiendo…' : 'Redactar con KAI' }}
+                {{ redactando ? 'Opttia está escribiendo…' : 'Redactar con Opttia' }}
               </button>
-              <span class="ayuda">KAI propone un texto en el campo de arriba; tú lo editas antes de guardar.</span>
+              <span class="ayuda">Opttia propone un texto en el campo de arriba; tú lo editas antes de guardar.</span>
             </div>
             <label class="campo campo--fecha">
               <span class="cfg-label">Vence el</span>
@@ -98,12 +98,12 @@
           </div>
         </section>
 
-        <!-- KCAT-E4.5 (ticket 1393): KAI toma el pedido. Apagado de fábrica; solo en catálogos que reciben pedidos. -->
+        <!-- KCAT-E4.5 (ticket 1393): Opttia toma el pedido. Apagado de fábrica; solo en catálogos que reciben pedidos. -->
         <section class="cfg-card" *ngIf="catalogo && catalogo.resultado === 'pedido'">
-          <h2 class="cfg-card__titulo">KAI toma pedidos</h2>
-          <p class="ayuda">Tu cliente le escribe qué quiere; KAI arma el pedido con los productos y precios de este catálogo y lo crea solo cuando el cliente responde «sí». KAI no cambia precios.</p>
+          <h2 class="cfg-card__titulo">Opttia toma pedidos</h2>
+          <p class="ayuda">Tu cliente le escribe qué quiere; Opttia arma el pedido con los productos y precios de este catálogo y lo crea solo cuando el cliente responde «sí». Opttia no cambia precios.</p>
           <button type="button" class="cfg-btn" [class.cfg-btn--sec]="catalogo.kaiPedidos === true" (click)="alternarKai()" [disabled]="guardandoKai">
-            {{ catalogo.kaiPedidos === true ? 'Apagar KAI en este catálogo' : 'Encender KAI en este catálogo' }}
+            {{ catalogo.kaiPedidos === true ? 'Apagar Opttia en este catálogo' : 'Encender Opttia en este catálogo' }}
           </button>
         </section>
 
@@ -221,8 +221,14 @@
 
         <p class="cfg-aviso">
           <span class="aviso-texto">
-            Lo que pide el comprador te llega como cotización.
-            <a class="enlace" routerLink="/cotizaciones">Ver cotizaciones</a>
+            <ng-container *ngIf="catalogo?.resultado === 'pedido'; else comoCotizacion">
+              Lo que pide el comprador te llega como pedido por aprobar.
+              <a class="enlace" routerLink="/cotizaciones/catalogos/pedidos">Ver pedidos recibidos</a>
+            </ng-container>
+            <ng-template #comoCotizacion>
+              Lo que pide el comprador te llega como cotización.
+              <a class="enlace" routerLink="/cotizaciones">Ver cotizaciones</a>
+            </ng-template>
           </span>
         </p>
       <!-- Tickets 1390 (E2) y 1395 (E7.6): un link por comercial y envío a clientes -->
