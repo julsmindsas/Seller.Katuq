@@ -7,3 +7,6 @@
 .wn-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .wn-item { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid $cfg-line; border-radius: 11px; color: $cfg-ink; font-size: 14px; }
 .wn-sw { display: flex; align-items: center; gap: 8px; color: $cfg-ink; font-size: 14px; letter-spacing: normal; input { accent-color: #5F3FE0; } }
+
+// En columna, el flex-basis de .ca-caja sería el alto: se fija a su tamaño natural.
+.ca-form > .ca-caja, .op-fila > .ca-caja, .ca-form > .ca-caja--area { flex: 0 0 auto; width: 100%; box-sizing: border-box; }
