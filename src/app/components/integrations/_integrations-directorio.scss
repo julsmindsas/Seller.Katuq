@@ -10,7 +10,7 @@
   min-height: 100%;
   box-sizing: border-box;
   padding: 32px 28px 48px;
-  background: $cb-canvas;
+  background: var(--ds-leg-bg-f6f5fb, $cb-canvas);
   font-family: $cb-text;
   color: var(--ds-ink);
 

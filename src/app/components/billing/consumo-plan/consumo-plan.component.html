@@ -1,24 +1,24 @@
 <section class="cfg-card" *ngIf="visible && consumo">
-  <h2 class="cp-titulo">{{ 'cobro.consumo.titulo' | translate }}</h2>
-  <p class="cp-ayuda">{{ 'cobro.consumo.ayuda' | translate }}</p>
+  <h2 class="cn-titulo">{{ 'cobro.consumo.titulo' | translate }}</h2>
+  <p class="cn-ayuda">{{ 'cobro.consumo.ayuda' | translate }}</p>
 
   <p class="cfg-aviso cfg-aviso--warn" *ngFor="let a of consumo.avisos" role="status">
     <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
-    <span class="cp-heredar">{{ (a.nivel === '100' ? 'cobro.consumo.aviso100' : 'cobro.consumo.aviso80') | translate: { uso: ('cobro.consumo.uso.' + a.id) | translate } }}</span>
+    <span class="cn-heredar">{{ (a.nivel === '100' ? 'cobro.consumo.aviso100' : 'cobro.consumo.aviso80') | translate: { uso: ('cobro.consumo.uso.' + a.id) | translate } }}</span>
   </p>
 
-  <ul class="cp-lista">
-    <li class="cp-fila" *ngFor="let i of consumo.items">
-      <div class="cp-fila__cabeza">
-        <span class="cp-nombre">{{ 'cobro.consumo.uso.' + i.id | translate }}</span>
-        <span class="cp-cifra">{{ numero(i.usadas) }}<ng-container *ngIf="i.limite > 0"> / {{ numero(i.limite) }}</ng-container><ng-container *ngIf="i.limite <= 0"> · {{ 'cobro.consumo.sinTope' | translate }}</ng-container></span>
+  <ul class="cn-lista">
+    <li class="cn-fila" *ngFor="let i of consumo.items">
+      <div class="cn-fila__cabeza">
+        <span class="cn-nombre">{{ 'cobro.consumo.uso.' + i.id | translate }}</span>
+        <span class="cn-cifra">{{ numero(i.usadas) }}<ng-container *ngIf="i.limite > 0"> / {{ numero(i.limite) }}</ng-container><ng-container *ngIf="i.limite <= 0"> · {{ 'cobro.consumo.sinTope' | translate }}</ng-container></span>
       </div>
-      <div class="cp-barra" *ngIf="i.limite > 0" role="progressbar" [attr.aria-valuenow]="i.porcentaje" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'cobro.consumo.uso.' + i.id | translate">
-        <span class="cp-barra__relleno" [class.cp-barra__relleno--80]="i.nivel === '80'" [class.cp-barra__relleno--100]="i.nivel === '100'" [style.width.%]="i.porcentaje"></span>
+      <div class="cn-barra" *ngIf="i.limite > 0" role="progressbar" [attr.aria-valuenow]="i.porcentaje" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'cobro.consumo.uso.' + i.id | translate">
+        <span class="cn-barra__relleno" [class.cn-barra__relleno--80]="i.nivel === '80'" [class.cn-barra__relleno--100]="i.nivel === '100'" [style.width.%]="i.porcentaje"></span>
       </div>
-      <span class="cp-reinicio" *ngIf="i.reinicia">{{ 'cobro.consumo.reinicia' | translate: { fecha: fecha(i.reinicia) } }}</span>
+      <span class="cn-reinicio" *ngIf="i.reinicia">{{ 'cobro.consumo.reinicia' | translate: { fecha: fecha(i.reinicia) } }}</span>
     </li>
   </ul>
 
-  <p class="cp-cargo" *ngIf="consumo.cargoInicioCOP">{{ 'cobro.consumo.cargoInicio' | translate }}: <strong class="cp-fuerte">${{ numero(consumo.cargoInicioCOP) }} COP</strong></p>
+  <p class="cn-cargo" *ngIf="consumo.cargoInicioCOP">{{ 'cobro.consumo.cargoInicio' | translate }}: <strong class="cn-fuerte">${{ numero(consumo.cargoInicioCOP) }} COP</strong></p>
 </section>

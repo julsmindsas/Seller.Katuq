@@ -142,23 +142,24 @@ body {
 // Dark Mode Theme Variables
 // ========================================
 
-:root[data-theme="dark"] {
-  // Dark Mode Colors
-  --intg-gray-25: #1a1a1a;
-  --intg-gray-50: #1f1f1f;
-  --intg-gray-100: #2a2a2a;
-  --intg-gray-200: #3d3d3d;
-  --intg-gray-300: #525252;
-  --intg-gray-400: #737373;
-  --intg-gray-500: #a3a3a3;
-  --intg-gray-600: #d4d4d4;
-  --intg-gray-700: #e5e5e5;
-  --intg-gray-800: #f5f5f5;
-  --intg-gray-900: #ffffff;
+:root[data-theme="dark"],
+body.dark-only {
+  // Ticket 1180: la app activa el oscuro con `body.dark-only` (no con data-theme); los grises salen de los tokens del tema.
+  --intg-gray-25: var(--ds-surface, #1a1a1a);
+  --intg-gray-50: var(--ds-surface-2, #1f1f1f);
+  --intg-gray-100: var(--ds-tile, #2a2a2a);
+  --intg-gray-200: var(--ds-line-strong, #3d3d3d);
+  --intg-gray-300: var(--ds-control-border, #525252);
+  --intg-gray-400: var(--ds-muted, #737373);
+  --intg-gray-500: var(--ds-muted, #a3a3a3);
+  --intg-gray-600: var(--ds-body, #d4d4d4);
+  --intg-gray-700: var(--ds-ink-2, #e5e5e5);
+  --intg-gray-800: var(--ds-ink, #f5f5f5);
+  --intg-gray-900: var(--ds-ink, #ffffff);
 
   // Dark Card System
-  --intg-card-bg: #1f1f1f;
-  --intg-card-border: #3d3d3d;
+  --intg-card-bg: var(--ds-surface, #1f1f1f);
+  --intg-card-border: var(--ds-line-strong, #3d3d3d);
 
   // Adjusted shadows for dark mode
   --intg-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px -1px rgba(0, 0, 0, 0.3);
@@ -249,7 +250,8 @@ body {
   background: rgba(255, 255, 255, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.2);
   
-  :root[data-theme="dark"] & {
+  :root[data-theme="dark"] &,
+  body.dark-only & {
     background: rgba(31, 31, 31, 0.85);
     border: 1px solid rgba(255, 255, 255, 0.1);
   }

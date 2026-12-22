@@ -2,15 +2,15 @@
 // Tokens: Nunito (texto), Baloo 2 (cifras y titulares), acento #5F3FE0.
 
 $acento: #5F3FE0;
-$texto: #211F3A;
-$texto2: #52586B;
-$texto3: #626878;
-$gris: #6B7280;
-$linea: #F0F1F6;
-$borde: #ECEDF3;
-$borde2: #E4E5EE;
-$campo: #F7F8FC;
-$fondo: #f5f4fb;
+$texto: var(--ds-ink, #211F3A);
+$texto2: var(--ds-leg-text-52586b, #52586B);
+$texto3: var(--ds-leg-text-626878, #626878);
+$gris: var(--ds-leg-text-6b7280, #6B7280);
+$linea: var(--ds-leg-line-f0f1f6, #F0F1F6);
+$borde: var(--ds-leg-line-ecedf3, #ECEDF3);
+$borde2: var(--ds-leg-line-e4e5ee, #E4E5EE);
+$campo: var(--ds-leg-bg-f7f8fc, #F7F8FC);
+$fondo: var(--ds-leg-bg-f5f4fb, #f5f4fb);
 $ok: #1E874B;
 
 :host {
@@ -57,7 +57,7 @@ $ok: #1E874B;
 }
 
 .ct-crumb-sep { color: #B0B6C5; }
-.ct-crumb-actual { color: $acento; }
+.ct-crumb-actual { color: var(--ds-accent-ink, #5F3FE0); }
 
 .ct-title {
   font-family: 'Baloo 2', sans-serif;
@@ -190,7 +190,7 @@ $ok: #1E874B;
 
 .ct-badge {
   background: var(--ds-leg-bg-f1f2f5, #F1F2F5);
-  color: #5A6070;
+  color: var(--ds-leg-text-5a6070, #5A6070);
   font-size: 10px;
   font-weight: 800;
   padding: 3px 9px;
@@ -633,8 +633,8 @@ select.ct-input { cursor: pointer; font-size: 13.5px; }
 }
 
 .ct-check {
-  background: #FEFAF2;
-  border: 1px solid #F8EBD4;
+  background: var(--ds-leg-bg-fefaf2, #FEFAF2);
+  border: 1px solid var(--ds-leg-line-f8ebd4, #F8EBD4);
   border-radius: 16px;
   padding: 14px 16px;
 

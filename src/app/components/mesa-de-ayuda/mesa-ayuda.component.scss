@@ -5,7 +5,7 @@
 @include config-pagina;
 
 .ma-heredar { color: inherit; font-size: inherit; }
-.ma-titulo { margin: 0 0 8px; color: $cfg-muted; font-size: 11.5px !important; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.ma-titulo { margin: 0 0 12px; color: $cfg-muted; font-size: 11.5px !important; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .ma-texto { margin: 0 0 10px; color: $cfg-ink; font-size: 14px; letter-spacing: normal; overflow-wrap: anywhere; white-space: pre-wrap; }
 .ma-meta { display: block; color: $cfg-muted; font-size: 12px; }
 .ma-enlace { margin: 0 0 10px; color: $cfg-accent-ink; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; letter-spacing: normal; }
@@ -15,7 +15,7 @@
 .ma-campo { display: flex; flex-direction: column; gap: 6px; }
 .ma-etiqueta { color: $cfg-muted; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .ma-campo input, .ma-campo select, .ma-campo textarea, .ma-nueva-nota textarea, .ma-buscador input {
-  border: 1px solid $cfg-line-soft; border-radius: 11px; padding: 10px 12px; font: inherit; font-size: 14px; color: $cfg-ink; background: transparent;
+  border: 1px solid var(--ds-control-border, #e9e7f3); border-radius: 11px; padding: 10px 12px; font: inherit; font-size: 14px; color: $cfg-ink; background: transparent;
   &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 1px; }
 }
 

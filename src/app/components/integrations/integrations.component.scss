@@ -81,7 +81,7 @@
     &--info { color: var(--kc-blue); border-color: #cfe0fa; background: var(--kc-blue-wash); span { color: #4a5f86; } }
     &--error { color: #c0392f; border-color: #f6d4d2; background: #fef6f5; span, small { color: #8a4a45; } }
     &--success { color: var(--kc-green); border-color: #d8f0e3; background: #f2fbf6; span { color: #3d6b4f; } }
-    &--warning { color: var(--kc-orange); border-color: #f8ebd4; background: #fefaf2; span { color: #8a6a3d; } }
+    &--warning { color: var(--kc-orange); border-color: var(--ds-leg-line-f8ebd4, #f8ebd4); background: var(--ds-leg-bg-fefaf2, #fefaf2); span { color: #8a6a3d; } }
   }
 
   // "ten a la mano"
@@ -165,7 +165,7 @@
     &__detail { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--kc-line2); }
     &.alert-success { border-color: #d8f0e3; background: #f2fbf6; strong { color: var(--kc-green); } }
     &.alert-danger { border-color: #f6d4d2; background: #fef6f5; strong { color: #c0392f; } }
-    &.alert-warning { border-color: #f8ebd4; background: #fefaf2; strong { color: var(--kc-orange); } }
+    &.alert-warning { border-color: var(--ds-leg-line-f8ebd4, #f8ebd4); background: var(--ds-leg-bg-fefaf2, #fefaf2); strong { color: var(--kc-orange); } }
     &.alert-info { border-color: #cfe0fa; background: var(--kc-blue-wash); strong { color: var(--kc-blue); } }
   }
 

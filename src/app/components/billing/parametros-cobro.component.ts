@@ -18,6 +18,10 @@ export class OperadorKatuqGuard implements CanActivate {
 const TIPOS = ['sms', 'whatsapp', 'correo', 'ia'];
 const CANALES = ['whatsapp', 'instagram', 'facebook', 'tiktok'];
 const ESCALONES = ['base', 'origen', 'esencia', 'impulso', 'expansion', 'liderazgo'];
+const HOY: { [id: string]: { usd: number; tope: number } } = {
+  base: { usd: 27, tope: 15000000 }, origen: { usd: 47, tope: 30000000 }, esencia: { usd: 77, tope: 60000000 },
+  impulso: { usd: 147, tope: 150000000 }, expansion: { usd: 247, tope: 300000000 }, liderazgo: { usd: 427, tope: 500000000 },
+};
 const ETAPAS: EtapaRecordatorio[] = ['recordatorio_1', 'recordatorio_2', 'gracias'];
 
 /**
@@ -35,6 +39,8 @@ export class ParametrosCobroComponent implements OnInit {
   readonly TIPOS = TIPOS;
   readonly CANALES = CANALES;
   readonly ESCALONES = ESCALONES;
+  /** Los valores de hoy, como pista en cada campo vacío. */
+  readonly HOY = HOY;
   readonly ETAPAS = ETAPAS;
   diasGraciaAuto: number | null = null;
   cargoInicio: number | null = null;
