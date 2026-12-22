@@ -16088,7 +16088,7 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Publicado:** 22-dic con el «publicar» de Daniel: backend eb4608a1 y Seller 2026.12.22.4. En producción el tablero y la tarjeta de Prospectos dan 152.
 - **Siguiente D libre:** D-873.
 
-### 2026-12-22 — D-873: subir la factura del proveedor en PDF o foto (Daniel con Claude) — HECHO, sin publicar
+### 2026-12-22 — D-873: subir la factura del proveedor en PDF o foto (Daniel con Claude) — servidor y Opttia PUBLICADOS
 
 - **Por qué:** Daniel, 22-dic: «me gusta» la idea de cargar la factura de compra subiendo el PDF.
 - **Cómo funciona:** en Compras → Órdenes, «Subir factura». El XML o ZIP de la DIAN se lee exacto; el PDF y la foto los lee Opttia (`/api/ai/json` ahora acepta PDF). La persona revisa y confirma. Queda una orden abierta con su factura y su cuenta por pagar, o la factura se anota en una orden que ya existía de ese proveedor.
@@ -16097,11 +16097,13 @@ Tickets 1743 y 1744 (Baudio Corporation Colombia SAS).
 - **Repetidas:** la misma factura del mismo proveedor no se guarda dos veces, tampoco con doble clic.
 - **Tope:** 300 lecturas con IA al mes por comercio, en el código y sin bandera. El XML no gasta.
 - **Se corrige de paso:** el detalle de la orden no mostraba la cuenta ni los botones de factura, pago, devolución y WhatsApp, que ya estaban programados. «Facturó de más» no sale mientras la mercancía no ha llegado, y la cuenta se calcula al leer. Los títulos de la tabla de la orden se ven en su columna.
-- **Probado en local:** servidor y pantalla (1440 y 390 px) con respuesta de IA simulada. **Falta** leer facturas reales con la IA de producción.
+- **Probado en local:** servidor y pantalla (1440 y 390 px) con respuesta de IA simulada. 
+- **Probado con la IA de producción (22-dic, sin guardar nada):** cuatro archivos inventados: factura con descuentos, dos IVA y retención; cuenta de cobro en foto; factura de 60 líneas, y un papel que no es factura (se rechaza). Totales exactos, de 5 a 22 segundos. No siguió una instrucción escondida en el documento.
+- **Más fácil de usar (Daniel, 22-dic):** bodega sugerida según la última compra, cajas a unidades con un toque, «Crear producto» desde la línea y recibir de una vez si ya llegó todo.
 - **Orden para publicar:** Opttia, servidor y Seller. Sin tablas ni índices nuevos.
 - **Siguiente D libre:** D-874.
 
-### 2026-12-22 — D-874: correcciones de los tickets de Baudio 1760 y 1762 (Daniel con Claude) — PUBLICADO (backend 0c2772ea)
+### 2026-12-22 — D-874: correcciones de los tickets de Baudio 1760 y 1762 (Daniel con Claude) — PUBLICADO (backend 0c2772ea, Seller 2026.12.22.6)
 
 - **1762, buscador de clientes (PUBLICADO, backend 8a1c5454):** la tienda, los catálogos y la API creaban la ficha sin agregarla al índice de búsqueda. Ahora la agregan, también al volver a comprar. Se indexaron los 7 clientes de Baudio.
 - **1762, pantallas:** venta asistida dice «No encontramos ese cliente» con la opción de crearlo, y distingue una búsqueda que falló (también en POS y Cotizaciones). El aviso de documento repetido trae «Usar este cliente». El listado avisa cuando hay filtros aplicados.
