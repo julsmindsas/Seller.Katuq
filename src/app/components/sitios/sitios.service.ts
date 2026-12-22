@@ -210,7 +210,7 @@ export interface EmbudoCatalogo {
   vendedor: string;
   pasos: { paso: string; rotulo: string; total: number; sobreAnterior: number | null; sobreInicio: number | null }[];
   conversion: number;
-  topProductos: { productoId: string; vistas: number; alCarrito: number }[];
+  topProductos: { productoId: string; vistas: number; alCarrito: number; nombre?: string }[];
   vendedores: string[];
   truncado: boolean;
 }

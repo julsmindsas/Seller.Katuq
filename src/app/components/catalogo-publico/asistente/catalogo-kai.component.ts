@@ -5,8 +5,8 @@ import { CatalogoPublicoService, CiudadV3, InfoCatalogoV3, PropuestaKai, Resulta
 type Fase = "escribir" | "propuesta" | "datos" | "listo";
 
 /**
- * KCAT-E4.5 (ticket 1393): el asistente KAI de la vitrina por link. Solo existe si el catálogo lo encendió (`info.kai`).
- * La persona escribe (o dicta, si el navegador lo permite) qué quiere; KAI propone; el pedido se crea únicamente cuando la
+ * KCAT-E4.5 (ticket 1393): el asistente Opttia de la vitrina por link. Solo existe si el catálogo lo encendió (`info.kai`).
+ * La persona escribe (o dicta, si el navegador lo permite) qué quiere; Opttia propone; el pedido se crea únicamente cuando la
  * persona pulsa «Sí, confirmar». Los precios y el total los calcula el servidor: aquí solo se muestran.
  */
 @Component({

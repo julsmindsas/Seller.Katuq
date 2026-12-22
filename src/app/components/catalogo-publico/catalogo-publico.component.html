@@ -21,7 +21,7 @@
     </div>
     <h2 class="pub-h2">{{ error }}</h2>
     <p class="pub-fine">Pídele al vendedor un enlace nuevo.</p>
-    <a class="pub-fine" *ngIf="contactoWhatsapp" [href]="contactoWhatsapp" target="_blank" rel="noopener">Escribir al comercio por WhatsApp</a>
+    <a class="pub-btn pub-btn--sec" style="margin-top:14px;max-width:320px;text-decoration:none" *ngIf="contactoWhatsapp" [href]="contactoWhatsapp" target="_blank" rel="noopener">Escribir al comercio por WhatsApp</a>
   </div>
 
   <!-- Confirmación -->
@@ -95,7 +95,7 @@
         [class.vit__card--activa]="cantidadDe(p) > 0">
 
         <div class="vit__thumb">
-          <img *ngIf="p.imagen" [src]="p.imagen" [alt]="p.titulo" loading="lazy" />
+          <img *ngIf="p.imagen" (error)="$any($event.target).style.visibility='hidden'" [src]="p.imagen" [alt]="p.titulo" loading="lazy" />
           <span class="vit__thumb-ph" *ngIf="!p.imagen">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -217,7 +217,7 @@
         <!-- Grilla visual -->
         <article class="vit__card" *ngIf="tema === 'grilla'" [class.vit__card--activa]="cantidadDe(p) > 0">
           <div class="vit__thumb">
-            <img *ngIf="p.imagen" [src]="p.imagen" [alt]="p.titulo" loading="lazy" />
+            <img *ngIf="p.imagen" (error)="$any($event.target).style.visibility='hidden'" [src]="p.imagen" [alt]="p.titulo" loading="lazy" />
             <span class="vit__badge" *ngIf="cantidadDe(p) > 0">{{ cantidadDe(p) }}</span>
           </div>
           <div class="vit__card-body"><h3 class="vit__nombre">{{ p.titulo }}</h3></div>
@@ -232,7 +232,7 @@
 
         <!-- Lista rápida: foto grande, todo a un toque -->
         <article class="vit__fila" *ngIf="tema === 'lista-rapida'" [class.vit__fila--activa]="cantidadDe(p) > 0">
-          <div class="vit__fila-foto"><img *ngIf="p.imagen" [src]="p.imagen" [alt]="p.titulo" loading="lazy" /></div>
+          <div class="vit__fila-foto"><img *ngIf="p.imagen" (error)="$any($event.target).style.visibility='hidden'" [src]="p.imagen" [alt]="p.titulo" loading="lazy" /></div>
           <div class="vit__fila-info">
             <h3 class="vit__nombre">{{ p.titulo }}</h3>
             <span class="vit__precio">{{ p.precioConIva | copMoneda }}</span>
