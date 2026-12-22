@@ -41,8 +41,38 @@
   &__url { font-size: 13px; font-weight: 600; color: var(--ds-ink); word-break: break-all; }
   &__eventos { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0; }
   &__nuevo { margin-top: 8px; }
-  &__tabla { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 12.5px; color: var(--ds-ink);
+  &__tabla { display: block; overflow-x: auto; width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 12.5px; color: var(--ds-ink);
     th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ds-muted); padding: 6px 8px; border-bottom: 1px solid var(--ds-line); }
     td { padding: 7px 8px; border-bottom: 1px solid var(--ds-line); } }
+  &__opttia { padding: 10px 12px; border: 1px solid var(--ds-line); border-radius: 11px; background: var(--ds-surface-2, #f6f4ff); }
   &__mal { color: #d64545; font-weight: 700; }
 }
+
+// Botones y enlaces de las tarjetas (las clases mc__ las usa la pantalla madre, pero sus estilos no llegan aquí).
+.ce .mc__btn {
+  border-radius: 11px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  letter-spacing: normal;
+  text-decoration: none;
+  &:disabled { opacity: 0.55; cursor: default; }
+  &:focus-visible { outline: 3px solid #7c5cff !important; }
+  &--primario { background: #5f3fe0; color: #fff; }
+  &--ghost { background: var(--ds-surface); color: var(--ds-ink); border-color: var(--ds-line); }
+}
+.ce .mc__link {
+  background: none;
+  border: 0;
+  padding: 4px 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #5f3fe0;
+  cursor: pointer;
+  letter-spacing: normal;
+  &:focus-visible { outline: 3px solid #7c5cff !important; }
+  &--peligro { color: #d64545; }
+}
+.ce .mc__aviso { background: var(--ds-err-soft); border-radius: 14px; padding: 10px 14px; font-size: 12.5px; color: #b02a2a; }

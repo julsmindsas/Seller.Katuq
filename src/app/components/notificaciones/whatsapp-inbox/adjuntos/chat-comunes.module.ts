@@ -1,5 +1,6 @@
 import { NgModule } from "@angular/core";
 import { CommonModule } from "@angular/common";
+import { FormsModule } from "@angular/forms";
 import { TranslateModule } from "@ngx-translate/core";
 import { PickerModule } from "@ctrl/ngx-emoji-mart";
 
@@ -15,7 +16,7 @@ import { WaCamaraComponent } from "./wa-camara/wa-camara.component";
  */
 @NgModule({
   declarations: [WaEmojisComponent, WaCatalogosComponent, WaGaleriaComponent, WaCamaraComponent],
-  imports: [CommonModule, TranslateModule, PickerModule],
+  imports: [CommonModule, FormsModule, TranslateModule, PickerModule],
   exports: [WaEmojisComponent, WaCatalogosComponent, WaGaleriaComponent, WaCamaraComponent],
 })
 export class ChatComunesModule {}
