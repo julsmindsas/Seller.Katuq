@@ -1,8 +1,89 @@
 {
-  "version": "2026.12.22.13 - 22 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-22T19:28:40.946Z",
-  "notas": [],
+  "version": "2026.12.22.14 - 22 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-22T21:22:12.570Z",
+  "notas": [
+    {
+      "fecha": "2026-12-22T20:38:26Z",
+      "tipo": "CORRIGE",
+      "texto": "Al activar un producto que estaba en borrador en Shopify, ahora sí vuelve a salir en tu tienda si tiene existencias.",
+      "modulos": [
+        "productos"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T20:38:26Z",
+      "tipo": "MEJORA",
+      "texto": "Las descripciones ahora llegan a tu tienda de Shopify con su formato: párrafos, listas y tablas, sin borrar lo que hayas cambiado allá.",
+      "modulos": [
+        "productos"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T20:38:26Z",
+      "tipo": "CORRIGE",
+      "texto": "El Excel de productos ahora trae las existencias reales de tus bodegas.",
+      "modulos": [
+        "productos"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T20:38:26Z",
+      "tipo": "CORRIGE",
+      "texto": "En los reportes, las existencias de un producto ahora salen del inventario de tus bodegas.",
+      "modulos": [
+        "reporteria"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T20:38:26Z",
+      "tipo": "MEJORA",
+      "texto": "Cuando le asignas a un cliente el precio de mayorista o de modelo, su precio en Shopify cambia al guardar, sin esperar una hora.",
+      "modulos": [
+        "ventas/clienteslista"
+      ]
+    }
+  ],
   "recientes": [
+    {
+      "fecha": "2026-12-22T20:38:26Z",
+      "tipo": "CORRIGE",
+      "texto": "Al activar un producto que estaba en borrador en Shopify, ahora sí vuelve a salir en tu tienda si tiene existencias.",
+      "modulos": [
+        "productos"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T20:38:26Z",
+      "tipo": "MEJORA",
+      "texto": "Las descripciones ahora llegan a tu tienda de Shopify con su formato: párrafos, listas y tablas, sin borrar lo que hayas cambiado allá.",
+      "modulos": [
+        "productos"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T20:38:26Z",
+      "tipo": "CORRIGE",
+      "texto": "El Excel de productos ahora trae las existencias reales de tus bodegas.",
+      "modulos": [
+        "productos"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T20:38:26Z",
+      "tipo": "CORRIGE",
+      "texto": "En los reportes, las existencias de un producto ahora salen del inventario de tus bodegas.",
+      "modulos": [
+        "reporteria"
+      ]
+    },
+    {
+      "fecha": "2026-12-22T20:38:26Z",
+      "tipo": "MEJORA",
+      "texto": "Cuando le asignas a un cliente el precio de mayorista o de modelo, su precio en Shopify cambia al guardar, sin esperar una hora.",
+      "modulos": [
+        "ventas/clienteslista"
+      ]
+    },
     {
       "fecha": "2026-12-22T17:15:08Z",
       "tipo": "NUEVO",
@@ -456,48 +537,8 @@
       "modulos": [
         "cotizaciones/catalogos"
       ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "Ahora puedes vender por empaques (de 6 en 6, por ejemplo) y con cantidad mínima: el contador del catálogo respeta esas reglas y el precio por volumen se actualiza al instante. Se configura en la pestaña Catálogo del producto.",
-      "modulos": [
-        "cotizaciones/catalogos"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "Tu cliente puede subir el comprobante de su transferencia desde su pedido, y tú lo abres con «Ver comprobante» en Pedidos recibidos.",
-      "modulos": [
-        "cotizaciones/catalogos"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "Cada producto del catálogo por link tiene un botón Compartir que lo envía por WhatsApp con su propia foto, nombre y precio.",
-      "modulos": [
-        "cotizaciones/catalogos"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "El menú del Catálogo por link muestra cuántos pedidos están esperando tu pre-aprobación, y en Pedidos recibidos puedes facturar un pedido pre-aprobado con un clic.",
-      "modulos": [
-        "cotizaciones/catalogos"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "En un catálogo por link puedes ver sus pedidos, elegir un cliente de tu CRM como destinatario, excluir productos, copiar un link para cada comercial y enviar el catálogo a varios clientes. Los envíos masivos aún se prueban en modo simulado.",
-      "modulos": [
-        "cotizaciones/catalogos"
-      ]
     }
   ],
-  "commit": "71b8855833ea26e25f6b27e2685c9db4dadb3bdb",
+  "commit": "51f9fd6c72ea86637b1a740620da80f205ed7ede",
   "cambiosSinCommit": 0
 }
