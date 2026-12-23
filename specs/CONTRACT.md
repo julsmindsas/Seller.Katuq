@@ -16213,3 +16213,14 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **Los tickets siguen abiertos:** estos arreglos no completan ninguno.
 - **PUBLICADO el 23-dic** con el sí de Daniel: backend `c84f0f6f` y Seller 2026.12.23.4.
 - **Siguiente D libre:** D-884.
+
+### 2026-12-23 — D-884: vigilante de los procesos automáticos y corrección sola de la tienda (Daniel con Claude)
+
+- **Pedido de Daniel:** cómo asegurar que OH MY STORE no falle y viva sincronizada. Aprobó construir el vigilante, la corrección automática y las fotos nocturnas de DistriSex.
+- **Vigilante (`services/flows/vigilante.js`):** cada 15 minutos revisa los procesos con horario o sondeo de todas las empresas. Escribe a los líderes de soporte si uno no corrió, viene fallando, se quedó colgado, el proveedor corta la lectura o quedó sin horario. Avisa una vez, recuerda cada 24 horas y avisa cuando se recupera. Corre fuera del motor de flujos. No detecta una caída del servidor completo.
+- **Turno perdido por un reinicio:** la recuperación no entendía horarios como `15 3 * * *` y el turno de la noche se perdía hasta el otro día. Ahora se recupera.
+- **Corrección sola:** `shopify-catalog-check` con `corregir` reenvía existencias y visibilidad que no coinciden, cada hora. Con más de 60 productos a la vez se frena y avisa al equipo. Lo que la tienda no deja corregir se reintenta al día siguiente. Precios, textos y fotos siguen siendo del comercio. El aviso al comercio sigue siendo uno al día.
+- **Fotos de DistriSex:** `distrisex-catalog-to-product` con `completarFotos` agrega al final las que falten. No toca productos con fotos del comercio, no devuelve una que quitó y compara la imagen, porque el proveedor repite la misma foto con otro nombre.
+- **Lectura a medias de DistriSex:** si de una lectura a otra desaparece más del 20 % de los productos con existencia, la corrida falla sin tocar nada. Antes los dejaba en cero.
+- **Comprobado:** pruebas de flujos, Shopify y DistriSex; en lectura contra producción, el vigilante no habría dado falsas alarmas en tres días, la corrección tocaría 2 productos y las fotos nuevas serían 2 en 1 producto.
+- **Siguiente D libre:** D-885.

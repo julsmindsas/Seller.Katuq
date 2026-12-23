@@ -5374,6 +5374,7 @@
   "integrations.diferencias.enKatuq": "En Katuq",
   "integrations.diferencias.enTienda": "En la tienda",
   "integrations.diferencias.sinResultados": "No hay productos con ese filtro.",
+  "integrations.diferencias.corrigeSolo": "Katuq corrige solo, cada hora, las cantidades y los productos mal mostrados. Hoy: {{n}}.",
   "integrations.diferencias.todoBien": "Todo coincide con tu tienda.",
   "integrations.diferencias.avisarDesde": "Avisarme en la campana cuando pasen de",
   "integrations.diferencias.avisoGuardado": "Aviso guardado",

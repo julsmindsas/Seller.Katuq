@@ -6,6 +6,7 @@
         <ng-container *ngIf="datos?.fecha; else sinFecha">{{ 'integrations.diferencias.revisado' | translate:{ fecha: (datos.fecha | date:'short') } }}</ng-container>
         <ng-template #sinFecha>{{ 'integrations.diferencias.explicacion' | translate }}</ng-template>
       </p>
+      <p class="dif__sub" *ngIf="datos?.correccion">{{ 'integrations.diferencias.corrigeSolo' | translate:{ n: datos.correccion.hoy } }}</p>
     </div>
     <div class="dif__acciones">
       <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="lista.length" (click)="excel()"><i class="pi pi-file-excel"></i> {{ 'integrations.diferencias.excel' | translate }}</button>

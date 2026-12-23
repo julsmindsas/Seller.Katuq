@@ -5374,6 +5374,7 @@
     "integrations.diferencias.enKatuq": "In Katuq",
     "integrations.diferencias.enTienda": "Im Shop",
     "integrations.diferencias.sinResultados": "Keine Produkte für diesen Filter.",
+    "integrations.diferencias.corrigeSolo": "Katuq korrigiert jede Stunde selbst Mengen und falsch angezeigte Produkte. Heute: {{n}}.",
     "integrations.diferencias.todoBien": "Alles stimmt mit deinem Shop überein.",
     "integrations.diferencias.avisarDesde": "Benachrichtigen, wenn es mehr sind als",
     "integrations.diferencias.avisoGuardado": "Benachrichtigung gespeichert",

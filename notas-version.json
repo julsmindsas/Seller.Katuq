@@ -534,5 +534,6 @@
   {"fecha": "2026-12-23T16:12:29Z", "tipo": "CORRIGE", "modulos": ["integrations"], "texto": "El panel de Shopify ya no dice «Desconectado» cuando tu tienda sí está conectada, y muestra cada producto, existencia y pedido que se envía o se recibe."},
   {"fecha": "2026-12-23T17:25:00Z", "tipo": "CORRIGE", "modulos": ["ventas"], "texto": "Un pedido al que le corriges el precio ya muestra el precio nuevo en el detalle, el PDF, la comanda y la orden de venta."},
   {"fecha": "2026-12-23T17:25:00Z", "tipo": "NUEVO", "modulos": ["facturacion-electronica"], "texto": "Ahora puedes registrar la resolución del tiquete POS y la del documento soporte en Facturación › Habilitación."},
-  {"fecha": "2026-12-23T17:25:00Z", "tipo": "CORRIGE", "modulos": ["ventas/ruta-tat"], "texto": "En Mi ruta, cada visita usa ahora el tipo de venta y las reglas de su ruta, y no los generales de la empresa."}
+  {"fecha": "2026-12-23T17:25:00Z", "tipo": "CORRIGE", "modulos": ["ventas/ruta-tat"], "texto": "En Mi ruta, cada visita usa ahora el tipo de venta y las reglas de su ruta, y no los generales de la empresa."},
+  {"fecha": "2026-12-23T17:29:00Z", "tipo": "MEJORA", "modulos": ["integrations"], "texto": "Katuq puede corregir solo, cada hora, las cantidades y los productos que no coinciden entre tu catálogo y tu tienda de Shopify."}
 ]

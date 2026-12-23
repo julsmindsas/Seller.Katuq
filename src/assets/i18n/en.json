@@ -5554,6 +5554,7 @@
   "integrations.diferencias.enKatuq": "In Katuq",
   "integrations.diferencias.enTienda": "In the store",
   "integrations.diferencias.sinResultados": "No products match that filter.",
+  "integrations.diferencias.corrigeSolo": "Every hour Katuq fixes quantities and wrongly shown products on its own. Today: {{n}}.",
   "integrations.diferencias.todoBien": "Everything matches your store.",
   "integrations.diferencias.avisarDesde": "Notify me when there are more than",
   "integrations.diferencias.avisoGuardado": "Alert saved",
