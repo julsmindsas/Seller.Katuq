@@ -16223,4 +16223,5 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **Fotos de DistriSex:** `distrisex-catalog-to-product` con `completarFotos` agrega al final las que falten. No toca productos con fotos del comercio, no devuelve una que quitó y compara la imagen, porque el proveedor repite la misma foto con otro nombre.
 - **Lectura a medias de DistriSex:** si de una lectura a otra desaparece más del 20 % de los productos con existencia, la corrida falla sin tocar nada. Antes los dejaba en cero.
 - **Comprobado:** pruebas de flujos, Shopify y DistriSex; en lectura contra producción, el vigilante no habría dado falsas alarmas en tres días, la corrección tocaría 2 productos y las fotos nuevas serían 2 en 1 producto.
+- **Publicado el 23-dic con el sí de Daniel:** backend 55963f1a y Seller 2026.12.23.5. En OH MY STORE quedaron encendidas la corrección cada hora (minuto 35) y las fotos nocturnas de DistriSex, y se apagó `fullpi-orders-status-pull-oms`, que no tenía horario y ya no corría.
 - **Siguiente D libre:** D-885.

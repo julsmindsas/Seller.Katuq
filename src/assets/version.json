@@ -1,33 +1,25 @@
 {
-  "version": "2026.12.23.4 - 23 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-23T21:09:29.373Z",
+  "version": "2026.12.23.5 - 23 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-23T21:11:47.882Z",
   "notas": [
     {
-      "fecha": "2026-12-23T17:25:00Z",
-      "tipo": "CORRIGE",
-      "texto": "Un pedido al que le corriges el precio ya muestra el precio nuevo en el detalle, el PDF, la comanda y la orden de venta.",
+      "fecha": "2026-12-23T21:11:45Z",
+      "tipo": "MEJORA",
+      "texto": "Katuq puede corregir solo, cada hora, las cantidades y los productos que no coinciden entre tu catálogo y tu tienda de Shopify.",
       "modulos": [
-        "ventas"
-      ]
-    },
-    {
-      "fecha": "2026-12-23T17:25:00Z",
-      "tipo": "NUEVO",
-      "texto": "Ahora puedes registrar la resolución del tiquete POS y la del documento soporte en Facturación › Habilitación.",
-      "modulos": [
-        "facturacion-electronica"
-      ]
-    },
-    {
-      "fecha": "2026-12-23T17:25:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En Mi ruta, cada visita usa ahora el tipo de venta y las reglas de su ruta, y no los generales de la empresa.",
-      "modulos": [
-        "ventas/ruta-tat"
+        "integrations"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-23T21:11:45Z",
+      "tipo": "MEJORA",
+      "texto": "Katuq puede corregir solo, cada hora, las cantidades y los productos que no coinciden entre tu catálogo y tu tienda de Shopify.",
+      "modulos": [
+        "integrations"
+      ]
+    },
     {
       "fecha": "2026-12-23T17:25:00Z",
       "tipo": "CORRIGE",
@@ -510,16 +502,8 @@
         "productos",
         "categorias"
       ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "En Pedidos ves de dónde llegó cada pedido de catálogo: CATÁLOGO WEB o CATÁLOGO LINK, en la lista y en el detalle, y en tus reportes puedes agrupar y filtrar por Fuente.",
-      "modulos": [
-        "ventas"
-      ]
     }
   ],
-  "commit": "53d47420ba5bb54ac07cbbf20e20eff2369f2b29",
+  "commit": "549ac19e8467fec453fdbd34375c37e6f11868ed",
   "cambiosSinCommit": 0
 }
