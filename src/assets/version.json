@@ -1,14 +1,41 @@
 {
-  "version": "2026.12.23.2 - 23 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-23T14:58:27.186Z",
+  "version": "2026.12.23.3 - 23 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-23T16:12:58.027Z",
   "notas": [
     {
-      "fecha": "2026-12-23T14:55:35Z",
-      "tipo": "MEJORA",
-      "texto": "El menú carga más liviano, para que Katuq responda más rápido en las horas de más movimiento."
+      "fecha": "2026-12-23T16:12:29Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora puedes ver en Integraciones › Shopify qué productos no coinciden con tu tienda, corregir sus existencias con un botón, descargar la lista en Excel y recibir un aviso cuando haya muchas diferencias.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-23T16:12:29Z",
+      "tipo": "CORRIGE",
+      "texto": "El panel de Shopify ya no dice «Desconectado» cuando tu tienda sí está conectada, y muestra cada producto, existencia y pedido que se envía o se recibe.",
+      "modulos": [
+        "integrations"
+      ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-23T16:12:29Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora puedes ver en Integraciones › Shopify qué productos no coinciden con tu tienda, corregir sus existencias con un botón, descargar la lista en Excel y recibir un aviso cuando haya muchas diferencias.",
+      "modulos": [
+        "integrations"
+      ]
+    },
+    {
+      "fecha": "2026-12-23T16:12:29Z",
+      "tipo": "CORRIGE",
+      "texto": "El panel de Shopify ya no dice «Desconectado» cuando tu tienda sí está conectada, y muestra cada producto, existencia y pedido que se envía o se recibe.",
+      "modulos": [
+        "integrations"
+      ]
+    },
     {
       "fecha": "2026-12-23T14:55:35Z",
       "tipo": "MEJORA",
@@ -483,24 +510,8 @@
       "modulos": [
         "sitios"
       ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "Nueva landing «Mayoristas»: el negocio deja su NIT; si ya es mayorista ve su lista de precios y pide una cotización, y si es nuevo queda en Leads de landing para que lo revises.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "Tus clientes pueden pedirte que les avises cuando vuelva un producto agotado de tu catálogo por link, y se les avisa solos cuando llegue.",
-      "modulos": [
-        "cotizaciones/catalogos"
-      ]
     }
   ],
-  "commit": "5285fa1ac30610e2e9a83b83b11bef2f9d01356a",
+  "commit": "2f29eed80819ea68b7d3e7142272437c60e20f65",
   "cambiosSinCommit": 0
 }
