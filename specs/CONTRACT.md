@@ -16200,5 +16200,5 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **Se enciende por comercio** con `scripts/encender-conciliacion-tienda.js --empresa`. Compara Katuq con Shopify; del proveedor muestra la última lectura. WooCommerce queda por fuera.
 - **Fotos de OH MY STORE (1770):** terminadas el 23-dic: 955 en la noche y 1.499 en la mañana, sin fallas de la corrida.
 - **Comprobado:** en lectura contra producción, 3.045 productos revisados y 97,2 % al día; pruebas de Shopify y de flujos; build de producción; recorrido a 1440 y 390 px con respuestas simuladas.
-- **Publicado el 23-dic:** backend 1091f9b0 y Seller 2026.12.23.3; revisión diaria encendida solo en OH MY STORE.
+- **Publicado el 23-dic:** backend f8bd9289 y Seller 2026.12.23.3; revisión diaria encendida solo en OH MY STORE y corrida completa por el motor de flujos. La primera publicación (1091f9b0) no declaraba el paso en el catálogo de nodos y el registro lo rechazaba: todo nodo nuevo va en `node-catalog.ts` y `nodeCatalog.json`.
 - **Siguiente D libre:** D-883.
