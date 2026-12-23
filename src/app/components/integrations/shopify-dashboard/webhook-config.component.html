@@ -90,11 +90,6 @@
           </td>
           <td>
             <div class="d-flex gap-1">
-              <button pButton type="button" icon="pi pi-play"
-                class="p-button-text p-button-sm p-button-rounded p-button-info"
-                [loading]="isTesting(webhook.id)"
-                (click)="testWebhook(webhook)"
-                [pTooltip]="'integrations.webhookConfig.probarWebhook' | translate"></button>
               <button pButton type="button" icon="pi pi-trash"
                 class="p-button-text p-button-sm p-button-rounded p-button-danger"
                 [loading]="isUnregistering(webhook.id)"

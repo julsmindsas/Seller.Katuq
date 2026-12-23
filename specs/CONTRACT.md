@@ -16190,3 +16190,14 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **Comparación final:** de unos 3.030 productos activos con existencia no se ven en la tienda 10: 3 con la ficha borrada en Shopify, 1 sin precio en Cereza, 1 archivado y 5 propios de 1 unidad. Ninguno inactivo visible.
 - **Pendiente:** 1768 (Santiago, en su copia) y 1769 (idea, sin empezar). El comercio decide precios de 29 productos bajo costo y las 3 fichas borradas. JCR4178 y JCR4205 necesitan foto nueva: el archivo ya no existe.
 - **Siguiente D libre:** D-882.
+
+### 2026-12-23 — D-882: panel de Shopify con datos reales y comparación diaria con la tienda, tickets 1768 y 1769 (Daniel con Claude)
+
+- **1768:** el panel pedía tres rutas que no existían y mostraba «Desconectado». Ahora muestra la conexión real, los conteos, las bodegas de las que sale cada existencia y la actividad por producto, existencia y pedido. Un fallo de la consulta ya no se muestra como tienda desconectada. Se quitaron los botones «Sync», «Reprocesar» y «probar», que no hacían nada. La causa la encontró Santiago.
+- **1769:** cada mañana (6:30) compara los productos de Katuq con la tienda: publicado, existencias, precio, descripción y fotos. Se ve por proveedor, se descarga en Excel y avisa en la campana si pasa el límite del comercio (`companyConfig.conciliacionTienda.limite`, 20 si no lo cambia).
+- **«Corregir»** reenvía existencias y visibilidad con el mismo paso y los mismos seguros del flujo. Precios, descripciones y fichas borradas solo se informan: las decide el comercio.
+- **Sin banderas ni colecciones nuevas:** el resultado queda en un solo documento de `shopify_push_log`. Un cambio de existencias de los últimos 30 minutos no cuenta como diferencia, porque va en camino.
+- **Se enciende por comercio** con `scripts/encender-conciliacion-tienda.js --empresa`. Compara Katuq con Shopify; del proveedor muestra la última lectura. WooCommerce queda por fuera.
+- **Fotos de OH MY STORE (1770):** terminadas el 23-dic: 955 en la noche y 1.499 en la mañana, sin fallas de la corrida.
+- **Comprobado:** en lectura contra producción, 3.045 productos revisados y 97,2 % al día; pruebas de Shopify y de flujos; build de producción; recorrido a 1440 y 390 px con respuestas simuladas.
+- **Siguiente D libre:** D-883.

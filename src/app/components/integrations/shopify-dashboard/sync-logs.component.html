@@ -81,7 +81,7 @@
           </td>
           <td>
             <span class="text-truncate d-inline-block celda-texto" style="max-width: 300px;">
-              {{ event.description || event.detail || '--' }}
+              {{ describir(event) }}
             </span>
           </td>
           <td>
@@ -146,7 +146,7 @@
 
     <div class="mb-3">
       <label class="small fw-bold text-muted">{{ 'integrations.fieldMapping.descripcion' | translate }}</label>
-      <p class="mb-0">{{ selectedEvent.description || selectedEvent.detail || '--' }}</p>
+      <p class="mb-0">{{ describir(selectedEvent) }}</p>
     </div>
 
     <div *ngIf="selectedEvent.error" class="mb-3">
@@ -155,21 +155,11 @@
         {{ selectedEvent.error }}
       </div>
     </div>
-
-    <div *ngIf="selectedEvent.payload || selectedEvent.data" class="mb-3">
-      <label class="small fw-bold text-muted">{{ 'integrations.syncLogs.datosJson' | translate }}</label>
-      <pre class="json-viewer">{{ formatJson(selectedEvent.payload || selectedEvent.data) }}</pre>
-    </div>
   </div>
 
   <ng-template pTemplate="footer">
     <button pButton type="button" [label]="'comun.cerrar' | translate" icon="pi pi-times"
       class="p-button-text"
       (click)="showDetailDialog = false"></button>
-    <button pButton type="button" [label]="'integrations.syncLogs.reprocesar' | translate" icon="pi pi-refresh"
-      class="p-button-warning"
-      *ngIf="selectedEvent?.status === 'error'"
-      [loading]="reprocessing"
-      (click)="reprocessEvent(selectedEvent)"></button>
   </ng-template>
 </p-dialog>

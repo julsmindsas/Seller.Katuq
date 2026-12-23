@@ -9,10 +9,6 @@
       <p class="cfg-sub">{{ 'integrations.shopifyDashboard.monitoreoYGestionDeLa' | translate }}</p>
     </div>
     <div class="cfg-acciones">
-      <button pButton type="button" [label]="'integrations.shopifyDashboard.verificarConexion' | translate" icon="pi pi-refresh"
-        class="p-button-outlined p-button-sm"
-        [loading]="connectionStatus === 'checking'"
-        (click)="verifyConnection()"></button>
       <button pButton type="button" [label]="'integrations.shopifyDashboard.recargar' | translate" icon="pi pi-sync"
         class="p-button-outlined p-button-secondary p-button-sm"
         [loading]="loading"
@@ -28,16 +24,18 @@
         <div class="card-content text-center">
           <div class="status-icon mb-2" [ngClass]="{
             'status-connected': connectionStatus === 'connected',
-            'status-disconnected': connectionStatus === 'disconnected',
-            'status-checking': connectionStatus === 'checking'
+            'status-disconnected': !sinRespuesta && connectionStatus === 'disconnected',
+            'status-checking': sinRespuesta || connectionStatus === 'checking'
           }">
             <i class="pi" [ngClass]="{
               'pi-check-circle': connectionStatus === 'connected',
               'pi-times-circle': connectionStatus === 'disconnected',
-              'pi-spin pi-spinner': connectionStatus === 'checking'
+              'pi-question-circle': sinRespuesta,
+              'pi-spin pi-spinner': !sinRespuesta && connectionStatus === 'checking'
             }"></i>
           </div>
           <p-tag [value]="getStatusLabel()" [severity]="getStatusSeverity()"></p-tag>
+          <p class="tienda" *ngIf="tienda">{{ tienda }}</p>
           <p class="text-muted mt-2 mb-0 small" *ngIf="lastChecked">
             {{ 'integrations.shopifyDashboard.ultimaVerificacion' | translate:{lastChecked: (lastChecked | date:'short')} }}
           </p>
@@ -82,25 +80,21 @@
     </div>
   </div>
 
-  <!-- Quick Actions + Recent Events -->
+  <!-- Diferencias entre Katuq y la tienda -->
+  <app-diferencias-shopify></app-diferencias-shopify>
+
+  <!-- Accesos + Recent Events -->
   <div class="row">
-    <!-- Quick Actions -->
     <div class="col-12 col-lg-5 mb-4">
-      <p-card [header]="'integrations.shopifyDashboard.accionesRapidas' | translate" styleClass="dashboard-card">
-        <div class="actions-grid">
-          <button pButton type="button" [label]="'integrations.shopifyDashboard.syncProductos' | translate" icon="pi pi-box"
-            class="p-button-outlined action-btn mb-2 w-100"
-            [loading]="isSyncing('products')"
-            (click)="triggerSync('products')"></button>
-          <button pButton type="button" [label]="'integrations.shopifyDashboard.syncInventario' | translate" icon="pi pi-database"
-            class="p-button-outlined action-btn mb-2 w-100"
-            [loading]="isSyncing('inventory')"
-            (click)="triggerSync('inventory')"></button>
-          <button pButton type="button" [label]="'integrations.shopifyDashboard.syncOrdenes' | translate" icon="pi pi-shopping-cart"
-            class="p-button-outlined action-btn mb-2 w-100"
-            [loading]="isSyncing('orders')"
-            (click)="triggerSync('orders')"></button>
-        </div>
+      <p-card [header]="'integrations.shopifyDashboard.deDondeSalen' | translate" styleClass="dashboard-card">
+        <p class="text-muted small" *ngIf="!loading && !bodegas.length">{{ 'integrations.shopifyDashboard.sinPublicacion' | translate }}</p>
+        <ng-container *ngIf="bodegas.length">
+          <p class="text-muted small">{{ 'integrations.shopifyDashboard.reglaBodegas' | translate }}</p>
+          <div class="regla" *ngFor="let b of bodegas">
+            <strong>{{ nombreProveedor(b.proveedor) }}</strong>
+            <small>{{ b.bodegas.length ? b.bodegas.join(', ') : ('integrations.shopifyDashboard.todasLasBodegas' | translate) }}</small>
+          </div>
+        </ng-container>
         <hr>
         <div class="nav-links">
           <button pButton type="button" [label]="'integrations.shopifyDashboard.verLogsDeSync' | translate" icon="pi pi-list"
@@ -143,12 +137,10 @@
             <div class="event-item">
               <div class="d-flex justify-content-between align-items-start">
                 <div>
-                  <strong>{{ event.description || event.type }}</strong>
-                  <p class="text-muted small mb-0">
-                    {{ event.detail || '' }}
-                  </p>
+                  <strong>{{ describir(event) }}</strong>
+                  <p class="text-muted small mb-0" *ngIf="event.error">{{ event.error }}</p>
                 </div>
-                <p-tag [value]="event.status === 'success' ? 'OK' : 'Error'"
+                <p-tag [value]="(event.status === 'success' ? 'integrations.eventoShopify.listo' : 'comun.error') | translate"
                   [severity]="event.status === 'success' ? 'success' : 'danger'"
                   class="ms-2"></p-tag>
               </div>

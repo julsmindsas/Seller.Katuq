@@ -26,7 +26,6 @@ export class WebhookConfigComponent implements OnInit, OnDestroy {
   loading = true;
   registering = false;
   unregisteringId: string | null = null;
-  testingId: string | null = null;
 
   private destroy$ = new Subject<void>();
 
@@ -144,33 +143,6 @@ export class WebhookConfigComponent implements OnInit, OnDestroy {
     });
   }
 
-  testWebhook(webhook: ShopifyWebhook): void {
-    this.testingId = webhook.id;
-    // Use trigger sync to simulate a webhook event
-    const resource = this.getResourceFromTopic(webhook.topic);
-    this.integrationsService.triggerShopifySync(resource)
-      .pipe(
-        takeUntil(this.destroy$),
-        finalize(() => { this.testingId = null; })
-      )
-      .subscribe({
-        next: () => {
-          this.messageService.add({
-            severity: 'info',
-            summary: this.translate.instant('integrations.webhookConfig.pruebaEnviada'),
-            detail: this.translate.instant('integrations.webhookConfig.seEnvioEventoPrueba', { topic: webhook.topic })
-          });
-        },
-        error: () => {
-          this.messageService.add({
-            severity: 'error',
-            summary: this.translate.instant('comun.error'),
-            detail: this.translate.instant('integrations.webhookConfig.noSePudoEnviarEl')
-          });
-        }
-      });
-  }
-
   getTopicLabel(topic: string): string {
     const labels: { [key: string]: string } = {
       'products/create': 'Producto creado',
@@ -211,16 +183,5 @@ export class WebhookConfigComponent implements OnInit, OnDestroy {
 
   isUnregistering(id: string): boolean {
     return this.unregisteringId === id;
-  }
-
-  isTesting(id: string): boolean {
-    return this.testingId === id;
-  }
-
-  private getResourceFromTopic(topic: string): string {
-    if (topic.startsWith('products/')) return 'products';
-    if (topic.startsWith('orders/')) return 'orders';
-    if (topic.startsWith('inventory')) return 'inventory';
-    return 'products';
   }
 }

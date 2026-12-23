@@ -1476,16 +1476,21 @@ export class IntegrationsService {
     );
   }
 
-  /**
-   * Disparar sincronización manual de Shopify
-   */
-  triggerShopifySync(resource: string): Observable<any> {
-    const companyId = this.getCurrentCompanyId();
-    return this.http.post<any>(
-      `${environment.urlApi}/v1/shopify/sync/trigger`,
-      { companyId, resource },
-      { headers: this.getApiHeaders() }
-    );
+  /** Diferencias entre Katuq y la tienda de Shopify (ticket 1769). */
+  private urlDiferencias(accion = ''): string {
+    return `${environment.urlApi}/v1/shopify/conciliacion/${encodeURIComponent(this.getCurrentCompanyId())}${accion}`;
+  }
+  getDiferenciasShopify(): Observable<any> {
+    return this.http.get<any>(this.urlDiferencias(), { headers: this.getApiHeaders() });
+  }
+  revisarDiferenciasShopify(): Observable<any> {
+    return this.http.post<any>(this.urlDiferencias('/revisar'), {}, { headers: this.getApiHeaders() });
+  }
+  corregirDiferenciasShopify(productos: string[]): Observable<any> {
+    return this.http.post<any>(this.urlDiferencias('/corregir'), { productos }, { headers: this.getApiHeaders() });
+  }
+  guardarLimiteDiferenciasShopify(limite: number): Observable<any> {
+    return this.http.put<any>(this.urlDiferencias('/limite'), { limite }, { headers: this.getApiHeaders() });
   }
 
   /**

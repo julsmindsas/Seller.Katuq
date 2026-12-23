@@ -529,5 +529,7 @@
   {"fecha": "2026-12-22T20:38:26Z", "tipo": "CORRIGE", "modulos": ["productos"], "texto": "El Excel de productos ahora trae las existencias reales de tus bodegas."},
   {"fecha": "2026-12-22T20:38:26Z", "tipo": "CORRIGE", "modulos": ["reporteria"], "texto": "En los reportes, las existencias de un producto ahora salen del inventario de tus bodegas."},
   {"fecha": "2026-12-22T20:38:26Z", "tipo": "MEJORA", "modulos": ["ventas/clienteslista"], "texto": "Cuando le asignas a un cliente el precio de mayorista o de modelo, su precio en Shopify cambia al guardar, sin esperar una hora."},
-  {"fecha": "2026-12-23T14:55:35Z", "tipo": "MEJORA", "texto": "El menú carga más liviano, para que Katuq responda más rápido en las horas de más movimiento."}
+  {"fecha": "2026-12-23T14:55:35Z", "tipo": "MEJORA", "texto": "El menú carga más liviano, para que Katuq responda más rápido en las horas de más movimiento."},
+  {"fecha": "2026-12-23T16:12:29Z", "tipo": "NUEVO", "modulos": ["integrations"], "texto": "Ahora puedes ver en Integraciones › Shopify qué productos no coinciden con tu tienda, corregir sus existencias con un botón, descargar la lista en Excel y recibir un aviso cuando haya muchas diferencias."},
+  {"fecha": "2026-12-23T16:12:29Z", "tipo": "CORRIGE", "modulos": ["integrations"], "texto": "El panel de Shopify ya no dice «Desconectado» cuando tu tienda sí está conectada, y muestra cada producto, existencia y pedido que se envía o se recibe."}
 ]

@@ -3,6 +3,7 @@ import { MessageService, LazyLoadEvent } from 'primeng/api';
 import { Subject } from 'rxjs';
 import { takeUntil, finalize } from 'rxjs/operators';
 import { IntegrationsService } from '../integrations.service';
+import { describirEvento } from './evento-shopify';
 
 import { TranslateService } from '@ngx-translate/core';
 @Component({
@@ -17,7 +18,6 @@ export class SyncLogsComponent implements OnInit, OnDestroy {
   loading = true;
   selectedEvent: any = null;
   showDetailDialog = false;
-  reprocessing = false;
 
   // Filters
   typeFilter = '';
@@ -38,8 +38,7 @@ export class SyncLogsComponent implements OnInit, OnDestroy {
   statusOptions = [
     { label: 'Todos', value: '' },
     { label: 'Exitoso', value: 'success' },
-    { label: 'Error', value: 'error' },
-    { label: 'Pendiente', value: 'pending' }
+    { label: 'Error', value: 'error' }
   ];
 
   private destroy$ = new Subject<void>();
@@ -77,7 +76,12 @@ export class SyncLogsComponent implements OnInit, OnDestroy {
     if (this.statusFilter) filters.status = this.statusFilter;
     if (this.dateRange && this.dateRange.length === 2) {
       if (this.dateRange[0]) filters.dateFrom = this.dateRange[0].toISOString();
-      if (this.dateRange[1]) filters.dateTo = this.dateRange[1].toISOString();
+      if (this.dateRange[1]) {
+        // El rango incluye el último día completo.
+        const fin = new Date(this.dateRange[1]);
+        fin.setHours(23, 59, 59, 999);
+        filters.dateTo = fin.toISOString();
+      }
     }
 
     this.integrationsService.getShopifySyncLogs(filters)
@@ -125,35 +129,7 @@ export class SyncLogsComponent implements OnInit, OnDestroy {
     this.showDetailDialog = true;
   }
 
-  reprocessEvent(event: any): void {
-    this.reprocessing = true;
-    const resource = event.type === 'product' ? 'products' :
-                     event.type === 'order' ? 'orders' : 'inventory';
-
-    this.integrationsService.triggerShopifySync(resource)
-      .pipe(
-        takeUntil(this.destroy$),
-        finalize(() => { this.reprocessing = false; })
-      )
-      .subscribe({
-        next: () => {
-          this.messageService.add({
-            severity: 'success',
-            summary: this.translate.instant('integrations.syncLogs.reprocesamientoIniciado'),
-            detail: this.translate.instant('integrations.syncLogs.seInicioElReprocesamientoDel')
-          });
-          this.showDetailDialog = false;
-          setTimeout(() => this.loadLogs(), 2000);
-        },
-        error: () => {
-          this.messageService.add({
-            severity: 'error',
-            summary: this.translate.instant('comun.error'),
-            detail: this.translate.instant('integrations.syncLogs.noSePudoReprocesarEl')
-          });
-        }
-      });
-  }
+  describir(evento: any): string { return describirEvento(evento, this.translate); }
 
   getStatusSeverity(status: string): string {
     switch (status) {
@@ -188,14 +164,6 @@ export class SyncLogsComponent implements OnInit, OnDestroy {
       case 'order': return 'pi pi-shopping-cart';
       case 'inventory': return 'pi pi-database';
       default: return 'pi pi-sync';
-    }
-  }
-
-  formatJson(obj: any): string {
-    try {
-      return JSON.stringify(obj, null, 2);
-    } catch {
-      return String(obj);
     }
   }
 }

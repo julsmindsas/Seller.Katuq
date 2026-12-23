@@ -4,6 +4,7 @@ import { MessageService } from 'primeng/api';
 import { Subject } from 'rxjs';
 import { takeUntil, finalize } from 'rxjs/operators';
 import { IntegrationsService } from '../integrations.service';
+import { describirEvento } from './evento-shopify';
 
 import { TranslateService } from '@ngx-translate/core';
 @Component({
@@ -18,12 +19,14 @@ export class ShopifyDashboardComponent implements OnInit, OnDestroy {
   syncMetrics = {
     products: 0,
     orders: 0,
-    inventory: 0,
     lastSync: null as Date | null
   };
+  tienda = '';
+  bodegas: { proveedor: string; bodegas: string[] }[] = [];
+  /** El servidor no respondió: no se sabe si la tienda está conectada. */
+  sinRespuesta = false;
   recentEvents: any[] = [];
   loading = true;
-  syncingResource: string | null = null;
 
   private destroy$ = new Subject<void>();
 
@@ -45,6 +48,7 @@ export class ShopifyDashboardComponent implements OnInit, OnDestroy {
 
   loadDashboardData(): void {
     this.loading = true;
+    this.sinRespuesta = false;
     this.connectionStatus = 'checking';
 
     this.integrationsService.getShopifySyncStatus()
@@ -61,73 +65,22 @@ export class ShopifyDashboardComponent implements OnInit, OnDestroy {
             this.syncMetrics = {
               products: data.metrics?.products || 0,
               orders: data.metrics?.orders || 0,
-              inventory: data.metrics?.inventory || 0,
               lastSync: data.metrics?.lastSync ? new Date(data.metrics.lastSync) : null
             };
+            this.tienda = data.shop || '';
+            this.bodegas = data.bodegas || [];
             this.recentEvents = (data.recentEvents || []).slice(0, 5);
           } else {
             this.connectionStatus = 'disconnected';
           }
         },
         error: () => {
-          this.connectionStatus = 'disconnected';
-          this.lastChecked = new Date();
+          // Un fallo de la consulta no es una tienda desconectada (ticket 1768).
+          this.sinRespuesta = true;
           this.messageService.add({
             severity: 'error',
             summary: this.translate.instant('comun.error'),
             detail: this.translate.instant('integrations.shopifyDashboard.noSePudoCargarEl')
-          });
-        }
-      });
-  }
-
-  triggerSync(resource: string): void {
-    this.syncingResource = resource;
-    this.integrationsService.triggerShopifySync(resource)
-      .pipe(
-        takeUntil(this.destroy$),
-        finalize(() => { this.syncingResource = null; })
-      )
-      .subscribe({
-        next: (response) => {
-          this.messageService.add({
-            severity: 'success',
-            summary: this.translate.instant('integrations.shopifyDashboard.sincronizacionIniciada'),
-            detail: this.translate.instant('integrations.shopifyDashboard.seInicioSincronizacionDe', { recurso: this.getResourceLabel(resource) })
-          });
-          setTimeout(() => this.loadDashboardData(), 3000);
-        },
-        error: (err) => {
-          this.messageService.add({
-            severity: 'error',
-            summary: this.translate.instant('comun.error'),
-            detail: err?.error?.message || this.translate.instant('integrations.shopifyDashboard.errorAlIniciarSincronizacion')
-          });
-        }
-      });
-  }
-
-  verifyConnection(): void {
-    this.connectionStatus = 'checking';
-    this.integrationsService.testIntegration('shopify', {})
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (result) => {
-          this.connectionStatus = result.success ? 'connected' : 'disconnected';
-          this.lastChecked = new Date();
-          this.messageService.add({
-            severity: result.success ? 'success' : 'warn',
-            summary: result.success ? this.translate.instant('integrations.integrationsList.conectado2') : this.translate.instant('integrations.shopifyDashboard.sinConexion'),
-            detail: result.message
-          });
-        },
-        error: () => {
-          this.connectionStatus = 'disconnected';
-          this.lastChecked = new Date();
-          this.messageService.add({
-            severity: 'error',
-            summary: this.translate.instant('comun.error'),
-            detail: this.translate.instant('integrations.shopifyDashboard.noSePudoVerificarLa')
           });
         }
       });
@@ -138,27 +91,19 @@ export class ShopifyDashboardComponent implements OnInit, OnDestroy {
   }
 
   getStatusSeverity(): string {
-    switch (this.connectionStatus) {
-      case 'connected': return 'success';
-      case 'disconnected': return 'danger';
-      case 'checking': return 'info';
-      default: return 'info';
-    }
+    if (this.sinRespuesta) return 'warning';
+    return this.connectionStatus === 'connected' ? 'success' : this.connectionStatus === 'disconnected' ? 'danger' : 'info';
   }
 
   getStatusLabel(): string {
-    switch (this.connectionStatus) {
-      case 'connected': return 'Conectado';
-      case 'disconnected': return 'Desconectado';
-      case 'checking': return 'Verificando...';
-      default: return 'Desconocido';
-    }
+    const estado = this.sinRespuesta ? 'sinRespuesta' : this.connectionStatus === 'connected' ? 'conectado' : this.connectionStatus === 'disconnected' ? 'desconectado' : 'verificando';
+    return this.translate.instant('integrations.shopifyDashboard.' + estado);
   }
 
-  getEventSeverity(event: any): string {
-    if (event.status === 'success') return 'success';
-    if (event.status === 'error') return 'danger';
-    return 'info';
+  describir(evento: any): string { return describirEvento(evento, this.translate); }
+
+  nombreProveedor(p: string): string {
+    return this.translate.instant('integrations.diferencias.proveedores.' + p);
   }
 
   getEventIcon(event: any): string {
@@ -168,18 +113,5 @@ export class ShopifyDashboardComponent implements OnInit, OnDestroy {
       case 'inventory': return 'pi pi-database';
       default: return 'pi pi-sync';
     }
-  }
-
-  getResourceLabel(resource: string): string {
-    switch (resource) {
-      case 'products': return 'Productos';
-      case 'inventory': return 'Inventario';
-      case 'orders': return 'Ordenes';
-      default: return resource;
-    }
-  }
-
-  isSyncing(resource: string): boolean {
-    return this.syncingResource === resource;
   }
 }

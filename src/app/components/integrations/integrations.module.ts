@@ -40,6 +40,7 @@ import { SiigoMappingComponent } from './siigo-config/siigo-mapping/siigo-mappin
 
 // Shopify Dashboard Components
 import { ShopifyDashboardComponent } from './shopify-dashboard/shopify-dashboard.component';
+import { DiferenciasShopifyComponent } from './shopify-dashboard/diferencias-shopify.component';
 import { SyncLogsComponent } from './shopify-dashboard/sync-logs.component';
 import { FieldMappingComponent } from './shopify-dashboard/field-mapping.component';
 import { WebhookConfigComponent } from './shopify-dashboard/webhook-config.component';
@@ -131,6 +132,7 @@ const routes: Routes = [
     SiigoConfigComponent,
     SiigoMappingComponent,
     ShopifyDashboardComponent,
+    DiferenciasShopifyComponent,
     SyncLogsComponent,
     FieldMappingComponent,
     WebhookConfigComponent,

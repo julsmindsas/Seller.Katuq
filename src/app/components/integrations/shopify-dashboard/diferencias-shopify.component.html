@@ -1,0 +1,80 @@
+<section class="cfg-card dif">
+  <div class="dif__cabeza">
+    <div>
+      <h2 class="dif__titulo">{{ 'integrations.diferencias.titulo' | translate }}</h2>
+      <p class="dif__sub">
+        <ng-container *ngIf="datos?.fecha; else sinFecha">{{ 'integrations.diferencias.revisado' | translate:{ fecha: (datos.fecha | date:'short') } }}</ng-container>
+        <ng-template #sinFecha>{{ 'integrations.diferencias.explicacion' | translate }}</ng-template>
+      </p>
+    </div>
+    <div class="dif__acciones">
+      <button type="button" class="cfg-btn cfg-btn--sec" *ngIf="lista.length" (click)="excel()"><i class="pi pi-file-excel"></i> {{ 'integrations.diferencias.excel' | translate }}</button>
+      <button type="button" class="cfg-btn cfg-btn--sec" [disabled]="revisando || corrigiendo || cargando" (click)="revisar()">
+        <i class="pi" [ngClass]="revisando ? 'pi-spin pi-spinner' : 'pi-refresh'"></i> {{ (revisando ? 'integrations.diferencias.revisando' : 'integrations.diferencias.revisarAhora') | translate }}
+      </button>
+      <button type="button" class="cfg-btn" *ngIf="porCorregir.length || corrigiendo" [disabled]="corrigiendo || revisando" (click)="corregir(porCorregir)">
+        <i class="pi" [ngClass]="corrigiendo ? 'pi-spin pi-spinner' : 'pi-check'"></i>
+        {{ corrigiendo ? ('integrations.diferencias.corrigiendo' | translate:{ n: avance }) : ('integrations.diferencias.corregirN' | translate:{ n: porCorregir.length }) }}
+      </button>
+    </div>
+  </div>
+
+  <p-progressBar *ngIf="cargando" mode="indeterminate" [style]="{ height: '6px' }"></p-progressBar>
+
+  <ng-container *ngIf="datos?.fecha">
+    <div class="dif__resumen">
+      <div class="dif__dato">
+        <span class="dif__numero">{{ datos.porcentajeSano }} %</span>
+        <span class="dif__etiqueta">{{ 'integrations.diferencias.alDia' | translate }}</span>
+        <small>{{ 'integrations.diferencias.deRevisados' | translate:{ n: datos.conDiferencias, total: datos.revisados } }}</small>
+      </div>
+      <button type="button" class="dif__dato dif__dato--boton" *ngFor="let g of datos.proveedores" [class.dif__dato--elegido]="proveedor === g.proveedor"
+        [attr.aria-pressed]="proveedor === g.proveedor" (click)="elegirProveedor(g.proveedor)">
+        <span class="dif__numero">{{ g.porcentajeSano }} %</span>
+        <span class="dif__etiqueta">{{ 'integrations.diferencias.proveedores.' + g.proveedor | translate }}</span>
+        <small>{{ 'integrations.diferencias.deRevisados' | translate:{ n: g.conDiferencias, total: g.revisados } }}</small>
+        <small *ngIf="g.ultimaLectura">{{ 'integrations.diferencias.leido' | translate:{ fecha: (g.ultimaLectura | date:'short') } }}</small>
+      </button>
+    </div>
+
+    <div class="dif__filtros" *ngIf="tipos.length">
+      <button type="button" class="dif__filtro" *ngFor="let x of tipos" [class.dif__filtro--elegido]="tipo === x.tipo" [attr.aria-pressed]="tipo === x.tipo" (click)="elegirTipo(x.tipo)">
+        {{ 'integrations.diferencias.tipos.' + x.tipo | translate }} · {{ x.cantidad }}
+      </button>
+    </div>
+    <input class="dif__buscar" type="search" *ngIf="tipos.length" [(ngModel)]="texto" (ngModelChange)="filtrar()" [placeholder]="'integrations.diferencias.buscar' | translate"
+      [attr.aria-label]="'integrations.diferencias.buscar' | translate">
+
+    <p-table *ngIf="tipos.length" [value]="lista" [paginator]="lista.length > 10" [rows]="10" styleClass="p-datatable-sm">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>{{ 'integrations.diferencias.producto' | translate }}</th>
+          <th>{{ 'integrations.diferencias.diferencia' | translate }}</th>
+          <th>{{ 'integrations.diferencias.enKatuq' | translate }}</th>
+          <th>{{ 'integrations.diferencias.enTienda' | translate }}</th>
+          <th></th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-x>
+        <tr>
+          <td><strong class="dif__ref">{{ x.referencia }}</strong><small class="dif__nombre">{{ x.titulo }}</small></td>
+          <td>{{ 'integrations.diferencias.tipos.' + x.tipo | translate }}</td>
+          <td>{{ x.tipo === 'precio' ? (x.katuq | number:'1.0-0') : (x.katuq ?? '—') }}</td>
+          <td>{{ x.tipo === 'precio' ? (x.tienda | number:'1.0-0') : (x.tienda ?? '—') }}</td>
+          <td>
+            <button type="button" class="dif__enlace" *ngIf="corregibles.includes(x.tipo); else delComercio" [disabled]="corrigiendo || revisando" (click)="corregir([x.cd])">{{ 'integrations.diferencias.corregir' | translate }}</button>
+            <ng-template #delComercio><small class="dif__nombre">{{ 'integrations.diferencias.que.' + x.tipo | translate }}</small></ng-template>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage"><tr><td colspan="5">{{ 'integrations.diferencias.sinResultados' | translate }}</td></tr></ng-template>
+    </p-table>
+    <p class="dif__sub" *ngIf="!tipos.length">{{ 'integrations.diferencias.todoBien' | translate }}</p>
+
+    <div class="dif__limite">
+      <label for="limite-diferencias">{{ 'integrations.diferencias.avisarDesde' | translate }}</label>
+      <input id="limite-diferencias" type="number" min="0" step="1" [(ngModel)]="limite">
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="guardarLimite()">{{ 'comun.guardar' | translate }}</button>
+    </div>
+  </ng-container>
+</section>

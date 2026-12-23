@@ -1205,6 +1205,9 @@
     "COP"
   ],
   "prefijosDinamicos": [
+    "integrations.eventoShopify.",
+    "integrations.diferencias.",
+    "integrations.shopifyDashboard.",
     "primeng.",
     "prospectManager.prioridades.",
     "soporte.misTickets.plural.",
