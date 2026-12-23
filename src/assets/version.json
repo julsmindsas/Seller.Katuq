@@ -1,25 +1,57 @@
 {
-  "version": "2026.12.23.3 - 23 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-23T16:12:58.027Z",
+  "version": "2026.12.23.4 - 23 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-23T21:09:29.373Z",
   "notas": [
     {
-      "fecha": "2026-12-23T16:12:29Z",
-      "tipo": "NUEVO",
-      "texto": "Ahora puedes ver en Integraciones › Shopify qué productos no coinciden con tu tienda, corregir sus existencias con un botón, descargar la lista en Excel y recibir un aviso cuando haya muchas diferencias.",
+      "fecha": "2026-12-23T17:25:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Un pedido al que le corriges el precio ya muestra el precio nuevo en el detalle, el PDF, la comanda y la orden de venta.",
       "modulos": [
-        "integrations"
+        "ventas"
       ]
     },
     {
-      "fecha": "2026-12-23T16:12:29Z",
-      "tipo": "CORRIGE",
-      "texto": "El panel de Shopify ya no dice «Desconectado» cuando tu tienda sí está conectada, y muestra cada producto, existencia y pedido que se envía o se recibe.",
+      "fecha": "2026-12-23T17:25:00Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora puedes registrar la resolución del tiquete POS y la del documento soporte en Facturación › Habilitación.",
       "modulos": [
-        "integrations"
+        "facturacion-electronica"
+      ]
+    },
+    {
+      "fecha": "2026-12-23T17:25:00Z",
+      "tipo": "CORRIGE",
+      "texto": "En Mi ruta, cada visita usa ahora el tipo de venta y las reglas de su ruta, y no los generales de la empresa.",
+      "modulos": [
+        "ventas/ruta-tat"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-23T17:25:00Z",
+      "tipo": "CORRIGE",
+      "texto": "Un pedido al que le corriges el precio ya muestra el precio nuevo en el detalle, el PDF, la comanda y la orden de venta.",
+      "modulos": [
+        "ventas"
+      ]
+    },
+    {
+      "fecha": "2026-12-23T17:25:00Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora puedes registrar la resolución del tiquete POS y la del documento soporte en Facturación › Habilitación.",
+      "modulos": [
+        "facturacion-electronica"
+      ]
+    },
+    {
+      "fecha": "2026-12-23T17:25:00Z",
+      "tipo": "CORRIGE",
+      "texto": "En Mi ruta, cada visita usa ahora el tipo de venta y las reglas de su ruta, y no los generales de la empresa.",
+      "modulos": [
+        "ventas/ruta-tat"
+      ]
+    },
     {
       "fecha": "2026-12-23T16:12:29Z",
       "tipo": "NUEVO",
@@ -486,32 +518,8 @@
       "modulos": [
         "ventas"
       ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "En tus landings puedes elegir «Colección o temporada»: se arma sola con tus categorías, con fechas de inicio y fin y la calificación real de tus compradores.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "Nueva landing «Pre-lanzamiento»: tus clientes dejan su correo o celular, con su autorización, y les avisamos por correo cuando el producto tenga existencias o llegue la fecha.",
-      "modulos": [
-        "sitios"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "Nueva landing «Reseñas»: muestra las reseñas reales y publicadas de tus compradores, por producto, sin inventar ninguna.",
-      "modulos": [
-        "sitios"
-      ]
     }
   ],
-  "commit": "2f29eed80819ea68b7d3e7142272437c60e20f65",
+  "commit": "53d47420ba5bb54ac07cbbf20e20eff2369f2b29",
   "cambiosSinCommit": 0
 }

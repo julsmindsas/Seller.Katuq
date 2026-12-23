@@ -16211,4 +16211,5 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **Resoluciones de la DIAN (1264, 1272):** no había dónde registrar la resolución del tiquete POS (una por caja), del documento soporte ni de sus notas de ajuste. Nueva sección en Facturación › Habilitación (`facturacion-electronica/resoluciones/`), que guarda solo el rango editado; el servidor ya lo aceptaba y no cambió. La segunda resolución de factura (`numberingsExtra`) queda por fuera: falta definir su clave técnica.
 - **Comprobado:** prueba del lector de precio con un pedido de ejemplo (12.500 e IVA 2.280 con el precio pactado; sin marca, el cálculo de siempre), revisión de traducciones sin errores nuevos y build de producción. Sin prueba en pantalla con un pedido corregido real ni emisión ante la DIAN.
 - **Los tickets siguen abiertos:** estos arreglos no completan ninguno.
+- **PUBLICADO el 23-dic** con el sí de Daniel: backend `c84f0f6f` y Seller 2026.12.23.4.
 - **Siguiente D libre:** D-884.
