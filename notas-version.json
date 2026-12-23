@@ -528,5 +528,6 @@
   {"fecha": "2026-12-22T20:38:26Z", "tipo": "MEJORA", "modulos": ["productos"], "texto": "Las descripciones ahora llegan a tu tienda de Shopify con su formato: párrafos, listas y tablas, sin borrar lo que hayas cambiado allá."},
   {"fecha": "2026-12-22T20:38:26Z", "tipo": "CORRIGE", "modulos": ["productos"], "texto": "El Excel de productos ahora trae las existencias reales de tus bodegas."},
   {"fecha": "2026-12-22T20:38:26Z", "tipo": "CORRIGE", "modulos": ["reporteria"], "texto": "En los reportes, las existencias de un producto ahora salen del inventario de tus bodegas."},
-  {"fecha": "2026-12-22T20:38:26Z", "tipo": "MEJORA", "modulos": ["ventas/clienteslista"], "texto": "Cuando le asignas a un cliente el precio de mayorista o de modelo, su precio en Shopify cambia al guardar, sin esperar una hora."}
+  {"fecha": "2026-12-22T20:38:26Z", "tipo": "MEJORA", "modulos": ["ventas/clienteslista"], "texto": "Cuando le asignas a un cliente el precio de mayorista o de modelo, su precio en Shopify cambia al guardar, sin esperar una hora."},
+  {"fecha": "2026-12-23T14:55:35Z", "tipo": "MEJORA", "texto": "El menú carga más liviano, para que Katuq responda más rápido en las horas de más movimiento."}
 ]

@@ -10,6 +10,7 @@ import { NotificationStatus } from '../../services/notifications/notification.ty
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { SubscriptionService } from '../../services/subscription.service';
+import { apartarConsulta, guardarNombrePlan, leerNombrePlan } from './nombre-plan-guardado';
 import { ContadorCatalogosService } from '../../services/contador-catalogos.service';
 import { FilaMenu, ResultadoBusqueda, SeccionVista, buscarEntradas, construirVistaMenu, hasNewChild as tieneHijoNuevo, insigniaVigente, marcarNovedadVista, rutaNormalizada } from './menu-vista';
 import {
@@ -598,19 +599,32 @@ export class SidebarComponent implements OnInit, OnDestroy, AfterViewInit {
     this.subscriptionService.refresh();
   }
 
-  // Mismo nombre de plan que muestra Precios: viene de /v1/billing/info (currentTierName).
-  private tierNameRequested = false;
+  // Mismo nombre de plan que muestra Precios: viene de /v1/billing/info (currentTierName). Es una consulta
+  // muy pesada para el servidor: se muestra el nombre guardado y solo se pide una vez por semana.
   private loadTierName(isPaid: boolean): void {
     if (!isPaid) {
       this.currentPlan.tierName = null;
       return;
     }
-    if (this.tierNameRequested) return;
-    this.tierNameRequested = true;
+    const empresa = this.empresaDeLaSesion();
+    if (!empresa) return;
+    const guardado = leerNombrePlan(empresa);
+    this.currentPlan.tierName = guardado.nombre;
+    if (Date.now() < guardado.proximo) return;
+    apartarConsulta(empresa, guardado.nombre);
     this.subscriptionService.getBillingInfo(true).pipe(takeUntil(this.destroy$)).subscribe({
-      next: (info: any) => { this.currentPlan.tierName = info?.currentTierName || null; this.cdr.markForCheck(); },
-      error: () => { this.tierNameRequested = false; }
+      next: (info: any) => {
+        const nombre = info?.currentTierName || null;
+        guardarNombrePlan(empresa, nombre);
+        this.currentPlan.tierName = nombre;
+        this.cdr.markForCheck();
+      },
+      error: () => { /* se queda el nombre guardado; se vuelve a intentar mañana */ }
     });
+  }
+
+  private empresaDeLaSesion(): string {
+    try { return JSON.parse(localStorage.getItem('user') || '{}')?.company || ''; } catch { return ''; }
   }
 
   private loadSubscriptionData(): void {

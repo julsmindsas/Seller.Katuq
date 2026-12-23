@@ -283,11 +283,16 @@ export class ServiciosService {
     // this.showLoader = false;
     // D-546: el modo del menú (abierto o compacto) es una preferencia de cada usuario y sobrevive al cierre de sesión.
     const modoMenu = localStorage.getItem('katuqMenuModo');
+    // El nombre del plan también: sin él, cada ingreso volvería a empezar la espera (ver nombre-plan-guardado.ts).
+    const nombresPlan = Object.keys(localStorage)
+      .filter((k) => k.startsWith('katuq_nombre_plan:'))
+      .map((k) => [k, localStorage.getItem(k)] as [string, string]);
     localStorage.clear();
     sessionStorage.clear();
     if (modoMenu !== null) {
       localStorage.setItem('katuqMenuModo', modoMenu);
     }
+    nombresPlan.forEach(([k, v]) => localStorage.setItem(k, v));
     this.ngZone.run(() => {
       this.router.navigate(['/login']);
     });
