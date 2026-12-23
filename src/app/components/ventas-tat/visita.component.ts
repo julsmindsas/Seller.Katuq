@@ -120,11 +120,15 @@ export class VisitaComponent implements OnInit {
 
   private pintar(r: any): void {
     this.v = r; this.pedidosVisita = r.visit.orderIds || []; this.devPedido = this.pedidosVisita[0] || '';
-    const aplicar = (c: any) => { this.config = c; this.reglas = c.rules;
+    // Tickets 1558 y 1564: el modo de venta y las reglas son los de la ruta de esta visita; los de la
+    // empresa solo se usan si el servidor aún no los manda (visita guardada antes en el teléfono).
+    const aplicar = (c: any) => { this.config = c; this.reglas = r.route?.rules || c.rules;
       this.motivosNoVenta = (c.reasons || []).filter((x: any) => x.type === 'no_sale' && x.active !== false);
       this.motivosDev = (c.reasons || []).filter((x: any) => x.type === 'return' && x.active !== false);
       this.motivo = this.motivo || this.motivosNoVenta[0]?.id || ''; this.devMotivo = this.devMotivo || this.motivosDev[0]?.id || '';
-      this.modoMixto = c.defaultMode === 'mixed'; this.modo = c.defaultMode === 'van_sale' ? 'van_sale' : 'presale'; };
+      const modoRuta = r.route?.mode || c.defaultMode;
+      this.modoMixto = modoRuta === 'mixed';
+      if (!this.modoMixto) this.modo = modoRuta === 'van_sale' ? 'van_sale' : 'presale'; };
     this.tat.getConfig().subscribe((c) => { this.off.guardar('config', c); aplicar(c); }, () => { const c = this.off.leerGuardado('config'); if (c) aplicar(c); });
   }
   cargar(): void {

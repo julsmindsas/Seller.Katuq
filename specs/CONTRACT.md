@@ -16202,3 +16202,13 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **Comprobado:** en lectura contra producción, 3.045 productos revisados y 97,2 % al día; pruebas de Shopify y de flujos; build de producción; recorrido a 1440 y 390 px con respuestas simuladas.
 - **Publicado el 23-dic:** backend f8bd9289 y Seller 2026.12.23.3; revisión diaria encendida solo en OH MY STORE y corrida completa por el motor de flujos. La primera publicación (1091f9b0) no declaraba el paso en el catálogo de nodos y el registro lo rechazaba: todo nodo nuevo va en `node-catalog.ts` y `nodeCatalog.json`.
 - **Siguiente D libre:** D-883.
+
+### 2026-12-23 — D-883: tres fallos hallados al revisar las ideas publicadas el 22-dic (Daniel con Claude)
+
+- **Origen:** al cerrar tickets se revisaron contra el código las ideas de D-859 a D-869. Casi todas están a medias y siguen abiertas; solo se cerraron 1738, 1727 y 1428. De esa revisión salieron tres fallos, que Daniel pidió arreglar.
+- **Precio corregido (1355, 1356):** el detalle, el PDF, la comanda, la orden de venta y los totales del Seller leían el precio manual o de catálogo anterior. Ahora un pedido con `pricingAgreement` se lee con el precio pactado de cada línea (`shared/utils/precio-pactado.ts`), sobre una copia: el pedido que se devuelve al servidor no cambia. En esos pedidos la lista ya no recalcula totales: mandan los del servidor. Quedan pendientes Logística, la planilla y la app del mensajero con un pedido real; los permisos siguen sin darse a ningún rol.
+- **Ventas en ruta (1558, 1564):** la visita decidía preventa o autoventa, y las reglas, con los datos de la empresa. El servidor entrega ahora en la ficha de la visita el modo y las reglas ya resueltos para la ruta (`route.mode`, `route.rules`) y la pantalla los usa. Es lo mismo con lo que se valida el pedido.
+- **Resoluciones de la DIAN (1264, 1272):** no había dónde registrar la resolución del tiquete POS (una por caja), del documento soporte ni de sus notas de ajuste. Nueva sección en Facturación › Habilitación (`facturacion-electronica/resoluciones/`), que guarda solo el rango editado; el servidor ya lo aceptaba y no cambió. La segunda resolución de factura (`numberingsExtra`) queda por fuera: falta definir su clave técnica.
+- **Comprobado:** prueba del lector de precio con un pedido de ejemplo (12.500 e IVA 2.280 con el precio pactado; sin marca, el cálculo de siempre), revisión de traducciones sin errores nuevos y build de producción. Sin prueba en pantalla con un pedido corregido real ni emisión ante la DIAN.
+- **Los tickets siguen abiertos:** estos arreglos no completan ninguno.
+- **Siguiente D libre:** D-884.

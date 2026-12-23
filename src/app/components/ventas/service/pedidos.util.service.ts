@@ -10,6 +10,7 @@ import { map, catchError, retry, shareReplay, switchMap, takeUntil, filter, time
 import { environment } from "src/environments/environment";
 import { zonaCubreCiudad } from "src/app/shared/util/zona-cobro.util";
 import { escalasVivas } from '../../../shared/utils/escalas-porcentaje'; // ticket 1407
+import { lineaConPrecioPactado, pedidoConPrecioPactado } from '../../../shared/utils/precio-pactado'; // tickets 1355/1356
 import { calcularTotalesCanonico } from "src/app/shared/services/ventas/iva-canonico"; // spec 010 — núcleo canónico (sin ciclo con PaymentService)
 
 interface MaestrosData {
@@ -625,6 +626,7 @@ export class PedidosUtilService {
      * Calcula el precio unitario sin IVA considerando escalas de volumen
      */
     private calcularPrecioUnitarioSinIVA(itemCarrito: any): number {
+        itemCarrito = lineaConPrecioPactado(this.pedido, itemCarrito); // precio corregido del pedido
         const producto = itemCarrito.producto;
         const cantidad = itemCarrito.cantidad;
 
@@ -681,6 +683,7 @@ export class PedidosUtilService {
      * Calcula el precio unitario con IVA considerando escalas de volumen
      */
     private calcularPrecioUnitarioConIVA(itemCarrito: any): number {
+        itemCarrito = lineaConPrecioPactado(this.pedido, itemCarrito); // precio corregido del pedido
         const producto = itemCarrito.producto;
         const cantidad = itemCarrito.cantidad;
 
@@ -783,6 +786,7 @@ export class PedidosUtilService {
      * de catálogo (si no tiene precio por categoría) → categoría / volumen / base.
      */
     precioLineaConIvaNeto(itemCarrito: any): number {
+        itemCarrito = lineaConPrecioPactado(this.pedido, itemCarrito); // precio corregido del pedido
         const producto = itemCarrito?.producto;
         if (!producto?.precio) return 0;
 
@@ -889,6 +893,7 @@ export class PedidosUtilService {
      * Calcula el IVA unitario considerando escalas de volumen
      */
     private calcularIVAUnitario(itemCarrito: any): number {
+        itemCarrito = lineaConPrecioPactado(this.pedido, itemCarrito); // precio corregido del pedido
         const producto = itemCarrito.producto;
         const cantidad = itemCarrito.cantidad;
 
@@ -963,7 +968,7 @@ export class PedidosUtilService {
         // spec 010 (T-13): delega al punto único de cálculo. Flag ON → núcleo canónico
         // (volumen + override + descuento + IVA envío D-058). Evita el ciclo de DI con PaymentService.
         if (this.ivaCalcUnificadoEnabled()) {
-            return calcularTotalesCanonico(this.pedido as any).totalImpuesto;
+            return calcularTotalesCanonico(pedidoConPrecioPactado(this.pedido) as any).totalImpuesto;
         }
         let totalPrecioIVA = 0;
 

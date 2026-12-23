@@ -34,3 +34,5 @@
     <p class="hb-nota" *ngIf="data.usage.limit === null">{{ 'facturacionElectronica.habilitacion.sinTope' | translate }}</p>
   </ng-container>
 </section>
+<!-- Tickets 1264 y 1272: resoluciones de tiquete POS y documento soporte. -->
+<app-dian-resolutions (saved)="load()"></app-dian-resolutions>

@@ -1,0 +1,82 @@
+<section class="rs-tarjeta">
+  <header class="rs-cabeza">
+    <h2>{{ 'facturacionElectronica.resoluciones.titulo' | translate }}</h2>
+    <p>{{ 'facturacionElectronica.resoluciones.subtitulo' | translate }}</p>
+  </header>
+  <p class="rs-nota" *ngIf="loading">{{ 'facturacionElectronica.resoluciones.cargando' | translate }}</p>
+  <div class="rs-aviso rs-aviso--error" *ngIf="failed">
+    <span>{{ 'facturacionElectronica.resoluciones.errorCarga' | translate }}</span>
+    <button type="button" class="rs-boton" (click)="load()">{{ 'facturacionElectronica.resoluciones.reintentar' | translate }}</button>
+  </div>
+  <div class="rs-aviso rs-aviso--aviso" *ngIf="!loading && !failed && !available">
+    <i class="pi pi-info-circle"></i><span>{{ 'facturacionElectronica.resoluciones.sinDian' | translate }}</span>
+  </div>
+
+  <ng-container *ngIf="!loading && available">
+    <ul class="rs-lista">
+      <li class="rs-fila" *ngFor="let r of rows; trackBy: trackRow">
+        <div class="rs-texto">
+          <strong>{{ 'facturacionElectronica.resoluciones.tipo.' + r.kind | translate }}<ng-container *ngIf="r.kind === 'pos' && r.box !== 'default'"> · {{ 'facturacionElectronica.resoluciones.caja' | translate }} {{ r.box }}</ng-container></strong>
+          <span class="rs-detalle" *ngIf="!r.range">{{ 'facturacionElectronica.resoluciones.sinRegistrar' | translate }}</span>
+          <span class="rs-detalle" *ngIf="r.range">{{ 'facturacionElectronica.resoluciones.resumen' | translate: { resolucion: r.range.resolutionNumber, prefijo: r.range.prefix, desde: r.range.from, hasta: r.range.to, vence: r.range.validTo || '—', quedan: remaining(r.range) } }}</span>
+        </div>
+        <span class="rs-marca rs-marca--falta" *ngIf="!r.range">{{ 'facturacionElectronica.resoluciones.estado.falta' | translate }}</span>
+        <span class="rs-marca rs-marca--vencida" *ngIf="r.range && expired(r.range)">{{ 'facturacionElectronica.resoluciones.estado.vencida' | translate }}</span>
+        <span class="rs-marca rs-marca--vencida" *ngIf="r.range && !expired(r.range) && remaining(r.range) === 0">{{ 'facturacionElectronica.resoluciones.estado.agotada' | translate }}</span>
+        <span class="rs-marca rs-marca--ok" *ngIf="r.range && !expired(r.range) && remaining(r.range) > 0">{{ 'facturacionElectronica.resoluciones.estado.vigente' | translate }}</span>
+        <button type="button" class="rs-boton" [class.rs-boton--primario]="!r.range" (click)="edit(r)" [disabled]="saving">
+          {{ (r.range ? 'facturacionElectronica.resoluciones.cambiar' : 'facturacionElectronica.resoluciones.registrar') | translate }}
+        </button>
+      </li>
+    </ul>
+    <button type="button" class="rs-boton rs-enlace" (click)="addBox()" *ngIf="!editing">
+      <i class="pi pi-plus"></i> {{ 'facturacionElectronica.resoluciones.otraCaja' | translate }}
+    </button>
+
+    <form class="rs-form" *ngIf="editing" (ngSubmit)="save()" novalidate>
+      <h3 class="rs-sub">{{ 'facturacionElectronica.resoluciones.tipo.' + editing.kind | translate }}<ng-container *ngIf="editing.kind === 'pos' && !adding && editing.box !== 'default'"> · {{ 'facturacionElectronica.resoluciones.caja' | translate }} {{ editing.box }}</ng-container></h3>
+      <p class="rs-nota">{{ 'facturacionElectronica.resoluciones.ayudaFormulario' | translate }}</p>
+      <div class="rs-campos">
+        <label class="rs-campo" *ngIf="adding">
+          <span>{{ 'facturacionElectronica.resoluciones.campo.caja' | translate }}</span>
+          <input type="text" name="box" [(ngModel)]="box" maxlength="30" autocomplete="off" />
+          <small>{{ 'facturacionElectronica.resoluciones.campo.cajaAyuda' | translate }}</small>
+        </label>
+        <label class="rs-campo">
+          <span>{{ 'facturacionElectronica.resoluciones.campo.resolucion' | translate }}</span>
+          <input type="text" name="resolutionNumber" [(ngModel)]="form.resolutionNumber" maxlength="30" autocomplete="off" />
+        </label>
+        <label class="rs-campo">
+          <span>{{ 'facturacionElectronica.resoluciones.campo.prefijo' | translate }}</span>
+          <input type="text" name="prefix" [(ngModel)]="form.prefix" maxlength="6" autocomplete="off" />
+        </label>
+        <label class="rs-campo">
+          <span>{{ 'facturacionElectronica.resoluciones.campo.desde' | translate }}</span>
+          <input type="number" name="from" [(ngModel)]="form.from" min="1" step="1" />
+        </label>
+        <label class="rs-campo">
+          <span>{{ 'facturacionElectronica.resoluciones.campo.hasta' | translate }}</span>
+          <input type="number" name="to" [(ngModel)]="form.to" min="1" step="1" />
+        </label>
+        <label class="rs-campo">
+          <span>{{ 'facturacionElectronica.resoluciones.campo.siguiente' | translate }}</span>
+          <input type="number" name="current" [(ngModel)]="form.current" min="1" step="1" />
+          <small>{{ 'facturacionElectronica.resoluciones.campo.siguienteAyuda' | translate }}</small>
+        </label>
+        <label class="rs-campo">
+          <span>{{ 'facturacionElectronica.resoluciones.campo.vigenteDesde' | translate }}</span>
+          <input type="date" name="validFrom" [(ngModel)]="form.validFrom" />
+        </label>
+        <label class="rs-campo">
+          <span>{{ 'facturacionElectronica.resoluciones.campo.vigenteHasta' | translate }}</span>
+          <input type="date" name="validTo" [(ngModel)]="form.validTo" />
+        </label>
+      </div>
+      <div class="rs-aviso rs-aviso--error" *ngIf="error" role="alert"><i class="pi pi-exclamation-triangle"></i><span>{{ error }}</span></div>
+      <div class="rs-acciones">
+        <button type="button" class="rs-boton" (click)="cancel()" [disabled]="saving">{{ 'facturacionElectronica.resoluciones.cancelar' | translate }}</button>
+        <button type="submit" class="rs-boton rs-boton--primario" [disabled]="saving">{{ (saving ? 'facturacionElectronica.resoluciones.guardando' : 'facturacionElectronica.resoluciones.guardar') | translate }}</button>
+      </div>
+    </form>
+  </ng-container>
+</section>

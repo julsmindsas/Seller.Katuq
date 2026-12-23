@@ -9,6 +9,7 @@ import { Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
 import { FilaAgrupada, FilaCombo, agruparLineasCombo, valorComun } from "../../../shared/utils/combo-lineas";
 import { escalasVivas } from '../../../shared/utils/escalas-porcentaje'; // ticket 1407
+import { lineaConPrecioPactado } from '../../../shared/utils/precio-pactado'; // tickets 1355/1356
 
 @Component({
   selector: "app-orden-venta",
@@ -213,6 +214,7 @@ export class OrdenVentaComponent implements OnInit, OnDestroy {
    */
   private getPrecioUnitarioBruto(item: any): number {
     if (!item || !item.producto) return 0;
+    item = lineaConPrecioPactado(this.pedido, item); // precio corregido del pedido
 
     const producto = item.producto;
     const cantidad = Number(item.cantidad) || 0;

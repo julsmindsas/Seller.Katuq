@@ -115,6 +115,7 @@ import { CambiarClientePedidoComponent } from "./cambiar-cliente/cambiar-cliente
 import { SuscripcionPedidoComponent } from "../suscripciones/suscripcion-pedido.component";
 import { CambiarClientePedidoService } from "./cambiar-cliente/cambiar-cliente-pedido.service";
 import { escalasVivas } from '../../../shared/utils/escalas-porcentaje'; // ticket 1407
+import { pedidoConPrecioPactado, tienePrecioCorregido } from '../../../shared/utils/precio-pactado'; // tickets 1355/1356
 
 /** Estados en los que el pedido ya salió de la bodega (ticket 1318). */
 const ESTADOS_DE_SALIDA = ['Despachado', 'Entregado', 'Cerrado'];
@@ -4940,6 +4941,9 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private necesitaRecalculoFrontend(order: any): boolean {
+    // Tickets 1355/1356: con precio corregido mandan los totales del servidor; recalcular aquí
+    // cambiaría el pedido y el servidor bloquearía la siguiente edición.
+    if (tienePrecioCorregido(order)) return false;
     return !order._calculadoEnBackend
       || this.tienePreciosManualActivos(order)
       || this.tieneIvaManualActivo(order)
@@ -4964,7 +4968,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   private descuentoDelPedido(pedido: any, subtotalProductos: number): number {
     if (this.tieneDescuentoLinea(pedido)) {
-      return Math.min(subtotalProductos, calcularTotalesCanonico(pedido).totalDescuento);
+      return Math.min(subtotalProductos, calcularTotalesCanonico(pedidoConPrecioPactado(pedido)).totalDescuento);
     }
     if (pedido?.porceDescuento) return subtotalProductos * (Number(pedido.porceDescuento) / 100);
     return Number(pedido?.totalDescuento || 0);
@@ -7271,6 +7275,7 @@ export class ListOrdersComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   private recalcularTotalesPedido(pedido: Pedido): void {
     if (!pedido) return;
+    if (tienePrecioCorregido(pedido)) return; // mandan los totales del servidor
 
     // 1. Obtener subtotal SOLO de productos (sin IVA, sin envío)
     // Usar checkPriceScale para aplicar correctamente precios por volumen

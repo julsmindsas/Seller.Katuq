@@ -1,0 +1,31 @@
+// Tickets 1264 y 1272: resoluciones de tiquete POS y documento soporte. Plano, acento #5F3FE0; clases «rs-» (nunca con «p-»).
+$acento: #5F3FE0; $tinta: #211F3A; $suave: #8a86a8; $lila: #f4f1ff; $borde: #e4defa;
+:host { display: block; margin-top: 16px; }
+.rs-tarjeta { background: #fff; border: 1px solid $borde; border-radius: 16px; padding: 20px; color: $tinta; }
+.rs-cabeza h2 { font-size: 1.1rem !important; margin: 0 0 2px; font-weight: 700; color: $tinta; }
+.rs-cabeza p { margin: 0 0 12px; color: $suave; font-size: .85rem; letter-spacing: normal; }
+.rs-nota { color: $suave; font-size: .85rem; letter-spacing: normal; margin: 4px 0 8px; }
+.rs-sub { text-transform: uppercase; font-size: .75rem !important; color: $suave; font-weight: 600 !important; margin: 0 0 4px; letter-spacing: normal; }
+.rs-aviso { display: flex; gap: 10px; align-items: center; border-radius: 11px; padding: 10px 14px; margin: 8px 0; font-size: .88rem;
+  span { color: inherit; font-size: inherit; }
+  &--aviso { background: #fff4e0; color: #8a5a00; } &--error { background: #fdecec; color: #a12b2b; } }
+.rs-lista { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
+.rs-fila { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border: 1px solid $borde; border-radius: 11px; padding: 10px 14px; }
+.rs-texto { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 2px;
+  strong { font-size: .92rem; color: $tinta; } }
+.rs-detalle { color: $suave !important; font-size: .8rem !important; letter-spacing: normal; }
+.rs-marca { border-radius: 20px; padding: 3px 10px; font-size: .75rem !important; font-weight: 600; white-space: nowrap;
+  &--ok { background: #e6f6ee; color: #1b7a4b !important; } &--falta { background: #fff4e0; color: #8a5a00 !important; } &--vencida { background: #fdecec; color: #a12b2b !important; } }
+.rs-boton { border: 1px solid $borde; background: #fff; color: $tinta; border-radius: 11px; padding: 7px 12px; font-size: .85rem; cursor: pointer; font-weight: 600;
+  &--primario { background: $acento; border-color: $acento; color: #fff; }
+  &:disabled { opacity: .6; cursor: default; }
+  &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 2px; } }
+.rs-enlace { border-style: dashed; color: $acento; }
+.rs-form { margin-top: 14px; border: 1px solid $acento; background: $lila; border-radius: 16px; padding: 16px; }
+.rs-campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin: 10px 0; }
+.rs-campo { display: flex; flex-direction: column; gap: 4px; margin: 0;
+  > span { text-transform: uppercase; font-size: .72rem !important; color: $suave !important; font-weight: 600; letter-spacing: normal; }
+  input { border: 1px solid $borde; border-radius: 11px; padding: 8px 10px; font-size: .9rem; color: $tinta; background: #fff; width: 100%;
+    &:focus-visible { outline: 3px solid #7C5CFF !important; outline-offset: 1px; } }
+  small { color: $suave; font-size: .75rem; letter-spacing: normal; } }
+.rs-acciones { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }

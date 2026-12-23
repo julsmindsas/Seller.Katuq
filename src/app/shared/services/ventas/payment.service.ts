@@ -29,6 +29,7 @@ import {
 import { AuthService } from "../firebase/auth.service";
 import { FilaCombo, agruparLineasCombo, comboDeLinea, valorComun } from "../../utils/combo-lineas";
 import { escalasVivas } from '../../utils/escalas-porcentaje'; // ticket 1407
+import { pedidoConPrecioPactado } from '../../utils/precio-pactado'; // tickets 1355/1356
 
 declare var WidgetCheckout: any;
 
@@ -389,6 +390,8 @@ export class PaymentService extends BaseService {
   }
 
   checkPriceScale(pedido: Pedido | POSPedido): number {
+    // Tickets 1355/1356: un pedido con precio corregido se lee con su precio pactado.
+    pedido = pedidoConPrecioPactado(pedido);
     // spec 010 — punto único de cálculo (detrás de feature flag)
     if (this.ivaCalcUnificadoEnabled) {
       return calcularTotalesCanonico(pedido as any).subtotalSinDescuento;
@@ -493,6 +496,8 @@ export class PaymentService extends BaseService {
     totalImpo: number;
     totalIva19: number;
   } {
+    // Tickets 1355/1356: un pedido con precio corregido se lee con su precio pactado.
+    pedido = pedidoConPrecioPactado(pedido);
     // spec 010 — punto único de cálculo (detrás de feature flag).
     // Ancla canónica sinIVA×tarifa; no depende de allBillingZone (envío vía tarifaEnvio, D-058).
     if (this.ivaCalcUnificadoEnabled) {
@@ -1166,6 +1171,8 @@ export class PaymentService extends BaseService {
   }
 
   private generateHtmlContentInternal(pedido: Pedido, isComanda: boolean = false): SafeHtml {
+    // Tickets 1355/1356: el correo, el PDF y la comanda muestran el precio pactado del pedido.
+    pedido = pedidoConPrecioPactado(pedido);
     // Cargar sistema de estilos según el tipo de documento
     // isComanda: estilos compactos para producción | !isComanda: estilos bonitos para email
     const styles = isComanda ? this.getComandaStyles() : this.getEmailStyles();

@@ -1,4 +1,5 @@
 import { EnablementComponent } from './habilitacion/enablement.component';
+import { DianResolutionsComponent } from './resoluciones/dian-resolutions.component';
 import { SupportDocumentsComponent } from './soporte/support-documents.component';
 import { ReceivedInvoicesComponent } from './recibidas/received-invoices.component';
 import { RadianEventsComponent, RadianSummaryComponent } from './radian/radian-events.component';
@@ -24,7 +25,7 @@ import { GroupedInvoiceModalComponent } from './agrupadas/grouped-invoice-modal.
 import { RecurringInvoicesComponent } from './recurrentes/recurring-invoices.component';
 
 @NgModule({
-  declarations: [FacturacionElectronicaComponent, InvoiceComposerComponent, ManualInvoiceFormComponent, InvoiceOrderPickerComponent, InvoiceCustomerPickerComponent, InvoiceConceptPickerComponent, InvoiceDraftsComponent, InvoiceMembresiasComponent, InvoicingTrayComponent, RadianEventsComponent, RadianSummaryComponent, ReceivedInvoicesComponent, SupportDocumentsComponent, EnablementComponent, RecurringInvoicesComponent, GroupedInvoicesComponent, GroupedInvoiceModalComponent],
+  declarations: [FacturacionElectronicaComponent, InvoiceComposerComponent, ManualInvoiceFormComponent, InvoiceOrderPickerComponent, InvoiceCustomerPickerComponent, InvoiceConceptPickerComponent, InvoiceDraftsComponent, InvoiceMembresiasComponent, InvoicingTrayComponent, RadianEventsComponent, RadianSummaryComponent, ReceivedInvoicesComponent, SupportDocumentsComponent, EnablementComponent, DianResolutionsComponent, RecurringInvoicesComponent, GroupedInvoicesComponent, GroupedInvoiceModalComponent],
   imports: [
     CommonModule,
     FormsModule,
