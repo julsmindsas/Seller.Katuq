@@ -16225,3 +16225,10 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **Comprobado:** pruebas de flujos, Shopify y DistriSex; en lectura contra producción, el vigilante no habría dado falsas alarmas en tres días, la corrección tocaría 2 productos y las fotos nuevas serían 2 en 1 producto.
 - **Publicado el 23-dic con el sí de Daniel:** backend 55963f1a y Seller 2026.12.23.5. En OH MY STORE quedaron encendidas la corrección cada hora (minuto 35) y las fotos nocturnas de DistriSex, y se apagó `fullpi-orders-status-pull-oms`, que no tenía horario y ya no corría.
 - **Siguiente D libre:** D-885.
+
+### 27-dic-2026: Seller provisional otra vez, Firebase Hosting bloqueado por cuota
+
+- **Qué pasó:** Firebase Hosting volvió a responder «Bandwidth Quota Exceeded», igual que el 9-dic. El servidor siguió arriba. No fue un cambio de código.
+- **Provisional (Daniel: «Si»):** la versión 2026.12.23.5 se sirve en `https://back.katuq.com/seller/`. Comprobado en navegador: abre el inicio de sesión sin peticiones fallidas; no se probó entrar con una cuenta.
+- **Sigue caído:** `sellercenter.katuq.com`, `deliveries.katuq.com` y todo enlace a `julsmind-katuq.web.app`.
+- **Pendiente de Daniel:** revisar la facturación del proyecto en la consola de Firebase. Mientras dure, cada publicación del Seller se copia también al provisional. Al volver, con el sí de Daniel, se retira el bloque del servidor web (hay copia de la configuración anterior) y la carpeta.
