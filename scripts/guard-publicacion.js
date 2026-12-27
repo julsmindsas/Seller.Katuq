@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Candado de publicación del front (predeploy de Firebase Hosting, después de
+ * Candado de publicación del front (lo corre publicar-cloudfront.sh, después de
  * verify-dist-prod.js). Existe por el incidente del 2026-10-16: la 2026.10.16.2
  * se compiló desde un commit viejo mientras otra sesión publicaba la .16.3, y
  * al desplegar la pisó; cuatro arreglos de comercios salieron de producción.
@@ -12,14 +12,14 @@
  *  4. la versión viva se publicó con cambios sin commitear (no se sabe qué tiene);
  *  5. el build no dice desde qué commit se compiló (update-version.js viejo).
  *
- * Emergencias: KATUQ_PUBLICAR_FORZADO=1 firebase deploy --only hosting
+ * Emergencias: KATUQ_PUBLICAR_FORZADO=1 bash scripts/publicar-cloudfront.sh
  * (queda escrito en la consola por qué se forzó).
  */
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const URL_VIVA = process.env.KATUQ_URL_VERSION || 'https://julsmind-katuq.web.app/assets/version.json';
+const URL_VIVA = process.env.KATUQ_URL_VERSION || 'https://dieweckjl9717.cloudfront.net/assets/version.json';
 const RAMA = process.env.KATUQ_RAMA_PUBLICACION || 'origin/feature/venta-asistida-mejorada';
 const RAIZ = path.resolve(__dirname, '..');
 /** Commits que no cambian lo que se compila: documentación, specs y la versión. */

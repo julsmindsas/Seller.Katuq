@@ -136,7 +136,7 @@ npm run build                # Build de desarrollo
 npm run build:prod           # Build de producción con 8GB (actualiza versión automáticamente)
 
 # Deploy
-npm run release              # Build prod + deploy a Firebase Hosting (dist/cuba)
+npm run release              # Build prod + publicación en CloudFront (dist/cuba)
 
 # Versión
 npm run update-version       # Incrementa versión en environment.ts y environment.prod.ts
@@ -146,9 +146,9 @@ npm run update-version       # Incrementa versión en environment.ts y environme
 npm run lint
 ```
 
-Tanto `npm run build` como `npm run build:prod` incrementan la versión mediante `prebuild` y `prebuild:prod`. `npm run release` ejecuta `update-version`, compila producción y ejecuta `firebase deploy`. Revisar el diff de ambos environments después de compilar.
+Tanto `npm run build` como `npm run build:prod` incrementan la versión mediante `prebuild` y `prebuild:prod`. `npm run release` ejecuta `update-version`, compila producción y ejecuta `scripts/publicar-cloudfront.sh` (desde el 27-dic-2026, D-886; ya no se usa `firebase deploy` para el Seller). Revisar el diff de ambos environments después de compilar.
 
-**Candado de publicación:** varias sesiones publican en paralelo. `firebase deploy --only hosting` corre en predeploy `verify-dist-prod.js` y `guard-publicacion.js`. El candado bloquea el despliegue si:
+**Candado de publicación:** varias sesiones publican en paralelo. `publicar-cloudfront.sh` corre primero `verify-dist-prod.js` y `guard-publicacion.js`. El candado bloquea el despliegue si:
 
 - la versión viva es igual o más nueva que la del build;
 - la versión viva salió de un commit que el build no contiene;
@@ -165,7 +165,7 @@ Para que funcione, `update-version.js` guarda en `assets/version.json` el commit
 - **Backend principal**: Express/Node.js (repositorio separado, corre en `localhost:3300`)
 - **ADK Backend**: Python/Flask para AI streaming (`localhost:8080`)
 - **Base de datos**: PostgreSQL (`katuq-db`) desde el 1-nov-2026, siempre a través del backend; Firestore quedó congelado (ver «Base de datos»). Realtime Database de Firebase sigue para lo que es en tiempo real (vía `@angular/fire`).
-- **Deploy**: Firebase Hosting → `dist/cuba`
+- **Deploy**: CloudFront (`sellercenter.katuq.com`) → `dist/cuba`
 
 ### Multi-tenant
 Cada empresa (tenant) tiene sus propios datos. El usuario logueado lleva:

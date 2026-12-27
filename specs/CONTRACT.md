@@ -16226,6 +16226,13 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **Publicado el 23-dic con el sí de Daniel:** backend 55963f1a y Seller 2026.12.23.5. En OH MY STORE quedaron encendidas la corrección cada hora (minuto 35) y las fotos nocturnas de DistriSex, y se apagó `fullpi-orders-status-pull-oms`, que no tenía horario y ya no corría.
 - **Siguiente D libre:** D-885.
 
+### 27-dic-2026: D-886, el Seller sale de Firebase Hosting y pasa a CloudFront
+
+- **Decisión (Daniel):** sellercenter.katuq.com deja Firebase Hosting, bloqueado dos veces en diciembre por cuota, y pasa a CloudFront. Distribución propia, aparte de la de app.katuq.com, que sigue siendo el sitio de pruebas.
+- **Hecho:** sitio creado y cargado con la 2026.12.23.5. Mismas reglas de caché y de rutas que `firebase.json`. Login probado en navegador, sin errores.
+- **Publicar:** `npm run release` ahora termina en `scripts/publicar-cloudfront.sh`, con los mismos candados. Una rama vieja que todavía use `firebase deploy` publica en el sitio que ya no se usa: traer este cambio antes de publicar.
+- **Falta:** los dos registros de DNS (los hace Daniel), comprobar con el dominio real, retirar el provisional con su sí, y mover la app de mensajeros (deliveries.katuq.com), que sigue en Firebase.
+
 ### 27-dic-2026: Seller provisional otra vez, Firebase Hosting bloqueado por cuota
 
 - **Qué pasó:** Firebase Hosting volvió a responder «Bandwidth Quota Exceeded», igual que el 9-dic. El servidor siguió arriba. No fue un cambio de código.
