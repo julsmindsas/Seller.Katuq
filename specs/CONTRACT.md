@@ -16231,7 +16231,8 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **Decisión (Daniel):** sellercenter.katuq.com deja Firebase Hosting, bloqueado dos veces en diciembre por cuota, y pasa a CloudFront. Distribución propia, aparte de la de app.katuq.com, que sigue siendo el sitio de pruebas.
 - **Hecho:** sitio creado y cargado con la 2026.12.23.5. Mismas reglas de caché y de rutas que `firebase.json`. Login probado en navegador, sin errores.
 - **Publicar:** `npm run release` ahora termina en `scripts/publicar-cloudfront.sh`, con los mismos candados. Una rama vieja que todavía use `firebase deploy` publica en el sitio que ya no se usa: traer este cambio antes de publicar.
-- **Falta:** los dos registros de DNS (los hace Daniel), comprobar con el dominio real, retirar el provisional con su sí, y mover la app de mensajeros (deliveries.katuq.com), que sigue en Firebase.
+- **En vivo el 27-dic-2026:** Daniel cambió el DNS, certificado emitido y sellercenter.katuq.com responde desde CloudFront.
+- **Falta:** retirar el provisional con su sí, y mover la app de mensajeros (deliveries.katuq.com), que sigue en Firebase.
 
 ### 27-dic-2026: Seller provisional otra vez, Firebase Hosting bloqueado por cuota
 
