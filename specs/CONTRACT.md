@@ -16232,7 +16232,8 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **Hecho:** sitio creado y cargado con la 2026.12.23.5. Mismas reglas de caché y de rutas que `firebase.json`. Login probado en navegador, sin errores.
 - **Publicar:** `npm run release` ahora termina en `scripts/publicar-cloudfront.sh`, con los mismos candados. Una rama vieja que todavía use `firebase deploy` publica en el sitio que ya no se usa: traer este cambio antes de publicar.
 - **En vivo el 27-dic-2026:** Daniel cambió el DNS, certificado emitido y sellercenter.katuq.com responde desde CloudFront.
-- **Falta:** retirar el provisional con su sí, y corregir la app móvil de mensajeros, que sube las fotos de entrega a Google (Daniel lo ve después). El sitio deliveries.katuq.com no se usa y no se mueve.
+- **Provisional retirado el 27-dic-2026** con el sí de Daniel (nginx como estaba y carpeta borrada).
+- **Falta:** corregir la app móvil de mensajeros, que sube las fotos de entrega a Google (Daniel lo ve después). El sitio deliveries.katuq.com no se usa y no se mueve.
 
 ### 27-dic-2026: Seller provisional otra vez, Firebase Hosting bloqueado por cuota
 
