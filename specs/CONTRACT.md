@@ -16251,3 +16251,13 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **Publicado el 29-dic-2026** (backend 022801c1), con el sí de Daniel. Comprobado: 2 fotos achicadas y activas en la tienda, 41 productos con foto rota en el proveedor en reintento, 97,5 % al día.
 - **Sigue:** retirar el camino viejo de Katuq a Shopify (crear, editar, borrar y cantidades). Se avisa a Daniel antes de publicarlo.
 - **Siguiente D libre:** D-889 (D-887 está tomada por la propuesta del ticket 1760).
+
+### 2026-12-29 — D-889: retirado el camino viejo de Katuq a Shopify (Daniel con Claude)
+
+- **Pedido (Daniel):** no dejar funcionando una parte del sistema viejo.
+- **Qué había:** dos caminos a la vez, el adaptador de tiendas (2025) y los flujos. En OH MY STORE, 84 productos marcados para la web se enviaban por los dos en cada edición.
+- **Ahora:** productos y cantidades salen a Shopify solo por los flujos. El adaptador de tiendas únicamente quita la ficha cuando el producto se borra en Katuq. Se retiraron el código viejo de crear, editar y enviar cantidades y sus tres rutas, que no tenían uso.
+- **Efecto:** un producto sin marcar para la web ya no envía sus cambios a la tienda. Un comercio con Shopify necesita su flujo de publicación encendido; Mi Campo Verde, sin flujos ni ediciones desde octubre de 2025, deja de enviar.
+- **Sin cambio:** WooCommerce, los avisos que llegan de Shopify, el panel y los despachos.
+- **Publicado el 29-dic-2026** (backend 0c90ac4b), con el sí de Daniel.
+- **Siguiente D libre:** D-890.
