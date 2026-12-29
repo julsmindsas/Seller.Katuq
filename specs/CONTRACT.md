@@ -16241,3 +16241,13 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **Provisional (Daniel: «Si»):** la versión 2026.12.23.5 se sirve en `https://back.katuq.com/seller/`. Comprobado en navegador: abre el inicio de sesión sin peticiones fallidas; no se probó entrar con una cuenta.
 - **Sigue caído:** `sellercenter.katuq.com`, `deliveries.katuq.com` y todo enlace a `julsmind-katuq.web.app`.
 - **Pendiente de Daniel:** revisar la facturación del proyecto en la consola de Firebase. Mientras dure, cada publicación del Seller se copia también al provisional. Al volver, con el sí de Daniel, se retira el bloque del servidor web (hay copia de la configuración anterior) y la carpeta.
+
+### 2026-12-29 — D-888: fotos que se completan solas y sin fichas vacías en Shopify (Daniel con Claude)
+
+- **Pedido (Daniel):** que la tienda se sincronice sin que nosotros tengamos que revisarla, y no dejar funcionando la parte vieja de la integración.
+- **Fotos:** el barrido nocturno mira cada foto que falta. La que no existe donde el proveedor no se envía y se vuelve a mirar cada noche; la que pasa el límite de Shopify se achica y se sube.
+- **Fichas:** si la empresa tiene un flujo que publica productos en Shopify, crear un producto en Katuq ya no abre una ficha vacía en $0; la crea el flujo cuando está marcado para la web.
+- **Revisión diaria:** no cuenta las fotos rotas del proveedor ni los productos propios sin marcar para la web.
+- **Publicado el 29-dic-2026** (backend 022801c1), con el sí de Daniel. Comprobado: 2 fotos achicadas y activas en la tienda, 41 productos con foto rota en el proveedor en reintento, 97,5 % al día.
+- **Sigue:** retirar el camino viejo de Katuq a Shopify (crear, editar, borrar y cantidades). Se avisa a Daniel antes de publicarlo.
+- **Siguiente D libre:** D-889 (D-887 está tomada por la propuesta del ticket 1760).
