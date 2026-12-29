@@ -89,6 +89,19 @@
             </div>
         </div>
 
+    <!-- D-890: aviso después de guardar; la ficha queda justo debajo -->
+    <div #fichaCliente class="cli-aviso-guardado" *ngIf="encontrado && avisoGuardado" role="status">
+        <span class="cli-aviso-guardado__icono"><i class="pi pi-check" aria-hidden="true"></i></span>
+        <div class="cli-aviso-guardado__textos">
+            <strong class="cli-aviso-guardado__titulo">{{ (avisoGuardado.accion === 'created' ? 'ventas.clientes.avisoCreado' : 'ventas.clientes.avisoActualizado') | translate:{ nombre: avisoGuardado.nombre } }}</strong>
+            <small class="cli-aviso-guardado__texto">{{ 'ventas.clientes.avisoGuardadoTexto' | translate }}</small>
+        </div>
+        <div class="cli-aviso-guardado__acciones">
+            <button type="button" class="cfg-btn" (click)="nuevoPedido()"><i class="pi pi-shopping-cart" aria-hidden="true"></i> {{ 'ventas.clientes.avisoCrearVenta' | translate }}</button>
+            <button type="button" class="cfg-btn cfg-btn--sec" (click)="crearOtroCliente()"><i class="pi pi-user-plus" aria-hidden="true"></i> {{ 'ventas.clientes.avisoCrearOtro' | translate }}</button>
+        </div>
+    </div>
+
     <!-- Ficha 360° del cliente -->
     <div class="cfg-card c360-card" *ngIf="encontrado">
         <div class="c360-body">
@@ -178,6 +191,9 @@
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h6 class="tab-section-title">{{ 'ventas.clientes.notasCliente' | translate }}</h6>
                             <div class="d-flex gap-2">
+                                <button type="button" class="btn-col-toggle cli-btn-editar" (click)="editarEnFormulario('notas')">
+                                    <i class="pi pi-pencil me-1"></i>{{ 'ventas.clientes.agregarOEditar' | translate }}
+                                </button>
                                 <div ngbDropdown autoClose="outside">
                                     <button ngbDropdownToggle class="btn-col-toggle" type="button">
                                         <i class="pi pi-eye me-1"></i>{{ 'ventas.clientes.columnas' | translate }}
@@ -221,6 +237,9 @@
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h6 class="tab-section-title">{{ 'ventas.clientes.datosFacturacion' | translate }}</h6>
                             <div class="d-flex gap-2">
+                                <button type="button" class="btn-col-toggle cli-btn-editar" (click)="editarEnFormulario('facturacion')">
+                                    <i class="pi pi-pencil me-1"></i>{{ 'ventas.clientes.agregarOEditar' | translate }}
+                                </button>
                                 <div ngbDropdown autoClose="outside">
                                     <button ngbDropdownToggle class="btn-col-toggle" type="button">
                                         <i class="pi pi-eye me-1"></i>{{ 'ventas.clientes.columnas' | translate }}
@@ -268,6 +287,9 @@
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h6 class="tab-section-title">{{ 'ventas.clientes.datosEntrega' | translate }}</h6>
                             <div class="d-flex gap-2">
+                                <button type="button" class="btn-col-toggle cli-btn-editar" (click)="editarEnFormulario('entrega')">
+                                    <i class="pi pi-pencil me-1"></i>{{ 'ventas.clientes.agregarOEditar' | translate }}
+                                </button>
                                 <div ngbDropdown autoClose="outside">
                                     <button ngbDropdownToggle class="btn-col-toggle" type="button">
                                         <i class="pi pi-eye me-1"></i>{{ 'ventas.clientes.columnas' | translate }}
@@ -316,7 +338,8 @@
          carga de una vez debajo de la cabecera (ticket 1163) y guarda el cliente completo
          en una sola acción (tickets 1164, 1166). Al elegir un resultado del buscador pasa
          a editar ese cliente. -->
-    <app-crear-cliente-modal
+    <div #formularioClienteAncla class="cli-ancla-formulario"></div>
+    <app-crear-cliente-modal #formularioCliente
         modo="inline"
         [isEdit]="encontrado && !!datos"
         [clienteData]="encontrado ? datos : null"

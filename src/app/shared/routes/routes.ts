@@ -54,6 +54,15 @@ export const content: Routes = [
     canActivate: [AuthGuard], // Agregar el guard
   },
   {
+    // D-890: Mi panel de ventas. No está en el menú de roles: lo abre cualquiera con sesión y el backend filtra por el token.
+    path: "mi-panel",
+    loadChildren: () =>
+      import("../../components/mi-panel/mi-panel.module").then(
+        (m) => m.MiPanelModule,
+      ),
+    canActivate: [AuthGuard],
+  },
+  {
     path: "usuarios",
     loadChildren: () =>
       import("../../components/usuarios/usuarios.module").then(

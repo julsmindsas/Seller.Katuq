@@ -1,0 +1,320 @@
+<div class="cfg-pagina mp">
+  <div class="cfg-cabeza">
+    <div class="cfg-cabeza__textos">
+      <span class="cfg-eyebrow">{{ 'miPanel.eyebrow' | translate }}</span>
+      <h1 class="cfg-titulo">{{ 'miPanel.titulo' | translate }}</h1>
+      <p class="cfg-sub">{{ 'miPanel.sub' | translate }}</p>
+    </div>
+    <div class="cfg-acciones">
+      <button type="button" class="cfg-btn cfg-btn--sec" (click)="cargar()" [disabled]="cargandoVentas">
+        <i class="fa fa-refresh" aria-hidden="true"></i> {{ 'miPanel.actualizar' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="soloPropias === true" class="cfg-aviso cfg-aviso--ok mp-aviso">
+    <i class="fa fa-user" aria-hidden="true"></i> {{ 'miPanel.avisoPropias' | translate }}
+  </div>
+  <div *ngIf="soloPropias === false" class="cfg-aviso mp-aviso">
+    <i class="fa fa-info-circle" aria-hidden="true"></i> {{ 'miPanel.avisoEmpresa' | translate }}
+  </div>
+
+  <div *ngIf="errorVentas" class="cfg-card cfg-vacio">
+    <div class="cfg-vacio__icono"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i></div>
+    <h3 class="cfg-vacio__titulo">{{ 'miPanel.error' | translate }}</h3>
+    <button type="button" class="cfg-btn" (click)="cargar()">{{ 'miPanel.reintentar' | translate }}</button>
+  </div>
+
+  <ng-container *ngIf="!errorVentas">
+    <!-- Cifras principales -->
+    <div class="mp-cifras">
+      <div class="cfg-card mp-cifra mp-cifra--hoy">
+        <span class="cfg-stat__label">{{ 'miPanel.hoyLabel' | translate }}</span>
+        <strong class="mp-cifra__valor">
+          <span *ngIf="cargandoVentas" class="mp-esqueleto"></span>
+          <ng-container *ngIf="!cargandoVentas">{{ ventasHoy | currency:'COP':'symbol-narrow':'1.0-0' }}</ng-container>
+        </strong>
+        <small class="mp-cifra__nota" *ngIf="!cargandoVentas">{{ pedidosHoy }} {{ 'miPanel.pedidos' | translate }}</small>
+      </div>
+      <div class="cfg-card mp-cifra">
+        <span class="cfg-stat__label">{{ 'miPanel.mesLabel' | translate }}</span>
+        <strong class="mp-cifra__valor">
+          <span *ngIf="cargandoVentas" class="mp-esqueleto"></span>
+          <ng-container *ngIf="!cargandoVentas">{{ ventasMes | currency:'COP':'symbol-narrow':'1.0-0' }}</ng-container>
+        </strong>
+        <small class="mp-cifra__nota" *ngIf="!cargandoVentas">{{ pedidosMes }} {{ 'miPanel.pedidos' | translate }}</small>
+      </div>
+      <div class="cfg-card mp-cifra">
+        <span class="cfg-stat__label">{{ 'miPanel.ticketLabel' | translate }}</span>
+        <strong class="mp-cifra__valor">
+          <span *ngIf="cargandoVentas" class="mp-esqueleto"></span>
+          <ng-container *ngIf="!cargandoVentas">{{ ticketMes | currency:'COP':'symbol-narrow':'1.0-0' }}</ng-container>
+        </strong>
+        <small class="mp-cifra__nota">{{ 'miPanel.ticketNota' | translate }}</small>
+      </div>
+    </div>
+
+    <!-- Este mes vs. el mes pasado -->
+    <div class="cfg-card mp-comparacion">
+      <div class="mp-comparacion__cabeza">
+        <div>
+          <h2 class="cfg-card__titulo">{{ 'miPanel.comparacionTitulo' | translate }}</h2>
+          <small class="mp-tenue">{{ 'miPanel.comparacionSub' | translate:{ dia: rangos.dia } }}</small>
+        </div>
+        <span *ngIf="!cargandoVentas" class="cfg-pill"
+              [class.cfg-pill--ok]="tendenciaMes === 'arriba'"
+              [class.cfg-pill--error]="tendenciaMes === 'abajo'"
+              [class.cfg-pill--neutro]="tendenciaMes === 'igual' || tendenciaMes === 'sinBase'">
+          <ng-container [ngSwitch]="tendenciaMes">
+            <ng-container *ngSwitchCase="'arriba'"><i class="fa fa-arrow-up" aria-hidden="true"></i> {{ 'miPanel.subiste' | translate:{ pct: variacionAbs } }}</ng-container>
+            <ng-container *ngSwitchCase="'abajo'"><i class="fa fa-arrow-down" aria-hidden="true"></i> {{ 'miPanel.bajaste' | translate:{ pct: variacionAbs } }}</ng-container>
+            <ng-container *ngSwitchCase="'igual'">{{ 'miPanel.igual' | translate }}</ng-container>
+            <ng-container *ngSwitchDefault>{{ 'miPanel.sinBase' | translate }}</ng-container>
+          </ng-container>
+        </span>
+      </div>
+
+      <div class="mp-versus">
+        <div class="mp-versus__item">
+          <span class="mp-punto mp-punto--actual"></span>
+          <span class="mp-versus__label">{{ 'miPanel.mesActual' | translate }}</span>
+          <strong class="mp-versus__valor">{{ cargandoVentas ? '—' : (ventasMes | currency:'COP':'symbol-narrow':'1.0-0') }}</strong>
+          <small class="mp-tenue">{{ pedidosMes }} {{ 'miPanel.pedidos' | translate }}</small>
+        </div>
+        <div class="mp-versus__item">
+          <span class="mp-punto mp-punto--pasado"></span>
+          <span class="mp-versus__label">{{ 'miPanel.mesPasado' | translate }}</span>
+          <strong class="mp-versus__valor mp-versus__valor--pasado">{{ cargandoVentas ? '—' : (ventasMesPasado | currency:'COP':'symbol-narrow':'1.0-0') }}</strong>
+          <small class="mp-tenue">{{ pedidosMesPasado }} {{ 'miPanel.pedidos' | translate }}</small>
+        </div>
+      </div>
+
+      <div *ngIf="sinVentasMes" class="cfg-vacio">
+        <div class="cfg-vacio__icono"><i class="fa fa-line-chart" aria-hidden="true"></i></div>
+        <h3 class="cfg-vacio__titulo">{{ 'miPanel.sinVentasMes' | translate }}</h3>
+        <small class="cfg-vacio__texto">{{ 'miPanel.sinVentasMesTexto' | translate }}</small>
+      </div>
+
+      <div *ngIf="!cargandoVentas && !sinVentasMes" class="mp-grafica" role="img" [attr.aria-label]="'miPanel.porDiaTitulo' | translate">
+        <div class="mp-grafica__dia" *ngFor="let b of barras; trackBy: trackDia"
+             [title]="b.dia + ': ' + (b.actual | currency:'COP':'symbol-narrow':'1.0-0') + ' / ' + (b.pasado | currency:'COP':'symbol-narrow':'1.0-0')">
+          <div class="mp-grafica__barras">
+            <span class="mp-barra mp-barra--pasado" [style.height.%]="b.altoPasado"></span>
+            <span class="mp-barra mp-barra--actual" [style.height.%]="b.altoActual"></span>
+          </div>
+          <small class="mp-grafica__num">{{ b.dia }}</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pendientes -->
+    <div class="mp-fila" *ngIf="verDespachos || verTareas">
+      <a *ngIf="verDespachos" class="cfg-card mp-pendiente" routerLink="/despachos">
+        <span class="mp-pendiente__icono mp-pendiente__icono--warn"><i class="fa fa-truck" aria-hidden="true"></i></span>
+        <span class="mp-pendiente__textos">
+          <span class="cfg-stat__label">{{ 'miPanel.porDespachar' | translate }}</span>
+          <strong class="mp-pendiente__valor">{{ despachos.cargando ? '…' : (despachos.paraDespacho ?? '—') }}</strong>
+          <small class="mp-tenue" *ngIf="!despachos.cargando && despachos.urgentes">{{ 'miPanel.urgentes' | translate:{ n: despachos.urgentes } }}</small>
+        </span>
+        <span class="mp-pendiente__ver">{{ 'miPanel.ver' | translate }} <i class="fa fa-angle-right" aria-hidden="true"></i></span>
+      </a>
+      <a *ngIf="verTareas" class="cfg-card mp-pendiente" routerLink="/crm/list">
+        <span class="mp-pendiente__icono mp-pendiente__icono--ok"><i class="fa fa-check-square-o" aria-hidden="true"></i></span>
+        <span class="mp-pendiente__textos">
+          <span class="cfg-stat__label">{{ 'miPanel.tareasVencidas' | translate }}</span>
+          <strong class="mp-pendiente__valor">{{ tareas.cargando ? '…' : (tareas.vencidas ?? '—') }}</strong>
+          <small class="mp-tenue" *ngIf="!tareas.cargando && tareas.paraHoy">{{ 'miPanel.tareasHoy' | translate:{ n: tareas.paraHoy } }}</small>
+        </span>
+        <span class="mp-pendiente__ver">{{ 'miPanel.ver' | translate }} <i class="fa fa-angle-right" aria-hidden="true"></i></span>
+      </a>
+    </div>
+
+    <!-- Mis pedidos (D-890): solo los del vendedor, con su estado; «Ver» abre el pedido en Pedidos -->
+    <div class="cfg-card mp-pedidos">
+      <div class="mp-comparacion__cabeza">
+        <div>
+          <h2 class="cfg-card__titulo">{{ 'miPanel.pedidos.titulo' | translate }}</h2>
+          <small class="mp-tenue">{{ 'miPanel.pedidos.sub' | translate:{ dias: diasPedidos } }}</small>
+        </div>
+      </div>
+
+      <div class="mp-clientes__filtros" *ngIf="!cargandoPedidos && !errorPedidos && pedidos.length">
+        <div class="mp-chips" role="group" [attr.aria-label]="'miPanel.pedidos.titulo' | translate">
+          <button *ngFor="let g of gruposPedido" type="button" class="cfg-btn" [class.cfg-btn--sec]="grupoPedidos !== g" (click)="elegirGrupoPedidos(g)">
+            {{ etiquetasGrupo[g] | translate }} ({{ cuantosPedidos(g) }})
+          </button>
+        </div>
+        <input type="search" class="mp-campo" [(ngModel)]="buscarPedido" (ngModelChange)="mostrarPedidos = 10"
+               [placeholder]="'miPanel.pedidos.buscar' | translate" [attr.aria-label]="'miPanel.pedidos.buscar' | translate" />
+      </div>
+
+      <div *ngIf="cargandoPedidos" class="mp-clientes__cargando">
+        <span class="mp-esqueleto mp-esqueleto--fila"></span><span class="mp-esqueleto mp-esqueleto--fila"></span>
+      </div>
+      <div *ngIf="errorPedidos" class="cfg-aviso cfg-aviso--error mp-aviso">
+        <i class="fa fa-exclamation-triangle" aria-hidden="true"></i> {{ 'miPanel.pedidos.error' | translate }}
+      </div>
+      <div *ngIf="!cargandoPedidos && !errorPedidos && !pedidos.length" class="cfg-vacio">
+        <div class="cfg-vacio__icono"><i class="fa fa-list" aria-hidden="true"></i></div>
+        <h3 class="cfg-vacio__titulo">{{ 'miPanel.pedidos.vacio' | translate }}</h3>
+        <small class="cfg-vacio__texto">{{ 'miPanel.pedidos.vacioTexto' | translate }}</small>
+      </div>
+      <div *ngIf="!cargandoPedidos && pedidos.length && !pedidosFiltrados.length" class="mp-tenue mp-clientes__sinres">
+        {{ 'miPanel.pedidos.sinResultados' | translate }}
+      </div>
+
+      <ul class="mp-lista" *ngIf="!cargandoPedidos && pedidosFiltrados.length">
+        <li class="mp-cliente mp-pedido" *ngFor="let p of pedidosFiltrados | slice:0:mostrarPedidos">
+          <div class="mp-cliente__datos">
+            <strong class="mp-cliente__nombre">#{{ p.nroPedido }} · {{ p.cliente || ('miPanel.clientes.sinNombre' | translate) }}</strong>
+            <small class="mp-tenue">{{ p.fecha | date:'d MMM y, h:mm a' }}<ng-container *ngIf="p.canal"> · {{ p.canal }}</ng-container></small>
+          </div>
+          <div class="mp-cliente__cifras">
+            <span class="mp-cliente__total" [class.mp-tachado]="p.cancelado">{{ p.total | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+            <small class="mp-tenue" *ngIf="p.fechaEntrega">{{ 'miPanel.pedidos.entrega' | translate }} {{ p.fechaEntrega | date:'d MMM' }}</small>
+          </div>
+          <div class="mp-pedido__estados">
+            <span class="cfg-pill" [class.cfg-pill--error]="grupoDe(p) === 'cancelado'" [class.cfg-pill--ok]="grupoDe(p) === 'entregado'" [class.cfg-pill--info]="grupoDe(p) === 'enCurso'">
+              {{ p.estadoProceso || ('miPanel.pedidos.sinEstado' | translate) }}
+            </span>
+            <span class="cfg-pill" *ngIf="p.estadoPago" [class.cfg-pill--ok]="pagoAprobado(p)" [class.cfg-pill--warn]="!pagoAprobado(p) && !p.cancelado" [class.cfg-pill--neutro]="p.cancelado">
+              {{ 'miPanel.pedidos.pago' | translate }}: {{ p.estadoPago }}
+            </span>
+          </div>
+          <a class="cfg-btn cfg-btn--sec mp-cliente__wa" [routerLink]="['/ventas/pedidos']" [queryParams]="{ nroPedido: p.nroPedido }">
+            {{ 'miPanel.pedidos.ver' | translate }} <i class="fa fa-angle-right" aria-hidden="true"></i>
+          </a>
+        </li>
+      </ul>
+      <div class="mp-clientes__pie" *ngIf="!cargandoPedidos && pedidosFiltrados.length > mostrarPedidos">
+        <button type="button" class="cfg-btn cfg-btn--sec" (click)="mostrarPedidos = mostrarPedidos + 10">{{ 'miPanel.clientes.verMas' | translate }}</button>
+      </div>
+      <small class="mp-tenue" *ngIf="pedidosRecortado">{{ 'miPanel.pedidos.recortado' | translate }}</small>
+    </div>
+
+    <!-- Lo que más vendes este mes (D-890): unidades por producto, sin dinero por producto a propósito -->
+    <div class="cfg-card mp-productos">
+      <div class="mp-comparacion__cabeza">
+        <div>
+          <h2 class="cfg-card__titulo">{{ 'miPanel.productos.titulo' | translate }}</h2>
+          <small class="mp-tenue">{{ 'miPanel.productos.sub' | translate:{ dia: rangos.dia } }}</small>
+        </div>
+        <span *ngIf="!cargandoProductos && !errorProductos && totalUnidades" class="cfg-pill cfg-pill--info">
+          {{ 'miPanel.productos.resumen' | translate:{ unidades: totalUnidades, productos: totalProductosDistintos } }}
+        </span>
+      </div>
+
+      <div *ngIf="cargandoProductos" class="mp-clientes__cargando">
+        <span class="mp-esqueleto mp-esqueleto--fila"></span><span class="mp-esqueleto mp-esqueleto--fila"></span>
+      </div>
+      <div *ngIf="errorProductos" class="cfg-aviso cfg-aviso--error mp-aviso">
+        <i class="fa fa-exclamation-triangle" aria-hidden="true"></i> {{ 'miPanel.productos.error' | translate }}
+      </div>
+      <div *ngIf="!cargandoProductos && !errorProductos && !productos.length" class="cfg-vacio">
+        <div class="cfg-vacio__icono"><i class="fa fa-cube" aria-hidden="true"></i></div>
+        <h3 class="cfg-vacio__titulo">{{ 'miPanel.productos.vacio' | translate }}</h3>
+        <small class="cfg-vacio__texto">{{ 'miPanel.productos.vacioTexto' | translate }}</small>
+      </div>
+
+      <ol class="mp-top" *ngIf="!cargandoProductos && productos.length">
+        <li class="mp-top__fila" *ngFor="let p of productos; let i = index">
+          <span class="mp-top__puesto">{{ i + 1 }}</span>
+          <div class="mp-top__datos">
+            <strong class="mp-top__nombre">{{ p.nombre }}</strong>
+            <small class="mp-tenue">
+              <ng-container *ngIf="p.referencia">{{ 'miPanel.productos.ref' | translate }} {{ p.referencia }}</ng-container>
+              <ng-container *ngIf="p.referencia && p.categoria"> · </ng-container>
+              <ng-container *ngIf="p.categoria">{{ p.categoria }}</ng-container>
+            </small>
+            <div class="mp-top__barra" [attr.aria-hidden]="true"><span [style.width.%]="porcentajeUnidades(p)"></span></div>
+          </div>
+          <div class="mp-top__cifras">
+            <span class="mp-top__unidades">{{ 'miPanel.productos.unidades' | translate:{ n: p.unidades } }}</span>
+            <small class="mp-tenue">{{ 'miPanel.productos.enPedidos' | translate:{ n: p.pedidos } }} · {{ porcentajeUnidades(p) }} %</small>
+          </div>
+        </li>
+      </ol>
+      <small class="mp-tenue" *ngIf="!cargandoProductos && productos.length">{{ 'miPanel.productos.nota' | translate }}</small>
+    </div>
+
+    <!-- Mis clientes (D-890): los de mis pedidos, con su última compra y WhatsApp -->
+    <div class="cfg-card mp-clientes">
+      <div class="mp-comparacion__cabeza">
+        <div>
+          <h2 class="cfg-card__titulo">{{ 'miPanel.clientes.titulo' | translate }}</h2>
+          <small class="mp-tenue">{{ 'miPanel.clientes.sub' | translate:{ dias: diasClientes } }}</small>
+        </div>
+        <span *ngIf="!cargandoClientes && !errorClientes" class="cfg-pill cfg-pill--info">{{ 'miPanel.clientes.total' | translate:{ n: totalClientes } }}</span>
+      </div>
+
+      <div class="mp-clientes__filtros" *ngIf="!cargandoClientes && !errorClientes && clientes.length">
+        <input type="search" class="mp-campo" [(ngModel)]="buscarCliente" (ngModelChange)="alFiltrarClientes()"
+               [placeholder]="'miPanel.clientes.buscar' | translate" [attr.aria-label]="'miPanel.clientes.buscar' | translate" />
+        <button type="button" class="cfg-btn" [class.cfg-btn--sec]="!soloRecontactar" (click)="soloRecontactar = !soloRecontactar; alFiltrarClientes()">
+          <i class="fa fa-clock-o" aria-hidden="true"></i> {{ 'miPanel.clientes.recontactar' | translate:{ n: clientesParaRecontactar, dias: diasRecontactar } }}
+        </button>
+      </div>
+
+      <div *ngIf="cargandoClientes" class="mp-clientes__cargando">
+        <span class="mp-esqueleto mp-esqueleto--fila"></span><span class="mp-esqueleto mp-esqueleto--fila"></span><span class="mp-esqueleto mp-esqueleto--fila"></span>
+      </div>
+
+      <div *ngIf="errorClientes" class="cfg-aviso cfg-aviso--error mp-aviso">
+        <i class="fa fa-exclamation-triangle" aria-hidden="true"></i> {{ 'miPanel.clientes.error' | translate }}
+      </div>
+
+      <div *ngIf="!cargandoClientes && !errorClientes && !clientes.length" class="cfg-vacio">
+        <div class="cfg-vacio__icono"><i class="fa fa-users" aria-hidden="true"></i></div>
+        <h3 class="cfg-vacio__titulo">{{ 'miPanel.clientes.vacio' | translate }}</h3>
+        <small class="cfg-vacio__texto">{{ 'miPanel.clientes.vacioTexto' | translate }}</small>
+      </div>
+
+      <div *ngIf="!cargandoClientes && clientes.length && !clientesFiltrados.length" class="mp-tenue mp-clientes__sinres">
+        {{ 'miPanel.clientes.sinResultados' | translate }}
+      </div>
+
+      <ul class="mp-lista" *ngIf="!cargandoClientes && clientesFiltrados.length">
+        <li class="mp-cliente" *ngFor="let c of clientesFiltrados | slice:0:mostrarClientes; let i = index; trackBy: trackCliente">
+          <div class="mp-cliente__datos">
+            <strong class="mp-cliente__nombre">{{ c.nombre || ('miPanel.clientes.sinNombre' | translate) }}</strong>
+            <small class="mp-tenue">
+              <ng-container *ngIf="c.telefono">{{ c.telefono }}</ng-container>
+              <ng-container *ngIf="c.telefono && c.email"> · </ng-container>
+              <ng-container *ngIf="c.email">{{ c.email }}</ng-container>
+            </small>
+          </div>
+          <div class="mp-cliente__cifras">
+            <span class="mp-cliente__total">{{ c.total | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+            <small class="mp-tenue">{{ 'miPanel.clientes.pedidos' | translate:{ n: c.pedidos } }}</small>
+          </div>
+          <div class="mp-cliente__ultima">
+            <span class="cfg-pill" [class.cfg-pill--warn]="(c.diasSinComprar ?? 0) >= diasRecontactar" [class.cfg-pill--neutro]="(c.diasSinComprar ?? 0) < diasRecontactar">
+              <ng-container *ngIf="c.diasSinComprar === 0">{{ 'miPanel.clientes.comproHoy' | translate }}</ng-container>
+              <ng-container *ngIf="c.diasSinComprar !== 0">{{ 'miPanel.clientes.haceDias' | translate:{ n: c.diasSinComprar } }}</ng-container>
+            </span>
+            <small class="mp-tenue">{{ c.ultimaCompra | date:'d MMM y' }}</small>
+          </div>
+          <a *ngIf="enlaceWhatsapp(c) as wa" class="cfg-btn cfg-btn--sec mp-cliente__wa" [href]="wa" target="_blank" rel="noopener noreferrer"
+             [attr.aria-label]="('miPanel.clientes.escribir' | translate) + ' ' + c.nombre">
+            <i class="fa fa-whatsapp" aria-hidden="true"></i> {{ 'miPanel.clientes.escribir' | translate }}
+          </a>
+        </li>
+      </ul>
+
+      <div class="mp-clientes__pie" *ngIf="!cargandoClientes && clientesFiltrados.length > mostrarClientes">
+        <button type="button" class="cfg-btn cfg-btn--sec" (click)="verMasClientes()">{{ 'miPanel.clientes.verMas' | translate }}</button>
+      </div>
+      <small class="mp-tenue" *ngIf="clientesRecortado">{{ 'miPanel.clientes.recortado' | translate }}</small>
+    </div>
+
+    <!-- Accesos rápidos -->
+    <div class="cfg-card" *ngIf="accesos.length">
+      <h2 class="cfg-card__titulo">{{ 'miPanel.accesosTitulo' | translate }}</h2>
+      <div class="mp-accesos">
+        <a *ngFor="let a of accesos" class="cfg-btn" [class.cfg-btn--sec]="!a.principal" [routerLink]="a.ruta">
+          <i class="fa {{ a.icono }}" aria-hidden="true"></i> {{ a.clave | translate }}
+        </a>
+      </div>
+    </div>
+  </ng-container>
+</div>

@@ -142,6 +142,7 @@ export class CrearUsuariosComponent implements OnInit, OnDestroy {
   // (/rol, /empresas, /usuarios). Los labels se muestran al admin en el modal.
   rutasDisponibles = [
     { path: '/welcome', label: 'usuarios.crearUsuarios.pantallaDeBienvenidaDefault' },
+    { path: '/mi-panel', label: 'usuarios.crearUsuarios.ruta.miPanel' }, // D-890
     { path: '/pedidos', label: 'usuarios.crearUsuarios.ruta.pedidos' },
     { path: '/pos', label: 'usuarios.crearUsuarios.ruta.pos' },
     { path: '/productos', label: 'usuarios.crearUsuarios.ruta.productos' },

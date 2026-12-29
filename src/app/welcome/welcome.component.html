@@ -16,6 +16,10 @@
                     <a *ngIf="puedeVender" class="btn btn-katuq-solid btn-sm" routerLink="/ventas/venta-asistida">
                         <i class="fa fa-plus me-1" aria-hidden="true"></i>Nueva venta
                     </a>
+                    <!-- D-890: acceso directo al panel del vendedor con solo sus métricas -->
+                    <a *ngIf="soloMisMetricas" class="btn btn-katuq-outline-light btn-sm" routerLink="/mi-panel">
+                        <i class="fa fa-line-chart me-1" aria-hidden="true"></i>{{ 'miPanel.titulo' | translate }}
+                    </a>
                     <!-- Mi perfil siempre visible — todos pueden editar su perfil propio -->
                     <a class="btn btn-katuq-outline-light btn-sm" routerLink="/usuarios/editarUsuario">
                         <i class="fa fa-user me-1" aria-hidden="true"></i>Mi perfil

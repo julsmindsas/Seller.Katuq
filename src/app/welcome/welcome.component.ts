@@ -179,6 +179,8 @@ export class WelcomeComponent implements OnInit, OnDestroy {
 
   /** "Ventas de hoy" lleva a Dashboards solo si el rol tiene acceso; si no, la card no navega. */
   get ventasHoyLink(): string | null {
+    // D-890: el vendedor con solo sus métricas va a su panel, no al Dashboard gerencial.
+    if (this.soloMisMetricas) return '/mi-panel';
     return (this.canAccess('dashboards') || this.canAccess('dashboards/builder')) ? '/dashboards' : null;
   }
 

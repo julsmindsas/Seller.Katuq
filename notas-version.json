@@ -535,5 +535,6 @@
   {"fecha": "2026-12-23T17:25:00Z", "tipo": "CORRIGE", "modulos": ["ventas"], "texto": "Un pedido al que le corriges el precio ya muestra el precio nuevo en el detalle, el PDF, la comanda y la orden de venta."},
   {"fecha": "2026-12-23T17:25:00Z", "tipo": "NUEVO", "modulos": ["facturacion-electronica"], "texto": "Ahora puedes registrar la resolución del tiquete POS y la del documento soporte en Facturación › Habilitación."},
   {"fecha": "2026-12-23T17:25:00Z", "tipo": "CORRIGE", "modulos": ["ventas/ruta-tat"], "texto": "En Mi ruta, cada visita usa ahora el tipo de venta y las reglas de su ruta, y no los generales de la empresa."},
-  {"fecha": "2026-12-23T21:11:45Z", "tipo": "MEJORA", "modulos": ["integrations"], "texto": "Katuq puede corregir solo, cada hora, las cantidades y los productos que no coinciden entre tu catálogo y tu tienda de Shopify."}
+  {"fecha": "2026-12-23T21:11:45Z", "tipo": "MEJORA", "modulos": ["integrations"], "texto": "Katuq puede corregir solo, cada hora, las cantidades y los productos que no coinciden entre tu catálogo y tu tienda de Shopify."},
+  {"fecha": "2026-12-29T18:30:00Z", "tipo": "NUEVO", "modulos": ["usuarios"], "texto": "Ahora tus vendedores tienen «Mi panel de ventas»: lo que vendieron hoy y en el mes, comparado con el mes pasado, sus pendientes, sus pedidos con su estado, los productos que más venden y la lista de sus clientes con su última compra. Puedes ponerlo como su pantalla de entrada en Usuarios."}
 ]

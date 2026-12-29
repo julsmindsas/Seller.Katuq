@@ -506,6 +506,13 @@ export class NavService implements OnDestroy {
   /** Ticket 1637: rutas que no son de ninguna pantalla y nunca se bloquean. */
   private static readonly RUTAS_SIEMPRE_ABIERTAS = ["sin-acceso", "welcome", "change-password"];
 
+  /**
+   * D-890: direcciones exactas que son de la persona y no de la pantalla del menú en la que caen. «Mi perfil»
+   * (`usuarios/editarUsuario`, solo edita al usuario de la sesión) caía dentro de «Usuarios» y se le bloqueaba
+   * a todo rol sin ese menú, aunque el encabezado y la bienvenida la ofrecen a todos.
+   */
+  private static readonly RUTAS_PROPIAS_SIEMPRE_ABIERTAS = ["usuarios/editarUsuario"];
+
   /** Ticket 1637: una ruta del menú o de la barra de direcciones, sin "/" a los lados, query ni fragmento. */
   static normalizarRuta(ruta: any): string {
     let r = String(ruta ?? "").split("#")[0].split("?")[0].trim();
@@ -613,6 +620,7 @@ export class NavService implements OnDestroy {
     if (!ruta) return true;
     const primerSegmento = ruta.split("/")[0];
     if (NavService.RUTAS_SIEMPRE_ABIERTAS.includes(primerSegmento)) return true;
+    if (NavService.RUTAS_PROPIAS_SIEMPRE_ABIERTAS.includes(ruta)) return true;
     let pantalla = "";
     // Ticket 1660: las pantallas de Comunicaciones no están todas en el menú fijo (sus permisos son los buzones):
     // se suman para que cada una sea su propia pantalla y se abra con el permiso de su buzón.

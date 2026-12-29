@@ -26,7 +26,7 @@
         <p-tabPanel>
           <ng-template pTemplate="header">
             <i class="pi pi-user"></i>
-            <span>{{ 'ventas.clientesLista.contacto' | translate }}</span>
+            <span>{{ 'ventas.crearClienteModal.tabDatosCliente' | translate }}</span>
             <span class="tab-alert" *ngIf="formulario.invalid && formulario.touched" [title]="'ventas.crearClienteModal.faltanDatos' | translate">!</span>
           </ng-template>
 
@@ -358,8 +358,8 @@
               </div>
               <div class="row g-3">
                 <div class="col-12 col-md-6">
-                  <label class="form-label-modern" for="contacto-nombre">{{ 'ventas.clientes.colNombre' | translate }} <span class="required">*</span></label>
-                  <input id="contacto-nombre" pInputText type="text" class="w-100"
+                  <label class="form-label-modern" for="contacto-nombre">{{ 'ventas.crearClienteModal.nombrePersona' | translate }} <span class="required">*</span></label>
+                  <input id="contacto-nombre" pInputText type="text" class="w-100" placeholder="{{ 'ventas.crearClienteModal.nombrePersonaPlaceholder' | translate }}"
                     [(ngModel)]="contactoEditando.nombre" [ngModelOptions]="{ standalone: true }">
                 </div>
                 <div class="col-12 col-md-6">

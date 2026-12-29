@@ -7,6 +7,7 @@ import { ClientConfigService, ClientTag } from './services/client-config.service
 import { clientBillingProfiles } from '../../../shared/utils/client-search';
 import { mayusculaInicial } from '../../../shared/utils/mayuscula-inicial';
 import { TranslateService } from '@ngx-translate/core';
+import { CrearClienteModalComponent } from './crear-cliente-modal/crear-cliente-modal.component';
 
 /**
  * Pantalla Crear cliente (`ventas/clientes`).
@@ -26,6 +27,12 @@ export class ClientesComponent implements OnInit, AfterViewInit {
 
   @ViewChild('documentoBusqueda') documentoBusqueda: ElementRef
   @ViewChild('resultadosModal') resultadosModal: any;
+  @ViewChild('fichaCliente') fichaCliente?: ElementRef;
+  @ViewChild('formularioCliente') formularioCliente?: CrearClienteModalComponent;
+  @ViewChild('formularioClienteAncla') formularioClienteAncla?: ElementRef;
+
+  /** D-890: aviso después de guardar desde el formulario de abajo ('created' | 'updated'). */
+  avisoGuardado: { accion: 'created' | 'updated'; nombre: string } | null = null;
 
   encontrado = false;
   /** Documento buscado que no existe: se precarga en el formulario para crearlo. */
@@ -209,6 +216,7 @@ export class ClientesComponent implements OnInit, AfterViewInit {
 
   seleccionarClienteResultado(cliente: any) {
     this.resultadosBusqueda = [];
+    this.avisoGuardado = null;
     this.mostrarCliente(cliente);
   }
 
@@ -356,6 +364,39 @@ export class ClientesComponent implements OnInit, AfterViewInit {
     if (!resultado || !resultado.cliente || resultado.action === 'draft') return;
     this.seleccionarClienteResultado(resultado.cliente);
     this.buscadorAbierto = false;
+    // D-890: la ficha aparece arriba y quien guardó seguía abajo, en el formulario, sin saber qué pasó.
+    // Se avisa qué se hizo y se sube a la ficha.
+    const c = resultado.cliente;
+    this.avisoGuardado = resultado.action === 'created' || resultado.action === 'updated'
+      ? { accion: resultado.action, nombre: `${c.nombres_completos || ''} ${c.apellidos_completos || ''}`.trim() }
+      : null;
+    this.cdr.detectChanges();
+    setTimeout(() => {
+      const el = this.fichaCliente?.nativeElement as HTMLElement | undefined;
+      if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  }
+
+  /** D-890: «Agregar o editar» de la ficha: abre esa pestaña en el formulario de abajo y baja hasta él. */
+  editarEnFormulario(pestana: 'entrega' | 'facturacion' | 'notas'): void {
+    this.formularioCliente?.abrirPestana(pestana);
+    this.cdr.detectChanges();
+    setTimeout(() => {
+      const el = this.formularioClienteAncla?.nativeElement as HTMLElement | undefined;
+      if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  }
+
+  /** D-890: vuelve al formulario vacío para registrar otro cliente. */
+  crearOtroCliente(): void {
+    this.avisoGuardado = null;
+    this.encontrado = false;
+    this.datos = null;
+    this.documentoNoEncontrado = '';
+    this.resultadosBusqueda = [];
+    sessionStorage.removeItem('cliente');
+    this.cdr.detectChanges();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   toggleBuscador(): void {

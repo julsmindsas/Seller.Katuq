@@ -121,6 +121,17 @@ export class CrearClienteModalComponent implements OnInit, OnChanges {
   // ── Pestañas (D-406) ────────────────────────────────────────────────
   /** Índice de la pestaña activa: 0 Contacto, 1 Contactos, 2 Entrega, 3 Facturación, 4 Notas. */
   pestana = 0;
+
+  /**
+   * D-890: abre una pestaña del formulario desde fuera (la ficha del cliente de la pantalla «Nuevo cliente»
+   * tiene Notas, Facturación y Entrega solo para consultar). Con `permiteExtras` el orden es
+   * Datos del cliente (0), Contactos (1), Entrega (2), Facturación (3), Notas (4).
+   */
+  abrirPestana(nombre: 'entrega' | 'facturacion' | 'notas'): boolean {
+    if (!this.permiteExtras) return false;
+    this.pestana = ({ entrega: 2, facturacion: 3, notas: 4 } as Record<string, number>)[nombre];
+    return true;
+  }
   /** Las pestañas extra solo aplican a clientes habituales que se guardan (corporativos van por CRM; el borrador no persiste). */
   get permiteExtras(): boolean {
     return this.target === 'client' && this.persist;
@@ -339,6 +350,11 @@ export class CrearClienteModalComponent implements OnInit, OnChanges {
 
   /** Carga un cliente existente en el formulario (edición o "ya existe"). */
   private cargarEnFormulario(cliente: any): void {
+    // D-890: el aviso «Ya existe un cliente con este documento» se calcula al CREAR; al pasar a editar esa
+    // misma ficha (después de guardarla, o al elegir otra) quedaba pegado con «Usar este cliente».
+    this.documentoExistente = null;
+    this.clienteDelDocumento = null;
+    this.documentoRevisado = '';
     this.formulario.patchValue(cliente);
     this.relationType = ['employee', 'partner', 'company'].includes(cliente?.relationType) ? cliente.relationType : 'customer';
 
@@ -369,6 +385,7 @@ export class CrearClienteModalComponent implements OnInit, OnChanges {
     if (this.tipoDocEditable) this.formulario.controls['tipo_documento_comprador'].enable({ emitEvent: false });
     else this.formulario.controls['tipo_documento_comprador'].disable({ emitEvent: false });
     this.partirNitGuardado();
+    this.formulario.controls['documento'].markAsUntouched();
 
     // Normalizar indicativos a string (pueden venir como número desde Firestore)
     this.formulario.controls['indicativo_celular_comprador'].setValue(
@@ -1480,6 +1497,9 @@ export class CrearClienteModalComponent implements OnInit, OnChanges {
           position: 'top-end'
         });
         const base = { ...clienteData, ...clienteCreado };
+        // D-890: si la respuesta trae el documento vacío, no pisa el que se escribió (el formulario pasaba a
+        // «Editar cliente» con el documento en blanco y «Campo obligatorio»).
+        if (!String(base.documento ?? '').trim()) base.documento = clienteData.documento;
         // Con la bandera el servidor responde solo el `cd`: la ficha completa (categoría y lista de precios del
         // tipo de cliente, empresa, fecha) se relee por documento, igual que sin la bandera.
         if ((base.cd && !soloCd) || this.target === 'corporate') {
@@ -1492,7 +1512,7 @@ export class CrearClienteModalComponent implements OnInit, OnChanges {
         this.lookupByDocument(clienteData.documento).subscribe({
           next: (res: any) => {
             const guardado = Array.isArray(res) ? res[0] : res;
-            this.emitirResultado({ cliente: guardado && guardado.documento ? { ...base, ...guardado } : base, action: 'created' });
+            this.emitirResultado({ cliente: guardado && guardado.documento ? { ...base, ...guardado, documento: String(guardado.documento).trim() || base.documento } : base, action: 'created' });
           },
           error: () => this.emitirResultado({ cliente: base, action: 'created' }),
         });
