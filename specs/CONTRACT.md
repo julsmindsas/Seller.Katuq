@@ -16242,6 +16242,26 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **Sigue caído:** `sellercenter.katuq.com`, `deliveries.katuq.com` y todo enlace a `julsmind-katuq.web.app`.
 - **Pendiente de Daniel:** revisar la facturación del proyecto en la consola de Firebase. Mientras dure, cada publicación del Seller se copia también al provisional. Al volver, con el sí de Daniel, se retira el bloque del servidor web (hay copia de la configuración anterior) y la carpeta.
 
+### 2026-12-29 — D-888: fotos que se completan solas y sin fichas vacías en Shopify (Daniel con Claude)
+
+- **Pedido (Daniel):** que la tienda se sincronice sin que nosotros tengamos que revisarla, y no dejar funcionando la parte vieja de la integración.
+- **Fotos:** el barrido nocturno mira cada foto que falta. La que no existe donde el proveedor no se envía y se vuelve a mirar cada noche; la que pasa el límite de Shopify se achica y se sube.
+- **Fichas:** si la empresa tiene un flujo que publica productos en Shopify, crear un producto en Katuq ya no abre una ficha vacía en $0; la crea el flujo cuando está marcado para la web.
+- **Revisión diaria:** no cuenta las fotos rotas del proveedor ni los productos propios sin marcar para la web.
+- **Publicado el 29-dic-2026** (backend 022801c1), con el sí de Daniel. Comprobado: 2 fotos achicadas y activas en la tienda, 41 productos con foto rota en el proveedor en reintento, 97,5 % al día.
+- **Sigue:** retirar el camino viejo de Katuq a Shopify (crear, editar, borrar y cantidades). Se avisa a Daniel antes de publicarlo.
+- **Siguiente D libre:** D-889 (D-887 está tomada por la propuesta del ticket 1760).
+
+### 2026-12-29 — D-889: retirado el camino viejo de Katuq a Shopify (Daniel con Claude)
+
+- **Pedido (Daniel):** no dejar funcionando una parte del sistema viejo.
+- **Qué había:** dos caminos a la vez, el adaptador de tiendas (2025) y los flujos. En OH MY STORE, 84 productos marcados para la web se enviaban por los dos en cada edición.
+- **Ahora:** productos y cantidades salen a Shopify solo por los flujos. El adaptador de tiendas únicamente quita la ficha cuando el producto se borra en Katuq. Se retiraron el código viejo de crear, editar y enviar cantidades y sus tres rutas, que no tenían uso.
+- **Efecto:** un producto sin marcar para la web ya no envía sus cambios a la tienda. Un comercio con Shopify necesita su flujo de publicación encendido; Mi Campo Verde, sin flujos ni ediciones desde octubre de 2025, deja de enviar.
+- **Sin cambio:** WooCommerce, los avisos que llegan de Shopify, el panel y los despachos.
+- **Publicado el 29-dic-2026** (backend 0c90ac4b), con el sí de Daniel.
+- **Siguiente D libre:** D-890.
+
 ### 29-dic-2026: D-890, «Mi panel de ventas» para el vendedor con solo sus métricas (Julian con Claude)
 
 - **Pedido:** al prender «Vendedores: solo sus métricas» (D-349) en OH MY STORE, la tarjeta «Mis ventas de hoy» llevaba al Dashboard gerencial, que es una pantalla para la gerencia, y pedía darle al rol el menú «Panel gerencial». Se pidió una pantalla solo para el vendedor, simple, con las ventas del mes comparadas con el mes pasado.
@@ -16255,4 +16275,3 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **No está en el menú de roles:** la ruta no es una pantalla del menú, así que se abre con cualquier sesión (regla del ticket 1637) y no hay que marcarla en cada rol. A quien no tiene solo sus métricas le muestra las cifras de la empresa con un aviso.
 - **Falta:** probar en pruebas con un vendedor de OH MY STORE y el sí de Daniel para publicar (backend primero, luego el Seller). Pendiente para otra propuesta: metas por vendedor (hoy son por sede y categoría).
 - **Siguiente D libre:** D-891.
-
