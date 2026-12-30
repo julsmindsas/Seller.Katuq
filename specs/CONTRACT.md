@@ -16305,5 +16305,7 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
   - En Chrome con ALMARA sobre `katuq_dev`, modal: abre en Sabaneta; clic a 15 km da el aviso; Corregir vuelve a la ciudad; clic cercano sin aviso; coordenadas pegadas a 459 km dan el aviso, Corregir conserva el punto anterior y Sí, es aquí lo guarda como «enlace». Se canceló sin guardar.
   - En Chrome, Despachos (28-oct a 5-nov, 262 pedidos): DAD-014876 (Itagüí, punto manual) sale en «Sin ubicar» con «El punto marcado queda a 51 km de Itagüí» y no se pinta; DAD-014847 (Sesquilé) se pinta bien.
 - **No verificado:** el modal en celular (≤640 px) y la corrección de un pedido real desde su entrega hasta que se pinte.
-- **Falta:** commit y push del Seller, publicarlo y responderle a ALMARA en el ticket 1773.
+- **Subido:** Seller `93750420`, con dos notas de versión (venta asistida y Envíos).
+- **Publicación:** no se hizo desde esta máquina, que no tiene el acceso `katuq-prod`. Ojo, quien publique: la versión viva es la 2026.12.23.5, así que la próxima publicación del Seller también lleva D-886 a D-890. D-890 dice que espera su backend y el sí de Daniel.
+- **Falta:** publicar el Seller y, ya publicado, responderle a ALMARA en el ticket 1773.
 - **Siguiente D libre:** D-892.
