@@ -1,35 +1,27 @@
 {
-  "version": "2026.12.30.1 - 30 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-30T18:51:34.298Z",
+  "version": "2026.12.30.2 - 30 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-30T19:40:23.032Z",
   "notas": [
     {
-      "fecha": "2026-12-29T18:30:00Z",
-      "tipo": "NUEVO",
-      "texto": "Ahora tus vendedores tienen «Mi panel de ventas»: lo que vendieron hoy y en el mes, comparado con el mes pasado, sus pendientes, sus pedidos con su estado, los productos que más venden y la lista de sus clientes con su última compra. Puedes ponerlo como su pantalla de entrada en Usuarios.",
-      "modulos": [
-        "usuarios"
-      ]
-    },
-    {
-      "fecha": "2026-12-30T17:00:00Z",
+      "fecha": "2026-12-30T19:15:29Z",
       "tipo": "MEJORA",
-      "texto": "Al marcar la entrega en el mapa, el mapa abre en la ciudad del pedido y te avisa si el punto quedó lejos de esa ciudad, para que lo corrijas o lo confirmes.",
+      "texto": "Si confirmas con «Sí, es aquí» un punto de entrega lejos de su ciudad, el pedido sí sale en el mapa de Envíos.",
       "modulos": [
-        "ventas/venta-asistida",
-        "ventas/clientes",
-        "ventas/clienteslista"
-      ]
-    },
-    {
-      "fecha": "2026-12-30T17:00:00Z",
-      "tipo": "CORRIGE",
-      "texto": "En el mapa de Envíos ya no salen pedidos con un punto marcado lejos de su ciudad: aparecen en «Sin ubicar» con la distancia, para que corrijas el punto desde la entrega del pedido.",
-      "modulos": [
-        "despachos"
+        "despachos",
+        "ventas/venta-asistida"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-30T19:15:29Z",
+      "tipo": "MEJORA",
+      "texto": "Si confirmas con «Sí, es aquí» un punto de entrega lejos de su ciudad, el pedido sí sale en el mapa de Envíos.",
+      "modulos": [
+        "despachos",
+        "ventas/venta-asistida"
+      ]
+    },
     {
       "fecha": "2026-12-30T17:00:00Z",
       "tipo": "MEJORA",
@@ -512,16 +504,8 @@
       "modulos": [
         "sitios"
       ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "Ahora puedes vender un producto por suscripción: en la pestaña «Suscripción» del producto defines planes mensuales o anuales y lo que incluyen, y tu tienda muestra «Desde $X/mes» y «Ver planes».",
-      "modulos": [
-        "productos"
-      ]
     }
   ],
-  "commit": "c3c372e6105aa6bece11b484148b0941e4c10231",
+  "commit": "f5a245412963cb28f6780fcc4e6c0365efeb76eb",
   "cambiosSinCommit": 0
 }
