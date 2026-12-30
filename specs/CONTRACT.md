@@ -16275,3 +16275,24 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **No está en el menú de roles:** la ruta no es una pantalla del menú, así que se abre con cualquier sesión (regla del ticket 1637) y no hay que marcarla en cada rol. A quien no tiene solo sus métricas le muestra las cifras de la empresa con un aviso.
 - **Falta:** probar en pruebas con un vendedor de OH MY STORE y el sí de Daniel para publicar (backend primero, luego el Seller). Pendiente para otra propuesta: metas por vendedor (hoy son por sede y categoría).
 - **Siguiente D libre:** D-891.
+
+### 30-dic-2026: D-891, el punto de entrega marcado a mano se revisa contra la ciudad (ticket 1773, ALMARA) — PROPUESTA, sin código (Santiago con Claude)
+
+- **Ticket:** 1773 (Yulie, ALMARA, 29-dic): en el mapa de Despachos los pedidos salen en zonas que no son.
+- **Causa:** los puntos malos no vienen de la geocodificación. Son clics en el mapa del modal de dirección de la venta asistida (`fuenteUbicacion: "manual"`).
+  - Si la búsqueda estricta del 1136 no encuentra la dirección, el modal no deja confirmar sin coordenadas.
+  - El mapa arranca en Bogotá con zoom 6.
+  - El clic se guarda sin compararlo con la ciudad.
+  - Por D-417, Despachos lo pinta tal cual y nunca lo recalcula.
+- **Datos:**
+  - 29-dic: 7 de 23 pedidos tienen el punto fuera de su municipio (DAD-016941, de Sabaneta, en La Pintada, a 51,7 km).
+  - 15 al 22 de diciembre: 12 más, varios a 250-460 km.
+  - DAD-016693: el cliente tenía «Diagonal 67 #31-150» bien ubicada en Bello; el pedido con «#31-160» quedó en los Llanos.
+  - Los puntos `geocodificada` caen bien.
+- **Propuesta:** `openspec/changes/validar-punto-manual-entrega`, solo Seller, sin backend ni campos nuevos.
+  - El mapa del modal abre en la ciudad.
+  - El clic, el enlace y el GPS se comparan con el área del 1136 (radio + 3 km; si la ciudad no está en el catálogo, su centro conocido con 30 km). Si quedan lejos, aviso con la distancia y las opciones Corregir o Confirmar.
+  - En Despachos, el punto de una persona que queda lejos no se pinta y sale en «Sin ubicar» con el motivo, sin borrarlo ni recalcularlo.
+- **Nota interna** con el diagnóstico en el ticket 1773 (30-dic). Al comercio no se le ha escrito.
+- **Falta:** aprobación, aplicar, prueba en Chrome y publicar el Seller.
+- **Siguiente D libre:** D-892.
