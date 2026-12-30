@@ -16304,7 +16304,8 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
   - Chequeo de tipos y `ng build` sin errores.
   - En Chrome con ALMARA sobre `katuq_dev`, modal: abre en Sabaneta; clic a 15 km da el aviso; Corregir vuelve a la ciudad; clic cercano sin aviso; coordenadas pegadas a 459 km dan el aviso, Corregir conserva el punto anterior y Sí, es aquí lo guarda como «enlace». Se canceló sin guardar.
   - En Chrome, Despachos (28-oct a 5-nov, 262 pedidos): DAD-014876 (Itagüí, punto manual) sale en «Sin ubicar» con «El punto marcado queda a 51 km de Itagüí» y no se pinta; DAD-014847 (Sesquilé) se pinta bien.
-- **No verificado:** el modal en celular (≤640 px) y la corrección de un pedido real desde su entrega hasta que se pinte.
+- **Celular (390 px, 30-dic, con ALMARA en `katuq_dev` y el código de antes de D-892):** el aviso cabe sin desbordar (318 px), los botones miden 44 px de alto, Aplicar queda bloqueado y «Sí, es aquí» acepta el punto. Desde D-892 ese punto se guarda como `confirmada`.
+- **No verificado:** la corrección de un pedido real desde su entrega hasta que se pinte en Envíos.
 - **Subido:** Seller `93750420`, con dos notas de versión (venta asistida y Envíos).
 - **Publicado el 30-dic-2026** (Seller 2026.12.30.1), con el sí de Daniel. Antes se probó el modal a 1440 y 390 px con datos de mentira: aviso, Corregir y Sí, es aquí funcionan, sin scroll horizontal ni errores.
 - **Límite conocido (resuelto en D-892):** un punto lejano confirmado con «Sí, es aquí» también sale en «Sin ubicar» en Despachos, porque la confirmación no se guarda.
