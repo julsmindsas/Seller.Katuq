@@ -7,7 +7,8 @@
  * (maps.app.goo.gl) no traen coordenadas y quedan para la fase 2.
  */
 
-export type FuenteUbicacion = 'geocodificada' | 'manual' | 'enlace' | 'gps';
+/** 'confirmada' (D-892): punto lejos de su ciudad que una persona confirmó a propósito; Despachos sí lo pinta. */
+export type FuenteUbicacion = 'geocodificada' | 'manual' | 'enlace' | 'gps' | 'confirmada';
 
 export interface PuntoUbicacion {
   lat: number;

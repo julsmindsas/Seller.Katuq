@@ -230,6 +230,8 @@ export class DireccionEstructuradaComponent implements OnInit, OnDestroy {
   obteniendoGps = false;
   // D-891: el punto lejano no se pone hasta que la persona lo confirme.
   puntoPorConfirmar: PuntoPorConfirmar | null = null;
+  /** D-892: ciudad para la que se confirmó el punto lejano; si cambia, se vuelve a preguntar. */
+  private ciudadConfirmada = "";
 
   // Nuevas propiedades para el contexto colombiano
   esDireccionRural = false;
@@ -963,17 +965,35 @@ export class DireccionEstructuradaComponent implements OnInit, OnDestroy {
     this.moverMarcador(lat, lng, centrar);
   }
 
-  /** "Sí, es aquí": el punto lejano se acepta con su fuente original. */
+  /** "Sí, es aquí": el punto lejano se acepta y queda como «confirmada» para que Despachos lo pinte (D-892). */
   confirmarPuntoLejano(): void {
     const p = this.puntoPorConfirmar;
     if (!p) return;
     this.puntoPorConfirmar = null;
-    this.ponerPunto(p.lat, p.lng, p.fuente, p.enlace, false);
+    this.mensajeError = "";
+    this.ciudadConfirmada = this.contextoArea().ciudad;
+    this.ponerPunto(p.lat, p.lng, "confirmada", p.enlace, false);
+  }
+
+  /**
+   * D-892: antes de aplicar, el punto de una persona se compara con la ciudad final (pudo cambiar después de
+   * marcarlo, o venir lejano de antes). Lejos y sin confirmar para esa ciudad, vuelve a preguntar.
+   */
+  private faltaConfirmarPunto(): boolean {
+    if (!this.puntoProtegido()) return false;
+    const confirmada = this.fuenteUbicacion === "confirmada";
+    if (confirmada && this.mismoMunicipio(this.ciudadConfirmada, this.contextoArea().ciudad)) return false;
+    this.proponerPunto(
+      Number(this.latitud), Number(this.longitud),
+      confirmada ? "manual" : this.fuenteUbicacion, this.enlaceUbicacion, false,
+    );
+    return !!this.puntoPorConfirmar;
   }
 
   /** "Corregir el punto": se descarta; vuelve el punto anterior o, si no había, el mapa va a la ciudad. */
   corregirPuntoLejano(): void {
     this.puntoPorConfirmar = null;
+    this.mensajeError = "";
     if (esPuntoValido(this.latitud, this.longitud)) {
       this.actualizarMarcador();
     } else {
@@ -1061,7 +1081,7 @@ export class DireccionEstructuradaComponent implements OnInit, OnDestroy {
     this.actualizarVistaPrevia();
 
     // D-891: un punto lejano sin confirmar no deja cerrar (ni se cierra con el punto anterior).
-    if (this.puntoPorConfirmar) {
+    if (this.puntoPorConfirmar || this.faltaConfirmarPunto()) {
       this.mensajeError = "Confirma o corrige el punto marcado en el mapa antes de continuar.";
       return;
     }
@@ -1213,6 +1233,7 @@ export class DireccionEstructuradaComponent implements OnInit, OnDestroy {
     this.longitud = String(punto.lng);
     this.fuenteUbicacion = normalizarFuente(this.fuenteActual);
     this.enlaceUbicacion = this.enlaceActual || "";
+    this.ciudadConfirmada = this.contextoArea().ciudad;
     this.direccionForm.get("coordenadas")?.setValue(`${this.latitud}, ${this.longitud}`, { emitEvent: false });
   }
 

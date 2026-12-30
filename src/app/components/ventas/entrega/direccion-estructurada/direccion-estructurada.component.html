@@ -308,7 +308,7 @@
           </button>
           <small *ngIf="mensajeUbicacion" class="d-block text-danger">{{ mensajeUbicacion }}</small>
           <small *ngIf="puntoProtegido()" class="d-block text-muted">
-            <i class="pi pi-lock me-1"></i>Punto {{ fuenteUbicacion === 'manual' ? 'marcado en el mapa' : fuenteUbicacion === 'enlace' ? 'tomado del enlace' : 'tomado del dispositivo' }}: se conserva al editar.
+            <i class="pi pi-lock me-1"></i>Punto {{ fuenteUbicacion === 'manual' ? 'marcado en el mapa' : fuenteUbicacion === 'enlace' ? 'tomado del enlace' : fuenteUbicacion === 'confirmada' ? 'lejano confirmado' : 'tomado del dispositivo' }}: se conserva al editar.
           </small>
         </div>
 

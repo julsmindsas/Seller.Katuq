@@ -11,7 +11,7 @@ import { esPuntoValido, formatoCoordenadas, FuenteUbicacion } from '../util/ubic
  *    fuenteUbicacion, enlaceUbicacion }`.
  *
  * D-417 (ticket 1203): `fuenteUbicacion` dice de dónde salió el punto
- * ('geocodificada' | 'manual' | 'enlace' | 'gps'); sin ella se asume
+ * ('geocodificada' | 'manual' | 'enlace' | 'gps' | 'confirmada'); sin ella se asume
  * 'geocodificada', que es como se comportan las entregas anteriores.
  *
  * Algunos documentos viejos traen elementos con claves tipo snake
@@ -118,7 +118,7 @@ export function normalizarEntrega(raw: any): EntregaCliente {
   };
 }
 
-const FUENTES: FuenteUbicacion[] = ['geocodificada', 'manual', 'enlace', 'gps'];
+const FUENTES: FuenteUbicacion[] = ['geocodificada', 'manual', 'enlace', 'gps', 'confirmada'];
 
 /** Sin fuente (o con una desconocida) el punto se trata como geocodificado. */
 export function normalizarFuente(f: any): FuenteUbicacion {

@@ -16310,3 +16310,12 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **Límite conocido:** un punto lejano confirmado con «Sí, es aquí» también sale en «Sin ubicar» en Despachos, porque la confirmación no se guarda.
 - **Falta:** responderle a ALMARA en el ticket 1773 y corregir a mano los pedidos abiertos con el punto lejano.
 - **Siguiente D libre:** D-892.
+
+### 30-dic-2026: D-892, un punto lejano confirmado sí se pinta en Despachos (ticket 1773) — SIN PUBLICAR (Daniel con Claude)
+
+- **Pedido (Daniel):** cerrar el límite de D-891: confirmar un punto lejano no servía, el pedido salía igual en «Sin ubicar».
+- **Hecho:** «Sí, es aquí» guarda `fuenteUbicacion: "confirmada"`, un valor más del campo que ya existe, sin campos nuevos. Despachos lo pinta y nadie lo recalcula. Los puntos lejanos sin confirmar siguen en «Sin ubicar».
+- **Además:** al aplicar el modal, el punto se compara con la ciudad final. Si es lejano y no está confirmado para esa ciudad, pregunta; así un pedido viejo se confirma o corrige sin volver a marcarlo.
+- **Orden al publicar:** backend primero. Sin su cambio, el servidor trata «confirmada» como geocodificada y podría pisar el punto.
+- **Verificado:** regla de Despachos y del servidor, y el modal completo a 1440 y 390 px con datos de mentira (confirmar, aplicar, reabrir, cambiar de ciudad). Compilación de producción sin errores. No se vio la pantalla de Despachos con un pedido real.
+- **Siguiente D libre:** D-893.

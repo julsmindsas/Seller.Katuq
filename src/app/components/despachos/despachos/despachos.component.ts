@@ -1,4 +1,4 @@
-import { puntoEsProtegido, tienePuntoValido } from "../../../shared/utils/client-delivery";
+import { normalizarFuente, puntoEsProtegido, tienePuntoValido } from "../../../shared/utils/client-delivery";
 import { revisarPuntoEntrega, RevisionPunto } from "../../../shared/util/geocoding-validador.util";
 import {
   inject,
@@ -6743,10 +6743,11 @@ export class DespachosComponent implements OnInit, OnDestroy {
   /**
    * D-891 (ticket 1773): punto puesto por una persona (manual, enlace o GPS) que queda lejos
    * del área de la entrega. No se borra ni se recalcula (D-417); solo deja de pintarse.
+   * D-892: si la persona lo confirmó («Sí, es aquí»), sí se pinta.
    */
   private puntoManualLejano(pedido: Pedido): RevisionPunto | null {
     const envio = pedido.envio;
-    if (!envio || !puntoEsProtegido(envio)) {
+    if (!envio || !puntoEsProtegido(envio) || normalizarFuente(envio.fuenteUbicacion) === 'confirmada') {
       return null;
     }
     const punto = this.puntoGuardado(pedido);
