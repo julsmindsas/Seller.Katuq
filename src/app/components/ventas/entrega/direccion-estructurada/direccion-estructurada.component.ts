@@ -26,6 +26,17 @@ import {
   pareceEnlace,
 } from "../../../../shared/util/ubicacion-enlace.util";
 import { normalizarFuente, textoDireccionRespaldo } from "../../../../shared/utils/client-delivery";
+import { revisarPuntoEntrega } from "../../../../shared/util/geocoding-validador.util";
+
+/** D-891 (ticket 1773): punto puesto por una persona que quedó lejos de su área y espera confirmación. */
+export interface PuntoPorConfirmar {
+  lat: number;
+  lng: number;
+  fuente: FuenteUbicacion;
+  enlace: string;
+  distanciaKm: number;
+  area: string;
+}
 
 /** Tipos de dirección del modal. "ubicacion" = sin nomenclatura (D-417, ticket 1203). */
 export type TipoDireccion = "urbana" | "manzana" | "rural" | "ubicacion";
@@ -51,6 +62,12 @@ export class DireccionEstructuradaComponent implements OnInit, OnDestroy {
   @Output() direccionGenerada = new EventEmitter<string>();
 
   @ViewChild("mapContainer", { static: false }) mapContainer?: ElementRef;
+
+  // D-891: al aparecer el aviso de punto lejano se trae a la vista (el enlace y el GPS
+  // se usan con el formulario desplazado y el aviso queda arriba, junto al mapa).
+  @ViewChild("avisoPuntoLejano", { static: false }) set avisoPuntoLejano(el: ElementRef | undefined) {
+    el?.nativeElement?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+  }
 
   direccionForm: FormGroup;
 
@@ -211,6 +228,8 @@ export class DireccionEstructuradaComponent implements OnInit, OnDestroy {
   textoEnlace = "";
   mensajeUbicacion = "";
   obteniendoGps = false;
+  // D-891: el punto lejano no se pone hasta que la persona lo confirme.
+  puntoPorConfirmar: PuntoPorConfirmar | null = null;
 
   // Nuevas propiedades para el contexto colombiano
   esDireccionRural = false;
@@ -339,9 +358,17 @@ export class DireccionEstructuradaComponent implements OnInit, OnDestroy {
     });
 
     // Suscribirse a cambios en la ciudad
-    this.direccionForm.get("ciudad")?.valueChanges.subscribe((ciudad) => {
+    this.suscripciones.push(this.direccionForm.get("ciudad")!.valueChanges.subscribe((ciudad) => {
       this.ciudadSeleccionada = ciudad;
-    });
+    }));
+    // D-891: sin punto todavía, el mapa sigue a la ciudad escrita.
+    this.suscripciones.push(this.direccionForm.get("ciudad")!.valueChanges
+      .pipe(debounceTime(400), distinctUntilChanged())
+      .subscribe(() => {
+        if (!esPuntoValido(this.latitud, this.longitud) && !this.puntoPorConfirmar) {
+          this.centrarEnArea();
+        }
+      }));
 
     // Actualizar la vista previa inicial
     this.actualizarVistaPrevia();
@@ -802,6 +829,7 @@ export class DireccionEstructuradaComponent implements OnInit, OnDestroy {
           this.longitud = respuesta.longitud;
           this.fuenteUbicacion = "geocodificada";
           this.enlaceUbicacion = "";
+          this.puntoPorConfirmar = null;
 
           // Construir URL de verificación en Google Maps
           const ciudad = this.direccionForm.get('ciudad')?.value || '';
@@ -835,6 +863,11 @@ export class DireccionEstructuradaComponent implements OnInit, OnDestroy {
             this.latitud = "";
             this.longitud = "";
             this.direccionForm.get("coordenadas")?.setValue("");
+            // D-891: sin punto, el mapa queda en la ciudad para marcarlo ahí.
+            if (!this.puntoPorConfirmar) {
+              this.quitarMarcador();
+              this.centrarEnArea();
+            }
           }
           const code = error?.code;
           this.mensajeError = code === "DIRECCION_INVALIDA"
@@ -874,35 +907,98 @@ export class DireccionEstructuradaComponent implements OnInit, OnDestroy {
       attribution: "© OpenStreetMap contributors",
     }).addTo(this.map);
 
-    // Manejar clics en el mapa para actualizar coordenadas manualmente
+    // Manejar clics en el mapa para actualizar coordenadas manualmente.
+    // D-417: un punto marcado a mano no se vuelve a geocodificar.
+    // D-891: si queda lejos de su área, espera confirmación.
     this.map.on("click", (e: any) => {
       const { lat, lng } = e.latlng;
-
-      // Actualizar propiedades
-      this.latitud = lat.toFixed(7);
-      this.longitud = lng.toFixed(7);
-      // D-417: un punto marcado a mano no se vuelve a geocodificar.
-      this.fuenteUbicacion = "manual";
-      this.enlaceUbicacion = "";
       this.mensajeUbicacion = "";
-      this.actualizarVistaPrevia();
-
-      // Actualizar el formulario
-      this.direccionForm
-        .get("coordenadas")
-        ?.setValue(`${this.latitud}, ${this.longitud}`);
-
-      // Actualizar marcador
-      if (this.marker) {
-        this.marker.setLatLng([lat, lng]);
-      } else {
-        this.marker = L.marker([lat, lng]).addTo(this.map);
-      }
+      this.proponerPunto(lat, lng, "manual", "", false);
     });
 
-    // Si ya hay coordenadas, mostrar el marcador
+    // Si ya hay coordenadas, mostrar el marcador; si no, abrir en la ciudad (D-891)
     if (this.latitud && this.longitud) {
       this.actualizarMarcador();
+    } else {
+      this.centrarEnArea();
+    }
+  }
+
+  // ── D-891 (ticket 1773): el punto puesto a mano se revisa contra su área ──
+
+  /** Barrio, zona y ciudad con los que se decide el área esperada de la entrega. */
+  private contextoArea(): { barrio: string; zonaCobro: string; ciudad: string } {
+    return {
+      barrio: this.barrioActual || "",
+      zonaCobro: this.zonaCobroActual || "",
+      ciudad: this.direccionForm?.get("ciudad")?.value || this.ciudadActual || "",
+    };
+  }
+
+  /** Centra el mapa en el corregimiento, el municipio o la ciudad. Sin área conocida no se mueve. */
+  centrarEnArea(): void {
+    if (!this.map) return;
+    const { area } = revisarPuntoEntrega(null, null, this.contextoArea());
+    if (!area) return;
+    this.map.setView([area.lat, area.lng], area.origen === "catalogo" ? 14 : 12);
+  }
+
+  /**
+   * Toda entrada de un punto puesto por una persona (clic, enlace o GPS) pasa por acá.
+   * Dentro del área se pone de una vez; lejos queda en espera con un marcador
+   * provisional y el punto anterior (si había) no se toca hasta confirmar.
+   */
+  private proponerPunto(lat: number, lng: number, fuente: FuenteUbicacion, enlace = "", centrar = true): void {
+    const revision = revisarPuntoEntrega(lat, lng, this.contextoArea());
+    if (!revision.lejano) {
+      this.puntoPorConfirmar = null;
+      this.ponerPunto(lat, lng, fuente, enlace, centrar);
+      return;
+    }
+    this.puntoPorConfirmar = {
+      lat, lng, fuente, enlace,
+      distanciaKm: Math.round(revision.distanciaKm!),
+      area: revision.area!.nombre,
+    };
+    this.moverMarcador(lat, lng, centrar);
+  }
+
+  /** "Sí, es aquí": el punto lejano se acepta con su fuente original. */
+  confirmarPuntoLejano(): void {
+    const p = this.puntoPorConfirmar;
+    if (!p) return;
+    this.puntoPorConfirmar = null;
+    this.ponerPunto(p.lat, p.lng, p.fuente, p.enlace, false);
+  }
+
+  /** "Corregir el punto": se descarta; vuelve el punto anterior o, si no había, el mapa va a la ciudad. */
+  corregirPuntoLejano(): void {
+    this.puntoPorConfirmar = null;
+    if (esPuntoValido(this.latitud, this.longitud)) {
+      this.actualizarMarcador();
+    } else {
+      this.quitarMarcador();
+      this.centrarEnArea();
+    }
+  }
+
+  private moverMarcador(lat: number, lng: number, centrar: boolean): void {
+    if (!this.map) return;
+    const L = (window as any).L;
+    if (this.marker) {
+      this.marker.setLatLng([lat, lng]);
+    } else {
+      this.marker = L.marker([lat, lng]).addTo(this.map);
+    }
+    if (centrar) {
+      this.map.setView([lat, lng], 15);
+    }
+  }
+
+  private quitarMarcador(): void {
+    if (this.map && this.marker) {
+      this.map.removeLayer(this.marker);
+      this.marker = null;
     }
   }
 
@@ -963,6 +1059,12 @@ export class DireccionEstructuradaComponent implements OnInit, OnDestroy {
     }
 
     this.actualizarVistaPrevia();
+
+    // D-891: un punto lejano sin confirmar no deja cerrar (ni se cierra con el punto anterior).
+    if (this.puntoPorConfirmar) {
+      this.mensajeError = "Confirma o corrige el punto marcado en el mapa antes de continuar.";
+      return;
+    }
 
     if (!this.direccionForm.get("coordenadas")?.value && this.tipoNomenclatura !== "ubicacion") {
       await this.geocodificarDireccion();
@@ -1081,6 +1183,9 @@ export class DireccionEstructuradaComponent implements OnInit, OnDestroy {
     this.enlaceUbicacion = "";
     this.textoEnlace = "";
     this.mensajeUbicacion = "";
+    this.puntoPorConfirmar = null;
+    this.quitarMarcador();
+    this.centrarEnArea();
     this.actualizarValidadores();
     this.actualizarVistaPrevia();
 
@@ -1112,14 +1217,19 @@ export class DireccionEstructuradaComponent implements OnInit, OnDestroy {
   }
 
   /** Pone el punto en el formulario y en el mapa, con su origen. */
-  private ponerPunto(lat: number, lng: number, fuente: FuenteUbicacion, enlace = ""): void {
+  private ponerPunto(lat: number, lng: number, fuente: FuenteUbicacion, enlace = "", centrar = true): void {
     this.latitud = lat.toFixed(7);
     this.longitud = lng.toFixed(7);
     this.fuenteUbicacion = fuente;
     this.enlaceUbicacion = enlace;
     this.errorGeocodificacion = false;
     this.direccionForm.get("coordenadas")?.setValue(`${this.latitud}, ${this.longitud}`);
-    this.actualizarMarcador();
+    // El clic no mueve el mapa (la persona ya está mirando ahí); enlace y GPS sí lo centran.
+    if (centrar) {
+      this.actualizarMarcador();
+    } else {
+      this.moverMarcador(lat, lng, false);
+    }
     this.actualizarVistaPrevia();
   }
 
@@ -1135,7 +1245,7 @@ export class DireccionEstructuradaComponent implements OnInit, OnDestroy {
       return;
     }
     this.mensajeUbicacion = "";
-    this.ponerPunto(punto.lat, punto.lng, "enlace", pareceEnlace(texto) ? texto : "");
+    this.proponerPunto(punto.lat, punto.lng, "enlace", pareceEnlace(texto) ? texto : "");
     this.textoEnlace = "";
   }
 
@@ -1155,7 +1265,7 @@ export class DireccionEstructuradaComponent implements OnInit, OnDestroy {
           this.mensajeUbicacion = "La ubicación del dispositivo no está en Colombia. Marca el punto en el mapa.";
           return;
         }
-        this.ponerPunto(latitude, longitude, "gps");
+        this.proponerPunto(latitude, longitude, "gps");
       },
       (err) => {
         this.obteniendoGps = false;

@@ -8,7 +8,9 @@
  */
 import {
   AreaGeografica,
+  centroDeCiudad,
   distanciaKm,
+  RADIO_CENTRO_CIUDAD_KM,
   puntoComodin,
   puntoDentroDeArea,
   resolverAreaEsperada,
@@ -137,4 +139,51 @@ export function coordenadasCoincidenConZona(
   }
   const d = distanciaKm(lat, lng, area.lat, area.lng);
   return { aplica: true, coincide: d <= area.radioKm, area, distanciaKm: d };
+}
+
+/** Margen (km) sobre el radio del catálogo antes de considerar lejano un punto marcado a mano. */
+export const MARGEN_PUNTO_MANUAL_KM = 3;
+
+/** Área contra la que se revisa un punto de entrega: la del catálogo o el centro de su ciudad. */
+export interface AreaDePunto {
+  nombre: string;
+  lat: number;
+  lng: number;
+  /** Distancia máxima aceptada, con el margen ya incluido. */
+  maxKm: number;
+  /** 'catalogo': municipio o corregimiento; 'ciudad': centro de una ciudad fuera del catálogo. */
+  origen: 'catalogo' | 'ciudad';
+}
+
+export interface RevisionPunto {
+  lejano: boolean;
+  distanciaKm?: number;
+  area: AreaDePunto | null;
+}
+
+/**
+ * D-891 (ticket 1773): ¿un punto de entrega puesto por una persona (clic en el
+ * mapa, enlace o GPS) queda lejos del área de su entrega? Usa el área del
+ * catálogo (corregimiento o municipio, radio + margen) y, si la ciudad no está
+ * en el catálogo, su centro conocido con un radio amplio. Sin área no opina.
+ */
+export function revisarPuntoEntrega(
+  latitud: string | number | null | undefined,
+  longitud: string | number | null | undefined,
+  contexto: ContextoDireccion = {},
+): RevisionPunto {
+  const catalogo = resolverAreaEsperada(contexto.barrio, contexto.zonaCobro, contexto.ciudad);
+  const centro = catalogo ? null : centroDeCiudad(contexto.ciudad);
+  const area: AreaDePunto | null = catalogo
+    ? { nombre: catalogo.nombre, lat: catalogo.lat, lng: catalogo.lng, maxKm: catalogo.radioKm + MARGEN_PUNTO_MANUAL_KM, origen: 'catalogo' }
+    : centro
+      ? { nombre: centro.nombre, lat: centro.lat, lng: centro.lng, maxKm: RADIO_CENTRO_CIUDAD_KM, origen: 'ciudad' }
+      : null;
+  const lat = Number(latitud);
+  const lng = Number(longitud);
+  if (!area || !coordenadasValidas(lat, lng)) {
+    return { lejano: false, area };
+  }
+  const d = distanciaKm(lat, lng, area.lat, area.lng);
+  return { lejano: d > area.maxKm, distanciaKm: d, area };
 }

@@ -191,3 +191,59 @@ export function esDireccionBasura(direccion: string | null | undefined): boolean
   if (numeros.length > 0 && numeros.every((n) => /^0+$/.test(n))) { return true; }
   return false;
 }
+
+/**
+ * Centro aproximado de ciudades conocidas (claves sin tildes, en minúscula).
+ * Antes vivía dentro de `GeocodingService.geocodificacionAproximada`; se movió
+ * acá sin cambiar valores para que el modal de dirección y Despachos puedan
+ * centrar el mapa y revisar un punto marcado a mano (D-891, ticket 1773).
+ */
+export const CENTROS_CIUDAD: Record<string, { lat: number; lng: number }> = {
+  // Área Metropolitana de Medellín
+  'medellin': { lat: 6.2442, lng: -75.5812 },
+  'envigado': { lat: 6.1629, lng: -75.5891 },
+  'itagui': { lat: 6.1644, lng: -75.5996 },
+  'bello': { lat: 6.3370, lng: -75.5559 },
+  'sabaneta': { lat: 6.1515, lng: -75.6166 },
+  'la estrella': { lat: 6.1581, lng: -75.6414 },
+  'caldas': { lat: 6.0930, lng: -75.6339 },
+  'copacabana': { lat: 6.3460, lng: -75.5076 },
+  'girardota': { lat: 6.3797, lng: -75.4473 },
+  'barbosa': { lat: 6.4389, lng: -75.3314 },
+  // Principales ciudades de Colombia
+  'bogota': { lat: 4.6097, lng: -74.0817 },
+  'cali': { lat: 3.4516, lng: -76.5320 },
+  'barranquilla': { lat: 10.9639, lng: -74.7964 },
+  'cartagena': { lat: 10.3910, lng: -75.4794 },
+  'bucaramanga': { lat: 7.1253, lng: -73.1198 },
+  'pereira': { lat: 4.8133, lng: -75.6961 },
+  'manizales': { lat: 5.0703, lng: -75.5138 },
+  'armenia': { lat: 4.5339, lng: -75.6811 },
+  'ibague': { lat: 4.4389, lng: -75.2322 },
+  'santa marta': { lat: 11.2408, lng: -74.1990 },
+  'villavicencio': { lat: 4.1420, lng: -73.6266 },
+  'monteria': { lat: 8.7479, lng: -75.8814 },
+  'pasto': { lat: 1.2136, lng: -77.2811 },
+  'neiva': { lat: 2.9273, lng: -75.2819 },
+  'popayan': { lat: 2.4448, lng: -76.6147 },
+  'valledupar': { lat: 10.4631, lng: -73.2532 },
+  'sincelejo': { lat: 9.3047, lng: -75.3978 },
+  'tunja': { lat: 5.5353, lng: -73.3678 },
+  'florencia': { lat: 1.6144, lng: -75.6062 },
+  'cucuta': { lat: 7.8939, lng: -72.5078 },
+};
+
+/** Radio (km) con el que se revisa un punto contra el centro de una ciudad fuera del catálogo. */
+export const RADIO_CENTRO_CIUDAD_KM = 30;
+
+/**
+ * Centro conocido de una ciudad: tolera tildes, mayúsculas, "D.C." y un
+ * departamento al final ("Bello - Antioquia", "Bogotá D.C."). null si no se conoce.
+ */
+export function centroDeCiudad(ciudad: string | null | undefined): { nombre: string; lat: number; lng: number } | null {
+  const original = (ciudad == null ? '' : String(ciudad)).trim();
+  const sinDepartamento = original.split(/\s[-–,]\s|,/)[0];
+  const clave = normalizarTexto(sinDepartamento).replace(/\bd ?c\b/g, ' ').replace(/\s+/g, ' ').trim();
+  const centro = CENTROS_CIUDAD[clave];
+  return centro ? { nombre: sinDepartamento.replace(/\s*D\.?\s?C\.?\s*$/i, '').trim(), lat: centro.lat, lng: centro.lng } : null;
+}

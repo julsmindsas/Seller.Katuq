@@ -362,6 +362,17 @@
 
     <!-- Mapa en la columna derecha -->
     <div class="col-md-7">
+      <!-- D-891 (ticket 1773): punto lejano de su área, espera confirmación -->
+      <div *ngIf="puntoPorConfirmar as p" #avisoPuntoLejano class="punto-lejano mb-2" role="alert">
+        <div class="punto-lejano__texto">
+          <i class="pi pi-exclamation-triangle me-2"></i>
+          Este punto queda a <strong>{{ p.distanciaKm }} km de {{ p.area }}</strong>. ¿Es correcto?
+        </div>
+        <div class="punto-lejano__acciones">
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="corregirPuntoLejano()">Corregir el punto</button>
+          <button type="button" class="btn btn-sm punto-lejano__confirmar" (click)="confirmarPuntoLejano()">Sí, es aquí</button>
+        </div>
+      </div>
       <div class="map-container mb-2">
         <div #mapContainer style="width: 100%; height: 400px;"></div>
       </div>
@@ -378,7 +389,7 @@
 
 <div class="modal-footer">
   <button type="button" class="btn btn-outline-secondary" (click)="cancelar()">Cancelar</button>
-  <button type="button" class="btn btn-primary" [disabled]="!validarDireccionColombiana() || geocodificando" (click)="generarDireccion()">
+  <button type="button" class="btn btn-primary" [disabled]="!validarDireccionColombiana() || geocodificando || !!puntoPorConfirmar" (click)="generarDireccion()">
     {{ geocodificando ? 'Buscando coordenadas...' : (direccionActual ? 'Actualizar' : 'Aplicar') }}
   </button>
 </div>

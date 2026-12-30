@@ -500,3 +500,34 @@
 
 .btn-outline-info,
 .btn-outline-warning { border-radius: 11px; font-weight: 700; }
+
+/* D-891 (ticket 1773): punto lejano de su área. Semántico Alerta del design system (par fuerte/fondo suave), plano. */
+.punto-lejano {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border: 1px solid #D9820A;
+  border-radius: 12px;
+  background: #FFF1DF;
+  color: #7A4A06;
+  font-size: .875rem;
+
+  &__texto strong { color: #D9820A; }
+
+  &__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__confirmar {
+    background: #D9820A;
+    border-color: #D9820A;
+    color: #fff;
+
+    &:hover, &:focus { background: #B96E08; border-color: #B96E08; color: #fff; }
+  }
+}

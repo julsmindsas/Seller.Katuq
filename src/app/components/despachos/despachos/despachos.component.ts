@@ -1,4 +1,5 @@
 import { puntoEsProtegido, tienePuntoValido } from "../../../shared/utils/client-delivery";
+import { revisarPuntoEntrega, RevisionPunto } from "../../../shared/util/geocoding-validador.util";
 import {
   inject,
   Component,
@@ -6611,8 +6612,14 @@ export class DespachosComponent implements OnInit, OnDestroy {
     if (!envio) {
       return false;
     }
-    // D-417: un punto que puso una persona no se recalcula
+    // D-417: un punto que puso una persona no se recalcula.
+    // D-891: si queda lejos del área de la entrega no se pinta: sale en "Sin ubicar" con el motivo.
     if (puntoEsProtegido(envio)) {
+      const lejano = this.puntoManualLejano(pedido);
+      if (lejano) {
+        this.marcarSinUbicar(pedido, `El punto marcado queda a ${Math.round(lejano.distanciaKm!)} km de ${lejano.area!.nombre}`);
+        return false;
+      }
       return true;
     }
     if (!forzar && this.puntoDePedido(pedido)) {
@@ -6700,7 +6707,8 @@ export class DespachosComponent implements OnInit, OnDestroy {
 
   /**
    * Punto que se pinta: el encontrado en esta visita o, si no hay, el guardado en el pedido.
-   * Un punto guardado que "Volver a ubicar" no pudo confirmar no se pinta.
+   * Un punto guardado que "Volver a ubicar" no pudo confirmar no se pinta, ni uno puesto por
+   * una persona que queda lejos del área de la entrega (D-891).
    */
   private puntoDePedido(pedido: Pedido): { lat: number; lng: number } | null {
     const clave = this.claveUbicacion(pedido);
@@ -6711,6 +6719,15 @@ export class DespachosComponent implements OnInit, OnDestroy {
     if (enMemoria) {
       return { lat: parseFloat(enMemoria.latitud), lng: parseFloat(enMemoria.longitud) };
     }
+    const punto = this.puntoGuardado(pedido);
+    if (!punto || this.puntoManualLejano(pedido)) {
+      return null;
+    }
+    return { lat: parseFloat(punto.lat), lng: parseFloat(punto.lng) };
+  }
+
+  /** Punto guardado en el pedido (latitud/longitud o, si faltan, `coordenadas`), sin revisar. */
+  private puntoGuardado(pedido: Pedido): { lat: string; lng: string } | null {
     const envio = pedido.envio;
     if (!envio || !tienePuntoValido(envio)) {
       return null;
@@ -6720,7 +6737,28 @@ export class DespachosComponent implements OnInit, OnDestroy {
     if ((!lat || !lng) && envio.coordenadas) {
       [lat, lng] = envio.coordenadas.split(',').map(c => c.trim());
     }
-    return { lat: parseFloat(lat!), lng: parseFloat(lng!) };
+    return { lat: lat!, lng: lng! };
+  }
+
+  /**
+   * D-891 (ticket 1773): punto puesto por una persona (manual, enlace o GPS) que queda lejos
+   * del área de la entrega. No se borra ni se recalcula (D-417); solo deja de pintarse.
+   */
+  private puntoManualLejano(pedido: Pedido): RevisionPunto | null {
+    const envio = pedido.envio;
+    if (!envio || !puntoEsProtegido(envio)) {
+      return null;
+    }
+    const punto = this.puntoGuardado(pedido);
+    if (!punto) {
+      return null;
+    }
+    const revision = revisarPuntoEntrega(punto.lat, punto.lng, {
+      barrio: envio.barrio || '',
+      zonaCobro: envio.zonaCobro || '',
+      ciudad: envio.ciudad || '',
+    });
+    return revision.lejano ? revision : null;
   }
 
   /** Lo encontrado se pinta de una vez y se manda a guardar; el pedido no se toca todavía. */
@@ -6918,8 +6956,9 @@ export class DespachosComponent implements OnInit, OnDestroy {
     this.puntosSinGuardar.clear();
     this.publicarSinUbicar();
 
+    // D-891: los puntos lejanos de una persona entran solo para volver a la lista "Sin ubicar"
     const candidatos = this.orders.filter(pedido =>
-      pedido.envio?.direccionEntrega && !puntoEsProtegido(pedido.envio)
+      pedido.envio?.direccionEntrega && (!puntoEsProtegido(pedido.envio) || this.puntoManualLejano(pedido))
     );
     this.geocodificarDireccionesPedidos(candidatos, true);
   }

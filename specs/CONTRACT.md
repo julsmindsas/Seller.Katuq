@@ -16276,7 +16276,7 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
 - **Falta:** probar en pruebas con un vendedor de OH MY STORE y el sí de Daniel para publicar (backend primero, luego el Seller). Pendiente para otra propuesta: metas por vendedor (hoy son por sede y categoría).
 - **Siguiente D libre:** D-891.
 
-### 30-dic-2026: D-891, el punto de entrega marcado a mano se revisa contra la ciudad (ticket 1773, ALMARA) — PROPUESTA, sin código (Santiago con Claude)
+### 30-dic-2026: D-891, el punto de entrega marcado a mano se revisa contra la ciudad (ticket 1773, ALMARA) — IMPLEMENTADA, sin publicar (Santiago con Claude)
 
 - **Ticket:** 1773 (Yulie, ALMARA, 29-dic): en el mapa de Despachos los pedidos salen en zonas que no son.
 - **Causa:** los puntos malos no vienen de la geocodificación. Son clics en el mapa del modal de dirección de la venta asistida (`fuenteUbicacion: "manual"`).
@@ -16294,5 +16294,16 @@ Alta de independientes con dos consentimientos 2026-12-130 aprobados por Daniel.
   - El clic, el enlace y el GPS se comparan con el área del 1136 (radio + 3 km; si la ciudad no está en el catálogo, su centro conocido con 30 km). Si quedan lejos, aviso con la distancia y las opciones Corregir o Confirmar.
   - En Despachos, el punto de una persona que queda lejos no se pinta y sale en «Sin ubicar» con el motivo, sin borrarlo ni recalcularlo.
 - **Nota interna** con el diagnóstico en el ticket 1773 (30-dic). Al comercio no se le ha escrito.
-- **Falta:** aprobación, aplicar, prueba en Chrome y publicar el Seller.
+- **Hecho (solo front):**
+  - `revisarPuntoEntrega` en `shared/util/geocoding-validador.util.ts`, una regla pura que usan el modal y Despachos.
+  - La tabla de centros de ciudad pasó de `GeocodingService` a `areas-geograficas.util.ts` (`CENTROS_CIUDAD`, `centroDeCiudad`) sin cambiar valores; `geocodificacionAproximada` sigue igual.
+  - Modal `direccion-estructurada`: mapa centrado en el área (al abrir, al cambiar la ciudad sin punto, al fallar la búsqueda y en Limpiar); clic, enlace y GPS pasan por `proponerPunto`; aviso de Alerta con Corregir o Sí, es aquí, que se trae a la vista; Aplicar bloqueado mientras haya un punto por confirmar; el punto anterior no se pierde.
+  - Despachos: `puntoDePedido` no pinta el punto protegido lejano y `geocodificarPedido` lo manda a «Sin ubicar» con el motivo, sin buscar ni escribir; «Volver a ubicar» lo vuelve a listar.
+- **Verificado:**
+  - 10 pruebas nuevas, locales por D-566 (DAD-016941, DAD-016693, DAD-016955, DAD-016964, Bogotá D.C., ciudad desconocida), y las 21 del 1136 siguen pasando.
+  - Chequeo de tipos y `ng build` sin errores.
+  - En Chrome con ALMARA sobre `katuq_dev`, modal: abre en Sabaneta; clic a 15 km da el aviso; Corregir vuelve a la ciudad; clic cercano sin aviso; coordenadas pegadas a 459 km dan el aviso, Corregir conserva el punto anterior y Sí, es aquí lo guarda como «enlace». Se canceló sin guardar.
+  - En Chrome, Despachos (28-oct a 5-nov, 262 pedidos): DAD-014876 (Itagüí, punto manual) sale en «Sin ubicar» con «El punto marcado queda a 51 km de Itagüí» y no se pinta; DAD-014847 (Sesquilé) se pinta bien.
+- **No verificado:** el modal en celular (≤640 px) y la corrección de un pedido real desde su entrega hasta que se pinte.
+- **Falta:** commit y push del Seller, publicarlo y responderle a ALMARA en el ticket 1773.
 - **Siguiente D libre:** D-892.

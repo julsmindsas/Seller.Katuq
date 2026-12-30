@@ -5,7 +5,7 @@ import { catchError, timeout, retry } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { AngularFirestore } from '@angular/fire/compat/firestore';
 import firebase from 'firebase/compat/app';
-import { esDireccionBasura } from '../util/areas-geograficas.util';
+import { CENTROS_CIUDAD, esDireccionBasura } from '../util/areas-geograficas.util';
 import {
   ContextoDireccion,
   SenalesProveedor,
@@ -841,49 +841,8 @@ export class GeocodingService {
   private async geocodificacionAproximada(direccion: string, ciudad: string): Promise<GeocodingResponse> {
     console.log(`🎯 Intentando geocodificación aproximada para ${ciudad}`);
 
-    // Coordenadas aproximadas para ciudades principales de Colombia
-    const ciudadesConocidas: { [key: string]: { lat: number, lng: number } } = {
-      // Área Metropolitana de Medellín
-      'medellín': { lat: 6.2442, lng: -75.5812 },
-      'medellin': { lat: 6.2442, lng: -75.5812 },
-      'envigado': { lat: 6.1629, lng: -75.5891 },
-      'itagüí': { lat: 6.1644, lng: -75.5996 },
-      'itagui': { lat: 6.1644, lng: -75.5996 },
-      'bello': { lat: 6.3370, lng: -75.5559 },
-      'sabaneta': { lat: 6.1515, lng: -75.6166 },
-      'la estrella': { lat: 6.1581, lng: -75.6414 },
-      'caldas': { lat: 6.0930, lng: -75.6339 },
-      'copacabana': { lat: 6.3460, lng: -75.5076 },
-      'girardota': { lat: 6.3797, lng: -75.4473 },
-      'barbosa': { lat: 6.4389, lng: -75.3314 },
-
-      // Principales ciudades de Colombia
-      'bogotá': { lat: 4.6097, lng: -74.0817 },
-      'bogota': { lat: 4.6097, lng: -74.0817 },
-      'cali': { lat: 3.4516, lng: -76.5320 },
-      'barranquilla': { lat: 10.9639, lng: -74.7964 },
-      'cartagena': { lat: 10.3910, lng: -75.4794 },
-      'bucaramanga': { lat: 7.1253, lng: -73.1198 },
-      'pereira': { lat: 4.8133, lng: -75.6961 },
-      'manizales': { lat: 5.0703, lng: -75.5138 },
-      'armenia': { lat: 4.5339, lng: -75.6811 },
-      'ibagué': { lat: 4.4389, lng: -75.2322 },
-      'ibague': { lat: 4.4389, lng: -75.2322 },
-      'santa marta': { lat: 11.2408, lng: -74.1990 },
-      'villavicencio': { lat: 4.1420, lng: -73.6266 },
-      'montería': { lat: 8.7479, lng: -75.8814 },
-      'monteria': { lat: 8.7479, lng: -75.8814 },
-      'pasto': { lat: 1.2136, lng: -77.2811 },
-      'neiva': { lat: 2.9273, lng: -75.2819 },
-      'popayán': { lat: 2.4448, lng: -76.6147 },
-      'popayan': { lat: 2.4448, lng: -76.6147 },
-      'valledupar': { lat: 10.4631, lng: -73.2532 },
-      'sincelejo': { lat: 9.3047, lng: -75.3978 },
-      'tunja': { lat: 5.5353, lng: -73.3678 },
-      'florencia': { lat: 1.6144, lng: -75.6062 },
-      'cucuta': { lat: 7.8939, lng: -72.5078 },
-      'cúcuta': { lat: 7.8939, lng: -72.5078 }
-    };
+    // Centros aproximados de ciudades: la tabla vive en areas-geograficas.util (D-891)
+    const ciudadesConocidas = CENTROS_CIUDAD;
 
     const ciudadNormalizada = ciudad.toLowerCase()
       .replace(/á/g, 'a')
