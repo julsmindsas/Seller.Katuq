@@ -1,17 +1,61 @@
 {
-  "version": "2026.12.23.5 - 23 de Diciembre 2026 (Beta)",
-  "publicada": "2026-12-23T21:11:47.882Z",
+  "version": "2026.12.30.1 - 30 de Diciembre 2026 (Beta)",
+  "publicada": "2026-12-30T18:51:34.298Z",
   "notas": [
     {
-      "fecha": "2026-12-23T21:11:45Z",
-      "tipo": "MEJORA",
-      "texto": "Katuq puede corregir solo, cada hora, las cantidades y los productos que no coinciden entre tu catálogo y tu tienda de Shopify.",
+      "fecha": "2026-12-29T18:30:00Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora tus vendedores tienen «Mi panel de ventas»: lo que vendieron hoy y en el mes, comparado con el mes pasado, sus pendientes, sus pedidos con su estado, los productos que más venden y la lista de sus clientes con su última compra. Puedes ponerlo como su pantalla de entrada en Usuarios.",
       "modulos": [
-        "integrations"
+        "usuarios"
+      ]
+    },
+    {
+      "fecha": "2026-12-30T17:00:00Z",
+      "tipo": "MEJORA",
+      "texto": "Al marcar la entrega en el mapa, el mapa abre en la ciudad del pedido y te avisa si el punto quedó lejos de esa ciudad, para que lo corrijas o lo confirmes.",
+      "modulos": [
+        "ventas/venta-asistida",
+        "ventas/clientes",
+        "ventas/clienteslista"
+      ]
+    },
+    {
+      "fecha": "2026-12-30T17:00:00Z",
+      "tipo": "CORRIGE",
+      "texto": "En el mapa de Envíos ya no salen pedidos con un punto marcado lejos de su ciudad: aparecen en «Sin ubicar» con la distancia, para que corrijas el punto desde la entrega del pedido.",
+      "modulos": [
+        "despachos"
       ]
     }
   ],
   "recientes": [
+    {
+      "fecha": "2026-12-30T17:00:00Z",
+      "tipo": "MEJORA",
+      "texto": "Al marcar la entrega en el mapa, el mapa abre en la ciudad del pedido y te avisa si el punto quedó lejos de esa ciudad, para que lo corrijas o lo confirmes.",
+      "modulos": [
+        "ventas/venta-asistida",
+        "ventas/clientes",
+        "ventas/clienteslista"
+      ]
+    },
+    {
+      "fecha": "2026-12-30T17:00:00Z",
+      "tipo": "CORRIGE",
+      "texto": "En el mapa de Envíos ya no salen pedidos con un punto marcado lejos de su ciudad: aparecen en «Sin ubicar» con la distancia, para que corrijas el punto desde la entrega del pedido.",
+      "modulos": [
+        "despachos"
+      ]
+    },
+    {
+      "fecha": "2026-12-29T18:30:00Z",
+      "tipo": "NUEVO",
+      "texto": "Ahora tus vendedores tienen «Mi panel de ventas»: lo que vendieron hoy y en el mes, comparado con el mes pasado, sus pendientes, sus pedidos con su estado, los productos que más venden y la lista de sus clientes con su última compra. Puedes ponerlo como su pantalla de entrada en Usuarios.",
+      "modulos": [
+        "usuarios"
+      ]
+    },
     {
       "fecha": "2026-12-23T21:11:45Z",
       "tipo": "MEJORA",
@@ -476,34 +520,8 @@
       "modulos": [
         "productos"
       ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "En la pestaña «Catálogo» del producto puedes poner precio tachado, descripción pública, etiquetas, destacado, palabras clave y hasta 7 imágenes extra para tu catálogo web y tus catálogos por link.",
-      "modulos": [
-        "productos"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "En Mi marca puedes subir el banner de tu catálogo (1200 × 400), tu horario y tu WhatsApp, y en Categorías escribir el enlace de cada una; tu catálogo por link muestra el banner, el horario, tus redes y las categorías en el orden que les diste.",
-      "modulos": [
-        "sitios",
-        "cotizaciones/catalogos"
-      ]
-    },
-    {
-      "fecha": "2026-12-22T12:54:48Z",
-      "tipo": "NUEVO",
-      "texto": "Ahora decides qué productos salen en tu catálogo web y en tus catálogos por link: marca las casillas en Canales de Venta de cada producto, o cambia varios de una vez desde la lista de productos o desde una categoría.",
-      "modulos": [
-        "productos",
-        "categorias"
-      ]
     }
   ],
-  "commit": "549ac19e8467fec453fdbd34375c37e6f11868ed",
+  "commit": "c3c372e6105aa6bece11b484148b0941e4c10231",
   "cambiosSinCommit": 0
 }
